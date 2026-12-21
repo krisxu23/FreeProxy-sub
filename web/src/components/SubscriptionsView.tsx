@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Copy, Eye, QrCode, Search } from 'lucide-react'
+import { Check, Copy, Eye, QrCode, Search, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { buildSubUrl } from '../lib/constants'
 import type { LinkMode, RegionRow, SubFormat, SummaryData } from '../types'
@@ -31,6 +31,7 @@ export function SubscriptionsView({
   const [tab, setTab] = useState<'all' | 'residential' | 'airport' | 'country'>(initialTab)
   const [format, setFormat] = useState<SubFormat>('yaml')
   const [query, setQuery] = useState('')
+  const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const rows: Array<{ category: 'all' | 'residential' | 'airport' | 'country'; row: RegionRow | null; title: string; count: number; yamlPath: string; pinned?: boolean }> = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -49,9 +50,10 @@ export function SubscriptionsView({
               {
                 category: 'residential' as const,
                 row: data.tables.residential.find((r) => r.code === 'ALL')!,
-                title: '🌍 全部家宽合计',
+                title: '🏠 全部家宽合计',
                 count: data.totals.residential,
                 yamlPath: 'residential-clash.yaml',
+                pinned: true,
               },
             ]
           : []),
@@ -63,6 +65,7 @@ export function SubscriptionsView({
                 title: '🛫 全部机场合计',
                 count: data.totals.airport,
                 yamlPath: 'airport-clash.yaml',
+                pinned: true,
               },
             ]
           : []),
@@ -81,17 +84,24 @@ export function SubscriptionsView({
       }))
   }, [data, query, tab])
 
-  const copyRow = async (item: (typeof rows)[number]) => {
+  const maxCount = useMemo(
+    () => Math.max(1, ...rows.filter((r) => !r.pinned).map((r) => r.count), ...rows.map((r) => r.count)),
+    [rows],
+  )
+
+  const copyRow = async (item: (typeof rows)[number], key: string) => {
     const url = buildSubUrl(item.category, item.row, format, linkMode)
     await navigator.clipboard.writeText(url)
+    setCopiedId(key)
     toast.success(`已复制「${item.title}」`, { description: url })
+    setTimeout(() => setCopiedId((cur) => (cur === key ? null : cur)), 1600)
   }
 
   return (
     <div className="space-y-5 fade-in">
       <div className="card p-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex flex-wrap rounded-md border border-[var(--border)] bg-[var(--surface-muted)] p-0.5">
+          <div className="inline-flex flex-wrap rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -99,7 +109,7 @@ export function SubscriptionsView({
                 onClick={() => setTab(t.id)}
                 className={`control-btn px-3 py-1.5 text-xs font-medium cursor-pointer ${
                   tab === t.id
-                    ? 'bg-[var(--surface)] text-[var(--fg)] shadow-xs'
+                    ? 'bg-[var(--surface-solid)] text-[var(--fg)] shadow-sm'
                     : 'text-[var(--fg-subtle)] hover:text-[var(--fg)]'
                 }`}
               >
@@ -109,7 +119,7 @@ export function SubscriptionsView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-md border border-[var(--border)] bg-[var(--surface-muted)] p-0.5">
+            <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1">
               {(
                 [
                   ['yaml', 'Clash YAML'],
@@ -122,7 +132,7 @@ export function SubscriptionsView({
                   onClick={() => setFormat(f)}
                   className={`control-btn px-2.5 py-1 text-xs font-medium cursor-pointer ${
                     format === f
-                      ? 'bg-[var(--surface)] text-[var(--fg)] shadow-xs'
+                      ? 'bg-[var(--surface-solid)] text-[var(--fg)] shadow-sm'
                       : 'text-[var(--fg-subtle)] hover:text-[var(--fg)]'
                   }`}
                 >
@@ -131,7 +141,7 @@ export function SubscriptionsView({
               ))}
             </div>
 
-            <div className="inline-flex rounded-md border border-[var(--border)] bg-[var(--surface-muted)] p-0.5">
+            <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1">
               {(
                 [
                   ['gateway', 'CF 短链'],
@@ -145,7 +155,7 @@ export function SubscriptionsView({
                   onClick={() => onLinkModeChange(m)}
                   className={`control-btn px-2.5 py-1 text-xs font-medium cursor-pointer ${
                     linkMode === m
-                      ? 'bg-[var(--surface)] text-[var(--fg)] shadow-xs'
+                      ? 'bg-[var(--surface-solid)] text-[var(--fg)] shadow-sm'
                       : 'text-[var(--fg-subtle)] hover:text-[var(--fg)]'
                   }`}
                 >
@@ -158,158 +168,223 @@ export function SubscriptionsView({
 
         {tab !== 'all' && (
           <div className="relative">
-            <Search className="h-4 w-4 text-[var(--fg-subtle)] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-[var(--cyan)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索地区（如 台湾 / TW / JP）"
-              className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-[var(--primary)]"
+              placeholder="筛选地区（如 台湾 / TW / JP / US）"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-[var(--cyan)]"
             />
           </div>
         )}
       </div>
 
-      <div className="card overflow-hidden">
-        {/* Mobile card list (no horizontal clipping at 390px) */}
-        <div className="md:hidden divide-y divide-[var(--border)]">
-          {rows.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[var(--fg-subtle)]">未找到匹配的地区订阅</div>
-          ) : (
-            rows.map((item) => {
-              const url = buildSubUrl(item.category, item.row, format, linkMode)
-              return (
-                <div
-                  key={`m-${item.category}-${item.row?.code || 'ALL'}-${item.title}`}
-                  className={`p-3.5 space-y-2.5 ${item.pinned ? 'bg-[var(--primary-soft)]/50' : ''}`}
-                >
-                  <div className="flex items-center justify-between gap-2 min-w-0">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-sm font-medium truncate">{item.title}</span>
-                      {item.pinned && (
-                        <span className="shrink-0 inline-flex rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--primary)]">
-                          置顶
-                        </span>
-                      )}
-                    </div>
-                    <span className="shrink-0 font-mono tabular-nums text-sm font-semibold text-[var(--fg)]">
-                      {item.count}
+      {tab === 'all' ? (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {rows.map((item) => {
+            const key = `${item.category}-${item.row?.code || 'ALL'}`
+            const url = buildSubUrl(item.category, item.row, format, linkMode)
+            const isCopied = copiedId === key
+            return (
+              <div key={key} className="hero-surface p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--cyan-soft)] text-[var(--cyan)] px-2.5 py-0.5 text-[10px] font-semibold">
+                      <Sparkles className="h-3 w-3" /> 置顶总池
                     </span>
+                    <span className="font-mono text-[11px] uppercase text-[var(--fg-subtle)]">{format}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => copyRow(item)}
-                      className="control-btn flex-1 inline-flex items-center justify-center gap-1.5 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)] px-3 py-1.5 text-xs font-medium cursor-pointer"
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                      <span>复制 {format.toUpperCase()}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenQr(item.title, url)}
-                      title="二维码导入"
-                      aria-label={`二维码 ${item.title}`}
-                      className="control-btn p-1.5 border border-[var(--border)] text-[var(--fg-muted)] hover:bg-[var(--surface)] cursor-pointer"
-                    >
-                      <QrCode className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenPreview(item.title, item.yamlPath)}
-                      title="预览节点"
-                      aria-label={`预览 ${item.title}`}
-                      className="control-btn p-1.5 border border-[var(--border)] text-[var(--fg-muted)] hover:bg-[var(--surface)] cursor-pointer"
-                    >
-                      <Eye className="h-4 w-4" />
-                    </button>
+                  <h3 className="text-base font-bold">{item.title}</h3>
+                  <div className="font-mono text-3xl font-extrabold text-gradient tabular-nums">
+                    {item.count.toLocaleString()}
+                  </div>
+                  <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--fg-subtle)] truncate">
+                    {url}
                   </div>
                 </div>
-              )
-            })
-          )}
-        </div>
 
-        {/* Desktop high-density table */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-[11px] font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
-                <th className="py-3 px-4 whitespace-nowrap">地区 / 分组</th>
-                <th className="py-3 px-4 text-right whitespace-nowrap">节点数</th>
-                <th className="py-3 px-4 whitespace-nowrap">订阅路径 ({format.toUpperCase()})</th>
-                <th className="py-3 px-4 text-right whitespace-nowrap">操作</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)] text-sm">
-              {rows.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="py-10 text-center text-xs text-[var(--fg-subtle)]">
-                    未找到匹配的地区订阅
-                  </td>
-                </tr>
-              ) : (
-                rows.map((item) => {
-                  const url = buildSubUrl(item.category, item.row, format, linkMode)
-                  return (
-                    <tr
-                      key={`${item.category}-${item.row?.code || 'ALL'}-${item.title}`}
-                      className={`hover:bg-[var(--surface-hover)] transition-colors ${
-                        item.pinned ? 'bg-[var(--primary-soft)]/50' : ''
-                      }`}
-                    >
-                      <td className="py-3 px-4 font-medium whitespace-nowrap">
-                        <span>{item.title}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => copyRow(item, key)}
+                    className="control-btn btn-primary-glow flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold cursor-pointer"
+                  >
+                    {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    <span>{isCopied ? '已复制' : `复制 ${format.toUpperCase()}`}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenQr(item.title, url)}
+                    aria-label={`二维码 ${item.title}`}
+                    className="control-btn p-2 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer"
+                  >
+                    <QrCode className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenPreview(item.title, item.yamlPath)}
+                    aria-label={`预览 ${item.title}`}
+                    className="control-btn p-2 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer"
+                  >
+                    <Eye className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="card overflow-hidden">
+          {/* Mobile card list (no horizontal clipping at 390px) */}
+          <div className="md:hidden divide-y divide-[var(--border)]">
+            {rows.length === 0 ? (
+              <div className="py-10 text-center text-xs text-[var(--fg-subtle)]">未找到匹配的地区订阅</div>
+            ) : (
+              rows.map((item) => {
+                const key = `m-${item.category}-${item.row?.code || 'ALL'}-${item.title}`
+                const url = buildSubUrl(item.category, item.row, format, linkMode)
+                const isCopied = copiedId === key
+                return (
+                  <div
+                    key={key}
+                    className={`p-3.5 space-y-2.5 ${item.pinned ? 'bg-[var(--cyan-soft)]/50' : ''}`}
+                  >
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-sm font-semibold truncate">{item.title}</span>
                         {item.pinned && (
-                          <span className="ml-2 inline-flex rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--primary)]">
-                            置顶合计
+                          <span className="shrink-0 inline-flex rounded-full bg-[var(--cyan-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--cyan)]">
+                            置顶
                           </span>
                         )}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold">
+                      </div>
+                      <span className="shrink-0 font-mono tabular-nums text-sm font-bold text-[var(--fg)]">
                         {item.count}
-                      </td>
-                      <td className="py-3 px-4 hidden md:table-cell max-w-[340px]">
-                        <div className="text-[11px] font-mono text-[var(--fg-subtle)] truncate">{url}</div>
-                      </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => copyRow(item)}
-                            className="control-btn inline-flex items-center gap-1 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)] px-2.5 py-1.5 text-xs font-medium cursor-pointer"
-                          >
-                            <Copy className="h-3.5 w-3.5" />
-                            <span>复制</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onOpenQr(item.title, url)}
-                            title="二维码导入"
-                            aria-label={`二维码 ${item.title}`}
-                            className="control-btn p-1.5 border border-[var(--border)] text-[var(--fg-muted)] hover:bg-[var(--surface)] cursor-pointer"
-                          >
-                            <QrCode className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onOpenPreview(item.title, item.yamlPath)}
-                            title="预览节点"
-                            aria-label={`预览 ${item.title}`}
-                            className="control-btn p-1.5 border border-[var(--border)] text-[var(--fg-muted)] hover:bg-[var(--surface)] cursor-pointer"
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => copyRow(item, key)}
+                        className="control-btn btn-primary-glow flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                      >
+                        {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                        <span>{isCopied ? '已复制' : `复制 ${format.toUpperCase()}`}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenQr(item.title, url)}
+                        aria-label={`二维码 ${item.title}`}
+                        className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] cursor-pointer"
+                      >
+                        <QrCode className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenPreview(item.title, item.yamlPath)}
+                        aria-label={`预览 ${item.title}`}
+                        className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] cursor-pointer"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                )
+              })
+            )}
+          </div>
+
+          {/* Desktop high-density table with proportion bar */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-subtle)]">
+                  <th className="py-3 px-4 whitespace-nowrap">地区 / 分组</th>
+                  <th className="py-3 px-4 whitespace-nowrap w-44">节点规模</th>
+                  <th className="py-3 px-4 whitespace-nowrap">订阅路径 ({format.toUpperCase()})</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)] text-sm">
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-10 text-center text-xs text-[var(--fg-subtle)]">
+                      未找到匹配的地区订阅
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((item) => {
+                    const key = `${item.category}-${item.row?.code || 'ALL'}-${item.title}`
+                    const url = buildSubUrl(item.category, item.row, format, linkMode)
+                    const isCopied = copiedId === key
+                    const pct = Math.max(4, Math.min(100, Math.round((item.count / maxCount) * 100)))
+                    return (
+                      <tr
+                        key={key}
+                        className={`hover:bg-[var(--surface-hover)] transition-colors ${
+                          item.pinned ? 'bg-[var(--cyan-soft)]/40' : ''
+                        }`}
+                      >
+                        <td className="py-3 px-4 font-semibold whitespace-nowrap">
+                          <span>{item.title}</span>
+                          {item.pinned && (
+                            <span className="ml-2 inline-flex rounded-full bg-[var(--cyan-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--cyan)]">
+                              置顶合计
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2.5">
+                            <span className="font-mono tabular-nums font-bold w-11 text-right">{item.count}</span>
+                            <div className="h-1.5 flex-1 rounded-full bg-[var(--surface-muted)] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[var(--cyan)] via-[var(--primary)] to-[var(--violet)]"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 max-w-[340px]">
+                          <div className="text-[11px] font-mono text-[var(--fg-subtle)] truncate">{url}</div>
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => copyRow(item, key)}
+                              className="control-btn btn-primary-glow inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                            >
+                              {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                              <span>{isCopied ? '已复制' : '复制'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onOpenQr(item.title, url)}
+                              aria-label={`二维码 ${item.title}`}
+                              className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer"
+                            >
+                              <QrCode className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onOpenPreview(item.title, item.yamlPath)}
+                              aria-label={`预览 ${item.title}`}
+                              className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

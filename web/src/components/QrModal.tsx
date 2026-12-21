@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Copy, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, Copy, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { toast } from 'sonner'
 
@@ -10,6 +10,8 @@ interface QrModalProps {
 }
 
 export function QrModal({ title, url, onClose }: QrModalProps) {
+  const [copied, setCopied] = useState(false)
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -20,20 +22,25 @@ export function QrModal({ title, url, onClose }: QrModalProps) {
 
   const copy = async () => {
     await navigator.clipboard.writeText(url)
+    setCopied(true)
     toast.success('已复制订阅链接')
+    setTimeout(() => setCopied(false), 1600)
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
-      <div className="card w-full max-w-sm p-5 shadow-xl fade-in" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="w-full max-w-sm rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-5 shadow-2xl zoom-in"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
-          <h3 className="text-sm font-semibold truncate">{title}</h3>
+          <h3 className="text-sm font-bold truncate">{title}</h3>
           <button
             type="button"
             onClick={onClose}
@@ -45,23 +52,23 @@ export function QrModal({ title, url, onClose }: QrModalProps) {
         </div>
 
         <div className="my-5 flex flex-col items-center gap-3">
-          <div className="rounded-xl border border-[var(--border)] bg-white p-3">
+          <div className="rounded-2xl border-2 border-[var(--cyan)]/30 bg-white p-3.5 shadow-[0_0_32px_-8px_rgba(34,211,238,0.45)]">
             <QRCodeSVG value={url} size={184} level="M" />
           </div>
           <p className="text-xs text-[var(--fg-subtle)] text-center">使用 Shadowrocket / Clash Verge / FlClash 扫码导入</p>
         </div>
 
-        <div className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[11px] font-mono break-all text-[var(--fg-muted)]">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[11px] font-mono break-all text-[var(--fg-muted)]">
           {url}
         </div>
 
         <button
           type="button"
           onClick={copy}
-          className="control-btn mt-4 w-full flex items-center justify-center gap-2 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)] py-2 text-sm font-medium cursor-pointer"
+          className="control-btn btn-primary-glow mt-4 w-full flex items-center justify-center gap-2 py-2.5 text-sm font-semibold cursor-pointer"
         >
-          <Copy className="h-4 w-4" />
-          复制订阅链接
+          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+          <span>{copied ? '已复制链接' : '复制订阅链接'}</span>
         </button>
       </div>
     </div>

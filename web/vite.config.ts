@@ -248,9 +248,12 @@ export default defineConfig({
     target: 'esnext',
     rollupOptions: {
       output: {
-        manualChunks: {
-          charts: ['recharts'],
-          icons: ['lucide-react', 'qrcode.react', 'sonner'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('react-dom') || id.includes('node_modules/react/')) return 'react-vendor'
+          if (id.includes('recharts')) return 'recharts'
+          if (id.includes('d3-') || id.includes('victory-vendor')) return 'd3-vendor'
+          if (id.includes('lucide-react') || id.includes('qrcode.react') || id.includes('sonner')) return 'ui-vendor'
         },
       },
     },

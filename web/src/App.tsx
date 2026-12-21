@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Moon, RefreshCw, Sun } from 'lucide-react'
+import { Loader2, Moon, RefreshCw, Search, Sun } from 'lucide-react'
 import { Toaster } from 'sonner'
+import { CommandPalette } from './components/CommandPalette'
 import { GuideView } from './components/GuideView'
 import { OverviewView } from './components/OverviewView'
 import { PreviewModal } from './components/PreviewModal'
@@ -13,10 +14,10 @@ import { formatRelativeTime } from './lib/constants'
 import type { LinkMode, SummaryData, ViewId } from './types'
 
 const VIEW_TITLES: Record<ViewId, { title: string; subtitle: string }> = {
-  overview: { title: '总览仪表盘', subtitle: 'FreeProxy-sub 单仓统一聚合 · 机场池 · Mihomo 测活 · 外部源健康度' },
-  subscriptions: { title: '订阅中心', subtitle: '一键复制 Clash YAML / Base64 订阅，支持二维码导入与节点预览' },
-  sources: { title: '机场池与源健康', subtitle: '查看 airport/ 域名池、14 天冷却表与上游订阅源体检状态' },
-  guide: { title: '使用与判定规则', subtitle: '客户端导入指南、六重家宽判定标准与 Cloudflare Pages 部署配置' },
+  overview: { title: '总览仪表盘', subtitle: 'FreeProxy-sub 节点情报 · 机场池 · Mihomo 全协议真测' },
+  subscriptions: { title: '订阅中心', subtitle: '一键复制 Clash YAML / Base64 订阅，支持扫码导入与节点预览' },
+  sources: { title: '机场池与源健康', subtitle: '查看 airport/ 域名漏斗、14 天冷却表与上游订阅源延迟体检' },
+  guide: { title: '使用与判定规则', subtitle: '客户端导入指南、六重防伪家宽标准与 Cloudflare Pages 部署配置' },
 }
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
   const [data, setData] = useState<SummaryData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [cmdOpen, setCmdOpen] = useState(false)
   const [qrState, setQrState] = useState<{ title: string; url: string } | null>(null)
   const [previewState, setPreviewState] = useState<{
     title: string
@@ -51,6 +53,17 @@ export default function App() {
 
   useEffect(() => {
     load()
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCmdOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   const toggleTheme = () => {
@@ -81,7 +94,15 @@ export default function App() {
   const updatedLabel = data ? formatRelativeTime(data.updatedAt) : '—'
 
   return (
-    <div className="min-h-screen flex bg-[var(--bg)] text-[var(--fg)]">
+    <div className="relative min-h-screen flex bg-[var(--bg)] text-[var(--fg)]">
+      {/* Ambient aurora + dot-grid backdrop */}
+      <div className="subhub-backdrop" aria-hidden="true">
+        <div className="aurora-orb aurora-orb-1" />
+        <div className="aurora-orb aurora-orb-2" />
+        <div className="aurora-orb aurora-orb-3" />
+        <div className="subhub-grid" />
+      </div>
+
       <Toaster position="top-right" richColors theme={dark ? 'dark' : 'light'} />
 
       <Sidebar
@@ -90,18 +111,32 @@ export default function App() {
         dark={dark}
         onToggleTheme={toggleTheme}
         updatedLabel={updatedLabel}
+        onOpenCommand={() => setCmdOpen(true)}
       />
 
-      <main className="flex-1 min-w-0 pb-20 lg:pb-8">
-        <header className="sticky top-0 z-30 h-16 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-sm px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <main className="relative z-10 flex-1 min-w-0 pb-24 lg:pb-10">
+        <header className="sticky top-0 z-30 h-16 border-b border-[var(--border)] bg-[var(--bg-elevated)] backdrop-blur-xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-semibold tracking-tight truncate">{meta.title}</h1>
+            <h1 className="text-base sm:text-lg font-bold tracking-tight truncate">{meta.title}</h1>
             <p className="hidden sm:block text-xs text-[var(--fg-subtle)] truncate">{meta.subtitle}</p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {data && (
+              <button
+                type="button"
+                onClick={() => setCmdOpen(true)}
+                className="control-btn inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] px-2.5 sm:px-3 py-1.5 text-xs text-[var(--fg-subtle)] cursor-pointer"
+              >
+                <Search className="h-3.5 w-3.5 text-[var(--cyan)]" />
+                <span className="hidden md:inline">搜索订阅或地区…</span>
+                <kbd className="hidden sm:inline rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[10px]">
+                  ⌘K
+                </kbd>
+              </button>
+            )}
             {data?.mode === 'local-preview' && (
-              <span className="hidden sm:inline-flex rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--fg-subtle)]">
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--cyan)]/30 bg-[var(--cyan-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--cyan)]">
                 本地实时预览
               </span>
             )}
@@ -109,7 +144,7 @@ export default function App() {
               type="button"
               onClick={load}
               disabled={loading}
-              className="control-btn inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] px-2.5 py-1.5 text-xs font-medium text-[var(--fg-muted)] cursor-pointer disabled:opacity-60"
+              className="control-btn inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] hover:text-[var(--fg)] px-2.5 py-1.5 text-xs font-medium text-[var(--fg-muted)] cursor-pointer disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">刷新</span>
@@ -127,19 +162,26 @@ export default function App() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           {loading && !data ? (
-            <div className="card p-16 flex flex-col items-center justify-center gap-3 text-sm text-[var(--fg-subtle)]">
-              <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" />
-              正在汇总 3 个仓库的最新数据…
+            <div className="space-y-4">
+              <div className="hero-surface h-48 flex flex-col items-center justify-center gap-3 text-sm text-[var(--fg-subtle)]">
+                <Loader2 className="h-6 w-6 animate-spin text-[var(--cyan)]" />
+                正在同步最新节点情报与订阅池…
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="card h-28 animate-pulse bg-[var(--surface-muted)]" />
+                ))}
+              </div>
             </div>
           ) : error && !data ? (
-            <div className="card p-8 text-center">
+            <div className="card p-10 text-center">
               <p className="text-sm text-[var(--bad)] font-medium">数据加载失败：{error}</p>
               <button
                 type="button"
                 onClick={load}
-                className="control-btn mt-4 bg-[var(--primary)] text-[var(--primary-fg)] px-4 py-2 text-xs font-medium cursor-pointer"
+                className="control-btn btn-primary-glow mt-4 px-5 py-2 text-xs font-semibold cursor-pointer"
               >
-                重试
+                重试连接
               </button>
             </div>
           ) : data ? (
@@ -150,6 +192,8 @@ export default function App() {
                   linkMode={linkMode}
                   onLinkModeChange={setLinkMode}
                   onNavigate={handleNavigate}
+                  onOpenQr={(title, url) => setQrState({ title, url })}
+                  onOpenCommand={() => setCmdOpen(true)}
                   dark={dark}
                 />
               )}
@@ -171,6 +215,17 @@ export default function App() {
         </div>
       </main>
 
+      {data && (
+        <CommandPalette
+          open={cmdOpen}
+          data={data}
+          linkMode={linkMode}
+          dark={dark}
+          onClose={() => setCmdOpen(false)}
+          onNavigate={handleNavigate}
+          onToggleTheme={toggleTheme}
+        />
+      )}
       {qrState && <QrModal title={qrState.title} url={qrState.url} onClose={() => setQrState(null)} />}
       {previewState && (
         <PreviewModal

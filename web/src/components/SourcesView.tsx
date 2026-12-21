@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowUpDown, Loader2, Lock, Search } from 'lucide-react'
+import { ArrowUpDown, Loader2, Lock, Search, Unlock } from 'lucide-react'
 import { fetchPool } from '../lib/api'
 import type { PoolResponse, PoolTab, SummaryData } from '../types'
+import { SpotlightCard } from './SpotlightCard'
 
 interface SourcesViewProps {
   data: SummaryData
 }
 
-const POOL_TABS: Array<{ id: PoolTab; label: string; countKey: keyof SummaryData['aggregator'] }> = [
-  { id: 'valid', label: '有效机场', countKey: 'validDomains' },
-  { id: 'domains', label: '活跃待检池', countKey: 'domains' },
-  { id: 'blocked', label: '14天冷却', countKey: 'blocked' },
-  { id: 'subscribes', label: '健康订阅 (脱敏)', countKey: 'subscribes' },
+const POOL_TABS: Array<{ id: PoolTab; label: string; countKey: keyof SummaryData['aggregator']; color: string }> = [
+  { id: 'valid', label: '有效机场', countKey: 'validDomains', color: 'var(--ok)' },
+  { id: 'domains', label: '活跃待检池', countKey: 'domains', color: 'var(--cyan)' },
+  { id: 'blocked', label: '14天冷却', countKey: 'blocked', color: 'var(--warn)' },
+  { id: 'subscribes', label: '健康订阅 (脱敏)', countKey: 'subscribes', color: 'var(--violet)' },
 ]
 
 export function SourcesView({ data }: SourcesViewProps) {
@@ -60,10 +61,50 @@ export function SourcesView({ data }: SourcesViewProps) {
       })
   }, [data.sources, onlyFailed, query, sortBy])
 
+  const maxElapsed = useMemo(() => Math.max(500, ...(data.sources || []).map((s) => s.elapsed_ms || 0)), [data.sources])
+  const poolMax = Math.max(1, data.aggregator.domains, data.aggregator.blocked, data.aggregator.subscribes, data.aggregator.validDomains)
+
   return (
     <div className="space-y-5 fade-in">
+      {/* Pool funnel strip */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {POOL_TABS.map((t) => {
+          const val = data.aggregator[t.countKey]
+          const pct = Math.max(6, Math.min(100, Math.round((val / poolMax) * 100)))
+          const active = section === 'aggregator' && poolTab === t.id
+          return (
+            <SpotlightCard
+              key={t.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                setSection('aggregator')
+                setPoolTab(t.id)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setSection('aggregator')
+                  setPoolTab(t.id)
+                }
+              }}
+              className={`p-3.5 sm:p-4 cursor-pointer ${active ? 'border-[var(--border-strong)] bg-[var(--primary-soft)]/40' : ''}`}
+            >
+              <div className="flex items-center justify-between gap-2 text-xs text-[var(--fg-subtle)]">
+                <span className="truncate">{t.label}</span>
+                <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: t.color }} />
+              </div>
+              <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums">{val}</div>
+              <div className="mt-2 h-1 w-full rounded-full bg-[var(--surface-muted)] overflow-hidden">
+                <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: t.color }} />
+              </div>
+            </SpotlightCard>
+          )
+        })}
+      </section>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-md border border-[var(--border)] bg-[var(--surface-muted)] p-0.5">
+        <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1">
           <button
             type="button"
             onClick={() => {
@@ -71,10 +112,10 @@ export function SourcesView({ data }: SourcesViewProps) {
               setQuery('')
             }}
             className={`control-btn px-3 py-1.5 text-xs font-medium cursor-pointer ${
-              section === 'aggregator' ? 'bg-[var(--surface)] text-[var(--fg)] shadow-xs' : 'text-[var(--fg-subtle)]'
+              section === 'aggregator' ? 'bg-[var(--surface-solid)] text-[var(--fg)] shadow-sm' : 'text-[var(--fg-subtle)]'
             }`}
           >
-            Aggregator 机场池
+            airport/ 域名池
           </button>
           <button
             type="button"
@@ -83,21 +124,21 @@ export function SourcesView({ data }: SourcesViewProps) {
               setQuery('')
             }}
             className={`control-btn px-3 py-1.5 text-xs font-medium cursor-pointer ${
-              section === 'health' ? 'bg-[var(--surface)] text-[var(--fg)] shadow-xs' : 'text-[var(--fg-subtle)]'
+              section === 'health' ? 'bg-[var(--surface-solid)] text-[var(--fg)] shadow-sm' : 'text-[var(--fg-subtle)]'
             }`}
           >
-            上游源健康度 ({data.totals.sourcesOk}/{data.totals.sourcesTotal})
+            上游源体检 ({data.totals.sourcesOk}/{data.totals.sourcesTotal})
           </button>
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="h-4 w-4 text-[var(--fg-subtle)] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-[var(--cyan)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={section === 'aggregator' ? '筛选域名或日期...' : '筛选源 URL 或错误...'}
-            className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 py-1.5 text-sm focus:outline-none focus:border-[var(--primary)]"
+            placeholder={section === 'aggregator' ? '筛选域名或日期…' : '筛选源 URL 或错误…'}
+            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 py-1.5 text-sm focus:outline-none focus:border-[var(--cyan)]"
           />
         </div>
       </div>
@@ -113,7 +154,7 @@ export function SourcesView({ data }: SourcesViewProps) {
                   onClick={() => setPoolTab(t.id)}
                   className={`control-btn px-2.5 py-1 text-xs font-medium cursor-pointer flex items-center gap-1.5 ${
                     poolTab === t.id
-                      ? 'bg-[var(--surface)] text-[var(--primary)] border border-[var(--border)]'
+                      ? 'bg-[var(--surface-solid)] text-[var(--cyan)] border border-[var(--border-strong)]'
                       : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
                   }`}
                 >
@@ -130,19 +171,20 @@ export function SourcesView({ data }: SourcesViewProps) {
                 }}
                 className="flex flex-wrap items-center gap-2 text-[11px]"
               >
-                <span className="inline-flex items-center gap-1 text-[var(--warn)]">
-                  <Lock className="h-3 w-3" /> {poolData?.keyProtected === false && appliedKey ? '已解锁 (经网关校验)' : '默认脱敏，输入 SUB_KEY 解锁网关视图'}
+                <span className={`inline-flex items-center gap-1 ${poolData?.keyProtected === false && appliedKey ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}>
+                  {poolData?.keyProtected === false && appliedKey ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                  {poolData?.keyProtected === false && appliedKey ? '已解锁 (经网关校验)' : '默认脱敏，输入 SUB_KEY 解锁网关视图'}
                 </span>
                 <input
                   type="password"
                   value={subKey}
                   onChange={(e) => setSubKey(e.target.value)}
                   placeholder="SUB_KEY"
-                  className="w-28 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] focus:outline-none focus:border-[var(--primary)]"
+                  className="w-28 rounded-lg border border-[var(--border)] bg-[var(--surface-solid)] px-2 py-0.5 text-[11px] focus:outline-none focus:border-[var(--cyan)]"
                 />
                 <button
                   type="submit"
-                  className="control-btn px-2 py-0.5 border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] cursor-pointer"
+                  className="control-btn px-2.5 py-0.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg)] hover:border-[var(--cyan)] cursor-pointer"
                 >
                   解锁
                 </button>
@@ -152,7 +194,7 @@ export function SourcesView({ data }: SourcesViewProps) {
 
           {loading ? (
             <div className="py-12 flex items-center justify-center gap-2 text-xs text-[var(--fg-subtle)]">
-              <Loader2 className="h-4 w-4 animate-spin" /> 正在读取池子列表…
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--cyan)]" /> 正在读取池子列表…
             </div>
           ) : (
             <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
@@ -164,7 +206,7 @@ export function SourcesView({ data }: SourcesViewProps) {
                     </tr>
                   ) : (
                     filteredPool.map((item, idx) => (
-                      <tr key={`${item.value}-${idx}`} className="hover:bg-[var(--surface-hover)]">
+                      <tr key={`${item.value}-${idx}`} className="hover:bg-[var(--surface-hover)] transition-colors">
                         <td className="py-2.5 px-4 font-mono text-[var(--fg)] break-all">{item.value}</td>
                         <td className="py-2.5 px-4 text-right whitespace-nowrap text-[var(--fg-subtle)]">{item.meta}</td>
                       </tr>
@@ -183,9 +225,9 @@ export function SourcesView({ data }: SourcesViewProps) {
                 type="checkbox"
                 checked={onlyFailed}
                 onChange={(e) => setOnlyFailed(e.target.checked)}
-                className="accent-[var(--primary)]"
+                className="accent-[var(--cyan)]"
               />
-              仅看失败源 ({data.totals.sourcesFailed})
+              仅看异常源 ({data.totals.sourcesFailed})
             </label>
             <div className="inline-flex items-center gap-1.5 text-xs">
               <ArrowUpDown className="h-3.5 w-3.5 text-[var(--fg-subtle)]" />
@@ -193,7 +235,7 @@ export function SourcesView({ data }: SourcesViewProps) {
                 [
                   ['count', '按节点数'],
                   ['elapsed', '按耗时'],
-                  ['status', '失败优先'],
+                  ['status', '异常优先'],
                 ] as const
               ).map(([s, label]) => (
                 <button
@@ -201,7 +243,7 @@ export function SourcesView({ data }: SourcesViewProps) {
                   type="button"
                   onClick={() => setSortBy(s)}
                   className={`control-btn px-2 py-1 cursor-pointer ${
-                    sortBy === s ? 'bg-[var(--surface)] text-[var(--primary)] border border-[var(--border)]' : 'text-[var(--fg-subtle)]'
+                    sortBy === s ? 'bg-[var(--surface-solid)] text-[var(--cyan)] border border-[var(--border-strong)]' : 'text-[var(--fg-subtle)]'
                   }`}
                 >
                   {label}
@@ -212,35 +254,46 @@ export function SourcesView({ data }: SourcesViewProps) {
 
           <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="sticky top-0 bg-[var(--surface-muted)] border-b border-[var(--border)] text-[11px] text-[var(--fg-subtle)]">
+              <thead className="sticky top-0 bg-[var(--surface-solid)] border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--fg-subtle)] z-10">
                 <tr>
                   <th className="py-2.5 px-4">源标识</th>
                   <th className="py-2.5 px-4">状态</th>
                   <th className="py-2.5 px-4 text-right">原始节点</th>
-                  <th className="py-2.5 px-4 text-right">耗时</th>
+                  <th className="py-2.5 px-4 w-36 text-right">耗时</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {sortedSources.map((s, idx) => (
-                  <tr key={`${s.url}-${idx}`} className="hover:bg-[var(--surface-hover)]">
-                    <td className="py-2.5 px-4 font-mono max-w-[360px] truncate" title={s.url}>
-                      {s.url}
-                    </td>
-                    <td className="py-2.5 px-4 whitespace-nowrap">
-                      {s.ok ? (
-                        <span className="inline-flex rounded-full bg-[var(--ok-soft)] text-[var(--ok)] px-2 py-0.5 font-medium">
-                          HTTP {s.status_code || 200}
-                        </span>
-                      ) : (
-                        <span className="inline-flex rounded-full bg-[var(--bad-soft)] text-[var(--bad)] px-2 py-0.5 font-medium">
-                          {s.error || `HTTP ${s.status_code || '?'}`}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-4 text-right font-mono tabular-nums">{s.raw_count.toLocaleString()}</td>
-                    <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[var(--fg-subtle)]">{s.elapsed_ms} ms</td>
-                  </tr>
-                ))}
+                {sortedSources.map((s, idx) => {
+                  const latPct = Math.max(4, Math.min(100, Math.round(((s.elapsed_ms || 0) / maxElapsed) * 100)))
+                  const latColor = (s.elapsed_ms || 0) > 8000 ? 'var(--bad)' : (s.elapsed_ms || 0) > 3000 ? 'var(--warn)' : 'var(--ok)'
+                  return (
+                    <tr key={`${s.url}-${idx}`} className="hover:bg-[var(--surface-hover)] transition-colors">
+                      <td className="py-2.5 px-4 font-mono max-w-[360px] truncate" title={s.url}>
+                        {s.url}
+                      </td>
+                      <td className="py-2.5 px-4 whitespace-nowrap">
+                        {s.ok ? (
+                          <span className="inline-flex rounded-full bg-[var(--ok-soft)] text-[var(--ok)] px-2 py-0.5 font-medium">
+                            HTTP {s.status_code || 200}
+                          </span>
+                        ) : (
+                          <span className="inline-flex rounded-full bg-[var(--bad-soft)] text-[var(--bad)] px-2 py-0.5 font-medium">
+                            {s.error || `HTTP ${s.status_code || '?'}`}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-mono tabular-nums font-medium">{s.raw_count.toLocaleString()}</td>
+                      <td className="py-2.5 px-4">
+                        <div className="flex items-center justify-end gap-2">
+                          <span className="font-mono tabular-nums text-[var(--fg-subtle)]">{s.elapsed_ms}ms</span>
+                          <div className="hidden sm:block h-1.5 w-12 rounded-full bg-[var(--surface-muted)] overflow-hidden">
+                            <div className="h-full rounded-full" style={{ width: `${latPct}%`, backgroundColor: latColor }} />
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>

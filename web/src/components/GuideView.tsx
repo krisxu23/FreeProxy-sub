@@ -1,15 +1,29 @@
-import { CheckCircle2, Cloud, ExternalLink, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
+import { Check, CheckCircle2, Cloud, Copy, ExternalLink, ShieldCheck } from 'lucide-react'
+import { toast } from 'sonner'
 import { CLIENT_GUIDES, REPO_LINKS, RESIDENTIAL_SIGNALS } from '../lib/constants'
+import { SpotlightCard } from './SpotlightCard'
+
+const DEPLOY_SNIPPET = `Root directory: web\nBuild command: npm run build\nOutput directory: dist`
 
 export function GuideView() {
+  const [copied, setCopied] = useState(false)
+
+  const copyDeploy = async () => {
+    await navigator.clipboard.writeText(DEPLOY_SNIPPET)
+    setCopied(true)
+    toast.success('已复制 Cloudflare Pages 构建参数')
+    setTimeout(() => setCopied(false), 1600)
+  }
+
   return (
     <div className="space-y-6 fade-in">
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {CLIENT_GUIDES.map((g) => (
-          <div key={g.name} className="card p-5">
+          <SpotlightCard key={g.name} className="p-5">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className="text-sm font-semibold">{g.name}</h2>
-              <span className="rounded-full bg-[var(--primary-soft)] text-[var(--primary)] px-2.5 py-0.5 text-[11px] font-medium">
+              <h2 className="text-sm font-bold">{g.name}</h2>
+              <span className="rounded-full bg-[var(--cyan-soft)] text-[var(--cyan)] px-2.5 py-0.5 text-[11px] font-medium">
                 {g.format}
               </span>
             </div>
@@ -18,50 +32,70 @@ export function GuideView() {
                 <li key={s}>{s}</li>
               ))}
             </ol>
-          </div>
+          </SpotlightCard>
         ))}
       </section>
 
-      <section className="card p-5">
+      <section className="card p-5 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
-          <ShieldCheck className="h-4 w-4 text-[var(--ok)]" />
-          <h2 className="text-sm font-semibold">家宽六重判定信号（宁缺毋滥）</h2>
+          <ShieldCheck className="h-4.5 w-4.5 text-[var(--ok)]" />
+          <h2 className="text-sm font-bold">家宽六重判定流水线（宁缺毋滥）</h2>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {RESIDENTIAL_SIGNALS.map((sig) => (
-            <div key={sig.step} className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3.5">
-              <div className="font-mono text-[11px] text-[var(--primary)] font-semibold">{sig.step}</div>
-              <div className="text-sm font-medium mt-1">{sig.title}</div>
+            <SpotlightCard key={sig.step} className="p-4 bg-[var(--surface-muted)]">
+              <div className="inline-flex rounded-lg bg-[var(--primary-soft)] px-2 py-0.5 font-mono text-[11px] text-[var(--cyan)] font-bold">
+                STEP {sig.step}
+              </div>
+              <div className="text-sm font-semibold mt-2">{sig.title}</div>
               <p className="text-xs text-[var(--fg-subtle)] mt-1 leading-relaxed">{sig.desc}</p>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       </section>
 
-      <section className="card p-5">
-        <div className="flex items-center gap-2 mb-3">
-          <Cloud className="h-4 w-4 text-[var(--primary)]" />
-          <h2 className="text-sm font-semibold">Cloudflare Pages 一键部署参数</h2>
+      <section className="hero-surface p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            <Cloud className="h-4.5 w-4.5 text-[var(--cyan)]" />
+            <h2 className="text-sm font-bold">Cloudflare Pages 原生持续部署</h2>
+          </div>
+          <button
+            type="button"
+            onClick={copyDeploy}
+            className="control-btn inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface-solid)] hover:border-[var(--cyan)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-[var(--ok)]" /> : <Copy className="h-3.5 w-3.5" />}
+            <span>{copied ? '已复制' : '复制参数'}</span>
+          </button>
         </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3.5 space-y-1.5 font-mono">
-            <div><span className="text-[var(--fg-subtle)]">Root directory:</span> web</div>
-            <div><span className="text-[var(--fg-subtle)]">Build command:</span> npm run build</div>
-            <div><span className="text-[var(--fg-subtle)]">Output directory:</span> dist</div>
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 space-y-1.5 font-mono">
+            <div><span className="text-[var(--fg-subtle)]">Root directory:</span> <span className="text-[var(--cyan)]">web</span></div>
+            <div><span className="text-[var(--fg-subtle)]">Build command:</span> <span className="text-[var(--cyan)]">npm run build</span></div>
+            <div><span className="text-[var(--fg-subtle)]">Output directory:</span> <span className="text-[var(--cyan)]">dist</span></div>
           </div>
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3.5 space-y-1.5 text-[var(--fg-muted)]">
-            <div className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-[var(--ok)]" /> 可选变量 <code className="font-mono">SUB_KEY</code>：给订阅链接与机场列表加口令</div>
-            <div className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-[var(--ok)]" /> 可选变量 <code className="font-mono">GITHUB_TOKEN</code>：将来转私有仓库时零改码启用</div>
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 space-y-2 text-[var(--fg-muted)]">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--ok)] shrink-0" />
+              <span>可选 <code className="font-mono text-[var(--fg)]">SUB_KEY</code>：为订阅网关与机场视图加口令</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--ok)] shrink-0" />
+              <span>可选 <code className="font-mono text-[var(--fg)]">GITHUB_TOKEN</code>：切换私有仓库时零改码启用</span>
+            </div>
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-3 text-xs">
+
+        <div className="mt-4 flex flex-wrap gap-2.5 text-xs">
           {Object.entries(REPO_LINKS).map(([k, href]) => (
             <a
               key={k}
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="control-btn inline-flex items-center gap-1.5 border border-[var(--border)] px-3 py-1.5 text-[var(--fg-muted)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              className="control-btn inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface-solid)] px-3 py-1.5 text-[var(--fg-muted)] hover:border-[var(--cyan)] hover:text-[var(--cyan)]"
             >
               <span>{k}</span>
               <ExternalLink className="h-3 w-3" />
