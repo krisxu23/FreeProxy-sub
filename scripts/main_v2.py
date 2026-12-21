@@ -4035,16 +4035,18 @@ def generate_subscribe_svg(
             f'<text x="{x + 164}" y="108" text-anchor="middle" fill="{accent}" font-size="42" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">{value}</text>'
             f'<text x="{x + 164}" y="140" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(note)}</text>'
         )
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 196" width="1100" height="196" role="img" aria-label="FreeProxy-sub Subscription Summary">
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 210" width="1100" height="210" role="img" aria-label="FreeProxy-sub Subscription Summary">
   <defs>
     <linearGradient id="sumBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#060b16"/>
       <stop offset="100%" stop-color="#0b1224"/>
     </linearGradient>
   </defs>
-  <rect x="0.5" y="0.5" width="1099" height="195" rx="18" fill="url(#sumBg)" stroke="#38bdf8" stroke-opacity="0.2"/>
+  <rect x="0.5" y="0.5" width="1099" height="209" rx="18" fill="url(#sumBg)" stroke="#38bdf8" stroke-opacity="0.2"/>
   {"".join(card_rows)}
-  <text x="48" y="180" fill="#64748b" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">🕒 {_xml_esc(updated_utc)} · 覆盖 {country_cnt} 地区</text>
+  <rect x="24" y="168" width="1052" height="30" rx="8" fill="#1e293b" fill-opacity="0.8"/>
+  <text x="48" y="188" fill="#f1f5f9" font-size="14.5" font-weight="600" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">🕒 最近更新 {_xml_esc(updated_utc)}</text>
+  <text x="1052" y="188" text-anchor="end" fill="#67e8f9" font-size="14.5" font-weight="600" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">覆盖 {country_cnt} 个地区</text>
 </svg>
 """
     with open(out_path, "w", encoding="utf-8") as f:
@@ -4357,18 +4359,21 @@ def update_readme(total_count, res_count, airport_count=0):
 </div>
 
 <div align="center">
+  <b>🚀 全量总池</b><br />
   <a href="{cdn_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-06b6d4?style=flat-square" alt="Clash CDN" /></a>
   <a href="{raw_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Clash Raw" /></a>
   <a href="{cdn_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-CDN-3b82f6?style=flat-square" alt="Base64 CDN" /></a>
   <a href="{raw_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Base64 Raw" /></a><br />
-  <a href="{cdn_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Res-Clash-CDN-10b981?style=flat-square" alt="Res Clash CDN" /></a>
-  <a href="{raw_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Res-Clash-Raw-334155?style=flat-square" alt="Res Clash Raw" /></a>
-  <a href="{cdn_base}/residential.txt"><img src="https://img.shields.io/badge/Res-Base64-CDN-059669?style=flat-square" alt="Res Base64 CDN" /></a>
-  <a href="{raw_base}/residential.txt"><img src="https://img.shields.io/badge/Res-Base64-Raw-334155?style=flat-square" alt="Res Base64 Raw" /></a><br />
-  <a href="{cdn_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Air-Clash-CDN-8b5cf6?style=flat-square" alt="Airport Clash CDN" /></a>
-  <a href="{raw_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Air-Clash-Raw-334155?style=flat-square" alt="Airport Clash Raw" /></a>
-  <a href="{cdn_base}/airport.txt"><img src="https://img.shields.io/badge/Air-Base64-CDN-7c3aed?style=flat-square" alt="Airport Base64 CDN" /></a>
-  <a href="{raw_base}/airport.txt"><img src="https://img.shields.io/badge/Air-Base64-Raw-334155?style=flat-square" alt="Airport Base64 Raw" /></a><br />
+  <b>🏠 家宽专区</b><br />
+  <a href="{cdn_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-10b981?style=flat-square" alt="Res Clash CDN" /></a>
+  <a href="{raw_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Res Clash Raw" /></a>
+  <a href="{cdn_base}/residential.txt"><img src="https://img.shields.io/badge/Base64-CDN-059669?style=flat-square" alt="Res Base64 CDN" /></a>
+  <a href="{raw_base}/residential.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Res Base64 Raw" /></a><br />
+  <b>🛫 机场专线</b><br />
+  <a href="{cdn_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-8b5cf6?style=flat-square" alt="Airport Clash CDN" /></a>
+  <a href="{raw_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Airport Clash Raw" /></a>
+  <a href="{cdn_base}/airport.txt"><img src="https://img.shields.io/badge/Base64-CDN-7c3aed?style=flat-square" alt="Airport Base64 CDN" /></a>
+  <a href="{raw_base}/airport.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Airport Base64 Raw" /></a><br />
   <sub>推荐使用 <a href="{console_url}"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
 </div>
 
