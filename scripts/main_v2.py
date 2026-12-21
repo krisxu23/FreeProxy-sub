@@ -4106,15 +4106,15 @@ def update_readme(total_count, res_count, airport_count=0):
     if popular_codes:
         sections.append("### ⭐ 常用热门地区\n\n" + render_table(popular_codes, "by-country"))
     if ap_codes:
-        sections.append("### 🌏 亚洲与大洋洲 (Asia-Pacific)\n\n" + render_table(ap_codes, "by-country"))
+        sections.append(f"<details>\n<summary><b>🌏 亚洲与大洋洲 (Asia-Pacific · {len(ap_codes)} 地区)</b></summary>\n\n" + render_table(ap_codes, "by-country") + "\n\n</details>")
     if eu_codes:
-        sections.append("### 🇪🇺 欧洲地区 (Europe)\n\n" + render_table(eu_codes, "by-country"))
+        sections.append(f"<details>\n<summary><b>🇪🇺 欧洲地区 (Europe · {len(eu_codes)} 地区)</b></summary>\n\n" + render_table(eu_codes, "by-country") + "\n\n</details>")
     if am_codes:
-        sections.append("### 🌎 美洲地区 (Americas)\n\n" + render_table(am_codes, "by-country"))
+        sections.append(f"<details>\n<summary><b>🌎 美洲地区 (Americas · {len(am_codes)} 地区)</b></summary>\n\n" + render_table(am_codes, "by-country") + "\n\n</details>")
     if mea_codes:
-        sections.append("### 🌍 中东与非洲 (Middle East & Africa)\n\n" + render_table(mea_codes, "by-country"))
+        sections.append(f"<details>\n<summary><b>🌍 中东与非洲 (Middle East & Africa · {len(mea_codes)} 地区)</b></summary>\n\n" + render_table(mea_codes, "by-country") + "\n\n</details>")
     if other_codes:
-        sections.append("### 🌐 其他地区 (Other)\n\n" + render_table(other_codes, "by-country"))
+        sections.append(f"<details>\n<summary><b>🌐 其他地区 (Other · {len(other_codes)} 地区)</b></summary>\n\n" + render_table(other_codes, "by-country") + "\n\n</details>")
     normal_sections = "\n\n".join(sections) if sections else render_table([], "by-country")
 
     airport_pool_dir = os.path.join(BASEDIR, "output", "airport-pool")
@@ -4132,19 +4132,67 @@ def update_readme(total_count, res_count, airport_count=0):
     pool_valid_cnt = _count_plain_lines("valid-domains.txt")
     pool_active_cnt = _count_plain_lines("domains.txt")
     pool_blocked_cnt = _count_plain_lines("blocked-domains.txt")
+    updated_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    country_cnt = len(normal_counts)
+    console_url = os.environ.get("SUBHUB_CONSOLE_URL", "https://freeproxy-sub.bursaonline.eu.org/").strip() or "https://freeproxy-sub.bursaonline.eu.org/"
     vpngate_line = (
         f"| 🏠 **Mihomo 链式家宽专线 (含 VPN Gate)** | `{res_count}` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential-mihomo.yaml) | [官方 Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/residential-mihomo.yaml) |\n"
         if FREESUB_ENABLE_VPNGATE
         else ""
     )
 
-    readme = f"""# FreeProxy-sub
+    readme = f"""<div align="center">
 
-一体化免费代理与机场订阅自动聚合仓库：内置 **机场发现/自动注册池 (`airport/`)**、**Mihomo 真隧道测活导出 (`scripts/`)** 与 **Cloudflare Pages 统一控制台 (`web/`)**，全流程通过 GitHub Actions 自动运行，零服务器维护。
+<a href="{console_url}">
+  <img src="./assets/banner.svg" alt="FreeProxy-sub — 一体化免费代理与机场订阅控制台" width="100%" />
+</a>
 
-> **命名规范**：`国旗 地区 序号 (家宽)`（普通节点不带后缀）
-> **测活标准**：由 `Mihomo {MIHOMO_VERSION}` 建立真实代理隧道，完成 HTTPS 双向握手 + 真实出口 IP 识别 + Cloudflare 2.5MB 限速下载断流检测（≥ 70KB/s）+ TLS 证书防 MITM 校验 + UDP/DNS 连通探测。
-> **协议支持**：VLESS (Reality/Vision) · VMESS · Trojan · Shadowsocks · Hysteria2 · TUIC · AnyTLS（已默认停用 VPN Gate OpenVPN，所有节点兼容主流直连客户端）。
+<br />
+
+[![Live Console](https://img.shields.io/badge/LIVE%20CONSOLE-SubHub-06b6d4?style=for-the-badge&logo=cloudflarepages&logoColor=white)]({console_url})
+[![Update Subscriptions](https://img.shields.io/github/actions/workflow/status/{repo_name}/update.yml?branch=main&label=UPDATE%20PIPELINE&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/{repo_name}/actions/workflows/update.yml)
+[![Airport Pool](https://img.shields.io/github/actions/workflow/status/{repo_name}/airport.yml?branch=main&label=AIRPORT%20POOL&style=for-the-badge&logo=telegram&logoColor=white)](https://github.com/{repo_name}/actions/workflows/airport.yml)
+[![Mihomo](https://img.shields.io/badge/KERNEL-MIHOMO%20{MIHOMO_VERSION}-3b82f6?style=for-the-badge)](https://github.com/MetaCubeX/mihomo)
+
+**每小时真隧道测活 · 每日 4 分片自动注册机场 · 六重信号严筛家宽 · 零服务器全自动运行**
+
+[🌐 在线控制台]({console_url}) &nbsp;·&nbsp; [📌 总订阅链接](#-全部节点总订阅链接) &nbsp;·&nbsp; [🏠 家宽专区](#-按照家宽分类节点订阅-住宅-ip-专区) &nbsp;·&nbsp; [🛫 机场专线](#-按照机场分类节点订阅-独立提取专区) &nbsp;·&nbsp; [🗺️ 地区订阅](#-按照国家分类节点订阅-非家宽数据中心节点) &nbsp;·&nbsp; [☁️ 一键部署](#-cloudflare-pages-统一控制台部署-web)
+
+</div>
+
+---
+
+## ⚡ 实时数据快照
+
+| 🌐 真隧道存活节点 | 🏠 精选家宽节点 | 🛫 机场专线节点 | 📡 健康机场订阅 | 🗺️ 覆盖地区 | 🕒 最近生成 |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **`{total_count}`** | **`{res_total}`** | **`{airport_count}`** | **`{pool_subs_cnt}`** | **`{country_cnt}`** | `{updated_utc}` |
+
+> [!TIP]
+> 推荐使用全新深空极光控制台 **[SubHub]({console_url})** —— 支持 **`Ctrl+K` 全局搜索订阅**、**一键切换 CF 短链 / jsDelivr / Raw**、**二维码扫码导入**、**实时节点预览** 与 **上游源延迟体检**。
+
+---
+
+## 🏗️ 全链路自动化架构
+
+```mermaid
+flowchart LR
+    A["ProxyNodeHub<br/>公开聚合源"] --> D["scripts/main_v2.py<br/>Mihomo {MIHOMO_VERSION} 真测"]
+    B["TG 频道 / 博客海选<br/>freemason6 · wxdy666"] --> C["airport/ 4 分片并发<br/>多邮箱注册 + 直发校验"]
+    C -->|"health &amp; 14d TTL"| P["output/airport-pool/<br/>{pool_subs_cnt} 健康订阅"]
+    P --> D
+    D -->|"HTTPS · 2.5MB 测速 · 防 MITM · UDP/DNS"| E["六重信号家宽判定<br/>ip-api · ASN · rDNS · 风控"]
+    E --> F["output/ 多格式产物<br/>Clash YAML · Base64 TXT"]
+    F --> G["jsDelivr CDN / Raw"]
+    F --> H["SubHub 控制台<br/>Cloudflare Pages"]
+```
+
+<table>
+  <tr>
+    <td width="50%"><b>🔐 安全与测活标准</b><br />由 <code>Mihomo {MIHOMO_VERSION}</code> 建立真实代理隧道，完成 HTTPS 双向握手、出口 IP 识别、2.5MB 限速下载断流检测（≥ 70KB/s）、TLS 防 MITM 校验与 UDP/DNS 探测。</td>
+    <td width="50%"><b>🧩 全协议客户端兼容</b><br /><code>VLESS (Reality/Vision)</code> · <code>VMESS</code> · <code>Trojan</code> · <code>Shadowsocks</code> · <code>Hysteria2</code> · <code>TUIC</code> · <code>AnyTLS</code>（已默认停用 VPN Gate OpenVPN，开箱即用）。</td>
+  </tr>
+</table>
 
 ---
 
@@ -4163,7 +4211,8 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ## 🏠 按照家宽分类节点订阅 (住宅 IP 专区)
 
-> 家宽判定六重信号：① `ip-api.com` `hosting` / `proxy` / `mobile` 字段 ② Cloudflare / 主流 CDN Anycast 网段比对 ③ MaxMind GeoLite2 ASN 黑白名单 ④ ISP / rDNS 特征复核（复用 `ip-api` `reverse` + 缓存 DoH PTR，避免法定名称误杀）⑤ `ipapi.is` 交叉核验 ⑥ Scamalytics 风控评分（fraud ≥ 75 降级，≥ 90 剔除）。
+> [!IMPORTANT]
+> **六重家宽防伪信号（宁缺毋滥）**：① `ip-api.com` `hosting/proxy/mobile` 标志 ② Cloudflare / 主流 CDN Anycast 网段比对 ③ MaxMind GeoLite2 ASN 黑白名单 ④ ISP / rDNS 特征复核（防止法定名称误杀） ⑤ `ipapi.is` 独立交叉核验 ⑥ Scamalytics 风控评分（fraud ≥ 75 降级，≥ 90 剔除）。
 
 | 家宽地区 | 节点数 | Base64 订阅 (V2RayN/小火箭) | Mihomo / Clash 专属订阅 |
 | :--- | :---: | :---: | :---: |
@@ -4173,7 +4222,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ## 🛫 按照机场分类节点订阅 (独立提取专区)
 
-> 来源为同仓内置的 `airport/` 流水线产出的 **`output/airport-pool/subscribes.txt`**（当前 `{pool_subs_cnt}` 条健康订阅 / `{pool_valid_cnt}` 个有效域名 / `{pool_active_cnt}` 个活跃待检 / `{pool_blocked_cnt}` 个 14 天冷却中），经同样的 `Mihomo {MIHOMO_VERSION}` 真隧道测活与风控过滤。**这些节点仍同时包含在上方总订阅 (`clash.yaml` / `v2ray.txt`) 中**，此处单独列出方便按需复制。
+> 机场池实时漏斗：活跃待检 **`{pool_active_cnt}`** → 有效域名 **`{pool_valid_cnt}`** · 健康订阅 **`{pool_subs_cnt}`** · 14 天冷却 **`{pool_blocked_cnt}`**（来源 `output/airport-pool/subscribes.txt`，所有机场节点仍同时包含在上方总订阅中）。
 
 | 机场地区 | 节点数 | Base64 订阅 (V2RayN/小火箭) | Mihomo / Clash 专属订阅 |
 | :--- | :---: | :---: | :---: |
@@ -4187,13 +4236,14 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ---
 
-## 🗂️ 仓库结构与自动化流水线
+## 🗂️ 仓库结构与调度策略
 
 ```text
 FreeProxy-sub/
-├── airport/                  # 机场官网海选、5 家临时邮箱自动注册、TG 直发订阅校验与健康体检
-├── scripts/                  # Mihomo 真隧道测活、6 重家宽判定与多格式订阅导出
-├── web/                      # 统一 Web 控制台 + Cloudflare Pages Functions（支持短链/脱敏/可选口令）
+├── assets/                   # 自托管 README 深空极光 SVG Banner & Footer
+├── airport/                  # 机场海选、多邮箱自动注册、TG 直发校验与 14 天冷却池
+├── scripts/                  # Mihomo 真隧道测活、6 重家宽判定与多格式导出
+├── web/                      # SubHub 控制台 + Cloudflare Pages Functions（短链/脱敏/⌘K）
 ├── output/
 │   ├── airport-pool/         # subscribes.txt / domains.txt / valid-domains.txt / blocked-domains.txt
 │   ├── residential*          # 家宽总包与按国家订阅
@@ -4203,29 +4253,29 @@ FreeProxy-sub/
 └── .github/workflows/
     ├── airport.yml           # 每日 03:15 (北京时间) 4 分片注册；每周一 00:00 刷新海选 + TG 直发校验
     ├── update.yml            # 每小时 :10 (UTC) 读取本地 airport-pool + ProxyNodeHub 测活导出
-    └── cleanup-runs.yml      # 自动清理旧 Actions 运行记录
+    └── cleanup-runs.yml      # 按工作流各保留最新 3 条已完成运行记录
 ```
-
-### 外部公开原料源
-* [krisxu23/ProxyNodeHub](https://github.com/krisxu23/ProxyNodeHub)：只读拉取 `output/subscriptions.txt`（公开节点/订阅聚合）。
-* 机场海选来源：`jichang_list`、`freemason6`、`lanren_6688`、`wxdy666`（Telegram 公开频道，同时对直发订阅做格式/过期/余量校验直通）、`hwanz`、`ccbaohe`、`maomeng`、`askahh`、`ygpy`；可通过 Actions Variable `TG_DISCOVER_CHANNELS` 自定义频道列表。
 
 ---
 
 ## ☁️ Cloudflare Pages 统一控制台部署 (`web/`)
 
-仓库已内置基于 React + Tailwind CSS + Pages Functions 的统一网站（总览、订阅中心、二维码导入、节点预览、机场池脱敏与源健康度），无需自建服务器或手写 Worker：
+仓库已内置 React + Vite + Tailwind CSS v4 + Pages Functions 统一控制台，连接 GitHub 后仅监听 `web/*` 改动自动构建（不会因每小时 `output/` 提交浪费构建额度）：
 
-1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → 连接 `{repo_name}`。
-2. 构建配置：
-   * **Root directory**：`web`
-   * **Build command**：`npm run build`
-   * **Build output directory**：`dist`
-3. 可选环境变量：
-   * `SUB_KEY`：为 `/sub/*` 订阅短链及机场订阅完整链接启用口令保护（`/sub/raw/aggregator` 始终强制校验 `SUB_KEY`）。
-   * `GITHUB_TOKEN`：以后若将本仓库设为 **Private**，填入只读 PAT 即可零改码继续使用。
+| 配置项 | 值 |
+| :--- | :--- |
+| **Root directory** | `web` |
+| **Build command** | `npm run build` |
+| **Build output directory** | `dist` |
+| **可选环境变量 `SUB_KEY`** | 为 `/sub/*` 订阅短链及机场列表接口启用口令保护（`/sub/raw/aggregator` 始终强制校验） |
+| **可选环境变量 `GITHUB_TOKEN`** | 未来若将仓库设为 **Private**，填入只读 PAT 即可零改码启用 |
 
-详细说明见 [web/README.md](web/README.md)。
+> [!NOTE]
+> **公开仓库边界说明**：本仓库为公开仓库时，`output/airport-pool/subscribes.txt` 中的原始订阅直链在 `raw.githubusercontent.com` 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。外部原料来源：[krisxu23/ProxyNodeHub](https://github.com/krisxu23/ProxyNodeHub) 及公开 Telegram 频道（可通过 `TG_DISCOVER_CHANNELS` 自定义）。详细说明见 [web/README.md](web/README.md)。
+
+<div align="center">
+  <img src="./assets/footer.svg" alt="FreeProxy-sub Footer" width="100%" />
+</div>
 """
     with open(os.path.join(BASEDIR, "README.md"), "w", encoding="utf-8") as f:
         f.write(readme)
