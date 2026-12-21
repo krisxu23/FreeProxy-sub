@@ -97,17 +97,6 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇧🇬 保加利亚 (Bulgaria) 03
-  server: 82.22.99.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇬 保加利亚 (Bulgaria) 04
   server: 82.22.99.7
   port: 52014
   udp: true
@@ -120,6 +109,17 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
+- name: 🇧🇬 保加利亚 (Bulgaria) 04
+  server: 82.22.99.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇧🇬 保加利亚 (Bulgaria) 05
   server: 195.123.226.21
   port: 443
@@ -134,19 +134,6 @@ proxies:
   servername: gateway.icloud.com
   client-fingerprint: firefox
 - name: 🇧🇬 保加利亚 (Bulgaria) 06
-  server: 195.123.226.21
-  port: 443
-  udp: true
-  type: vless
-  uuid: 6589c320-db68-43cd-a273-b46299bab355
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
-    short-id: 77bb0d07bddbc832
-  servername: gateway.icloud.com
-  client-fingerprint: random
-- name: 🇧🇬 保加利亚 (Bulgaria) 07
   server: 195.123.227.30
   port: 4443
   udp: true
@@ -213,7 +200,6 @@ proxy-groups:
   - 🇧🇬 保加利亚 (Bulgaria) 04
   - 🇧🇬 保加利亚 (Bulgaria) 05
   - 🇧🇬 保加利亚 (Bulgaria) 06
-  - 🇧🇬 保加利亚 (Bulgaria) 07
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -317,7 +303,6 @@ proxy-groups:
   - 🇧🇬 保加利亚 (Bulgaria) 04
   - 🇧🇬 保加利亚 (Bulgaria) 05
   - 🇧🇬 保加利亚 (Bulgaria) 06
-  - 🇧🇬 保加利亚 (Bulgaria) 07
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -337,7 +322,6 @@ proxy-groups:
   - 🇧🇬 保加利亚 (Bulgaria) 04
   - 🇧🇬 保加利亚 (Bulgaria) 05
   - 🇧🇬 保加利亚 (Bulgaria) 06
-  - 🇧🇬 保加利亚 (Bulgaria) 07
 rule-providers:
   private:
     type: http

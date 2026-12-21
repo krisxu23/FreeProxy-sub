@@ -83,32 +83,6 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🌐 其他地区 (Other) 01 (机场)
-  server: 85.90.197.220
-  port: 443
-  udp: true
-  type: vless
-  uuid: 8f704ed6-9a1a-4d04-94dd-1bff501716de
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: biNcdU5mywtNw-KyPpLHindBxdEyAolT1WJ26N0b7y4
-    short-id: 94acb54627612d43
-  servername: www.cloudflare.com
-  client-fingerprint: ios
-- name: 🌐 其他地区 (Other) 02 (机场)
-  server: 85.90.197.220
-  port: 443
-  udp: true
-  type: vless
-  uuid: 8f704ed6-9a1a-4d04-94dd-1bff501716de
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: biNcdU5mywtNw-KyPpLHindBxdEyAolT1WJ26N0b7y4
-    short-id: 94acb54627612d43
-  servername: www.cloudflare.com
-  client-fingerprint: ios
-- name: 🌐 其他地区 (Other) 03 (机场)
   server: uk1.connectsuite.org
   port: 443
   udp: true
@@ -117,7 +91,7 @@ proxies:
   tls: true
   servername: uk1.connectsuite.org
   skip-cert-verify: false
-  client-fingerprint: safari
+  client-fingerprint: edge
   network: ws
   ws-opts:
     path: /cdn-cgi/ws
@@ -170,8 +144,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
   - 🌐 其他地区 (Other) 01 (机场)
-  - 🌐 其他地区 (Other) 02 (机场)
-  - 🌐 其他地区 (Other) 03 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -270,8 +242,6 @@ proxy-groups:
   proxies:
   - 其他节点-自动选择
   - 🌐 其他地区 (Other) 01 (机场)
-  - 🌐 其他地区 (Other) 02 (机场)
-  - 🌐 其他地区 (Other) 03 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -286,8 +256,6 @@ proxy-groups:
   name: 其他节点-自动选择
   proxies:
   - 🌐 其他地区 (Other) 01 (机场)
-  - 🌐 其他地区 (Other) 02 (机场)
-  - 🌐 其他地区 (Other) 03 (机场)
 rule-providers:
   private:
     type: http
