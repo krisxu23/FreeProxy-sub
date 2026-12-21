@@ -49,6 +49,6 @@ export async function onRequestGet({ env }) {
       120,
     )
   } catch (err) {
-    return jsonResponse({ error: String(err) }, 502, 10)
+    return jsonResponse({ error: err?.message || 'Upstream fetch failed' }, 502, 10, true)
   }
 }

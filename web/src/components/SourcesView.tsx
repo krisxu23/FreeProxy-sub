@@ -20,6 +20,8 @@ export function SourcesView({ data }: SourcesViewProps) {
   const [poolData, setPoolData] = useState<PoolResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [query, setQuery] = useState('')
+  const [subKey, setSubKey] = useState('')
+  const [appliedKey, setAppliedKey] = useState('')
   const [sortBy, setSortBy] = useState<'count' | 'elapsed' | 'status'>('count')
   const [onlyFailed, setOnlyFailed] = useState(false)
 
@@ -27,7 +29,7 @@ export function SourcesView({ data }: SourcesViewProps) {
     if (section !== 'aggregator') return
     let alive = true
     setLoading(true)
-    fetchPool(poolTab)
+    fetchPool(poolTab, poolTab === 'subscribes' ? appliedKey : '')
       .then((res) => {
         if (alive) setPoolData(res)
       })
@@ -40,7 +42,7 @@ export function SourcesView({ data }: SourcesViewProps) {
     return () => {
       alive = false
     }
-  }, [poolTab, section])
+  }, [poolTab, section, appliedKey])
 
   const filteredPool = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -121,9 +123,30 @@ export function SourcesView({ data }: SourcesViewProps) {
               ))}
             </div>
             {poolTab === 'subscribes' && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--warn)]">
-                <Lock className="h-3 w-3" /> Token 已默认脱敏，部署后通过 SUB_KEY 解锁
-              </span>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  setAppliedKey(subKey.trim())
+                }}
+                className="flex flex-wrap items-center gap-2 text-[11px]"
+              >
+                <span className="inline-flex items-center gap-1 text-[var(--warn)]">
+                  <Lock className="h-3 w-3" /> {poolData?.keyProtected === false && appliedKey ? '已解锁 (经网关校验)' : '默认脱敏，输入 SUB_KEY 解锁网关视图'}
+                </span>
+                <input
+                  type="password"
+                  value={subKey}
+                  onChange={(e) => setSubKey(e.target.value)}
+                  placeholder="SUB_KEY"
+                  className="w-28 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] focus:outline-none focus:border-[var(--primary)]"
+                />
+                <button
+                  type="submit"
+                  className="control-btn px-2 py-0.5 border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] cursor-pointer"
+                >
+                  解锁
+                </button>
+              </form>
             )}
           </div>
 

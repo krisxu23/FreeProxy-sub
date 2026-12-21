@@ -330,6 +330,7 @@ def close_ticket(
 ) -> bool:
     if utils.isblank(domain) or tid < 0 or not headers or retry <= 0:
         logger.info(f"[TicketError] cannot close ticket because invalidate arguments, domain: {domain}, tid: {tid}")
+        return False
 
     url = domain + utils.get_subpath(api_prefix) + "user/ticket/close"
     params = {"id": tid}
@@ -387,7 +388,7 @@ def submit_ticket(
     subject = ticket.get("subject", "")
     message = ticket.get("message", "")
     level = ticket.get("level", 1)
-    level = level if level in [0, 1, 2] else 1
+    level = level if level in [1, 2, 3] else 1
 
     if utils.isblank(subject) or utils.isblank(message):
         logger.info(f"[TicketError] skip submit ticket because subject or message is empty, domain: {domain}")
@@ -399,7 +400,7 @@ def submit_ticket(
     tid, timestamp, title = unclosed_ticket(domain=domain, headers=headers, api_prefix=api_prefix)
     if tid > 0 and timestamp > 0:
         # do not submit ticket if there are unclosed tickets in the last three days
-        if time.time() - timestamp < 259200000:
+        if time.time() - timestamp < 259200:
             date = datetime.fromtimestamp(timestamp)
             logger.info(
                 f"[TicketInfo] don't submit a ticket because found an unclosed ticket in the last three days, domain: {domain}, tid: {tid}, subject: {title}, time: {date}"

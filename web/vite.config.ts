@@ -157,7 +157,7 @@ function localDataPlugin(): Plugin {
 
         if (pathname === '/api/pool') {
           const tab = reqUrl.searchParams.get('tab') || 'valid'
-          const aggDir = path.join(AGG_ROOT, 'output')
+          const aggDir = AGG_POOL_DIR
           let items: Array<{ value: string; meta?: string; masked?: boolean }> = []
           if (tab === 'valid') {
             items = readLines(path.join(aggDir, 'valid-domains.txt')).map((v) => ({ value: v, meta: '健康产出' }))
@@ -185,14 +185,15 @@ function localDataPlugin(): Plugin {
 
         if (pathname === '/api/preview') {
           const rel = (reqUrl.searchParams.get('file') || '').replace(/^\/+/, '')
-          if (!rel || rel.includes('..') || !rel.endsWith('.yaml')) {
+          if (!rel || !/^[a-zA-Z0-9._/-]+\.yaml$/.test(rel) || rel.includes('..')) {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.end(JSON.stringify({ error: 'Invalid preview path' }))
             return
           }
-          const full = path.join(FREESUB_ROOT, 'output', rel)
-          if (!fs.existsSync(full)) {
+          const outRoot = path.resolve(FREESUB_ROOT, 'output')
+          const full = path.resolve(outRoot, rel)
+          if (!full.startsWith(outRoot + path.sep) || !fs.existsSync(full)) {
             res.statusCode = 404
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.end(JSON.stringify({ error: 'File not found' }))

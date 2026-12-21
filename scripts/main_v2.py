@@ -22,25 +22,21 @@
 
 import os
 import re
-import io
 import sys
 import gzip
 import json
 import time
-import uuid
 import base64
 import shutil
 import socket
 import struct
 import hashlib
 import zipfile
-import platform
 import tempfile
 import threading
 import subprocess
 import ipaddress
 import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
 
@@ -67,14 +63,13 @@ AIRPORT_SOURCE_URLS = []
 AIRPORT_RAW_URIS = set()
 AIRPORT_KEYS = set()
 
-OUTPUT_DIR = "output"
-COUNTRY_DIR = os.path.join(OUTPUT_DIR, "by-country")
-RESIDENTIAL_COUNTRY_DIR = os.path.join(OUTPUT_DIR, "residential-by-country")
-AIRPORT_COUNTRY_DIR = os.path.join(OUTPUT_DIR, "airport-by-country")
-
 MIHOMO_VERSION = "v1.19.34"
 WORKDIR = os.path.dirname(os.path.abspath(__file__))          # scripts/
 BASEDIR = os.path.dirname(WORKDIR)                              # repo root
+OUTPUT_DIR = os.path.join(BASEDIR, "output")
+COUNTRY_DIR = os.path.join(OUTPUT_DIR, "by-country")
+RESIDENTIAL_COUNTRY_DIR = os.path.join(OUTPUT_DIR, "residential-by-country")
+AIRPORT_COUNTRY_DIR = os.path.join(OUTPUT_DIR, "airport-by-country")
 RUNTIME_DIR = os.path.join(BASEDIR, "runtime")                  # kernels & db
 MIHOMO_BIN = os.path.join(RUNTIME_DIR, "mihomo")
 VPNGATE_STATE_PATH = os.path.join(OUTPUT_DIR, "vpngate_state.json")
@@ -495,7 +490,7 @@ def download_file(url: str, dest: str, timeout: int = 300, retries: int = 3):
         owner, repo, path = m.groups()
         mirrors.append(f"https://cdn.jsdelivr.net/gh/{owner}/{repo.replace('.git','')}@{path}")
     print(f"[*] 下载: {url}")
-    tmp = dest + ".part"
+    tmp = f"{dest}.{os.getpid()}.{threading.get_ident()}.part"
     last_err = None
     for mirror in mirrors:
         for attempt in range(retries):
@@ -556,11 +551,16 @@ def setup_environment():
             os.remove(archive)
         except OSError:
             pass
-    # 校验内核可运行
+    # 校验内核可运行且版本匹配
     try:
         ver = subprocess.run([exe, "-v"], capture_output=True, text=True, timeout=20)
-        first = (ver.stdout or "").splitlines()[0] if ver.stdout else "?"
-        print(f"[+] Mihomo 内核就绪: {first.strip()}")
+        if ver.returncode != 0:
+            raise RuntimeError(f"mihomo -v 退出码异常: {ver.returncode}")
+        first = (ver.stdout or "").splitlines()[0].strip() if ver.stdout else "?"
+        expected_ver = MIHOMO_VERSION.lstrip("v")
+        if expected_ver not in first:
+            print(f"[!] 警告: 现有 Mihomo 版本 ({first}) 与目标 {MIHOMO_VERSION} 不一致")
+        print(f"[+] Mihomo 内核就绪: {first}")
     except Exception as e:
         print(f"[!] Mihomo 内核无法运行: {e}")
         raise
@@ -678,8 +678,11 @@ def parse_vless(uri: str):
 
 def parse_vmess(uri: str):
     """vmess://base64({v,ps,add,port,id,aid,net,tls,sni,path,host,type})"""
-    data = json.loads(b64_decode(uri[8:]))
-    if not data:
+    try:
+        data = json.loads(b64_decode(uri[8:]))
+    except Exception:
+        return None
+    if not isinstance(data, dict) or not data:
         return None
     server = str(data.get("add", "")).strip()
     port = int(data.get("port", 0) or 0)
@@ -1182,6 +1185,13 @@ def _mask_source_url(url: str, is_airport: bool = False, idx: int = 0) -> str:
     return f"airport-secret://{idx}" if idx else "airport-secret://source"
 
 
+def _sanitize_error_msg(err: object, is_airport: bool = False) -> str:
+    msg = str(err or "")
+    if is_airport:
+        msg = re.sub(r"https?://[^\s'\"<>)]+", "airport-secret://redacted", msg)
+    return msg[:90]
+
+
 def fetch_raw_nodes() -> list:
     global AIRPORT_RAW_URIS
     AIRPORT_RAW_URIS = set()
@@ -1195,14 +1205,16 @@ def fetch_raw_nodes() -> list:
         (u, True, idx) for idx, u in enumerate(airport_urls, start=1)
     ]
 
-    def _extract_sub_url_list(text: str) -> list[str]:
+    def _extract_sub_url_list(text: str, strict: bool = True) -> list[str]:
         urls, seen = [], set()
         for ln in (text or "").splitlines():
             s = ln.strip()
             if not s or s.startswith("#"):
                 continue
             if not s.startswith(("http://", "https://")) or " " in s or "\t" in s:
-                return []
+                if strict:
+                    return []
+                continue
             if s not in seen:
                 seen.add(s)
                 urls.append(s)
@@ -1223,7 +1235,7 @@ def fetch_raw_nodes() -> list:
                 if r.status_code in (404, 410):
                     break
             except Exception as e:
-                last_err = str(e)[:70]
+                last_err = _sanitize_error_msg(e, is_airport=True)
             if attempt < 1:
                 time.sleep(2)
         return label, set(), last_err, last_status, round((time.time() - t0) * 1000)
@@ -1241,13 +1253,13 @@ def fetch_raw_nodes() -> list:
                     last_status = r.status_code
                     if r.status_code == 200:
                         got = extract_nodes_from_text(r.text)
-                        sub_urls = _extract_sub_url_list(r.text) if (is_airport and not got) else []
+                        sub_urls = _extract_sub_url_list(r.text, strict=True) if (is_airport and not got) else []
                         return url, cand_url, got, None, last_status, round((time.time() - t0) * 1000), is_airport, idx, sub_urls
                     last_err = f"HTTP {r.status_code}"
                     if r.status_code in (404, 410):
                         break
                 except Exception as e:
-                    last_err = str(e)[:70]
+                    last_err = _sanitize_error_msg(e, is_airport=is_airport)
                 if attempt < 2:
                     time.sleep(3)
         return url, candidates[-1], set(), last_err, last_status, round((time.time() - t0) * 1000), is_airport, idx, []
@@ -1257,7 +1269,7 @@ def fetch_raw_nodes() -> list:
     if os.path.isfile(local_pool_path):
         try:
             with open(local_pool_path, "r", encoding="utf-8") as lf:
-                local_subs = _extract_sub_url_list(lf.read())
+                local_subs = _extract_sub_url_list(lf.read(), strict=False)
             if local_subs:
                 print(f"[*] 本地机场池 output/airport-pool/subscribes.txt → 展开 {len(local_subs)} 条二级订阅")
                 for sub_idx, s_url in enumerate(local_subs, start=1):
@@ -1395,23 +1407,32 @@ def fetch_raw_nodes() -> list:
 
 # DoH 域名解析 (Cloudflare): 防 DNS 污染 (本地大陆网络); Actions 上顺带跳过其国内 DNS 限制
 _DNS_CACHE = {}
+_DNS_NEG_CACHE = {}  # host -> expiry monotonic timestamp
+_DNS_NEG_TTL = 60.0
 _DNS_LOCK = threading.Lock()
 _DNS_HOST_LOCKS = {}
 
 
 def resolve_host(host: str) -> str:
-    """线程安全的 DoH 解析 (支持 A/AAAA、单飞去重与失败负缓存); 失败退回系统 DNS"""
+    """线程安全的 DoH 解析 (支持 A/AAAA、单飞去重与短 TTL 负缓存); 失败退回系统 DNS"""
     if not host or is_ip_literal(host):
         return host or ""
+    now = time.monotonic()
     with _DNS_LOCK:
         if host in _DNS_CACHE:
             return _DNS_CACHE[host]
+        neg_exp = _DNS_NEG_CACHE.get(host, 0.0)
+        if neg_exp > now:
+            return ""
         host_lock = _DNS_HOST_LOCKS.setdefault(host, threading.Lock())
 
     with host_lock:
+        now = time.monotonic()
         with _DNS_LOCK:
             if host in _DNS_CACHE:
                 return _DNS_CACHE[host]
+            if _DNS_NEG_CACHE.get(host, 0.0) > now:
+                return ""
 
         doh_timeout = 2.5 if os.environ.get("GITHUB_ACTIONS", "").lower() == "true" else 5.0
         # 1) DoH (Cloudflare 1.1.1.1, 走线程隔离 DIRECT_SESSION 可过墙)
@@ -1428,6 +1449,7 @@ def resolve_host(host: str) -> str:
                             ip = a["data"].strip()
                             with _DNS_LOCK:
                                 _DNS_CACHE[host] = ip
+                                _DNS_NEG_CACHE.pop(host, None)
                             return ip
             except Exception:
                 pass
@@ -1436,10 +1458,11 @@ def resolve_host(host: str) -> str:
             ip = socket.getaddrinfo(host, None, socket.AF_UNSPEC, socket.SOCK_STREAM)[0][4][0]
             with _DNS_LOCK:
                 _DNS_CACHE[host] = ip
+                _DNS_NEG_CACHE.pop(host, None)
             return ip
         except Exception:
             with _DNS_LOCK:
-                _DNS_CACHE[host] = ""
+                _DNS_NEG_CACHE[host] = time.monotonic() + _DNS_NEG_TTL
             return ""
 
 
@@ -1772,9 +1795,11 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
         udp_ok, dns_ok = fut_udp.result()
         mitm_risk = fut_mitm.result() if fut_mitm else False
 
-    # --- 4) 断流检测: TTFB 后开始计传输时间, 且不丢弃中途卡死已收字节 ---
+    # --- 4) 断流检测: TTFB 后开始计传输时间, 区分测速源拦截(403/429等)与真实断流 ---
     speed_bps = 0
     ttfb_ms = 0
+    speed_measured = False
+    saw_http_block = False
     for speed_url in SPEED_TEST_URLS:
         downloaded = 0
         t_req_start = time.time()
@@ -1783,8 +1808,12 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
         try:
             with sess.get(speed_url, proxies=proxies,
                           timeout=(5, SPEED_TEST_BUDGET), stream=True) as r:
+                if r.status_code in (403, 404, 429, 451, 503):
+                    saw_http_block = True
+                    continue
                 if r.status_code != 200:
                     continue
+                speed_measured = True
                 t_transfer = time.time()
                 ttfb_ms = int((t_transfer - t_req_start) * 1000)
                 last_chunk_time = t_transfer
@@ -1809,10 +1838,12 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
                 break
             continue
 
-    is_stalled = speed_bps < SPEED_MIN_BYTES_PER_S
+    speed_status = "measured" if speed_measured else ("blocked" if saw_http_block else "failed")
+    is_stalled = (speed_measured and speed_bps < SPEED_MIN_BYTES_PER_S) or (speed_status == "failed")
 
     return {
         "raw": raw,
+        "outbound": outbound,
         "server": server,
         "port": port,
         "proto": proto,
@@ -1829,6 +1860,7 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
         "udp_ok": udp_ok,
         "dns_ok": dns_ok,
         "speed_bps": speed_bps,
+        "speed_status": speed_status,
         "is_stalled": is_stalled,
     }
 
@@ -1950,7 +1982,13 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
         return results
 
     active_ports = [ls["port"] for ls in config["listeners"]]
-    port_to_item = {ls["port"]: it for ls, it in zip(config["listeners"], [it for it in items if outbound_to_clash(it[1], "x")])}
+    port_to_item = {}
+    for ls in config["listeners"]:
+        proxy_tag = ls.get("proxy", "")
+        if proxy_tag.startswith("node-"):
+            idx = int(proxy_tag.split("-", 1)[1])
+            if 0 <= idx < len(items):
+                port_to_item[ls["port"]] = items[idx]
     proc = None
     try:
         proc = _start_mihomo(exe, cfg_path, home_dir)
@@ -3029,11 +3067,12 @@ def classify_and_export(test_results: list):
         print(f"[*] 极高危节点 (fraud≥90) 剔除: {before_total - len(unique_nodes)} 个")
     _save_ip_cache()
 
-    non_residential = [n for n in unique_nodes if n not in residential]
+    res_ids = {id(n) for n in residential}
+    non_residential = [n for n in unique_nodes if id(n) not in res_ids]
     print(f"[*] 家宽/移动网络节点: {len(residential)} | 普通(机房/CDN): {len(non_residential)}")
 
     # 排序: 家宽在前, 延迟升序
-    unique_nodes.sort(key=lambda x: (0 if x in residential else 1, x["latency_ms"]))
+    unique_nodes.sort(key=lambda x: (0 if id(x) in res_ids else 1, x["latency_ms"]))
     residential.sort(key=lambda x: x["latency_ms"])
     non_residential.sort(key=lambda x: x["latency_ms"])
     # ★ 链式复测双跳失败的家宽 → 降级普通区 (v2rayN 链式场景不可靠)
@@ -3065,7 +3104,8 @@ def classify_and_export(test_results: list):
     unique_nodes = filtered_nodes
     unique_set = {id(n) for n in unique_nodes}
     residential = [n for n in residential if id(n) in unique_set]
-    non_residential = [n for n in unique_nodes if n not in residential]
+    res_ids = {id(n) for n in residential}
+    non_residential = [n for n in unique_nodes if id(n) not in res_ids]
 
     # P1 精选节点轻量吞吐测速 (家宽 + 低延迟 Top N)
     probe_top_nodes_speed(residential, non_residential)
@@ -3742,7 +3782,7 @@ def build_clash_config(clash_proxies: list) -> dict:
 def export_clash_yaml(clash_proxies, filepath):
     config = build_clash_config(clash_proxies)
     with open(filepath, "w", encoding="utf-8") as f:
-        yaml.dump(config, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
+        yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
 
 
 _CHAIN_REGION_DEFS = [
@@ -3954,7 +3994,7 @@ def export_residential_mihomo_yaml(
 ):
     config = build_residential_mihomo_config(front_proxies, landing_proxies, udp_front_names=udp_front_names)
     with open(filepath, "w", encoding="utf-8") as f:
-        yaml.dump(config, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
+        yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
 
 
 # ═══════════════════════════════════════════N═══════════════════════
@@ -3963,7 +4003,7 @@ def export_residential_mihomo_yaml(
 
 def update_readme(total_count, res_count, airport_count=0):
     repo_name = os.environ.get("GITHUB_REPOSITORY", "krisxu23/FreeProxy-sub").strip() or "krisxu23/FreeProxy-sub"
-    if "/" not in repo_name:
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo_name):
         repo_name = "krisxu23/FreeProxy-sub"
 
     def count_file(path):
@@ -4213,7 +4253,7 @@ def cred_fingerprint(outbound: dict, proto: str) -> str:
         raw_json = json.dumps(fp_obj, sort_keys=True, ensure_ascii=False)
         return hashlib.sha1(raw_json.encode("utf-8")).hexdigest()[:16]
     except Exception:
-        return uuid.uuid4().hex[:16]
+        return hashlib.sha1(repr(outbound).encode("utf-8", errors="replace")).hexdigest()[:16]
 
 
 def load_previous_export_count(output_dir: str = OUTPUT_DIR) -> int:
@@ -4258,7 +4298,8 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
     if not os.path.isfile(v2_path):
         errs.append("missing output/v2ray.txt")
     else:
-        raw = open(v2_path, "r", encoding="utf-8").read().strip()
+        with open(v2_path, "r", encoding="utf-8") as f:
+            raw = f.read().strip()
         dec = b64_decode(raw) if raw else ""
         lines = [ln.strip() for ln in (dec or "").splitlines() if "://" in ln]
         if not lines:
@@ -4269,7 +4310,8 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
             errs.append(f"missing {path}")
             return
         try:
-            cfg = yaml.safe_load(open(path, "r", encoding="utf-8"))
+            with open(path, "r", encoding="utf-8") as f:
+                cfg = yaml.safe_load(f)
         except Exception as e:
             errs.append(f"invalid YAML {path}: {e}")
             return

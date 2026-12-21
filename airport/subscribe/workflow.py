@@ -109,7 +109,7 @@ def executewrapper(task_conf: TaskConfig) -> tuple[int, list[dict[str, object]]]
 
 
 def liveness_fillter(proxies: list[dict[str, object]]) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    if not list:
+    if not proxies:
         return [], []
 
     checks, nochecks = [], []
@@ -218,8 +218,8 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
             if found:
                 if site.errors > item.errors:
                     item.errors = site.errors
-                if item.debut:
-                    item.debut = site.debut
+                if site.debut:
+                    item.debut = True
                 if not item.rename:
                     item.rename = site.rename
                 if site.exclude:

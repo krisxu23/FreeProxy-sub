@@ -478,10 +478,12 @@ def verify_uuid(text: str) -> bool:
 
 
 def is_number(num: str) -> bool:
+    if isinstance(num, bool):
+        return False
     try:
-        float(num)
-        return True
-    except ValueError:
+        val = float(num)
+        return val == val and abs(val) != float("inf")
+    except (ValueError, TypeError):
         return False
 
 

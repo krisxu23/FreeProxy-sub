@@ -210,9 +210,15 @@ def update_vpngate_state(state_path: str, alive_keys: list[str], ttl_days: int =
                 state = {}
 
         # 淘汰过期条目
+        def _safe_int(val) -> int:
+            try:
+                return int(val)
+            except (TypeError, ValueError):
+                return 0
+
         cleaned = {
             k: v for k, v in state.items()
-            if isinstance(v, dict) and int(v.get("last_seen", 0)) >= cutoff
+            if isinstance(v, dict) and _safe_int(v.get("last_seen", 0)) >= cutoff
         }
         alive_set = set(alive_keys)
         for k in alive_set:

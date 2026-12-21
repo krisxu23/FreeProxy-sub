@@ -43,11 +43,7 @@ def extract_subscribes(
         pattern = f"{SUB_REGEX}|{EXTRA_REGEX}"
         if include:
             try:
-                pattern = f"{pattern}|{include}" if include.startswith("|") else f"{pattern}|{include}"
-                if not include.startswith("|"):
-                    pattern = f"{SUB_REGEX}|{EXTRA_REGEX}|{include}"
-                else:
-                    pattern = f"{SUB_REGEX}|{EXTRA_REGEX}{include}"
+                pattern = f"{SUB_REGEX}|{EXTRA_REGEX}{include}" if include.startswith("|") else f"{SUB_REGEX}|{EXTRA_REGEX}|{include}"
                 found = re.findall(pattern, content, flags=re.I)
             except Exception:
                 logger.error(f"[ExtractError] maybe pattern include exists some problems, include: {include}")

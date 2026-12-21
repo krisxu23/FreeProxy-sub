@@ -8,6 +8,18 @@ export function rawGitHubUrl(owner, repo, filePath, branch = 'main') {
   return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`
 }
 
+function timingSafeEqualStr(a, b) {
+  const enc = new TextEncoder()
+  const ab = enc.encode(String(a))
+  const bb = enc.encode(String(b))
+  const len = Math.max(ab.length, bb.length)
+  let diff = ab.length ^ bb.length
+  for (let i = 0; i < len; i += 1) {
+    diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0)
+  }
+  return diff === 0
+}
+
 export function isAuthorized(request, env, alwaysRequire = false) {
   const configured = (env?.SUB_KEY || '').trim()
   if (!configured) {
@@ -15,17 +27,24 @@ export function isAuthorized(request, env, alwaysRequire = false) {
   }
   const url = new URL(request.url)
   const supplied = url.searchParams.get('key') || request.headers.get('X-Sub-Key') || ''
-  return supplied === configured
+  return timingSafeEqualStr(supplied, configured)
 }
 
 export async function fetchUpstreamText(url, env, ttlSeconds = 120) {
   const cache = caches?.default
   const cacheKey = new Request(url, { method: 'GET' })
   const token = (env?.GITHUB_TOKEN || '').trim()
+  const useCache = Boolean(cache && !token && ttlSeconds > 0)
 
-  if (!token && cache) {
+  if (useCache) {
     const hit = await cache.match(cacheKey)
-    if (hit) return await hit.text()
+    if (hit) {
+      const cachedAt = Number(hit.headers.get('X-Cached-At') || 0)
+      if (cachedAt > 0 && Date.now() - cachedAt <= ttlSeconds * 1000) {
+        return await hit.text()
+      }
+      await cache.delete(cacheKey)
+    }
   }
 
   const headers = { 'User-Agent': 'SubHub-Cloudflare-Pages/1.0' }
@@ -33,15 +52,16 @@ export async function fetchUpstreamText(url, env, ttlSeconds = 120) {
 
   const res = await fetch(url, { headers })
   if (!res.ok) {
-    throw new Error(`Upstream HTTP ${res.status}: ${url}`)
+    throw new Error(`Upstream HTTP ${res.status}`)
   }
   const text = await res.text()
 
-  if (!token && cache) {
+  if (useCache) {
     const toCache = new Response(text, {
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
         'Cache-Control': `public, max-age=${ttlSeconds}`,
+        'X-Cached-At': String(Date.now()),
       },
     })
     await cache.put(cacheKey, toCache)
@@ -113,13 +133,13 @@ export function parseReadmeTables(md) {
   return sections
 }
 
-export function jsonResponse(payload, status = 200, maxAge = 60) {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': `public, max-age=${maxAge}`,
-      'Access-Control-Allow-Origin': '*',
-    },
-  })
+export function jsonResponse(payload, status = 200, maxAge = 60, isPrivate = false) {
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': isPrivate ? 'private, no-store' : `public, max-age=${maxAge}`,
+  }
+  if (!isPrivate) {
+    headers['Access-Control-Allow-Origin'] = '*'
+  }
+  return new Response(JSON.stringify(payload), { status, headers })
 }

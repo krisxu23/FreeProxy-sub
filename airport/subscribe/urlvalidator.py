@@ -1,4 +1,6 @@
+import ipaddress
 import re
+import urllib.parse
 
 IP_MIDDLE_OCTET = r"(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5]))"
 IP_LAST_OCTET = r"(?:\.(?:0|[1-9]\d?|1\d\d|2[0-4]\d|25[0-5]))"
@@ -91,3 +93,27 @@ def isurl(url: str) -> bool:
         return False
 
     return PATTERN.match(url) is not None
+
+
+def is_safe_public_url(url: str) -> bool:
+    """Syntax check plus SSRF guard rejecting loopback/private/link-local/reserved hosts."""
+    if not isurl(url):
+        return False
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() not in ("http", "https"):
+        return False
+    host = (parsed.hostname or "").strip().lower()
+    if not host or host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return True
+    return not (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_reserved
+        or ip.is_unspecified
+    )

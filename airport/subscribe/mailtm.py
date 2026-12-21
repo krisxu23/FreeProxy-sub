@@ -308,7 +308,7 @@ class SnapMail(TemporaryMail):
                     Message(
                         id=email.get("id", ""),
                         sender=sender,
-                        to={account.address, account.address},
+                        to={"address": account.address},
                         subject=email.get("subject", ""),
                         text=html,
                         html=html,
@@ -542,8 +542,8 @@ class MailTM(TemporaryMail):
                         data=message_data,
                     )
                 )
-        except:
-            logger.error(f"failed to list messages, email: {self.address}")
+        except Exception as e:
+            logger.error(f"failed to list messages, email: {account.address}, error: {e}")
         return messages
 
     def delete_account(self, account: Account) -> bool:
@@ -611,10 +611,12 @@ class MOAKT(TemporaryMail):
         try:
             # 禁止重定向
             opener = urllib.request.build_opener(self.NoRedirect)
+            post_headers = dict(self.headers)
+            post_headers["Content-Type"] = "application/json"
             request = urllib.request.Request(
                 url=f"{self.api_address}/inbox",
                 data=data,
-                headers=self.headers,
+                headers=post_headers,
                 method="POST",
             )
             response = opener.open(request, timeout=10)
@@ -758,7 +760,7 @@ class Emailnator(TemporaryMail):
                     Message(
                         subject=data.get("subject", ""),
                         id=messageid,
-                        sender={data.get("from", ""), data.get("from", "")},
+                        sender={"address": data.get("from", "")},
                         html=content,
                         text=content,
                     )

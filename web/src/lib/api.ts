@@ -8,8 +8,9 @@ export async function fetchSummary(): Promise<SummaryData> {
 
 export async function fetchPool(tab: PoolTab, key = ''): Promise<PoolResponse> {
   const qs = new URLSearchParams({ tab })
-  if (key.trim()) qs.set('key', key.trim())
-  const res = await fetch(`/api/pool?${qs.toString()}`, { cache: 'no-store' })
+  const headers: Record<string, string> = {}
+  if (key.trim()) headers['X-Sub-Key'] = key.trim()
+  const res = await fetch(`/api/pool?${qs.toString()}`, { cache: 'no-store', headers })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as PoolResponse
 }

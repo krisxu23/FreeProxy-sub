@@ -5,6 +5,7 @@
 
 import json
 import os
+import ssl
 import traceback
 import urllib
 import urllib.request
@@ -78,7 +79,8 @@ class PushTo(object):
 
         try:
             request = urllib.request.Request(url=url, data=data, headers=headers, method=self.method)
-            response = urllib.request.urlopen(request, timeout=60, context=utils.CTX)
+            ssl_ctx = ssl.create_default_context()
+            response = urllib.request.urlopen(request, timeout=60, context=ssl_ctx)
             if self._is_success(response):
                 logger.info(f"[PushSuccess] push subscribes information to {self.name} successed, group=[{group}]")
                 return True
@@ -99,7 +101,7 @@ class PushTo(object):
                     except Exception:
                         message = "cannot read error messgae from response"
                     logger.error(
-                        f"[PushError] request failed, code: {code}, url: {url}, message: {message}, data: {data}"
+                        f"[PushError] request failed, code: {code}, url: {utils.mask(url)}, message: {message[:200]}"
                     )
             except Exception:
                 logger.error(f"[PushError] failed to process exception: {traceback.format_exc()}")
@@ -108,7 +110,7 @@ class PushTo(object):
 
             retry -= 1
             if retry > 0:
-                return self.push_to(content, item, group, retry)
+                return self.push_to(content, item, group, retry, **kwargs)
 
             return False
 

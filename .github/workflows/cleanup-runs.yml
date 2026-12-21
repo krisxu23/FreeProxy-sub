@@ -43,10 +43,17 @@ jobs:
               r for r in runs
               if r.get("status") == "completed" and r.get("id") != cur_id
           ]
-          completed.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+          by_wf = {}
+          for r in completed:
+              wf_key = r.get("workflow_id") or r.get("name") or "unknown"
+              by_wf.setdefault(wf_key, []).append(r)
 
-          to_delete = completed[3:]
-          print(f"Total fetched: {len(runs)} | Completed(excl. self): {len(completed)} | Keep: 3 | Delete: {len(to_delete)}")
+          keep_per_wf = 3
+          to_delete = []
+          for wf_key, wf_runs in by_wf.items():
+              wf_runs.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+              to_delete.extend(wf_runs[keep_per_wf:])
+          print(f"Total fetched: {len(runs)} | Workflows: {len(by_wf)} | Completed(excl. self): {len(completed)} | Keep: {keep_per_wf}/wf | Delete: {len(to_delete)}")
           deleted = 0
           for r in to_delete:
               rid = r["id"]

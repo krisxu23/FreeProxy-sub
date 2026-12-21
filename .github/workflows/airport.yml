@@ -20,7 +20,7 @@ on:
         default: "3"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.repository }}-airport
@@ -52,8 +52,14 @@ jobs:
         run: pip install -r airport/requirements.txt
 
       - name: Discover airports & validate TG direct subscriptions
+        env:
+          INPUT_PAGES: ${{ inputs.pages || '3' }}
         run: |
-          PAGES="${{ inputs.pages || '3' }}"
+          PAGES="$INPUT_PAGES"
+          if ! [[ "$PAGES" =~ ^[0-9]+$ ]] || [ "$PAGES" -lt 1 ]; then
+            echo "Invalid pages input, falling back to 3"
+            PAGES=3
+          fi
           python -u airport/subscribe/collect.py --discover-only --overwrite --skip --skip-captcha --no-push --pages "$PAGES" -n 128
 
       - name: Upload discovered artifact
@@ -122,7 +128,9 @@ jobs:
 
   merge:
     needs: [discover, collect-shard]
-    if: always()
+    if: always() && needs.collect-shard.result == 'success'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -168,5 +176,8 @@ jobs:
           fi
           git commit -m "chore(airport): update airport-pool $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
           git fetch origin main
-          git pull --rebase -X theirs origin main || true
+          if ! git rebase origin/main; then
+            git rebase --abort || true
+            git merge --no-edit origin/main
+          fi
           git push origin main

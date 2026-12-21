@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import re
@@ -217,6 +218,11 @@ def check_status(
         logger.debug(f"[Validate] skip suspicious url: {utils.mask(url)}")
         return False, True
 
+    from urlvalidator import is_safe_public_url
+    if not is_safe_public_url(url):
+        logger.debug(f"[Validate] skip non-public url: {utils.mask(url)}")
+        return False, True
+
     deadline = time.monotonic() + _VALIDATE_DEADLINE
     remaining = deadline - time.monotonic()
     if remaining <= 0:
@@ -261,7 +267,7 @@ def check_status(
     except urllib.error.HTTPError as e:
         try:
             message = str(e.read(4096), encoding="utf8")
-        except:
+        except Exception:
             message = ""
 
         expired = e.code == 404 or "token is error" in message
@@ -296,6 +302,16 @@ def check_status(
                 pass
 
 
+def _parse_userinfo_number(raw: str) -> float | None:
+    text = utils.trim(raw)
+    if not text or not re.fullmatch(r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?", text):
+        return None
+    val = float(text)
+    if not math.isfinite(val):
+        return None
+    return val
+
+
 def is_expired(header: str, remain: float = 0, spare_time: float = 0, tolerance: float = 0) -> tuple[bool, bool]:
     if utils.isblank(header):
         return True, False
@@ -307,20 +323,32 @@ def is_expired(header: str, remain: float = 0, spare_time: float = 0, tolerance:
     )
     try:
         infos = header.split(";")
-        upload, download, total, expire = 0, 0, 0, None
+        upload, download, total, expire = 0.0, 0.0, 0.0, None
         for info in infos:
             words = info.split("=", maxsplit=1)
             if len(words) <= 1:
                 continue
 
-            if "upload" == words[0].strip():
-                upload = eval(words[1])
-            elif "download" == words[0].strip():
-                download = eval(words[1])
-            elif "total" == words[0].strip():
-                total = eval(words[1])
-            elif "expire" == words[0].strip():
-                expire = None if utils.isblank(words[1]) else eval(words[1])
+            key = words[0].strip().lower()
+            val_raw = words[1]
+            if key in ("upload", "download", "total"):
+                parsed = _parse_userinfo_number(val_raw)
+                if parsed is None:
+                    return True, False
+                if key == "upload":
+                    upload = parsed
+                elif key == "download":
+                    download = parsed
+                else:
+                    total = parsed
+            elif key == "expire":
+                if utils.isblank(val_raw):
+                    expire = None
+                else:
+                    parsed = _parse_userinfo_number(val_raw)
+                    if parsed is None:
+                        return True, False
+                    expire = parsed
 
         # 剩余流量大于 ${remain} GB 并且未过期则返回 True，否则返回 False
         flag = total - (upload + download) > remain * pow(1024, 3) and (
@@ -328,7 +356,7 @@ def is_expired(header: str, remain: float = 0, spare_time: float = 0, tolerance:
         )
         expired = False if flag else (expire is not None and (expire + tolerance * 3600) <= time.time())
         return flag, expired
-    except:
+    except Exception:
         return True, False
 
 

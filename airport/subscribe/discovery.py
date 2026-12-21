@@ -244,6 +244,9 @@ def _extract_direct_sub_candidates_from_html(content: str) -> list[str]:
 
 def probe_direct_sub_url(url: str) -> bool:
     """Validate that a TG-posted direct link is an alive, unexpired, non-exhausted real subscription."""
+    from urlvalidator import is_safe_public_url
+    if not is_safe_public_url(url):
+        return False
     req = urllib.request.Request(
         url,
         headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},

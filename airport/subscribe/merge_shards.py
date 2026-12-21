@@ -49,6 +49,9 @@ def _read_lines(path: str) -> list[str]:
 
 def check_sub_health(url: str) -> tuple[bool, str]:
     """Check HTTP status, Subscription-Userinfo expiry/quota, and non-empty body."""
+    from urlvalidator import is_safe_public_url
+    if not is_safe_public_url(url):
+        return False, "unsafe_url"
     req = urllib.request.Request(
         url,
         headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},

@@ -91,7 +91,9 @@ def generate_conf(
         lines.append("\n")
         content = "\n".join(lines)
 
-        FILE_LOCK.acquire(30)
+        acquired = FILE_LOCK.acquire(timeout=30)
+        if not acquired:
+            return False
         try:
             with open(filepath, "a+", encoding="utf8") as f:
                 f.write(content)

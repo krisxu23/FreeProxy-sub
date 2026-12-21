@@ -3,7 +3,7 @@ import { fetchUpstreamText, getOwner, jsonResponse, rawGitHubUrl } from '../_sha
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url)
   const rel = (url.searchParams.get('file') || '').replace(/^\/+/, '')
-  if (!rel || rel.includes('..') || !rel.endsWith('.yaml')) {
+  if (!rel || !/^[a-zA-Z0-9._/-]+\.yaml$/.test(rel) || rel.includes('..')) {
     return jsonResponse({ error: 'Invalid preview path' }, 400, 10)
   }
   const owner = getOwner(env)
@@ -20,6 +20,6 @@ export async function onRequestGet({ request, env }) {
     }
     return jsonResponse({ file: rel, nodes }, 200, 120)
   } catch (err) {
-    return jsonResponse({ error: String(err) }, 502, 10)
+    return jsonResponse({ error: err?.message || 'Upstream fetch failed' }, 502, 10, true)
   }
 }

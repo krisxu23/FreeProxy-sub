@@ -16,15 +16,20 @@ export async function onRequestGet({ request, env, params }) {
 
   if (rel === 'raw/aggregator') {
     if (!isAuthorized(request, env, true)) {
-      return new Response('Unauthorized: configure SUB_KEY and pass ?key=...', { status: 401 })
+      return new Response('Unauthorized: configure SUB_KEY and pass ?key=... or X-Sub-Key', { status: 401 })
     }
-    const text = await fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'output/airport-pool/subscribes.txt'), env, 0)
-    return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } })
+    try {
+      const text = await fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'output/airport-pool/subscribes.txt'), env, 0)
+      return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store' } })
+    } catch (err) {
+      return new Response(err?.message || 'Upstream fetch failed', { status: 502 })
+    }
   }
 
   if (!isAuthorized(request, env, false)) {
     return new Response('Unauthorized', { status: 401 })
   }
+  const hasKey = Boolean((env?.SUB_KEY || '').trim())
 
   let pair = STATIC_MAP[rel]
   if (!pair) {
@@ -43,10 +48,10 @@ export async function onRequestGet({ request, env, params }) {
     return new Response(text, {
       headers: {
         'Content-Type': pair[1].endsWith('.yaml') ? 'text/yaml; charset=utf-8' : 'text/plain; charset=utf-8',
-        'Cache-Control': 'public, max-age=60',
+        'Cache-Control': hasKey ? 'private, no-store' : 'public, max-age=60',
       },
     })
   } catch (err) {
-    return new Response(String(err), { status: 502 })
+    return new Response(err?.message || 'Upstream fetch failed', { status: 502 })
   }
 }

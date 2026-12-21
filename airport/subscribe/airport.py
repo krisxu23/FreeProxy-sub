@@ -296,7 +296,7 @@ class AirPort:
             logger.debug(f"[QueryError] try to explore another register require, domain: {domain}")
             content = utils.http_get(url=f"{domain}{api_prefix}guest/comm/config", retry=2, proxy=proxy)
 
-        if not content.startswith("{") and content.endswith("}"):
+        if not (content.startswith("{") and content.endswith("}")):
             logger.debug(f"[QueryError] cannot get register require, domain: {domain}")
             return RegisterRequire(verify=default, invite=default, recaptcha=default)
 
@@ -731,7 +731,8 @@ class AirPort:
                 logger.error(f"[ParseError] cannot found any proxies because node input is empty, domain: {self.ref}")
             return []
 
-        parsed = [item for item in collected if verify(item, special_protocols)]
+        mihomo_mode = is_mihomo()
+        parsed = [item for item in collected if verify(item, is_mihomo=mihomo_mode)]
         if not parsed:
             logger.info(f"cannot found any proxy, domain: {self.ref}")
             return []
@@ -971,7 +972,8 @@ class AirPort:
         if not nodes:
             return []
         if do_verify:
-            return [x for x in nodes if verify(x, special)]
+            mihomo_mode = is_mihomo()
+            return [x for x in nodes if verify(x, is_mihomo=mihomo_mode)]
         return nodes
 
     @staticmethod

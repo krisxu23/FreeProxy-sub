@@ -31,8 +31,13 @@ export async function onRequestGet({ request, env }) {
         : { value: maskUrl(line), meta: '已脱敏 (需 SUB_KEY)', masked: true }
     })
 
-    return jsonResponse({ tab, total: lines.length, items, keyProtected: tab === 'subscribes' && !unlocked }, 200, unlocked ? 0 : 300)
+    return jsonResponse(
+      { tab, total: lines.length, items, keyProtected: tab === 'subscribes' && !unlocked },
+      200,
+      unlocked ? 0 : 300,
+      unlocked,
+    )
   } catch (err) {
-    return jsonResponse({ error: String(err) }, 502, 10)
+    return jsonResponse({ error: err?.message || 'Upstream fetch failed' }, 502, 10, true)
   }
 }
