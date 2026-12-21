@@ -27,15 +27,34 @@
   <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区与机场专线节点数" width="100%" />
 </div>
 
-<div align="center">
-  <b>🚀 全量总池</b><br />
-  <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-06b6d4?style=flat-square" alt="Clash CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Clash Raw" /></a> <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt"><img src="https://img.shields.io/badge/Base64-CDN-3b82f6?style=flat-square" alt="Base64 CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/v2ray.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Base64 Raw" /></a><br />
-  <b>🏠 家宽专区</b><br />
-  <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-10b981?style=flat-square" alt="Res Clash CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Res Clash Raw" /></a> <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt"><img src="https://img.shields.io/badge/Base64-CDN-059669?style=flat-square" alt="Res Base64 CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Res Base64 Raw" /></a><br />
-  <b>🛫 机场专线</b><br />
-  <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-8b5cf6?style=flat-square" alt="Airport Clash CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Airport Clash Raw" /></a> <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt"><img src="https://img.shields.io/badge/Base64-CDN-7c3aed?style=flat-square" alt="Airport Base64 CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Airport Base64 Raw" /></a><br />
-  <sub>推荐使用 <a href="https://freeproxy-sub.bursaonline.eu.org/"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
-</div>
+**🚀 全量总池**（点代码块右上角一键复制）
+
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml
+https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/clash.yaml
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt
+https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/v2ray.txt
+```
+
+**🏠 家宽专区**
+
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml
+https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-clash.yaml
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt
+https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential.txt
+```
+
+**🛫 机场专线**
+
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml
+https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-clash.yaml
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt
+https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt
+```
+
+<sub>推荐使用 <a href="https://freeproxy-sub.bursaonline.eu.org/"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
 
 ---
 

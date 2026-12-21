@@ -4358,25 +4358,34 @@ def update_readme(total_count, res_count, airport_count=0):
   <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区与机场专线节点数" width="100%" />
 </div>
 
-<div align="center">
-  <b>🚀 全量总池</b><br />
-  <a href="{cdn_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-06b6d4?style=flat-square" alt="Clash CDN" /></a>
-  <a href="{raw_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Clash Raw" /></a>
-  <a href="{cdn_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-CDN-3b82f6?style=flat-square" alt="Base64 CDN" /></a>
-  <a href="{raw_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Base64 Raw" /></a><br />
-  <b>🏠 家宽专区</b><br />
-  <a href="{cdn_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-10b981?style=flat-square" alt="Res Clash CDN" /></a>
-  <a href="{raw_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Res Clash Raw" /></a>
-  <a href="{cdn_base}/residential.txt"><img src="https://img.shields.io/badge/Base64-CDN-059669?style=flat-square" alt="Res Base64 CDN" /></a>
-  <a href="{raw_base}/residential.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Res Base64 Raw" /></a><br />
-  <b>🛫 机场专线</b><br />
-  <a href="{cdn_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-8b5cf6?style=flat-square" alt="Airport Clash CDN" /></a>
-  <a href="{raw_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Airport Clash Raw" /></a>
-  <a href="{cdn_base}/airport.txt"><img src="https://img.shields.io/badge/Base64-CDN-7c3aed?style=flat-square" alt="Airport Base64 CDN" /></a>
-  <a href="{raw_base}/airport.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Airport Base64 Raw" /></a><br />
-  <sub>推荐使用 <a href="{console_url}"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
-</div>
+**🚀 全量总池**（点代码块右上角一键复制）
 
+```text
+{cdn_base}/clash.yaml
+{raw_base}/clash.yaml
+{cdn_base}/v2ray.txt
+{raw_base}/v2ray.txt
+```
+
+**🏠 家宽专区**
+
+```text
+{cdn_base}/residential-clash.yaml
+{raw_base}/residential-clash.yaml
+{cdn_base}/residential.txt
+{raw_base}/residential.txt
+```
+
+**🛫 机场专线**
+
+```text
+{cdn_base}/airport-clash.yaml
+{raw_base}/airport-clash.yaml
+{cdn_base}/airport.txt
+{raw_base}/airport.txt
+```
+
+<sub>推荐使用 <a href="{console_url}"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
 {vpngate_note}
 ---
 
