@@ -112,16 +112,16 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇹🇭 泰国 (Thailand) 04
-  server: aisplay.ais.co.th
-  port: 80
+  server: 8.213.195.38
+  port: 31674
   udp: true
-  type: vless
-  uuid: 1c5c61e1-af38-4424-a445-fe0f607de15c
+  type: vmess
+  uuid: 59cb4547-90df-4a42-80a9-f610d15b0323
+  alterId: 0
+  cipher: auto
   network: ws
   ws-opts:
-    path: /put
-    headers:
-      Host: ds6fb3q8fg3nh.cloudfront.net
+    path: /111
 - name: 🇹🇭 泰国 (Thailand) 05
   server: 13.249.74.88
   port: 80
@@ -149,23 +149,34 @@ proxies:
   port: 80
   udp: true
   type: vless
-  uuid: 12a4595e-70f1-4bbe-8ae8-eae3363c4891
-  network: ws
-  ws-opts:
-    path: /ggf
-    headers:
-      Host: dz1wsoabehhmc.cloudfront.net
-- name: 🇹🇭 泰国 (Thailand) 08
-  server: aisplay.ais.co.th
-  port: 80
-  udp: true
-  type: vless
   uuid: 376a3c7f-f765-403d-ab16-b8ff7fed1f1a
   network: ws
   ws-opts:
     path: /yay
     headers:
       Host: d37bawnvqx75hf.cloudfront.net
+- name: 🇹🇭 泰国 (Thailand) 08
+  server: aisplay.ais.co.th
+  port: 80
+  udp: true
+  type: vless
+  uuid: 1c5c61e1-af38-4424-a445-fe0f607de15c
+  network: ws
+  ws-opts:
+    path: /put
+    headers:
+      Host: ds6fb3q8fg3nh.cloudfront.net
+- name: 🇹🇭 泰国 (Thailand) 09
+  server: aisplay.ais.co.th
+  port: 80
+  udp: true
+  type: vless
+  uuid: 12a4595e-70f1-4bbe-8ae8-eae3363c4891
+  network: ws
+  ws-opts:
+    path: /ggf
+    headers:
+      Host: dz1wsoabehhmc.cloudfront.net
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -222,6 +233,7 @@ proxy-groups:
   - 🇹🇭 泰国 (Thailand) 06
   - 🇹🇭 泰国 (Thailand) 07
   - 🇹🇭 泰国 (Thailand) 08
+  - 🇹🇭 泰国 (Thailand) 09
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -327,6 +339,7 @@ proxy-groups:
   - 🇹🇭 泰国 (Thailand) 06
   - 🇹🇭 泰国 (Thailand) 07
   - 🇹🇭 泰国 (Thailand) 08
+  - 🇹🇭 泰国 (Thailand) 09
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -348,6 +361,7 @@ proxy-groups:
   - 🇹🇭 泰国 (Thailand) 06
   - 🇹🇭 泰国 (Thailand) 07
   - 🇹🇭 泰国 (Thailand) 08
+  - 🇹🇭 泰国 (Thailand) 09
 rule-providers:
   private:
     type: http
