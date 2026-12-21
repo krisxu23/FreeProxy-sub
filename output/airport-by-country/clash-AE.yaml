@@ -82,19 +82,15 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇫🇷 法国 (France) 01 (机场)
-  server: 161.97.160.224
-  port: 443
+- name: 🇦🇪 阿联酋 (UAE) 01 (机场)
+  server: 95.174.68.188
+  port: 14430
   udp: true
   type: vless
-  uuid: b81b4d1b-7f20-48f1-82dc-d24bef898cab
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0
-    short-id: e6
-  servername: passport.yandex.ru
-  client-fingerprint: qq
+  uuid: 965ffbbe-c6b6-4d5f-8dea-6d8abc55d9c0
+  network: ws
+  ws-opts:
+    path: /vless
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -143,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇷 法国 (France) 01 (机场)
+  - 🇦🇪 阿联酋 (UAE) 01 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -241,7 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇷 法国 (France) 01 (机场)
+  - 🇦🇪 阿联酋 (UAE) 01 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -255,7 +251,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇷 法国 (France) 01 (机场)
+  - 🇦🇪 阿联酋 (UAE) 01 (机场)
 rule-providers:
   private:
     type: http

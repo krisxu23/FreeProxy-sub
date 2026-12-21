@@ -89,19 +89,6 @@ proxies:
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 02 (机场)
-  server: uk1.connectsuite.org
-  port: 443
-  udp: true
-  type: vless
-  uuid: fda89998-7e9a-4494-857a-cd0d00661b58
-  tls: true
-  servername: uk1.connectsuite.org
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /cdn-cgi/ws
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -151,7 +138,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
   - 🇬🇧 英国 (United Kingdom) 01 (机场)
-  - 🇬🇧 英国 (United Kingdom) 02 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -250,7 +236,6 @@ proxy-groups:
   proxies:
   - 其他节点-自动选择
   - 🇬🇧 英国 (United Kingdom) 01 (机场)
-  - 🇬🇧 英国 (United Kingdom) 02 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -265,7 +250,6 @@ proxy-groups:
   name: 其他节点-自动选择
   proxies:
   - 🇬🇧 英国 (United Kingdom) 01 (机场)
-  - 🇬🇧 英国 (United Kingdom) 02 (机场)
 rule-providers:
   private:
     type: http

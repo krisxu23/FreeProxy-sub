@@ -82,7 +82,7 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场)
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡5.7M
   server: 47.253.226.114
   port: 443
   udp: true
@@ -93,7 +93,7 @@ proxies:
   reality-opts:
     public-key: Svl81isn16RPAFnjtmYw7A6TPnsEPLHuYYaJht65Rzc
   servername: www.cloudflare.com
-  client-fingerprint: qq
+  client-fingerprint: safari
 - name: 🇺🇸 美国 (United States) 02 (机场)
   server: 172.111.38.72
   port: 19999
@@ -102,101 +102,114 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇺🇸 美国 (United States) 03 (机场)
-  server: 193.151.163.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 04 (机场)
   server: 185.230.230.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇱 荷兰 (Netherlands) 05 (机场)
-  server: 82.38.31.190
-  port: 8080
+- name: 🇺🇸 美国 (United States) 04 (机场)
+  server: 172.111.38.246
+  port: 1270
   udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-- name: 🇮🇹 意大利 (Italy) 06 (机场)
-  server: 202.50.253.63
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 05 (机场)
+  server: 193.151.163.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇱 荷兰 (Netherlands) 07 (机场)
+- name: 🇺🇸 美国 (United States) 06 (机场)
+  server: 67.220.85.46
+  port: 18000
+  udp: true
+  type: vmess
+  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
+  alterId: 0
+  cipher: auto
+- name: 🇺🇸 美国 (United States) 07 (机场)
+  server: 193.151.160.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 08 (机场)
+  server: 15.204.97.216
+  port: 23576
+  udp: true
+  type: vless
+  uuid: 48ff2b70-e180-582f-8866-d9a2edeed5f5
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s
+  servername: fuck.rkn
+  client-fingerprint: ios
+- name: 🇳🇱 荷兰 (Netherlands) 09 (机场)
   server: 82.38.31.219
   port: 8080
   udp: true
   type: ss
   cipher: chacha20-ietf-poly1305
   password: k1dBOmOB4oqi7Ump37a1bQ
-- name: 🇬🇷 希腊 (Greece) 08 (机场)
-  server: 85.90.197.220
-  port: 443
+- name: 🇳🇱 荷兰 (Netherlands) 10 (机场)
+  server: 82.38.31.208
+  port: 8080
   udp: true
-  type: vless
-  uuid: 8f704ed6-9a1a-4d04-94dd-1bff501716de
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: biNcdU5mywtNw-KyPpLHindBxdEyAolT1WJ26N0b7y4
-    short-id: 94acb54627612d43
-  servername: www.cloudflare.com
-  client-fingerprint: qq
-- name: 🇺🇸 美国 (United States) 09 (机场)
-  server: 188.114.96.3
-  port: 8443
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+- name: 🇮🇹 意大利 (Italy) 11 (机场)
+  server: 202.50.253.81
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 60441548-b68e-43b2-8191-e3b884be4b3c
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: v2ray1.dozapp.xyz
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /lMnsZUN4/
-    headers:
-      Host: v2ray1.dozapp.xyz
-- name: 🌐 其他地区 (Other) 10 (机场)
-  server: 172.66.203.67
-  port: 443
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇮🇹 意大利 (Italy) 12 (机场)
+  server: 202.50.253.36
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: vmess.lbw666.dpdns.org
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /ws?ed=2048
-    headers:
-      Host: vmess.lbw666.dpdns.org
-- name: 🇯🇵 日本 (Japan) 11 (机场)
-  server: 185.125.103.62
-  port: 8082
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 13 (机场)
+  server: 82.38.31.189
+  port: 8080
   udp: true
-  type: vless
-  uuid: 041e1ba9-5d17-4e7c-baac-c5aa877da29b
-  tls: true
-  servername: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: qq
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-- name: 🇸🇬 新加坡 (Singapore) 12 (机场)
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+- name: 🇮🇹 意大利 (Italy) 14 (机场)
+  server: 202.50.253.63
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 15 (机场)
+  server: 82.38.31.190
+  port: 8080
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+- name: 🇬🇧 英国 (United Kingdom) 16 (机场)
+  server: 38.114.120.221
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 17 (机场)
   server: 149.88.23.207
   port: 18000
   udp: true
@@ -204,175 +217,26 @@ proxies:
   uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
   alterId: 0
   cipher: auto
-- name: 🇳🇱 荷兰 (Netherlands) 13 (机场)
-  server: 91.199.147.41
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
-  tls: true
-  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /vl/SaXqikbSPA3ImtmZKAFin?ed=2560fp=chrome
-    headers:
-      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
-- name: 🇩🇪 德国 (Germany) 14 (机场)
-  server: 91.199.147.41
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
-  tls: true
-  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
-  skip-cert-verify: false
-  client-fingerprint: safari
-  network: ws
-  ws-opts:
-    path: /vl/SaXqikbSPA3ImtmZKAFin?ed=2560fp=chrome
-    headers:
-      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
-- name: 🇫🇷 法国 (France) 15 (机场)
-  server: 161.97.160.224
-  port: 443
-  udp: true
-  type: vless
-  uuid: b81b4d1b-7f20-48f1-82dc-d24bef898cab
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0
-    short-id: e6
-  servername: passport.yandex.ru
-  client-fingerprint: qq
-- name: 🇯🇵 日本 (Japan) 16 (机场)
-  server: 154.31.112.237
-  port: 26418
-  udp: true
-  type: vless
-  uuid: f4e6e867-9380-4087-b223-8890ee4b00fc
-  tls: true
-  servername: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: ios
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-- name: 🇯🇵 日本 (Japan) 17 (机场)
-  server: 154.31.112.237
-  port: 26418
-  udp: true
-  type: vless
-  uuid: 77ac90fe-09fb-4b43-a177-d4309355351a
-  tls: true
-  servername: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-- name: 🇯🇵 日本 (Japan) 18 (机场)
-  server: 107.191.53.86
-  port: 4798
-  udp: true
-  type: vless
-  uuid: d179de72-acc9-4a72-836e-d0632a78fde7
-  tls: true
-  servername: 5iv93opy8jus9z.bjo5si35c9i9ud4242fado49188obkoiermjuxj7zgxu.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: safari
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: 5iv93opy8jus9z.bjo5si35c9i9ud4242fado49188obkoiermjuxj7zgxu.workers.dev
-- name: 🇯🇵 日本 (Japan) 19 (机场)
-  server: 154.31.112.237
-  port: 26418
-  udp: true
-  type: vless
-  uuid: 77ac90fe-09fb-4b43-a177-d4309355351a
-  tls: true
-  servername: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: safari
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-- name: 🇯🇵 日本 (Japan) 20 (机场)
-  server: 203.137.165.164
-  port: 57554
-  udp: true
-  type: vless
-  uuid: 9c7501fb-4e23-44d8-9a9e-973807ae4f35
-  tls: true
-  servername: wkytah9k8oggj60.qzfi0skkopy875xhtc0l9pwds.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: wkytah9k8oggj60.qzfi0skkopy875xhtc0l9pwds.workers.dev
-- name: 🇬🇧 英国 (United Kingdom) 21 (机场)
-  server: 38.114.120.221
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 22 (机场)
-  server: cf.090227.xyz
-  port: 443
+- name: 🇧🇷 巴西 (Brazil) 18 (机场)
+  server: 103.88.232.55
+  port: 1270
   udp: true
   type: vmess
-  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
   alterId: 0
   cipher: auto
   tls: true
-  servername: vmess.lbw666.dpdns.org
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /ws
-    headers:
-      Host: vmess.lbw666.dpdns.org
-- name: 🇯🇵 日本 (Japan) 23 (机场)
-  server: 45.77.241.190
-  port: 8441
+- name: 🇦🇪 阿联酋 (UAE) 19 (机场)
+  server: 95.174.68.188
+  port: 14430
   udp: true
   type: vless
-  uuid: 7e622534-4a90-40ba-bb30-5cb5403be121
-  tls: true
-  servername: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
+  uuid: 965ffbbe-c6b6-4d5f-8dea-6d8abc55d9c0
   network: ws
   ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-- name: 🇬🇧 英国 (United Kingdom) 24 (机场)
-  server: uk1.connectsuite.org
-  port: 443
-  udp: true
-  type: vless
-  uuid: fda89998-7e9a-4494-857a-cd0d00661b58
-  tls: true
-  servername: uk1.connectsuite.org
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /cdn-cgi/ws
+    path: /vless
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -400,8 +264,6 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 日本
-  - 日本-自动选择
   - 美国
   - 美国-自动选择
   - 新加坡
@@ -417,7 +279,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 日本
   - 美国
   - 新加坡
   - 其他节点
@@ -430,30 +291,25 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场)
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡5.7M
   - 🇺🇸 美国 (United States) 02 (机场)
   - 🇺🇸 美国 (United States) 03 (机场)
   - 🇺🇸 美国 (United States) 04 (机场)
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场)
-  - 🇮🇹 意大利 (Italy) 06 (机场)
-  - 🇳🇱 荷兰 (Netherlands) 07 (机场)
-  - 🇬🇷 希腊 (Greece) 08 (机场)
-  - 🇺🇸 美国 (United States) 09 (机场)
-  - 🌐 其他地区 (Other) 10 (机场)
-  - 🇯🇵 日本 (Japan) 11 (机场)
-  - 🇸🇬 新加坡 (Singapore) 12 (机场)
+  - 🇺🇸 美国 (United States) 05 (机场)
+  - 🇺🇸 美国 (United States) 06 (机场)
+  - 🇺🇸 美国 (United States) 07 (机场)
+  - 🇺🇸 美国 (United States) 08 (机场)
+  - 🇳🇱 荷兰 (Netherlands) 09 (机场)
+  - 🇳🇱 荷兰 (Netherlands) 10 (机场)
+  - 🇮🇹 意大利 (Italy) 11 (机场)
+  - 🇮🇹 意大利 (Italy) 12 (机场)
   - 🇳🇱 荷兰 (Netherlands) 13 (机场)
-  - 🇩🇪 德国 (Germany) 14 (机场)
-  - 🇫🇷 法国 (France) 15 (机场)
-  - 🇯🇵 日本 (Japan) 16 (机场)
-  - 🇯🇵 日本 (Japan) 17 (机场)
-  - 🇯🇵 日本 (Japan) 18 (机场)
-  - 🇯🇵 日本 (Japan) 19 (机场)
-  - 🇯🇵 日本 (Japan) 20 (机场)
-  - 🇬🇧 英国 (United Kingdom) 21 (机场)
-  - 🇺🇸 美国 (United States) 22 (机场)
-  - 🇯🇵 日本 (Japan) 23 (机场)
-  - 🇬🇧 英国 (United Kingdom) 24 (机场)
+  - 🇮🇹 意大利 (Italy) 14 (机场)
+  - 🇳🇱 荷兰 (Netherlands) 15 (机场)
+  - 🇬🇧 英国 (United Kingdom) 16 (机场)
+  - 🇸🇬 新加坡 (Singapore) 17 (机场)
+  - 🇧🇷 巴西 (Brazil) 18 (机场)
+  - 🇦🇪 阿联酋 (UAE) 19 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -478,7 +334,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 日本
   - 美国
   - 新加坡
   - 其他节点
@@ -510,7 +365,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 日本
   - 美国
   - 新加坡
   - 其他节点
@@ -536,7 +390,6 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 日本
   - 美国
   - 新加坡
   - 其他节点
@@ -556,52 +409,18 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 日本
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
-  proxies:
-  - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 11 (机场)
-  - 🇯🇵 日本 (Japan) 16 (机场)
-  - 🇯🇵 日本 (Japan) 17 (机场)
-  - 🇯🇵 日本 (Japan) 18 (机场)
-  - 🇯🇵 日本 (Japan) 19 (机场)
-  - 🇯🇵 日本 (Japan) 20 (机场)
-  - 🇯🇵 日本 (Japan) 23 (机场)
-- timeout: 5000
-  url: https://www.apple.com/library/test/success.html
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: url-test
-  interval: 600
-  lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  hidden: true
-  name: 日本-自动选择
-  proxies:
-  - 🇯🇵 日本 (Japan) 11 (机场)
-  - 🇯🇵 日本 (Japan) 16 (机场)
-  - 🇯🇵 日本 (Japan) 17 (机场)
-  - 🇯🇵 日本 (Japan) 18 (机场)
-  - 🇯🇵 日本 (Japan) 19 (机场)
-  - 🇯🇵 日本 (Japan) 20 (机场)
-  - 🇯🇵 日本 (Japan) 23 (机场)
-- timeout: 5000
-  url: https://www.apple.com/library/test/success.html
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 美国
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场)
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡5.7M
   - 🇺🇸 美国 (United States) 02 (机场)
   - 🇺🇸 美国 (United States) 03 (机场)
   - 🇺🇸 美国 (United States) 04 (机场)
-  - 🇺🇸 美国 (United States) 09 (机场)
-  - 🇺🇸 美国 (United States) 22 (机场)
+  - 🇺🇸 美国 (United States) 05 (机场)
+  - 🇺🇸 美国 (United States) 06 (机场)
+  - 🇺🇸 美国 (United States) 07 (机场)
+  - 🇺🇸 美国 (United States) 08 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -615,12 +434,14 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场)
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡5.7M
   - 🇺🇸 美国 (United States) 02 (机场)
   - 🇺🇸 美国 (United States) 03 (机场)
   - 🇺🇸 美国 (United States) 04 (机场)
-  - 🇺🇸 美国 (United States) 09 (机场)
-  - 🇺🇸 美国 (United States) 22 (机场)
+  - 🇺🇸 美国 (United States) 05 (机场)
+  - 🇺🇸 美国 (United States) 06 (机场)
+  - 🇺🇸 美国 (United States) 07 (机场)
+  - 🇺🇸 美国 (United States) 08 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -630,7 +451,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
   - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 12 (机场)
+  - 🇸🇬 新加坡 (Singapore) 17 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -644,7 +465,7 @@ proxy-groups:
   hidden: true
   name: 新加坡-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 12 (机场)
+  - 🇸🇬 新加坡 (Singapore) 17 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -654,16 +475,16 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场)
-  - 🇮🇹 意大利 (Italy) 06 (机场)
-  - 🇳🇱 荷兰 (Netherlands) 07 (机场)
-  - 🇬🇷 希腊 (Greece) 08 (机场)
-  - 🌐 其他地区 (Other) 10 (机场)
+  - 🇳🇱 荷兰 (Netherlands) 09 (机场)
+  - 🇳🇱 荷兰 (Netherlands) 10 (机场)
+  - 🇮🇹 意大利 (Italy) 11 (机场)
+  - 🇮🇹 意大利 (Italy) 12 (机场)
   - 🇳🇱 荷兰 (Netherlands) 13 (机场)
-  - 🇩🇪 德国 (Germany) 14 (机场)
-  - 🇫🇷 法国 (France) 15 (机场)
-  - 🇬🇧 英国 (United Kingdom) 21 (机场)
-  - 🇬🇧 英国 (United Kingdom) 24 (机场)
+  - 🇮🇹 意大利 (Italy) 14 (机场)
+  - 🇳🇱 荷兰 (Netherlands) 15 (机场)
+  - 🇬🇧 英国 (United Kingdom) 16 (机场)
+  - 🇧🇷 巴西 (Brazil) 18 (机场)
+  - 🇦🇪 阿联酋 (UAE) 19 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -677,16 +498,16 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场)
-  - 🇮🇹 意大利 (Italy) 06 (机场)
-  - 🇳🇱 荷兰 (Netherlands) 07 (机场)
-  - 🇬🇷 希腊 (Greece) 08 (机场)
-  - 🌐 其他地区 (Other) 10 (机场)
+  - 🇳🇱 荷兰 (Netherlands) 09 (机场)
+  - 🇳🇱 荷兰 (Netherlands) 10 (机场)
+  - 🇮🇹 意大利 (Italy) 11 (机场)
+  - 🇮🇹 意大利 (Italy) 12 (机场)
   - 🇳🇱 荷兰 (Netherlands) 13 (机场)
-  - 🇩🇪 德国 (Germany) 14 (机场)
-  - 🇫🇷 法国 (France) 15 (机场)
-  - 🇬🇧 英国 (United Kingdom) 21 (机场)
-  - 🇬🇧 英国 (United Kingdom) 24 (机场)
+  - 🇮🇹 意大利 (Italy) 14 (机场)
+  - 🇳🇱 荷兰 (Netherlands) 15 (机场)
+  - 🇬🇧 英国 (United Kingdom) 16 (机场)
+  - 🇧🇷 巴西 (Brazil) 18 (机场)
+  - 🇦🇪 阿联酋 (UAE) 19 (机场)
 rule-providers:
   private:
     type: http

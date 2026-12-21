@@ -94,7 +94,20 @@ proxies:
     public-key: QoCCSRIMj631OMBMek7rWkL8MiZgHbhzjqwVObkLPwI
     short-id: 9b395e284c122848
   servername: www.apple.com
-  client-fingerprint: random
+  client-fingerprint: firefox
+- name: 🇯🇵 日本 (Japan) 02 (家宽·GPT⁺+Gemini) ⚡6.3M
+  server: jp10.mtf.llc
+  port: 443
+  udp: true
+  type: vless
+  uuid: 8d351be1-e2af-4d0d-84d2-0238b5c3382b
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: xQ7dFzeZdkQcWLK9OOB-ukBxAyC188NknK2-V2aM0Ag
+    short-id: 0d05a12379880183
+  servername: www.softbank.jp
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -147,6 +160,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
   - 🇯🇵 日本 (Japan) 01 (家宽·GPT⁺+Gemini) ⚡7.4M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT⁺+Gemini) ⚡6.3M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -248,6 +262,7 @@ proxy-groups:
   proxies:
   - 日本-自动选择
   - 🇯🇵 日本 (Japan) 01 (家宽·GPT⁺+Gemini) ⚡7.4M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT⁺+Gemini) ⚡6.3M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -262,6 +277,7 @@ proxy-groups:
   name: 日本-自动选择
   proxies:
   - 🇯🇵 日本 (Japan) 01 (家宽·GPT⁺+Gemini) ⚡7.4M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT⁺+Gemini) ⚡6.3M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -272,6 +288,7 @@ proxy-groups:
   proxies:
   - 家宽节点-自动选择
   - 🇯🇵 日本 (Japan) 01 (家宽·GPT⁺+Gemini) ⚡7.4M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT⁺+Gemini) ⚡6.3M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -286,6 +303,7 @@ proxy-groups:
   name: 家宽节点-自动选择
   proxies:
   - 🇯🇵 日本 (Japan) 01 (家宽·GPT⁺+Gemini) ⚡7.4M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT⁺+Gemini) ⚡6.3M
 rule-providers:
   private:
     type: http

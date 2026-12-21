@@ -94,17 +94,6 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇩🇰 丹麦 (Denmark) 02
-  server: 149.88.109.2
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇰 丹麦 (Denmark) 03
   server: 31.77.118.16
   port: 52014
   udp: true
@@ -167,7 +156,6 @@ proxy-groups:
   proxies: &id002
   - 🇩🇰 丹麦 (Denmark) 01
   - 🇩🇰 丹麦 (Denmark) 02
-  - 🇩🇰 丹麦 (Denmark) 03
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -267,7 +255,6 @@ proxy-groups:
   - 其他节点-自动选择
   - 🇩🇰 丹麦 (Denmark) 01
   - 🇩🇰 丹麦 (Denmark) 02
-  - 🇩🇰 丹麦 (Denmark) 03
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -283,7 +270,6 @@ proxy-groups:
   proxies:
   - 🇩🇰 丹麦 (Denmark) 01
   - 🇩🇰 丹麦 (Denmark) 02
-  - 🇩🇰 丹麦 (Denmark) 03
 rule-providers:
   private:
     type: http
