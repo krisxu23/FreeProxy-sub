@@ -108,30 +108,21 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
+  client-fingerprint: chrome
 - name: 🇭🇰 中国香港 (Hong Kong) 04
-  server: 151.247.44.6
-  port: 11371
+  server: 8.217.1.203
+  port: 8443
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 8b17beac-b143-447d-aa68-14cbb121a602
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  reality-opts:
+    public-key: 74P0QFvaK6B13rHsxR_t0lqRlg4YLuORD4VaHr5Jd38
+    short-id: 0bf55f64
+  servername: www.apple.com
+  client-fingerprint: chrome
 - name: 🇭🇰 中国香港 (Hong Kong) 05
-  server: 151.247.44.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 06
   server: 151.247.44.16
   port: 52014
   udp: true
@@ -143,7 +134,18 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
+  client-fingerprint: firefox
+- name: 🇭🇰 中国香港 (Hong Kong) 06
+  server: 151.247.44.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇭🇰 中国香港 (Hong Kong) 07
   server: 151.247.44.8
   port: 1270
@@ -156,17 +158,6 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇭🇰 中国香港 (Hong Kong) 08
-  server: 151.247.44.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 09
   server: 87.83.171.8
   port: 1270
   udp: true
@@ -177,28 +168,53 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 10
-  server: 8.217.1.203
-  port: 8443
+- name: 🇭🇰 中国香港 (Hong Kong) 09
+  server: 151.247.44.6
+  port: 11371
   udp: true
-  type: vless
-  uuid: 8b17beac-b143-447d-aa68-14cbb121a602
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: 74P0QFvaK6B13rHsxR_t0lqRlg4YLuORD4VaHr5Jd38
-    short-id: 0bf55f64
-  servername: www.apple.com
-  client-fingerprint: random
-- name: 🇭🇰 中国香港 (Hong Kong) 11
-  server: 185.14.47.138
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 10
+  server: peaceful-lamprey.otter826.click
   port: 443
   udp: true
   type: trojan
   password: UX82473651
   sni: peaceful-lamprey.otter826.click
   skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 11
+  server: 151.247.44.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇭🇰 中国香港 (Hong Kong) 12 ⚠TLS
+  server: 202.146.222.29
+  port: 443
+  udp: true
+  type: hysteria2
+  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
+  sni: https%3a%2f%2ft.me%2fwangcai2%d1%80%d2%b9%d2%af%d2%b9%d2%af
+  skip-cert-verify: true
+- name: 🇭🇰 中国香港 (Hong Kong) 13 ⚠TLS
+  server: 202.146.222.89
+  port: 443
+  udp: true
+  type: hysteria2
+  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
+  sni: https%3a%2f%2ft.me%2fclashv8%5cu0001f1e8%5cu0001f1f3
+  skip-cert-verify: true
+- name: 🇭🇰 中国香港 (Hong Kong) 14 ⚠TLS
   server: 152.32.254.68
   port: 5010
   udp: true
@@ -208,22 +224,6 @@ proxies:
   skip-cert-verify: true
   obfs: salamander
   obfs-password: 7M4RXPFcQyQEGbkxBPfXo4bilMhCW2U9
-- name: 🇭🇰 中国香港 (Hong Kong) 13 ⚠TLS
-  server: 202.146.222.29
-  port: 443
-  udp: true
-  type: hysteria2
-  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
-  sni: t.me
-  skip-cert-verify: true
-- name: 🇭🇰 中国香港 (Hong Kong) 14 ⚠TLS
-  server: 202.146.222.89
-  port: 443
-  udp: true
-  type: hysteria2
-  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
-  sni: https://t.me/clashv8
-  skip-cert-verify: true
 - name: 🇭🇰 中国香港 (Hong Kong) 15 ⚠TLS
   server: 202.146.222.54
   port: 443
@@ -233,14 +233,6 @@ proxies:
   sni: vpn-hk-004.fastervpn.world
   skip-cert-verify: true
 - name: 🇭🇰 中国香港 (Hong Kong) 16 ⚠TLS
-  server: taiji.lol
-  port: 42105
-  udp: true
-  type: anytls
-  password: 1aec6745-e793-4326-9b0a-486175a8adb8
-  sni: taiji.lol
-  skip-cert-verify: true
-- name: 🇭🇰 中国香港 (Hong Kong) 17 ⚠TLS
   server: vpn-hk-004.fastervpn.world
   port: 443
   udp: true
@@ -248,15 +240,31 @@ proxies:
   password: H7mP2xY9kJ4nQ8wR5tF6vB3z
   sni: vpn-hk-004.fastervpn.world
   skip-cert-verify: true
+- name: 🇭🇰 中国香港 (Hong Kong) 17 ⚠TLS
+  server: see.dongliyun.click
+  port: 36748
+  udp: true
+  type: anytls
+  password: df63cdeb-953c-48ee-acb6-9b090e9f19d0
+  sni: see.dongliyun.click
+  skip-cert-verify: true
 - name: 🇭🇰 中国香港 (Hong Kong) 18 ⚠TLS
-  server: peaceful-lamprey.otter826.click
+  server: taiji.lol
+  port: 42105
+  udp: true
+  type: anytls
+  password: 1aec6745-e793-4326-9b0a-486175a8adb8
+  sni: taiji.lol
+  skip-cert-verify: true
+- name: 🇭🇰 中国香港 (Hong Kong) 19 ⚠TLS
+  server: 185.14.47.138
   port: 443
   udp: true
   type: trojan
   password: UX82473651
   sni: peaceful-lamprey.otter826.click
   skip-cert-verify: true
-- name: 🇭🇰 中国香港 (Hong Kong) 19 ⚠TLS
+- name: 🇭🇰 中国香港 (Hong Kong) 20 ⚠TLS
   server: 91.199.84.134
   port: 443
   udp: true
@@ -333,6 +341,7 @@ proxy-groups:
   - 🇭🇰 中国香港 (Hong Kong) 17 ⚠TLS
   - 🇭🇰 中国香港 (Hong Kong) 18 ⚠TLS
   - 🇭🇰 中国香港 (Hong Kong) 19 ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 20 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -449,6 +458,7 @@ proxy-groups:
   - 🇭🇰 中国香港 (Hong Kong) 17 ⚠TLS
   - 🇭🇰 中国香港 (Hong Kong) 18 ⚠TLS
   - 🇭🇰 中国香港 (Hong Kong) 19 ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 20 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -481,6 +491,7 @@ proxy-groups:
   - 🇭🇰 中国香港 (Hong Kong) 17 ⚠TLS
   - 🇭🇰 中国香港 (Hong Kong) 18 ⚠TLS
   - 🇭🇰 中国香港 (Hong Kong) 19 ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 20 ⚠TLS
 rule-providers:
   private:
     type: http
