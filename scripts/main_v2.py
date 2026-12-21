@@ -3997,9 +3997,125 @@ def export_residential_mihomo_yaml(
         yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
 
 
-# ═══════════════════════════════════════════N═══════════════════════
+# ══════════════════════════════════════════════════════════════════
 # README 生成
 # ═══════════════════════════════════════════N═══════════════════════
+
+def _xml_esc(s: str) -> str:
+    return (
+        str(s)
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+    )
+
+
+def generate_stats_svg(
+    normal_counts: dict,
+    res_counts: dict,
+    pool_active: int,
+    pool_valid: int,
+    pool_subs: int,
+    pool_blocked: int,
+    total_count: int,
+    updated_utc: str,
+    out_path: str,
+) -> None:
+    """Generate a self-hosted Obsidian telemetry SVG dashboard chart for README."""
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    top_countries = sorted(normal_counts.items(), key=lambda x: -x[1])[:8]
+    max_cty = max([c for _, c in top_countries] or [1])
+    top_res = sorted(res_counts.items(), key=lambda x: -x[1])[:6]
+    max_res = max([c for _, c in top_res] or [1])
+    pool_max = max(pool_active, pool_valid, pool_subs, pool_blocked, 1)
+
+    short_names = {
+        "US": "US 美国", "DE": "DE 德国", "JP": "JP 日本", "NL": "NL 荷兰",
+        "GB": "GB 英国", "FR": "FR 法国", "SG": "SG 新加坡", "CA": "CA 加拿大",
+        "CH": "CH 瑞士", "BE": "BE 比利时", "IT": "IT 意大利", "SE": "SE 瑞典",
+        "HK": "HK 香港", "TW": "TW 台湾", "KR": "KR 韩国", "VN": "VN 越南",
+        "TR": "TR 土耳其", "ES": "ES 西班牙", "LK": "LK 斯里兰卡", "OTHER": "OTHER",
+    }
+
+    bar_rows = []
+    for idx, (cc, cnt) in enumerate(top_countries):
+        y = 74 + idx * 32
+        w = max(8, int(cnt / max_cty * 370))
+        lbl = _xml_esc(short_names.get(cc, cc))
+        bar_rows.append(
+            f'<text x="48" y="{y + 15}" fill="#cbd5e1" font-size="13" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{lbl}</text>'
+            f'<rect x="150" y="{y + 2}" width="370" height="16" rx="8" fill="#1e293b" fill-opacity="0.72"/>'
+            f'<rect x="150" y="{y + 2}" width="{w}" height="16" rx="8" fill="url(#barGrad)"/>'
+            f'<text x="568" y="{y + 15}" text-anchor="end" fill="#e2e8f0" font-size="12.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">{cnt}</text>'
+        )
+
+    res_rows = []
+    for idx, (cc, cnt) in enumerate(top_res):
+        y = 74 + idx * 24
+        w = max(8, int(cnt / max_res * 260))
+        lbl = _xml_esc(short_names.get(cc, cc))
+        res_rows.append(
+            f'<text x="646" y="{y + 12}" fill="#cbd5e1" font-size="12" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{lbl}</text>'
+            f'<rect x="742" y="{y + 1}" width="260" height="12" rx="6" fill="#1e293b" fill-opacity="0.72"/>'
+            f'<rect x="742" y="{y + 1}" width="{w}" height="12" rx="6" fill="url(#resGrad)"/>'
+            f'<text x="1044" y="{y + 12}" text-anchor="end" fill="#6ee7b7" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">{cnt}</text>'
+        )
+
+    funnel_items = [
+        ("活跃待检池", pool_active, "#22d3ee"),
+        ("有效机场站", pool_valid, "#60a5fa"),
+        ("健康订阅数", pool_subs, "#34d399"),
+        ("14天冷却池", pool_blocked, "#fbbf24"),
+    ]
+    funnel_rows = []
+    for idx, (lbl, val, col) in enumerate(funnel_items):
+        y = 258 + idx * 22
+        w = max(10, int(val / pool_max * 260))
+        funnel_rows.append(
+            f'<text x="646" y="{y + 11}" fill="#cbd5e1" font-size="12" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{lbl}</text>'
+            f'<rect x="742" y="{y}" width="260" height="12" rx="6" fill="#1e293b" fill-opacity="0.72"/>'
+            f'<rect x="742" y="{y}" width="{w}" height="12" rx="6" fill="{col}" fill-opacity="0.88"/>'
+            f'<text x="1044" y="{y + 11}" text-anchor="end" fill="{col}" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">{val}</text>'
+        )
+
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 370" width="1100" height="370" role="img" aria-label="FreeProxy-sub Live Stats">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060b16"/>
+      <stop offset="100%" stop-color="#0b1224"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="55%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="resGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="1099" height="369" rx="18" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.2"/>
+  <rect x="24" y="22" width="570" height="326" rx="14" fill="#0f172a" fill-opacity="0.58" stroke="#94a3b8" stroke-opacity="0.14"/>
+  <rect x="620" y="22" width="456" height="196" rx="14" fill="#0f172a" fill-opacity="0.58" stroke="#94a3b8" stroke-opacity="0.14"/>
+  <rect x="620" y="228" width="456" height="120" rx="14" fill="#0f172a" fill-opacity="0.58" stroke="#94a3b8" stroke-opacity="0.14"/>
+
+  <text x="48" y="52" fill="#f1f5f9" font-size="15" font-weight="700" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">普通节点分布 Top 8</text>
+  <text x="568" y="52" text-anchor="end" fill="#64748b" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">TOTAL {total_count}</text>
+  {"".join(bar_rows)}
+
+  <text x="646" y="52" fill="#f1f5f9" font-size="15" font-weight="700" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">精选家宽分布</text>
+  <text x="1044" y="52" text-anchor="end" fill="#34d399" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">6-SIGNAL</text>
+  {"".join(res_rows)}
+
+  <text x="646" y="248" fill="#f1f5f9" font-size="13.5" font-weight="700" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">airport/ 机场池漏斗</text>
+  <text x="1044" y="248" text-anchor="end" fill="#64748b" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">{_xml_esc(updated_utc)}</text>
+  {"".join(funnel_rows)}
+</svg>
+"""
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(svg)
+
 
 def update_readme(total_count, res_count, airport_count=0):
     repo_name = os.environ.get("GITHUB_REPOSITORY", "krisxu23/FreeProxy-sub").strip() or "krisxu23/FreeProxy-sub"
@@ -4049,7 +4165,13 @@ def update_readme(total_count, res_count, airport_count=0):
     AMERICAS = {"US", "CA", "MX", "BR", "AR", "CL", "CO", "PE"}
     MEA = {"AE", "SA", "QA", "IL", "TR", "ZA", "EG", "KE", "NG", "SC"}
 
-    def row_for(cc, sub):
+    def mini_bar(cnt, max_val):
+        if max_val <= 0:
+            return ""
+        filled = max(1, min(8, round(cnt / max_val * 8)))
+        return "▰" * filled + "▱" * (8 - filled)
+
+    def row_for(cc, sub, max_val, show_bar=True):
         flag = get_country_flag(cc)
         name = COUNTRY_NAMES.get(cc, cc)
         if sub == "residential-by-country":
@@ -4058,40 +4180,38 @@ def update_readme(total_count, res_count, airport_count=0):
             cnt = air_counts[cc]
         else:
             cnt = normal_counts[cc]
-        v2 = f"[CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/{sub}/{cc}.txt) · [Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/{sub}/{cc}.txt)"
-        cl = f"[CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/{sub}/clash-{cc}.yaml) · [Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/{sub}/clash-{cc}.yaml)"
-        return f"| {flag} {name} | {cnt} | {v2} | {cl} |"
+        bar = f"`{mini_bar(cnt, max_val)}`"
+        v2 = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/{sub}/{cc}.txt) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/{sub}/{cc}.txt)"
+        cl = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/{sub}/clash-{cc}.yaml) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/{sub}/clash-{cc}.yaml)"
+        return f"| {flag} {name} | **{cnt}**{bar} | {v2} | {cl} |"
 
-    def render_table(codes, sub):
+    def render_table(codes, sub, store, show_bar=True):
         if not codes:
             return "| 暂无可用节点 | 0 | - | - |"
-        header = "| 地区/国家 | 节点数 | Base64 订阅 (V2RayN/小火箭) | Mihomo / Clash 专属订阅 |\n| :--- | :---: | :---: | :---: |"
-        return header + "\n" + "\n".join(row_for(cc, sub) for cc in codes)
+        max_val = max(store[cc] for cc in codes)
+        header = "| 地区 | 节点数 | Base64 (TXT) | Clash (YAML) |\n| :--- | :---: | :---: | :---: |"
+        return header + "\n" + "\n".join(row_for(cc, sub, max_val, show_bar) for cc in codes)
 
     res_total = sum(res_counts.values())
-    res_codes = sorted(
-        res_counts.keys(),
-        key=lambda cc: (POPULAR_RANK.get(cc, 999), -res_counts[cc]),
-    )
+    res_max = max(res_counts.values(), default=1)
+    res_codes = sorted(res_counts.keys(), key=lambda cc: (POPULAR_RANK.get(cc, 999), -res_counts[cc]))
     res_rows = []
     if res_total > 0:
-        res_v2 = f"[CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential.txt) · [Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/residential.txt)"
-        res_cl = f"[CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential-clash.yaml) · [Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/residential-clash.yaml)"
-        res_rows.append(f"| 🌍 **全部家宽合计** | **{res_total}** | {res_v2} | {res_cl} |")
-    res_rows.extend(row_for(cc, "residential-by-country") for cc in res_codes)
+        res_v2 = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential.txt) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/residential.txt)"
+        res_cl = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential-clash.yaml) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/residential-clash.yaml)"
+        res_rows.append(f"| 🌍 **全部家宽合计** | **`{res_total}`** | {res_v2} | {res_cl} |")
+    res_rows.extend(row_for(cc, "residential-by-country", res_max) for cc in res_codes)
     res_table = "\n".join(res_rows) if res_rows else "| 暂无可用节点 | 0 | - | - |"
 
     air_total = sum(air_counts.values())
-    air_codes = sorted(
-        air_counts.keys(),
-        key=lambda cc: (POPULAR_RANK.get(cc, 999), -air_counts[cc]),
-    )
+    air_max = max(air_counts.values(), default=1)
+    air_codes = sorted(air_counts.keys(), key=lambda cc: (POPULAR_RANK.get(cc, 999), -air_counts[cc]))
     air_rows = []
     if air_total > 0:
-        air_v2 = f"[CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/airport.txt) · [Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/airport.txt)"
-        air_cl = f"[CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/airport-clash.yaml) · [Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/airport-clash.yaml)"
-        air_rows.append(f"| 🌍 **全部机场合计** | **{air_total}** | {air_v2} | {air_cl} |")
-    air_rows.extend(row_for(cc, "airport-by-country") for cc in air_codes)
+        air_v2 = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/airport.txt) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/airport.txt)"
+        air_cl = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/airport-clash.yaml) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/airport-clash.yaml)"
+        air_rows.append(f"| 🌍 **全部机场合计** | **`{air_total}`** | {air_v2} | {air_cl} |")
+    air_rows.extend(row_for(cc, "airport-by-country", air_max) for cc in air_codes)
     air_table = "\n".join(air_rows) if air_rows else "| 暂无可用节点 | 0 | - | - |"
 
     popular_codes = [cc for cc in POPULAR_COUNTRIES if cc in normal_counts]
@@ -4104,18 +4224,18 @@ def update_readme(total_count, res_count, airport_count=0):
 
     sections = []
     if popular_codes:
-        sections.append("### ⭐ 常用热门地区\n\n" + render_table(popular_codes, "by-country"))
+        sections.append("### ⭐ 常用热门地区\n\n" + render_table(popular_codes, "by-country", normal_counts, show_bar=False))
     if ap_codes:
-        sections.append(f"<details>\n<summary><b>🌏 亚洲与大洋洲 (Asia-Pacific · {len(ap_codes)} 地区)</b></summary>\n\n" + render_table(ap_codes, "by-country") + "\n\n</details>")
+        sections.append(f"<details>\n<summary><b>🌏 亚洲与大洋洲 ({len(ap_codes)} 地区 · 完整明细含上方热门)</b></summary>\n\n" + render_table(ap_codes, "by-country", normal_counts) + "\n\n</details>")
     if eu_codes:
-        sections.append(f"<details>\n<summary><b>🇪🇺 欧洲地区 (Europe · {len(eu_codes)} 地区)</b></summary>\n\n" + render_table(eu_codes, "by-country") + "\n\n</details>")
+        sections.append(f"<details>\n<summary><b>🇪🇺 欧洲地区 ({len(eu_codes)} 地区 · 完整明细含上方热门)</b></summary>\n\n" + render_table(eu_codes, "by-country", normal_counts) + "\n\n</details>")
     if am_codes:
-        sections.append(f"<details>\n<summary><b>🌎 美洲地区 (Americas · {len(am_codes)} 地区)</b></summary>\n\n" + render_table(am_codes, "by-country") + "\n\n</details>")
+        sections.append(f"<details>\n<summary><b>🌎 美洲地区 ({len(am_codes)} 地区 · 完整明细含上方热门)</b></summary>\n\n" + render_table(am_codes, "by-country", normal_counts) + "\n\n</details>")
     if mea_codes:
-        sections.append(f"<details>\n<summary><b>🌍 中东与非洲 (Middle East & Africa · {len(mea_codes)} 地区)</b></summary>\n\n" + render_table(mea_codes, "by-country") + "\n\n</details>")
+        sections.append(f"<details>\n<summary><b>🌍 中东与非洲 ({len(mea_codes)} 地区 · 完整明细含上方热门)</b></summary>\n\n" + render_table(mea_codes, "by-country", normal_counts) + "\n\n</details>")
     if other_codes:
-        sections.append(f"<details>\n<summary><b>🌐 其他地区 (Other · {len(other_codes)} 地区)</b></summary>\n\n" + render_table(other_codes, "by-country") + "\n\n</details>")
-    normal_sections = "\n\n".join(sections) if sections else render_table([], "by-country")
+        sections.append(f"<details>\n<summary><b>🌐 其他地区 ({len(other_codes)} 地区 · 完整明细含上方热门)</b></summary>\n\n" + render_table(other_codes, "by-country", normal_counts) + "\n\n</details>")
+    normal_sections = "\n\n".join(sections) if sections else render_table([], "by-country", normal_counts)
 
     airport_pool_dir = os.path.join(BASEDIR, "output", "airport-pool")
     def _count_plain_lines(fn):
@@ -4135,11 +4255,28 @@ def update_readme(total_count, res_count, airport_count=0):
     updated_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     country_cnt = len(normal_counts)
     console_url = os.environ.get("SUBHUB_CONSOLE_URL", "https://freeproxy-sub.bursaonline.eu.org/").strip() or "https://freeproxy-sub.bursaonline.eu.org/"
-    vpngate_line = (
-        f"| 🏠 **Mihomo 链式家宽专线 (含 VPN Gate)** | `{res_count}` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential-mihomo.yaml) | [官方 Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/residential-mihomo.yaml) |\n"
+
+    # Auto-generate self-hosted stats chart SVG
+    generate_stats_svg(
+        normal_counts=normal_counts,
+        res_counts=res_counts,
+        pool_active=pool_active_cnt,
+        pool_valid=pool_valid_cnt,
+        pool_subs=pool_subs_cnt,
+        pool_blocked=pool_blocked_cnt,
+        total_count=total_count,
+        updated_utc=updated_utc,
+        out_path=os.path.join(BASEDIR, "assets", "stats.svg"),
+    )
+
+    vpngate_note = (
+        f"<sub>另含链式家宽（VPN Gate）：[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential-mihomo.yaml) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/residential-mihomo.yaml)</sub>\n"
         if FREESUB_ENABLE_VPNGATE
         else ""
     )
+
+    cdn_base = f"https://cdn.jsdelivr.net/gh/{repo_name}@main/output"
+    raw_base = f"https://raw.githubusercontent.com/{repo_name}/main/output"
 
     readme = f"""<div align="center">
 
@@ -4156,7 +4293,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 **每小时真隧道测活 · 每日 4 分片自动注册机场 · 六重信号严筛家宽 · 零服务器全自动运行**
 
-[🌐 在线控制台]({console_url}) &nbsp;·&nbsp; [📌 总订阅链接](#-全部节点总订阅链接) &nbsp;·&nbsp; [🏠 家宽专区](#-按照家宽分类节点订阅-住宅-ip-专区) &nbsp;·&nbsp; [🛫 机场专线](#-按照机场分类节点订阅-独立提取专区) &nbsp;·&nbsp; [🗺️ 地区订阅](#-按照国家分类节点订阅-非家宽数据中心节点) &nbsp;·&nbsp; [☁️ 一键部署](#-cloudflare-pages-统一控制台部署-web)
+[🌐 在线控制台]({console_url}) &nbsp;·&nbsp; [📌 总订阅卡片](#-全部节点总订阅) &nbsp;·&nbsp; [📊 分布看板](#-实时分布看板) &nbsp;·&nbsp; [🏠 家宽专区](#-按照家宽分类节点订阅-住宅-ip-专区) &nbsp;·&nbsp; [🛫 机场专线](#-按照机场分类节点订阅-独立提取专区) &nbsp;·&nbsp; [🗺️ 地区订阅](#-按照国家分类节点订阅-非家宽数据中心节点)
 
 </div>
 
@@ -4164,12 +4301,65 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ## ⚡ 实时数据快照
 
-| 🌐 真隧道存活节点 | 🏠 精选家宽节点 | 🛫 机场专线节点 | 📡 健康机场订阅 | 🗺️ 覆盖地区 | 🕒 最近生成 |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **`{total_count}`** | **`{res_total}`** | **`{airport_count}`** | **`{pool_subs_cnt}`** | **`{country_cnt}`** | `{updated_utc}` |
+| 🌐 存活节点 | 🏠 家宽 IP | 🛫 机场专线 | 📡 健康订阅 | 🗺️ 覆盖地区 |
+| :---: | :---: | :---: | :---: | :---: |
+| **`{total_count}`** | **`{res_total}`** | **`{airport_count}`** | **`{pool_subs_cnt}`** | **`{country_cnt}`** |
 
-> [!TIP]
-> 推荐使用全新深空极光控制台 **[SubHub]({console_url})** —— 支持 **`Ctrl+K` 全局搜索订阅**、**一键切换 CF 短链 / jsDelivr / Raw**、**二维码扫码导入**、**实时节点预览** 与 **上游源延迟体检**。
+<div align="center">
+  <sub>🕒 最近更新：<code>{updated_utc}</code> &nbsp;·&nbsp; 推荐使用 <a href="{console_url}"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
+</div>
+
+---
+
+## 📌 全部节点总订阅
+
+<!-- summary-compat: Mihomo / Clash (YAML 格式)** | `{total_count}` -->
+
+<table width="100%">
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <br />
+      <b>🚀 全量总池</b><br />
+      <h1><code>{total_count}</code></h1>
+      <sub>全部真测存活节点 · 含家宽与机场</sub><br /><br />
+      <a href="{cdn_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-06b6d4?style=flat-square" alt="Clash CDN" /></a>
+      <a href="{raw_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Clash Raw" /></a><br />
+      <a href="{cdn_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-CDN-3b82f6?style=flat-square" alt="Base64 CDN" /></a>
+      <a href="{raw_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Base64 Raw" /></a>
+      <br /><br />
+    </td>
+    <td width="33%" align="center" valign="top">
+      <br />
+      <b>🏠 家宽专区</b><br />
+      <h1><code>{res_total}</code></h1>
+      <sub>六重信号严筛住宅 IP · 宁缺毋滥</sub><br /><br />
+      <a href="{cdn_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-10b981?style=flat-square" alt="Res Clash CDN" /></a>
+      <a href="{raw_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Res Clash Raw" /></a><br />
+      <a href="{cdn_base}/residential.txt"><img src="https://img.shields.io/badge/Base64-CDN-059669?style=flat-square" alt="Res Base64 CDN" /></a>
+      <a href="{raw_base}/residential.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Res Base64 Raw" /></a>
+      <br /><br />
+    </td>
+    <td width="33%" align="center" valign="top">
+      <br />
+      <b>🛫 机场专线</b><br />
+      <h1><code>{airport_count}</code></h1>
+      <sub>来自 {pool_subs_cnt} 条健康机场订阅</sub><br /><br />
+      <a href="{cdn_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-8b5cf6?style=flat-square" alt="Airport Clash CDN" /></a>
+      <a href="{raw_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Airport Clash Raw" /></a><br />
+      <a href="{cdn_base}/airport.txt"><img src="https://img.shields.io/badge/Base64-CDN-7c3aed?style=flat-square" alt="Airport Base64 CDN" /></a>
+      <a href="{raw_base}/airport.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Airport Base64 Raw" /></a>
+      <br /><br />
+    </td>
+  </tr>
+</table>
+{vpngate_note}
+---
+
+## 📊 实时分布看板
+
+<div align="center">
+  <img src="./assets/stats.svg" alt="FreeProxy-sub 实时节点分布与机场池漏斗" width="100%" />
+</div>
 
 ---
 
@@ -4196,25 +4386,12 @@ flowchart LR
 
 ---
 
-## 📌 全部节点总订阅链接
-
-| 客户端 / 格式类型 | 节点总数 | 免翻 CDN 订阅直链 (国内直连) | 官方原生 Raw 直链 (开启代理) |
-| :--- | :---: | :--- | :--- |
-| 🚀 **Mihomo / Clash (YAML 格式)** | `{total_count}` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/clash.yaml) | [官方 Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/clash.yaml) |
-| ⚡ **Base64 通用格式 (V2RayN / 小火箭)** | `{total_count}` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/v2ray.txt) | [官方 Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/v2ray.txt) |
-{vpngate_line}| 🏠 **家宽专线 · Mihomo / Clash (独立提取)** | `{res_total}` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential-clash.yaml) | [官方 Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/residential-clash.yaml) |
-| 🏠 **家宽专线 · Base64 通用 (独立提取)** | `{res_total}` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential.txt) | [官方 Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/residential.txt) |
-| 🛫 **机场订阅专线 · Mihomo / Clash (独立提取)** | `{airport_count}` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/airport-clash.yaml) | [官方 Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/airport-clash.yaml) |
-| 🛫 **机场订阅专线 · Base64 通用 (独立提取)** | `{airport_count}` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/airport.txt) | [官方 Raw 直链](https://raw.githubusercontent.com/{repo_name}/main/output/airport.txt) |
-
----
-
 ## 🏠 按照家宽分类节点订阅 (住宅 IP 专区)
 
 > [!IMPORTANT]
-> **六重家宽防伪信号（宁缺毋滥）**：① `ip-api.com` `hosting/proxy/mobile` 标志 ② Cloudflare / 主流 CDN Anycast 网段比对 ③ MaxMind GeoLite2 ASN 黑白名单 ④ ISP / rDNS 特征复核（防止法定名称误杀） ⑤ `ipapi.is` 独立交叉核验 ⑥ Scamalytics 风控评分（fraud ≥ 75 降级，≥ 90 剔除）。
+> **六重家宽防伪信号**：① `ip-api.com` `hosting/proxy/mobile` 标志 ② CDN Anycast 网段比对 ③ GeoLite2 ASN 黑白名单 ④ ISP / rDNS 特征复核 ⑤ `ipapi.is` 交叉核验 ⑥ Scamalytics 风控评分（≥ 75 降级，≥ 90 剔除）。
 
-| 家宽地区 | 节点数 | Base64 订阅 (V2RayN/小火箭) | Mihomo / Clash 专属订阅 |
+| 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
 | :--- | :---: | :---: | :---: |
 {res_table}
 
@@ -4222,9 +4399,9 @@ flowchart LR
 
 ## 🛫 按照机场分类节点订阅 (独立提取专区)
 
-> 机场池实时漏斗：活跃待检 **`{pool_active_cnt}`** → 有效域名 **`{pool_valid_cnt}`** · 健康订阅 **`{pool_subs_cnt}`** · 14 天冷却 **`{pool_blocked_cnt}`**（来源 `output/airport-pool/subscribes.txt`，所有机场节点仍同时包含在上方总订阅中）。
+> 机场池状态：活跃待检 **`{pool_active_cnt}`** → 有效域名 **`{pool_valid_cnt}`** · 健康订阅 **`{pool_subs_cnt}`** · 14 天冷却 **`{pool_blocked_cnt}`**（所有机场节点均同时包含在上方全量总池中）。
 
-| 机场地区 | 节点数 | Base64 订阅 (V2RayN/小火箭) | Mihomo / Clash 专属订阅 |
+| 机场地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
 | :--- | :---: | :---: | :---: |
 {air_table}
 
@@ -4240,7 +4417,7 @@ flowchart LR
 
 ```text
 FreeProxy-sub/
-├── assets/                   # 自托管 README 深空极光 SVG Banner & Footer
+├── assets/                   # 自托管 README 深空极光 SVG Banner / Stats / Footer
 ├── airport/                  # 机场海选、多邮箱自动注册、TG 直发校验与 14 天冷却池
 ├── scripts/                  # Mihomo 真隧道测活、6 重家宽判定与多格式导出
 ├── web/                      # SubHub 控制台 + Cloudflare Pages Functions（短链/脱敏/⌘K）
@@ -4260,18 +4437,16 @@ FreeProxy-sub/
 
 ## ☁️ Cloudflare Pages 统一控制台部署 (`web/`)
 
-仓库已内置 React + Vite + Tailwind CSS v4 + Pages Functions 统一控制台，连接 GitHub 后仅监听 `web/*` 改动自动构建（不会因每小时 `output/` 提交浪费构建额度）：
-
 | 配置项 | 值 |
 | :--- | :--- |
 | **Root directory** | `web` |
 | **Build command** | `npm run build` |
 | **Build output directory** | `dist` |
-| **可选环境变量 `SUB_KEY`** | 为 `/sub/*` 订阅短链及机场列表接口启用口令保护（`/sub/raw/aggregator` 始终强制校验） |
-| **可选环境变量 `GITHUB_TOKEN`** | 未来若将仓库设为 **Private**，填入只读 PAT 即可零改码启用 |
+| **可选 `SUB_KEY`** | 为 `/sub/*` 与机场订阅列表启用口令保护（`/sub/raw/aggregator` 始终校验） |
+| **可选 `GITHUB_TOKEN`** | 切换私有仓库时填入只读 PAT，零改码启用 |
 
 > [!NOTE]
-> **公开仓库边界说明**：本仓库为公开仓库时，`output/airport-pool/subscribes.txt` 中的原始订阅直链在 `raw.githubusercontent.com` 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。外部原料来源：[krisxu23/ProxyNodeHub](https://github.com/krisxu23/ProxyNodeHub) 及公开 Telegram 频道（可通过 `TG_DISCOVER_CHANNELS` 自定义）。详细说明见 [web/README.md](web/README.md)。
+> **公开仓库边界说明**：公开仓库下 `output/airport-pool/subscribes.txt` 中的原始链接在 GitHub Raw 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。外部原料来源：[krisxu23/ProxyNodeHub](https://github.com/krisxu23/ProxyNodeHub) 及公开 Telegram 频道（可通过 `TG_DISCOVER_CHANNELS` 自定义）。
 
 <div align="center">
   <img src="./assets/footer.svg" alt="FreeProxy-sub Footer" width="100%" />
@@ -4279,7 +4454,7 @@ FreeProxy-sub/
 """
     with open(os.path.join(BASEDIR, "README.md"), "w", encoding="utf-8") as f:
         f.write(readme)
-    print(f"[+] README.md 更新完毕: 总节点 {total_count}, 家宽 {res_count}, 机场 {airport_count}")
+    print(f"[+] README.md 与 assets/stats.svg 更新完毕: 总节点 {total_count}, 家宽 {res_count}, 机场 {airport_count}")
 
 
 
