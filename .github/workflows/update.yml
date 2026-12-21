@@ -62,7 +62,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- output/ ':!output/airport-pool/' README.md
+          git add -A -- output/ ':!output/airport-pool/' README.md assets/stats.svg assets/subscribe.svg
           if git diff --staged --quiet; then
             echo "没有节点变动与内容更新。"
           else
@@ -81,6 +81,8 @@ jobs:
           REPO="${GITHUB_REPOSITORY}"
           p() { curl -s -o /dev/null "https://purge.jsdelivr.net/gh/${REPO}@main/$1" || true; }
           p README.md
+          p assets/stats.svg
+          p assets/subscribe.svg
           for f in v2ray.txt clash.yaml residential.txt residential-clash.yaml residential-mihomo.yaml airport.txt airport-clash.yaml; do
             p "output/$f"
           done
