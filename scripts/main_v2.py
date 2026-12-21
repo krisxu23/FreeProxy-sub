@@ -4011,6 +4011,46 @@ def _xml_esc(s: str) -> str:
     )
 
 
+def generate_subscribe_svg(
+    total_count: int,
+    res_count: int,
+    airport_count: int,
+    pool_subs_cnt: int,
+    country_cnt: int,
+    updated_utc: str,
+    out_path: str,
+) -> None:
+    """Generate a self-hosted full-width subscription summary card for README."""
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    cards = [
+        (24, "🚀 全量总池", total_count, "全部真测存活节点 · 含家宽与机场", "#38bdf8", "#06b6d4"),
+        (386, "🏠 家宽专区", res_count, "六重信号严筛住宅 IP · 宁缺毋滥", "#34d399", "#10b981"),
+        (748, "🛫 机场专线", airport_count, f"来自 {pool_subs_cnt} 条健康机场订阅", "#a78bfa", "#8b5cf6"),
+    ]
+    card_rows = []
+    for x, label, value, note, stroke, accent in cards:
+        card_rows.append(
+            f'<rect x="{x}" y="22" width="328" height="134" rx="14" fill="#0f172a" fill-opacity="0.62" stroke="{stroke}" stroke-opacity="0.45"/>'
+            f'<text x="{x + 164}" y="58" text-anchor="middle" fill="#e2e8f0" font-size="15" font-weight="600" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(label)}</text>'
+            f'<text x="{x + 164}" y="108" text-anchor="middle" fill="{accent}" font-size="42" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">{value}</text>'
+            f'<text x="{x + 164}" y="140" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(note)}</text>'
+        )
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 196" width="1100" height="196" role="img" aria-label="FreeProxy-sub Subscription Summary">
+  <defs>
+    <linearGradient id="sumBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060b16"/>
+      <stop offset="100%" stop-color="#0b1224"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="1099" height="195" rx="18" fill="url(#sumBg)" stroke="#38bdf8" stroke-opacity="0.2"/>
+  {"".join(card_rows)}
+  <text x="48" y="180" fill="#64748b" font-size="11.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">🕒 {_xml_esc(updated_utc)} · 覆盖 {country_cnt} 地区</text>
+</svg>
+"""
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(svg)
+
+
 def generate_stats_svg(
     normal_counts: dict,
     res_counts: dict,
@@ -4268,6 +4308,15 @@ def update_readme(total_count, res_count, airport_count=0):
         updated_utc=updated_utc,
         out_path=os.path.join(BASEDIR, "assets", "stats.svg"),
     )
+    generate_subscribe_svg(
+        total_count=total_count,
+        res_count=res_total,
+        airport_count=airport_count,
+        pool_subs_cnt=pool_subs_cnt,
+        country_cnt=country_cnt,
+        updated_utc=updated_utc,
+        out_path=os.path.join(BASEDIR, "assets", "subscribe.svg"),
+    )
 
     vpngate_note = (
         f"<sub>另含链式家宽（VPN Gate）：[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential-mihomo.yaml) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/residential-mihomo.yaml)</sub>\n"
@@ -4299,59 +4348,30 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ---
 
-## ⚡ 实时数据快照
-
-| 🌐 存活节点 | 🏠 家宽 IP | 🛫 机场专线 | 📡 健康订阅 | 🗺️ 覆盖地区 |
-| :---: | :---: | :---: | :---: | :---: |
-| **`{total_count}`** | **`{res_total}`** | **`{airport_count}`** | **`{pool_subs_cnt}`** | **`{country_cnt}`** |
-
-<div align="center">
-  <sub>🕒 最近更新：<code>{updated_utc}</code> &nbsp;·&nbsp; 推荐使用 <a href="{console_url}"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
-</div>
-
----
-
 ## 📌 全部节点总订阅
 
 <!-- summary-compat: Mihomo / Clash (YAML 格式)** | `{total_count}` -->
 
-<table width="100%">
-  <tr>
-    <td width="33%" align="center" valign="top">
-      <br />
-      <b>🚀 全量总池</b><br />
-      <h1><code>{total_count}</code></h1>
-      <sub>全部真测存活节点 · 含家宽与机场</sub><br /><br />
-      <a href="{cdn_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-06b6d4?style=flat-square" alt="Clash CDN" /></a>
-      <a href="{raw_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Clash Raw" /></a><br />
-      <a href="{cdn_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-CDN-3b82f6?style=flat-square" alt="Base64 CDN" /></a>
-      <a href="{raw_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Base64 Raw" /></a>
-      <br /><br />
-    </td>
-    <td width="33%" align="center" valign="top">
-      <br />
-      <b>🏠 家宽专区</b><br />
-      <h1><code>{res_total}</code></h1>
-      <sub>六重信号严筛住宅 IP · 宁缺毋滥</sub><br /><br />
-      <a href="{cdn_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-10b981?style=flat-square" alt="Res Clash CDN" /></a>
-      <a href="{raw_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Res Clash Raw" /></a><br />
-      <a href="{cdn_base}/residential.txt"><img src="https://img.shields.io/badge/Base64-CDN-059669?style=flat-square" alt="Res Base64 CDN" /></a>
-      <a href="{raw_base}/residential.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Res Base64 Raw" /></a>
-      <br /><br />
-    </td>
-    <td width="33%" align="center" valign="top">
-      <br />
-      <b>🛫 机场专线</b><br />
-      <h1><code>{airport_count}</code></h1>
-      <sub>来自 {pool_subs_cnt} 条健康机场订阅</sub><br /><br />
-      <a href="{cdn_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-8b5cf6?style=flat-square" alt="Airport Clash CDN" /></a>
-      <a href="{raw_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Airport Clash Raw" /></a><br />
-      <a href="{cdn_base}/airport.txt"><img src="https://img.shields.io/badge/Base64-CDN-7c3aed?style=flat-square" alt="Airport Base64 CDN" /></a>
-      <a href="{raw_base}/airport.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Airport Base64 Raw" /></a>
-      <br /><br />
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区与机场专线节点数" width="100%" />
+</div>
+
+<div align="center">
+  <a href="{cdn_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-06b6d4?style=flat-square" alt="Clash CDN" /></a>
+  <a href="{raw_base}/clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Clash Raw" /></a>
+  <a href="{cdn_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-CDN-3b82f6?style=flat-square" alt="Base64 CDN" /></a>
+  <a href="{raw_base}/v2ray.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Base64 Raw" /></a><br />
+  <a href="{cdn_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Res-Clash-CDN-10b981?style=flat-square" alt="Res Clash CDN" /></a>
+  <a href="{raw_base}/residential-clash.yaml"><img src="https://img.shields.io/badge/Res-Clash-Raw-334155?style=flat-square" alt="Res Clash Raw" /></a>
+  <a href="{cdn_base}/residential.txt"><img src="https://img.shields.io/badge/Res-Base64-CDN-059669?style=flat-square" alt="Res Base64 CDN" /></a>
+  <a href="{raw_base}/residential.txt"><img src="https://img.shields.io/badge/Res-Base64-Raw-334155?style=flat-square" alt="Res Base64 Raw" /></a><br />
+  <a href="{cdn_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Air-Clash-CDN-8b5cf6?style=flat-square" alt="Airport Clash CDN" /></a>
+  <a href="{raw_base}/airport-clash.yaml"><img src="https://img.shields.io/badge/Air-Clash-Raw-334155?style=flat-square" alt="Airport Clash Raw" /></a>
+  <a href="{cdn_base}/airport.txt"><img src="https://img.shields.io/badge/Air-Base64-CDN-7c3aed?style=flat-square" alt="Airport Base64 CDN" /></a>
+  <a href="{raw_base}/airport.txt"><img src="https://img.shields.io/badge/Air-Base64-Raw-334155?style=flat-square" alt="Airport Base64 Raw" /></a><br />
+  <sub>推荐使用 <a href="{console_url}"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
+</div>
+
 {vpngate_note}
 ---
 
@@ -4369,7 +4389,7 @@ def update_readme(total_count, res_count, airport_count=0):
 flowchart LR
     A["ProxyNodeHub<br/>公开聚合源"] --> D["scripts/main_v2.py<br/>Mihomo {MIHOMO_VERSION} 真测"]
     B["TG 频道 / 博客海选<br/>freemason6 · wxdy666"] --> C["airport/ 4 分片并发<br/>多邮箱注册 + 直发校验"]
-    C -->|"health &amp; 14d TTL"| P["output/airport-pool/<br/>{pool_subs_cnt} 健康订阅"]
+    C -->|"health &amp; 14d TTL"| P["output/airport-pool/<br/>健康订阅池"]
     P --> D
     D -->|"HTTPS · 2.5MB 测速 · 防 MITM · UDP/DNS"| E["六重信号家宽判定<br/>ip-api · ASN · rDNS · 风控"]
     E --> F["output/ 多格式产物<br/>Clash YAML · Base64 TXT"]

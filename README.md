@@ -19,59 +19,20 @@
 
 ---
 
-## ⚡ 实时数据快照
-
-| 🌐 存活节点 | 🏠 家宽 IP | 🛫 机场专线 | 📡 健康订阅 | 🗺️ 覆盖地区 |
-| :---: | :---: | :---: | :---: | :---: |
-| **`4161`** | **`21`** | **`24`** | **`145`** | **`71`** |
-
-<div align="center">
-  <sub>🕒 最近更新：<code>2026-12-21 04:48 UTC</code> &nbsp;·&nbsp; 推荐使用 <a href="https://freeproxy-sub.bursaonline.eu.org/"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
-</div>
-
----
-
 ## 📌 全部节点总订阅
 
 <!-- summary-compat: Mihomo / Clash (YAML 格式)** | `4161` -->
 
-<table width="100%">
-  <tr>
-    <td width="33%" align="center" valign="top">
-      <br />
-      <b>🚀 全量总池</b><br />
-      <h1><code>4161</code></h1>
-      <sub>全部真测存活节点 · 含家宽与机场</sub><br /><br />
-      <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-06b6d4?style=flat-square" alt="Clash CDN" /></a>
-      <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Clash Raw" /></a><br />
-      <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt"><img src="https://img.shields.io/badge/Base64-CDN-3b82f6?style=flat-square" alt="Base64 CDN" /></a>
-      <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/v2ray.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Base64 Raw" /></a>
-      <br /><br />
-    </td>
-    <td width="33%" align="center" valign="top">
-      <br />
-      <b>🏠 家宽专区</b><br />
-      <h1><code>21</code></h1>
-      <sub>六重信号严筛住宅 IP · 宁缺毋滥</sub><br /><br />
-      <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-10b981?style=flat-square" alt="Res Clash CDN" /></a>
-      <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Res Clash Raw" /></a><br />
-      <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt"><img src="https://img.shields.io/badge/Base64-CDN-059669?style=flat-square" alt="Res Base64 CDN" /></a>
-      <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Res Base64 Raw" /></a>
-      <br /><br />
-    </td>
-    <td width="33%" align="center" valign="top">
-      <br />
-      <b>🛫 机场专线</b><br />
-      <h1><code>24</code></h1>
-      <sub>来自 145 条健康机场订阅</sub><br /><br />
-      <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-8b5cf6?style=flat-square" alt="Airport Clash CDN" /></a>
-      <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Airport Clash Raw" /></a><br />
-      <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt"><img src="https://img.shields.io/badge/Base64-CDN-7c3aed?style=flat-square" alt="Airport Base64 CDN" /></a>
-      <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Airport Base64 Raw" /></a>
-      <br /><br />
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区与机场专线节点数" width="100%" />
+</div>
+
+<div align="center">
+  <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml"><img src="https://img.shields.io/badge/Clash-CDN-06b6d4?style=flat-square" alt="Clash CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/clash.yaml"><img src="https://img.shields.io/badge/Clash-Raw-334155?style=flat-square" alt="Clash Raw" /></a> <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt"><img src="https://img.shields.io/badge/Base64-CDN-3b82f6?style=flat-square" alt="Base64 CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/v2ray.txt"><img src="https://img.shields.io/badge/Base64-Raw-334155?style=flat-square" alt="Base64 Raw" /></a><br />
+  <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml"><img src="https://img.shields.io/badge/Res-Clash-CDN-10b981?style=flat-square" alt="Res Clash CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-clash.yaml"><img src="https://img.shields.io/badge/Res-Clash-Raw-334155?style=flat-square" alt="Res Clash Raw" /></a> <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt"><img src="https://img.shields.io/badge/Res-Base64-CDN-059669?style=flat-square" alt="Res Base64 CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential.txt"><img src="https://img.shields.io/badge/Res-Base64-Raw-334155?style=flat-square" alt="Res Base64 Raw" /></a><br />
+  <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml"><img src="https://img.shields.io/badge/Air-Clash-CDN-8b5cf6?style=flat-square" alt="Airport Clash CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-clash.yaml"><img src="https://img.shields.io/badge/Air-Clash-Raw-334155?style=flat-square" alt="Airport Clash Raw" /></a> <a href="https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt"><img src="https://img.shields.io/badge/Air-Base64-CDN-7c3aed?style=flat-square" alt="Airport Base64 CDN" /></a> <a href="https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt"><img src="https://img.shields.io/badge/Air-Base64-Raw-334155?style=flat-square" alt="Airport Base64 Raw" /></a><br />
+  <sub>推荐使用 <a href="https://freeproxy-sub.bursaonline.eu.org/"><b>SubHub 在线控制台</b></a>（支持 <code>Ctrl+K</code> 搜索、二维码扫码导入与节点预览）</sub>
+</div>
 
 ---
 
@@ -89,7 +50,7 @@
 flowchart LR
     A["ProxyNodeHub<br/>公开聚合源"] --> D["scripts/main_v2.py<br/>Mihomo v1.19.34 真测"]
     B["TG 频道 / 博客海选<br/>freemason6 · wxdy666"] --> C["airport/ 4 分片并发<br/>多邮箱注册 + 直发校验"]
-    C -->|"health &amp; 14d TTL"| P["output/airport-pool/<br/>145 健康订阅"]
+    C -->|"health &amp; 14d TTL"| P["output/airport-pool/<br/>健康订阅池"]
     P --> D
     D -->|"HTTPS · 2.5MB 测速 · 防 MITM · UDP/DNS"| E["六重信号家宽判定<br/>ip-api · ASN · rDNS · 风控"]
     E --> F["output/ 多格式产物<br/>Clash YAML · Base64 TXT"]
