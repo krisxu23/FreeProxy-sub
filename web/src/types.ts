@@ -1,0 +1,63 @@
+export type ViewId = 'overview' | 'subscriptions' | 'sources' | 'guide'
+export type LinkMode = 'gateway' | 'cdn' | 'raw'
+export type SubFormat = 'yaml' | 'txt'
+export type PoolTab = 'valid' | 'domains' | 'blocked' | 'subscribes'
+
+export interface RegionRow {
+  flag: string
+  label: string
+  code: string
+  count: number
+  txtPath: string
+  yamlPath: string
+}
+
+export interface SourceHealthItem {
+  url: string
+  resolved_url?: string
+  source_type?: string
+  ok: boolean
+  status_code?: number | null
+  raw_count: number
+  error?: string | null
+  elapsed_ms: number
+}
+
+export interface SummaryData {
+  mode: string
+  updatedAt: string
+  totals: {
+    nodes: number
+    residential: number
+    airport: number
+    rawUnique: number
+    sourcesOk: number
+    sourcesFailed: number
+    sourcesTotal: number
+  }
+  aggregator: {
+    subscribes: number
+    validDomains: number
+    domains: number
+    blocked: number
+  }
+  pnh: {
+    rawCount: number
+    ok: boolean
+    elapsedMs: number
+  }
+  tables: {
+    residential: RegionRow[]
+    airport: RegionRow[]
+    country: RegionRow[]
+  }
+  sources: SourceHealthItem[]
+  keyProtected: boolean
+}
+
+export interface PoolResponse {
+  tab: PoolTab
+  total: number
+  items: Array<{ value: string; meta?: string; masked?: boolean }>
+  keyProtected: boolean
+}

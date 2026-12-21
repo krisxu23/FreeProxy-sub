@@ -1,0 +1,230 @@
+# -*- coding: utf-8 -*-
+"""Merge sharded collect artifacts with health pruning, normalization, cooldown TTL, and incremental domains."""
+
+import argparse
+import glob
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+import pool_helpers
+import push
+import utils
+from config.models import StorageItem
+from logger import logger
+
+PATH = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+REPO_ROOT = os.path.dirname(PATH)
+DATA_BASE = os.path.join(PATH, "data")
+
+
+def parse_gist_link(link: str) -> tuple[str, str]:
+    words = utils.trim(link).split("/", maxsplit=1)
+    if len(words) != 2:
+        return "", ""
+    return utils.trim(words[0]), utils.trim(words[1])
+
+
+def fetch_gist_file(username: str, gist_id: str, token: str, filename: str) -> str:
+    if not (username and gist_id and token and filename):
+        return ""
+    try:
+        client = push.PushToGist(token=token)
+        url = client.raw_url(item=StorageItem(username=username, gist_id=gist_id, filename=filename))
+        return utils.http_get(url=url, timeout=30) or ""
+    except Exception as e:
+        logger.warning(f"failed to fetch {filename} from gist: {e}")
+        return ""
+
+
+def _read_lines(path: str) -> list[str]:
+    if not os.path.exists(path) or not os.path.isfile(path):
+        return []
+    with open(path, "r", encoding="utf8") as f:
+        return [utils.trim(ln) for ln in f if utils.trim(ln) and not ln.strip().startswith("#")]
+
+
+def check_sub_health(url: str) -> tuple[bool, str]:
+    """Check HTTP status, Subscription-Userinfo expiry/quota, and non-empty body."""
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=12, context=utils.CTX) as resp:
+            if resp.status != 200:
+                return False, f"HTTP {resp.status}"
+            ui = (resp.headers.get("subscription-userinfo") or "").strip()
+            if ui:
+                kv = {}
+                for m in re.finditer(r"([a-zA-Z_]+)\s*=\s*(\d+)", ui):
+                    kv[m.group(1).lower()] = int(m.group(2))
+                expire = kv.get("expire", 0)
+                if expire > 0 and expire < int(time.time()):
+                    return False, "expired"
+                total = kv.get("total", 0)
+                used = kv.get("upload", 0) + kv.get("download", 0)
+                if total > 0 and used >= total * 0.98:
+                    return False, f"quota_exhausted({used * 100 // total}%)"
+            body = resp.read(16384)
+            text = pool_helpers.decode_response_preview(body, resp.headers.get("content-encoding") or "")
+            if not text or len(text.strip()) < 20:
+                return False, "empty_body"
+            if pool_helpers.is_html_body(text):
+                return False, "not_subscription_html"
+            return True, "ok"
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 404, 410):
+            return False, f"HTTP {e.code}"
+        return True, f"transient_http_{e.code}"  # 5xx/429 临时故障先保留
+    except Exception:
+        return True, "transient_net"  # 瞬时网络抖动先保留
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--shards-dir", type=str, required=True)
+    parser.add_argument("-g", "--gist", type=str, default=os.environ.get("GIST_LINK", ""))
+    parser.add_argument("-k", "--key", type=str, default=os.environ.get("GIST_PAT", ""))
+    parser.add_argument("--no-push", action="store_true", default=False)
+    parser.add_argument("--skip-health-check", action="store_true", default=False)
+    parser.add_argument("--block-ttl-days", type=int, default=pool_helpers.DEFAULT_BLOCK_TTL_DAYS)
+    args = parser.parse_args()
+
+    os.makedirs(DATA_BASE, exist_ok=True)
+    repo_output = os.path.join(REPO_ROOT, "output", "airport-pool")
+    os.makedirs(repo_output, exist_ok=True)
+    username, gist_id = parse_gist_link(args.gist)
+    token = utils.trim(args.key)
+
+    merged_subs: set[str] = set()
+    merged_valid_domains: set[str] = set()
+    merged_blocked = pool_helpers.load_blocked_map(
+        os.path.join(repo_output, "blocked-domains.txt"), ttl_days=args.block_ttl_days
+    )
+
+    # Preserve existing repo subscriptions
+    for s in _read_lines(os.path.join(repo_output, "subscribes.txt")):
+        if s.startswith(("http://", "https://")):
+            merged_subs.add(s)
+    if not merged_subs and username and gist_id and token:
+        for line in fetch_gist_file(username, gist_id, token, "subscribes.txt").splitlines():
+            s = utils.trim(line)
+            if s.startswith(("http://", "https://")):
+                merged_subs.add(s)
+
+    # Merge shard + multi-mailbox extra subscriptions
+    for pat in ("subscribes.txt", "subscribes-extra.txt"):
+        for sub_path in sorted(glob.glob(os.path.join(args.shards_dir, "**", pat), recursive=True)):
+            try:
+                for s in _read_lines(sub_path):
+                    if s.startswith(("http://", "https://")):
+                        merged_subs.add(s)
+            except Exception as e:
+                logger.warning(f"failed to load {sub_path}: {e}")
+
+    # Prune dead / expired / quota-exhausted subscriptions
+    sorted_subs = sorted(merged_subs)
+    if sorted_subs and not args.skip_health_check:
+        results = utils.multi_thread_run(
+            func=check_sub_health,
+            tasks=sorted_subs,
+            num_threads=min(16, len(sorted_subs)),
+            show_progress=True,
+            description="Check sub health",
+        )
+        kept, dropped_reasons = [], {}
+        for u, res in zip(sorted_subs, results):
+            ok, reason = res if isinstance(res, tuple) else (True, "unknown")
+            if ok:
+                kept.append(u)
+            else:
+                dropped_reasons[reason] = dropped_reasons.get(reason, 0) + 1
+        if dropped_reasons:
+            logger.info(f"pruned {len(sorted_subs) - len(kept)} unhealthy subscribes: {dropped_reasons}")
+        sorted_subs = kept
+
+    # Recompute normalized valid-domains from surviving healthy subscriptions
+    for u in sorted_subs:
+        nd = pool_helpers.normalize_domain(u)
+        if nd:
+            merged_valid_domains.add(nd)
+    for vd_path in sorted(glob.glob(os.path.join(args.shards_dir, "**", "valid-domains.txt"), recursive=True)):
+        for d in _read_lines(vd_path):
+            nd = pool_helpers.normalize_domain(d)
+            if nd:
+                merged_valid_domains.add(nd)
+
+    # Merge blocked domains (with 14d TTL) and never block active valid domains
+    for b_path in sorted(glob.glob(os.path.join(args.shards_dir, "**", "blocked-domains.txt"), recursive=True)):
+        for dom, ds in pool_helpers.load_blocked_map(b_path, ttl_days=args.block_ttl_days).items():
+            if dom not in merged_blocked or ds > merged_blocked[dom]:
+                merged_blocked[dom] = ds
+    for vd in list(merged_valid_domains):
+        merged_blocked.pop(vd, None)
+
+    # Incremental merge for domains.txt (existing + newly discovered, normalized & minus active cooldowns)
+    dom_out = os.path.join(repo_output, "domains.txt")
+    domain_records: dict[str, str] = {}
+    def _ingest_domain_file(fp: str) -> None:
+        for ln in _read_lines(fp):
+            raw_dom = ln.split("\t", 1)[0].split("@#@#", 1)[0].strip()
+            norm = pool_helpers.normalize_domain(raw_dom)
+            if not norm:
+                continue
+            if norm not in domain_records:
+                if "\t" in ln or "@#@#" in ln:
+                    rest = ln[len(raw_dom):]
+                    domain_records[norm] = norm + rest
+                else:
+                    domain_records[norm] = norm
+
+    _ingest_domain_file(dom_out)
+    before_dom = len(domain_records)
+    for dp in sorted(glob.glob(os.path.join(args.shards_dir, "**", "domains.txt"), recursive=True)):
+        _ingest_domain_file(dp)
+    if len(domain_records) > before_dom:
+        logger.info(f"domains incremental merge: {before_dom} -> {len(domain_records)} (+{len(domain_records) - before_dom})")
+
+    kept_domains = [
+        line for norm, line in sorted(domain_records.items())
+        if norm not in merged_blocked or norm in merged_valid_domains
+    ]
+    if len(kept_domains) < len(domain_records):
+        logger.info(f"pruned {len(domain_records) - len(kept_domains)} cooled-down blocked domains -> {len(kept_domains)}")
+
+    sorted_domains = sorted(merged_valid_domains)
+    logger.info(
+        f"merged: {len(sorted_subs)} healthy subscribes, {len(sorted_domains)} valid domains, "
+        f"{len(kept_domains)} active pool domains, {len(merged_blocked)} blocked ({args.block_ttl_days}d TTL)"
+    )
+
+    utils.write_file(os.path.join(DATA_BASE, "subscribes.txt"), sorted_subs)
+    utils.write_file(os.path.join(DATA_BASE, "valid-domains.txt"), sorted_domains)
+    utils.write_file(os.path.join(repo_output, "subscribes.txt"), sorted_subs)
+    utils.write_file(os.path.join(repo_output, "valid-domains.txt"), sorted_domains)
+    utils.write_file(dom_out, kept_domains)
+    pool_helpers.save_blocked_map(os.path.join(repo_output, "blocked-domains.txt"), merged_blocked)
+
+    for legacy in ("clash.yaml", "singbox.json", "v2ray.txt"):
+        p = os.path.join(repo_output, legacy)
+        if os.path.exists(p):
+            os.remove(p)
+
+    if not args.no_push and gist_id and token and sorted_subs:
+        files = {"subscribes.txt": {"content": "\n".join(sorted_subs), "filename": "subscribes.txt"}}
+        if sorted_domains:
+            files["valid-domains.txt"] = {"content": "\n".join(sorted_domains), "filename": "valid-domains.txt"}
+        push_client = push.PushToGist(token=token)
+        item = StorageItem(gist_id=gist_id, filename="subscribes.txt")
+        ok = push_client.push_to(content="", item=item, payload={"files": files}, group="collect-merge")
+        logger.info(f"push merged subscribes to gist: {ok}")
+        if not ok:
+            sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
