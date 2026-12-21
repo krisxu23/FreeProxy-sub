@@ -83,16 +83,12 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇱🇻 拉脱维亚 (Latvia) 01
-  server: 87.82.206.17
-  port: 1270
+  server: 87.82.206.18
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇱🇻 拉脱维亚 (Latvia) 02
   server: 87.82.206.16
   port: 52014
@@ -105,7 +101,7 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
+  client-fingerprint: chrome
 - name: 🇱🇻 拉脱维亚 (Latvia) 03
   server: 87.82.206.7
   port: 52014
@@ -120,8 +116,8 @@ proxies:
   servername: cloudflare.com
   client-fingerprint: chrome
 - name: 🇱🇻 拉脱维亚 (Latvia) 04
-  server: 87.82.206.15
-  port: 11371
+  server: 87.82.206.17
+  port: 1270
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -142,21 +138,17 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇱🇻 拉脱维亚 (Latvia) 06
-  server: 87.82.206.18
-  port: 19999
+  server: 87.82.206.15
+  port: 11371
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇱🇻 拉脱维亚 (Latvia) 07
-  server: 104.165.205.42
-  port: 8443
-  udp: true
-  type: hysteria2
-  password: 54d2f622-fd71-4f5f-8813-832b68f4ca3b
-  sni: speedtestmark.com
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇱🇻 拉脱维亚 (Latvia) 08
+- name: 🇱🇻 拉脱维亚 (Latvia) 07
   server: 87.82.206.8
   port: 1270
   udp: true
@@ -167,7 +159,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇱🇻 拉脱维亚 (Latvia) 09
+- name: 🇱🇻 拉脱维亚 (Latvia) 08
   server: 45.38.143.210
   port: 30584
   udp: true
@@ -178,7 +170,7 @@ proxies:
     public-key: 2hV4TY2ygvQ7ISa5o4u_FUKXzlIhLgbsScE8M1h0m3Y
     short-id: 67ece882d65d0f1a
   servername: m.vk.com
-  client-fingerprint: chrome
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -235,7 +227,6 @@ proxy-groups:
   - 🇱🇻 拉脱维亚 (Latvia) 06
   - 🇱🇻 拉脱维亚 (Latvia) 07
   - 🇱🇻 拉脱维亚 (Latvia) 08
-  - 🇱🇻 拉脱维亚 (Latvia) 09
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -341,7 +332,6 @@ proxy-groups:
   - 🇱🇻 拉脱维亚 (Latvia) 06
   - 🇱🇻 拉脱维亚 (Latvia) 07
   - 🇱🇻 拉脱维亚 (Latvia) 08
-  - 🇱🇻 拉脱维亚 (Latvia) 09
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -363,7 +353,6 @@ proxy-groups:
   - 🇱🇻 拉脱维亚 (Latvia) 06
   - 🇱🇻 拉脱维亚 (Latvia) 07
   - 🇱🇻 拉脱维亚 (Latvia) 08
-  - 🇱🇻 拉脱维亚 (Latvia) 09
 rule-providers:
   private:
     type: http

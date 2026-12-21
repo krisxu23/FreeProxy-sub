@@ -90,20 +90,33 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇲🇩 摩尔多瓦 (Moldova) 02
-  server: leviko-md6615.shopingggg.ir
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇲🇩 摩尔多瓦 (Moldova) 03
   server: 158.173.196.73
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇲🇩 摩尔多瓦 (Moldova) 03
+  server: leviko-md6615.shopingggg.ir
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇲🇩 摩尔多瓦 (Moldova) 04
+  server: 158.173.196.80
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇲🇩 摩尔多瓦 (Moldova) 05
   server: 158.173.196.71
   port: 52014
   udp: true
@@ -116,20 +129,29 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇲🇩 摩尔多瓦 (Moldova) 05
-  server: 158.173.196.80
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
 - name: 🇲🇩 摩尔多瓦 (Moldova) 06
+  server: 158.173.196.70
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇩 摩尔多瓦 (Moldova) 07
+  server: 158.173.196.79
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇩 摩尔多瓦 (Moldova) 08
   server: 158.173.196.72
   port: 1270
   udp: true
@@ -140,6 +162,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇲🇩 摩尔多瓦 (Moldova) 09
+  server: 194.102.105.69
+  port: 443
+  udp: true
+  type: vless
+  uuid: f289bf27-2cb7-48b8-869f-011892c4ab2a
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: vmfBYuIZJyp4UALCypVQObv91pn1NfkpYnOePp4JyDI
+  servername: md01.importmsk.org
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -194,6 +228,9 @@ proxy-groups:
   - 🇲🇩 摩尔多瓦 (Moldova) 04
   - 🇲🇩 摩尔多瓦 (Moldova) 05
   - 🇲🇩 摩尔多瓦 (Moldova) 06
+  - 🇲🇩 摩尔多瓦 (Moldova) 07
+  - 🇲🇩 摩尔多瓦 (Moldova) 08
+  - 🇲🇩 摩尔多瓦 (Moldova) 09
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -297,6 +334,9 @@ proxy-groups:
   - 🇲🇩 摩尔多瓦 (Moldova) 04
   - 🇲🇩 摩尔多瓦 (Moldova) 05
   - 🇲🇩 摩尔多瓦 (Moldova) 06
+  - 🇲🇩 摩尔多瓦 (Moldova) 07
+  - 🇲🇩 摩尔多瓦 (Moldova) 08
+  - 🇲🇩 摩尔多瓦 (Moldova) 09
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -316,6 +356,9 @@ proxy-groups:
   - 🇲🇩 摩尔多瓦 (Moldova) 04
   - 🇲🇩 摩尔多瓦 (Moldova) 05
   - 🇲🇩 摩尔多瓦 (Moldova) 06
+  - 🇲🇩 摩尔多瓦 (Moldova) 07
+  - 🇲🇩 摩尔多瓦 (Moldova) 08
+  - 🇲🇩 摩尔多瓦 (Moldova) 09
 rule-providers:
   private:
     type: http
