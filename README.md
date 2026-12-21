@@ -1,8 +1,10 @@
-# 🚀 免费节点自动测活订阅池 (Mihomo 内核 · 链式家宽专线)
+# FreeProxy-sub
 
-> 👤 **定制规范命名**: 所有订阅节点均重命名为 `国旗 地区 序号 (家宽)`
-> ⚡ **真实可用保障**: 所有节点由 `Mihomo v1.19.34` 内核建立实际代理隧道, 完成真实 HTTPS 双向传输握手 + 出口 IP 穿透验证 + Cloudflare 限速下载断流检测 + TLS 证书校验 (MITM 劫持识别) + UDP/DNS 连通性探测, 拒绝虚假通畅、断流节点与高危劫持节点。
-> 🛡️ **全协议支持**: VLESS (Reality/Vision) · VMESS · Trojan · Shadowsocks · Hysteria2 · TUIC · AnyTLS · VPN Gate OpenVPN (链式专用)
+一体化免费代理与机场订阅自动聚合仓库：内置 **机场发现/自动注册池 (`airport/`)**、**Mihomo 真隧道测活导出 (`scripts/`)** 与 **Cloudflare Pages 统一控制台 (`web/`)**，全流程通过 GitHub Actions 自动运行，零服务器维护。
+
+> **命名规范**：`国旗 地区 序号 (家宽)`（普通节点不带后缀）
+> **测活标准**：由 `Mihomo v1.19.34` 建立真实代理隧道，完成 HTTPS 双向握手 + 真实出口 IP 识别 + Cloudflare 2.5MB 限速下载断流检测（≥ 70KB/s）+ TLS 证书防 MITM 校验 + UDP/DNS 连通探测。
+> **协议支持**：VLESS (Reality/Vision) · VMESS · Trojan · Shadowsocks · Hysteria2 · TUIC · AnyTLS（已默认停用 VPN Gate OpenVPN，所有节点兼容主流直连客户端）。
 
 ---
 
@@ -12,7 +14,8 @@
 | :--- | :---: | :--- | :--- |
 | 🚀 **Mihomo / Clash (YAML 格式)** | `4161` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml) | [官方 Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/clash.yaml) |
 | ⚡ **Base64 通用格式 (V2RayN / 小火箭)** | `4161` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt) | [官方 Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/v2ray.txt) |
-| 🏠 **Mihomo 链式家宽专线 (含 VPN Gate, 需 >=1.19.34)** | `21` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-mihomo.yaml) | [官方 Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-mihomo.yaml) |
+| 🏠 **家宽专线 · Mihomo / Clash (独立提取)** | `21` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml) | [官方 Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-clash.yaml) |
+| 🏠 **家宽专线 · Base64 通用 (独立提取)** | `21` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt) | [官方 Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential.txt) |
 | 🛫 **机场订阅专线 · Mihomo / Clash (独立提取)** | `24` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml) | [官方 Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-clash.yaml) |
 | 🛫 **机场订阅专线 · Base64 通用 (独立提取)** | `24` | [免翻 CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt) | [官方 Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt) |
 
@@ -20,8 +23,7 @@
 
 ## 🏠 按照家宽分类节点订阅 (住宅 IP 专区)
 
-> 家宽判定六重信号: ① ip-api.com `hosting` 字段 ② `mobile` 移动网络字段 ③ Cloudflare/主流 CDN Anycast 网段比对 ④ MaxMind GeoLite2 ASN 白/黑名单 (覆盖 60+ 国家主流民用运营商) ⑤ rDNS/ISP 名称特征 ⑥ Scamalytics 风控评分复核 (fraud ≥75 降级、≥90 剔除)。排除所有云主机/数据中心/CDN 任播, 保留真实民用宽带与移动网络。
-> 🔗 **链式家宽用法**: 导入上方 `residential-mihomo.yaml`（需 Mihomo >= 1.19.34，如 Clash Verge Rev / FlClash），其中「前置」按国家分好自动/手动组（由本项目高质 UDP 节点充当），VPN Gate 节点自动写入 `dialer-proxy: "前置"` 作为最终落地，DNS 强制从 `#家宽落地` 出口解析。
+> 家宽判定六重信号：① `ip-api.com` `hosting` / `proxy` / `mobile` 字段 ② Cloudflare / 主流 CDN Anycast 网段比对 ③ MaxMind GeoLite2 ASN 黑白名单 ④ ISP / rDNS 特征复核（复用 `ip-api` `reverse` + 缓存 DoH PTR，避免法定名称误杀）⑤ `ipapi.is` 交叉核验 ⑥ Scamalytics 风控评分（fraud ≥ 75 降级，≥ 90 剔除）。
 
 | 家宽地区 | 节点数 | Base64 订阅 (V2RayN/小火箭) | Mihomo / Clash 专属订阅 |
 | :--- | :---: | :---: | :---: |
@@ -39,7 +41,7 @@
 
 ## 🛫 按照机场分类节点订阅 (独立提取专区)
 
-> 来源为独立接入的机场订阅池（通过 Actions Secret `FREESUB_AIRPORT_SOURCE_URLS` 配置，经同样的 `Mihomo v1.19.34` 真隧道测活与风控过滤）。**这些节点仍同时包含在上方总订阅 (`clash.yaml` / `v2ray.txt`) 中**，此处单独列出方便按需单独复制使用。
+> 来源为同仓内置的 `airport/` 流水线产出的 **`output/airport-pool/subscribes.txt`**（当前 `128` 条健康订阅 / `10` 个有效域名 / `371` 个活跃待检 / `604` 个 14 天冷却中），经同样的 `Mihomo v1.19.34` 真隧道测活与风控过滤。**这些节点仍同时包含在上方总订阅 (`clash.yaml` / `v2ray.txt`) 中**，此处单独列出方便按需复制。
 
 | 机场地区 | 节点数 | Base64 订阅 (V2RayN/小火箭) | Mihomo / Clash 专属订阅 |
 | :--- | :---: | :---: | :---: |
@@ -50,10 +52,10 @@
 | 🇬🇧 英国 (United Kingdom) | 2 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/GB.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/GB.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-GB.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/clash-GB.yaml) |
 | 🇩🇪 德国 (Germany) | 1 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/DE.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/DE.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-DE.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/clash-DE.yaml) |
 | 🇳🇱 荷兰 (Netherlands) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/NL.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/NL.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-NL.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/clash-NL.yaml) |
-| 🌐 其他地区 (Other) | 1 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/OTHER.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/OTHER.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-OTHER.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/clash-OTHER.yaml) |
 | 🇫🇷 法国 (France) | 1 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/FR.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/FR.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-FR.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/clash-FR.yaml) |
 | 🇬🇷 希腊 (Greece) | 1 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/GR.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/GR.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-GR.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/clash-GR.yaml) |
 | 🇮🇹 意大利 (Italy) | 1 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/IT.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/IT.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-IT.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/clash-IT.yaml) |
+| 🌐 其他地区 (Other) | 1 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/OTHER.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/OTHER.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-OTHER.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-by-country/clash-OTHER.yaml) |
 
 ---
 
@@ -84,14 +86,14 @@
 | 🇦🇺 澳大利亚 (Australia) | 13 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AU.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/AU.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AU.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-AU.yaml) |
 | 🇮🇳 印度 (India) | 13 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/IN.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/IN.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-IN.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-IN.yaml) |
 | 🇳🇿 新西兰 (New Zealand) | 7 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NZ.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/NZ.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NZ.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-NZ.yaml) |
-| 🇹🇼 中国台湾 (Taiwan) | 7 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/TW.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/TW.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-TW.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-TW.yaml) |
 | 🇹🇭 泰国 (Thailand) | 7 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/TH.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/TH.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-TH.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-TH.yaml) |
-| 🇰🇿 哈萨克斯坦 (Kazakhstan) | 5 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/KZ.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/KZ.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-KZ.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-KZ.yaml) |
+| 🇹🇼 中国台湾 (Taiwan) | 7 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/TW.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/TW.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-TW.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-TW.yaml) |
 | 🇧🇩 孟加拉 (Bangladesh) | 5 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/BD.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/BD.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-BD.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-BD.yaml) |
 | 🇮🇩 印尼 (Indonesia) | 5 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/ID.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/ID.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-ID.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-ID.yaml) |
+| 🇰🇿 哈萨克斯坦 (Kazakhstan) | 5 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/KZ.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/KZ.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-KZ.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-KZ.yaml) |
 | 🇳🇵 尼泊尔 (Nepal) | 4 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NP.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/NP.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NP.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-NP.yaml) |
-| 🇵🇭 菲律宾 (Philippines) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/PH.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/PH.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-PH.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-PH.yaml) |
 | 🇨🇳 中国大陆 (China) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/CN.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/CN.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-CN.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-CN.yaml) |
+| 🇵🇭 菲律宾 (Philippines) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/PH.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/PH.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-PH.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-PH.yaml) |
 | 🇻🇳 越南 (Vietnam) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/VN.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/VN.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-VN.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-VN.yaml) |
 | 🇰🇭 柬埔寨 (Cambodia) | 2 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/KH.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/KH.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-KH.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-KH.yaml) |
 | 🇲🇾 马来西亚 (Malaysia) | 2 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MY.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/MY.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MY.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-MY.yaml) |
@@ -115,23 +117,23 @@
 | 🇱🇹 立陶宛 (Lithuania) | 11 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/LT.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/LT.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-LT.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-LT.yaml) |
 | 🇳🇴 挪威 (Norway) | 11 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NO.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/NO.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NO.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-NO.yaml) |
 | 🇷🇴 罗马尼亚 (Romania) | 11 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/RO.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/RO.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-RO.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-RO.yaml) |
-| 🇸🇰 斯洛伐克 (Slovakia) | 9 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/SK.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/SK.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-SK.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-SK.yaml) |
 | 🇱🇻 拉脱维亚 (Latvia) | 9 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/LV.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/LV.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-LV.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-LV.yaml) |
-| 🇱🇺 卢森堡 (Luxembourg) | 8 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/LU.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/LU.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-LU.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-LU.yaml) |
+| 🇸🇰 斯洛伐克 (Slovakia) | 9 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/SK.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/SK.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-SK.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-SK.yaml) |
 | 🇪🇪 爱沙尼亚 (Estonia) | 8 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/EE.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/EE.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-EE.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-EE.yaml) |
-| 🇺🇦 乌克兰 (Ukraine) | 8 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/UA.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/UA.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-UA.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-UA.yaml) |
-| 🇷🇺 俄罗斯 (Russia) | 8 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/RU.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/RU.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-RU.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-RU.yaml) |
 | 🇮🇸 冰岛 (Iceland) | 8 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/IS.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/IS.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-IS.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-IS.yaml) |
-| 🇵🇹 葡萄牙 (Portugal) | 6 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/PT.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/PT.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-PT.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-PT.yaml) |
-| 🇲🇩 摩尔多瓦 (Moldova) | 6 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MD.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/MD.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MD.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-MD.yaml) |
-| 🇮🇪 爱尔兰 (Ireland) | 6 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/IE.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/IE.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-IE.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-IE.yaml) |
+| 🇱🇺 卢森堡 (Luxembourg) | 8 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/LU.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/LU.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-LU.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-LU.yaml) |
+| 🇷🇺 俄罗斯 (Russia) | 8 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/RU.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/RU.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-RU.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-RU.yaml) |
+| 🇺🇦 乌克兰 (Ukraine) | 8 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/UA.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/UA.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-UA.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-UA.yaml) |
 | 🇧🇬 保加利亚 (Bulgaria) | 6 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/BG.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/BG.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-BG.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-BG.yaml) |
+| 🇮🇪 爱尔兰 (Ireland) | 6 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/IE.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/IE.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-IE.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-IE.yaml) |
+| 🇲🇩 摩尔多瓦 (Moldova) | 6 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MD.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/MD.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MD.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-MD.yaml) |
+| 🇵🇹 葡萄牙 (Portugal) | 6 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/PT.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/PT.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-PT.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-PT.yaml) |
 | 🇭🇷 克罗地亚 (Croatia) | 5 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/HR.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/HR.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-HR.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-HR.yaml) |
+| 🇨🇿 捷克 (Czech) | 4 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/CZ.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/CZ.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-CZ.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-CZ.yaml) |
 | 🇭🇺 匈牙利 (Hungary) | 4 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/HU.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/HU.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-HU.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-HU.yaml) |
 | 🇷🇸 塞尔维亚 (Serbia) | 4 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/RS.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/RS.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-RS.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-RS.yaml) |
-| 🇨🇿 捷克 (Czech) | 4 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/CZ.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/CZ.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-CZ.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-CZ.yaml) |
-| 🇬🇷 希腊 (Greece) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/GR.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/GR.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-GR.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-GR.yaml) |
 | 🇩🇰 丹麦 (Denmark) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/DK.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/DK.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-DK.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-DK.yaml) |
+| 🇬🇷 希腊 (Greece) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/GR.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/GR.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-GR.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-GR.yaml) |
 | 🇦🇿 阿塞拜疆 (Azerbaijan) | 1 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AZ.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/AZ.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AZ.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-AZ.yaml) |
 
 ### 🌎 美洲地区 (Americas)
@@ -143,8 +145,8 @@
 | 🇧🇷 巴西 (Brazil) | 8 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/BR.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/BR.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-BR.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-BR.yaml) |
 | 🇲🇽 墨西哥 (Mexico) | 7 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MX.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/MX.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MX.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-MX.yaml) |
 | 🇦🇷 阿根廷 (Argentina) | 6 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AR.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/AR.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AR.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-AR.yaml) |
-| 🇨🇴 哥伦比亚 (Colombia) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/CO.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/CO.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-CO.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-CO.yaml) |
 | 🇨🇱 智利 (Chile) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/CL.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/CL.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-CL.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-CL.yaml) |
+| 🇨🇴 哥伦比亚 (Colombia) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/CO.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/CO.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-CO.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-CO.yaml) |
 | 🇵🇪 秘鲁 (Peru) | 3 | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/PE.txt) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/PE.txt) | [CDN 直链](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-PE.yaml) · [Raw 直链](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/by-country/clash-PE.yaml) |
 
 ### 🌍 中东与非洲 (Middle East & Africa)
@@ -170,68 +172,42 @@
 
 ---
 
-## 🔒 私有仓库（Private）无感免翻订阅方案 (基于 Cloudflare Workers)
+## 🗂️ 仓库结构与自动化流水线
 
-> 如果你希望将本 GitHub 仓库设置为 **Private (私有仓库)** 保护节点资产，外部客户端无法直接拉取原生 Raw 或公共 CDN 链接，可以通过以下 Cloudflare Worker 搭建轻量级私密网关反代：
-
-### 1. 获取 GitHub 永久个人令牌 (PAT)
-1. 进入 GitHub -> **Settings** -> **Developer Settings** -> **Personal access tokens (classic)**。
-2. 点击 **Generate new token (classic)**，勾选 `repo` 权限，有效期设为 `No expiration`（永不过期）。
-3. 复制保存生成的以 `ghp_` 开头的 Token。
-
-### 2. 部署 Cloudflare Worker
-登录 Cloudflare Dashboard，创建一个新的 Worker，复制以下脚本粘贴并部署（把 `OWNER`/`REPO`/`GITHUB_TOKEN` 改成你自己的）：
-
-```javascript
-export default {
-  async fetch(request) {
-    const GITHUB_TOKEN = "ghp_你的GitHub永久访问令牌";
-    const OWNER = "krisxu23";
-    const REPO = "freesub";
-    const BRANCH = "main";
-
-    const url = new URL(request.url);
-    const filePath = "output" + url.pathname;
-    const ghUrl = "https://raw.githubusercontent.com/" + OWNER + "/" + REPO + "/" + BRANCH + "/" + filePath;
-
-    const res = await fetch(ghUrl, {
-      headers: {
-        "Authorization": "token " + GITHUB_TOKEN,
-        "User-Agent": "Cloudflare-Worker"
-      }
-    });
-
-    if (!res.ok) {
-      return new Response("Not Found", { status: 404 });
-    }
-
-    return new Response(await res.text(), {
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-cache"
-      }
-    });
-  }
-}
+```text
+FreeProxy-sub/
+├── airport/                  # 机场官网海选、5 家临时邮箱自动注册、TG 直发订阅校验与健康体检
+├── scripts/                  # Mihomo 真隧道测活、6 重家宽判定与多格式订阅导出
+├── web/                      # 统一 Web 控制台 + Cloudflare Pages Functions（支持短链/脱敏/可选口令）
+├── output/
+│   ├── airport-pool/         # subscribes.txt / domains.txt / valid-domains.txt / blocked-domains.txt
+│   ├── residential*          # 家宽总包与按国家订阅
+│   ├── airport*              # 机场专线总包与按国家订阅
+│   ├── by-country/           # 普通节点按国家订阅
+│   └── sources_health.json   # 上游订阅源健康统计（机场源已自动脱敏）
+└── .github/workflows/
+    ├── airport.yml           # 每日 03:15 (北京时间) 4 分片注册；每周一 00:00 刷新海选 + TG 直发校验
+    ├── update.yml            # 每小时 :10 (UTC) 读取本地 airport-pool + ProxyNodeHub 测活导出
+    └── cleanup-runs.yml      # 自动清理旧 Actions 运行记录
 ```
 
-### 3. 私有订阅链接映射方式
-部署后 Worker 会分配一个专属域名（例如 `my-sub.yourname.workers.dev`），你的客户端可以直接无感订阅：
-* **总 Base64 订阅**: `https://你的域名.workers.dev/v2ray.txt`
-* **总 Mihomo / Clash 订阅**: `https://你的域名.workers.dev/clash.yaml`
-* **Mihomo 链式家宽专线**: `https://你的域名.workers.dev/residential-mihomo.yaml`
-* **台湾家宽 Base64**: `https://你的域名.workers.dev/residential-by-country/TW.txt`
-* **香港家宽 Clash**: `https://你的域名.workers.dev/residential-by-country/clash-HK.yaml`
+### 外部公开原料源
+* [krisxu23/ProxyNodeHub](https://github.com/krisxu23/ProxyNodeHub)：只读拉取 `output/subscriptions.txt`（公开节点/订阅聚合）。
+* 机场海选来源：`jichang_list`、`freemason6`、`lanren_6688`、`wxdy666`（Telegram 公开频道，同时对直发订阅做格式/过期/余量校验直通）、`hwanz`、`ccbaohe`、`maomeng`、`askahh`、`ygpy`；可通过 Actions Variable `TG_DISCOVER_CHANNELS` 自定义频道列表。
 
 ---
 
-## ⭐ 项目热度
+## ☁️ Cloudflare Pages 统一控制台部署 (`web/`)
 
-[![Star History Chart](https://api.star-history.com/svg?repos=krisxu23/FreeProxy-sub&type=Date)](https://star-history.com/#krisxu23/FreeProxy-sub&Date)
+仓库已内置基于 React + Tailwind CSS + Pages Functions 的统一网站（总览、订阅中心、二维码导入、节点预览、机场池脱敏与源健康度），无需自建服务器或手写 Worker：
 
----
+1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → 连接 `krisxu23/FreeProxy-sub`。
+2. 构建配置：
+   * **Root directory**：`web`
+   * **Build command**：`npm run build`
+   * **Build output directory**：`dist`
+3. 可选环境变量：
+   * `SUB_KEY`：为 `/sub/*` 订阅短链及机场订阅完整链接启用口令保护（`/sub/raw/aggregator` 始终强制校验 `SUB_KEY`）。
+   * `GITHUB_TOKEN`：以后若将本仓库设为 **Private**，填入只读 PAT 即可零改码继续使用。
 
-## 🛠️ 项目使用说明
-1. **自动更新机制**：GitHub Actions 每小时全自动运行并刷新上述全部订阅与数据。
-2. **测活标准**：节点必须通过 ① 端口预检 ② Mihomo 实际隧道 3 个 HTTPS generate_204 探测 ③ 真实出口 IP 穿透获取 ④ Cloudflare 2.5MB 限时下载 (吞吐 ≥ 70KB/s) ⑤ TLS 证书校验非 MITM，并附带 UDP/DNS 转发探测。
-3. **客户端兼容**：Mihomo YAML（含链式 VPN Gate 专线，需 Mihomo >= 1.19.34）与标准 Base64 订阅（常规协议）。
+详细说明见 [web/README.md](web/README.md)。
