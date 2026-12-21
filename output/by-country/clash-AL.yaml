@@ -95,6 +95,18 @@ proxies:
   network: grpc
   grpc-opts:
     grpc-service-name: grpc
+- name: 🇦🇱 AL 02
+  server: 3b4fabt.al1.safetunn.shop
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9c4a26fc-cacb-4beb-a13a-9d4df0916277
+  tls: true
+  reality-opts:
+    public-key: q7ml3L9p9qjbO6j_iAne1kbGEwGUTBIjE-5PBo9gtHg
+    short-id: 72fdcea12cbe1349
+  servername: 3b4fabt.al1.safetunn.shop
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,6 +156,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
   - 🇦🇱 AL 01
+  - 🇦🇱 AL 02
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -242,6 +255,7 @@ proxy-groups:
   proxies:
   - 其他节点-自动选择
   - 🇦🇱 AL 01
+  - 🇦🇱 AL 02
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -256,6 +270,7 @@ proxy-groups:
   name: 其他节点-自动选择
   proxies:
   - 🇦🇱 AL 01
+  - 🇦🇱 AL 02
 rule-providers:
   private:
     type: http
