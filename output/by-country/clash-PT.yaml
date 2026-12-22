@@ -83,26 +83,30 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇵🇹 葡萄牙 (Portugal) 01
-  server: 185.231.233.146
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇹 葡萄牙 (Portugal) 02
   server: 185.222.203.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇹 葡萄牙 (Portugal) 03
+- name: 🇵🇹 葡萄牙 (Portugal) 02
   server: 185.222.203.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇹 葡萄牙 (Portugal) 03
+  server: 185.222.203.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇵🇹 葡萄牙 (Portugal) 04
   server: 185.222.203.16
   port: 52014
@@ -115,18 +119,7 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇵🇹 葡萄牙 (Portugal) 05
-  server: 185.222.203.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -179,7 +172,6 @@ proxy-groups:
   - 🇵🇹 葡萄牙 (Portugal) 02
   - 🇵🇹 葡萄牙 (Portugal) 03
   - 🇵🇹 葡萄牙 (Portugal) 04
-  - 🇵🇹 葡萄牙 (Portugal) 05
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -281,7 +273,6 @@ proxy-groups:
   - 🇵🇹 葡萄牙 (Portugal) 02
   - 🇵🇹 葡萄牙 (Portugal) 03
   - 🇵🇹 葡萄牙 (Portugal) 04
-  - 🇵🇹 葡萄牙 (Portugal) 05
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -299,7 +290,6 @@ proxy-groups:
   - 🇵🇹 葡萄牙 (Portugal) 02
   - 🇵🇹 葡萄牙 (Portugal) 03
   - 🇵🇹 葡萄牙 (Portugal) 04
-  - 🇵🇹 葡萄牙 (Portugal) 05
 rule-providers:
   private:
     type: http

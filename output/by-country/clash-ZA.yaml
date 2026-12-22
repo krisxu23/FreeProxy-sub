@@ -83,87 +83,53 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇿🇦 南非 (South Africa) 01
-  server: 217.217.207.9
-  port: 19999
+  server: 187.55.160.9
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: d2ef6158-cbfc-4821-aac7-c162b536077a
+  tls: true
+  servername: alder-fen.cdn.cachefleet.com
+  skip-cert-verify: false
+  client-fingerprint: qq
+  network: grpc
+  grpc-opts:
+    grpc-service-name: lqf494l6wg00q71y
 - name: 🇿🇦 南非 (South Africa) 02
-  server: 102.209.116.7
-  port: 19999
+  server: 187.55.160.118
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: 03d92e9d-fded-4cde-85a8-619bec6cfe1c
+  tls: true
+  servername: quartz-nook.cdn.cachefleet.com
+  skip-cert-verify: false
+  client-fingerprint: qq
+  network: grpc
+  grpc-opts:
+    grpc-service-name: c8x3crmft37rre36
 - name: 🇿🇦 南非 (South Africa) 03
-  server: 217.217.207.18
+  server: 102.209.116.7
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇿🇦 南非 (South Africa) 04
-  server: 102.37.156.224
-  port: 443
+  server: 217.217.207.18
+  port: 19999
   udp: true
   type: ss
-  cipher: chacha20-ietf-poly1305
-  password: aduB9HGxQHjA2SBMRjkHX6
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇿🇦 南非 (South Africa) 05
-  server: 102.133.165.160
-  port: 16233
+  server: 217.217.207.9
+  port: 19999
   udp: true
   type: ss
-  cipher: chacha20-ietf-poly1305
-  password: Xsy8Ox4yOV3xLlpxtjzs3X
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇿🇦 南非 (South Africa) 06
-  server: 102.209.116.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇿🇦 南非 (South Africa) 07
-  server: 217.217.207.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇿🇦 南非 (South Africa) 08
-  server: 217.217.207.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇿🇦 南非 (South Africa) 09
-  server: 217.217.207.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇿🇦 南非 (South Africa) 10
   server: 217.217.207.16
   port: 52014
   udp: true
@@ -176,7 +142,20 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇿🇦 南非 (South Africa) 11
+- name: 🇿🇦 南非 (South Africa) 07
+  server: 102.209.116.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇿🇦 南非 (South Africa) 08
   server: 217.217.207.6
   port: 11371
   udp: true
@@ -187,6 +166,53 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇿🇦 南非 (South Africa) 09
+  server: 217.217.207.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇿🇦 南非 (South Africa) 10
+  server: 217.217.207.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇿🇦 南非 (South Africa) 11
+  server: 217.217.207.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇿🇦 南非 (South Africa) 12
+  server: 102.133.165.160
+  port: 16233
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: Xsy8Ox4yOV3xLlpxtjzs3X
+- name: 🇿🇦 南非 (South Africa) 13
+  server: 102.37.156.224
+  port: 443
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: aduB9HGxQHjA2SBMRjkHX6
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -246,6 +272,8 @@ proxy-groups:
   - 🇿🇦 南非 (South Africa) 09
   - 🇿🇦 南非 (South Africa) 10
   - 🇿🇦 南非 (South Africa) 11
+  - 🇿🇦 南非 (South Africa) 12
+  - 🇿🇦 南非 (South Africa) 13
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -354,6 +382,8 @@ proxy-groups:
   - 🇿🇦 南非 (South Africa) 09
   - 🇿🇦 南非 (South Africa) 10
   - 🇿🇦 南非 (South Africa) 11
+  - 🇿🇦 南非 (South Africa) 12
+  - 🇿🇦 南非 (South Africa) 13
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -378,6 +408,8 @@ proxy-groups:
   - 🇿🇦 南非 (South Africa) 09
   - 🇿🇦 南非 (South Africa) 10
   - 🇿🇦 南非 (South Africa) 11
+  - 🇿🇦 南非 (South Africa) 12
+  - 🇿🇦 南非 (South Africa) 13
 rule-providers:
   private:
     type: http

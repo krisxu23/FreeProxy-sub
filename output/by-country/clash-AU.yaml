@@ -83,12 +83,16 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇦🇺 澳大利亚 (Australia) 01
-  server: 158.173.18.209
-  port: 19999
+  server: 188.114.97.6
+  port: 80
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: 6faeb6a0-5055-4e4b-8fb1-ffd77e57aefa
+  network: ws
+  ws-opts:
+    path: /au-do
+    headers:
+      Host: somersby.pt.r3xxe.eu.cc
 - name: 🇦🇺 澳大利亚 (Australia) 02
   server: 158.173.18.9
   port: 19999
@@ -97,6 +101,13 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇦🇺 澳大利亚 (Australia) 03
+  server: 158.173.18.209
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇺 澳大利亚 (Australia) 04
   server: 87.121.33.113
   port: 443
   udp: true
@@ -104,19 +115,8 @@ proxies:
   password: UX82473651
   sni: glad-mallard.otter826.click
   skip-cert-verify: false
-- name: 🇦🇺 澳大利亚 (Australia) 04
-  server: 158.173.18.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
 - name: 🇦🇺 澳大利亚 (Australia) 05
-  server: inviting-serval.otter826.click
+  server: 87.121.33.206
   port: 443
   udp: true
   type: trojan
@@ -124,15 +124,13 @@ proxies:
   sni: inviting-serval.otter826.click
   skip-cert-verify: false
 - name: 🇦🇺 澳大利亚 (Australia) 06
-  server: 159.13.55.48
-  port: 20000
+  server: glad-mallard.otter826.click
+  port: 443
   udp: true
-  type: hysteria2
-  password: b42d90fa667942aebc734d60
-  sni: hy2-au2.whuiy.xyz
+  type: trojan
+  password: UX82473651
+  sni: glad-mallard.otter826.click
   skip-cert-verify: false
-  obfs: salamander
-  obfs-password: b42d90fa667942aebc734d60
 - name: 🇦🇺 澳大利亚 (Australia) 07
   server: 158.173.18.208
   port: 1270
@@ -144,31 +142,53 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇦🇺 澳大利亚 (Australia) 08 ⚠TLS
-  server: 87.121.33.34
-  port: 443
+- name: 🇦🇺 澳大利亚 (Australia) 08
+  server: 158.173.18.8
+  port: 1270
   udp: true
-  type: trojan
-  password: UX82473651
-  sni: liked-doe.otter826.click
-  skip-cert-verify: true
-- name: 🇦🇺 澳大利亚 (Australia) 09 ⚠TLS
-  server: 87.121.33.206
-  port: 443
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇺 澳大利亚 (Australia) 09
+  server: 159.13.55.48
+  port: 20000
   udp: true
-  type: trojan
-  password: UX82473651
-  sni: inviting-serval.otter826.click
-  skip-cert-verify: true
-- name: 🇦🇺 澳大利亚 (Australia) 10 ⚠TLS
-  server: glad-mallard.otter826.click
-  port: 443
+  type: hysteria2
+  password: b42d90fa667942aebc734d60
+  sni: hy2-au2.whuiy.xyz
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: b42d90fa667942aebc734d60
+  ports: 20000-30000
+- name: 🇦🇺 澳大利亚 (Australia) 10
+  server: 159.13.55.48
+  port: 20000
   udp: true
-  type: trojan
-  password: UX82473651
-  sni: glad-mallard.otter826.click
-  skip-cert-verify: true
+  type: hysteria2
+  password: b42d90fa667942aebc734d60
+  sni: hy2-au2.whuiy.xyz
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: b42d90fa667942aebc734d60
 - name: 🇦🇺 澳大利亚 (Australia) 11 ⚠TLS
+  server: 104.18.155.229
+  port: 443
+  udp: true
+  type: vless
+  uuid: 42026ed0-7d74-4585-8e46-0fe6aa4d665a
+  tls: true
+  servername: www.genflix.co.id.r3xxe.eu.cc
+  skip-cert-verify: true
+  network: ws
+  ws-opts:
+    path: /au-do
+    headers:
+      Host: www.genflix.co.id.r3xxe.eu.cc
+- name: 🇦🇺 澳大利亚 (Australia) 12 ⚠TLS
   server: liked-doe.otter826.click
   port: 443
   udp: true
@@ -176,7 +196,23 @@ proxies:
   password: UX82473651
   sni: liked-doe.otter826.click
   skip-cert-verify: true
-- name: 🇦🇺 澳大利亚 (Australia) 12 ⚠TLS
+- name: 🇦🇺 澳大利亚 (Australia) 13 ⚠TLS
+  server: 87.121.33.34
+  port: 443
+  udp: true
+  type: trojan
+  password: UX82473651
+  sni: liked-doe.otter826.click
+  skip-cert-verify: true
+- name: 🇦🇺 澳大利亚 (Australia) 14 ⚠TLS
+  server: inviting-serval.otter826.click
+  port: 443
+  udp: true
+  type: trojan
+  password: UX82473651
+  sni: inviting-serval.otter826.click
+  skip-cert-verify: true
+- name: 🇦🇺 澳大利亚 (Australia) 15 ⚠TLS
   server: 152.67.115.203
   port: 443
   udp: true
@@ -241,11 +277,14 @@ proxy-groups:
   - 🇦🇺 澳大利亚 (Australia) 05
   - 🇦🇺 澳大利亚 (Australia) 06
   - 🇦🇺 澳大利亚 (Australia) 07
-  - 🇦🇺 澳大利亚 (Australia) 08 ⚠TLS
-  - 🇦🇺 澳大利亚 (Australia) 09 ⚠TLS
-  - 🇦🇺 澳大利亚 (Australia) 10 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 08
+  - 🇦🇺 澳大利亚 (Australia) 09
+  - 🇦🇺 澳大利亚 (Australia) 10
   - 🇦🇺 澳大利亚 (Australia) 11 ⚠TLS
   - 🇦🇺 澳大利亚 (Australia) 12 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 13 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 14 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 15 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -350,11 +389,14 @@ proxy-groups:
   - 🇦🇺 澳大利亚 (Australia) 05
   - 🇦🇺 澳大利亚 (Australia) 06
   - 🇦🇺 澳大利亚 (Australia) 07
-  - 🇦🇺 澳大利亚 (Australia) 08 ⚠TLS
-  - 🇦🇺 澳大利亚 (Australia) 09 ⚠TLS
-  - 🇦🇺 澳大利亚 (Australia) 10 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 08
+  - 🇦🇺 澳大利亚 (Australia) 09
+  - 🇦🇺 澳大利亚 (Australia) 10
   - 🇦🇺 澳大利亚 (Australia) 11 ⚠TLS
   - 🇦🇺 澳大利亚 (Australia) 12 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 13 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 14 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 15 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -375,11 +417,14 @@ proxy-groups:
   - 🇦🇺 澳大利亚 (Australia) 05
   - 🇦🇺 澳大利亚 (Australia) 06
   - 🇦🇺 澳大利亚 (Australia) 07
-  - 🇦🇺 澳大利亚 (Australia) 08 ⚠TLS
-  - 🇦🇺 澳大利亚 (Australia) 09 ⚠TLS
-  - 🇦🇺 澳大利亚 (Australia) 10 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 08
+  - 🇦🇺 澳大利亚 (Australia) 09
+  - 🇦🇺 澳大利亚 (Australia) 10
   - 🇦🇺 澳大利亚 (Australia) 11 ⚠TLS
   - 🇦🇺 澳大利亚 (Australia) 12 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 13 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 14 ⚠TLS
+  - 🇦🇺 澳大利亚 (Australia) 15 ⚠TLS
 rule-providers:
   private:
     type: http
