@@ -82,45 +82,25 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 ⚡139.2M R46
+- name: 🇯🇵 日本 (Japan) 01 ⚡156.6M R46
   server: 149.88.103.207
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇯🇵 日本 (Japan) 02 ⚡137.1M
-  server: 161.33.20.255
-  port: 8880
+- name: 🇯🇵 日本 (Japan) 02 ⚡149.0M R50
+  server: 82.47.148.6
+  port: 11371
   udp: true
   type: vmess
-  uuid: e0856508-d693-450a-a099-455091dc4f25
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
   alterId: 0
   cipher: auto
-  network: ws
-  ws-opts:
-    path: /e0856508-d693-450a-a099-455091dc4f25-vm
-- name: 🇯🇵 日本 (Japan) 03 ⚡91.9M
-  server: 38.207.136.179
-  port: 443
-  udp: true
-  type: vless
-  uuid: aadf7985-9cc4-456b-b8ec-7cdd7d5f11a6
-  flow: xtls-rprx-vision
   tls: true
-  reality-opts:
-    public-key: qU5Hj4zl68gH-PoXoM8mFW0Ow0HT0xbxsbwgk5aQ0Co
-    short-id: e60808a5876b245d
-  servername: www.apple.com
-  client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 04 ⚡89.1M
-  server: 8.216.9.41
-  port: 5555
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: '123456'
-- name: 🇯🇵 日本 (Japan) 05 ⚡89.0M
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 03 ⚡148.9M
   server: 88.216.193.204
   port: 443
   udp: true
@@ -133,45 +113,19 @@ proxies:
     short-id: cb8f5700dbc2f15f
   servername: jp.bvps.cloud
   client-fingerprint: firefox
-- name: 🇯🇵 日本 (Japan) 06 ⚡88.4M
-  server: 47.74.27.11
-  port: 5555
+- name: 🇯🇵 日本 (Japan) 04 ⚡123.3M R50
+  server: 82.47.148.7
+  port: 52014
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: '123456'
-- name: 🇯🇵 日本 (Japan) 07 ⚡88.0M
-  server: 8.216.10.204
-  port: 5555
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: '123456'
-- name: 🇯🇵 日本 (Japan) 08 ⚡84.1M
-  server: 8.211.174.60
-  port: 5555
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: '123456'
-- name: 🇯🇵 日本 (Japan) 09 ⚡83.7M
-  server: 47.91.29.60
-  port: 5555
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: '123456'
-- name: 🇯🇵 日本 (Japan) 10 ⚡37.8M
-  server: 168.110.63.247
-  port: 8081
-  udp: true
-  type: vmess
-  uuid: c3bde296-8e44-4b8c-a325-577d5b3cc7c8
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /vless
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -220,16 +174,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 ⚡139.2M R46
-  - 🇯🇵 日本 (Japan) 02 ⚡137.1M
-  - 🇯🇵 日本 (Japan) 03 ⚡91.9M
-  - 🇯🇵 日本 (Japan) 04 ⚡89.1M
-  - 🇯🇵 日本 (Japan) 05 ⚡89.0M
-  - 🇯🇵 日本 (Japan) 06 ⚡88.4M
-  - 🇯🇵 日本 (Japan) 07 ⚡88.0M
-  - 🇯🇵 日本 (Japan) 08 ⚡84.1M
-  - 🇯🇵 日本 (Japan) 09 ⚡83.7M
-  - 🇯🇵 日本 (Japan) 10 ⚡37.8M
+  - 🇯🇵 日本 (Japan) 01 ⚡156.6M R46
+  - 🇯🇵 日本 (Japan) 02 ⚡149.0M R50
+  - 🇯🇵 日本 (Japan) 03 ⚡148.9M
+  - 🇯🇵 日本 (Japan) 04 ⚡123.3M R50
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -327,16 +275,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 ⚡139.2M R46
-  - 🇯🇵 日本 (Japan) 02 ⚡137.1M
-  - 🇯🇵 日本 (Japan) 03 ⚡91.9M
-  - 🇯🇵 日本 (Japan) 04 ⚡89.1M
-  - 🇯🇵 日本 (Japan) 05 ⚡89.0M
-  - 🇯🇵 日本 (Japan) 06 ⚡88.4M
-  - 🇯🇵 日本 (Japan) 07 ⚡88.0M
-  - 🇯🇵 日本 (Japan) 08 ⚡84.1M
-  - 🇯🇵 日本 (Japan) 09 ⚡83.7M
-  - 🇯🇵 日本 (Japan) 10 ⚡37.8M
+  - 🇯🇵 日本 (Japan) 01 ⚡156.6M R46
+  - 🇯🇵 日本 (Japan) 02 ⚡149.0M R50
+  - 🇯🇵 日本 (Japan) 03 ⚡148.9M
+  - 🇯🇵 日本 (Japan) 04 ⚡123.3M R50
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -350,16 +292,10 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 ⚡139.2M R46
-  - 🇯🇵 日本 (Japan) 02 ⚡137.1M
-  - 🇯🇵 日本 (Japan) 03 ⚡91.9M
-  - 🇯🇵 日本 (Japan) 04 ⚡89.1M
-  - 🇯🇵 日本 (Japan) 05 ⚡89.0M
-  - 🇯🇵 日本 (Japan) 06 ⚡88.4M
-  - 🇯🇵 日本 (Japan) 07 ⚡88.0M
-  - 🇯🇵 日本 (Japan) 08 ⚡84.1M
-  - 🇯🇵 日本 (Japan) 09 ⚡83.7M
-  - 🇯🇵 日本 (Japan) 10 ⚡37.8M
+  - 🇯🇵 日本 (Japan) 01 ⚡156.6M R46
+  - 🇯🇵 日本 (Japan) 02 ⚡149.0M R50
+  - 🇯🇵 日本 (Japan) 03 ⚡148.9M
+  - 🇯🇵 日本 (Japan) 04 ⚡123.3M R50
 rule-providers:
   private:
     type: http
