@@ -83,13 +83,21 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇲🇾 马来西亚 (Malaysia) 01
+  server: 47.250.135.244
+  port: 10000
+  udp: true
+  type: vmess
+  uuid: aedc66b8-99d7-4a21-8310-61870e7f870d
+  alterId: 0
+  cipher: auto
+- name: 🇲🇾 马来西亚 (Malaysia) 02
   server: 152.233.3.33
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇲🇾 马来西亚 (Malaysia) 02
+- name: 🇲🇾 马来西亚 (Malaysia) 03
   server: 152.233.3.33
   port: 1270
   udp: true
@@ -100,7 +108,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇲🇾 马来西亚 (Malaysia) 03
+- name: 🇲🇾 马来西亚 (Malaysia) 04
   server: 151.244.14.8
   port: 1270
   udp: true
@@ -111,7 +119,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇲🇾 马来西亚 (Malaysia) 04 ⚠TLS
+- name: 🇲🇾 马来西亚 (Malaysia) 05 ⚠TLS
   server: 47.250.84.25
   port: 443
   udp: true
@@ -170,7 +178,8 @@ proxy-groups:
   - 🇲🇾 马来西亚 (Malaysia) 01
   - 🇲🇾 马来西亚 (Malaysia) 02
   - 🇲🇾 马来西亚 (Malaysia) 03
-  - 🇲🇾 马来西亚 (Malaysia) 04 ⚠TLS
+  - 🇲🇾 马来西亚 (Malaysia) 04
+  - 🇲🇾 马来西亚 (Malaysia) 05 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -271,7 +280,8 @@ proxy-groups:
   - 🇲🇾 马来西亚 (Malaysia) 01
   - 🇲🇾 马来西亚 (Malaysia) 02
   - 🇲🇾 马来西亚 (Malaysia) 03
-  - 🇲🇾 马来西亚 (Malaysia) 04 ⚠TLS
+  - 🇲🇾 马来西亚 (Malaysia) 04
+  - 🇲🇾 马来西亚 (Malaysia) 05 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -288,7 +298,8 @@ proxy-groups:
   - 🇲🇾 马来西亚 (Malaysia) 01
   - 🇲🇾 马来西亚 (Malaysia) 02
   - 🇲🇾 马来西亚 (Malaysia) 03
-  - 🇲🇾 马来西亚 (Malaysia) 04 ⚠TLS
+  - 🇲🇾 马来西亚 (Malaysia) 04
+  - 🇲🇾 马来西亚 (Malaysia) 05 ⚠TLS
 rule-providers:
   private:
     type: http

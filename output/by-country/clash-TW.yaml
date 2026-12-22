@@ -97,7 +97,7 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇹🇼 中国台湾 (Taiwan) 03
-  server: 136.176.200.8
+  server: 136.176.200.17
   port: 1270
   udp: true
   type: vmess
@@ -108,8 +108,8 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇹🇼 中国台湾 (Taiwan) 04
-  server: 136.176.200.6
-  port: 11371
+  server: 136.176.200.8
+  port: 1270
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -130,8 +130,8 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇹🇼 中国台湾 (Taiwan) 06
-  server: 136.176.200.17
-  port: 1270
+  server: 136.176.200.6
+  port: 11371
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -140,21 +140,22 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇹🇼 中国台湾 (Taiwan) 07 ⚠TLS
+- name: 🇹🇼 中国台湾 (Taiwan) 07
+  server: 156.245.236.104
+  port: 59317
+  udp: true
+  type: vless
+  uuid: adac6223-170c-4f1c-8f52-88e5b4020673
+  network: ws
+  ws-opts:
+    path: /adac6223
+- name: 🇹🇼 中国台湾 (Taiwan) 08 ⚠TLS
   server: 103.115.109.49
   port: 443
   udp: true
   type: hysteria2
   password: H7mP2xY9kJ4nQ8wR5tF6vB3z
-  sni: https%2525253a%2525252f%2525252ft.me%2525252fwangcai2
-  skip-cert-verify: true
-- name: 🇹🇼 中国台湾 (Taiwan) 08 ⚠TLS
-  server: vpn-tw-002.fastervpn.world
-  port: 443
-  udp: true
-  type: hysteria2
-  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
-  sni: google.com
+  sni: https://t.me/wangcai2🇨🇳
   skip-cert-verify: true
 - name: 🇹🇼 中国台湾 (Taiwan) 09 ⚠TLS
   server: 160.187.100.109
@@ -162,7 +163,23 @@ proxies:
   udp: true
   type: hysteria2
   password: H7mP2xY9kJ4nQ8wR5tF6vB3z
-  sni: 'off'
+  sni: 160.187.100.109
+  skip-cert-verify: true
+- name: 🇹🇼 中国台湾 (Taiwan) 10 ⚠TLS
+  server: vpn-tw-002.fastervpn.world
+  port: 443
+  udp: true
+  type: hysteria2
+  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
+  sni: vpn-tw-002.fastervpn.world%25255cu0026insecure%25253d1%25255cu0026allowinsecure%25253d1
+  skip-cert-verify: true
+- name: 🇹🇼 中国台湾 (Taiwan) 11 ⚠TLS
+  server: tw.85s.me
+  port: 443
+  udp: true
+  type: anytls
+  password: 66a215f0-173b-4d85-9951-fad8140f3c5c
+  sni: 127.0.0.1
   skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -218,9 +235,11 @@ proxy-groups:
   - 🇹🇼 中国台湾 (Taiwan) 04
   - 🇹🇼 中国台湾 (Taiwan) 05
   - 🇹🇼 中国台湾 (Taiwan) 06
-  - 🇹🇼 中国台湾 (Taiwan) 07 ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 07
   - 🇹🇼 中国台湾 (Taiwan) 08 ⚠TLS
   - 🇹🇼 中国台湾 (Taiwan) 09 ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 10 ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 11 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -324,9 +343,11 @@ proxy-groups:
   - 🇹🇼 中国台湾 (Taiwan) 04
   - 🇹🇼 中国台湾 (Taiwan) 05
   - 🇹🇼 中国台湾 (Taiwan) 06
-  - 🇹🇼 中国台湾 (Taiwan) 07 ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 07
   - 🇹🇼 中国台湾 (Taiwan) 08 ⚠TLS
   - 🇹🇼 中国台湾 (Taiwan) 09 ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 10 ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 11 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -346,9 +367,11 @@ proxy-groups:
   - 🇹🇼 中国台湾 (Taiwan) 04
   - 🇹🇼 中国台湾 (Taiwan) 05
   - 🇹🇼 中国台湾 (Taiwan) 06
-  - 🇹🇼 中国台湾 (Taiwan) 07 ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 07
   - 🇹🇼 中国台湾 (Taiwan) 08 ⚠TLS
   - 🇹🇼 中国台湾 (Taiwan) 09 ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 10 ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 11 ⚠TLS
 rule-providers:
   private:
     type: http

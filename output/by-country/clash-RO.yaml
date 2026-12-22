@@ -90,7 +90,7 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇷🇴 罗马尼亚 (Romania) 02
-  server: 172.111.130.9
+  server: 149.102.239.195
   port: 19999
   udp: true
   type: ss
@@ -104,7 +104,7 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇷🇴 罗马尼亚 (Romania) 04
-  server: 149.102.239.195
+  server: 172.111.130.9
   port: 19999
   udp: true
   type: ss
@@ -122,9 +122,9 @@ proxies:
     public-key: i2dJ1_XGDpp50qpEclh6SWSWkxt4B0t2hi2qOVQbeSU
     short-id: d06d78e974491b6e
   servername: www.cloudflare.com
-  client-fingerprint: edge
+  client-fingerprint: chrome
 - name: 🇷🇴 罗马尼亚 (Romania) 06
-  server: 172.111.130.15
+  server: 172.111.130.6
   port: 11371
   udp: true
   type: vmess
@@ -146,19 +146,6 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇷🇴 罗马尼亚 (Romania) 08
-  server: 79.108.166.145
-  port: 443
-  udp: true
-  type: vless
-  uuid: 21ebd5d1-2852-5098-8c73-a6e81f67bc73
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 4UVIdEjl3Ci7XpCcdaBn3MErnTD3-8Jp5_d-dGlLZ2Y
-    short-id: 09eec59cd6cf3fd1
-  servername: gateway.icloud.com
-  client-fingerprint: chrome
-- name: 🇷🇴 罗马尼亚 (Romania) 09
   server: 172.111.130.7
   port: 52014
   udp: true
@@ -171,18 +158,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇷🇴 罗马尼亚 (Romania) 10
-  server: 172.111.130.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇷🇴 罗马尼亚 (Romania) 11
+- name: 🇷🇴 罗马尼亚 (Romania) 09
   server: 172.111.130.16
   port: 52014
   udp: true
@@ -195,34 +171,26 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇷🇴 罗马尼亚 (Romania) 12
-  server: 46.28.67.55
+- name: 🇷🇴 罗马尼亚 (Romania) 10
+  server: 79.108.166.145
   port: 443
   udp: true
   type: vless
-  uuid: d1a6a033-fdbd-46a6-a177-3370ba042b9f
+  uuid: 21ebd5d1-2852-5098-8c73-a6e81f67bc73
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: i2dJ1_XGDpp50qpEclh6SWSWkxt4B0t2hi2qOVQbeSU
-    short-id: d06d78e974491b6e
-  servername: www.cloudflare.com
-  client-fingerprint: ios
-- name: 🇷🇴 罗马尼亚 (Romania) 13 ⚠TLS
+    public-key: 4UVIdEjl3Ci7XpCcdaBn3MErnTD3-8Jp5_d-dGlLZ2Y
+    short-id: 09eec59cd6cf3fd1
+  servername: gateway.icloud.com
+  client-fingerprint: chrome
+- name: 🇷🇴 罗马尼亚 (Romania) 11 ⚠TLS
   server: 185.156.44.99
   port: 443
   udp: true
   type: hysteria2
   password: gf1:gfhysteria2024
-  sni: google.com
-  skip-cert-verify: true
-- name: 🇷🇴 罗马尼亚 (Romania) 14 ⚠TLS
-  server: 185.156.44.99
-  port: 443
-  udp: true
-  type: hysteria2
-  password: gf1:gfhysteria2024
-  sni: css.rbxcdn.com
+  sni: whatsapp.com
   skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -282,10 +250,7 @@ proxy-groups:
   - 🇷🇴 罗马尼亚 (Romania) 08
   - 🇷🇴 罗马尼亚 (Romania) 09
   - 🇷🇴 罗马尼亚 (Romania) 10
-  - 🇷🇴 罗马尼亚 (Romania) 11
-  - 🇷🇴 罗马尼亚 (Romania) 12
-  - 🇷🇴 罗马尼亚 (Romania) 13 ⚠TLS
-  - 🇷🇴 罗马尼亚 (Romania) 14 ⚠TLS
+  - 🇷🇴 罗马尼亚 (Romania) 11 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -393,10 +358,7 @@ proxy-groups:
   - 🇷🇴 罗马尼亚 (Romania) 08
   - 🇷🇴 罗马尼亚 (Romania) 09
   - 🇷🇴 罗马尼亚 (Romania) 10
-  - 🇷🇴 罗马尼亚 (Romania) 11
-  - 🇷🇴 罗马尼亚 (Romania) 12
-  - 🇷🇴 罗马尼亚 (Romania) 13 ⚠TLS
-  - 🇷🇴 罗马尼亚 (Romania) 14 ⚠TLS
+  - 🇷🇴 罗马尼亚 (Romania) 11 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -420,10 +382,7 @@ proxy-groups:
   - 🇷🇴 罗马尼亚 (Romania) 08
   - 🇷🇴 罗马尼亚 (Romania) 09
   - 🇷🇴 罗马尼亚 (Romania) 10
-  - 🇷🇴 罗马尼亚 (Romania) 11
-  - 🇷🇴 罗马尼亚 (Romania) 12
-  - 🇷🇴 罗马尼亚 (Romania) 13 ⚠TLS
-  - 🇷🇴 罗马尼亚 (Romania) 14 ⚠TLS
+  - 🇷🇴 罗马尼亚 (Romania) 11 ⚠TLS
 rule-providers:
   private:
     type: http
