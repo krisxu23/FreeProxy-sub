@@ -82,13 +82,43 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡188.3M R46
+- name: 🇵🇱 波兰 (Poland) 01 ⚡193.4M R46
   server: 84.20.4.84
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 02 ⚡66.2M
+  server: 5f3c83g.pl14.hopnode.icu
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2fd63417-41cd-49a4-837f-19b897ac218f
+  tls: true
+  reality-opts:
+    public-key: ZUG7UYVNvrsxI4szeAUKOiMUoRuzijXnH5nJ_21QmmI
+    short-id: b1f3c52ec06c575a
+  servername: 5f3c83g.pl14.hopnode.icu
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: a3f57891e6a5
+- name: 🇵🇱 波兰 (Poland) 03 ⚡57.0M
+  server: dc56f0g.pl6.hopnode.icu
+  port: 443
+  udp: true
+  type: vless
+  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
+  tls: true
+  reality-opts:
+    public-key: TYZ5XAp6nBsEM8Y0T5uVU47LW3f-lV2X6SPAXDfqX2E
+    short-id: 943707aa6d8f9300
+  servername: dc56f0g.pl6.hopnode.icu
+  client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: f285e2f0f29d
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +167,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡188.3M R46
+  - 🇵🇱 波兰 (Poland) 01 ⚡193.4M R46
+  - 🇵🇱 波兰 (Poland) 02 ⚡66.2M
+  - 🇵🇱 波兰 (Poland) 03 ⚡57.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -235,7 +267,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡188.3M R46
+  - 🇵🇱 波兰 (Poland) 01 ⚡193.4M R46
+  - 🇵🇱 波兰 (Poland) 02 ⚡66.2M
+  - 🇵🇱 波兰 (Poland) 03 ⚡57.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -249,7 +283,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡188.3M R46
+  - 🇵🇱 波兰 (Poland) 01 ⚡193.4M R46
+  - 🇵🇱 波兰 (Poland) 02 ⚡66.2M
+  - 🇵🇱 波兰 (Poland) 03 ⚡57.0M
 rule-providers:
   private:
     type: http
