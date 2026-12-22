@@ -82,29 +82,7 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01
-  server: 130.49.189.158
-  port: 43558
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: yZiPrr484OdSYcivDUv+UIygwvyW+HQYytKsIgTw9tU=
-- name: 🇷🇺 俄罗斯 (Russia) 02
-  server: xinnusvpn.duckdns.org
-  port: 8443
-  udp: true
-  type: vless
-  uuid: c90395e6-2140-47ad-a54d-9b166729d3ef
-  tls: true
-  servername: xinnusvpn.duckdns.org
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /wsnl
-    headers:
-      Host: xinnusvpn.duckdns.org
-- name: 🇷🇺 俄罗斯 (Russia) 03
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡114.5M
   server: 84.75.64.108
   port: 443
   udp: true
@@ -117,78 +95,18 @@ proxies:
     short-id: 44c5c40fa91e2b97
   servername: bcd707t.es21.hopnode.icu
   client-fingerprint: firefox
-- name: 🇷🇺 俄罗斯 (Russia) 04
-  server: 159.194.229.179
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡58.7M
+  server: russia-tcp.h1.vpnprime.ru
   port: 443
   udp: true
   type: vless
-  uuid: 110bbb92-bdb1-4970-8989-7b2c6e5a1762
-  flow: xtls-rprx-vision
+  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
   tls: true
   reality-opts:
-    public-key: zTH3m7h5RrVagZ5WnwEEoJIpFhHFW0bcKKf68h7eMno
-  servername: static.rutube.ru
+    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
+    short-id: ec25ece1e3a2ca63
+  servername: 90ac46t.msk1.safetunn.shop
   client-fingerprint: firefox
-- name: 🇷🇺 俄罗斯 (Russia) 05
-  server: 172.67.67.89
-  port: 2053
-  udp: true
-  type: vless
-  uuid: ecf8ecaa-2a11-43ac-93fb-8b02a11f4668
-  tls: true
-  servername: smallyak.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /api/v2/events
-    headers:
-      Host: smallyak.com
-- name: 🇷🇺 俄罗斯 (Russia) 06
-  server: cdn.dobrotogether.fun
-  port: 443
-  udp: true
-  type: vless
-  uuid: 00000000-0000-0001-0000-000000000000
-  tls: true
-  servername: cdn.dobrotogether.fun
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /session-ws
-    headers:
-      Host: cdn.dobrotogether.fun
-- name: 🇷🇺 俄罗斯 (Russia) 07 (机场)
-  server: cdn.playremote.stream
-  port: 443
-  udp: true
-  type: vless
-  uuid: 00000000-0000-0001-0000-000000000000
-  tls: true
-  servername: cdn.playremote.stream
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /session-ws
-    headers:
-      Host: cdn.playremote.stream
-- name: 🇷🇺 俄罗斯 (Russia) 08
-  server: 104.17.145.145
-  port: 2053
-  udp: true
-  type: vless
-  uuid: ecf8ecaa-2a11-43ac-93fb-8b02a11f4668
-  tls: true
-  servername: smallyak.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /api/v2/events
-    headers:
-      Host: smallyak.com
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -237,14 +155,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01
-  - 🇷🇺 俄罗斯 (Russia) 02
-  - 🇷🇺 俄罗斯 (Russia) 03
-  - 🇷🇺 俄罗斯 (Russia) 04
-  - 🇷🇺 俄罗斯 (Russia) 05
-  - 🇷🇺 俄罗斯 (Russia) 06
-  - 🇷🇺 俄罗斯 (Russia) 07 (机场)
-  - 🇷🇺 俄罗斯 (Russia) 08
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡114.5M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡58.7M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -342,14 +254,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01
-  - 🇷🇺 俄罗斯 (Russia) 02
-  - 🇷🇺 俄罗斯 (Russia) 03
-  - 🇷🇺 俄罗斯 (Russia) 04
-  - 🇷🇺 俄罗斯 (Russia) 05
-  - 🇷🇺 俄罗斯 (Russia) 06
-  - 🇷🇺 俄罗斯 (Russia) 07 (机场)
-  - 🇷🇺 俄罗斯 (Russia) 08
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡114.5M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡58.7M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -363,14 +269,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01
-  - 🇷🇺 俄罗斯 (Russia) 02
-  - 🇷🇺 俄罗斯 (Russia) 03
-  - 🇷🇺 俄罗斯 (Russia) 04
-  - 🇷🇺 俄罗斯 (Russia) 05
-  - 🇷🇺 俄罗斯 (Russia) 06
-  - 🇷🇺 俄罗斯 (Russia) 07 (机场)
-  - 🇷🇺 俄罗斯 (Russia) 08
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡114.5M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡58.7M
 rule-providers:
   private:
     type: http
