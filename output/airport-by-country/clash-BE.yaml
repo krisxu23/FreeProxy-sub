@@ -83,7 +83,28 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇧🇪 比利时 (Belgium) 01 (机场)
-  server: 82.152.192.225
+  server: 188.191.111.39
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇪 比利时 (Belgium) 02 (机场)
+  server: 82.152.192.60
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇪 比利时 (Belgium) 03 (机场)
+  server: leviko-be3244.shopingggg.ir
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇪 比利时 (Belgium) 04 (机场)
+  server: 188.191.111.58
   port: 1270
   udp: true
   type: vmess
@@ -93,7 +114,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇪 比利时 (Belgium) 02 (机场) ⚠TLS
+- name: 🇧🇪 比利时 (Belgium) 05 (机场)
+  server: 188.191.111.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇧🇪 比利时 (Belgium) 06 (机场) ⚠TLS
   server: 152.175.12.244
   port: 55619
   udp: true
@@ -150,7 +184,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
   - 🇧🇪 比利时 (Belgium) 01 (机场)
-  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚠TLS
+  - 🇧🇪 比利时 (Belgium) 02 (机场)
+  - 🇧🇪 比利时 (Belgium) 03 (机场)
+  - 🇧🇪 比利时 (Belgium) 04 (机场)
+  - 🇧🇪 比利时 (Belgium) 05 (机场)
+  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -249,7 +287,11 @@ proxy-groups:
   proxies:
   - 其他节点-自动选择
   - 🇧🇪 比利时 (Belgium) 01 (机场)
-  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚠TLS
+  - 🇧🇪 比利时 (Belgium) 02 (机场)
+  - 🇧🇪 比利时 (Belgium) 03 (机场)
+  - 🇧🇪 比利时 (Belgium) 04 (机场)
+  - 🇧🇪 比利时 (Belgium) 05 (机场)
+  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -264,7 +306,11 @@ proxy-groups:
   name: 其他节点-自动选择
   proxies:
   - 🇧🇪 比利时 (Belgium) 01 (机场)
-  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚠TLS
+  - 🇧🇪 比利时 (Belgium) 02 (机场)
+  - 🇧🇪 比利时 (Belgium) 03 (机场)
+  - 🇧🇪 比利时 (Belgium) 04 (机场)
+  - 🇧🇪 比利时 (Belgium) 05 (机场)
+  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚠TLS
 rule-providers:
   private:
     type: http

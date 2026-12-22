@@ -83,6 +83,83 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇸🇪 瑞典 (Sweden) 01 (机场)
+  server: 151.247.88.63
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇪 瑞典 (Sweden) 02 (机场)
+  server: 151.247.88.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 03 (机场)
+  server: 45.159.13.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 04 (机场)
+  server: 151.247.88.34
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇸🇪 瑞典 (Sweden) 05 (机场)
+  server: 151.247.88.71
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 06 (机场)
+  server: 151.247.88.52
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇸🇪 瑞典 (Sweden) 07 (机场)
+  server: 151.247.88.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 08 (机场)
   server: 151.247.88.89
   port: 1270
   udp: true
@@ -93,7 +170,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 02 (机场) ⚠TLS
+- name: 🇸🇪 瑞典 (Sweden) 09 (机场) ⚠TLS
   server: 152.175.12.244
   port: 55619
   udp: true
@@ -150,7 +227,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
   - 🇸🇪 瑞典 (Sweden) 01 (机场)
-  - 🇸🇪 瑞典 (Sweden) 02 (机场) ⚠TLS
+  - 🇸🇪 瑞典 (Sweden) 02 (机场)
+  - 🇸🇪 瑞典 (Sweden) 03 (机场)
+  - 🇸🇪 瑞典 (Sweden) 04 (机场)
+  - 🇸🇪 瑞典 (Sweden) 05 (机场)
+  - 🇸🇪 瑞典 (Sweden) 06 (机场)
+  - 🇸🇪 瑞典 (Sweden) 07 (机场)
+  - 🇸🇪 瑞典 (Sweden) 08 (机场)
+  - 🇸🇪 瑞典 (Sweden) 09 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -249,7 +333,14 @@ proxy-groups:
   proxies:
   - 其他节点-自动选择
   - 🇸🇪 瑞典 (Sweden) 01 (机场)
-  - 🇸🇪 瑞典 (Sweden) 02 (机场) ⚠TLS
+  - 🇸🇪 瑞典 (Sweden) 02 (机场)
+  - 🇸🇪 瑞典 (Sweden) 03 (机场)
+  - 🇸🇪 瑞典 (Sweden) 04 (机场)
+  - 🇸🇪 瑞典 (Sweden) 05 (机场)
+  - 🇸🇪 瑞典 (Sweden) 06 (机场)
+  - 🇸🇪 瑞典 (Sweden) 07 (机场)
+  - 🇸🇪 瑞典 (Sweden) 08 (机场)
+  - 🇸🇪 瑞典 (Sweden) 09 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -264,7 +355,14 @@ proxy-groups:
   name: 其他节点-自动选择
   proxies:
   - 🇸🇪 瑞典 (Sweden) 01 (机场)
-  - 🇸🇪 瑞典 (Sweden) 02 (机场) ⚠TLS
+  - 🇸🇪 瑞典 (Sweden) 02 (机场)
+  - 🇸🇪 瑞典 (Sweden) 03 (机场)
+  - 🇸🇪 瑞典 (Sweden) 04 (机场)
+  - 🇸🇪 瑞典 (Sweden) 05 (机场)
+  - 🇸🇪 瑞典 (Sweden) 06 (机场)
+  - 🇸🇪 瑞典 (Sweden) 07 (机场)
+  - 🇸🇪 瑞典 (Sweden) 08 (机场)
+  - 🇸🇪 瑞典 (Sweden) 09 (机场) ⚠TLS
 rule-providers:
   private:
     type: http

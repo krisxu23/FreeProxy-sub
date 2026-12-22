@@ -83,18 +83,40 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇸🇬 新加坡 (Singapore) 01 (机场)
-  server: 158.173.142.8
-  port: 1270
+  server: 151.247.107.36
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇸🇬 新加坡 (Singapore) 02 (机场)
-  server: 151.247.107.26
+  server: 151.247.107.34
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇸🇬 新加坡 (Singapore) 03 (机场)
+  server: 151.247.107.25
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇸🇬 新加坡 (Singapore) 04 (机场)
+  server: 158.173.142.8
   port: 1270
   udp: true
   type: vmess
@@ -154,6 +176,8 @@ proxy-groups:
   proxies: &id002
   - 🇸🇬 新加坡 (Singapore) 01 (机场)
   - 🇸🇬 新加坡 (Singapore) 02 (机场)
+  - 🇸🇬 新加坡 (Singapore) 03 (机场)
+  - 🇸🇬 新加坡 (Singapore) 04 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -253,6 +277,8 @@ proxy-groups:
   - 新加坡-自动选择
   - 🇸🇬 新加坡 (Singapore) 01 (机场)
   - 🇸🇬 新加坡 (Singapore) 02 (机场)
+  - 🇸🇬 新加坡 (Singapore) 03 (机场)
+  - 🇸🇬 新加坡 (Singapore) 04 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -268,6 +294,8 @@ proxy-groups:
   proxies:
   - 🇸🇬 新加坡 (Singapore) 01 (机场)
   - 🇸🇬 新加坡 (Singapore) 02 (机场)
+  - 🇸🇬 新加坡 (Singapore) 03 (机场)
+  - 🇸🇬 新加坡 (Singapore) 04 (机场)
 rule-providers:
   private:
     type: http

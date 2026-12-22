@@ -82,14 +82,17 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇮🇹 意大利 (Italy) 01 (机场) ⚠TLS
-  server: 152.175.12.244
-  port: 55619
+- name: 🇪🇬 埃及 (Egypt) 01 (机场)
+  server: 87.83.235.17
+  port: 1270
   udp: true
-  type: trojan
-  password: eadc39f6-48cf-4f35-b786-7d8606bb01a8
-  sni: www.biliimg.com
-  skip-cert-verify: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -138,7 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇹 意大利 (Italy) 01 (机场) ⚠TLS
+  - 🇪🇬 埃及 (Egypt) 01 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -236,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇹 意大利 (Italy) 01 (机场) ⚠TLS
+  - 🇪🇬 埃及 (Egypt) 01 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -250,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇹 意大利 (Italy) 01 (机场) ⚠TLS
+  - 🇪🇬 埃及 (Egypt) 01 (机场)
 rule-providers:
   private:
     type: http

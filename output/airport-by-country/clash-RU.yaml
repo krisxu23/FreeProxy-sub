@@ -97,14 +97,6 @@ proxies:
     path: /session-ws
     headers:
       Host: cdn.playremote.stream
-- name: 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚠TLS
-  server: 152.175.12.244
-  port: 55619
-  udp: true
-  type: trojan
-  password: ec372a36-5e22-4901-84dc-a1b1f68bcb20
-  sni: www.biliimg.com
-  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -154,7 +146,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
   - 🇷🇺 俄罗斯 (Russia) 01 (机场)
-  - 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -253,7 +244,6 @@ proxy-groups:
   proxies:
   - 其他节点-自动选择
   - 🇷🇺 俄罗斯 (Russia) 01 (机场)
-  - 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -268,7 +258,6 @@ proxy-groups:
   name: 其他节点-自动选择
   proxies:
   - 🇷🇺 俄罗斯 (Russia) 01 (机场)
-  - 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚠TLS
 rule-providers:
   private:
     type: http

@@ -82,19 +82,17 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇸🇦 沙特 (Saudi Arabia) 01
-  server: fin2.nfnpx.online
-  port: 443
+- name: 🇦🇹 奥地利 (Austria) 01 (机场)
+  server: 82.110.60.26
+  port: 1270
   udp: true
-  type: vless
-  uuid: bc91db10-1fa1-4af2-8210-19f289214eb1
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: LsesLwq7kI3X91a5oygEXLOyWQwEDSSHltrCppMWCH4
-    short-id: c47eebaddf019503
-  servername: fin2.nfnpx.online
-  client-fingerprint: firefox
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -143,7 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇦 沙特 (Saudi Arabia) 01
+  - 🇦🇹 奥地利 (Austria) 01 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -241,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇦 沙特 (Saudi Arabia) 01
+  - 🇦🇹 奥地利 (Austria) 01 (机场)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -255,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇦 沙特 (Saudi Arabia) 01
+  - 🇦🇹 奥地利 (Austria) 01 (机场)
 rule-providers:
   private:
     type: http
