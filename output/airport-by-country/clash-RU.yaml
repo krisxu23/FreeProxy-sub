@@ -82,13 +82,29 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 (移动家宽)
-  server: trtn.fusetea.ir
-  port: 4050
+- name: 🇷🇺 俄罗斯 (Russia) 01 (机场)
+  server: cdn.playremote.stream
+  port: 443
   udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: H9vW7oL8UTevqoEvAZDf_iMhDY9QsleA
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: cdn.playremote.stream
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /session-ws
+    headers:
+      Host: cdn.playremote.stream
+- name: 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚠TLS
+  server: 152.175.12.244
+  port: 55619
+  udp: true
+  type: trojan
+  password: ec372a36-5e22-4901-84dc-a1b1f68bcb20
+  sni: www.biliimg.com
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -116,8 +132,6 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -129,7 +143,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -140,7 +153,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 (移动家宽)
+  - 🇷🇺 俄罗斯 (Russia) 01 (机场)
+  - 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -165,7 +179,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -195,7 +208,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -219,7 +231,6 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -237,35 +248,12 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 (移动家宽)
-- timeout: 5000
-  url: https://www.apple.com/library/test/success.html
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: url-test
-  interval: 600
-  lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 (移动家宽)
-- timeout: 5000
-  url: https://www.apple.com/library/test/success.html
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 (移动家宽)
+  - 🇷🇺 俄罗斯 (Russia) 01 (机场)
+  - 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -279,7 +267,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 (移动家宽)
+  - 🇷🇺 俄罗斯 (Russia) 01 (机场)
+  - 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚠TLS
 rule-providers:
   private:
     type: http

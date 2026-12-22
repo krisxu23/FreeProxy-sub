@@ -90,14 +90,14 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇺🇦 乌克兰 (Ukraine) 02
-  server: 178.94.237.9
+  server: 178.94.237.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇺🇦 乌克兰 (Ukraine) 03
-  server: 178.94.237.18
+  server: 178.94.237.9
   port: 19999
   udp: true
   type: ss
@@ -111,19 +111,6 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇺🇦 乌克兰 (Ukraine) 05
-  server: 178.94.237.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇺🇦 乌克兰 (Ukraine) 06
   server: 178.94.237.16
   port: 52014
   udp: true
@@ -135,7 +122,20 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
+  client-fingerprint: firefox
+- name: 🇺🇦 乌克兰 (Ukraine) 06
+  server: 178.94.237.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
 - name: 🇺🇦 乌克兰 (Ukraine) 07
   server: 194.38.23.137
   port: 51348
@@ -143,19 +143,14 @@ proxies:
   type: ss
   cipher: chacha20-ietf-poly1305
   password: QYJcu51mjvGy20DYyGj9RPWcXKw0FNYTDWNU3e
-- name: 🇺🇦 乌克兰 (Ukraine) 08
-  server: 217.12.210.29
-  port: 443
+- name: 🇺🇦 乌克兰 (Ukraine) 08 (机场) ⚠TLS
+  server: 152.175.12.244
+  port: 55619
   udp: true
-  type: vless
-  uuid: ea536de8-b654-44f4-b5f4-64f21d4c74a4
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: J9jGr8C3jYAzAhv1gdV_W5TVwgSKvIJxJYhzNqG4c0I
-    short-id: 7c6ddbd9d5a814ad
-  servername: www.cloudflare.com
-  client-fingerprint: firefox
+  type: trojan
+  password: e9f9014a-5c7e-4110-92bf-3823df3d1398
+  sni: www.biliimg.com
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -211,7 +206,7 @@ proxy-groups:
   - 🇺🇦 乌克兰 (Ukraine) 05
   - 🇺🇦 乌克兰 (Ukraine) 06
   - 🇺🇦 乌克兰 (Ukraine) 07
-  - 🇺🇦 乌克兰 (Ukraine) 08
+  - 🇺🇦 乌克兰 (Ukraine) 08 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -316,7 +311,7 @@ proxy-groups:
   - 🇺🇦 乌克兰 (Ukraine) 05
   - 🇺🇦 乌克兰 (Ukraine) 06
   - 🇺🇦 乌克兰 (Ukraine) 07
-  - 🇺🇦 乌克兰 (Ukraine) 08
+  - 🇺🇦 乌克兰 (Ukraine) 08 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -337,7 +332,7 @@ proxy-groups:
   - 🇺🇦 乌克兰 (Ukraine) 05
   - 🇺🇦 乌克兰 (Ukraine) 06
   - 🇺🇦 乌克兰 (Ukraine) 07
-  - 🇺🇦 乌克兰 (Ukraine) 08
+  - 🇺🇦 乌克兰 (Ukraine) 08 (机场) ⚠TLS
 rule-providers:
   private:
     type: http

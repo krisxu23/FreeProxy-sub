@@ -82,18 +82,14 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇦🇱 AL 01
-  server: 3b4fabt.al1.safetunn.shop
-  port: 443
+- name: 🇦🇪 阿联酋 (UAE) 01 (机场) ⚠TLS
+  server: 152.175.12.244
+  port: 55619
   udp: true
-  type: vless
-  uuid: 9c4a26fc-cacb-4beb-a13a-9d4df0916277
-  tls: true
-  reality-opts:
-    public-key: q7ml3L9p9qjbO6j_iAne1kbGEwGUTBIjE-5PBo9gtHg
-    short-id: 72fdcea12cbe1349
-  servername: 3b4fabt.al1.safetunn.shop
-  client-fingerprint: firefox
+  type: trojan
+  password: 0bb3b49a-7573-4d28-bf0c-d3f7777d8f9b
+  sni: www.biliimg.com
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,7 +138,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇱 AL 01
+  - 🇦🇪 阿联酋 (UAE) 01 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -240,7 +236,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇱 AL 01
+  - 🇦🇪 阿联酋 (UAE) 01 (机场) ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -254,7 +250,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇱 AL 01
+  - 🇦🇪 阿联酋 (UAE) 01 (机场) ⚠TLS
 rule-providers:
   private:
     type: http
