@@ -3094,10 +3094,11 @@ def classify_and_export(test_results: list):
     #    保留在总订阅/国家订阅里 (直连场景仍可用), 只是退出家宽专区
 
     # 重建 outbound (测活阶段的 outbound 已验证可用); 剥离测试专用字段 (detour 等绝不入订阅)
-    # P2 安全分级: 剔除明文/弱加密协议与不信任 TLS (allowInsecure/insecure) 节点
+    # P2 安全分级: 剔除明文/弱加密协议；普通/机场严格剔除不信任 TLS，稀缺家宽若已过端到端防 MITM 校验则保留并标 ⚠TLS 后排
     filtered_nodes = []
     weak_dropped = 0
     insecure_tls_dropped = 0
+    res_insecure_tls_kept = 0
     for n in unique_nodes:
         parsed = parse_node_uri(n["raw"])
         ob = parsed[0] if parsed else (dict(n["outbound"]) if isinstance(n.get("outbound"), dict) else None)
@@ -3110,16 +3111,19 @@ def classify_and_export(test_results: list):
                 weak_dropped += 1
                 continue
             if insecure_tls:
-                insecure_tls_dropped += 1
-                continue
+                if id(n) in res_ids and not n.get("mitm_risk"):
+                    res_insecure_tls_kept += 1
+                else:
+                    insecure_tls_dropped += 1
+                    continue
             n["insecure_tls"] = insecure_tls
             if sec_reason:
                 n["security_note"] = sec_reason
         else:
             n["outbound"] = None
         filtered_nodes.append(n)
-    if weak_dropped or insecure_tls_dropped:
-        print(f"[*] 安全策略剔除: 弱加密/明文 {weak_dropped} 个 | 不信任 TLS {insecure_tls_dropped} 个")
+    if weak_dropped or insecure_tls_dropped or res_insecure_tls_kept:
+        print(f"[*] 安全策略剔除: 弱加密/明文 {weak_dropped} 个 | 普通/机场不信任 TLS {insecure_tls_dropped} 个 | 家宽保留 ⚠TLS(已过端到端防MITM) {res_insecure_tls_kept} 个")
     unique_nodes = filtered_nodes
     unique_set = {id(n) for n in unique_nodes}
     residential = [n for n in residential if id(n) in unique_set]
@@ -3188,11 +3192,11 @@ def classify_and_export(test_results: list):
     # P1 对精选家宽节点执行 AI 解锁探测 (OpenAI GPT⁺/GPT · Gemini · Claude)
     probe_residential_ai_unlock(residential)
 
-    # P2 多维综合评分 + 按真实吞吐降序、中位延迟升序排序
+    # P2 多维综合评分 + 可信 TLS 优先，其后按真实吞吐降序、中位延迟升序排序
     res_ids = {id(n) for n in residential}
     for n in unique_nodes:
         n["quality_score"] = compute_node_score(n, is_residential=(id(n) in res_ids))
-    sort_key = lambda x: (-float(x.get("speed_mbps") or 0.0), _lat_val(x), -x["quality_score"])
+    sort_key = lambda x: (1 if x.get("insecure_tls") else 0, -float(x.get("speed_mbps") or 0.0), _lat_val(x), -x["quality_score"])
     unique_nodes.sort(key=sort_key)
     residential.sort(key=sort_key)
     non_residential.sort(key=sort_key)
@@ -4564,7 +4568,7 @@ def update_readme(total_count, res_count, airport_count=0):
 | 模块 | 实现 |
 | :--- | :--- |
 | **真隧道测活** | 由 Mihomo {MIHOMO_VERSION} 建立真实代理隧道，执行连续 2 次 HTTPS 零失败探测（取中位延迟）、TLS 可信与防 MITM 校验、出口 IP 与 UDP/DNS 探测，并对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s 统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发防网卡打满）。 |
-| **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms；最终按真实吞吐降序、中位延迟升序排列。 |
+| **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后）；最终按可信 TLS、真实吞吐降序、中位延迟升序排列。 |
 | **住宅 IP 识别** | 对出口 IP 进行六维信号复核，并对通过测速的普通/机场出口 IP 补查 Scamalytics，统一剔除 `fraud ≥ {MAX_FRAUD_SCORE}`。 |
 | **机场订阅池** | 从公开渠道发现机场，支持多邮箱自动注册、直发校验与每域名最多 5 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
 | **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
