@@ -12,7 +12,7 @@
 [![机场订阅池](https://img.shields.io/github/actions/workflow/status/krisxu23/FreeProxy-sub/airport.yml?branch=main&label=AIRPORT%20POOL&style=flat-square&logo=telegram&logoColor=white)](https://github.com/krisxu23/FreeProxy-sub/actions/workflows/airport.yml)
 [![Mihomo](https://img.shields.io/badge/KERNEL-Mihomo%20v1.19.34-3b82f6?style=flat-square)](https://github.com/MetaCubeX/mihomo)
 
-**每小时真隧道测活 · 住宅 IP 信号筛选 · 机场订阅自动发现 · 零服务器定时运行**
+**连续双探针真测活 · ≥ 20 Mbps 全量实测速 · 住宅 IP 六维严筛 · 机场订阅自动发现**
 
 [在线控制台](https://freeproxy-sub.bursaonline.eu.org/) · [全部订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [机场专线](#-机场独立线路订阅) · [地区节点](#-国家与地区订阅)
 
@@ -24,7 +24,7 @@
 
 <!-- summary-compat: Mihomo / Clash (YAML 格式)** | `3782` -->
 
-**怎么选**：日常优先使用全量总池；明确需要住宅 IP 时使用家宽专区；偏好机场线路时使用机场专线。Mihomo / Clash 系客户端选择 YAML，支持 Base64 订阅的客户端选择 TXT。
+**怎么选**：日常优先使用全量总池；明确需要住宅 IP 时使用家宽专区；偏好机场线路时使用机场专线。Mihomo / Clash 系客户端选择 YAML，支持 Base64 订阅的客户端选择 TXT。所有导出节点已按真实吞吐降序、中位延迟升序排列。
 
 <div align="center">
   <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区与机场专线节点数" width="100%" />
@@ -75,7 +75,7 @@ https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt
 
 住宅节点会交叉核验 IP 类型、网络归属、ASN、rDNS 与风控信号，只保留通过复核的结果。筛选较严格，因此数量通常少于全量总池。
 
-**六维判定**：`ip-api.com` 的 `hosting/proxy/mobile` 标志 → CDN Anycast 网段比对 → GeoLite2 ASN 黑白名单 → ISP / rDNS 特征复核 → `ipapi.is` 交叉核验 → Scamalytics 风控评分（≥ 75 降级，≥ 90 剔除）。
+**六维判定**：`ip-api.com` 的 `hosting/proxy/mobile` 标志 → CDN Anycast 网段比对 → GeoLite2 ASN 黑白名单 → ISP / rDNS 特征复核 → `ipapi.is` 交叉核验 → Scamalytics 风控评分（全局 ≥ 60 剔除；无评分时结合 `ipapi.is` abuser 降级）+ 独立门槛 ≥ 2 Mbps、中位延迟 ≤ 1200ms。
 
 | 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
 | :--- | :---: | :---: | :---: |
@@ -265,9 +265,10 @@ https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | 由 Mihomo v1.19.34 建立真实代理隧道，完成 HTTPS 双边握手、出口 IP 识别、2.5MB 下载测速、TLS 防 MITM 校验与 UDP/DNS 探测。 |
-| **住宅 IP 识别** | 对出口 IP 进行六维信号复核；风控评分过高时降级或剔除。 |
-| **机场订阅池** | 从公开渠道发现机场，支持多邮箱自动注册与直发校验；不健康结果进入 14 天冷却。 |
+| **真隧道测活** | 由 Mihomo v1.19.34 建立真实代理隧道，执行连续 2 次 HTTPS 零失败探测（取中位延迟）、TLS 可信与防 MITM 校验、出口 IP 与 UDP/DNS 探测，并对全部通过硬过滤的候选执行 30 MB / 3.5s 统一实测速（无 Top N 截断，6 并发防网卡打满）。 |
+| **严筛与排序** | 普通/机场要求真实吞吐 ≥ 20 Mbps、中位延迟 ≤ 800ms、`fraud < 60` 且信任 TLS；稀缺家宽独立门槛 ≥ 2 Mbps、≤ 1200ms；最终按真实吞吐降序、中位延迟升序排列。 |
+| **住宅 IP 识别** | 对出口 IP 进行六维信号复核，并对通过测速的普通/机场出口 IP 补查 Scamalytics，统一剔除 `fraud ≥ 60`。 |
+| **机场订阅池** | 从公开渠道发现机场，支持多邮箱自动注册、直发校验与每域名最多 5 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
 | **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
 | **统一控制台** | SubHub 运行在 Cloudflare Pages，提供搜索、节点预览、二维码导入与受控订阅网关。 |
 
@@ -300,8 +301,8 @@ flowchart LR
 
 | Workflow | 时间 | 工作内容 |
 | :--- | :--- | :--- |
-| `update.yml` | 每小时第 10 分钟（UTC） | 读取节点源与机场池，完成测活、分类、导出并更新 README |
-| `airport.yml` | 每日 19:15 UTC（北京次日 03:15）；每周日 16:00 UTC（北京周一 00:00） | 每日 4 分片注册机场；每周刷新海选并复核直发结果 |
+| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | 读取节点源与机场池，完成双探针测活、全量实测速、严筛导出并更新 README |
+| `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=5`）并复核直发与健康度 |
 | `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
 
 ---
