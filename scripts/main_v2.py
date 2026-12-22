@@ -106,12 +106,20 @@ MAX_WORKERS_CLASSIFY = 32
 IP_INTEL_CACHE_TTL  = 86400         # IP 情报本地缓存有效期 (秒)
 TOTAL_TIME_BUDGET_SEC = int(os.environ.get("FREESUB_TIME_BUDGET_SEC", str(45 * 60)))  # 全局 45 分钟软预算 (适配 1h 高频调度)
 
-# 反雪崩/防收缩保护与轻量测速阈值
+# 反雪崩/防收缩保护与严格质量/全量实测速阈值
 MIN_SHRINK_RATIO      = 0.4         # 本轮存活 < 上轮 40% 且上轮 >= 30 时拒绝覆盖
 MIN_SHRINK_FLOOR      = 30
-SPEED_PROBE_TOP_N     = 40          # 仅对家宽 + 低延迟 Top N 做 1.5MB 截断吞吐测速
-SPEED_PROBE_BYTES     = 1_500_000
-SPEED_PROBE_TIMEOUT   = 4.0
+MIN_SPEED_MBPS        = float(os.environ.get("FREESUB_MIN_SPEED_MBPS", "20.0"))      # 普通/机场硬门槛 (>=20 Mbps = 2.5 MB/s)
+RES_MIN_SPEED_MBPS    = float(os.environ.get("FREESUB_RES_MIN_SPEED_MBPS", "2.0"))   # 稀缺家宽独立门槛 (默认 >=2 Mbps)
+MAX_LATENCY_MS        = int(os.environ.get("FREESUB_MAX_LATENCY_MS", "800"))         # 普通/机场最大中位延迟 (ms)
+RES_MAX_LATENCY_MS    = int(os.environ.get("FREESUB_RES_MAX_LATENCY_MS", "1200"))    # 稀缺家宽最大中位延迟 (ms)
+MAX_FRAUD_SCORE       = int(os.environ.get("FREESUB_MAX_FRAUD_SCORE", "60"))         # 全局风控剔除阈值 (fraud >= 60 丢弃)
+SPEED_PROBE_TOP_N     = 0           # 0 = 不截断，对全部通过硬过滤的候选做统一实测速
+SPEED_PROBE_BYTES     = 30_000_000  # 30MB 高上限 (3.5s 内不限速，可实测 60-100+ Mbps)
+SPEED_PROBE_TIMEOUT   = 3.5         # 单节点实测速窗口 (秒)
+SPEED_PROBE_WORKERS   = 6           # 并发测速上限 (避免打满 GitHub Runner 网卡误杀高速节点)
+SPEED_PROBE_BUDGET_SEC = int(os.environ.get("FREESUB_SPEED_PROBE_BUDGET_SEC", str(20 * 60)))
+FILTER_POLICY_VERSION = f"v2-spd{MIN_SPEED_MBPS:g}-res{RES_MIN_SPEED_MBPS:g}-lat{MAX_LATENCY_MS}-frd{MAX_FRAUD_SCORE}-2probe-tls"
 
 # ip-api.com 免费批量: 15 req/min, 每 req ≤100 IP (仅 HTTP)
 IP_API_BATCH_URL = "http://ip-api.com/batch?fields=status,countryCode,isp,org,as,asname,reverse,mobile,proxy,hosting,query"
@@ -1706,26 +1714,29 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
     proxies = {"http": f"socks5h://127.0.0.1:{socks_port}",
                "https": f"socks5h://127.0.0.1:{socks_port}"}
 
-    # --- 1) 活性探测: 全部 HTTPS + 每次独立计时 (冷门区 fast_liveness 仅单次初筛，避免双超时空等) ---
-    alive_hits, latency_ms = 0, 99999
+    # --- 1) 活性探测: 强制连续 2 次 HTTPS 零失败，取中位延迟 (首击失败立即淘汰，避免死节点双超时) ---
+    lat_samples = []
     first_probe_url = None
     first_probe_empty = False
-    probe_urls = LIVENESS_URLS[:1] if fast_liveness else LIVENESS_URLS
+    probe_urls = LIVENESS_URLS[:2]
     for i, url in enumerate(probe_urls):
         timeout = PROBE_TIMEOUT if i == 0 else PROBE_RETRY_TIMEOUT
         t_req = time.time()
         try:
             r = sess.get(url, proxies=proxies, timeout=timeout, allow_redirects=False, verify=True)
             if r.status_code in (204, 200):
-                alive_hits += 1
-                latency_ms = int((time.time() - t_req) * 1000)
-                first_probe_url = url
-                first_probe_empty = (len(r.content) == 0)
-                break
+                lat_samples.append(int((time.time() - t_req) * 1000))
+                if i == 0:
+                    first_probe_url = url
+                    first_probe_empty = (len(r.content) == 0)
+                continue
         except Exception:
-            continue
-    if alive_hits == 0:
+            pass
         return None
+    if len(lat_samples) < 2:
+        return None
+    lat_sorted = sorted(lat_samples)
+    latency_ms = int(round((lat_sorted[0] + lat_sorted[1]) / 2.0))
 
     # --- 2+3) 并行探测: 真实出口 IP / MITM 劫持(仅首击未测 gstatic 时补测) / WARP trace / UDP+DNS ---
     need_mitm_recheck = not (first_probe_url == "https://www.gstatic.com/generate_204" and first_probe_empty)
@@ -1850,6 +1861,8 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
         "port": port,
         "proto": proto,
         "alive": True,
+        "probe_hits": len(lat_samples),
+        "latencies_ms": lat_samples,
         "latency_ms": int(latency_ms),
         "ttfb_ms": ttfb_ms,
         "exit_ip": exit_ip,
@@ -3061,12 +3074,12 @@ def classify_and_export(test_results: list):
             if n["exit_ip"] and n["exit_ip"] not in res_seen_ip:
                 res_seen_ip.add(n["exit_ip"])
                 residential.append(n)
-    # fraud 分极高 (≥90) 的节点整体剔除 (任何区都不要)
+    # fraud 分高危 (≥ MAX_FRAUD_SCORE) 的节点整体剔除 (任何区都不要)
     before_total = len(unique_nodes)
-    unique_nodes = [n for n in unique_nodes if not (0 <= n.get("fraud_score", -1) >= 90)]
-    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= 90)]
+    unique_nodes = [n for n in unique_nodes if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
+    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
     if len(unique_nodes) < before_total:
-        print(f"[*] 极高危节点 (fraud≥90) 剔除: {before_total - len(unique_nodes)} 个")
+        print(f"[*] 高危节点 (fraud≥{MAX_FRAUD_SCORE}) 剔除: {before_total - len(unique_nodes)} 个")
     _save_ip_cache()
 
     res_ids = {id(n) for n in residential}
@@ -3081,9 +3094,10 @@ def classify_and_export(test_results: list):
     #    保留在总订阅/国家订阅里 (直连场景仍可用), 只是退出家宽专区
 
     # 重建 outbound (测活阶段的 outbound 已验证可用); 剥离测试专用字段 (detour 等绝不入订阅)
-    # P2 安全分级: 剔除明文/弱加密协议，对 allowInsecure/insecure 节点打标降权
+    # P2 安全分级: 剔除明文/弱加密协议与不信任 TLS (allowInsecure/insecure) 节点
     filtered_nodes = []
     weak_dropped = 0
+    insecure_tls_dropped = 0
     for n in unique_nodes:
         parsed = parse_node_uri(n["raw"])
         ob = parsed[0] if parsed else (dict(n["outbound"]) if isinstance(n.get("outbound"), dict) else None)
@@ -3095,33 +3109,93 @@ def classify_and_export(test_results: list):
             if not sec_ok:
                 weak_dropped += 1
                 continue
+            if insecure_tls:
+                insecure_tls_dropped += 1
+                continue
             n["insecure_tls"] = insecure_tls
             if sec_reason:
                 n["security_note"] = sec_reason
         else:
             n["outbound"] = None
         filtered_nodes.append(n)
-    if weak_dropped:
-        print(f"[*] 安全策略剔除弱加密/不安全节点: {weak_dropped} 个")
+    if weak_dropped or insecure_tls_dropped:
+        print(f"[*] 安全策略剔除: 弱加密/明文 {weak_dropped} 个 | 不信任 TLS {insecure_tls_dropped} 个")
     unique_nodes = filtered_nodes
     unique_set = {id(n) for n in unique_nodes}
     residential = [n for n in residential if id(n) in unique_set]
     res_ids = {id(n) for n in residential}
     non_residential = [n for n in unique_nodes if id(n) not in res_ids]
 
-    # P1 精选节点轻量吞吐测速 (家宽 + 低延迟 Top N)
-    probe_top_nodes_speed(residential, non_residential)
+    # 严格中位延迟硬过滤 (普通/机场 ≤ MAX_LATENCY_MS，家宽 ≤ RES_MAX_LATENCY_MS)
+    def _lat_val(node):
+        v = node.get("latency_ms")
+        return int(v) if v is not None else 99999
+    res_before_lat, non_before_lat = len(residential), len(non_residential)
+    residential = [n for n in residential if 0 <= _lat_val(n) <= RES_MAX_LATENCY_MS]
+    non_residential = [n for n in non_residential if 0 <= _lat_val(n) <= MAX_LATENCY_MS]
+    lat_dropped_res = res_before_lat - len(residential)
+    lat_dropped_non = non_before_lat - len(non_residential)
+    if lat_dropped_res or lat_dropped_non:
+        print(f"[*] 延迟硬过滤剔除: 普通/机场(>{MAX_LATENCY_MS}ms) {lat_dropped_non} 个 | 家宽(>{RES_MAX_LATENCY_MS}ms) {lat_dropped_res} 个")
+    unique_nodes = residential + non_residential
+
+    # 回填 stage-B speed_bps 作为基准 speed_mbps (修复 compute_node_score 忽略 speed_bps 的旧缺陷)
+    for n in unique_nodes:
+        bps = float(n.get("speed_bps") or 0.0)
+        if bps > 0 and not n.get("speed_mbps"):
+            n["speed_mbps"] = round(bps * 8.0 / 1_000_000.0, 2)
+
+    # 统一全量实测速 (无 Top N 截断; 30MB / 3.5s / 低并发防 Runner 网卡打满)
+    speed_deadline_ts = time.time() + SPEED_PROBE_BUDGET_SEC
+    probe_top_nodes_speed(residential, non_residential, deadline_ts=speed_deadline_ts)
+
+    # 严格真实吞吐硬门槛 (普通/机场 ≥ MIN_SPEED_MBPS，家宽 ≥ RES_MIN_SPEED_MBPS)
+    def _pass_speed(node, min_mbps: float) -> bool:
+        if node.get("speed_probe_failed") or node.get("speed_stalled"):
+            return False
+        return float(node.get("speed_mbps") or 0.0) >= min_mbps
+    res_before_spd, non_before_spd = len(residential), len(non_residential)
+    residential = [n for n in residential if _pass_speed(n, RES_MIN_SPEED_MBPS)]
+    non_residential = [n for n in non_residential if _pass_speed(n, MIN_SPEED_MBPS)]
+    spd_dropped_res = res_before_spd - len(residential)
+    spd_dropped_non = non_before_spd - len(non_residential)
+    print(f"[*] 吞吐硬门槛: 普通/机场(≥{MIN_SPEED_MBPS:g}Mbps) {len(non_residential)}/{non_before_spd} (剔除 {spd_dropped_non}) | 家宽(≥{RES_MIN_SPEED_MBPS:g}Mbps) {len(residential)}/{res_before_spd} (剔除 {spd_dropped_res})")
+    unique_nodes = residential + non_residential
+
+    # 对通过测速的未评分出口 IP 补查 Scamalytics，确保普通/机场节点同样执行 fraud ≥ MAX_FRAUD_SCORE 剔除
+    extra_scam_ips = sorted({
+        n["exit_ip"] for n in unique_nodes
+        if n.get("exit_ip") and n.get("exit_ip") not in scam_scores
+    })
+    if extra_scam_ips:
+        print(f"[*] Scamalytics 补查通过测速的普通/机场出口 IP: {len(extra_scam_ips)} 个 ...")
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for ip, score in ex.map(lambda ip: (ip, scamalytics_fraud_score(ip)), extra_scam_ips):
+                scam_scores[ip] = score
+        got_extra = sum(1 for ip in extra_scam_ips if scam_scores.get(ip, -1) >= 0)
+        print(f"[+] Scamalytics 补查完成: {got_extra}/{len(extra_scam_ips)}")
+        _save_ip_cache()
+    for n in unique_nodes:
+        if n.get("exit_ip") in scam_scores:
+            n["fraud_score"] = scam_scores[n["exit_ip"]]
+    before_final_fraud = len(unique_nodes)
+    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
+    non_residential = [n for n in non_residential if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
+    unique_nodes = residential + non_residential
+    if len(unique_nodes) < before_final_fraud:
+        print(f"[*] 终筛高危节点 (fraud≥{MAX_FRAUD_SCORE}) 剔除: {before_final_fraud - len(unique_nodes)} 个")
 
     # P1 对精选家宽节点执行 AI 解锁探测 (OpenAI GPT⁺/GPT · Gemini · Claude)
     probe_residential_ai_unlock(residential)
 
-    # P2 多维综合评分排序 (家宽加权 + 延迟 + 吞吐 + AI解锁 + UDP - 安全/风控惩罚)
+    # P2 多维综合评分 + 按真实吞吐降序、中位延迟升序排序
     res_ids = {id(n) for n in residential}
     for n in unique_nodes:
         n["quality_score"] = compute_node_score(n, is_residential=(id(n) in res_ids))
-    unique_nodes.sort(key=lambda x: (-x["quality_score"], x["latency_ms"]))
-    residential.sort(key=lambda x: (-x["quality_score"], x["latency_ms"]))
-    non_residential.sort(key=lambda x: (-x["quality_score"], x["latency_ms"]))
+    sort_key = lambda x: (-float(x.get("speed_mbps") or 0.0), _lat_val(x), -x["quality_score"])
+    unique_nodes.sort(key=sort_key)
+    residential.sort(key=sort_key)
+    non_residential.sort(key=sort_key)
 
     return unique_nodes, residential, non_residential
 
@@ -3165,7 +3239,7 @@ def compute_node_score(node: dict, is_residential: bool = False) -> float:
     score += max(0.0, 200.0 - lat * 0.2)
     speed_mbps = float(node.get("speed_mbps") or 0.0)
     if speed_mbps > 0:
-        score += min(200.0, speed_mbps * 10.0)
+        score += min(400.0, speed_mbps * 5.0)
     ai_tags = node.get("ai_tags") or []
     score += len(ai_tags) * 40.0
     if node.get("udp_ok"):
@@ -3180,8 +3254,8 @@ def compute_node_score(node: dict, is_residential: bool = False) -> float:
     return round(score, 2)
 
 
-def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list):
-    """对家宽池 + 低延迟 Top N 节点做 1.5MB 截断式轻量吞吐测速 (避免假活慢节点排在前列)"""
+def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, deadline_ts: float = None):
+    """对全部通过硬过滤的候选节点做统一高上限真实吞吐测速 (30MB / 3.5s / 低并发，无 Top N 截断)"""
     candidates = []
     seen = set()
     for n in residential_nodes + non_residential_nodes:
@@ -3191,20 +3265,33 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list):
         if k not in seen:
             seen.add(k)
             candidates.append(n)
-        if len(candidates) >= SPEED_PROBE_TOP_N:
+        if SPEED_PROBE_TOP_N > 0 and len(candidates) >= SPEED_PROBE_TOP_N:
             break
     if not candidates:
         return
     exe = _mihomo_exe()
     if not os.path.exists(exe):
         return
-    print(f"[*] 精选节点轻量吞吐测速 (≤{SPEED_PROBE_BYTES // 1000}KB / {SPEED_PROBE_TIMEOUT:.0f}s): {len(candidates)} 个 ...")
-    batch_size = min(16, len(candidates))
+    probe_urls = [
+        f"https://speed.cloudflare.com/__down?bytes={SPEED_PROBE_BYTES}",
+        "https://cachefly.cachefly.net/10mb.test",
+    ]
+    print(f"[*] 全量节点统一实测速 (≤{SPEED_PROBE_BYTES // 1_000_000}MB / {SPEED_PROBE_TIMEOUT:.1f}s / 并发={SPEED_PROBE_WORKERS}): {len(candidates)} 个 ...")
+    batch_size = min(12, len(candidates))
+    budget_hit = False
     for i in range(0, len(candidates), batch_size):
+        if deadline_ts and time.time() >= deadline_ts:
+            budget_hit = True
+            print(f"[!] 实测速时间预算已到 ({i}/{len(candidates)})，其余未测节点按未达标剔除")
+            for rest_node in candidates[i:]:
+                rest_node["speed_probe_failed"] = True
+            break
         batch = candidates[i:i + batch_size]
         ports = [_alloc_socks_port() for _ in batch]
         cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(batch, ports)])
         if not cfg.get("listeners"):
+            for node in batch:
+                node["speed_probe_failed"] = True
             continue
         active_ports = [ls["port"] for ls in cfg["listeners"]]
         home_dir = tempfile.mkdtemp(prefix="mh_spd_", dir=RUNTIME_DIR)
@@ -3214,46 +3301,69 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list):
         proc = None
         try:
             if not _check_mihomo_cfg(exe, cfg_path, home_dir, timeout=15):
+                for node in batch:
+                    node["speed_probe_failed"] = True
                 continue
             proc = _start_mihomo(exe, cfg_path, home_dir)
             if not _wait_ports_ready(proc, active_ports, timeout=8.0):
+                for node in batch:
+                    node["speed_probe_failed"] = True
                 continue
 
             def _speed_one(pair):
                 node, sport = pair
                 sess = get_probe_session()
                 proxies = {"http": f"socks5h://127.0.0.1:{sport}", "https": f"socks5h://127.0.0.1:{sport}"}
-                url = f"https://speed.cloudflare.com/__down?bytes={SPEED_PROBE_BYTES}"
-                t0 = time.time()
                 got_bytes = 0
-                try:
-                    with sess.get(url, proxies=proxies, timeout=SPEED_PROBE_TIMEOUT, stream=True) as r:
-                        if r.status_code == 200:
-                            for chunk in r.iter_content(chunk_size=32768):
+                dt = 0.0
+                for url in probe_urls:
+                    t_transfer = None
+                    cur_bytes = 0
+                    try:
+                        with sess.get(url, proxies=proxies, timeout=(4.0, SPEED_PROBE_TIMEOUT), stream=True) as r:
+                            if r.status_code != 200:
+                                continue
+                            t_transfer = time.time()
+                            for chunk in r.iter_content(chunk_size=65536):
                                 if chunk:
-                                    got_bytes += len(chunk)
-                                if got_bytes >= SPEED_PROBE_BYTES or (time.time() - t0) >= SPEED_PROBE_TIMEOUT:
+                                    cur_bytes += len(chunk)
+                                if cur_bytes >= SPEED_PROBE_BYTES or (time.time() - t_transfer) >= SPEED_PROBE_TIMEOUT:
                                     break
-                except Exception:
-                    pass
-                dt = max(0.05, time.time() - t0)
-                if got_bytes > 0:
+                    except Exception:
+                        pass
+                    if cur_bytes > 0 and t_transfer is not None:
+                        got_bytes = cur_bytes
+                        dt = max(0.05, time.time() - t_transfer)
+                        break
+                if got_bytes > 0 and dt > 0:
                     mbps = round((got_bytes * 8.0) / (dt * 1_000_000.0), 2)
                     node["speed_mbps"] = mbps
+                    node["speed_probed"] = True
+                    node["speed_probe_failed"] = False
                     if (got_bytes / dt) < SPEED_MIN_BYTES_PER_S:
                         node["speed_stalled"] = True
+                else:
+                    node["speed_probe_failed"] = True
 
             pairs = [(n, p) for n, p in zip(batch, ports) if p in set(active_ports)]
-            with ThreadPoolExecutor(max_workers=min(8, len(pairs))) as ex:
+            active_set = set(active_ports)
+            for n, p in zip(batch, ports):
+                if p not in active_set:
+                    n["speed_probe_failed"] = True
+            with ThreadPoolExecutor(max_workers=min(SPEED_PROBE_WORKERS, len(pairs))) as ex:
                 list(ex.map(_speed_one, pairs))
         except Exception:
-            pass
+            for node in batch:
+                if not node.get("speed_probed"):
+                    node["speed_probe_failed"] = True
         finally:
             _stop_mihomo(proc, home_dir)
-    measured = [n for n in candidates if n.get("speed_mbps")]
+    measured = [n for n in candidates if n.get("speed_probed") and n.get("speed_mbps")]
     if measured:
         avg_mbps = sum(n["speed_mbps"] for n in measured) / len(measured)
-        print(f"[+] 轻量测速完成: {len(measured)}/{len(candidates)} 有效测速 (均值 {avg_mbps:.1f} Mbps)")
+        max_mbps = max(n["speed_mbps"] for n in measured)
+        tag = " (预算截断)" if budget_hit else ""
+        print(f"[+] 全量实测速完成{tag}: {len(measured)}/{len(candidates)} 有效测速 (均值 {avg_mbps:.1f} Mbps / 峰值 {max_mbps:.1f} Mbps)")
 
 
 def probe_residential_ai_unlock(residential_nodes: list):
@@ -4572,9 +4682,44 @@ def load_previous_export_count(output_dir: str = OUTPUT_DIR) -> int:
     return 0
 
 
-def check_shrink_guard(new_count: int, prev_count: int) -> tuple[bool, str]:
-    """若本轮存活较上轮暴跌超过阈值 (默认 <40% 且上轮 >=30), 返回 (True, reason)"""
-    if os.environ.get("FREESUB_ALLOW_SHRINK") == "1":
+def load_filter_policy(output_dir: str = OUTPUT_DIR) -> dict:
+    """读取上次成功导出时记录的筛选策略版本（优先 output/filter_policy.json，兼容回退 e2e_test_report.json）"""
+    for fn in ("filter_policy.json", "e2e_test_report.json"):
+        p = os.path.join(output_dir, fn)
+        if os.path.isfile(p):
+            try:
+                with open(p, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict) and data.get("policy_version"):
+                    return data
+            except Exception:
+                pass
+    return {}
+
+
+def save_filter_policy(output_dir: str = OUTPUT_DIR, exported_count: int = 0) -> None:
+    """将当前筛选策略版本写入受 Git 追踪的 output/filter_policy.json，供下轮 CI 校验 shrink guard"""
+    payload = {
+        "policy_version": FILTER_POLICY_VERSION,
+        "policy_min_speed_mbps": MIN_SPEED_MBPS,
+        "policy_res_min_speed_mbps": RES_MIN_SPEED_MBPS,
+        "policy_max_latency_ms": MAX_LATENCY_MS,
+        "policy_res_max_latency_ms": RES_MAX_LATENCY_MS,
+        "policy_max_fraud_score": MAX_FRAUD_SCORE,
+        "unique_exported": int(exported_count),
+        "updated_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    try:
+        os.makedirs(output_dir, exist_ok=True)
+        with open(os.path.join(output_dir, "filter_policy.json"), "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"[!] 写入 filter_policy.json 失败: {e}")
+
+
+def check_shrink_guard(new_count: int, prev_count: int, policy_changed: bool = False) -> tuple[bool, str]:
+    """若本轮存活较上轮暴跌超过阈值 (默认 <40% 且上轮 >=30), 返回 (True, reason)；策略版本切换首轮放行一次"""
+    if os.environ.get("FREESUB_ALLOW_SHRINK") == "1" or policy_changed:
         return False, ""
     if prev_count >= MIN_SHRINK_FLOOR and new_count < prev_count * MIN_SHRINK_RATIO:
         return True, (
@@ -4759,15 +4904,20 @@ def main():
         print("[!] 全部节点测活失败 — 保留上次 output, 不覆盖订阅文件")
         return
     prev_export_count = load_previous_export_count(OUTPUT_DIR)
+    prev_policy = load_filter_policy(OUTPUT_DIR)
+    policy_changed = prev_policy.get("policy_version") != FILTER_POLICY_VERSION
     unique_nodes, residential, non_residential = classify_and_export(test_results)
     if not unique_nodes:
         print("[!] 分类后无存活节点 — 保留上次 output")
         return
-    shrink_hit, shrink_msg = check_shrink_guard(len(unique_nodes), prev_export_count)
+    if policy_changed and prev_export_count >= MIN_SHRINK_FLOOR and len(unique_nodes) < prev_export_count * MIN_SHRINK_RATIO:
+        print(f"[*] 筛选策略版本变更 ({prev_policy.get('policy_version') or 'legacy'} → {FILTER_POLICY_VERSION})，首轮放行收缩保护 ({prev_export_count} → {len(unique_nodes)})")
+    shrink_hit, shrink_msg = check_shrink_guard(len(unique_nodes), prev_export_count, policy_changed=policy_changed)
     if shrink_hit:
         print(f"[!] 反雪崩保护触发: {shrink_msg}")
         return
     total, res, airport_cnt = export_all(unique_nodes, residential, non_residential)
+    save_filter_policy(OUTPUT_DIR, exported_count=total)
     verify_errs = verify_output_artifacts(OUTPUT_DIR)
     if verify_errs:
         print(f"[!] 产物一致性门禁告警 ({len(verify_errs)} 项): {verify_errs[:3]}")
@@ -4790,6 +4940,11 @@ def main():
 
     report = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "policy_version": FILTER_POLICY_VERSION,
+        "policy_min_speed_mbps": MIN_SPEED_MBPS,
+        "policy_res_min_speed_mbps": RES_MIN_SPEED_MBPS,
+        "policy_max_latency_ms": MAX_LATENCY_MS,
+        "policy_max_fraud_score": MAX_FRAUD_SCORE,
         "elapsed_sec": round(elapsed, 2),
         "raw_fetched": len(raw_nodes),
         "deduped_candidates": len(candidates),
