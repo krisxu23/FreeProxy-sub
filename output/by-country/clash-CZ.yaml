@@ -90,13 +90,24 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇿 捷克 (Czech) 02
+  server: 91.146.124.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇿 捷克 (Czech) 03
   server: 91.146.124.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇿 捷克 (Czech) 03
+- name: 🇨🇿 捷克 (Czech) 04
   server: 91.146.124.16
   port: 52014
   udp: true
@@ -109,17 +120,6 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇨🇿 捷克 (Czech) 04
-  server: 91.146.124.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
 - name: 🇨🇿 捷克 (Czech) 05
   server: 91.146.124.17
   port: 1270
@@ -131,21 +131,6 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇿 捷克 (Czech) 06
-  server: 91.199.147.41
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
-  tls: true
-  servername: mhox6xz96zge3qv5hisufj9b.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /vl/SaXqikbSPA3ImtmZKAFin?ed=2560fp=chrome
-    headers:
-      Host: mhox6xz96zge3qv5hisufj9b.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -199,7 +184,6 @@ proxy-groups:
   - 🇨🇿 捷克 (Czech) 03
   - 🇨🇿 捷克 (Czech) 04
   - 🇨🇿 捷克 (Czech) 05
-  - 🇨🇿 捷克 (Czech) 06
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -302,7 +286,6 @@ proxy-groups:
   - 🇨🇿 捷克 (Czech) 03
   - 🇨🇿 捷克 (Czech) 04
   - 🇨🇿 捷克 (Czech) 05
-  - 🇨🇿 捷克 (Czech) 06
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -321,7 +304,6 @@ proxy-groups:
   - 🇨🇿 捷克 (Czech) 03
   - 🇨🇿 捷克 (Czech) 04
   - 🇨🇿 捷克 (Czech) 05
-  - 🇨🇿 捷克 (Czech) 06
 rule-providers:
   private:
     type: http

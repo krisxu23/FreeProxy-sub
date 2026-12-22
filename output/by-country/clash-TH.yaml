@@ -90,8 +90,8 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇹🇭 泰国 (Thailand) 02
-  server: 82.110.49.17
-  port: 1270
+  server: 82.110.49.15
+  port: 11371
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -101,8 +101,8 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇹🇭 泰国 (Thailand) 03
-  server: 158.173.247.130
-  port: 11371
+  server: 82.110.49.17
+  port: 1270
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -125,29 +125,7 @@ proxies:
   servername: cloudflare.com
   client-fingerprint: random
 - name: 🇹🇭 泰国 (Thailand) 05
-  server: 8.213.195.38
-  port: 31674
-  udp: true
-  type: vmess
-  uuid: 59cb4547-90df-4a42-80a9-f610d15b0323
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /111
-- name: 🇹🇭 泰国 (Thailand) 06
-  server: aisplay.ais.co.th
-  port: 80
-  udp: true
-  type: vless
-  uuid: 376a3c7f-f765-403d-ab16-b8ff7fed1f1a
-  network: ws
-  ws-opts:
-    path: /yay
-    headers:
-      Host: d37bawnvqx75hf.cloudfront.net
-- name: 🇹🇭 泰国 (Thailand) 07
-  server: 82.110.49.15
+  server: 158.173.247.130
   port: 11371
   udp: true
   type: vmess
@@ -157,7 +135,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇹🇭 泰国 (Thailand) 08
+- name: 🇹🇭 泰国 (Thailand) 06
   server: aisplay.ais.co.th
   port: 80
   udp: true
@@ -168,7 +146,7 @@ proxies:
     path: /ggf
     headers:
       Host: dz1wsoabehhmc.cloudfront.net
-- name: 🇹🇭 泰国 (Thailand) 09
+- name: 🇹🇭 泰国 (Thailand) 07
   server: aisplay.ais.co.th
   port: 80
   udp: true
@@ -179,7 +157,7 @@ proxies:
     path: /hag
     headers:
       Host: dqui7e5fwurxg.cloudfront.net
-- name: 🇹🇭 泰国 (Thailand) 10
+- name: 🇹🇭 泰国 (Thailand) 08
   server: 13.249.74.88
   port: 80
   udp: true
@@ -190,7 +168,18 @@ proxies:
     path: /put
     headers:
       Host: ds6fb3q8fg3nh.cloudfront.net
-- name: 🇹🇭 泰国 (Thailand) 11
+- name: 🇹🇭 泰国 (Thailand) 09
+  server: aisplay.ais.co.th
+  port: 80
+  udp: true
+  type: vless
+  uuid: 376a3c7f-f765-403d-ab16-b8ff7fed1f1a
+  network: ws
+  ws-opts:
+    path: /yay
+    headers:
+      Host: d37bawnvqx75hf.cloudfront.net
+- name: 🇹🇭 泰国 (Thailand) 10
   server: aisplay.ais.co.th
   port: 80
   udp: true
@@ -259,7 +248,6 @@ proxy-groups:
   - 🇹🇭 泰国 (Thailand) 08
   - 🇹🇭 泰国 (Thailand) 09
   - 🇹🇭 泰国 (Thailand) 10
-  - 🇹🇭 泰国 (Thailand) 11
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -367,7 +355,6 @@ proxy-groups:
   - 🇹🇭 泰国 (Thailand) 08
   - 🇹🇭 泰国 (Thailand) 09
   - 🇹🇭 泰国 (Thailand) 10
-  - 🇹🇭 泰国 (Thailand) 11
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -391,7 +378,6 @@ proxy-groups:
   - 🇹🇭 泰国 (Thailand) 08
   - 🇹🇭 泰国 (Thailand) 09
   - 🇹🇭 泰国 (Thailand) 10
-  - 🇹🇭 泰国 (Thailand) 11
 rule-providers:
   private:
     type: http

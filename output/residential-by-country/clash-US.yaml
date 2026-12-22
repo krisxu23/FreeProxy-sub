@@ -83,20 +83,35 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇺🇸 美国 (United States) 01 (家宽·GPT⁺+Gemini)
-  server: 172.66.44.211
-  port: 2083
+  server: 172.67.232.109
+  port: 443
   udp: true
   type: vless
-  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
   tls: true
-  servername: wk1.f1w.de5.net
+  servername: cfapex-tvbs747.pages.dev
   skip-cert-verify: false
-  client-fingerprint: safari
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
-      Host: wk1.f1w.de5.net
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇺🇸 美国 (United States) 02 (家宽·GPT+Gemini)
+  server: openai.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: d985d8b3-0000-4000-8000-db8cd8b12dd8
+  tls: true
+  servername: turbo-sky-260.boomshakalalalallalalalalala.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /مسیر-اشتراک?proxyip=proxyip.cmliussss.net
+    headers:
+      Host: turbo-sky-260.boomshakalalalallalalalalala.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -149,6 +164,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
   - 🇺🇸 美国 (United States) 01 (家宽·GPT⁺+Gemini)
+  - 🇺🇸 美国 (United States) 02 (家宽·GPT+Gemini)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -250,6 +266,7 @@ proxy-groups:
   proxies:
   - 美国-自动选择
   - 🇺🇸 美国 (United States) 01 (家宽·GPT⁺+Gemini)
+  - 🇺🇸 美国 (United States) 02 (家宽·GPT+Gemini)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -264,6 +281,7 @@ proxy-groups:
   name: 美国-自动选择
   proxies:
   - 🇺🇸 美国 (United States) 01 (家宽·GPT⁺+Gemini)
+  - 🇺🇸 美国 (United States) 02 (家宽·GPT+Gemini)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -274,6 +292,7 @@ proxy-groups:
   proxies:
   - 家宽节点-自动选择
   - 🇺🇸 美国 (United States) 01 (家宽·GPT⁺+Gemini)
+  - 🇺🇸 美国 (United States) 02 (家宽·GPT+Gemini)
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -288,6 +307,7 @@ proxy-groups:
   name: 家宽节点-自动选择
   proxies:
   - 🇺🇸 美国 (United States) 01 (家宽·GPT⁺+Gemini)
+  - 🇺🇸 美国 (United States) 02 (家宽·GPT+Gemini)
 rule-providers:
   private:
     type: http
