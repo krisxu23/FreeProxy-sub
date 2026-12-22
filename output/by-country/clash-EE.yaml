@@ -82,14 +82,62 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡89.3M R40
-  server: 158.173.197.18
+- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡59.8M R40
+  server: 158.173.197.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡58.2M R40
+  server: 158.173.197.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇪 爱沙尼亚 (Estonia) 03 (机场) ⚡57.7M R40
+  server: 158.173.197.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡79.6M R40
+- name: 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡56.2M R40
+  server: 158.173.197.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡56.0M R40
+  server: leviko-ee9832.shopingggg.ir
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇪🇪 爱沙尼亚 (Estonia) 06 ⚡55.4M R40
   server: 158.173.197.16
   port: 52014
   udp: true
@@ -102,19 +150,20 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡78.3M R40
-  server: 158.173.197.7
-  port: 52014
+- name: 🇪🇪 爱沙尼亚 (Estonia) 07 ⚡54.9M R40
+  server: 158.173.197.18
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇪 爱沙尼亚 (Estonia) 08 ⚡49.7M R40
+  server: leviko-ee6815.shopingggg.ir
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -163,9 +212,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡89.3M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡79.6M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡78.3M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡59.8M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡58.2M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 (机场) ⚡57.7M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡56.2M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡56.0M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 06 ⚡55.4M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 07 ⚡54.9M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 08 ⚡49.7M R40
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -263,9 +317,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡89.3M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡79.6M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡78.3M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡59.8M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡58.2M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 (机场) ⚡57.7M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡56.2M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡56.0M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 06 ⚡55.4M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 07 ⚡54.9M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 08 ⚡49.7M R40
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -279,9 +338,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡89.3M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡79.6M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡78.3M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡59.8M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡58.2M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 (机场) ⚡57.7M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡56.2M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡56.0M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 06 ⚡55.4M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 07 ⚡54.9M R40
+  - 🇪🇪 爱沙尼亚 (Estonia) 08 ⚡49.7M R40
 rule-providers:
   private:
     type: http

@@ -82,8 +82,32 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇱🇰 斯里兰卡 (Sri Lanka) 01 ⚡109.1M R45
-  server: 95.134.118.18
+- name: 🇳🇵 尼泊尔 (Nepal) 01 (机场) ⚡140.8M
+  server: 147.136.86.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇵 尼泊尔 (Nepal) 02 ⚡137.5M
+  server: 147.136.86.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇳🇵 尼泊尔 (Nepal) 03 ⚡136.5M
+  server: 147.136.86.18
   port: 19999
   udp: true
   type: ss
@@ -137,7 +161,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇰 斯里兰卡 (Sri Lanka) 01 ⚡109.1M R45
+  - 🇳🇵 尼泊尔 (Nepal) 01 (机场) ⚡140.8M
+  - 🇳🇵 尼泊尔 (Nepal) 02 ⚡137.5M
+  - 🇳🇵 尼泊尔 (Nepal) 03 ⚡136.5M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -235,7 +261,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇰 斯里兰卡 (Sri Lanka) 01 ⚡109.1M R45
+  - 🇳🇵 尼泊尔 (Nepal) 01 (机场) ⚡140.8M
+  - 🇳🇵 尼泊尔 (Nepal) 02 ⚡137.5M
+  - 🇳🇵 尼泊尔 (Nepal) 03 ⚡136.5M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -249,7 +277,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇰 斯里兰卡 (Sri Lanka) 01 ⚡109.1M R45
+  - 🇳🇵 尼泊尔 (Nepal) 01 (机场) ⚡140.8M
+  - 🇳🇵 尼泊尔 (Nepal) 02 ⚡137.5M
+  - 🇳🇵 尼泊尔 (Nepal) 03 ⚡136.5M
 rule-providers:
   private:
     type: http

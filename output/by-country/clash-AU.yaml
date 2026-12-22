@@ -82,17 +82,22 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡27.8M
-  server: 159.13.55.48
-  port: 20000
+- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡57.7M R40
+  server: glad-mallard.otter826.click
+  port: 443
   udp: true
-  type: hysteria2
-  password: b42d90fa667942aebc734d60
-  sni: hy2-au2.whuiy.xyz
+  type: trojan
+  password: UX82473651
+  sni: glad-mallard.otter826.click
   skip-cert-verify: false
-  obfs: salamander
-  obfs-password: b42d90fa667942aebc734d60
-  ports: 20000-30000
+- name: 🇦🇺 澳大利亚 (Australia) 02 ⚡57.0M R40
+  server: 87.121.33.34
+  port: 443
+  udp: true
+  type: trojan
+  password: UX82473651
+  sni: liked-doe.otter826.click
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡27.8M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡57.7M R40
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡57.0M R40
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -239,7 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡27.8M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡57.7M R40
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡57.0M R40
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -253,7 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡27.8M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡57.7M R40
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡57.0M R40
 rule-providers:
   private:
     type: http
