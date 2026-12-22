@@ -82,34 +82,13 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡140.4M R55
-  server: 217.217.212.7
-  port: 52014
+- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡209.9M
+  server: 82.38.31.219
+  port: 8080
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡71.5M
-  server: 15b171g.nl7.h1clayd.click
-  port: 443
-  udp: true
-  type: vless
-  uuid: cda0862a-0f87-4be9-8ed8-1d0c9e382839
-  tls: true
-  reality-opts:
-    public-key: zbz--PMjcIC4Ggr3j-ibDf0fzXRTj0lM_HzjPJyMkVE
-    short-id: 50a749f0eccb628c
-  servername: 15b171g.nl7.h1clayd.click
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: 5b79e8a94241
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -158,8 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡140.4M R55
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡71.5M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡209.9M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -257,8 +235,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡140.4M R55
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡71.5M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡209.9M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -272,8 +249,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡140.4M R55
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡71.5M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡209.9M
 rule-providers:
   private:
     type: http

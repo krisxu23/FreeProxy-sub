@@ -82,42 +82,52 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇸🇪 瑞典 (Sweden) 01 ⚡121.6M
-  server: 151.247.88.27
+- name: 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡193.9M R40
+  server: 151.247.88.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 02 ⚡183.8M
+  server: 138.199.55.246
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: safari
+- name: 🇸🇪 瑞典 (Sweden) 03 ⚡176.9M R40
+  server: 151.247.88.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇪 瑞典 (Sweden) 02 ⚡120.9M
-  server: 62.93.166.185
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇪 瑞典 (Sweden) 03 ⚡118.9M
-  server: 151.247.88.72
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇪 瑞典 (Sweden) 04 ⚡116.5M
+- name: 🇸🇪 瑞典 (Sweden) 04 ⚡164.2M
   server: 138.199.55.243
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇪 瑞典 (Sweden) 05 ⚡100.7M
-  server: 151.247.88.54
+- name: 🇸🇪 瑞典 (Sweden) 05 ⚡135.0M R40
+  server: 62.93.166.176
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇪 瑞典 (Sweden) 06 ⚡94.8M
+- name: 🇸🇪 瑞典 (Sweden) 06 ⚡122.8M
   server: 138.124.86.230
   port: 48115
   udp: true
@@ -129,21 +139,73 @@ proxies:
   network: grpc
   grpc-opts:
     grpc-service-name: 138-124-86-230-sslip-io
-- name: 🇸🇪 瑞典 (Sweden) 07 ⚡50.0M R40
-  server: 151.247.88.18
-  port: 19999
+- name: 🇸🇪 瑞典 (Sweden) 07 ⚡90.1M
+  server: 151.247.88.62
+  port: 1270
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇪 瑞典 (Sweden) 08 ⚡49.3M
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 08 ⚡82.2M
+  server: 151.247.88.79
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇸🇪 瑞典 (Sweden) 09 ⚡81.7M
+  server: 48.102.166.185
+  port: 443
+  udp: true
+  type: hysteria2
+  password: aa1277571258a76e3274aa6bb30e38aa
+  sni: 48.102.166.185
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: da46afcd70aee39439c6bfdafa387235
+- name: 🇸🇪 瑞典 (Sweden) 10 ⚡81.6M
+  server: 151.247.88.53
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 11 ⚡79.3M
   server: 151.247.88.81
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇪 瑞典 (Sweden) 09 (机场) ⚡43.5M
+- name: 🇸🇪 瑞典 (Sweden) 12 ⚡77.9M
+  server: 151.247.88.54
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇪 瑞典 (Sweden) 13 ⚡67.2M
+  server: 151.247.88.72
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇪 瑞典 (Sweden) 14 (机场) ⚡66.0M
   server: 151.247.88.63
   port: 19999
   udp: true
@@ -198,15 +260,20 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡121.6M
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡120.9M
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡118.9M
-  - 🇸🇪 瑞典 (Sweden) 04 ⚡116.5M
-  - 🇸🇪 瑞典 (Sweden) 05 ⚡100.7M
-  - 🇸🇪 瑞典 (Sweden) 06 ⚡94.8M
-  - 🇸🇪 瑞典 (Sweden) 07 ⚡50.0M R40
-  - 🇸🇪 瑞典 (Sweden) 08 ⚡49.3M
-  - 🇸🇪 瑞典 (Sweden) 09 (机场) ⚡43.5M
+  - 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡193.9M R40
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡183.8M
+  - 🇸🇪 瑞典 (Sweden) 03 ⚡176.9M R40
+  - 🇸🇪 瑞典 (Sweden) 04 ⚡164.2M
+  - 🇸🇪 瑞典 (Sweden) 05 ⚡135.0M R40
+  - 🇸🇪 瑞典 (Sweden) 06 ⚡122.8M
+  - 🇸🇪 瑞典 (Sweden) 07 ⚡90.1M
+  - 🇸🇪 瑞典 (Sweden) 08 ⚡82.2M
+  - 🇸🇪 瑞典 (Sweden) 09 ⚡81.7M
+  - 🇸🇪 瑞典 (Sweden) 10 ⚡81.6M
+  - 🇸🇪 瑞典 (Sweden) 11 ⚡79.3M
+  - 🇸🇪 瑞典 (Sweden) 12 ⚡77.9M
+  - 🇸🇪 瑞典 (Sweden) 13 ⚡67.2M
+  - 🇸🇪 瑞典 (Sweden) 14 (机场) ⚡66.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -304,15 +371,20 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡121.6M
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡120.9M
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡118.9M
-  - 🇸🇪 瑞典 (Sweden) 04 ⚡116.5M
-  - 🇸🇪 瑞典 (Sweden) 05 ⚡100.7M
-  - 🇸🇪 瑞典 (Sweden) 06 ⚡94.8M
-  - 🇸🇪 瑞典 (Sweden) 07 ⚡50.0M R40
-  - 🇸🇪 瑞典 (Sweden) 08 ⚡49.3M
-  - 🇸🇪 瑞典 (Sweden) 09 (机场) ⚡43.5M
+  - 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡193.9M R40
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡183.8M
+  - 🇸🇪 瑞典 (Sweden) 03 ⚡176.9M R40
+  - 🇸🇪 瑞典 (Sweden) 04 ⚡164.2M
+  - 🇸🇪 瑞典 (Sweden) 05 ⚡135.0M R40
+  - 🇸🇪 瑞典 (Sweden) 06 ⚡122.8M
+  - 🇸🇪 瑞典 (Sweden) 07 ⚡90.1M
+  - 🇸🇪 瑞典 (Sweden) 08 ⚡82.2M
+  - 🇸🇪 瑞典 (Sweden) 09 ⚡81.7M
+  - 🇸🇪 瑞典 (Sweden) 10 ⚡81.6M
+  - 🇸🇪 瑞典 (Sweden) 11 ⚡79.3M
+  - 🇸🇪 瑞典 (Sweden) 12 ⚡77.9M
+  - 🇸🇪 瑞典 (Sweden) 13 ⚡67.2M
+  - 🇸🇪 瑞典 (Sweden) 14 (机场) ⚡66.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -326,15 +398,20 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡121.6M
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡120.9M
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡118.9M
-  - 🇸🇪 瑞典 (Sweden) 04 ⚡116.5M
-  - 🇸🇪 瑞典 (Sweden) 05 ⚡100.7M
-  - 🇸🇪 瑞典 (Sweden) 06 ⚡94.8M
-  - 🇸🇪 瑞典 (Sweden) 07 ⚡50.0M R40
-  - 🇸🇪 瑞典 (Sweden) 08 ⚡49.3M
-  - 🇸🇪 瑞典 (Sweden) 09 (机场) ⚡43.5M
+  - 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡193.9M R40
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡183.8M
+  - 🇸🇪 瑞典 (Sweden) 03 ⚡176.9M R40
+  - 🇸🇪 瑞典 (Sweden) 04 ⚡164.2M
+  - 🇸🇪 瑞典 (Sweden) 05 ⚡135.0M R40
+  - 🇸🇪 瑞典 (Sweden) 06 ⚡122.8M
+  - 🇸🇪 瑞典 (Sweden) 07 ⚡90.1M
+  - 🇸🇪 瑞典 (Sweden) 08 ⚡82.2M
+  - 🇸🇪 瑞典 (Sweden) 09 ⚡81.7M
+  - 🇸🇪 瑞典 (Sweden) 10 ⚡81.6M
+  - 🇸🇪 瑞典 (Sweden) 11 ⚡79.3M
+  - 🇸🇪 瑞典 (Sweden) 12 ⚡77.9M
+  - 🇸🇪 瑞典 (Sweden) 13 ⚡67.2M
+  - 🇸🇪 瑞典 (Sweden) 14 (机场) ⚡66.0M
 rule-providers:
   private:
     type: http

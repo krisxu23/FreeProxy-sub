@@ -82,37 +82,14 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇳🇵 尼泊尔 (Nepal) 01 (机场) ⚡140.8M
-  server: 147.136.86.17
-  port: 1270
+- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·GPT⁺+Claude·机场) ⚡27.9M ⚠TLS
+  server: ibsdsf.df6h451rh.xin
+  port: 443
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇳🇵 尼泊尔 (Nepal) 02 ⚡137.5M
-  server: 147.136.86.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇳🇵 尼泊尔 (Nepal) 03 ⚡136.5M
-  server: 147.136.86.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: anytls
+  password: 2902c46c8493
+  sni: docs.microsoft.com
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -140,8 +117,10 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 香港
+  - 香港-自动选择
+  - 家宽节点
+  - 家宽节点-自动选择
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -151,7 +130,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 香港
+  - 家宽节点
   - 手动选择
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -161,9 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇵 尼泊尔 (Nepal) 01 (机场) ⚡140.8M
-  - 🇳🇵 尼泊尔 (Nepal) 02 ⚡137.5M
-  - 🇳🇵 尼泊尔 (Nepal) 03 ⚡136.5M
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·GPT⁺+Claude·机场) ⚡27.9M ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -188,7 +166,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 香港
+  - 家宽节点
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -217,7 +196,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 香港
+  - 家宽节点
   - 直连
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -240,7 +220,8 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 香港
+  - 家宽节点
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -257,13 +238,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 香港
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇳🇵 尼泊尔 (Nepal) 01 (机场) ⚡140.8M
-  - 🇳🇵 尼泊尔 (Nepal) 02 ⚡137.5M
-  - 🇳🇵 尼泊尔 (Nepal) 03 ⚡136.5M
+  - 香港-自动选择
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·GPT⁺+Claude·机场) ⚡27.9M ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -275,11 +254,33 @@ proxy-groups:
   exclude-type: DIRECT
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   hidden: true
-  name: 其他节点-自动选择
+  name: 香港-自动选择
   proxies:
-  - 🇳🇵 尼泊尔 (Nepal) 01 (机场) ⚡140.8M
-  - 🇳🇵 尼泊尔 (Nepal) 02 ⚡137.5M
-  - 🇳🇵 尼泊尔 (Nepal) 03 ⚡136.5M
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·GPT⁺+Claude·机场) ⚡27.9M ⚠TLS
+- timeout: 5000
+  url: https://www.apple.com/library/test/success.html
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·GPT⁺+Claude·机场) ⚡27.9M ⚠TLS
+- timeout: 5000
+  url: https://www.apple.com/library/test/success.html
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: url-test
+  interval: 600
+  lazy: true
+  tolerance: 50
+  exclude-type: DIRECT
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·GPT⁺+Claude·机场) ⚡27.9M ⚠TLS
 rule-providers:
   private:
     type: http

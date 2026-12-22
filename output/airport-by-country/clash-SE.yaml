@@ -82,7 +82,18 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡43.5M
+- name: 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡193.9M R40
+  server: 151.247.88.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 02 (机场) ⚡66.0M
   server: 151.247.88.63
   port: 19999
   udp: true
@@ -137,7 +148,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡43.5M
+  - 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡193.9M R40
+  - 🇸🇪 瑞典 (Sweden) 02 (机场) ⚡66.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -235,7 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡43.5M
+  - 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡193.9M R40
+  - 🇸🇪 瑞典 (Sweden) 02 (机场) ⚡66.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -249,7 +262,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡43.5M
+  - 🇸🇪 瑞典 (Sweden) 01 (机场) ⚡193.9M R40
+  - 🇸🇪 瑞典 (Sweden) 02 (机场) ⚡66.0M
 rule-providers:
   private:
     type: http
