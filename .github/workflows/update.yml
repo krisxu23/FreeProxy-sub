@@ -1,9 +1,7 @@
 name: Update Subscriptions
 
 on:
-  schedule:
-    # 每小时 :10 (UTC) 自动测活更新，与 airport.yml (每日 19:15 UTC) 错开
-    - cron: "10 * * * *"
+  # 由 Cloudflare Worker (gh-cron-hub) 准点通过 workflow_dispatch 触发，避免 GitHub 原生 schedule 延迟双跑撞车
   workflow_dispatch:
 
 permissions:

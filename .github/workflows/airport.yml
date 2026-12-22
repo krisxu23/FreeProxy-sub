@@ -1,11 +1,7 @@
 name: Airport Pool
 
 on:
-  schedule:
-    # 每日 03:15 (北京时间) 复用 output/airport-pool/domains.txt 并发分片跑一遍所有可用机场
-    - cron: "15 19 * * *"
-    # 每周一 00:00 (北京时间) 刷新海选 domains.txt + 校验 TG 直发订阅后再分片跑全量
-    - cron: "0 16 * * 0"
+  # 由 Cloudflare Worker (gh-cron-hub) 准点通过 workflow_dispatch 触发，避免 GitHub 原生 schedule 延迟重复运行
   workflow_dispatch:
     inputs:
       discover:
