@@ -1189,6 +1189,8 @@ def _sanitize_error_msg(err: object, is_airport: bool = False) -> str:
     msg = str(err or "")
     if is_airport:
         msg = re.sub(r"https?://[^\s'\"<>)]+", "airport-secret://redacted", msg)
+        msg = re.sub(r"host=['\"][^'\"]+['\"]", "host='[redacted]'", msg, flags=re.I)
+        msg = re.sub(r"url:\s*/[^\s'\"),]+", "url: /[redacted]", msg, flags=re.I)
     return msg[:90]
 
 

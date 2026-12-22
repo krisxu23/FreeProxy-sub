@@ -2,12 +2,14 @@
 """Merge sharded collect artifacts with health pruning, normalization, cooldown TTL, and incremental domains."""
 
 import argparse
+import base64
 import glob
 import os
 import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import pool_helpers
@@ -47,8 +49,66 @@ def _read_lines(path: str) -> list[str]:
         return [utils.trim(ln) for ln in f if utils.trim(ln) and not ln.strip().startswith("#")]
 
 
+_PROXY_SCHEMES = (
+    "vless://", "vmess://", "trojan://", "ss://", "ssr://",
+    "hysteria2://", "hy2://", "tuic://", "anytls://",
+)
+_NOTICE_STUB_RE = re.compile(
+    r"(?:旧服务器.*停运|停止运营|公告[：:]|请及时联系|已迁移|官网地址|联系[：:]?\s*\+?v|"
+    r"剩余流量|距离下次重置|套餐到期|过期时间|if it times out.*maintenance|"
+    r"please try refreshing your subscription)",
+    re.I,
+)
+
+
+def _check_subscription_nodes(text: str) -> tuple[bool, str]:
+    stripped = (text or "").strip()
+    if "proxies:" in stripped[:2000]:
+        return True, "ok"
+    candidate = stripped
+    if not any(sc in candidate for sc in _PROXY_SCHEMES):
+        compact = "".join(stripped.split())
+        pad = "=" * ((4 - len(compact) % 4) % 4)
+        try:
+            decoded = base64.b64decode(compact + pad).decode("utf-8", errors="ignore")
+            if any(sc in decoded for sc in _PROXY_SCHEMES):
+                candidate = decoded
+        except Exception:
+            pass
+    lines = [ln.strip() for ln in candidate.splitlines() if any(ln.strip().startswith(sc) for sc in _PROXY_SCHEMES)]
+    if not lines:
+        return True, "ok"  # 预览截断或非标准格式交由测活环节处理
+    real_count = 0
+    for ln in lines:
+        frag = urllib.parse.unquote(ln.split("#", 1)[-1]) if "#" in ln else ""
+        if frag and _NOTICE_STUB_RE.search(frag):
+            continue
+        if "if it times out" in ln.lower() or "please try refreshing" in ln.lower():
+            continue
+        real_count += 1
+    if real_count == 0:
+        return False, "notice_only_stub"
+    return True, "ok"
+
+
+def cap_subs_per_domain(subs: list[str], max_per_domain: int) -> tuple[list[str], int]:
+    if max_per_domain <= 0:
+        return subs, 0
+    counts: dict[str, int] = {}
+    kept: list[str] = []
+    dropped = 0
+    for u in subs:
+        dom = pool_helpers.normalize_domain(u) or (urllib.parse.urlparse(u).netloc.lower() or "unknown")
+        if counts.get(dom, 0) >= max_per_domain:
+            dropped += 1
+            continue
+        counts[dom] = counts.get(dom, 0) + 1
+        kept.append(u)
+    return kept, dropped
+
+
 def check_sub_health(url: str) -> tuple[bool, str]:
-    """Check HTTP status, Subscription-Userinfo expiry/quota, and non-empty body."""
+    """Check HTTP status, Subscription-Userinfo expiry/quota, non-empty body, and non-stub nodes."""
     from urlvalidator import is_safe_public_url
     if not is_safe_public_url(url):
         return False, "unsafe_url"
@@ -72,13 +132,13 @@ def check_sub_health(url: str) -> tuple[bool, str]:
                 used = kv.get("upload", 0) + kv.get("download", 0)
                 if total > 0 and used >= total * 0.98:
                     return False, f"quota_exhausted({used * 100 // total}%)"
-            body = resp.read(16384)
+            body = resp.read(32768)
             text = pool_helpers.decode_response_preview(body, resp.headers.get("content-encoding") or "")
             if not text or len(text.strip()) < 20:
                 return False, "empty_body"
             if pool_helpers.is_html_body(text):
                 return False, "not_subscription_html"
-            return True, "ok"
+            return _check_subscription_nodes(text)
     except urllib.error.HTTPError as e:
         if e.code in (401, 403, 404, 410):
             return False, f"HTTP {e.code}"
@@ -95,6 +155,7 @@ def main() -> None:
     parser.add_argument("--no-push", action="store_true", default=False)
     parser.add_argument("--skip-health-check", action="store_true", default=False)
     parser.add_argument("--block-ttl-days", type=int, default=pool_helpers.DEFAULT_BLOCK_TTL_DAYS)
+    parser.add_argument("--max-subs-per-domain", type=int, default=5)
     args = parser.parse_args()
 
     os.makedirs(DATA_BASE, exist_ok=True)
@@ -149,6 +210,11 @@ def main() -> None:
         if dropped_reasons:
             logger.info(f"pruned {len(sorted_subs) - len(kept)} unhealthy subscribes: {dropped_reasons}")
         sorted_subs = kept
+
+    # Cap duplicate subscriptions per domain to prevent single dead airports from bloating the pool
+    sorted_subs, capped = cap_subs_per_domain(sorted_subs, args.max_subs_per_domain)
+    if capped:
+        logger.info(f"capped {capped} excess duplicate subscribes (max {args.max_subs_per_domain}/domain) -> {len(sorted_subs)}")
 
     # Recompute normalized valid-domains from surviving healthy subscriptions
     for u in sorted_subs:
