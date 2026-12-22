@@ -83,45 +83,41 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇳🇴 挪威 (Norway) 01
-  server: 217.79.117.20
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇴 挪威 (Norway) 02
   server: 82.40.51.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇴 挪威 (Norway) 02
+  server: 217.79.117.20
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇳🇴 挪威 (Norway) 03
-  server: 82.40.51.16
-  port: 52014
+  server: 84.75.165.6
+  port: 11371
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇳🇴 挪威 (Norway) 04
-  server: 82.40.51.7
-  port: 52014
+  server: 84.75.165.24
+  port: 11371
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇳🇴 挪威 (Norway) 05
   server: 82.40.51.17
   port: 1270
@@ -145,7 +141,7 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇳🇴 挪威 (Norway) 07
-  server: 84.75.165.24
+  server: 82.40.51.15
   port: 11371
   udp: true
   type: vmess
@@ -156,7 +152,7 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇳🇴 挪威 (Norway) 08
-  server: 84.75.165.25
+  server: 82.40.51.7
   port: 52014
   udp: true
   type: vless
@@ -169,29 +165,7 @@ proxies:
   servername: cloudflare.com
   client-fingerprint: chrome
 - name: 🇳🇴 挪威 (Norway) 09
-  server: 82.40.51.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇳🇴 挪威 (Norway) 10
-  server: 84.75.165.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇳🇴 挪威 (Norway) 11
-  server: 84.75.165.16
+  server: 82.40.51.16
   port: 52014
   udp: true
   type: vless
@@ -202,8 +176,21 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇳🇴 挪威 (Norway) 12
+  client-fingerprint: firefox
+- name: 🇳🇴 挪威 (Norway) 10
+  server: 84.75.165.25
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇳🇴 挪威 (Norway) 11
   server: leviko-no0570.shopingggg.ir
   port: 11371
   udp: true
@@ -214,6 +201,14 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇳🇴 挪威 (Norway) 12 ⚠TLS
+  server: 152.175.12.244
+  port: 55619
+  udp: true
+  type: trojan
+  password: 4e9ba37c-f557-4f30-9603-7be27810b617
+  sni: www.biliimg.com
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -273,7 +268,7 @@ proxy-groups:
   - 🇳🇴 挪威 (Norway) 09
   - 🇳🇴 挪威 (Norway) 10
   - 🇳🇴 挪威 (Norway) 11
-  - 🇳🇴 挪威 (Norway) 12
+  - 🇳🇴 挪威 (Norway) 12 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -382,7 +377,7 @@ proxy-groups:
   - 🇳🇴 挪威 (Norway) 09
   - 🇳🇴 挪威 (Norway) 10
   - 🇳🇴 挪威 (Norway) 11
-  - 🇳🇴 挪威 (Norway) 12
+  - 🇳🇴 挪威 (Norway) 12 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -407,7 +402,7 @@ proxy-groups:
   - 🇳🇴 挪威 (Norway) 09
   - 🇳🇴 挪威 (Norway) 10
   - 🇳🇴 挪威 (Norway) 11
-  - 🇳🇴 挪威 (Norway) 12
+  - 🇳🇴 挪威 (Norway) 12 ⚠TLS
 rule-providers:
   private:
     type: http

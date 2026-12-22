@@ -83,7 +83,7 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇭🇷 克罗地亚 (Croatia) 01
-  server: 79.127.144.65
+  server: 82.47.142.18
   port: 19999
   udp: true
   type: ss
@@ -97,18 +97,12 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇭🇷 克罗地亚 (Croatia) 03
-  server: 82.47.142.7
-  port: 52014
+  server: 79.127.144.65
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇭🇷 克罗地亚 (Croatia) 04
   server: 82.47.142.16
   port: 52014
@@ -121,8 +115,21 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
+  client-fingerprint: random
 - name: 🇭🇷 克罗地亚 (Croatia) 05
+  server: 82.47.142.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇭🇷 克罗地亚 (Croatia) 06
   server: 82.47.142.6
   port: 11371
   udp: true
@@ -186,6 +193,7 @@ proxy-groups:
   - 🇭🇷 克罗地亚 (Croatia) 03
   - 🇭🇷 克罗地亚 (Croatia) 04
   - 🇭🇷 克罗地亚 (Croatia) 05
+  - 🇭🇷 克罗地亚 (Croatia) 06
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -288,6 +296,7 @@ proxy-groups:
   - 🇭🇷 克罗地亚 (Croatia) 03
   - 🇭🇷 克罗地亚 (Croatia) 04
   - 🇭🇷 克罗地亚 (Croatia) 05
+  - 🇭🇷 克罗地亚 (Croatia) 06
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -306,6 +315,7 @@ proxy-groups:
   - 🇭🇷 克罗地亚 (Croatia) 03
   - 🇭🇷 克罗地亚 (Croatia) 04
   - 🇭🇷 克罗地亚 (Croatia) 05
+  - 🇭🇷 克罗地亚 (Croatia) 06
 rule-providers:
   private:
     type: http

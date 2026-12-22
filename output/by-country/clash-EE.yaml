@@ -83,20 +83,38 @@ hosts:
   - 0.0.0.0
 proxies:
 - name: 🇪🇪 爱沙尼亚 (Estonia) 01
-  server: 158.173.197.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇪 爱沙尼亚 (Estonia) 02
   server: leviko-ee6815.shopingggg.ir
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇪 爱沙尼亚 (Estonia) 02
+  server: 158.173.197.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇪🇪 爱沙尼亚 (Estonia) 03
+  server: 158.173.197.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇪 爱沙尼亚 (Estonia) 04
+  server: 158.173.197.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇪 爱沙尼亚 (Estonia) 05
   server: 158.173.197.7
   port: 52014
   udp: true
@@ -108,15 +126,26 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇪🇪 爱沙尼亚 (Estonia) 04
+  client-fingerprint: random
+- name: 🇪🇪 爱沙尼亚 (Estonia) 06
+  server: 158.173.197.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇪 爱沙尼亚 (Estonia) 07
   server: 5.253.176.70
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇪 爱沙尼亚 (Estonia) 05
+- name: 🇪🇪 爱沙尼亚 (Estonia) 08
   server: leviko-ee9832.shopingggg.ir
   port: 52014
   udp: true
@@ -129,7 +158,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇪🇪 爱沙尼亚 (Estonia) 06
+- name: 🇪🇪 爱沙尼亚 (Estonia) 09
   server: 158.173.197.16
   port: 52014
   udp: true
@@ -142,14 +171,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇪🇪 爱沙尼亚 (Estonia) 07
-  server: 158.173.197.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇪 爱沙尼亚 (Estonia) 08
+- name: 🇪🇪 爱沙尼亚 (Estonia) 10
   server: 652d3et.ee5.h1clayd.shop
   port: 443
   udp: true
@@ -162,21 +184,6 @@ proxies:
     short-id: 4d74686c4207cc92
   servername: 652d3et.ee5.h1clayd.shop
   client-fingerprint: firefox
-- name: 🇪🇪 爱沙尼亚 (Estonia) 09
-  server: 109.120.155.155
-  port: 444
-  udp: true
-  type: vless
-  uuid: 99ab6748-3d57-4562-9451-843c15960b9b
-  tls: true
-  servername: ke859ch2gse1iery3hiz.e3q4a5mjld11kpj0zj8dq.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: ke859ch2gse1iery3hiz.e3q4a5mjld11kpj0zj8dq.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -234,6 +241,7 @@ proxy-groups:
   - 🇪🇪 爱沙尼亚 (Estonia) 07
   - 🇪🇪 爱沙尼亚 (Estonia) 08
   - 🇪🇪 爱沙尼亚 (Estonia) 09
+  - 🇪🇪 爱沙尼亚 (Estonia) 10
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -340,6 +348,7 @@ proxy-groups:
   - 🇪🇪 爱沙尼亚 (Estonia) 07
   - 🇪🇪 爱沙尼亚 (Estonia) 08
   - 🇪🇪 爱沙尼亚 (Estonia) 09
+  - 🇪🇪 爱沙尼亚 (Estonia) 10
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -362,6 +371,7 @@ proxy-groups:
   - 🇪🇪 爱沙尼亚 (Estonia) 07
   - 🇪🇪 爱沙尼亚 (Estonia) 08
   - 🇪🇪 爱沙尼亚 (Estonia) 09
+  - 🇪🇪 爱沙尼亚 (Estonia) 10
 rule-providers:
   private:
     type: http
