@@ -82,13 +82,79 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇳🇴 挪威 (Norway) 01 ⚡134.7M
-  server: 217.79.117.20
+- name: 🇸🇬 新加坡 (Singapore) 01 ⚡111.7M
+  server: 158.173.142.209
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 02 ⚡95.6M
+  server: 172.66.157.141
+  port: 2083
+  udp: true
+  type: vless
+  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
+  tls: true
+  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /c216a10ece89acba
+    headers:
+      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+- name: 🇸🇬 新加坡 (Singapore) 03 ⚡87.4M R54
+  server: sg.sth-outline.giize.com
+  port: 1081
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: mXUlAb2kektPns0ThbCPmA
+- name: 🇸🇬 新加坡 (Singapore) 04 ⚡82.8M
+  server: 172.64.146.111
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhox6xz96zge3qv5hisufj9b.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin?ed=2560
+    headers:
+      Host: mhox6xz96zge3qv5hisufj9b.pages.dev
+- name: 🇸🇬 新加坡 (Singapore) 05 ⚡82.1M
+  server: 104.17.3.81
+  port: 443
+  udp: true
+  type: vless
+  uuid: fc60147e-76b8-4bc5-b691-90b2da79e3d2
+  tls: true
+  servername: nautica-cff.kloningstrife002.workers.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /129.150.36.188-53435
+    headers:
+      Host: nautica-cff.kloningstrife002.workers.dev
+- name: 🇸🇬 新加坡 (Singapore) 06 ⚡79.8M
+  server: 104.21.209.174
+  port: 443
+  udp: true
+  type: vless
+  uuid: 92720ee3-27b3-4204-ad2f-d5c8570a4404
+  tls: true
+  servername: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /0df6c30383d404f8?ed=2560
+    headers:
+      Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -116,8 +182,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 新加坡
+  - 新加坡-自动选择
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -127,7 +193,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 新加坡
   - 手动选择
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -137,7 +203,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇴 挪威 (Norway) 01 ⚡134.7M
+  - 🇸🇬 新加坡 (Singapore) 01 ⚡111.7M
+  - 🇸🇬 新加坡 (Singapore) 02 ⚡95.6M
+  - 🇸🇬 新加坡 (Singapore) 03 ⚡87.4M R54
+  - 🇸🇬 新加坡 (Singapore) 04 ⚡82.8M
+  - 🇸🇬 新加坡 (Singapore) 05 ⚡82.1M
+  - 🇸🇬 新加坡 (Singapore) 06 ⚡79.8M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -162,7 +233,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -191,7 +262,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 新加坡
   - 直连
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -214,7 +285,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -231,11 +302,16 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 新加坡
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇳🇴 挪威 (Norway) 01 ⚡134.7M
+  - 新加坡-自动选择
+  - 🇸🇬 新加坡 (Singapore) 01 ⚡111.7M
+  - 🇸🇬 新加坡 (Singapore) 02 ⚡95.6M
+  - 🇸🇬 新加坡 (Singapore) 03 ⚡87.4M R54
+  - 🇸🇬 新加坡 (Singapore) 04 ⚡82.8M
+  - 🇸🇬 新加坡 (Singapore) 05 ⚡82.1M
+  - 🇸🇬 新加坡 (Singapore) 06 ⚡79.8M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -247,9 +323,14 @@ proxy-groups:
   exclude-type: DIRECT
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   hidden: true
-  name: 其他节点-自动选择
+  name: 新加坡-自动选择
   proxies:
-  - 🇳🇴 挪威 (Norway) 01 ⚡134.7M
+  - 🇸🇬 新加坡 (Singapore) 01 ⚡111.7M
+  - 🇸🇬 新加坡 (Singapore) 02 ⚡95.6M
+  - 🇸🇬 新加坡 (Singapore) 03 ⚡87.4M R54
+  - 🇸🇬 新加坡 (Singapore) 04 ⚡82.8M
+  - 🇸🇬 新加坡 (Singapore) 05 ⚡82.1M
+  - 🇸🇬 新加坡 (Singapore) 06 ⚡79.8M
 rule-providers:
   private:
     type: http

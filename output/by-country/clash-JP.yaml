@@ -82,13 +82,71 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇸🇰 斯洛伐克 (Slovakia) 01 ⚡80.4M
-  server: 217.79.119.67
-  port: 19999
+- name: 🇯🇵 日本 (Japan) 01 ⚡166.7M
+  server: 88.216.193.204
+  port: 443
+  udp: true
+  type: vless
+  uuid: a5d47cbf-5cc7-4054-a4af-9db90eb080f1
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: aEkMbPshVpwIhQRtCkUsfkvEOcL0dm0Lyuf9MOIWVgc
+    short-id: cb8f5700dbc2f15f
+  servername: jp.bvps.cloud
+  client-fingerprint: firefox
+- name: 🇯🇵 日本 (Japan) 02 ⚡149.8M R50
+  server: 82.47.148.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇯🇵 日本 (Japan) 03 ⚡134.3M
+  server: 82.41.50.104
+  port: 20057
+  udp: true
+  type: vless
+  uuid: c597ad5d-e376-4681-9d5e-8210cdd0f59e
+  tls: true
+  reality-opts:
+    public-key: iirhrR9kcHOJ8sr0G51Aqk7xgVYJwl2aQMOnxqJI2F4
+    short-id: 46e3b75cd192562a
+  servername: aws.amazon.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 04 ⚡118.0M
+  server: 38.207.136.179
+  port: 443
+  udp: true
+  type: vless
+  uuid: aadf7985-9cc4-456b-b8ec-7cdd7d5f11a6
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: qU5Hj4zl68gH-PoXoM8mFW0Ow0HT0xbxsbwgk5aQ0Co
+    short-id: e60808a5876b245d
+  servername: www.apple.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 05 ⚡103.4M
+  server: 47.74.24.29
+  port: 5555
   udp: true
   type: ss
   cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  password: '123456'
+- name: 🇯🇵 日本 (Japan) 06 ⚡65.0M
+  server: 84.247.155.196
+  port: 80
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: 3eOFeNssde7PYYMv
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -116,8 +174,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 日本
+  - 日本-自动选择
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -127,7 +185,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 日本
   - 手动选择
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -137,7 +195,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇰 斯洛伐克 (Slovakia) 01 ⚡80.4M
+  - 🇯🇵 日本 (Japan) 01 ⚡166.7M
+  - 🇯🇵 日本 (Japan) 02 ⚡149.8M R50
+  - 🇯🇵 日本 (Japan) 03 ⚡134.3M
+  - 🇯🇵 日本 (Japan) 04 ⚡118.0M
+  - 🇯🇵 日本 (Japan) 05 ⚡103.4M
+  - 🇯🇵 日本 (Japan) 06 ⚡65.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -162,7 +225,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 日本
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -191,7 +254,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 日本
   - 直连
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -214,7 +277,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 日本
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -231,11 +294,16 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 日本
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇸🇰 斯洛伐克 (Slovakia) 01 ⚡80.4M
+  - 日本-自动选择
+  - 🇯🇵 日本 (Japan) 01 ⚡166.7M
+  - 🇯🇵 日本 (Japan) 02 ⚡149.8M R50
+  - 🇯🇵 日本 (Japan) 03 ⚡134.3M
+  - 🇯🇵 日本 (Japan) 04 ⚡118.0M
+  - 🇯🇵 日本 (Japan) 05 ⚡103.4M
+  - 🇯🇵 日本 (Japan) 06 ⚡65.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -247,9 +315,14 @@ proxy-groups:
   exclude-type: DIRECT
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   hidden: true
-  name: 其他节点-自动选择
+  name: 日本-自动选择
   proxies:
-  - 🇸🇰 斯洛伐克 (Slovakia) 01 ⚡80.4M
+  - 🇯🇵 日本 (Japan) 01 ⚡166.7M
+  - 🇯🇵 日本 (Japan) 02 ⚡149.8M R50
+  - 🇯🇵 日本 (Japan) 03 ⚡134.3M
+  - 🇯🇵 日本 (Japan) 04 ⚡118.0M
+  - 🇯🇵 日本 (Japan) 05 ⚡103.4M
+  - 🇯🇵 日本 (Japan) 06 ⚡65.0M
 rule-providers:
   private:
     type: http
