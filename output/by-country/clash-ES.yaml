@@ -82,7 +82,20 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 ⚡88.6M
+- name: 🇪🇸 西班牙 (Spain) 01 ⚡121.9M
+  server: 46.28.71.247
+  port: 443
+  udp: true
+  type: vless
+  uuid: 12c53e32-e589-47d6-b857-e4132294f767
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: v4MuZIvFrTPT5GHMSaPryUAbIZlLstmsUTzmC1E-JTE
+    short-id: 0dfc23fe80778c00
+  servername: www.cloudflare.com
+  client-fingerprint: edge
+- name: 🇪🇸 西班牙 (Spain) 02 ⚡70.6M
   server: 217.177.75.164
   port: 443
   udp: true
@@ -143,7 +156,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 ⚡88.6M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡121.9M
+  - 🇪🇸 西班牙 (Spain) 02 ⚡70.6M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -241,7 +255,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 ⚡88.6M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡121.9M
+  - 🇪🇸 西班牙 (Spain) 02 ⚡70.6M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -255,7 +270,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 ⚡88.6M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡121.9M
+  - 🇪🇸 西班牙 (Spain) 02 ⚡70.6M
 rule-providers:
   private:
     type: http

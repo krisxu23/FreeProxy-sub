@@ -82,7 +82,45 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 01 ⚡203.7M
+- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 01 ⚡198.0M
+  server: 186.241.190.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 02 ⚡182.7M
+  server: 186.241.190.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 03 (机场) ⚡180.2M
+  server: 186.241.190.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 04 ⚡53.5M
+  server: 186.241.190.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 05 ⚡49.4M
   server: 186.241.190.8
   port: 1270
   udp: true
@@ -93,7 +131,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 02 ⚡179.4M
+- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 06 ⚡47.9M
+  server: 186.241.190.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 07 ⚡47.0M
   server: 186.241.190.7
   port: 52014
   udp: true
@@ -105,21 +154,7 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 03 (机场) ⚡50.7M
-  server: 186.241.190.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇹🇯 塔吉克斯坦 (Tajikistan) 04 ⚡47.0M
-  server: 186.241.190.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -168,10 +203,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 01 ⚡203.7M
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 02 ⚡179.4M
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 03 (机场) ⚡50.7M
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 04 ⚡47.0M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 01 ⚡198.0M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 02 ⚡182.7M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 03 (机场) ⚡180.2M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 04 ⚡53.5M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 05 ⚡49.4M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 06 ⚡47.9M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 07 ⚡47.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -269,10 +307,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 01 ⚡203.7M
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 02 ⚡179.4M
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 03 (机场) ⚡50.7M
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 04 ⚡47.0M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 01 ⚡198.0M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 02 ⚡182.7M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 03 (机场) ⚡180.2M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 04 ⚡53.5M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 05 ⚡49.4M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 06 ⚡47.9M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 07 ⚡47.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -286,10 +327,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 01 ⚡203.7M
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 02 ⚡179.4M
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 03 (机场) ⚡50.7M
-  - 🇹🇯 塔吉克斯坦 (Tajikistan) 04 ⚡47.0M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 01 ⚡198.0M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 02 ⚡182.7M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 03 (机场) ⚡180.2M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 04 ⚡53.5M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 05 ⚡49.4M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 06 ⚡47.9M
+  - 🇹🇯 塔吉克斯坦 (Tajikistan) 07 ⚡47.0M
 rule-providers:
   private:
     type: http
