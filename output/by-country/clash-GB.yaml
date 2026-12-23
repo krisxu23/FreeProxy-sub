@@ -82,64 +82,89 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇬🇧 英国 (United Kingdom) 01 ⚡566.1M
-  server: 188.114.98.0
-  port: 443
+- name: 🇬🇧 英国 (United Kingdom) 01 ⚡236.7M R61
+  server: 87.82.61.125
+  port: 1270
   udp: true
-  type: vless
-  uuid: 9921b176-e013-4b66-adc3-a6bc33c3ab7d
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /8a3c663fe6311479
-    headers:
-      Host: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
-- name: 🇬🇧 英国 (United Kingdom) 02 ⚡144.7M
-  server: 82.24.108.121
-  port: 443
+- name: 🇬🇧 英国 (United Kingdom) 02 ⚡226.8M
+  server: 158.173.134.208
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 03 ⚡197.4M R57
+  server: 87.82.61.61
+  port: 52014
   udp: true
   type: vless
-  uuid: e9a26cdb-9557-4575-971b-49ce16f905ac
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 1hvOFOrLi0wFaffJzd_0VnH6XVQybLcCqDd_vatXM1A
-    short-id: eb3f70d5c2adb308
-  servername: anytype.io
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇬🇧 英国 (United Kingdom) 03 ⚡127.2M
-  server: 172.67.247.113
-  port: 443
+- name: 🇬🇧 英国 (United Kingdom) 04 ⚡189.7M R61
+  server: 87.82.61.126
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 05 ⚡188.5M R57
+  server: 87.82.61.63
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 06 ⚡162.1M R58
+  server: 172.99.190.64
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 07 ⚡140.4M R64
+  server: 172.99.190.240
+  port: 52014
   udp: true
   type: vless
-  uuid: 9921b176-e013-4b66-adc3-a6bc33c3ab7d
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /8a3c663fe6311479?ed=2560
-    headers:
-      Host: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
-- name: 🇬🇧 英国 (United Kingdom) 04 ⚡121.0M
-  server: 188.114.98.0
-  port: 443
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇬🇧 英国 (United Kingdom) 08 ⚡124.8M R56
+  server: 149.7.16.241
+  port: 19999
   udp: true
-  type: vless
-  uuid: ccf77c73-e06f-4bca-8fa7-08806ada8360
-  tls: true
-  servername: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /ef76a487a3a6a1fb?ed=2560
-    headers:
-      Host: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 09 ⚡86.8M
+  server: 158.173.134.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -188,10 +213,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇧 英国 (United Kingdom) 01 ⚡566.1M
-  - 🇬🇧 英国 (United Kingdom) 02 ⚡144.7M
-  - 🇬🇧 英国 (United Kingdom) 03 ⚡127.2M
-  - 🇬🇧 英国 (United Kingdom) 04 ⚡121.0M
+  - 🇬🇧 英国 (United Kingdom) 01 ⚡236.7M R61
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡226.8M
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡197.4M R57
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡189.7M R61
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡188.5M R57
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡162.1M R58
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡140.4M R64
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡124.8M R56
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡86.8M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -289,10 +319,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 ⚡566.1M
-  - 🇬🇧 英国 (United Kingdom) 02 ⚡144.7M
-  - 🇬🇧 英国 (United Kingdom) 03 ⚡127.2M
-  - 🇬🇧 英国 (United Kingdom) 04 ⚡121.0M
+  - 🇬🇧 英国 (United Kingdom) 01 ⚡236.7M R61
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡226.8M
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡197.4M R57
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡189.7M R61
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡188.5M R57
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡162.1M R58
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡140.4M R64
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡124.8M R56
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡86.8M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -306,10 +341,15 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 ⚡566.1M
-  - 🇬🇧 英国 (United Kingdom) 02 ⚡144.7M
-  - 🇬🇧 英国 (United Kingdom) 03 ⚡127.2M
-  - 🇬🇧 英国 (United Kingdom) 04 ⚡121.0M
+  - 🇬🇧 英国 (United Kingdom) 01 ⚡236.7M R61
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡226.8M
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡197.4M R57
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡189.7M R61
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡188.5M R57
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡162.1M R58
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡140.4M R64
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡124.8M R56
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡86.8M
 rule-providers:
   private:
     type: http
