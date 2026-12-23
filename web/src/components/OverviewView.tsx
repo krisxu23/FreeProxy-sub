@@ -109,7 +109,7 @@ export function OverviewView({
           title="常规家宽节点"
           value={totals.residential}
           numericValue={totals.residential}
-          hint={`台湾 ${resTw} · 香港 ${resHk}（六重信号严筛）`}
+          hint={`台湾 ${resTw} · 香港 ${resHk}（IPPure 主审 · 原生优先）`}
           icon={Home}
           tone="ok"
           progress={Math.min(100, totals.residential * 3)}

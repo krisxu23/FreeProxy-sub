@@ -17,7 +17,7 @@ const VIEW_TITLES: Record<ViewId, { title: string; subtitle: string }> = {
   overview: { title: '总览仪表盘', subtitle: 'FreeProxy-sub 节点情报 · 机场池 · Mihomo 全协议真测' },
   subscriptions: { title: '订阅中心', subtitle: '一键复制 Clash YAML / Base64 订阅，支持扫码导入与节点预览' },
   sources: { title: '机场池与源健康', subtitle: '查看 airport/ 域名漏斗、14 天冷却表与上游订阅源延迟体检' },
-  guide: { title: '使用与判定规则', subtitle: '客户端导入指南、六重防伪家宽标准与 Cloudflare Pages 部署配置' },
+  guide: { title: '使用与判定规则', subtitle: '客户端导入指南、IPPure 主审家宽标准与 Cloudflare Pages 部署配置' },
 }
 
 export default function App() {

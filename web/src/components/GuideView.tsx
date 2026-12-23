@@ -39,7 +39,7 @@ export function GuideView() {
       <section className="card p-5 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
           <ShieldCheck className="h-4.5 w-4.5 text-[var(--ok)]" />
-          <h2 className="text-sm font-bold">家宽六重判定流水线（宁缺毋滥）</h2>
+          <h2 className="text-sm font-bold">IPPure 主审与分池严筛流水线</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {RESIDENTIAL_SIGNALS.map((sig) => (

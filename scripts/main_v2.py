@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-免费节点自动测活订阅池 v2 — 全协议 · Mihomo 内核 · VPN Gate 链式家宽
+免费节点自动测活订阅池 v2 — 全协议 · Mihomo 内核 · IPPure 主权威家宽严筛
 ======================================================================
 
 架构（三阶段流水线）:
-  1. 抓取订阅源 → 解析全部协议 URI 为统一节点对象
-     (vless/vmess/trojan/ss/hysteria2/tuic/anytls + VPN Gate OpenVPN)
+  1. 抓取订阅源 (含 airport/ 本地健康机场池) → 解析全部协议 URI 为统一节点对象
+     (vless/vmess/trojan/ss/hysteria2/tuic/anytls)
   2. 真实测活（Mihomo v1.19.34 内核，listeners 多 SOCKS 入站 + 节点出站）:
-     - 阶段A 端口预检: TCP/QUIC/UDP-OpenVPN 预检, 快速丢弃死端口
-     - 阶段B 真实探测: 多 URL 探测 (gstatic 204 / cloudflare trace) 
-       + 经代理取真实出口 IP (api.ip.sb/geoip → 一次拿 country+asn+isp)
-       + Cloudflare 限时下载测速 → 断流节点识别 (吞吐量不足)
-       + cloudflare trace tls=VERIFIED → MITM/劫持节点识别
-  3. 分类与导出:
-     - 国家: 出口 IP ip-api.com 批量(45req/min 免费) → MaxMind GeoLite2 兜底
-     - 属性: hosting=true/CDN网段/IDC ASN → 机房 | mobile=true → 移动
-            | 运营商白名单+rDNS → 家宽
-     - 导出: Mihomo YAML (含按国家前置→VPN Gate 链式家宽 residential-mihomo.yaml) + 标准 Base64 订阅
+     - 阶段A 端口预检: TCP/QUIC 预检, 快速丢弃死端口
+     - 阶段B 真实探测: 连续 2 次 HTTPS 零失败 (取中位延迟) + 防 MITM 校验 + UDP/DNS
+       + 经代理初取真实出口 IP (api.ip.sb / ipinfo / ip-api) + 断流检测
+     - 阶段B2 链式复测: 基于本地离线 MaxMind 初标候选做双跳复测
+  3. 分类、测速与导出:
+     - 国家/类型/风控: my.ippure.com/v1/info 两段式复核 (最多 3 次重试) 为唯一在线权威，
+       失败回退本地 GeoLite2 (Country/ASN.mmdb) 与 Scamalytics 风险分兜底
+     - 测速与严筛: 全量 30MB/3.5s 实测速 (无 Top N 截断；普通/机场 ≥20Mbps / ≤800ms / fraud<70；
+       稀缺家宽 ≥0.5Mbps / ≤2000ms / fraud<90，保留已过防 MITM 的 ⚠TLS 并后排)
+     - 导出: Mihomo / Clash YAML + 标准 Base64 TXT + SVG 看板 + README
 """
 
 import os
@@ -128,11 +128,6 @@ IPPURE_BUDGET_SEC     = int(os.environ.get("FREESUB_IPPURE_BUDGET_SEC", str(8 * 
 FREESUB_ENABLE_IPPURE = os.environ.get("FREESUB_ENABLE_IPPURE", "1") != "0"
 FILTER_POLICY_VERSION = f"v2-spd{MIN_SPEED_MBPS:g}-res{RES_MIN_SPEED_MBPS:g}-lat{MAX_LATENCY_MS}-frd{MAX_FRAUD_SCORE}-rfrd{RES_MAX_FRAUD_SCORE}-ippure3"
 
-# ip-api.com 免费批量: 15 req/min, 每 req ≤100 IP (仅 HTTP)
-IP_API_BATCH_URL = "http://ip-api.com/batch?fields=status,countryCode,isp,org,as,asname,reverse,mobile,proxy,hosting,query"
-IP_API_BATCH_SIZE = 100
-IP_API_BATCH_RPS_INTERVAL = 4.2     # 60/15s ≈ 每 4.2s 一批
-
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 
 # ══════════════════════════════════════════════════════════════════
@@ -197,7 +192,7 @@ DATACENTER_ASNS = {
     62610,  # Zenlayer (AS62610, rDNS 带 dsl.speakeasy.net 但 proxy=true)
     60205,  # 62610 关联段
     8342,  # Deltacomputers/Evrasia 类
-    9009, 47692, 62041, 56630, 57502,  # Serverius/ProXmedia/Clouvider 类
+    47692, 62041, 56630, 57502,  # Serverius/ProXmedia/Clouvider 类
 }
 
 # 民用宽带 ASN 白名单 (离线兜底; 关键国家主流运营商)
@@ -210,23 +205,20 @@ RESIDENTIAL_ASNS = {
     4760, 476, 4515, 9229, 9266, 10103,  # PCCW/HKT/CUHK/HGC/HKBN/HKTBB
     9059, 38861,  # Hong Kong Broadband
     # 日本
-    4713, 2516, 17676, 4721, 2497, 9605, 17511, 9318, 2518, 20193,
+    4713, 2516, 17676, 4721, 2497, 9605, 17511, 2518, 20193,
     # Softbank/NTT Communications/KDDI/IIJ/Sony/Plala/@nifty/JCN
-    4766, 3786, 17816, 9357,
     # 韩国
-    4713, 9318, 17816, 9357, 4766,  # KT/LG/SK  
+    9318, 17816, 9357, 4766, 3786,  # KT/LG/SK
     # 美国
     701, 7018, 7922, 20115, 22773, 10796, 20057, 11427, 10507, 6128,
     33363, 21928, 10777, 33660, 33661, 33662, 36466, 53417, 55136,
-    20057, 19024, 12271, 11404, 6983, 33554, 7155, 30162, 10790,
+    19024, 12271, 11404, 6983, 33554, 7155, 30162, 10790,
     # Comcast (7922/33487/22263...) / Charter (20115/10796/20057) / Cox / AT&T / Verizon
     702, 703, 704, 705, 706, 709, 710, 711, 712, 713, 714, 715,  # legacy Verizon
     2828, 20001, 3549,  # CenturyLink/Level3 (部分为家宽)
-    6167, 6162, 7018,  # AT&T
+    6167, 6162,  # AT&T
     5056,  # Cox East
-    10796,  # Charter
     11351,  # TWC
-    6128,  # Atlantis
     # 英国
     2856, 5607, 20650, 13285, 12576, 12725, 19541, 33950, 5413,
     # BT/TalkTalk/Orange/Virgin/Plusnet/Sky/Eclipse
@@ -1715,7 +1707,8 @@ def check_udp_dns(socks_port: int, timeout: float = 2.5) -> tuple:
 
 
 def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict:
-    """对已就绪的本地 SOCKS5 端口执行完整健康度探测 (活性/延迟/出口IP/MITM/WARP/UDP/断流)"""
+    """对已就绪的本地 SOCKS5 端口执行健康度探测 (双 HTTPS 零失败/中位延迟/出口IP/MITM/WARP/UDP/断流)。
+    注: fast_liveness 参数仅保留签名兼容，全部节点均执行连续 2 次 HTTPS 零失败探测。"""
     raw, outbound, server, port, proto = item
     sess = get_probe_session()
     proxies = {"http": f"socks5h://127.0.0.1:{socks_port}",
@@ -2100,25 +2093,35 @@ def chain_retest(test_results: list) -> list:
       - 并发双跳复测，任一 relay 通过即保留家宽资格，避免单点 relay 误杀
       - 通过函数参数传递 chain_relay，不再污染全局 os.environ
     """
-    ip_api_info = {}
-    all_exit_ips = list({r["exit_ip"] for r in test_results if r.get("exit_ip")})
-    if all_exit_ips:
-        try:
-            ip_api_info = ip_api_batch_lookup(all_exit_ips)
-        except Exception as e:
-            print(f"[!] 链式复测: ip-api 批量失败 ({e}), 跳过链式复测")
-            return test_results
+    # 改用本地离线 GeoLite2 (Country/ASN.mmdb) 粗筛候选，不再调用已弃用的 ip-api.com/batch
+    country_reader = asn_reader = None
+    try:
+        country_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "Country.mmdb"))
+        asn_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "ASN.mmdb"))
+    except Exception:
+        pass
 
     res_candidates = {}
-    for r in test_results:
-        if not (r.get("alive") and not r.get("is_stalled")):
-            continue
-        rec = ip_api_info.get(r.get("exit_ip"), {})
-        t, c = classify_network_type(r["exit_ip"], r.get("exit_country_online"),
-                                     r.get("exit_asn_online"),
-                                     r.get("exit_asn_org_online"), rec or None)
-        if t in ("residential", "mobile") and c >= 60:
-            res_candidates[(r["server"].lower(), r["port"], r["proto"])] = r
+    try:
+        for r in test_results:
+            if not (r.get("alive") and not r.get("is_stalled")):
+                continue
+            cc = r.get("exit_country_online")
+            asn = r.get("exit_asn_online")
+            org = r.get("exit_asn_org_online")
+            if country_reader and r.get("exit_ip") and (not cc or not asn):
+                off_c, off_asn, off_org = offline_ip_lookup(r["exit_ip"], country_reader, asn_reader)
+                cc = cc or off_c
+                asn = asn or off_asn
+                org = org or off_org
+            t, c = classify_network_type(r["exit_ip"], cc, asn, org, None)
+            if t in ("residential", "mobile") and c >= 60:
+                res_candidates[(r["server"].lower(), r["port"], r["proto"])] = r
+    finally:
+        if country_reader:
+            country_reader.close()
+        if asn_reader:
+            asn_reader.close()
 
     if not res_candidates:
         print("[*] 链式复测: 无家宽候选, 跳过")
@@ -2202,7 +2205,7 @@ def chain_retest(test_results: list) -> list:
 
 
 # ═══════════════════════════════════════════N═══════════════════════
-# 阶段 C: 出口 IP 批量情报 (ip-api.com 免费 batch) + 离线兜底
+# 阶段 C: 出口 IP 离线字典 (GeoLite2) + 缓存 + Scamalytics 兜底
 # ═══════════════════════════════════════════N═══════════════════════
 
 _IP_CACHE_LOCK = threading.Lock()
@@ -2246,52 +2249,6 @@ def _save_ip_cache():
             os.replace(tmp, _ip_cache_path())
         except Exception:
             pass
-
-
-def ip_api_batch_lookup(ip_list: list) -> dict:
-    """ip-api.com batch (带 24h 本地缓存，防止同次运行重复请求与超限)"""
-    cache = _load_ip_cache()
-    now = time.time()
-    info = {}
-    missing = []
-    with _IP_CACHE_LOCK:
-        for ip in ip_list:
-            ent = cache.get(f"ipapi:{ip}")
-            if ent and (now - ent.get("ts", 0) < IP_INTEL_CACHE_TTL):
-                info[ip] = ent["val"]
-            else:
-                missing.append(ip)
-    if not missing:
-        return info
-
-    sess = get_direct_session()
-    total_batches = (len(missing) + IP_API_BATCH_SIZE - 1) // IP_API_BATCH_SIZE
-    for bi, i in enumerate(range(0, len(missing), IP_API_BATCH_SIZE), 1):
-        chunk = missing[i:i + IP_API_BATCH_SIZE]
-        payload = [{"query": ip} for ip in chunk]
-        for attempt in range(3):
-            try:
-                r = sess.post(IP_API_BATCH_URL, json=payload, timeout=20)
-                if r.status_code == 200:
-                    with _IP_CACHE_LOCK:
-                        for rec in r.json():
-                            q = rec.get("query")
-                            if q:
-                                info[q] = rec
-                                cache[f"ipapi:{q}"] = {"ts": time.time(), "val": rec}
-                    break
-                elif r.status_code == 429:
-                    time.sleep(4 + attempt * 3)
-                else:
-                    time.sleep(2)
-            except Exception:
-                time.sleep(2)
-        if total_batches >= 3 and (bi % 5 == 0 or bi == total_batches):
-            print(f"[*] ip-api 进度: 批 {bi}/{total_batches} ({len(info)}/{len(ip_list)} IP)")
-        if bi < total_batches:
-            time.sleep(IP_API_BATCH_RPS_INTERVAL)
-    _save_ip_cache()
-    return info
 
 
 def offline_ip_lookup(ip: str, country_reader, asn_reader) -> tuple:
@@ -2818,52 +2775,6 @@ def scamalytics_fraud_score(ip: str) -> int:
         return -1
 
 
-def ipapi_is_verify(ip: str) -> dict:
-    """ipapi.is 免费交叉源 (1000 req/天, 带 24h 本地缓存，提取完整结构化风控字段)"""
-    cache = _load_ip_cache()
-    with _IP_CACHE_LOCK:
-        ent = cache.get(f"ipapi_is:{ip}")
-        if ent and (time.time() - ent.get("ts", 0) < IP_INTEL_CACHE_TTL):
-            return ent["val"]
-    try:
-        r = get_direct_session().get(f"https://api.ipapi.is/?q={ip}", timeout=10)
-        if r.status_code != 200:
-            return {}
-        j = r.json()
-        comp = j.get("company")
-        asn_obj = j.get("asn")
-        comp_name = comp.get("name", "") if isinstance(comp, dict) else str(comp or "")
-        comp_type = (comp.get("type", "") if isinstance(comp, dict) else "").lower()
-        asn_org = asn_obj.get("org", "") if isinstance(asn_obj, dict) else str(asn_obj or "")
-        asn_type = (asn_obj.get("type", "") if isinstance(asn_obj, dict) else "").lower()
-        abuser_raw = comp.get("abuser_score", "") if isinstance(comp, dict) else ""
-        abuser_score = 0.0
-        if isinstance(abuser_raw, (int, float)):
-            abuser_score = float(abuser_raw)
-        elif isinstance(abuser_raw, str):
-            m = re.match(r"([0-9.]+)", abuser_raw)
-            if m:
-                abuser_score = float(m.group(1))
-        val = {
-            "company": comp_name,
-            "company_type": comp_type,
-            "asn": asn_org,
-            "asn_type": asn_type,
-            "country": j.get("country") or "",
-            "is_datacenter": bool(j.get("is_datacenter")),
-            "is_vpn": bool(j.get("is_vpn")),
-            "is_proxy": bool(j.get("is_proxy")),
-            "is_tor": bool(j.get("is_tor")),
-            "is_abuser": bool(j.get("is_abuser")),
-            "abuser_score": abuser_score,
-        }
-        with _IP_CACHE_LOCK:
-            cache[f"ipapi_is:{ip}"] = {"ts": time.time(), "val": val}
-        return val
-    except Exception:
-        return {}
-
-
 def classify_and_export(test_results: list):
     print("[*] 出口 IP 离线初标 (MaxMind GeoLite2；在线权威统一走 IPPure) ...")
     country_reader = asn_reader = None
@@ -3259,7 +3170,10 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
     """对全部通过硬过滤的候选节点做统一高上限真实吞吐测速 (30MB / 3.5s / 低并发，无 Top N 截断)"""
     candidates = []
     seen = set()
-    for n in residential_nodes + non_residential_nodes:
+    # 测速优先级: 家宽 → 机场 → 其他普通节点，防止极端预算截断误砍机场专线
+    airport_first = [n for n in non_residential_nodes if n.get("is_airport")]
+    other_non = [n for n in non_residential_nodes if not n.get("is_airport")]
+    for n in residential_nodes + airport_first + other_non:
         if not n.get("outbound"):
             continue
         k = id(n)
@@ -3367,9 +3281,10 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
         print(f"[+] 全量实测速完成{tag}: {len(measured)}/{len(candidates)} 有效测速 (均值 {avg_mbps:.1f} Mbps / 峰值 {max_mbps:.1f} Mbps)")
 
 
-def apply_ippure_info(nodes: list, info: dict) -> bool:
+def apply_ippure_info(nodes: list, info: dict, expected_ip: str = "") -> bool:
     """将 my.ippure.com/v1/info 作为家宽判定(isResidential)与风险分(fraudScore)主权威源回填；
-    返回是否新晋升为真家宽（仅保留硬编码 CDN 段防护，原六维与 Scamalytics 作为失败兜底）"""
+    返回是否新晋升为真家宽（仅保留硬编码 CDN 段防护，GeoLite2 与 Scamalytics 作为失败兜底）。
+    若双栈/分流导致 info['ip'] 与 expected_ip 不一致，仅回填首节点避免污染同组其他节点。"""
     if not isinstance(info, dict):
         return False
     has_res = isinstance(info.get("isResidential"), bool)
@@ -3386,7 +3301,10 @@ def apply_ippure_info(nodes: list, info: dict) -> bool:
     asn_val = int(asn_raw) if isinstance(asn_raw, int) and not isinstance(asn_raw, bool) else None
     org_val = str(info.get("asOrganization") or "").strip()[:120]
     ip_val = str(info.get("ip") or "").strip()
-    for n in nodes:
+    targets = nodes
+    if expected_ip and ip_val and ip_val != expected_ip and len(nodes) > 1:
+        targets = nodes[:1]
+    for n in targets:
         n["ippure_checked"] = True
         if ip_val and not n.get("exit_ip"):
             n["exit_ip"] = ip_val
@@ -3502,7 +3420,8 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                         native_cnt += 1
                     elif info.get("isBroadcast") is True:
                         broadcast_cnt += 1
-                    if apply_ippure_info(groups[key], info):
+                    expected_ip = key[3:] if key.startswith("ip:") else ""
+                    if apply_ippure_info(groups[key], info, expected_ip=expected_ip):
                         rescued_cnt += sum(
                             1 for m in groups[key]
                             if m.get("net_type") == "residential" and m.get("ippure_is_residential") is True
@@ -3518,97 +3437,99 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
 
 
 def probe_residential_ai_unlock(residential_nodes: list):
-    """对精选家宽节点探测 ChatGPT (Web+App -> GPT⁺/GPT) / Gemini / Claude 可达性"""
-    targets = [n for n in residential_nodes if n.get("outbound")][:16]
-    if not targets:
+    """对全部家宽节点分批探测 ChatGPT (Web+App -> GPT⁺/GPT) / Gemini / Claude 可达性"""
+    all_targets = [n for n in residential_nodes if n.get("outbound")]
+    if not all_targets:
         return
     exe = _mihomo_exe()
     if not os.path.exists(exe):
         return
-    print(f"[*] 精选家宽 AI 解锁探测 (ChatGPT / Gemini / Claude): {len(targets)} 个节点 ...")
-    ports = [_alloc_socks_port() for _ in targets]
-    cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(targets, ports)])
-    if not cfg.get("listeners"):
-        return
-    active_ports = [ls["port"] for ls in cfg["listeners"]]
-    home_dir = tempfile.mkdtemp(prefix="mh_ai_", dir=RUNTIME_DIR)
-    cfg_path = os.path.join(home_dir, "config.yaml")
-    with open(cfg_path, "w", encoding="utf-8") as f:
-        yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+    print(f"[*] 精选家宽 AI 解锁探测 (ChatGPT / Gemini / Claude): {len(all_targets)} 个节点 ...")
+    for b_idx in range(0, len(all_targets), 16):
+        targets = all_targets[b_idx:b_idx + 16]
+        ports = [_alloc_socks_port() for _ in targets]
+        cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(targets, ports)])
+        if not cfg.get("listeners"):
+            continue
+        active_ports = [ls["port"] for ls in cfg["listeners"]]
+        home_dir = tempfile.mkdtemp(prefix="mh_ai_", dir=RUNTIME_DIR)
+        cfg_path = os.path.join(home_dir, "config.yaml")
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
 
-    proc = None
-    try:
-        if not _check_mihomo_cfg(exe, cfg_path, home_dir, timeout=15):
-            return
-        proc = _start_mihomo(exe, cfg_path, home_dir)
-        if not _wait_ports_ready(proc, active_ports, timeout=8.0):
-            return
+        proc = None
+        try:
+            if not _check_mihomo_cfg(exe, cfg_path, home_dir, timeout=15):
+                continue
+            proc = _start_mihomo(exe, cfg_path, home_dir)
+            if not _wait_ports_ready(proc, active_ports, timeout=8.0):
+                continue
 
-        def _check_one(pair):
-            node, sport = pair
-            sess = get_probe_session()
-            proxies = {"http": f"socks5h://127.0.0.1:{sport}", "https": f"socks5h://127.0.0.1:{sport}"}
-            tags = []
-            # 1) OpenAI Web + Mobile App 双检测 (参考 subs-check-pro/check/platform/openai.go)
-            cookies_ok = False
-            client_ok = False
-            try:
-                r = sess.get("https://api.openai.com/compliance/cookie_requirements", proxies=proxies, timeout=5)
-                if r.status_code < 500 and "unsupported_country" not in (r.text or "").lower():
-                    cookies_ok = True
-            except Exception:
-                pass
-            try:
-                r = sess.get(
-                    "https://ios.chat.openai.com",
-                    proxies=proxies,
-                    timeout=5,
-                    headers={
-                        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6_0 like Mac OS X) AppleWebKit/537.36 (KHTML, like Gecko) Mobile/16G29 ChatGPT/3.0",
-                        "X-Requested-With": "com.openai.chatgpt",
-                        "Accept": "application/json",
-                    },
-                )
-                low = (r.text or "").lower()
-                if r.status_code < 500 and "unsupported_country" not in low and "vpn" not in low:
-                    client_ok = True
-            except Exception:
-                pass
-            if cookies_ok and client_ok:
-                tags.append("GPT⁺")
-            elif cookies_ok or client_ok:
-                tags.append("GPT")
+            def _check_one(pair):
+                node, sport = pair
+                sess = get_probe_session()
+                proxies = {"http": f"socks5h://127.0.0.1:{sport}", "https": f"socks5h://127.0.0.1:{sport}"}
+                tags = []
+                # 1) OpenAI Web + Mobile App 双检测 (参考 subs-check-pro/check/platform/openai.go)
+                cookies_ok = False
+                client_ok = False
+                try:
+                    r = sess.get("https://api.openai.com/compliance/cookie_requirements", proxies=proxies, timeout=5)
+                    if r.status_code < 500 and "unsupported_country" not in (r.text or "").lower():
+                        cookies_ok = True
+                except Exception:
+                    pass
+                try:
+                    r = sess.get(
+                        "https://ios.chat.openai.com",
+                        proxies=proxies,
+                        timeout=5,
+                        headers={
+                            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6_0 like Mac OS X) AppleWebKit/537.36 (KHTML, like Gecko) Mobile/16G29 ChatGPT/3.0",
+                            "X-Requested-With": "com.openai.chatgpt",
+                            "Accept": "application/json",
+                        },
+                    )
+                    low = (r.text or "").lower()
+                    if r.status_code < 500 and "unsupported_country" not in low and "vpn" not in low:
+                        client_ok = True
+                except Exception:
+                    pass
+                if cookies_ok and client_ok:
+                    tags.append("GPT⁺")
+                elif cookies_ok or client_ok:
+                    tags.append("GPT")
 
-            # 2) Gemini 检测 (参考 subs-check-pro/check/platform/gemini.go)
-            try:
-                r = sess.get("https://gemini.google.com/", proxies=proxies, timeout=5, allow_redirects=True)
-                sorry_hit = "/sorry/" in (r.url or "") or any("/sorry/" in (h.url or "") for h in (r.history or []))
-                if not sorry_hit and r.status_code == 200:
-                    m = _GEMINI_REGION_RE.search(r.text or "")
-                    if m and m.group(1) not in _GEMINI_BLOCKED_REGIONS:
-                        tags.append("Gemini")
-            except Exception:
-                pass
+                # 2) Gemini 检测 (参考 subs-check-pro/check/platform/gemini.go)
+                try:
+                    r = sess.get("https://gemini.google.com/", proxies=proxies, timeout=5, allow_redirects=True)
+                    sorry_hit = "/sorry/" in (r.url or "") or any("/sorry/" in (h.url or "") for h in (r.history or []))
+                    if not sorry_hit and r.status_code == 200:
+                        m = _GEMINI_REGION_RE.search(r.text or "")
+                        if m and m.group(1) not in _GEMINI_BLOCKED_REGIONS:
+                            tags.append("Gemini")
+                except Exception:
+                    pass
 
-            # 3) Claude 检测
-            try:
-                r = sess.get("https://claude.ai/", proxies=proxies, timeout=5, allow_redirects=False)
-                cf_mitigated = (r.headers.get("cf-mitigated") or "").lower()
-                if r.status_code in (200, 301, 302, 307, 308) and "challenge" not in cf_mitigated:
-                    tags.append("Claude")
-            except Exception:
-                pass
-            node["ai_tags"] = tags
+                # 3) Claude 检测
+                try:
+                    r = sess.get("https://claude.ai/", proxies=proxies, timeout=5, allow_redirects=False)
+                    cf_mitigated = (r.headers.get("cf-mitigated") or "").lower()
+                    if r.status_code in (200, 301, 302, 307, 308) and "challenge" not in cf_mitigated:
+                        tags.append("Claude")
+                except Exception:
+                    pass
+                node["ai_tags"] = tags
 
-        pairs = [(n, p) for n, p in zip(targets, ports) if p in set(active_ports)]
-        with ThreadPoolExecutor(max_workers=min(8, len(pairs))) as ex:
-            list(ex.map(_check_one, pairs))
-        unlocked = sum(1 for n in targets if n.get("ai_tags"))
-        print(f"[+] AI 解锁探测完成: {unlocked}/{len(targets)} 个家宽支持 GPT/Gemini/Claude")
-    except Exception:
-        pass
-    finally:
-        _stop_mihomo(proc, home_dir)
+            pairs = [(n, p) for n, p in zip(targets, ports) if p in set(active_ports)]
+            with ThreadPoolExecutor(max_workers=min(8, len(pairs))) as ex:
+                list(ex.map(_check_one, pairs))
+        except Exception:
+            pass
+        finally:
+            _stop_mihomo(proc, home_dir)
+    unlocked = sum(1 for n in all_targets if n.get("ai_tags"))
+    print(f"[+] AI 解锁探测完成: {unlocked}/{len(all_targets)} 个家宽支持 GPT/Gemini/Claude")
 
 
 def make_node_name(item, idx, force_residential=False, force_airport=False):
@@ -3629,9 +3550,9 @@ def make_node_name(item, idx, force_residential=False, force_airport=False):
     if is_air:
         tags.append("机场")
     tag = f" ({'·'.join(tags)})" if tags else ""
-    # Scamalytics 风控分: 高风险节点名内标注 (R分数), 低危不标 (保持简洁)
+    # IPPure 风控分: 40..MAX_FRAUD_SCORE-1 标 R分数, >= MAX_FRAUD_SCORE 标 ⚠R, 低危不标 (保持简洁)
     fraud = item.get("fraud_score", -1)
-    risk_tag = f" R{fraud}" if 0 <= fraud < 75 and fraud >= 40 else (" ⚠R" if fraud >= 75 else "")
+    risk_tag = f" R{fraud}" if 40 <= fraud < MAX_FRAUD_SCORE else (" ⚠R" if fraud >= MAX_FRAUD_SCORE else "")
     speed_mbps = float(item.get("speed_mbps") or 0.0)
     spd_tag = f" ⚡{speed_mbps:.1f}M" if speed_mbps >= 1.0 else ""
     tls_tag = " ⚠TLS" if item.get("insecure_tls") else ""
@@ -4291,7 +4212,7 @@ def generate_subscribe_svg(
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     cards = [
         (24, "🚀 全量总池", total_count, f"双探针零失败 · ≥{MIN_SPEED_MBPS:g}Mbps 严筛（含家宽与机场）", "#38bdf8", "#06b6d4"),
-        (386, "🏠 家宽专区", res_count, f"六维严筛 · ≥{RES_MIN_SPEED_MBPS:g}Mbps · ≤{RES_MAX_LATENCY_MS}ms · 宽评<{RES_MAX_FRAUD_SCORE}", "#34d399", "#10b981"),
+        (386, "🏠 家宽专区", res_count, f"IPPure 主审 · ≥{RES_MIN_SPEED_MBPS:g}Mbps · ≤{RES_MAX_LATENCY_MS}ms · 宽评<{RES_MAX_FRAUD_SCORE}", "#34d399", "#10b981"),
         (748, "🛫 机场专线", airport_count, f"来自 {pool_subs_cnt} 条健康机场订阅", "#a78bfa", "#8b5cf6"),
     ]
     card_rows = []
@@ -4414,7 +4335,7 @@ def generate_stats_svg(
   {"".join(bar_rows)}
 
   <text x="646" y="52" fill="#f8fafc" font-size="16.5" font-weight="700" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">住宅 IP 分布</text>
-  <text x="1044" y="52" text-anchor="end" fill="#34d399" font-size="14.5" font-weight="600" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">六维复核</text>
+  <text x="1044" y="52" text-anchor="end" fill="#34d399" font-size="14.5" font-weight="600" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">IPPure 主审</text>
   {"".join(res_rows)}
 
   <text x="646" y="248" fill="#f8fafc" font-size="15.5" font-weight="700" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">机场订阅池状态</text>
@@ -4617,7 +4538,7 @@ def update_readme(total_count, res_count, airport_count=0):
 [![机场订阅池](https://img.shields.io/github/actions/workflow/status/{repo_name}/airport.yml?branch=main&label=AIRPORT%20POOL&style=flat-square&logo=telegram&logoColor=white)](https://github.com/{repo_name}/actions/workflows/airport.yml)
 [![Mihomo](https://img.shields.io/badge/KERNEL-Mihomo%20{MIHOMO_VERSION}-3b82f6?style=flat-square)](https://github.com/MetaCubeX/mihomo)
 
-**连续双探针真测活 · ≥ {MIN_SPEED_MBPS:g} Mbps 全量实测速 · 住宅 IP 六维严筛 · 机场订阅自动发现**
+**连续双探针真测活 · ≥ {MIN_SPEED_MBPS:g} Mbps 全量实测速 · IPPure 原生家宽主审 · 机场订阅自动发现**
 
 [在线控制台]({console_url}) · [全部订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [机场专线](#-机场独立线路订阅) · [地区节点](#-国家与地区订阅)
 
@@ -4730,7 +4651,7 @@ flowchart LR
     A["公开聚合源"] --> D["Mihomo 真隧道测活"]
     B["机场发现与自动注册"] --> P["健康订阅池"]
     P --> D
-    D --> E["住宅 IP 六维识别"]
+    D --> E["IPPure 原生家宽主审"]
     D --> F["YAML + Base64 输出"]
     E --> F
     F --> G["CDN / Raw"]
@@ -5024,7 +4945,7 @@ def main():
     # 3. 端口预检
     candidates = prefilter_candidates(candidates)
 
-    # 4. 真实测活 (只测去重后的代表节点，受软时间预算保护；高价值池保留双重试，冷门增量单次快筛)
+    # 4. 真实测活 (只测去重后的代表节点，受软时间预算保护，全部节点执行连续双 HTTPS 探测)
     deadline_ts = t_start + TOTAL_TIME_BUDGET_SEC
     test_results = run_liveness_test(candidates, deadline_ts=deadline_ts, priority_raws=priority_raws)
 

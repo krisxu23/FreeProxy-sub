@@ -373,6 +373,94 @@ def run_test():
                     shutil.rmtree(home_dir, ignore_errors=True)
             print(f"  ✅ P0/P1/P2 回归及产物门禁正常 (score={s_good}>{s_bad}, name={spd_name})")
 
+    # 阶段6: IPPure 主权威 + 3次重试 + 分池严筛 + 测速机场优先 + IP一致性保护 + ⚠R对齐 + 策略版本化收缩保护
+    print()
+    print("=" * 70)
+    print("阶段6: IPPure 主权威、分池严筛、测速排序与策略版本回归")
+    print("=" * 70)
+    from unittest.mock import patch as _patch
+    import json as _json, tempfile as _tempfile
+
+    try:
+        assert mv.MIN_SPEED_MBPS == 20.0 and mv.RES_MIN_SPEED_MBPS == 0.5
+        assert mv.MAX_LATENCY_MS == 800 and mv.RES_MAX_LATENCY_MS == 2000
+        assert mv.MAX_FRAUD_SCORE == 70 and mv.RES_MAX_FRAUD_SCORE == 90
+        assert mv.IPPURE_MAX_ATTEMPTS == 3 and mv.SPEED_PROBE_TOP_N == 0
+
+        # risk_tag aligned with MAX_FRAUD_SCORE (70)
+        nm_r65 = mv.make_node_name({"country": "US", "net_type": "datacenter", "confidence": 90, "fraud_score": 65}, 1)
+        nm_r72 = mv.make_node_name({"country": "TW", "net_type": "residential", "confidence": 90, "fraud_score": 72, "is_native": True}, 2)
+        assert "R65" in nm_r65 and "⚠R" not in nm_r65, nm_r65
+        assert "⚠R" in nm_r72 and "(家宽·原生)" in nm_r72, nm_r72
+
+        # apply_ippure_info: primary authority + CDN protection + expected_ip mismatch guard
+        n1 = {"net_type": "unknown", "confidence": 30, "fraud_score": -1, "country": "OTHER"}
+        n2 = {"net_type": "datacenter", "confidence": 70, "fraud_score": 25, "country": "US"}
+        assert mv.apply_ippure_info([n1, n2], {"ip": "211.72.35.1", "countryCode": "tw", "asn": 3462, "asOrganization": "HiNet", "isResidential": True, "isBroadcast": False, "fraudScore": 12}, expected_ip="211.72.35.1") is True
+        assert n1["country"] == "TW" and n1["net_type"] == "residential" and n1["is_native"] is True and n1["fraud_score"] == 12
+        assert n2["net_type"] == "residential" and n2["fraud_score"] == 12
+        m_a = {"net_type": "datacenter", "confidence": 70, "fraud_score": 10}
+        m_b = {"net_type": "datacenter", "confidence": 70, "fraud_score": 10}
+        mv.apply_ippure_info([m_a, m_b], {"ip": "2001:db8::1", "countryCode": "JP", "isResidential": True, "isBroadcast": False, "fraudScore": 5}, expected_ip="1.2.3.4")
+        assert m_a["net_type"] == "residential" and m_b["net_type"] == "datacenter", "expected_ip mismatch must only update representative"
+        n_cdn = {"net_type": "cdn", "confidence": 100, "fraud_score": 0}
+        assert mv.apply_ippure_info([n_cdn], {"isResidential": True, "isBroadcast": False, "fraudScore": 5}) is False and n_cdn["net_type"] == "cdn"
+
+        # IPPure 3x retry succeeds on 3rd attempt
+        attempts = {"n": 0}
+        class _FakeResp:
+            status_code = 200
+            def json(self):
+                return {"countryCode": "JP", "isResidential": True, "isBroadcast": False, "fraudScore": 8}
+        class _FakeSess:
+            def get(self, *args, **kwargs):
+                attempts["n"] += 1
+                if attempts["n"] < 3:
+                    raise TimeoutError("transient")
+                return _FakeResp()
+        retry_n = {"outbound": {"type": "vless"}, "exit_ip": "9.9.9.9", "net_type": "unknown", "confidence": 30, "fraud_score": -1}
+        with _tempfile.TemporaryDirectory() as rt, \
+             _patch.object(mv, "RUNTIME_DIR", rt), \
+             _patch.object(mv, "_mihomo_exe", return_value=__file__), \
+             _patch.object(mv, "build_batch_test_config", return_value={"listeners": [{"port": 51234}]}), \
+             _patch.object(mv, "_alloc_socks_port", return_value=51234), \
+             _patch.object(mv, "_check_mihomo_cfg", return_value=True), \
+             _patch.object(mv, "_start_mihomo", return_value=object()), \
+             _patch.object(mv, "_wait_ports_ready", return_value=True), \
+             _patch.object(mv, "_stop_mihomo", return_value=None), \
+             _patch.object(mv, "get_probe_session", return_value=_FakeSess()), \
+             _patch.object(mv.time, "sleep", return_value=None):
+            assert mv.probe_nodes_ippure([retry_n], label="phase6-retry") == 1
+        assert attempts["n"] == 3 and retry_n["country"] == "JP" and retry_n["fraud_score"] == 8
+
+        # probe_top_nodes_speed order: residential -> airport -> other (no Top 40 cutoff)
+        order = []
+        r_nodes = [{"outbound": {"type": "vless"}, "id": "R1"}]
+        n_nodes = [{"outbound": {"type": "vless"}, "id": "O1"}, {"outbound": {"type": "vless"}, "id": "A1", "is_airport": True}]
+        def _fake_spd_cfg(pairs):
+            for ob, _ in pairs:
+                order.append(ob.get("_tag"))
+            return {"listeners": []}
+        for grp in (r_nodes, n_nodes):
+            for it in grp:
+                it["outbound"]["_tag"] = it["id"]
+        with _patch.object(mv, "_mihomo_exe", return_value=__file__), \
+             _patch.object(mv, "build_batch_test_config", side_effect=_fake_spd_cfg):
+            mv.probe_top_nodes_speed(r_nodes, n_nodes)
+        assert order == ["R1", "A1", "O1"], f"unexpected speed probe order: {order}"
+
+        # Policy-versioned shrink guard
+        with _tempfile.TemporaryDirectory() as td:
+            assert mv.check_shrink_guard(10, 100, policy_changed=False)[0] is True
+            assert mv.check_shrink_guard(10, 100, policy_changed=True)[0] is False
+            mv.save_filter_policy(td, exported_count=42)
+            loaded = mv.load_filter_policy(td)
+            assert loaded["policy_version"] == mv.FILTER_POLICY_VERSION and loaded["policy_res_max_fraud_score"] == 90
+
+        print("  ✅ 阶段6 全部断言通过 (IPPure 3x重试 / IP一致性 / ⚠R对齐 / 测速优先 / 策略版本)")
+    except AssertionError as e:
+        FAIL.append(f"[PHASE6] {e}")
+
     print()
     print("=" * 70)
     if FAIL:

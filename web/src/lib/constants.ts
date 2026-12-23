@@ -61,12 +61,12 @@ export function formatRelativeTime(iso: string): string {
 }
 
 export const RESIDENTIAL_SIGNALS = [
-  { step: '01', title: 'ip-api 在线标志', desc: '优先核验 hosting / proxy / mobile 字段，硬排除云主机与代理池。' },
-  { step: '02', title: 'CDN 任播网段', desc: '比对 Cloudflare、Google、Fastly、Akamai 等 Anycast 段，命中即排除。' },
-  { step: '03', title: 'GeoLite2 ASN 名单', desc: '结合主流民用宽带 ASN 白名单与数据中心黑名单双重裁决。' },
-  { step: '04', title: 'ISP / rDNS 特征', desc: '复核运营商名称与 PTR 反向解析，过滤商宽静态段并防止法定名误杀。' },
-  { step: '05', title: 'ipapi.is 交叉核验', desc: '独立数据源二次排查云边网络伪装（如收购旧 DSL 段的机房）。' },
-  { step: '06', title: 'Scamalytics 风控分', desc: '欺诈分 ≥75 降级为普通节点，≥90 直接剔除，不入任何订阅区。' },
+  { step: '01', title: '连续双 HTTPS 测活', desc: '强制 gstatic + Cloudflare 连续两次 HTTPS 零失败并记录中位延迟，同时完成 TLS 防 MITM 校验。' },
+  { step: '02', title: '全量统一实测速', desc: '无 Top N 截断，30 MB / 3.5s / 10 并发测速（家宽 → 机场 → 普通优先排序，25 分钟预算防截断）。' },
+  { step: '03', title: 'IPPure 主权威复核', desc: '经代理调用 my.ippure.com/v1/info（最多 3 次重试），以 countryCode / isResidential / isBroadcast / fraudScore 为准。' },
+  { step: '04', title: '分池严筛门槛', desc: '普通/机场 ≥20 Mbps、≤800ms、fraud<70 且禁 ⚠TLS；稀缺家宽 ≥0.5 Mbps、≤2000ms、fraud<90（防 MITM 的 ⚠TLS 后排）。' },
+  { step: '05', title: '离线与风险兜底', desc: '仅在 IPPure 连续 3 次失败时，回退本地 MaxMind GeoLite2（Country/ASN.mmdb）与 Scamalytics 风险分。' },
+  { step: '06', title: '原生优先与 AI 解锁', desc: '家宽测速后按 exit_ip 择优去重并分批全量探测 GPT⁺ / Gemini / Claude，排序以可信 TLS、低风控与原生 IP 优先。' },
 ]
 
 export const CLIENT_GUIDES = [

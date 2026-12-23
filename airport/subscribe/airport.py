@@ -709,7 +709,7 @@ class AirPort:
                     program=bin_name,
                     ignore=ignore_exclude,
                     special=special_protocols,
-                    do_verify=False,
+                    do_verify=False,  # decode-only; network probing is handled downstream by Mihomo
                 )
             )
 
@@ -721,7 +721,7 @@ class AirPort:
                     program=bin_name,
                     ignore=ignore_exclude,
                     special=special_protocols,
-                    do_verify=False,
+                    do_verify=False,  # decode-only; network probing is handled downstream by Mihomo
                 )
             )
 

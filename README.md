@@ -12,7 +12,7 @@
 [![机场订阅池](https://img.shields.io/github/actions/workflow/status/krisxu23/FreeProxy-sub/airport.yml?branch=main&label=AIRPORT%20POOL&style=flat-square&logo=telegram&logoColor=white)](https://github.com/krisxu23/FreeProxy-sub/actions/workflows/airport.yml)
 [![Mihomo](https://img.shields.io/badge/KERNEL-Mihomo%20v1.19.34-3b82f6?style=flat-square)](https://github.com/MetaCubeX/mihomo)
 
-**连续双探针真测活 · ≥ 20 Mbps 全量实测速 · 住宅 IP 六维严筛 · 机场订阅自动发现**
+**连续双探针真测活 · ≥ 20 Mbps 全量实测速 · IPPure 原生家宽主审 · 机场订阅自动发现**
 
 [在线控制台](https://freeproxy-sub.bursaonline.eu.org/) · [全部订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [机场专线](#-机场独立线路订阅) · [地区节点](#-国家与地区订阅)
 
@@ -203,7 +203,7 @@ flowchart LR
     A["公开聚合源"] --> D["Mihomo 真隧道测活"]
     B["机场发现与自动注册"] --> P["健康订阅池"]
     P --> D
-    D --> E["住宅 IP 六维识别"]
+    D --> E["IPPure 原生家宽主审"]
     D --> F["YAML + Base64 输出"]
     E --> F
     F --> G["CDN / Raw"]

@@ -151,7 +151,7 @@ export function PipelineBanner({ data, linkMode, onNavigate, onOpenCommand }: Pi
                 <div className="rounded-xl border border-[var(--ok)]/30 bg-[var(--ok-soft)] px-3 py-2">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ok)]">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    <span>六重防伪家宽</span>
+                    <span>IPPure 原生家宽</span>
                   </div>
                   <div className="mt-1 font-mono text-xs font-bold tabular-nums text-[var(--fg)]">
                     {totals.residential} 条精选
