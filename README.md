@@ -75,7 +75,7 @@ https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt
 
 住宅节点会交叉核验 IP 类型、网络归属、ASN、rDNS 与风控信号，只保留通过复核的结果。筛选较严格，因此数量通常少于全量总池。
 
-**判定基准（IPPure 为主）**：以 `my.ippure.com/v1/info` 的 `isResidential`（家宽判定）、`isBroadcast`（原生/广播）与 `fraudScore`（风险分）为最终准则；请求失败时回退至原六维信号（`ip-api.com` / Anycast CDN / GeoLite2 ASN / ISP & rDNS / `ipapi.is` / Scamalytics）。确认家宽宽松保留 `fraud < 90`，独立门槛 ≥ 0.5 Mbps、中位延迟 ≤ 2000ms。
+**判定基准（IPPure 唯一主力）**：以 `my.ippure.com/v1/info`（最多 3 次自动重试）的 `countryCode`（出口国家）、`isResidential`（是否家宽）、`isBroadcast`（原生/广播）与 `fraudScore`（风险分）为唯一在线权威；仅在连续 3 次失败时回退至本地离线 MaxMind GeoLite2 与 `Scamalytics` 风险分。确认家宽宽松保留 `fraud < 90`，独立门槛 ≥ 0.5 Mbps、中位延迟 ≤ 2000ms。
 
 | 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
 | :--- | :---: | :---: | :---: |
@@ -191,9 +191,9 @@ https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | 由 Mihomo v1.19.34 建立真实代理隧道，执行连续 2 次 HTTPS 零失败探测（取中位延迟）、TLS 可信与防 MITM 校验、出口 IP 与 UDP/DNS 探测，并对全部通过硬过滤的候选执行 30 MB / 3.5s 统一实测速（无 Top N 截断，6 并发防网卡打满）。 |
-| **严筛与排序** | 普通/机场要求真实吞吐 ≥ 20 Mbps、中位延迟 ≤ 800ms、`fraud < 60` 且信任 TLS；稀缺家宽独立门槛 ≥ 0.5 Mbps、≤ 2000ms、`fraud < 90`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
-| **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为准（按唯一出口 IP 去重：`isResidential` 决定家宽归属、`fraudScore` 覆盖主风险分、`isBroadcast` 标注 `原生`/`广播`）；IPPure 不可用时 fail-open 回退六维信号与 Scamalytics（普通/机场剔除 `fraud ≥ 60`，家宽仅剔除 `fraud ≥ 90`）。 |
+| **真隧道测活** | 由 Mihomo v1.19.34 建立真实代理隧道，执行连续 2 次 HTTPS 零失败探测（取中位延迟）、TLS 可信与防 MITM 校验、出口 IP 与 UDP/DNS 探测，并对全部通过硬过滤的候选执行 30 MB / 3.5s 统一实测速（无 Top N 截断，10 并发 / 25 分钟预算防截断）。 |
+| **严筛与排序** | 普通/机场要求真实吞吐 ≥ 20 Mbps、中位延迟 ≤ 800ms、`fraud < 70` 且信任 TLS；稀缺家宽独立门槛 ≥ 0.5 Mbps、≤ 2000ms、`fraud < 90`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
+| **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 3 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；仅对连续 3 次失败的极少数节点回退本地 MaxMind 离线库与 `Scamalytics`（普通/机场剔除 `fraud ≥ 70`，家宽仅剔除 `fraud ≥ 90`）。 |
 | **机场订阅池** | 从公开渠道发现机场，支持多邮箱自动注册、直发校验与每域名最多 5 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
 | **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
 | **统一控制台** | SubHub 运行在 Cloudflare Pages，提供搜索、节点预览、二维码导入与受控订阅网关。 |

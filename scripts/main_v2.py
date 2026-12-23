@@ -113,19 +113,20 @@ MIN_SPEED_MBPS        = float(os.environ.get("FREESUB_MIN_SPEED_MBPS", "20.0")) 
 RES_MIN_SPEED_MBPS    = float(os.environ.get("FREESUB_RES_MIN_SPEED_MBPS", "0.5"))   # 稀缺家宽独立门槛 (默认 >=0.5 Mbps)
 MAX_LATENCY_MS        = int(os.environ.get("FREESUB_MAX_LATENCY_MS", "800"))         # 普通/机场最大中位延迟 (ms)
 RES_MAX_LATENCY_MS    = int(os.environ.get("FREESUB_RES_MAX_LATENCY_MS", "2000"))    # 稀缺家宽最大中位延迟 (ms)
-MAX_FRAUD_SCORE       = int(os.environ.get("FREESUB_MAX_FRAUD_SCORE", "60"))         # 普通/机场风控剔除阈值 (fraud >= 60 丢弃)
+MAX_FRAUD_SCORE       = int(os.environ.get("FREESUB_MAX_FRAUD_SCORE", "70"))         # 普通/机场风控剔除阈值 (fraud >= 70 丢弃)
 RES_MAX_FRAUD_SCORE   = int(os.environ.get("FREESUB_RES_MAX_FRAUD_SCORE", "90"))     # 稀缺家宽宽松风控阈值 (仅剔除 fraud >= 90，确认真家宽优先)
 SPEED_PROBE_TOP_N     = 0           # 0 = 不截断，对全部通过硬过滤的候选做统一实测速
 SPEED_PROBE_BYTES     = 30_000_000  # 30MB 高上限 (3.5s 内不限速，可实测 60-100+ Mbps)
 SPEED_PROBE_TIMEOUT   = 3.5         # 单节点实测速窗口 (秒)
-SPEED_PROBE_WORKERS   = 6           # 并发测速上限 (避免打满 GitHub Runner 网卡误杀高速节点)
-SPEED_PROBE_BUDGET_SEC = int(os.environ.get("FREESUB_SPEED_PROBE_BUDGET_SEC", str(20 * 60)))
+SPEED_PROBE_WORKERS   = 10          # 并发测速上限 (兼顾吞吐与 Runner 网卡稳定)
+SPEED_PROBE_BUDGET_SEC = int(os.environ.get("FREESUB_SPEED_PROBE_BUDGET_SEC", str(25 * 60)))
 IPPURE_INFO_URL       = "https://my.ippure.com/v1/info"
 IPPURE_TIMEOUT        = 5.0
-IPPURE_WORKERS        = 12
-IPPURE_BUDGET_SEC     = int(os.environ.get("FREESUB_IPPURE_BUDGET_SEC", str(6 * 60)))
+IPPURE_MAX_ATTEMPTS   = 3
+IPPURE_WORKERS        = 16
+IPPURE_BUDGET_SEC     = int(os.environ.get("FREESUB_IPPURE_BUDGET_SEC", str(8 * 60)))
 FREESUB_ENABLE_IPPURE = os.environ.get("FREESUB_ENABLE_IPPURE", "1") != "0"
-FILTER_POLICY_VERSION = f"v2-spd{MIN_SPEED_MBPS:g}-res{RES_MIN_SPEED_MBPS:g}-lat{MAX_LATENCY_MS}-frd{MAX_FRAUD_SCORE}-rfrd{RES_MAX_FRAUD_SCORE}-2probe-tls"
+FILTER_POLICY_VERSION = f"v2-spd{MIN_SPEED_MBPS:g}-res{RES_MIN_SPEED_MBPS:g}-lat{MAX_LATENCY_MS}-frd{MAX_FRAUD_SCORE}-rfrd{RES_MAX_FRAUD_SCORE}-ippure3"
 
 # ip-api.com 免费批量: 15 req/min, 每 req ≤100 IP (仅 HTTP)
 IP_API_BATCH_URL = "http://ip-api.com/batch?fields=status,countryCode,isp,org,as,asname,reverse,mobile,proxy,hosting,query"
@@ -2864,28 +2865,7 @@ def ipapi_is_verify(ip: str) -> dict:
 
 
 def classify_and_export(test_results: list):
-    print("[*] 出口 IP 情报与分类 ...")
-    # 收集全部出口 IP
-    all_exit_ips = []
-    seen_ip = set()
-    no_exit_ip = []
-    for r in test_results:
-        if r["exit_ip"] and r["exit_ip"] not in seen_ip:
-            seen_ip.add(r["exit_ip"])
-            all_exit_ips.append(r["exit_ip"])
-    print(f"[*] 待查询出口 IP: {len(all_exit_ips)} 个 (ip-api.com 批量 {len(test_results)} 节点)")
-
-    ip_api_info = {}
-    scam_scores = {}
-    if all_exit_ips:
-        try:
-            est_batches = (len(all_exit_ips) + IP_API_BATCH_SIZE - 1) // IP_API_BATCH_SIZE
-            print(f"[*] ip-api 批量: {est_batches} 批 × ~4.2s ≈ {est_batches * 4.2:.0f}s (免费限 15 req/min, 请耐心) ...")
-            ip_api_info = ip_api_batch_lookup(all_exit_ips)
-            print(f"[+] ip-api.com 批量情报: {len(ip_api_info)}/{len(all_exit_ips)}")
-        except Exception as e:
-            print(f"[!] ip-api 批量失败, 将全量走离线: {e}")
-
+    print("[*] 出口 IP 离线初标 (MaxMind GeoLite2；在线权威统一走 IPPure) ...")
     country_reader = asn_reader = None
     try:
         country_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "Country.mmdb"))
@@ -2905,7 +2885,7 @@ def classify_and_export(test_results: list):
             m = re.match(r"AS(\d+)", asn)
             asn = int(m.group(1)) if m else None
 
-        # 在线情报缺失 → 离线 mmdb 兜底
+        # 在线情报缺失 → 本地 MaxMind 离线字典兜底
         if country_reader and (not country or not asn):
             off_c, off_asn, off_org = offline_ip_lookup(exit_ip, country_reader, asn_reader)
             country = country or off_c
@@ -2922,9 +2902,8 @@ def classify_and_export(test_results: list):
                     country = off_c
                     asn, org = asn or srv_asn, org or srv_org
 
-        rec = ip_api_info.get(exit_ip, {})
         net_type, confidence = classify_network_type(
-            exit_ip, country, asn, org, rec or None)
+            exit_ip, country, asn, org, None)
 
         # 无真实出口 IP 的节点: 国家未知, 不入家宽区
         if not exit_ip:
@@ -2950,7 +2929,8 @@ def classify_and_export(test_results: list):
             "exit_ip": exit_ip,
             "asn": asn,
             "org": org,
-            "isp": r.get("exit_isp_online") or (rec.get("isp") if rec else ""),
+            "isp": r.get("exit_isp_online") or "",
+            "fraud_score": -1,
             "latency_ms": r["latency_ms"],
             "speed_bps": r["speed_bps"],
             "udp_ok": bool(r.get("udp_ok")),
@@ -2973,81 +2953,6 @@ def classify_and_export(test_results: list):
     # 断流节点已无 (在 liveness 阶段淘汰), 但 double-check
     safe_nodes = [n for n in safe_nodes if not n["is_stalled"]]
     print(f"[*] MITM 劫持高风险节点已剔除: {mitm_dropped}")
-
-    # ── Scamalytics 风控评分 (免费 HTML, 逐个; 只查家宽候选 + 抽样普通节点) ──
-    # 家宽候选: 全查 (宁缺毋滥); 普通节点: 每 IP 查一次 (通常 <= 出口 IP 数)
-    scam_candidates = set()
-    for n in safe_nodes:
-        if n["net_type"] in ("residential", "mobile") and n["exit_ip"]:
-            scam_candidates.add(n["exit_ip"])
-    if scam_candidates:
-        print(f"[*] Scamalytics 风控评分: 查询 {len(scam_candidates)} 个家宽候选出口 IP ...")
-        def _scam(ip):
-            return ip, scamalytics_fraud_score(ip)
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            for ip, score in ex.map(_scam, scam_candidates):
-                scam_scores[ip] = score
-        got = sum(1 for v in scam_scores.values() if v >= 0)
-        print(f"[+] Scamalytics 评分获得: {got}/{len(scam_candidates)}")
-
-    # ── ipapi.is 交叉核验 (只查家宽候选, 免费 1000 次/天) ──
-    # ip-api 判 hosting/proxy 也有漏 (伪装家宽: 收购 DSL 段的云边网络)。
-    # ipapi.is 独立数据源: company 含 IDC 词 → 否决家宽
-    ipapi_verify = {}
-    verify_candidates = set()
-    for n in safe_nodes:
-        if n["net_type"] in ("residential", "mobile") and n["exit_ip"]:
-            verify_candidates.add(n["exit_ip"])
-    if verify_candidates:
-        print(f"[*] ipapi.is 交叉核验: {len(verify_candidates)} 个家宽候选 ...")
-        def _verify(ip):
-            return ip, ipapi_is_verify(ip)
-        with ThreadPoolExecutor(max_workers=4) as ex:
-            for ip, info in ex.map(_verify, verify_candidates):
-                ipapi_verify[ip] = info
-        # 否决: ipapi.is 结构化布尔标志 (is_datacenter/is_proxy/is_vpn/is_tor) + company_type + 机房关键词
-        vetoed = 0
-        for n in safe_nodes:
-            if n["net_type"] not in ("residential", "mobile"):
-                continue
-            info = ipapi_verify.get(n["exit_ip"]) or {}
-            if not info:
-                continue
-            comp_asn = (str(info.get("company", "")) + " " + str(info.get("asn", ""))).lower()
-            is_bad_flag = (
-                info.get("is_datacenter") or info.get("is_proxy")
-                or info.get("is_vpn") or info.get("is_tor")
-                or info.get("company_type") in ("hosting", "business")
-                or info.get("asn_type") in ("hosting", "business")
-            )
-            is_bad_kw = any(kw in comp_asn for kw in (
-                "zenlayer", "bunny", "cloudflare", "akamai", "fastly",
-                "amazon", "google llc", "microsoft", "digitalocean", "vultr",
-                "hetzner", "ovh", "contabo", "leaseweb", "datacamp",
-                "serverius", "clouvider", "m247", "gcore", "g-core",
-                "choopa", "linode", "alibaba", "tencent", "huawei cloud",
-            ))
-            if is_bad_flag or is_bad_kw:
-                n["net_type"] = "datacenter"
-                n["confidence"] = 85
-                n["_ipapi_vetoed"] = True
-                vetoed += 1
-        if vetoed:
-            print(f"[*] ipapi.is 否决假家宽: {vetoed} 个 (结构化风控/云商段伪装)")
-
-    # 写入 Scamalytics 风险分；已确认的家宽仅在无评分且命中 ipapi.is abuser 时降级，高分家宽保留到终筛按 RES_MAX_FRAUD_SCORE 处理
-    downgraded = 0
-    for n in safe_nodes:
-        sc = scam_scores.get(n["exit_ip"], -1)
-        n["fraud_score"] = sc
-        info = ipapi_verify.get(n["exit_ip"]) or {}
-        abuser_hit = bool(info.get("is_abuser")) or float(info.get("abuser_score") or 0) >= 0.05
-        if n["net_type"] in ("residential", "mobile") and sc < 0 and abuser_hit:
-            n["net_type"] = "datacenter"
-            n["confidence"] = 60
-            downgraded += 1
-    if downgraded:
-        print(f"[*] 无评分且命中 ipapi.is abuser 家宽候选降级: {downgraded} 个")
 
     # ── 去重 (同 出口IP+入口地址+端口+协议 只留最快，保留不同入口/CDN边缘/协议的多路可用节点) ──
     best_by_key = {}
@@ -3078,24 +2983,13 @@ def classify_and_export(test_results: list):
                     continue
                 n["chain_failed"] = True
             residential.append(n)
-    # 分池风控剔除: 普通/机场严格按 MAX_FRAUD_SCORE (60)，稀缺家宽按 RES_MAX_FRAUD_SCORE (90)
-    res_ids_pre = {id(n) for n in residential}
-    before_total = len(unique_nodes)
-    unique_nodes = [
-        n for n in unique_nodes
-        if not (0 <= n.get("fraud_score", -1) >= (RES_MAX_FRAUD_SCORE if id(n) in res_ids_pre else MAX_FRAUD_SCORE))
-    ]
-    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE)]
-    if len(unique_nodes) < before_total:
-        print(f"[*] 高危节点剔除 (普通/机场≥{MAX_FRAUD_SCORE}, 家宽≥{RES_MAX_FRAUD_SCORE}): {before_total - len(unique_nodes)} 个")
-    _save_ip_cache()
 
     res_ids = {id(n) for n in residential}
     non_residential = [n for n in unique_nodes if id(n) not in res_ids]
-    print(f"[*] 家宽/移动网络节点: {len(residential)} | 普通(机房/CDN): {len(non_residential)}")
+    print(f"[*] 离线初标家宽候选: {len(residential)} | 普通(机房/CDN/待检): {len(non_residential)}")
 
-    # IPPure 第一段: 在安全/延迟/20Mbps 砍刀前，经代理复核「已有家宽候选 + unknown」(~100 个，约 30s)
-    # 以 IPPure isResidential 与 fraudScore 为准（仅 fail-open 保留原判定，不推翻硬编码 CDN 段）
+    # IPPure 第一段: 在安全/延迟/20Mbps 砍刀前，经代理复核「已有家宽候选 + unknown」(最多 3 次重试)
+    # 以 IPPure countryCode / isResidential / isBroadcast / fraudScore 为唯一在线权威
     ippure_stage1_targets = [
         n for n in unique_nodes
         if id(n) in res_ids or n.get("net_type") == "unknown"
@@ -3113,7 +3007,6 @@ def classify_and_export(test_results: list):
             and n.get("confidence", 0) >= 60
             and not (0 <= n.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE)
         ]
-        # 普通/机场节点若被 IPPure 更新了 fraudScore 且 ≥ MAX_FRAUD_SCORE，立即剔除
         res_ids = {id(n) for n in residential}
         unique_nodes = [
             n for n in unique_nodes
@@ -3204,30 +3097,7 @@ def classify_and_export(test_results: list):
     print(f"[*] 吞吐硬门槛: 普通/机场(≥{MIN_SPEED_MBPS:g}Mbps) {len(non_residential)}/{non_before_spd} (剔除 {spd_dropped_non}) | 家宽(≥{RES_MIN_SPEED_MBPS:g}Mbps) {len(residential)}/{res_before_spd} (剔除 {spd_dropped_res})")
     unique_nodes = residential + non_residential
 
-    # 对通过测速的未评分出口 IP 补查 Scamalytics，确保普通/机场节点同样执行 fraud ≥ MAX_FRAUD_SCORE 剔除
-    extra_scam_ips = sorted({
-        n["exit_ip"] for n in unique_nodes
-        if n.get("exit_ip") and n.get("exit_ip") not in scam_scores
-    })
-    if extra_scam_ips:
-        print(f"[*] Scamalytics 补查通过测速的普通/机场出口 IP: {len(extra_scam_ips)} 个 ...")
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            for ip, score in ex.map(lambda ip: (ip, scamalytics_fraud_score(ip)), extra_scam_ips):
-                scam_scores[ip] = score
-        got_extra = sum(1 for ip in extra_scam_ips if scam_scores.get(ip, -1) >= 0)
-        print(f"[+] Scamalytics 补查完成: {got_extra}/{len(extra_scam_ips)}")
-        _save_ip_cache()
-    for n in unique_nodes:
-        if n.get("exit_ip") in scam_scores:
-            n["fraud_score"] = scam_scores[n["exit_ip"]]
-    before_final_fraud = len(unique_nodes)
-    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE)]
-    non_residential = [n for n in non_residential if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
-    unique_nodes = residential + non_residential
-    if len(unique_nodes) < before_final_fraud:
-        print(f"[*] 终筛高危节点剔除 (普通/机场≥{MAX_FRAUD_SCORE}, 家宽≥{RES_MAX_FRAUD_SCORE}): {before_final_fraud - len(unique_nodes)} 个")
-
-    # IPPure 第二段: 对终筛后尚未复核的剩余高速节点按 IPPure isResidential + fraudScore 主权威复核 (上限 6min，fail-open)
+    # IPPure 第二段: 对全部通过测速且尚未复核的高速节点执行主权威复核 (最多 3 次重试，上限 8min)
     ippure_stage2_targets = [n for n in non_residential if not n.get("ippure_checked")]
     if ippure_stage2_targets:
         probe_nodes_ippure(
@@ -3238,25 +3108,48 @@ def classify_and_export(test_results: list):
         res_set_cur = {id(n) for n in residential}
         new_non = []
         added_cnt = 0
-        fraud_dropped_s2 = 0
         for n in non_residential:
             if (
                 id(n) not in res_set_cur
                 and n.get("net_type") in ("residential", "mobile")
                 and n.get("confidence", 0) >= 60
-                and not (0 <= n.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE)
             ):
                 residential.append(n)
                 res_set_cur.add(id(n))
                 added_cnt += 1
-            elif 0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE:
-                fraud_dropped_s2 += 1
             else:
                 new_non.append(n)
         non_residential = new_non
         unique_nodes = residential + non_residential
-        if added_cnt or fraud_dropped_s2:
-            print(f"[+] IPPure 二段复核: 晋升真家宽 +{added_cnt} | IPPure高风险剔除 {fraud_dropped_s2} (当前家宽候选 {len(residential)})")
+        if added_cnt:
+            print(f"[+] IPPure 二段从高速池晋升真家宽: +{added_cnt} (当前家宽候选 {len(residential)})")
+
+    # 仅对 IPPure 重试 3 次仍未拿到风险分的节点，回退 Scamalytics 补查 (绝不覆盖 IPPure 评分)
+    fallback_scam_ips = sorted({
+        n["exit_ip"] for n in unique_nodes
+        if n.get("exit_ip") and int(n.get("fraud_score") if n.get("fraud_score") is not None else -1) < 0
+    })
+    if fallback_scam_ips:
+        print(f"[*] Scamalytics 兜底补查 (仅 IPPure 缺失风险分): {len(fallback_scam_ips)} 个唯一出口 IP ...")
+        scam_fallback = {}
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for ip, score in ex.map(lambda ip: (ip, scamalytics_fraud_score(ip)), fallback_scam_ips):
+                if score >= 0:
+                    scam_fallback[ip] = score
+        if scam_fallback:
+            for n in unique_nodes:
+                if int(n.get("fraud_score") if n.get("fraud_score") is not None else -1) < 0 and n.get("exit_ip") in scam_fallback:
+                    n["fraud_score"] = scam_fallback[n["exit_ip"]]
+                    n["scamalytics_score"] = scam_fallback[n["exit_ip"]]
+        print(f"[+] Scamalytics 兜底完成: {len(scam_fallback)}/{len(fallback_scam_ips)}")
+        _save_ip_cache()
+
+    before_final_fraud = len(unique_nodes)
+    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE)]
+    non_residential = [n for n in non_residential if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
+    unique_nodes = residential + non_residential
+    if len(unique_nodes) < before_final_fraud:
+        print(f"[*] 终筛高危节点剔除 (普通/机场≥{MAX_FRAUD_SCORE}, 家宽≥{RES_MAX_FRAUD_SCORE}): {before_final_fraud - len(unique_nodes)} 个")
 
     # P2 多维综合评分 + 排序 (可信 TLS 与低风控优先，家宽内原生优先于广播，其后按真实吞吐降序、中位延迟升序)
     res_ids = {id(n) for n in residential}
@@ -3488,8 +3381,21 @@ def apply_ippure_info(nodes: list, info: dict) -> bool:
     fscore_val = int(fscore_raw) if has_fs and 0 <= int(fscore_raw) <= 100 else -1
 
     rescued_any = False
+    cc_val = str(info.get("countryCode") or "").strip().upper()
+    asn_raw = info.get("asn")
+    asn_val = int(asn_raw) if isinstance(asn_raw, int) and not isinstance(asn_raw, bool) else None
+    org_val = str(info.get("asOrganization") or "").strip()[:120]
+    ip_val = str(info.get("ip") or "").strip()
     for n in nodes:
         n["ippure_checked"] = True
+        if ip_val and not n.get("exit_ip"):
+            n["exit_ip"] = ip_val
+        if cc_val and len(cc_val) == 2 and cc_val.isalpha():
+            n["country"] = cc_val
+        if asn_val is not None:
+            n["asn"] = asn_val
+        if org_val:
+            n["org"] = org_val
         if has_res:
             n["ippure_is_residential"] = is_res_val
         if has_bc:
@@ -3497,9 +3403,7 @@ def apply_ippure_info(nodes: list, info: dict) -> bool:
             n["is_native"] = not is_bc_val
         if fscore_val >= 0:
             n["ippure_fraud_score"] = fscore_val
-            # 保留原 Scamalytics 评分备查，主 fraud_score 以 IPPure 为准
-            if "scamalytics_score" not in n:
-                n["scamalytics_score"] = int(n.get("fraud_score") if n.get("fraud_score") is not None else -1)
+            # 主 fraud_score 始终以 IPPure 为准
             n["fraud_score"] = fscore_val
         # 主权威判定: IPPure isResidential 决定是否家宽（仅跳过硬编码 CDN/Anycast 段）
         if is_res_val is True and n.get("net_type") != "cdn":
@@ -3574,16 +3478,19 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                 key, _rep, sport = item
                 sess = get_probe_session()
                 proxies = {"http": f"socks5h://127.0.0.1:{sport}", "https": f"socks5h://127.0.0.1:{sport}"}
-                try:
-                    r = sess.get(IPPURE_INFO_URL, proxies=proxies, timeout=IPPURE_TIMEOUT, verify=True)
-                    if r.status_code != 200:
-                        return key, None
-                    j = r.json()
-                    if not isinstance(j, dict) or ("isResidential" not in j and "isBroadcast" not in j):
-                        return key, None
-                    return key, j
-                except Exception:
-                    return key, None
+                for attempt in range(IPPURE_MAX_ATTEMPTS):
+                    timeout = IPPURE_TIMEOUT + attempt * 1.0
+                    try:
+                        r = sess.get(IPPURE_INFO_URL, proxies=proxies, timeout=timeout, verify=True)
+                        if r.status_code == 200:
+                            j = r.json()
+                            if isinstance(j, dict) and ("isResidential" in j or "isBroadcast" in j):
+                                return key, j
+                    except Exception:
+                        pass
+                    if attempt + 1 < IPPURE_MAX_ATTEMPTS:
+                        time.sleep(0.4)
+                return key, None
 
             items = [(k, n, p) for (k, n), p in zip(batch, ports) if p in active_set]
             with ThreadPoolExecutor(max_workers=min(IPPURE_WORKERS, len(items))) as ex:
@@ -4773,7 +4680,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 住宅节点会交叉核验 IP 类型、网络归属、ASN、rDNS 与风控信号，只保留通过复核的结果。筛选较严格，因此数量通常少于全量总池。
 
-**判定基准（IPPure 为主）**：以 `my.ippure.com/v1/info` 的 `isResidential`（家宽判定）、`isBroadcast`（原生/广播）与 `fraudScore`（风险分）为最终准则；请求失败时回退至原六维信号（`ip-api.com` / Anycast CDN / GeoLite2 ASN / ISP & rDNS / `ipapi.is` / Scamalytics）。确认家宽宽松保留 `fraud < {RES_MAX_FRAUD_SCORE}`，独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {RES_MAX_LATENCY_MS}ms。
+**判定基准（IPPure 唯一主力）**：以 `my.ippure.com/v1/info`（最多 {IPPURE_MAX_ATTEMPTS} 次自动重试）的 `countryCode`（出口国家）、`isResidential`（是否家宽）、`isBroadcast`（原生/广播）与 `fraudScore`（风险分）为唯一在线权威；仅在连续 {IPPURE_MAX_ATTEMPTS} 次失败时回退至本地离线 MaxMind GeoLite2 与 `Scamalytics` 风险分。确认家宽宽松保留 `fraud < {RES_MAX_FRAUD_SCORE}`，独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {RES_MAX_LATENCY_MS}ms。
 
 | 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
 | :--- | :---: | :---: | :---: |
@@ -4811,9 +4718,9 @@ def update_readme(total_count, res_count, airport_count=0):
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | 由 Mihomo {MIHOMO_VERSION} 建立真实代理隧道，执行连续 2 次 HTTPS 零失败探测（取中位延迟）、TLS 可信与防 MITM 校验、出口 IP 与 UDP/DNS 探测，并对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s 统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发防网卡打满）。 |
+| **真隧道测活** | 由 Mihomo {MIHOMO_VERSION} 建立真实代理隧道，执行连续 2 次 HTTPS 零失败探测（取中位延迟）、TLS 可信与防 MITM 校验、出口 IP 与 UDP/DNS 探测，并对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s 统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {SPEED_PROBE_BUDGET_SEC // 60} 分钟预算防截断）。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
-| **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为准（按唯一出口 IP 去重：`isResidential` 决定家宽归属、`fraudScore` 覆盖主风险分、`isBroadcast` 标注 `原生`/`广播`）；IPPure 不可用时 fail-open 回退六维信号与 Scamalytics（普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
+| **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退本地 MaxMind 离线库与 `Scamalytics`（普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场，支持多邮箱自动注册、直发校验与每域名最多 5 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
 | **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
 | **统一控制台** | SubHub 运行在 Cloudflare Pages，提供搜索、节点预览、二维码导入与受控订阅网关。 |
