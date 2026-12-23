@@ -386,6 +386,10 @@ def run_test():
         assert mv.MAX_LATENCY_MS == 800 and mv.RES_MAX_LATENCY_MS == 2000
         assert mv.MAX_FRAUD_SCORE == 70 and mv.RES_MAX_FRAUD_SCORE == 90
         assert mv.IPPURE_MAX_ATTEMPTS == 3 and mv.SPEED_PROBE_TOP_N == 0
+        assert mv.TOTAL_TIME_BUDGET_SEC == 85 * 60
+        assert mv.IPPURE_BUDGET_SEC == 0 and mv.SPEED_PROBE_BUDGET_SEC == 0
+        assert mv._budget_deadline(0) is None and mv._budget_deadline(-5) is None
+        assert mv._budget_deadline(60, 100.0) == 160.0
 
         # risk_tag aligned with MAX_FRAUD_SCORE (70)
         nm_r65 = mv.make_node_name({"country": "US", "net_type": "datacenter", "confidence": 90, "fraud_score": 65}, 1)

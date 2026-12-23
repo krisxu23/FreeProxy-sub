@@ -104,7 +104,7 @@ BATCH_PROBES_SIZE   = 16            # 单个 Mihomo 进程承载的并发探测�
 MAX_WORKERS_FETCH   = 8
 MAX_WORKERS_CLASSIFY = 32
 IP_INTEL_CACHE_TTL  = 86400         # IP 情报本地缓存有效期 (秒)
-TOTAL_TIME_BUDGET_SEC = int(os.environ.get("FREESUB_TIME_BUDGET_SEC", str(45 * 60)))  # 全局 45 分钟软预算 (适配 1h 高频调度)
+TOTAL_TIME_BUDGET_SEC = int(os.environ.get("FREESUB_TIME_BUDGET_SEC", str(85 * 60)))  # 测活阶段 85 分钟软预算 (适配 2h 调度，留 ~35m 给后半程，0=不限时)
 
 # 反雪崩/防收缩保护与严格质量/全量实测速阈值
 MIN_SHRINK_RATIO      = 0.4         # 本轮存活 < 上轮 40% 且上轮 >= 30 时拒绝覆盖
@@ -119,14 +119,21 @@ SPEED_PROBE_TOP_N     = 0           # 0 = 不截断，对全部通过硬过滤�
 SPEED_PROBE_BYTES     = 30_000_000  # 30MB 高上限 (3.5s 内不限速，可实测 60-100+ Mbps)
 SPEED_PROBE_TIMEOUT   = 3.5         # 单节点实测速窗口 (秒)
 SPEED_PROBE_WORKERS   = 10          # 并发测速上限 (兼顾吞吐与 Runner 网卡稳定)
-SPEED_PROBE_BUDGET_SEC = int(os.environ.get("FREESUB_SPEED_PROBE_BUDGET_SEC", str(25 * 60)))
+SPEED_PROBE_BUDGET_SEC = int(os.environ.get("FREESUB_SPEED_PROBE_BUDGET_SEC", "0"))  # 0 = 不限时，跑完为止
 IPPURE_INFO_URL       = "https://my.ippure.com/v1/info"
 IPPURE_TIMEOUT        = 5.0
 IPPURE_MAX_ATTEMPTS   = 3
 IPPURE_WORKERS        = 16
-IPPURE_BUDGET_SEC     = int(os.environ.get("FREESUB_IPPURE_BUDGET_SEC", str(8 * 60)))
+IPPURE_BUDGET_SEC     = int(os.environ.get("FREESUB_IPPURE_BUDGET_SEC", "0"))  # 0 = 不限时，跑完为止
 FREESUB_ENABLE_IPPURE = os.environ.get("FREESUB_ENABLE_IPPURE", "1") != "0"
 FILTER_POLICY_VERSION = f"v2-spd{MIN_SPEED_MBPS:g}-res{RES_MIN_SPEED_MBPS:g}-lat{MAX_LATENCY_MS}-frd{MAX_FRAUD_SCORE}-rfrd{RES_MAX_FRAUD_SCORE}-ippure3"
+
+
+def _budget_deadline(budget_sec: int, base_ts: float = None):
+    """将预算秒数转为截止时间戳；<= 0 表示不限时 (None)。"""
+    if budget_sec <= 0:
+        return None
+    return (time.time() if base_ts is None else base_ts) + budget_sec
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 
@@ -2909,7 +2916,7 @@ def classify_and_export(test_results: list):
         probe_nodes_ippure(
             ippure_stage1_targets,
             label="IPPure 一段(家宽+unknown)",
-            deadline_ts=time.time() + min(180, IPPURE_BUDGET_SEC),
+            deadline_ts=_budget_deadline(IPPURE_BUDGET_SEC),
         )
         prev_res_cnt = len(residential)
         residential = [
@@ -2992,7 +2999,7 @@ def classify_and_export(test_results: list):
             n["speed_mbps"] = round(bps * 8.0 / 1_000_000.0, 2)
 
     # 统一全量实测速 (无 Top N 截断; 30MB / 3.5s / 低并发防 Runner 网卡打满)
-    speed_deadline_ts = time.time() + SPEED_PROBE_BUDGET_SEC
+    speed_deadline_ts = _budget_deadline(SPEED_PROBE_BUDGET_SEC)
     probe_top_nodes_speed(residential, non_residential, deadline_ts=speed_deadline_ts)
 
     # 严格真实吞吐硬门槛 (普通/机场 ≥ MIN_SPEED_MBPS，家宽 ≥ RES_MIN_SPEED_MBPS)
@@ -3008,13 +3015,13 @@ def classify_and_export(test_results: list):
     print(f"[*] 吞吐硬门槛: 普通/机场(≥{MIN_SPEED_MBPS:g}Mbps) {len(non_residential)}/{non_before_spd} (剔除 {spd_dropped_non}) | 家宽(≥{RES_MIN_SPEED_MBPS:g}Mbps) {len(residential)}/{res_before_spd} (剔除 {spd_dropped_res})")
     unique_nodes = residential + non_residential
 
-    # IPPure 第二段: 对全部通过测速且尚未复核的高速节点执行主权威复核 (最多 3 次重试，上限 8min)
+    # IPPure 第二段: 对全部通过测速且尚未复核的高速节点执行主权威复核 (最多 3 次重试，默认不限时)
     ippure_stage2_targets = [n for n in non_residential if not n.get("ippure_checked")]
     if ippure_stage2_targets:
         probe_nodes_ippure(
             ippure_stage2_targets,
             label="IPPure 二段(高速终筛)",
-            deadline_ts=time.time() + IPPURE_BUDGET_SEC,
+            deadline_ts=_budget_deadline(IPPURE_BUDGET_SEC),
         )
         res_set_cur = {id(n) for n in residential}
         new_non = []
@@ -4523,6 +4530,11 @@ def update_readme(total_count, res_count, airport_count=0):
 
     cdn_base = f"https://cdn.jsdelivr.net/gh/{repo_name}@main/output"
     raw_base = f"https://raw.githubusercontent.com/{repo_name}/main/output"
+    speed_budget_desc = (
+        "默认不限时跑完为止"
+        if SPEED_PROBE_BUDGET_SEC <= 0
+        else f"{SPEED_PROBE_BUDGET_SEC // 60} 分钟预算防截断"
+    )
 
     readme = f"""<div align="center">
 
@@ -4639,7 +4651,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | 由 Mihomo {MIHOMO_VERSION} 建立真实代理隧道，执行连续 2 次 HTTPS 零失败探测（取中位延迟）、TLS 可信与防 MITM 校验、出口 IP 与 UDP/DNS 探测，并对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s 统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {SPEED_PROBE_BUDGET_SEC // 60} 分钟预算防截断）。 |
+| **真隧道测活** | 由 Mihomo {MIHOMO_VERSION} 建立真实代理隧道，执行连续 2 次 HTTPS 零失败探测（取中位延迟）、TLS 可信与防 MITM 校验、出口 IP 与 UDP/DNS 探测，并对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s 统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}）。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
 | **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退本地 MaxMind 离线库与 `Scamalytics`（普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场，支持多邮箱自动注册、直发校验与每域名最多 5 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
@@ -4946,7 +4958,7 @@ def main():
     candidates = prefilter_candidates(candidates)
 
     # 4. 真实测活 (只测去重后的代表节点，受软时间预算保护，全部节点执行连续双 HTTPS 探测)
-    deadline_ts = t_start + TOTAL_TIME_BUDGET_SEC
+    deadline_ts = _budget_deadline(TOTAL_TIME_BUDGET_SEC, t_start)
     test_results = run_liveness_test(candidates, deadline_ts=deadline_ts, priority_raws=priority_raws)
 
     # 4.5 ★ 重复节点结果回填: 严格按完整 4 元组 key (含凭据+传输+TLS 指纹) 精确回填

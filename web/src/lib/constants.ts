@@ -62,7 +62,7 @@ export function formatRelativeTime(iso: string): string {
 
 export const RESIDENTIAL_SIGNALS = [
   { step: '01', title: '连续双 HTTPS 测活', desc: '强制 gstatic + Cloudflare 连续两次 HTTPS 零失败并记录中位延迟，同时完成 TLS 防 MITM 校验。' },
-  { step: '02', title: '全量统一实测速', desc: '无 Top N 截断，30 MB / 3.5s / 10 并发测速（家宽 → 机场 → 普通优先排序，25 分钟预算防截断）。' },
+  { step: '02', title: '全量统一实测速', desc: '无 Top N 截断，30 MB / 3.5s / 10 并发测速（家宽 → 机场 → 普通优先排序，默认不限时跑完为止）。' },
   { step: '03', title: 'IPPure 主权威复核', desc: '经代理调用 my.ippure.com/v1/info（最多 3 次重试），以 countryCode / isResidential / isBroadcast / fraudScore 为准。' },
   { step: '04', title: '分池严筛门槛', desc: '普通/机场 ≥20 Mbps、≤800ms、fraud<70 且禁 ⚠TLS；稀缺家宽 ≥0.5 Mbps、≤2000ms、fraud<90（防 MITM 的 ⚠TLS 后排）。' },
   { step: '05', title: '离线与风险兜底', desc: '仅在 IPPure 连续 3 次失败时，回退本地 MaxMind GeoLite2（Country/ASN.mmdb）与 Scamalytics 风险分。' },
