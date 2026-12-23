@@ -82,14 +82,7 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡117.7M R60
-  server: 151.247.44.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡114.9M R60
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡146.8M R51
   server: 151.247.44.15
   port: 11371
   udp: true
@@ -100,7 +93,25 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡114.7M R60
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡146.5M R51
+  server: 151.247.44.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡138.8M R51
+  server: 151.247.44.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡134.9M R51
   server: 151.247.44.16
   port: 52014
   udp: true
@@ -112,7 +123,7 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -161,9 +172,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡117.7M R60
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡114.9M R60
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡114.7M R60
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡146.8M R51
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡146.5M R51
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡138.8M R51
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡134.9M R51
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -261,9 +273,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡117.7M R60
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡114.9M R60
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡114.7M R60
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡146.8M R51
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡146.5M R51
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡138.8M R51
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡134.9M R51
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -277,9 +290,10 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡117.7M R60
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡114.9M R60
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡114.7M R60
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡146.8M R51
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡146.5M R51
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡138.8M R51
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡134.9M R51
 rule-providers:
   private:
     type: http
