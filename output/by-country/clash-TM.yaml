@@ -82,20 +82,35 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡139.2M R45
+- name: 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡90.7M
+  server: 212.60.154.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇹🇲 土库曼斯坦 (Turkmenistan) 02 ⚡90.4M
   server: 212.60.154.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇹🇲 土库曼斯坦 (Turkmenistan) 02 ⚡75.0M R45
-  server: 212.60.154.18
-  port: 19999
+- name: 🇹🇲 土库曼斯坦 (Turkmenistan) 03 ⚡81.7M
+  server: 212.60.154.6
+  port: 11371
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,8 +159,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡139.2M R45
-  - 🇹🇲 土库曼斯坦 (Turkmenistan) 02 ⚡75.0M R45
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡90.7M
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 02 ⚡90.4M
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 03 ⚡81.7M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -243,8 +259,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡139.2M R45
-  - 🇹🇲 土库曼斯坦 (Turkmenistan) 02 ⚡75.0M R45
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡90.7M
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 02 ⚡90.4M
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 03 ⚡81.7M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -258,8 +275,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡139.2M R45
-  - 🇹🇲 土库曼斯坦 (Turkmenistan) 02 ⚡75.0M R45
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡90.7M
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 02 ⚡90.4M
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 03 ⚡81.7M
 rule-providers:
   private:
     type: http
