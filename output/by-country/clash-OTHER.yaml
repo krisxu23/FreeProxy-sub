@@ -82,17 +82,99 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇳🇿 新西兰 (New Zealand) 01 ⚡112.6M
-  server: 62.93.164.113
-  port: 1270
+- name: 🌐 其他地区 (Other) 01 ⚡197.0M
+  server: 9.247.23.209
+  port: 443
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: firefox
+- name: 🌐 其他地区 (Other) 02 ⚡178.6M
+  server: 9.247.23.209
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: firefox
+- name: 🌐 其他地区 (Other) 03 ⚡148.9M
+  server: 91.107.246.183
+  port: 443
+  udp: true
+  type: vless
+  uuid: 05c1e0ae-20b2-497e-b3fb-4ec61d80c005
+  network: ws
+  ws-opts:
+    path: /
+- name: 🌐 其他地区 (Other) 04 ⚡123.4M
+  server: 104.164.82.74
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 05 ⚡119.6M
+  server: 104.164.82.74
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 06 ⚡116.9M
+  server: 104.164.82.74
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 07 ⚡115.8M
+  server: 163.245.42.56
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: firefox
+- name: 🌐 其他地区 (Other) 08 ⚡87.0M
+  server: 163.245.42.56
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +223,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇿 新西兰 (New Zealand) 01 ⚡112.6M
+  - 🌐 其他地区 (Other) 01 ⚡197.0M
+  - 🌐 其他地区 (Other) 02 ⚡178.6M
+  - 🌐 其他地区 (Other) 03 ⚡148.9M
+  - 🌐 其他地区 (Other) 04 ⚡123.4M
+  - 🌐 其他地区 (Other) 05 ⚡119.6M
+  - 🌐 其他地区 (Other) 06 ⚡116.9M
+  - 🌐 其他地区 (Other) 07 ⚡115.8M
+  - 🌐 其他地区 (Other) 08 ⚡87.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -239,7 +328,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇿 新西兰 (New Zealand) 01 ⚡112.6M
+  - 🌐 其他地区 (Other) 01 ⚡197.0M
+  - 🌐 其他地区 (Other) 02 ⚡178.6M
+  - 🌐 其他地区 (Other) 03 ⚡148.9M
+  - 🌐 其他地区 (Other) 04 ⚡123.4M
+  - 🌐 其他地区 (Other) 05 ⚡119.6M
+  - 🌐 其他地区 (Other) 06 ⚡116.9M
+  - 🌐 其他地区 (Other) 07 ⚡115.8M
+  - 🌐 其他地区 (Other) 08 ⚡87.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -253,7 +349,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇿 新西兰 (New Zealand) 01 ⚡112.6M
+  - 🌐 其他地区 (Other) 01 ⚡197.0M
+  - 🌐 其他地区 (Other) 02 ⚡178.6M
+  - 🌐 其他地区 (Other) 03 ⚡148.9M
+  - 🌐 其他地区 (Other) 04 ⚡123.4M
+  - 🌐 其他地区 (Other) 05 ⚡119.6M
+  - 🌐 其他地区 (Other) 06 ⚡116.9M
+  - 🌐 其他地区 (Other) 07 ⚡115.8M
+  - 🌐 其他地区 (Other) 08 ⚡87.0M
 rule-providers:
   private:
     type: http
