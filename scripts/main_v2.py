@@ -110,16 +110,17 @@ TOTAL_TIME_BUDGET_SEC = int(os.environ.get("FREESUB_TIME_BUDGET_SEC", str(45 * 6
 MIN_SHRINK_RATIO      = 0.4         # 本轮存活 < 上轮 40% 且上轮 >= 30 时拒绝覆盖
 MIN_SHRINK_FLOOR      = 30
 MIN_SPEED_MBPS        = float(os.environ.get("FREESUB_MIN_SPEED_MBPS", "20.0"))      # 普通/机场硬门槛 (>=20 Mbps = 2.5 MB/s)
-RES_MIN_SPEED_MBPS    = float(os.environ.get("FREESUB_RES_MIN_SPEED_MBPS", "2.0"))   # 稀缺家宽独立门槛 (默认 >=2 Mbps)
+RES_MIN_SPEED_MBPS    = float(os.environ.get("FREESUB_RES_MIN_SPEED_MBPS", "0.5"))   # 稀缺家宽独立门槛 (默认 >=0.5 Mbps)
 MAX_LATENCY_MS        = int(os.environ.get("FREESUB_MAX_LATENCY_MS", "800"))         # 普通/机场最大中位延迟 (ms)
-RES_MAX_LATENCY_MS    = int(os.environ.get("FREESUB_RES_MAX_LATENCY_MS", "1200"))    # 稀缺家宽最大中位延迟 (ms)
-MAX_FRAUD_SCORE       = int(os.environ.get("FREESUB_MAX_FRAUD_SCORE", "60"))         # 全局风控剔除阈值 (fraud >= 60 丢弃)
+RES_MAX_LATENCY_MS    = int(os.environ.get("FREESUB_RES_MAX_LATENCY_MS", "2000"))    # 稀缺家宽最大中位延迟 (ms)
+MAX_FRAUD_SCORE       = int(os.environ.get("FREESUB_MAX_FRAUD_SCORE", "60"))         # 普通/机场风控剔除阈值 (fraud >= 60 丢弃)
+RES_MAX_FRAUD_SCORE   = int(os.environ.get("FREESUB_RES_MAX_FRAUD_SCORE", "90"))     # 稀缺家宽宽松风控阈值 (仅剔除 fraud >= 90，确认真家宽优先)
 SPEED_PROBE_TOP_N     = 0           # 0 = 不截断，对全部通过硬过滤的候选做统一实测速
 SPEED_PROBE_BYTES     = 30_000_000  # 30MB 高上限 (3.5s 内不限速，可实测 60-100+ Mbps)
 SPEED_PROBE_TIMEOUT   = 3.5         # 单节点实测速窗口 (秒)
 SPEED_PROBE_WORKERS   = 6           # 并发测速上限 (避免打满 GitHub Runner 网卡误杀高速节点)
 SPEED_PROBE_BUDGET_SEC = int(os.environ.get("FREESUB_SPEED_PROBE_BUDGET_SEC", str(20 * 60)))
-FILTER_POLICY_VERSION = f"v2-spd{MIN_SPEED_MBPS:g}-res{RES_MIN_SPEED_MBPS:g}-lat{MAX_LATENCY_MS}-frd{MAX_FRAUD_SCORE}-2probe-tls"
+FILTER_POLICY_VERSION = f"v2-spd{MIN_SPEED_MBPS:g}-res{RES_MIN_SPEED_MBPS:g}-lat{MAX_LATENCY_MS}-frd{MAX_FRAUD_SCORE}-rfrd{RES_MAX_FRAUD_SCORE}-2probe-tls"
 
 # ip-api.com 免费批量: 15 req/min, 每 req ≤100 IP (仅 HTTP)
 IP_API_BATCH_URL = "http://ip-api.com/batch?fields=status,countryCode,isp,org,as,asname,reverse,mobile,proxy,hosting,query"
@@ -3028,19 +3029,19 @@ def classify_and_export(test_results: list):
         if vetoed:
             print(f"[*] ipapi.is 否决假家宽: {vetoed} 个 (结构化风控/云商段伪装)")
 
-    # 风险分 >= 75 的家宽候选降级为普通 (Scamalytics 失败时由 ipapi.is abuser 兜底)
+    # 写入 Scamalytics 风险分；已确认的家宽仅在无评分且命中 ipapi.is abuser 时降级，高分家宽保留到终筛按 RES_MAX_FRAUD_SCORE 处理
     downgraded = 0
     for n in safe_nodes:
         sc = scam_scores.get(n["exit_ip"], -1)
         n["fraud_score"] = sc
         info = ipapi_verify.get(n["exit_ip"]) or {}
         abuser_hit = bool(info.get("is_abuser")) or float(info.get("abuser_score") or 0) >= 0.05
-        if n["net_type"] in ("residential", "mobile") and (sc >= 75 or (sc < 0 and abuser_hit)):
+        if n["net_type"] in ("residential", "mobile") and sc < 0 and abuser_hit:
             n["net_type"] = "datacenter"
             n["confidence"] = 60
             downgraded += 1
     if downgraded:
-        print(f"[*] 高风险 (fraud≥75 或 ipapi.is abuser) 家宽候选降级: {downgraded} 个")
+        print(f"[*] 无评分且命中 ipapi.is abuser 家宽候选降级: {downgraded} 个")
 
     # ── 去重 (同 出口IP+入口地址+端口+协议 只留最快，保留不同入口/CDN边缘/协议的多路可用节点) ──
     best_by_key = {}
@@ -3055,14 +3056,13 @@ def classify_and_export(test_results: list):
     dup_dropped = len(safe_nodes) - len(unique_nodes)
     print(f"[*] 去重: {len(safe_nodes)} → {len(unique_nodes)} (剔除重复 {dup_dropped})")
 
-    # 去重: 出口IP+端口 唯一化, 家宽区严格防同IP刷屏
-    # ★ 链式复测 (chain_retest) 双跳失败的家宽候选 → 不进家宽专区 (降级普通)
+    # 收集家宽候选 (同 exit_ip 多条入口路线先全部保留参与测速，测速排序后再按 exit_ip 择优去重，避免唯一慢入口误杀真家宽)
+    # ★ 链式复测 (chain_retest) 双跳失败的家宽候选 → OpenVPN 降级普通，其余标记 chain_failed
     chain_failed_raws = set()
     for r in test_results:
         if r.get("_chain_failed"):
             chain_failed_raws.add(r.get("raw"))
     residential = []
-    res_seen_ip = set()
     for n in unique_nodes:
         if n["net_type"] in ("residential", "mobile") and n["confidence"] >= 60:
             if n.get("raw") in chain_failed_raws:
@@ -3071,15 +3071,17 @@ def classify_and_export(test_results: list):
                     n["confidence"] = 70
                     continue
                 n["chain_failed"] = True
-            if n["exit_ip"] and n["exit_ip"] not in res_seen_ip:
-                res_seen_ip.add(n["exit_ip"])
-                residential.append(n)
-    # fraud 分高危 (≥ MAX_FRAUD_SCORE) 的节点整体剔除 (任何区都不要)
+            residential.append(n)
+    # 分池风控剔除: 普通/机场严格按 MAX_FRAUD_SCORE (60)，稀缺家宽按 RES_MAX_FRAUD_SCORE (90)
+    res_ids_pre = {id(n) for n in residential}
     before_total = len(unique_nodes)
-    unique_nodes = [n for n in unique_nodes if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
-    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
+    unique_nodes = [
+        n for n in unique_nodes
+        if not (0 <= n.get("fraud_score", -1) >= (RES_MAX_FRAUD_SCORE if id(n) in res_ids_pre else MAX_FRAUD_SCORE))
+    ]
+    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE)]
     if len(unique_nodes) < before_total:
-        print(f"[*] 高危节点 (fraud≥{MAX_FRAUD_SCORE}) 剔除: {before_total - len(unique_nodes)} 个")
+        print(f"[*] 高危节点剔除 (普通/机场≥{MAX_FRAUD_SCORE}, 家宽≥{RES_MAX_FRAUD_SCORE}): {before_total - len(unique_nodes)} 个")
     _save_ip_cache()
 
     res_ids = {id(n) for n in residential}
@@ -3183,20 +3185,45 @@ def classify_and_export(test_results: list):
         if n.get("exit_ip") in scam_scores:
             n["fraud_score"] = scam_scores[n["exit_ip"]]
     before_final_fraud = len(unique_nodes)
-    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
+    residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE)]
     non_residential = [n for n in non_residential if not (0 <= n.get("fraud_score", -1) >= MAX_FRAUD_SCORE)]
     unique_nodes = residential + non_residential
     if len(unique_nodes) < before_final_fraud:
-        print(f"[*] 终筛高危节点 (fraud≥{MAX_FRAUD_SCORE}) 剔除: {before_final_fraud - len(unique_nodes)} 个")
+        print(f"[*] 终筛高危节点剔除 (普通/机场≥{MAX_FRAUD_SCORE}, 家宽≥{RES_MAX_FRAUD_SCORE}): {before_final_fraud - len(unique_nodes)} 个")
+
+    # P2 多维综合评分 + 排序 (可信 TLS 与低风控优先，其后按真实吞吐降序、中位延迟升序)
+    res_ids = {id(n) for n in residential}
+    for n in unique_nodes:
+        n["quality_score"] = compute_node_score(n, is_residential=(id(n) in res_ids))
+    sort_key = lambda x: (
+        1 if x.get("insecure_tls") else 0,
+        1 if (0 <= x.get("fraud_score", -1) >= MAX_FRAUD_SCORE) else 0,
+        -float(x.get("speed_mbps") or 0.0),
+        _lat_val(x),
+        -x["quality_score"],
+    )
+    residential.sort(key=sort_key)
+    # 测速排序后再对家宽按 exit_ip 择优去重，防同 IP 刷屏且不浪费多入口候选
+    res_dedup = []
+    res_seen_ip = set()
+    for n in residential:
+        eip = n.get("exit_ip")
+        if eip:
+            if eip in res_seen_ip:
+                continue
+            res_seen_ip.add(eip)
+        res_dedup.append(n)
+    if len(res_dedup) < len(residential):
+        print(f"[*] 家宽测后择优去重(按出口IP): {len(residential)} → {len(res_dedup)}")
+    residential = res_dedup
 
     # P1 对精选家宽节点执行 AI 解锁探测 (OpenAI GPT⁺/GPT · Gemini · Claude)
     probe_residential_ai_unlock(residential)
 
-    # P2 多维综合评分 + 可信 TLS 优先，其后按真实吞吐降序、中位延迟升序排序
-    res_ids = {id(n) for n in residential}
-    for n in unique_nodes:
-        n["quality_score"] = compute_node_score(n, is_residential=(id(n) in res_ids))
-    sort_key = lambda x: (1 if x.get("insecure_tls") else 0, -float(x.get("speed_mbps") or 0.0), _lat_val(x), -x["quality_score"])
+    # AI 探测完成后重算家宽评分并保持最终排序一致
+    for n in residential:
+        n["quality_score"] = compute_node_score(n, is_residential=True)
+    unique_nodes = residential + non_residential
     unique_nodes.sort(key=sort_key)
     residential.sort(key=sort_key)
     non_residential.sort(key=sort_key)
@@ -4140,7 +4167,7 @@ def generate_subscribe_svg(
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     cards = [
         (24, "🚀 全量总池", total_count, f"双探针零失败 · ≥{MIN_SPEED_MBPS:g}Mbps 严筛（含家宽与机场）", "#38bdf8", "#06b6d4"),
-        (386, "🏠 家宽专区", res_count, f"六维严筛 · ≥{RES_MIN_SPEED_MBPS:g}Mbps · ≤{RES_MAX_LATENCY_MS}ms", "#34d399", "#10b981"),
+        (386, "🏠 家宽专区", res_count, f"六维严筛 · ≥{RES_MIN_SPEED_MBPS:g}Mbps · ≤{RES_MAX_LATENCY_MS}ms · 宽评<{RES_MAX_FRAUD_SCORE}", "#34d399", "#10b981"),
         (748, "🛫 机场专线", airport_count, f"来自 {pool_subs_cnt} 条健康机场订阅", "#a78bfa", "#8b5cf6"),
     ]
     card_rows = []
@@ -4529,7 +4556,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 住宅节点会交叉核验 IP 类型、网络归属、ASN、rDNS 与风控信号，只保留通过复核的结果。筛选较严格，因此数量通常少于全量总池。
 
-**六维判定**：`ip-api.com` 的 `hosting/proxy/mobile` 标志 → CDN Anycast 网段比对 → GeoLite2 ASN 黑白名单 → ISP / rDNS 特征复核 → `ipapi.is` 交叉核验 → Scamalytics 风控评分（全局 ≥ {MAX_FRAUD_SCORE} 剔除；无评分时结合 `ipapi.is` abuser 降级）+ 独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {RES_MAX_LATENCY_MS}ms。
+**六维判定**：`ip-api.com` 的 `hosting/proxy/mobile` 标志 → CDN Anycast 网段比对 → GeoLite2 ASN 黑白名单 → ISP / rDNS 特征复核 → `ipapi.is` 交叉核验 → Scamalytics 风控评分（已确认家宽宽松保留 `fraud < {RES_MAX_FRAUD_SCORE}`，仅极高危 ≥ {RES_MAX_FRAUD_SCORE} 剔除；无评分时结合 `ipapi.is` abuser 降级）+ 独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {RES_MAX_LATENCY_MS}ms。
 
 | 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
 | :--- | :---: | :---: | :---: |
@@ -4568,8 +4595,8 @@ def update_readme(total_count, res_count, airport_count=0):
 | 模块 | 实现 |
 | :--- | :--- |
 | **真隧道测活** | 由 Mihomo {MIHOMO_VERSION} 建立真实代理隧道，执行连续 2 次 HTTPS 零失败探测（取中位延迟）、TLS 可信与防 MITM 校验、出口 IP 与 UDP/DNS 探测，并对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s 统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发防网卡打满）。 |
-| **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后）；最终按可信 TLS、真实吞吐降序、中位延迟升序排列。 |
-| **住宅 IP 识别** | 对出口 IP 进行六维信号复核，并对通过测速的普通/机场出口 IP 补查 Scamalytics，统一剔除 `fraud ≥ {MAX_FRAUD_SCORE}`。 |
+| **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
+| **住宅 IP 识别** | 对出口 IP 进行六维信号复核，并对通过测速的普通/机场出口 IP 补查 Scamalytics（普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，确认家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场，支持多邮箱自动注册、直发校验与每域名最多 5 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
 | **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
 | **统一控制台** | SubHub 运行在 Cloudflare Pages，提供搜索、节点预览、二维码导入与受控订阅网关。 |
@@ -4711,6 +4738,7 @@ def save_filter_policy(output_dir: str = OUTPUT_DIR, exported_count: int = 0) ->
         "policy_max_latency_ms": MAX_LATENCY_MS,
         "policy_res_max_latency_ms": RES_MAX_LATENCY_MS,
         "policy_max_fraud_score": MAX_FRAUD_SCORE,
+        "policy_res_max_fraud_score": RES_MAX_FRAUD_SCORE,
         "unique_exported": int(exported_count),
         "updated_utc": datetime.now(timezone.utc).isoformat(),
     }
@@ -4950,6 +4978,7 @@ def main():
         "policy_res_min_speed_mbps": RES_MIN_SPEED_MBPS,
         "policy_max_latency_ms": MAX_LATENCY_MS,
         "policy_max_fraud_score": MAX_FRAUD_SCORE,
+        "policy_res_max_fraud_score": RES_MAX_FRAUD_SCORE,
         "elapsed_sec": round(elapsed, 2),
         "raw_fetched": len(raw_nodes),
         "deduped_candidates": len(candidates),
