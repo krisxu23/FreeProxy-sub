@@ -750,9 +750,9 @@ def parse_vless(uri: str):
 
 
 def parse_vmess(uri: str):
-    """vmess://base64({v,ps,add,port,id,aid,net,tls,sni,path,host,type})"""
+    """vmess://base64({v,ps,add,port,id,aid,net,tls,sni,path,host,type})[#name]"""
     try:
-        data = json.loads(b64_decode(uri[8:]))
+        data = json.loads(b64_decode(uri[8:].split("#", 1)[0]))
     except Exception:
         return None
     if not isinstance(data, dict) or not data:
@@ -840,10 +840,12 @@ def parse_ss(uri: str):
     """ss://base64(method:password)@host:port#name  或  ss://method:password@... (SIP002)"""
     body = uri[5:].split("#", 1)[0]
     name = urllib.parse.unquote(uri.split("#", 1)[1]) if "#" in uri else ""
+    # 按 RFC 3986 先剥离 query，防止 ?path=/...@tag 误切
+    authority = body.partition("?")[0]
     # SIP002: method:password@host:port
-    if "@" in body:
-        userinfo, _, hostinfo = body.rpartition("@")
-        host, port = parse_host_port(hostinfo.split("/")[0].split("?")[0])
+    if "@" in authority:
+        userinfo, _, hostinfo = authority.rpartition("@")
+        host, port = parse_host_port(hostinfo.split("/")[0])
         method, password = "", ""
         if ":" in userinfo:
             method, _, password = userinfo.partition(":")
@@ -883,11 +885,12 @@ def parse_hysteria2(uri: str):
     注: auth 可能含 : / 等特殊字符 (如 https:// 前缀的密码) — 以最后一个 @ 为锚点分割"""
     prefix = "hysteria2://" if uri.startswith("hysteria2://") else "hy2://"
     body = uri[len(prefix):].split("#", 1)[0]
-    # 以最后一个 @ 分割 (密码内可能含 @); host 部分不含 @
-    at = body.rfind("@")
+    # 按 RFC 3986 先剥离 query，再以最后一个 @ 分割 (密码内可能含 @，且防 ?obfs-password=a@b 误切)
+    auth_part, q_sep, q_part = body.partition("?")
+    at = auth_part.rfind("@")
     if at <= 0:
         return None
-    auth, rest = body[:at], body[at+1:]
+    auth, rest = auth_part[:at], auth_part[at+1:] + q_sep + q_part
     m = re.match(r"^(\[[^\]]+\]|[^:/?#]+):(\d+)(?:[/?]([^#]*))?$", rest)
     if not m:
         return None

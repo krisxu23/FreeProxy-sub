@@ -61,6 +61,14 @@ SAMPLES = {
     "vless_ipv6": "vless://b831381d-6324-4d53-ad4f-8cda48b30811@[2001:db8::1]:443?encryption=none&security=tls&sni=v6.example.com&type=tcp#TestIPv6",
     # 域名含端口非常规 (解析应成功)
     "vless_path_edge": "vless://b831381d-6324-4d53-ad4f-8cda48b30811@edge.example.com:8443?encryption=none&security=none&type=ws&path=%2Fed#TestEdge",
+    # RFC 3986 回归: vmess 含 #fragment / ss 与 hy2 的 query 参数含 '@'
+    "vmess_fragment": "vmess://" + mv.base64.b64encode(json.dumps({
+        "v": "2", "ps": "TestVmessFrag", "add": "frag.example.com", "port": "443",
+        "id": "b831381d-6324-4d53-ad4f-8cda48b30811", "aid": "0",
+        "scy": "auto", "net": "ws", "type": "none", "host": "frag.example.com",
+        "path": "/ws", "tls": "tls", "sni": "frag.example.com"}).encode()).decode() + "#TestFrag",
+    "ss_query_at": "ss://" + mv.base64.urlsafe_b64encode(b"aes-256-gcm:pass123").decode().rstrip("=") + "@ss-at.example.com:8388?path=/tg@channel#TestSSAt",
+    "hy2_query_at": "hy2://pass@123@hy2-at.example.com:443?sni=hy2-at.example.com&insecure=1&obfs=salamander&obfs-password=tg@secret#TestHy2At",
 }
 
 FAIL = []
@@ -98,6 +106,10 @@ def run_test():
             assert ob.get("uuid") and ob.get("password") and ob.get("congestion_control")
         if name == "anytls":
             assert ob.get("password") and ob["tls"]["enabled"]
+        if name == "hy2_query_at":
+            assert ob["password"] == "pass@123" and ob["obfs"]["password"] == "tg@secret"
+        if name == "ss_query_at":
+            assert ob["method"] == "aes-256-gcm" and ob["password"] == "pass123"
 
     print()
     print("=" * 70)
