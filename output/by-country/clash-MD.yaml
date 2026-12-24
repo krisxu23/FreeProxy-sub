@@ -82,17 +82,18 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇳🇿 新西兰 (New Zealand) 01 ⚡126.2M
-  server: 62.93.164.113
-  port: 1270
+- name: 🇲🇩 摩尔多瓦 (Moldova) 01 ⚡81.2M
+  server: 194.102.105.69
+  port: 443
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 507138da-7e9c-45e5-b72c-2afacab290a5
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  reality-opts:
+    public-key: vmfBYuIZJyp4UALCypVQObv91pn1NfkpYnOePp4JyDI
+  servername: md01.importmsk.org
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇿 新西兰 (New Zealand) 01 ⚡126.2M
+  - 🇲🇩 摩尔多瓦 (Moldova) 01 ⚡81.2M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -239,7 +240,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇿 新西兰 (New Zealand) 01 ⚡126.2M
+  - 🇲🇩 摩尔多瓦 (Moldova) 01 ⚡81.2M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -253,7 +254,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇿 新西兰 (New Zealand) 01 ⚡126.2M
+  - 🇲🇩 摩尔多瓦 (Moldova) 01 ⚡81.2M
 rule-providers:
   private:
     type: http
