@@ -82,14 +82,7 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场) ⚡503.4M R67
-  server: 38.83.113.52
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 02 (机场) ⚡211.0M R49
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡846.2M R49
   server: 45.43.206.168
   port: 11371
   udp: true
@@ -100,7 +93,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 03 (机场) ⚡145.0M R43
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡458.0M R43
   server: 40.27.216.51
   port: 11371
   udp: true
@@ -111,6 +104,39 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡231.4M R67
+  server: 38.83.113.52
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 04 (机场) ⚡129.8M R59
+  server: 108.165.122.252
+  port: 8881
+  udp: true
+  type: vless
+  uuid: e6b39bae-ee37-4565-b8af-8bb35189013b
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: tTHRd5LsG-0NkQFnAhzW9Y9bJZmQ78te-N0go0NEPW4
+  servername: addons.mozilla.org
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 05 (机场) ⚡80.3M R59
+  server: 108.165.122.252
+  port: 8890
+  udp: true
+  type: vless
+  uuid: e6b39bae-ee37-4565-b8af-8bb35189013b
+  tls: true
+  reality-opts:
+    public-key: tTHRd5LsG-0NkQFnAhzW9Y9bJZmQ78te-N0go0NEPW4
+  servername: addons.mozilla.org
+  client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: grpc
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -159,9 +185,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡503.4M R67
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡211.0M R49
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡145.0M R43
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡846.2M R49
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡458.0M R43
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡231.4M R67
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡129.8M R59
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡80.3M R59
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -259,9 +287,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡503.4M R67
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡211.0M R49
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡145.0M R43
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡846.2M R49
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡458.0M R43
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡231.4M R67
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡129.8M R59
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡80.3M R59
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -275,9 +305,11 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡503.4M R67
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡211.0M R49
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡145.0M R43
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡846.2M R49
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡458.0M R43
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡231.4M R67
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡129.8M R59
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡80.3M R59
 rule-providers:
   private:
     type: http
