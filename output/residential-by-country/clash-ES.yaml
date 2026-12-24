@@ -82,7 +82,7 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡89.3M
+- name: 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡161.2M
   server: 46.28.71.247
   port: 443
   udp: true
@@ -94,7 +94,17 @@ proxies:
     public-key: v4MuZIvFrTPT5GHMSaPryUAbIZlLstmsUTzmC1E-JTE
     short-id: 0dfc23fe80778c00
   servername: www.cloudflare.com
-  client-fingerprint: qq
+  client-fingerprint: edge
+- name: 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT⁺+Gemini) ⚡136.7M R43 ⚠TLS
+  server: 212.227.235.66
+  port: 8444
+  udp: true
+  type: hysteria2
+  password: capadm912be8e6:oOFamDlufuLeHFOMNHg5qoj1
+  sni: vpn.local
+  skip-cert-verify: true
+  obfs: salamander
+  obfs-password: DPFFQi18XEIWDuvG
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -146,7 +156,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡89.3M
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡161.2M
+  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT⁺+Gemini) ⚡136.7M R43 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -247,7 +258,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡89.3M
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡161.2M
+  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT⁺+Gemini) ⚡136.7M R43 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -261,7 +273,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡89.3M
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡161.2M
+  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT⁺+Gemini) ⚡136.7M R43 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -271,7 +284,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡89.3M
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡161.2M
+  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT⁺+Gemini) ⚡136.7M R43 ⚠TLS
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -285,7 +299,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡89.3M
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT⁺) ⚡161.2M
+  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT⁺+Gemini) ⚡136.7M R43 ⚠TLS
 rule-providers:
   private:
     type: http

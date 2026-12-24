@@ -82,7 +82,71 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇮🇱 以色列 (Israel) 01 ⚡150.3M
+- name: 🇮🇱 以色列 (Israel) 01 ⚡190.3M
+  server: 79.176.255.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇮🇱 以色列 (Israel) 02 ⚡169.2M
+  server: 79.176.255.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇮🇱 以色列 (Israel) 03 ⚡150.7M
+  server: 79.176.255.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇮🇱 以色列 (Israel) 04 ⚡106.6M
+  server: 79.176.255.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇮🇱 以色列 (Israel) 05 ⚡82.6M
+  server: 79.176.255.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇮🇱 以色列 (Israel) 06 ⚡71.2M
+  server: 79.176.255.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇮🇱 以色列 (Israel) 07 ⚡58.2M
   server: 79.176.255.16
   port: 52014
   udp: true
@@ -95,50 +159,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇮🇱 以色列 (Israel) 02 ⚡144.2M
+- name: 🇮🇱 以色列 (Israel) 08 ⚡42.1M
   server: 79.176.255.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇮🇱 以色列 (Israel) 03 ⚡69.6M
-  server: 79.176.255.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇮🇱 以色列 (Israel) 04 ⚡69.5M
-  server: 79.176.255.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 05 ⚡53.0M
-  server: 79.176.255.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 06 ⚡50.8M
-  server: 79.176.255.9
   port: 19999
   udp: true
   type: ss
@@ -192,12 +214,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇱 以色列 (Israel) 01 ⚡150.3M
-  - 🇮🇱 以色列 (Israel) 02 ⚡144.2M
-  - 🇮🇱 以色列 (Israel) 03 ⚡69.6M
-  - 🇮🇱 以色列 (Israel) 04 ⚡69.5M
-  - 🇮🇱 以色列 (Israel) 05 ⚡53.0M
-  - 🇮🇱 以色列 (Israel) 06 ⚡50.8M
+  - 🇮🇱 以色列 (Israel) 01 ⚡190.3M
+  - 🇮🇱 以色列 (Israel) 02 ⚡169.2M
+  - 🇮🇱 以色列 (Israel) 03 ⚡150.7M
+  - 🇮🇱 以色列 (Israel) 04 ⚡106.6M
+  - 🇮🇱 以色列 (Israel) 05 ⚡82.6M
+  - 🇮🇱 以色列 (Israel) 06 ⚡71.2M
+  - 🇮🇱 以色列 (Israel) 07 ⚡58.2M
+  - 🇮🇱 以色列 (Israel) 08 ⚡42.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -295,12 +319,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇱 以色列 (Israel) 01 ⚡150.3M
-  - 🇮🇱 以色列 (Israel) 02 ⚡144.2M
-  - 🇮🇱 以色列 (Israel) 03 ⚡69.6M
-  - 🇮🇱 以色列 (Israel) 04 ⚡69.5M
-  - 🇮🇱 以色列 (Israel) 05 ⚡53.0M
-  - 🇮🇱 以色列 (Israel) 06 ⚡50.8M
+  - 🇮🇱 以色列 (Israel) 01 ⚡190.3M
+  - 🇮🇱 以色列 (Israel) 02 ⚡169.2M
+  - 🇮🇱 以色列 (Israel) 03 ⚡150.7M
+  - 🇮🇱 以色列 (Israel) 04 ⚡106.6M
+  - 🇮🇱 以色列 (Israel) 05 ⚡82.6M
+  - 🇮🇱 以色列 (Israel) 06 ⚡71.2M
+  - 🇮🇱 以色列 (Israel) 07 ⚡58.2M
+  - 🇮🇱 以色列 (Israel) 08 ⚡42.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -314,12 +340,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇱 以色列 (Israel) 01 ⚡150.3M
-  - 🇮🇱 以色列 (Israel) 02 ⚡144.2M
-  - 🇮🇱 以色列 (Israel) 03 ⚡69.6M
-  - 🇮🇱 以色列 (Israel) 04 ⚡69.5M
-  - 🇮🇱 以色列 (Israel) 05 ⚡53.0M
-  - 🇮🇱 以色列 (Israel) 06 ⚡50.8M
+  - 🇮🇱 以色列 (Israel) 01 ⚡190.3M
+  - 🇮🇱 以色列 (Israel) 02 ⚡169.2M
+  - 🇮🇱 以色列 (Israel) 03 ⚡150.7M
+  - 🇮🇱 以色列 (Israel) 04 ⚡106.6M
+  - 🇮🇱 以色列 (Israel) 05 ⚡82.6M
+  - 🇮🇱 以色列 (Israel) 06 ⚡71.2M
+  - 🇮🇱 以色列 (Israel) 07 ⚡58.2M
+  - 🇮🇱 以色列 (Israel) 08 ⚡42.1M
 rule-providers:
   private:
     type: http
