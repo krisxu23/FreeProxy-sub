@@ -95,7 +95,7 @@ jobs:
     needs: [prepare, probe-shard]
     if: always() && needs.prepare.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -123,7 +123,7 @@ jobs:
           path: runtime/results
           merge-multiple: false
 
-      - name: Merge, IPPure, Speed Probe & Export
+      - name: Merge, Deduplicate, AI Unlock & Export
         run: python scripts/main_v2.py --stage merge --shard-dir runtime/shards --results-dir runtime/results
         env:
           PYTHONUNBUFFERED: '1'

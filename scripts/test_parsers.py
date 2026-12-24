@@ -597,7 +597,24 @@ def run_test():
                  _patch.object(mv, "classify_and_export", side_effect=_fake_cls):
                 mv.run_stage_merge(sh_dir, rs_dir)
             assert seen_merged["n"] == 3, f"expected 2 alive + 1 backfilled dup = 3, got {seen_merged['n']}"
-        print("  ✅ 阶段8 全部断言通过 (prepare 均分 / probe 压缩输出 / merge 汇总+精确回填)")
+
+        # classify_and_export reuses shard-computed IPPure & speed results without re-probing
+        pre_res = [{
+            "raw": "vless://33333333-3333-3333-3333-333333333333@198.51.100.1:443?security=tls&sni=r.example.com#res",
+            "outbound": {"type": "vless", "uuid": "33333333-3333-3333-3333-333333333333", "server": "198.51.100.1", "server_port": 443, "tls": {"enabled": True, "server_name": "r.example.com"}},
+            "server": "198.51.100.1", "port": 443, "proto": "vless",
+            "alive": True, "is_stalled": False, "mitm_risk": False, "udp_ok": True, "dns_ok": True,
+            "latency_ms": 120, "exit_ip": "198.51.100.1", "speed_bps": 1_000_000,
+            "country": "TW", "asn": 3462, "org": "HiNet", "net_type": "residential", "confidence": 90,
+            "ippure_checked": True, "ippure_is_residential": True, "ippure_is_broadcast": False, "is_native": True,
+            "fraud_score": 15, "speed_mbps": 55.5, "speed_probed": True, "speed_probe_failed": False,
+        }]
+        with _patch.object(mv, "probe_nodes_ippure", side_effect=AssertionError("must not re-run IPPure")), \
+             _patch.object(mv, "probe_top_nodes_speed", side_effect=AssertionError("must not re-run speed probe")), \
+             _patch.object(mv, "probe_residential_ai_unlock", return_value=None):
+            u_out, r_out, _ = mv.classify_and_export(pre_res)
+        assert len(u_out) == 1 and len(r_out) == 1 and r_out[0]["speed_mbps"] == 55.5 and r_out[0]["fraud_score"] == 15
+        print("  ✅ 阶段8 全部断言通过 (prepare 均分 / probe 压缩输出 / merge 汇总+精确回填+复用分片结果)")
     except AssertionError as e:
         FAIL.append(f"[PHASE8] {e}")
 

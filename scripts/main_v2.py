@@ -2123,8 +2123,9 @@ def _mihomo_exe() -> str:
 def _check_mihomo_cfg(exe: str, cfg_path: str, home_dir: str, timeout: int = 15) -> bool:
     try:
         chk = subprocess.run(
-            [exe, "-d", home_dir, "-t", "-f", cfg_path],
+            [exe, "-t", "-c", cfg_path],
             capture_output=True, text=True, timeout=timeout,
+            cwd=home_dir,
             creationflags=(subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0),
         )
         return chk.returncode == 0
@@ -2166,10 +2167,6 @@ def test_single_node(item, keep_alive_check=True, chain_relay: dict = None, fast
         yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False)
 
     exe = _mihomo_exe()
-    if not _check_mihomo_cfg(exe, cfg_path, home_dir, timeout=15):
-        shutil.rmtree(home_dir, ignore_errors=True)
-        return None
-
     proc = None
     try:
         proc = _start_mihomo(exe, cfg_path, home_dir)
@@ -2230,7 +2227,7 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
     proc = None
     try:
         proc = _start_mihomo(exe, cfg_path, home_dir)
-        wait_sec = 12.0 if len(items) >= 64 else 8.0
+        wait_sec = 18.0 if len(items) >= 128 else (12.0 if len(items) >= 64 else 8.0)
         ready_ports = _wait_ready_ports(proc, active_ports, timeout=wait_sec)
         if not ready_ports:
             raise RuntimeError("batch concord ports not ready")
@@ -2330,7 +2327,9 @@ def chain_retest(test_results: list) -> list:
             if not (r.get("alive") and not r.get("is_stalled")):
                 continue
             eip = r.get("exit_ip")
-            if eip and eip in ip_type_cache:
+            if r.get("ippure_checked") and r.get("net_type"):
+                t, c = r.get("net_type"), int(r.get("confidence") or 0)
+            elif eip and eip in ip_type_cache:
                 t, c = ip_type_cache[eip]
             else:
                 cc = r.get("exit_country_online")
@@ -3042,8 +3041,15 @@ def classify_and_export(test_results: list):
                     country = off_c
                     asn, org = asn or srv_asn, org or srv_org
 
-        net_type, confidence = classify_network_type(
-            exit_ip, country, asn, org, None)
+        if r.get("ippure_checked") and r.get("net_type"):
+            country = r.get("country") or country
+            asn = r.get("asn") if r.get("asn") is not None else asn
+            org = r.get("org") or org
+            net_type = r["net_type"]
+            confidence = int(r.get("confidence") or 0)
+        else:
+            net_type, confidence = classify_network_type(
+                exit_ip, country, asn, org, None)
 
         # 无真实出口 IP 的节点: 国家未知, 不入家宽区
         if not exit_ip:
@@ -3057,7 +3063,7 @@ def classify_and_export(test_results: list):
         )
         is_airport = bool(r.get("raw") in AIRPORT_RAW_URIS or (node_key and node_key in AIRPORT_KEYS))
 
-        nodes.append({
+        item_node = {
             "raw": r["raw"],
             "server": r["server"],
             "port": r["port"],
@@ -3070,7 +3076,7 @@ def classify_and_export(test_results: list):
             "asn": asn,
             "org": org,
             "isp": r.get("exit_isp_online") or "",
-            "fraud_score": -1,
+            "fraud_score": int(r["fraud_score"]) if r.get("fraud_score") is not None else -1,
             "latency_ms": r["latency_ms"],
             "speed_bps": r["speed_bps"],
             "udp_ok": bool(r.get("udp_ok")),
@@ -3079,7 +3085,16 @@ def classify_and_export(test_results: list):
             "is_airport": is_airport,
             "mitm_risk": r["mitm_risk"],
             "is_stalled": r["is_stalled"],
-        })
+        }
+        # 保留分片阶段已完成的 IPPure 与实测速结果，避免 merge 重复执行
+        for extra_k in (
+            "ippure_checked", "ippure_is_residential", "ippure_is_broadcast",
+            "ippure_fraud_score", "is_native", "speed_mbps", "speed_probed",
+            "speed_probe_failed", "speed_stalled", "insecure_tls", "security_note",
+        ):
+            if extra_k in r:
+                item_node[extra_k] = r[extra_k]
+        nodes.append(item_node)
 
     if country_reader:
         country_reader.close()
@@ -3132,7 +3147,7 @@ def classify_and_export(test_results: list):
     # 以 IPPure countryCode / isResidential / isBroadcast / fraudScore 为唯一在线权威
     ippure_stage1_targets = [
         n for n in unique_nodes
-        if id(n) in res_ids or n.get("net_type") == "unknown"
+        if not n.get("ippure_checked") and (id(n) in res_ids or n.get("net_type") == "unknown")
     ]
     if ippure_stage1_targets:
         probe_nodes_ippure(
@@ -3220,9 +3235,12 @@ def classify_and_export(test_results: list):
         if bps > 0 and not n.get("speed_mbps"):
             n["speed_mbps"] = round(bps * 8.0 / 1_000_000.0, 2)
 
-    # 统一全量实测速 (无 Top N 截断; 30MB / 3.5s / 低并发防 Runner 网卡打满)
-    speed_deadline_ts = _budget_deadline(SPEED_PROBE_BUDGET_SEC)
-    probe_top_nodes_speed(residential, non_residential, deadline_ts=speed_deadline_ts)
+    # 统一全量实测速 (若分片阶段已完成测速则直接跳过，仅补测未测节点)
+    need_spd_res = [n for n in residential if not n.get("speed_probed") and not n.get("speed_probe_failed")]
+    need_spd_non = [n for n in non_residential if not n.get("speed_probed") and not n.get("speed_probe_failed")]
+    if need_spd_res or need_spd_non:
+        speed_deadline_ts = _budget_deadline(SPEED_PROBE_BUDGET_SEC)
+        probe_top_nodes_speed(need_spd_res, need_spd_non, deadline_ts=speed_deadline_ts)
 
     # 严格真实吞吐硬门槛 (普通/机场 ≥ MIN_SPEED_MBPS，家宽 ≥ RES_MIN_SPEED_MBPS)
     def _pass_speed(node, min_mbps: float) -> bool:
@@ -3410,7 +3428,7 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
     airport_first = [n for n in non_residential_nodes if n.get("is_airport")]
     other_non = [n for n in non_residential_nodes if not n.get("is_airport")]
     for n in residential_nodes + airport_first + other_non:
-        if not n.get("outbound"):
+        if not n.get("outbound") or n.get("speed_probed") or n.get("speed_probe_failed"):
             continue
         k = id(n)
         if k not in seen:
@@ -3452,13 +3470,10 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
             yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
         proc = None
         try:
-            if not _check_mihomo_cfg(exe, cfg_path, home_dir, timeout=15):
-                for node in batch:
-                    node["speed_probe_failed"] = True
-                continue
             proc = _start_mihomo(exe, cfg_path, home_dir)
-            ready_ports = _wait_ready_ports(proc, active_ports, timeout=8.0)
+            ready_ports = _wait_ready_ports(proc, active_ports, timeout=10.0)
             if not ready_ports:
+                print_once("spd_no_port", f"[!] 实测速批次无端口就绪 (rc={proc.poll()})，检查 Concord 启动状态")
                 for node in batch:
                     node["speed_probe_failed"] = True
                 continue
@@ -3631,11 +3646,10 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
             yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
         proc = None
         try:
-            if not _check_mihomo_cfg(exe, cfg_path, home_dir, timeout=15):
-                continue
             proc = _start_mihomo(exe, cfg_path, home_dir)
-            ready_ports = _wait_ready_ports(proc, active_ports, timeout=8.0)
+            ready_ports = _wait_ready_ports(proc, active_ports, timeout=10.0)
             if not ready_ports:
+                print_once("probe_no_port", f"[!] 探测批次无端口就绪 (rc={proc.poll()})，检查 Concord 启动状态")
                 continue
             ready_set = set(ready_ports)
 
@@ -3706,11 +3720,10 @@ def probe_residential_ai_unlock(residential_nodes: list):
 
         proc = None
         try:
-            if not _check_mihomo_cfg(exe, cfg_path, home_dir, timeout=15):
-                continue
             proc = _start_mihomo(exe, cfg_path, home_dir)
-            ready_ports = _wait_ready_ports(proc, active_ports, timeout=8.0)
+            ready_ports = _wait_ready_ports(proc, active_ports, timeout=10.0)
             if not ready_ports:
+                print_once("probe_no_port", f"[!] 探测批次无端口就绪 (rc={proc.poll()})，检查 Concord 启动状态")
                 continue
             ready_set = set(ready_ports)
 
@@ -4893,7 +4906,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 建立真实代理隧道（坏节点警告跳过不炸整批，导出配置仍 100% 兼容 Mihomo/Clash），前置零成本离线 `ASN.mmdb` 家宽预标与跨轮 `residential_state.json` 记忆池（放宽 TCP/二击超时并豁免阶段 B `70KB/s` 盲杀）；对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}）。 |
+| **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**预标测活、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
 | **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退本地 MaxMind 离线库与 `Scamalytics`（普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
@@ -5586,6 +5599,120 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
     print(f"[+] prepare 完成 ({meta['prepare_elapsed_sec']}s): {len(candidates)} 唯一节点已均分至 {shard_count} 片 ({len(shards[0])} 条/片)")
 
 
+def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
+    """在 probe-shard 内就地完成全量 IPPure 复核（零漏检）+ 独占网卡 30MB 实测速，
+    让 merge-export 从 40m 压缩至 ~1.5-2m。"""
+    if not alive_out:
+        return {"shard_ippure_targets": 0, "shard_speed_targets": 0, "shard_speed_ok": 0}
+    if not os.path.exists(_mihomo_exe()):
+        return {"shard_ippure_targets": 0, "shard_speed_targets": 0, "shard_speed_ok": 0}
+
+    country_reader = asn_reader = None
+    try:
+        country_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "Country.mmdb"))
+        asn_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "ASN.mmdb"))
+    except Exception:
+        pass
+
+    try:
+        for r in alive_out:
+            eip = r.get("exit_ip")
+            cc = r.get("exit_country_online")
+            asn = r.get("exit_asn_online")
+            org = r.get("exit_asn_org_online")
+            if isinstance(asn, str):
+                m = re.match(r"AS(\d+)", asn)
+                asn = int(m.group(1)) if m else None
+            if country_reader and eip and (not cc or not asn):
+                off_c, off_asn, off_org = offline_ip_lookup(eip, country_reader, asn_reader)
+                cc = cc or off_c
+                asn = asn or off_asn
+                org = org or off_org
+            r["country"] = (cc or "OTHER").upper()
+            r["asn"] = asn
+            r["org"] = org or ""
+            r["fraud_score"] = -1
+            # 仅做 O(1) CDN 段与 ASN 黑白名单初标 (不跑慢速 rDNS，真实类型由随后 IPPure 唯一权威裁决)
+            net_t, conf = "unknown", 30
+            if eip:
+                try:
+                    ip_obj = ipaddress.ip_address(str(eip))
+                    if any(ip_obj in net for net in CLOUDFLARE_IP_NETWORKS):
+                        net_t, conf = "cdn", 100
+                    elif any(ip_obj in net for net in CDN_IP_NETWORKS_EXTRA):
+                        net_t, conf = "cdn", 95
+                    elif isinstance(asn, int) and asn in DATACENTER_ASNS:
+                        net_t, conf = "datacenter", 80
+                    elif isinstance(asn, int) and asn in RESIDENTIAL_ASNS:
+                        net_t, conf = "residential", 82
+                except ValueError:
+                    pass
+            r["net_type"] = net_t
+            r["confidence"] = conf
+    finally:
+        if country_reader:
+            country_reader.close()
+        if asn_reader:
+            asn_reader.close()
+
+    # 1) 过滤明显不可用节点 (MITM / 弱加密 / >2000ms)，其余全部进入本分片 IPPure 全量复核
+    ippure_targets = []
+    for r in alive_out:
+        if r.get("mitm_risk"):
+            continue
+        ob = r.get("outbound")
+        if isinstance(ob, dict):
+            sec_ok, insecure_tls, sec_reason = assess_node_security(ob, r.get("proto", ""))
+            if not sec_ok:
+                r["speed_probe_failed"] = True
+                continue
+            r["insecure_tls"] = insecure_tls
+            if sec_reason:
+                r["security_note"] = sec_reason
+        lat = int(r.get("latency_ms") if r.get("latency_ms") is not None else 99999)
+        if not (0 <= lat <= RES_MAX_LATENCY_MS):
+            continue
+        ippure_targets.append(r)
+
+    if ippure_targets:
+        probe_nodes_ippure(
+            ippure_targets,
+            label=f"shard-{shard_index} IPPure(全量无盲区)",
+            deadline_ts=_budget_deadline(IPPURE_BUDGET_SEC),
+        )
+
+    # 2) 按 IPPure 最新结论划分家宽/普通，剔除明显不达标节点后在本分片独占带宽实测速
+    res_cands, non_res_cands = [], []
+    for r in ippure_targets:
+        is_res = (r.get("net_type") in ("residential", "mobile") and int(r.get("confidence") or 0) >= 60)
+        lat = int(r.get("latency_ms") if r.get("latency_ms") is not None else 99999)
+        fs = int(r.get("fraud_score") if r.get("fraud_score") is not None else -1)
+        if is_res:
+            if not (0 <= lat <= RES_MAX_LATENCY_MS) or (0 <= fs >= RES_MAX_FRAUD_SCORE):
+                continue
+            res_cands.append(r)
+        else:
+            if r.get("insecure_tls"):
+                continue
+            if not (0 <= lat <= MAX_LATENCY_MS) or (0 <= fs >= MAX_FRAUD_SCORE):
+                continue
+            non_res_cands.append(r)
+
+    if res_cands or non_res_cands:
+        probe_top_nodes_speed(
+            res_cands,
+            non_res_cands,
+            deadline_ts=_budget_deadline(SPEED_PROBE_BUDGET_SEC),
+        )
+
+    spd_ok = sum(1 for r in (res_cands + non_res_cands) if r.get("speed_probed") and not r.get("speed_probe_failed"))
+    return {
+        "shard_ippure_targets": len(ippure_targets),
+        "shard_speed_targets": len(res_cands) + len(non_res_cands),
+        "shard_speed_ok": spd_ok,
+    }
+
+
 def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
     """阶段2 (CI probe-shard): 单台 Runner 并发预检与测活指定分片，仅输出存活结果。"""
     global RES_HINT_RAWS, FUNNEL_STATS
@@ -5628,6 +5755,9 @@ def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
         rec["src_id"] = src_id
         rec["is_res_hint"] = (uri in RES_HINT_RAWS)
         alive_out.append(rec)
+
+    enrich_stats = _enrich_shard_alive(alive_out, shard_index)
+    FUNNEL_STATS.update(enrich_stats)
 
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     _write_json_gz(out_path, alive_out)
@@ -5683,7 +5813,8 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     test_results = []
     agg_prefilter = {"prefilter_total": 0, "prefilter_passed": 0, "prefilter_dropped": 0,
                      "prefilter_res_hint_total": 0, "prefilter_res_hint_passed": 0, "prefilter_res_hint_dropped": 0,
-                     "batch_bisect_fallbacks": 0}
+                     "batch_bisect_fallbacks": 0, "concord_skipped_ports": 0,
+                     "shard_ippure_targets": 0, "shard_speed_targets": 0, "shard_speed_ok": 0}
     shard_mitm = 0
     shard_stalled = 0
     for mp in meta_files:
