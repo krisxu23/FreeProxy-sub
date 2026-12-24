@@ -82,18 +82,20 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 ⚡182.6M R60
-  server: 141.164.37.134
-  port: 1270
+- name: 🇰🇷 韩国 (South Korea) 01 ⚡179.6M
+  server: 141.164.54.56
+  port: 52014
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇰🇷 韩国 (South Korea) 02 ⚡180.9M
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇰🇷 韩国 (South Korea) 02 ⚡179.5M
   server: 158.247.225.206
   port: 1270
   udp: true
@@ -104,14 +106,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇰🇷 韩国 (South Korea) 03 ⚡172.8M R60
-  server: 141.164.37.134
-  port: 19999
+- name: 🇰🇷 韩国 (South Korea) 03 ⚡179.3M
+  server: 141.164.54.56
+  port: 11371
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇰🇷 韩国 (South Korea) 04 ⚡167.9M
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇰🇷 韩国 (South Korea) 04 ⚡177.6M
   server: 158.247.197.93
   port: 52014
   udp: true
@@ -124,8 +130,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇰🇷 韩国 (South Korea) 05 ⚡166.7M R60
-  server: 141.164.37.134
+- name: 🇰🇷 韩国 (South Korea) 05 ⚡177.4M
+  server: 158.247.218.240
   port: 52014
   udp: true
   type: vless
@@ -137,26 +143,72 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇰🇷 韩国 (South Korea) 06 ⚡157.2M
+- name: 🇰🇷 韩国 (South Korea) 06 ⚡176.6M
+  server: 158.247.233.85
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇰🇷 韩国 (South Korea) 07 ⚡175.9M
+  server: 158.247.233.85
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇰🇷 韩国 (South Korea) 08 ⚡170.8M
+  server: 158.247.233.85
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇰🇷 韩国 (South Korea) 09 ⚡170.6M
   server: 141.164.54.56
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇰🇷 韩国 (South Korea) 07 ⚡155.8M
-  server: 141.164.54.56
-  port: 52014
+- name: 🇰🇷 韩国 (South Korea) 10 ⚡165.7M
+  server: 141.164.34.105
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇰🇷 韩国 (South Korea) 11 ⚡35.7M
+  server: 193.122.106.29
+  port: 20000
+  udp: true
+  type: hysteria2
+  password: C0DD7bgChaltqnh/T2az6ijM
+  sni: hy2-kr.whuiy.xyz
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: C0DD7bgChaltqnh/T2az6ijM
+- name: 🇰🇷 韩国 (South Korea) 12 ⚡34.1M
+  server: platform101.golnamakcert.top
+  port: 80
   udp: true
   type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
+  uuid: e13cf851-b4fd-413b-8d49-146e6eb8e5d4
+  network: ws
+  ws-opts:
+    path: /platform101
+    headers:
+      Host: platform101.halalkhor.info
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -205,13 +257,18 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 ⚡182.6M R60
-  - 🇰🇷 韩国 (South Korea) 02 ⚡180.9M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡172.8M R60
-  - 🇰🇷 韩国 (South Korea) 04 ⚡167.9M
-  - 🇰🇷 韩国 (South Korea) 05 ⚡166.7M R60
-  - 🇰🇷 韩国 (South Korea) 06 ⚡157.2M
-  - 🇰🇷 韩国 (South Korea) 07 ⚡155.8M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡179.6M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡179.5M
+  - 🇰🇷 韩国 (South Korea) 03 ⚡179.3M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡177.6M
+  - 🇰🇷 韩国 (South Korea) 05 ⚡177.4M
+  - 🇰🇷 韩国 (South Korea) 06 ⚡176.6M
+  - 🇰🇷 韩国 (South Korea) 07 ⚡175.9M
+  - 🇰🇷 韩国 (South Korea) 08 ⚡170.8M
+  - 🇰🇷 韩国 (South Korea) 09 ⚡170.6M
+  - 🇰🇷 韩国 (South Korea) 10 ⚡165.7M
+  - 🇰🇷 韩国 (South Korea) 11 ⚡35.7M
+  - 🇰🇷 韩国 (South Korea) 12 ⚡34.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -309,13 +366,18 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 ⚡182.6M R60
-  - 🇰🇷 韩国 (South Korea) 02 ⚡180.9M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡172.8M R60
-  - 🇰🇷 韩国 (South Korea) 04 ⚡167.9M
-  - 🇰🇷 韩国 (South Korea) 05 ⚡166.7M R60
-  - 🇰🇷 韩国 (South Korea) 06 ⚡157.2M
-  - 🇰🇷 韩国 (South Korea) 07 ⚡155.8M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡179.6M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡179.5M
+  - 🇰🇷 韩国 (South Korea) 03 ⚡179.3M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡177.6M
+  - 🇰🇷 韩国 (South Korea) 05 ⚡177.4M
+  - 🇰🇷 韩国 (South Korea) 06 ⚡176.6M
+  - 🇰🇷 韩国 (South Korea) 07 ⚡175.9M
+  - 🇰🇷 韩国 (South Korea) 08 ⚡170.8M
+  - 🇰🇷 韩国 (South Korea) 09 ⚡170.6M
+  - 🇰🇷 韩国 (South Korea) 10 ⚡165.7M
+  - 🇰🇷 韩国 (South Korea) 11 ⚡35.7M
+  - 🇰🇷 韩国 (South Korea) 12 ⚡34.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -329,13 +391,18 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 ⚡182.6M R60
-  - 🇰🇷 韩国 (South Korea) 02 ⚡180.9M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡172.8M R60
-  - 🇰🇷 韩国 (South Korea) 04 ⚡167.9M
-  - 🇰🇷 韩国 (South Korea) 05 ⚡166.7M R60
-  - 🇰🇷 韩国 (South Korea) 06 ⚡157.2M
-  - 🇰🇷 韩国 (South Korea) 07 ⚡155.8M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡179.6M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡179.5M
+  - 🇰🇷 韩国 (South Korea) 03 ⚡179.3M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡177.6M
+  - 🇰🇷 韩国 (South Korea) 05 ⚡177.4M
+  - 🇰🇷 韩国 (South Korea) 06 ⚡176.6M
+  - 🇰🇷 韩国 (South Korea) 07 ⚡175.9M
+  - 🇰🇷 韩国 (South Korea) 08 ⚡170.8M
+  - 🇰🇷 韩国 (South Korea) 09 ⚡170.6M
+  - 🇰🇷 韩国 (South Korea) 10 ⚡165.7M
+  - 🇰🇷 韩国 (South Korea) 11 ⚡35.7M
+  - 🇰🇷 韩国 (South Korea) 12 ⚡34.1M
 rule-providers:
   private:
     type: http

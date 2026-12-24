@@ -82,20 +82,29 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡61.3M
-  server: 170.62.194.103
-  port: 443
+- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡158.5M R62
+  server: 82.153.62.107
+  port: 1270
   udp: true
-  type: vless
-  uuid: e9a26cdb-9557-4575-971b-49ce16f905ac
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: 1hvOFOrLi0wFaffJzd_0VnH6XVQybLcCqDd_vatXM1A
-    short-id: eb3f70d5c2adb308
-  servername: anytype.io
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡26.8M R64
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡156.5M R51
+  server: 82.153.62.53
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 03 (机场) ⚡28.4M R64
   server: de004.fjolskylduoryggisverndar.com
   port: 443
   udp: true
@@ -151,8 +160,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡61.3M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡26.8M R64
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡158.5M R62
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡156.5M R51
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡28.4M R64
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -250,8 +260,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡61.3M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡26.8M R64
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡158.5M R62
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡156.5M R51
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡28.4M R64
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -265,8 +276,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡61.3M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡26.8M R64
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡158.5M R62
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡156.5M R51
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡28.4M R64
 rule-providers:
   private:
     type: http

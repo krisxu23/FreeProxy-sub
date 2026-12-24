@@ -82,14 +82,68 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇮🇱 以色列 (Israel) 01 ⚡123.8M
+- name: 🇮🇱 以色列 (Israel) 01 ⚡181.0M
+  server: mybb.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: aebe5a70-0ca3-46ce-8208-8b5bab1346ce
+  tls: true
+  servername: rayan-007.nastaran.dpdns.org
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2560
+    headers:
+      Host: rayan-007.nastaran.dpdns.org
+- name: 🇮🇱 以色列 (Israel) 02 ⚡168.6M
+  server: 104.24.30.89
+  port: 443
+  udp: true
+  type: vless
+  uuid: aebe5a70-0ca3-46ce-8208-8b5bab1346ce
+  tls: true
+  servername: rAyAn-007.nAsTaRaN.DpDnS.OrG
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /fp=chrome
+    headers:
+      Host: rAyAn-007.nAsTaRaN.DpDnS.OrG
+- name: 🇮🇱 以色列 (Israel) 03 ⚡131.1M
+  server: 79.176.255.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇮🇱 以色列 (Israel) 04 ⚡127.8M
+  server: 79.176.255.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇮🇱 以色列 (Israel) 05 ⚡121.7M
   server: 79.176.255.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇮🇱 以色列 (Israel) 02 ⚡122.0M
+- name: 🇮🇱 以色列 (Israel) 06 ⚡52.2M
   server: 79.176.255.18
   port: 19999
   udp: true
@@ -144,8 +198,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇱 以色列 (Israel) 01 ⚡123.8M
-  - 🇮🇱 以色列 (Israel) 02 ⚡122.0M
+  - 🇮🇱 以色列 (Israel) 01 ⚡181.0M
+  - 🇮🇱 以色列 (Israel) 02 ⚡168.6M
+  - 🇮🇱 以色列 (Israel) 03 ⚡131.1M
+  - 🇮🇱 以色列 (Israel) 04 ⚡127.8M
+  - 🇮🇱 以色列 (Israel) 05 ⚡121.7M
+  - 🇮🇱 以色列 (Israel) 06 ⚡52.2M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -243,8 +301,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇱 以色列 (Israel) 01 ⚡123.8M
-  - 🇮🇱 以色列 (Israel) 02 ⚡122.0M
+  - 🇮🇱 以色列 (Israel) 01 ⚡181.0M
+  - 🇮🇱 以色列 (Israel) 02 ⚡168.6M
+  - 🇮🇱 以色列 (Israel) 03 ⚡131.1M
+  - 🇮🇱 以色列 (Israel) 04 ⚡127.8M
+  - 🇮🇱 以色列 (Israel) 05 ⚡121.7M
+  - 🇮🇱 以色列 (Israel) 06 ⚡52.2M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -258,8 +320,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇱 以色列 (Israel) 01 ⚡123.8M
-  - 🇮🇱 以色列 (Israel) 02 ⚡122.0M
+  - 🇮🇱 以色列 (Israel) 01 ⚡181.0M
+  - 🇮🇱 以色列 (Israel) 02 ⚡168.6M
+  - 🇮🇱 以色列 (Israel) 03 ⚡131.1M
+  - 🇮🇱 以色列 (Israel) 04 ⚡127.8M
+  - 🇮🇱 以色列 (Israel) 05 ⚡121.7M
+  - 🇮🇱 以色列 (Israel) 06 ⚡52.2M
 rule-providers:
   private:
     type: http
