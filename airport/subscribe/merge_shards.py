@@ -155,7 +155,7 @@ def main() -> None:
     parser.add_argument("--no-push", action="store_true", default=False)
     parser.add_argument("--skip-health-check", action="store_true", default=False)
     parser.add_argument("--block-ttl-days", type=int, default=pool_helpers.DEFAULT_BLOCK_TTL_DAYS)
-    parser.add_argument("--max-subs-per-domain", type=int, default=5)
+    parser.add_argument("--max-subs-per-domain", type=int, default=8)
     args = parser.parse_args()
 
     os.makedirs(DATA_BASE, exist_ok=True)

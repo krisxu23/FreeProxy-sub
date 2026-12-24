@@ -440,6 +440,20 @@ class AirPort:
                 except Exception:
                     decoded_body = body
             logger.warning(f"[RegisterError] HTTP {e.code}, domain: {self.ref}, msg: {body}")
+            if e.code in (301, 302, 307, 308) and retry > 1:
+                loc = (e.headers.get("Location") if e.headers else "") or ""
+                if loc:
+                    new_reg = urllib.parse.urljoin(self.reg, loc.strip())
+                    if new_reg.startswith(("http://", "https://")) and new_reg != self.reg:
+                        self.reg = new_reg
+                        new_ref = utils.extract_domain(new_reg, include_protocal=True)
+                        if new_ref:
+                            self.ref = new_ref
+                            self.headers["Referer"] = self.ref + "/"
+                            self.headers["Origin"] = self.ref
+                            self.headers["Host"] = utils.extract_domain(self.ref)
+                        logger.info(f"[RegisterRedirect] HTTP {e.code} -> {new_reg}")
+                        return self.register(email, password, email_code, invite_code, retry - 1)
             if _is_hard_block_message(decoded_body):
                 _record_blocked_domain(self.ref, decoded_body[:60])
                 return "", ""
@@ -626,11 +640,17 @@ class AirPort:
                     if not message:
                         continue
 
-                    # 如果标准正则无法提取验证码则直接匹配数字
-                    mask = mailbox.extract_mask(message.text) or mailbox.extract_mask(message.text, r"[：\s]+([0-9]{6})")
+                    # 优先从纯文本/清洗后 HTML 中提取 6 位验证码（兼容中文/英文 HTML 邮件模板）
+                    raw_mail_text = message.text or message.html or ""
+                    mask = (
+                        mailbox.extract_mask(raw_mail_text)
+                        or mailbox.extract_mask(raw_mail_text, r"(?:验证码|code|OTP|verify)[^\d]{0,24}([0-9]{6})(?!\d)")
+                        or mailbox.extract_mask(raw_mail_text, r"[：:\s]+([0-9]{6})(?!\d)")
+                        or mailbox.extract_mask(raw_mail_text, r"(?<![#\d])([0-9]{6})(?!\d)")
+                    )
                     mailbox.delete_account(account=account)
                     if not mask:
-                        logger.error(f"cannot fetch mask, url: {self.ref}, message: {message.text}")
+                        logger.error(f"cannot fetch mask, url: {self.ref}, message: {raw_mail_text[:300]}")
                         continue
 
                     self._last_order_ok = False
@@ -924,6 +944,7 @@ class AirPort:
                 text = base64.b64encode(text.encode(encoding="UTF8")).decode(encoding="UTF8")
 
             try:
+                os.makedirs(os.path.dirname(v2ray_file), exist_ok=True)
                 with open(v2ray_file, "w+", encoding="UTF8") as f:
                     f.write(text)
                     f.flush()
@@ -933,6 +954,7 @@ class AirPort:
 
                 logger.error(f"save file failed, artifact: {artifact}")
                 traceback.print_exc()
+                return []
 
             generate_conf = os.path.join(PATH, "subconverter", "generate.ini")
             success = subconverter.generate_conf(

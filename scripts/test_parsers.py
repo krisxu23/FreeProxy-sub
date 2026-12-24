@@ -465,6 +465,80 @@ def run_test():
     except AssertionError as e:
         FAIL.append(f"[PHASE6] {e}")
 
+    # 阶段7: P0/P1/P2 回归 (多源联邦 / unknown修正 / 家宽记忆池 / 离线ASN预标 / 64批二分 / HTML验证码提取)
+    print()
+    print("=" * 70)
+    print("阶段7: P0/P1/P2 优化回归")
+    print("=" * 70)
+    try:
+        assert len(mv.SOURCE_URLS) >= 10 and len(mv.SOURCE_DIRECTORY_URLS) >= 1
+        assert mv.BATCH_PROBES_SIZE == 64 and mv.RES_SPEED_PROBE_TIMEOUT == 6.0
+
+        # apply_ippure_info: unknown + isResidential=False -> datacenter
+        n_unk = {"net_type": "unknown", "confidence": 30, "fraud_score": -1}
+        mv.apply_ippure_info([n_unk], {"isResidential": False, "isBroadcast": True, "fraudScore": 22})
+        assert n_unk["net_type"] == "datacenter" and n_unk["fraud_score"] == 22, n_unk
+
+        # _is_residential_asn_ip: CDN/datacenter excluded, residential ASN matched
+        class _FakeAsnReader:
+            def __init__(self, m): self.m = m
+            def get(self, ip): return {"autonomous_system_number": self.m[ip]} if ip in self.m else None
+        fake_r = _FakeAsnReader({"211.72.35.1": 3462, "203.0.113.1": 16509})
+        assert mv._is_residential_asn_ip("211.72.35.1", fake_r) is True
+        assert mv._is_residential_asn_ip("203.0.113.1", fake_r) is False
+        assert mv._is_residential_asn_ip("1.1.1.1", fake_r) is False
+
+        # residential_state.json roundtrip + 6-miss eviction
+        with _tempfile.TemporaryDirectory() as td:
+            sp = os.path.join(td, "residential_state.json")
+            res_sample = [{"server": "1.2.3.4", "port": 443, "proto": "vless", "outbound": {"type": "vless", "uuid": "u1"}, "exit_ip": "1.2.3.4", "country": "US", "is_native": True}]
+            assert mv.update_residential_state(sp, res_sample) == 1
+            st = mv.load_residential_state(sp)
+            assert len(st) == 1 and next(iter(st.values()))["alive_count"] == 1
+            for _ in range(5):
+                assert mv.update_residential_state(sp, []) == 1
+            assert mv.update_residential_state(sp, []) == 0  # 6th consecutive miss evicts
+
+        # test_batch_nodes bisection fallback when batch size > 8 fails
+        called_sizes = []
+        items_10 = [(f"vless://u{i}@1.1.1.{i}:443", {"type": "vless"}, f"1.1.1.{i}", 443, "vless") for i in range(10)]
+        def _fake_start(*args, **kwargs):
+            called_sizes.append("start")
+            raise RuntimeError("boom")
+        with _patch.object(mv, "_mihomo_exe", return_value=__file__), \
+             _patch.object(mv, "build_batch_test_config", side_effect=lambda obs, **kw: {"listeners": [{"port": 51000 + i, "proxy": f"node-{i}"} for i in range(len(obs))]}), \
+             _patch.object(mv, "_start_mihomo", side_effect=_fake_start), \
+             _patch.object(mv, "_stop_mihomo", return_value=None), \
+             _patch.object(mv, "test_single_node", return_value=None):
+            assert mv.test_batch_nodes(items_10) == []
+        assert len(called_sizes) == 3, f"expected 1 root + 2 bisected batches, got {len(called_sizes)}"
+
+        # airport HTML OTP extraction (stub airport-only utils/logger so test_parsers stays dependency-free)
+        import types as _types
+        _sub_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "airport", "subscribe")
+        _fake_utils = _types.ModuleType("utils")
+        _fake_utils.USER_AGENT = "test"
+        _fake_utils.CTX = None
+        _fake_utils.random_chars = lambda length=8, punctuation=False: "a" * length
+        _fake_logger = _types.ModuleType("logger")
+        _fake_logger.logger = _types.SimpleNamespace(error=lambda *a, **kw: None, warning=lambda *a, **kw: None, info=lambda *a, **kw: None, debug=lambda *a, **kw: None)
+        with _patch.dict(sys.modules, {"utils": _fake_utils, "logger": _fake_logger}):
+            if _sub_dir not in sys.path:
+                sys.path.insert(0, _sub_dir)
+            import mailtm as _mailtm
+        html_mail = "<html><style>body{color:#18181b;}</style><body><p>请使用以下验证码完成验证：<b>482913</b>，有效期 5 分钟。</p></body></html>"
+        tm = _mailtm.TemporaryMail()
+        got_otp = (
+            tm.extract_mask(html_mail)
+            or tm.extract_mask(html_mail, r"(?:验证码|code|OTP|verify)[^\d]{0,24}([0-9]{6})(?!\d)")
+            or tm.extract_mask(html_mail, r"(?<![#\d])([0-9]{6})(?!\d)")
+        )
+        assert got_otp == "482913", f"HTML OTP extraction failed: {got_otp!r}"
+
+        print("  ✅ 阶段7 全部断言通过 (多源 / unknown修正 / 离线ASN预标 / 家宽记忆池 / 64批二分 / HTML验证码)")
+    except AssertionError as e:
+        FAIL.append(f"[PHASE7] {e}")
+
     print()
     print("=" * 70)
     if FAIL:

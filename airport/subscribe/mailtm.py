@@ -4,6 +4,7 @@
 # @Time    : 2022-07-15
 
 import gzip
+import html
 import json
 import random
 import re
@@ -91,9 +92,16 @@ class TemporaryMail(object):
     def extract_mask(self, text: str, regex: str = "您的验证码是：([0-9]{6})") -> str:
         if not text or not regex:
             return ""
+        cleaned = text
+        if "<" in text and ">" in text:
+            cleaned = re.sub(r"(?is)<(script|style)\b[^>]*>.*?</\1>", " ", text)
+            cleaned = re.sub(r"(?s)<[^>]+>", " ", cleaned)
+            cleaned = html.unescape(cleaned)
+            cleaned = re.sub(r"\s+", " ", cleaned).strip()
         try:
-            # return "".join(re.findall(regex, text))
-            masks = re.findall(regex, text)
+            masks = re.findall(regex, cleaned, flags=re.I)
+            if not masks and cleaned != text:
+                masks = re.findall(regex, text, flags=re.I)
             return masks[0] if masks else ""
         except:
             logger.error(f"[MaskExtractError] regex exists problems, regex: {regex}")
