@@ -82,7 +82,20 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡922.9M R64
+- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡416.5M R68
+  server: 178.93.212.214
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡348.0M R64
   server: 178.93.212.98
   port: 1270
   udp: true
@@ -93,18 +106,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡813.9M R59
-  server: 178.93.212.141
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡650.3M R69
+- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡283.5M R69
   server: 178.93.212.168
   port: 11371
   udp: true
@@ -115,18 +117,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 04 (机场) ⚡447.9M R62
-  server: 178.93.212.152
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 05 (机场) ⚡404.7M R59
+- name: 🇨🇦 加拿大 (Canada) 04 (机场) ⚡204.2M R59
   server: 178.93.212.224
   port: 1270
   udp: true
@@ -137,7 +128,29 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 06 (机场) ⚡331.0M R62
+- name: 🇨🇦 加拿大 (Canada) 05 (机场) ⚡203.8M R59
+  server: 178.93.212.141
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 06 (机场) ⚡187.0M R63
+  server: 178.93.212.152
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 07 (机场) ⚡177.0M R63
   server: 178.93.212.150
   port: 11371
   udp: true
@@ -196,12 +209,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡922.9M R64
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡813.9M R59
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡650.3M R69
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡447.9M R62
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡404.7M R59
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡331.0M R62
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡416.5M R68
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡348.0M R64
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡283.5M R69
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡204.2M R59
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡203.8M R59
+  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡187.0M R63
+  - 🇨🇦 加拿大 (Canada) 07 (机场) ⚡177.0M R63
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -299,12 +313,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡922.9M R64
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡813.9M R59
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡650.3M R69
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡447.9M R62
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡404.7M R59
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡331.0M R62
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡416.5M R68
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡348.0M R64
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡283.5M R69
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡204.2M R59
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡203.8M R59
+  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡187.0M R63
+  - 🇨🇦 加拿大 (Canada) 07 (机场) ⚡177.0M R63
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -318,12 +333,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡922.9M R64
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡813.9M R59
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡650.3M R69
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡447.9M R62
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡404.7M R59
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡331.0M R62
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡416.5M R68
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡348.0M R64
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡283.5M R69
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡204.2M R59
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡203.8M R59
+  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡187.0M R63
+  - 🇨🇦 加拿大 (Canada) 07 (机场) ⚡177.0M R63
 rule-providers:
   private:
     type: http

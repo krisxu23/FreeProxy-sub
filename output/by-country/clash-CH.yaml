@@ -82,7 +82,7 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡232.6M
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡225.2M
   server: 178.83.209.87
   port: 11371
   udp: true
@@ -93,34 +93,34 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡175.3M R42
-  server: 149.50.214.5
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡220.8M
+  server: 178.83.209.90
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡172.0M R42
-  server: 149.50.214.5
-  port: 52014
+- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡164.8M R53
+  server: 23.166.88.35
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡145.5M R57
+  server: 45.90.59.15
+  port: 443
   udp: true
   type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  uuid: 3950b45e-740d-4dca-ac95-505ec8534592
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
+    public-key: P7S4UPFlQbmiBr4txyy8NZIMTrmO3UdxyH16WBU-YzY
+    short-id: 19253fae84102271
+  servername: www.cloudflare.com
   client-fingerprint: chrome
-- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡165.2M
-  server: 149.50.214.4
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡158.4M
+- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡128.3M
   server: 178.83.209.88
   port: 52014
   udp: true
@@ -133,27 +133,40 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡156.9M R53
-  server: 23.166.88.35
+- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡118.1M
+  server: 149.50.214.4
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 07 ⚡131.9M
-  server: 178.83.209.90
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 08 ⚡123.1M R48
+- name: 🇨🇭 瑞士 (Switzerland) 07 ⚡70.3M R48
   server: 149.50.214.2
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 08 ⚡57.8M R42
+  server: 149.50.214.5
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 09 ⚡57.0M R42
+  server: 149.50.214.5
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -202,14 +215,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡232.6M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡175.3M R42
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡172.0M R42
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡165.2M
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡158.4M
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡156.9M R53
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡131.9M
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡123.1M R48
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡225.2M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡220.8M
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡164.8M R53
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡145.5M R57
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡128.3M
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡118.1M
+  - 🇨🇭 瑞士 (Switzerland) 07 ⚡70.3M R48
+  - 🇨🇭 瑞士 (Switzerland) 08 ⚡57.8M R42
+  - 🇨🇭 瑞士 (Switzerland) 09 ⚡57.0M R42
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -307,14 +321,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡232.6M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡175.3M R42
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡172.0M R42
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡165.2M
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡158.4M
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡156.9M R53
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡131.9M
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡123.1M R48
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡225.2M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡220.8M
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡164.8M R53
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡145.5M R57
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡128.3M
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡118.1M
+  - 🇨🇭 瑞士 (Switzerland) 07 ⚡70.3M R48
+  - 🇨🇭 瑞士 (Switzerland) 08 ⚡57.8M R42
+  - 🇨🇭 瑞士 (Switzerland) 09 ⚡57.0M R42
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -328,14 +343,15 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡232.6M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡175.3M R42
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡172.0M R42
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡165.2M
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡158.4M
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡156.9M R53
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡131.9M
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡123.1M R48
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡225.2M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡220.8M
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡164.8M R53
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡145.5M R57
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡128.3M
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡118.1M
+  - 🇨🇭 瑞士 (Switzerland) 07 ⚡70.3M R48
+  - 🇨🇭 瑞士 (Switzerland) 08 ⚡57.8M R42
+  - 🇨🇭 瑞士 (Switzerland) 09 ⚡57.0M R42
 rule-providers:
   private:
     type: http
