@@ -82,16 +82,63 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡123.4M
-  server: 81.163.22.114
+- name: 🇱🇹 立陶宛 (Lithuania) 01 ⚡180.3M R67
+  server: 93.115.24.245
   port: 443
   udp: true
   type: vless
-  uuid: 00000000-0000-0001-0000-000000000000
+  uuid: de84ebc1-b565-4036-8bdd-5e6e3612a516
+  flow: xtls-rprx-vision
   tls: true
-  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
-  skip-cert-verify: false
-  client-fingerprint: ios
+  reality-opts:
+    public-key: jz3Op12vkRb1rBSiTh3Qn8MA2gnTJRZRYGBfd6dL4jE
+  servername: lt.caminoso.com
+  client-fingerprint: firefox
+- name: 🇱🇹 立陶宛 (Lithuania) 02 ⚡34.6M
+  server: 1e2008t.lt2.hopnode.icu
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9b8bf9a6-0299-4c9f-ad28-54eaabaa5ce0
+  tls: true
+  reality-opts:
+    public-key: m0dXr7T_MNjMBgPJMP2U6va36AH2-1oKfsGrcCcqSiY
+    short-id: 3a0b3002ea05630c
+  servername: 1e2008t.lt2.hopnode.icu
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: b88445b32578
+- name: 🇱🇹 立陶宛 (Lithuania) 03 ⚡20.8M
+  server: 82.41.162.165
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9b8bf9a6-0299-4c9f-ad28-54eaabaa5ce0
+  tls: true
+  reality-opts:
+    public-key: m0dXr7T_MNjMBgPJMP2U6va36AH2-1oKfsGrcCcqSiY
+    short-id: 3a0b3002ea05630c
+  servername: 1e2008t.lt2.hopnode.icu
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: b88445b32578
+- name: 🇱🇹 立陶宛 (Lithuania) 04 ⚡20.1M
+  server: 82.24.154.143
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9b8bf9a6-0299-4c9f-ad28-54eaabaa5ce0
+  tls: true
+  reality-opts:
+    public-key: m0dXr7T_MNjMBgPJMP2U6va36AH2-1oKfsGrcCcqSiY
+    short-id: 3a0b3002ea05630c
+  servername: 1e2008t.lt2.hopnode.icu
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: b88445b32578
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -140,7 +187,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡123.4M
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡180.3M R67
+  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡34.6M
+  - 🇱🇹 立陶宛 (Lithuania) 03 ⚡20.8M
+  - 🇱🇹 立陶宛 (Lithuania) 04 ⚡20.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -238,7 +288,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡123.4M
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡180.3M R67
+  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡34.6M
+  - 🇱🇹 立陶宛 (Lithuania) 03 ⚡20.8M
+  - 🇱🇹 立陶宛 (Lithuania) 04 ⚡20.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -252,7 +305,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡123.4M
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡180.3M R67
+  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡34.6M
+  - 🇱🇹 立陶宛 (Lithuania) 03 ⚡20.8M
+  - 🇱🇹 立陶宛 (Lithuania) 04 ⚡20.1M
 rule-providers:
   private:
     type: http
