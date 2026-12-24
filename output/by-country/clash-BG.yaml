@@ -82,7 +82,7 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡167.5M R61
+- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡204.3M R61
   server: 82.22.99.7
   port: 52014
   udp: true
@@ -94,15 +94,15 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡152.1M R61
+  client-fingerprint: chrome
+- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡191.6M R61
   server: 82.22.99.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇬 保加利亚 (Bulgaria) 03 ⚡150.2M R61
+- name: 🇧🇬 保加利亚 (Bulgaria) 03 ⚡164.4M R61
   server: 82.22.99.6
   port: 11371
   udp: true
@@ -113,7 +113,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇬 保加利亚 (Bulgaria) 04 ⚡99.9M
+- name: 🇧🇬 保加利亚 (Bulgaria) 04 ⚡155.2M R61
+  server: 82.22.99.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇬 保加利亚 (Bulgaria) 05 ⚡72.1M
   server: 195.123.227.30
   port: 4443
   udp: true
@@ -125,7 +136,15 @@ proxies:
     public-key: RUEbF1_5M5q5FOruXFAS30LXXsVYijYCrZnvLksTRyo
     short-id: c12684306c7cd4ec
   servername: www.chatgpt.com
-  client-fingerprint: chrome
+  client-fingerprint: firefox
+- name: 🇧🇬 保加利亚 (Bulgaria) 06 ⚡37.5M
+  server: azr.dfsah.org
+  port: 30683
+  udp: true
+  type: vmess
+  uuid: ee76cde6-d68b-4ab1-a40b-50358b190810
+  alterId: 0
+  cipher: auto
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -174,10 +193,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡167.5M R61
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡152.1M R61
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡150.2M R61
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡99.9M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡204.3M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡191.6M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡164.4M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡155.2M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 05 ⚡72.1M
+  - 🇧🇬 保加利亚 (Bulgaria) 06 ⚡37.5M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -275,10 +296,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡167.5M R61
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡152.1M R61
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡150.2M R61
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡99.9M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡204.3M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡191.6M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡164.4M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡155.2M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 05 ⚡72.1M
+  - 🇧🇬 保加利亚 (Bulgaria) 06 ⚡37.5M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -292,10 +315,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡167.5M R61
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡152.1M R61
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡150.2M R61
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡99.9M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡204.3M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡191.6M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡164.4M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡155.2M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 05 ⚡72.1M
+  - 🇧🇬 保加利亚 (Bulgaria) 06 ⚡37.5M
 rule-providers:
   private:
     type: http

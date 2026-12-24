@@ -82,18 +82,7 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡124.3M R67
-  server: 151.247.44.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡123.8M R67
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡127.9M R67
   server: 151.247.44.15
   port: 11371
   udp: true
@@ -104,14 +93,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡117.7M R67
-  server: 151.247.44.18
-  port: 19999
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡122.3M R67
+  server: 151.247.44.16
+  port: 52014
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡97.2M R45
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡97.6M R45
   server: 204.115.18.151
   port: 8443
   udp: true
@@ -119,48 +114,6 @@ proxies:
   password: 0c89122e-8757-4e76-bae2-c3b47d581b53
   sni: hk01.static-s3.org
   skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡64.9M
-  server: hiking.vaelor.world
-  port: 35556
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: d14d034b-7f14-4050-84a5-6781e0852f50
-- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡40.2M
-  server: auth-center.zzdy25.com
-  port: 37328
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: d14d034b-7f14-4050-84a5-6781e0852f50
-- name: 🇭🇰 中国香港 (Hong Kong) 07 ⚡32.9M
-  server: hook-1.monohotel.world
-  port: 35553
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: d14d034b-7f14-4050-84a5-6781e0852f50
-- name: 🇭🇰 中国香港 (Hong Kong) 08 ⚡32.7M
-  server: hook-1.monohotel.world
-  port: 35550
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: d14d034b-7f14-4050-84a5-6781e0852f50
-- name: 🇭🇰 中国香港 (Hong Kong) 09 ⚡30.6M
-  server: auth-center.zzdy25.com
-  port: 37329
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: d14d034b-7f14-4050-84a5-6781e0852f50
-- name: 🇭🇰 中国香港 (Hong Kong) 10 ⚡28.9M
-  server: hook-1.monohotel.world
-  port: 35551
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: d14d034b-7f14-4050-84a5-6781e0852f50
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -209,16 +162,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡124.3M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡123.8M R67
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡117.7M R67
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡97.2M R45
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡64.9M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡40.2M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡32.9M
-  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡32.7M
-  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡30.6M
-  - 🇭🇰 中国香港 (Hong Kong) 10 ⚡28.9M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡127.9M R67
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡122.3M R67
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡97.6M R45
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -316,16 +262,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡124.3M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡123.8M R67
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡117.7M R67
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡97.2M R45
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡64.9M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡40.2M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡32.9M
-  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡32.7M
-  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡30.6M
-  - 🇭🇰 中国香港 (Hong Kong) 10 ⚡28.9M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡127.9M R67
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡122.3M R67
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡97.6M R45
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -339,16 +278,9 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡124.3M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡123.8M R67
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡117.7M R67
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡97.2M R45
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡64.9M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡40.2M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡32.9M
-  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡32.7M
-  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡30.6M
-  - 🇭🇰 中国香港 (Hong Kong) 10 ⚡28.9M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡127.9M R67
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡122.3M R67
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡97.6M R45
 rule-providers:
   private:
     type: http

@@ -82,36 +82,19 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇸🇨 塞舌尔 (Seychelles) 01 ⚡116.5M
-  server: 188.114.98.0
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 (机场) ⚡102.8M R60
+  server: 195.123.213.218
   port: 443
   udp: true
   type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  uuid: d59ebc9b-7dbb-4794-a033-c6688b986d70
+  flow: xtls-rprx-vision
   tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /9BozNyvQ8VdRvsYX?ed=2560
-    headers:
-      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-- name: 🇸🇨 塞舌尔 (Seychelles) 02 ⚡65.3M
-  server: 172.64.80.1
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: FaNs.livErpoOl.qZZ.io
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: fans.liverpool.qzz.io
+  reality-opts:
+    public-key: yPYdZ8v0Sq9aIWHXPQHzmYPLCCJEc4AHFC5FJrNzKSw
+    short-id: 3893b2c91ed5b2e3
+  servername: www.cloudflare.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -160,8 +143,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡116.5M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡65.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (机场) ⚡102.8M R60
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -259,8 +241,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡116.5M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡65.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (机场) ⚡102.8M R60
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -274,8 +255,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡116.5M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡65.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (机场) ⚡102.8M R60
 rule-providers:
   private:
     type: http
