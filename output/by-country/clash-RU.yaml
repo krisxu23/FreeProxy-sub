@@ -82,17 +82,18 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡94.5M
-  server: 168.113.187.116
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡95.1M R52
+  server: 79.182.72.251
   port: 443
   udp: true
   type: vless
-  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
-  flow: xtls-rprx-vision
+  uuid: 9f55bff9-a22f-47b3-b278-2c1b68491237
   tls: true
-  servername: files.vpvi.store
-  skip-cert-verify: false
-  client-fingerprint: edge
+  reality-opts:
+    public-key: KSxmhAz4lm6NAJHs8A9RT2Fe2e0jwvwpLkTMPocfwF0
+    short-id: 0f82658061a2bf47
+  servername: e5bbd0t.msk7.quillpoint.pics
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡94.5M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡95.1M R52
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -239,7 +240,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡94.5M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡95.1M R52
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -253,7 +254,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡94.5M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡95.1M R52
 rule-providers:
   private:
     type: http
