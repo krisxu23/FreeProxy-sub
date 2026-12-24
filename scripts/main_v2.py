@@ -235,7 +235,9 @@ DATACENTER_ASNS = {
     47692, 62041, 56630, 57502,  # Serverius/ProXmedia/Clouvider 类
 }
 
-# 民用宽带 ASN 白名单 (离线兜底; 关键国家主流运营商)
+# 民用宽带 ASN 白名单 (离线兜底; 关键国家主流运营商; 运行时会再叠加 residential-asns.json 与 openasn.mmdb)
+OPENASN_MMDB_URL = "https://github.com/openasn/openasn/releases/latest/download/openasn.mmdb"
+RESIDENTIAL_ASN_DATASET_URL = "https://raw.githubusercontent.com/nanoip-org/residential-asn-dataset/main/data/residential-asns.json"
 RESIDENTIAL_ASNS = {
     # 台湾
     3462,    # Chunghwa Telecom (中华电信)
@@ -644,6 +646,26 @@ def setup_environment():
     download_file("https://github.com/P3TERX/GeoLite.mmdb/raw/download/GeoLite2-Country.mmdb", country_db)
     download_file("https://github.com/P3TERX/GeoLite.mmdb/raw/download/GeoLite2-ASN.mmdb", asn_db)
     print(f"[+] GeoLite 数据库就绪: Country={os.path.getsize(country_db)//1024}KB, ASN={os.path.getsize(asn_db)//1024}KB")
+
+    # --- OpenASN (openasn.mmdb) + residential-asn-dataset (1,368 家宽 ASN) 离线预标增强 (失败降级不中断流水线) ---
+    openasn_db = os.path.join(RUNTIME_DIR, "openasn.mmdb")
+    res_asn_json = os.path.join(RUNTIME_DIR, "residential-asns.json")
+    try:
+        download_file(OPENASN_MMDB_URL, openasn_db)
+        _test_r = _open_openasn_db(openasn_db)
+        if _test_r is not None:
+            _test_r.close()
+            print(f"[+] OpenASN 离线库就绪: openasn.mmdb={os.path.getsize(openasn_db)//1024}KB")
+        else:
+            print("[!] openasn.mmdb 类型校验未通过 (非 OpenASN-Core-v1)，已忽略")
+    except Exception as e:
+        print(f"[!] OpenASN 下载失败 (降级使用 GeoLite2): {str(e)[:80]}")
+    try:
+        download_file(RESIDENTIAL_ASN_DATASET_URL, res_asn_json)
+        extra_asns = _load_extra_residential_asns(res_asn_json, force_reload=True)
+        print(f"[+] residential-asn-dataset 就绪: 新增唯一家宽 ASN {len(extra_asns - RESIDENTIAL_ASNS)} 个 (总计 {len(RESIDENTIAL_ASNS | extra_asns)} 个，已剔除机房黑名单重叠)")
+    except Exception as e:
+        print(f"[!] residential-asn-dataset 下载失败 (降级使用内置白名单): {str(e)[:80]}")
 
 
 # ═══════════════════════════════════════════N═══════════════════════
@@ -1617,9 +1639,84 @@ def knock_port(server: str, port: int, protocol_type: str, transport_proto: str 
         return False
 
 
-def _is_residential_asn_ip(ip_str: str, asn_reader) -> bool:
-    """零网络开销离线判断入口 IP 是否属于民用宽带 ASN (排除硬编码 CDN/机房 ASN)。"""
-    if not ip_str or asn_reader is None:
+_EXTRA_RES_ASNS_CACHE = None
+
+
+def _load_extra_residential_asns(path: str = None, force_reload: bool = False) -> frozenset:
+    """加载 nanoip-org/residential-asn-dataset JSON (剔除 DATACENTER_ASNS 重叠项)。"""
+    global _EXTRA_RES_ASNS_CACHE
+    use_default = path is None
+    if use_default and _EXTRA_RES_ASNS_CACHE is not None and not force_reload:
+        return _EXTRA_RES_ASNS_CACHE
+    target = path or os.path.join(RUNTIME_DIR, "residential-asns.json")
+    loaded = set()
+    try:
+        if os.path.isfile(target):
+            with open(target, "r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+            for country_entry in (data.get("countries") if isinstance(data, dict) else []) or []:
+                if not isinstance(country_entry, dict):
+                    continue
+                for item in country_entry.get("asns") or []:
+                    asn_val = item.get("asn") if isinstance(item, dict) else None
+                    if isinstance(asn_val, int) and asn_val > 0 and asn_val not in DATACENTER_ASNS:
+                        loaded.add(asn_val)
+    except Exception:
+        loaded = set()
+    result = frozenset(loaded)
+    if use_default or target == os.path.join(RUNTIME_DIR, "residential-asns.json"):
+        _EXTRA_RES_ASNS_CACHE = result
+    return result
+
+
+def _get_all_residential_asns():
+    extra = _load_extra_residential_asns()
+    return RESIDENTIAL_ASNS | extra if extra else RESIDENTIAL_ASNS
+
+
+def _open_openasn_db(path: str = None):
+    """打开并校验 OpenASN-Core-v1 MMDB，失败或类型不匹配时返回 None。"""
+    target = path or os.path.join(RUNTIME_DIR, "openasn.mmdb")
+    if not os.path.isfile(target):
+        return None
+    try:
+        reader = maxminddb.open_database(target)
+        meta = reader.metadata()
+        if getattr(meta, "database_type", "") != "OpenASN-Core-v1":
+            reader.close()
+            return None
+        return reader
+    except Exception:
+        return None
+
+
+def openasn_lookup_verdict(ip_str: str, openasn_reader) -> str:
+    """按 OpenASN EXPORT_FORMATS.md §6.4 查询 core_verdict。
+    仅归一化 ::ffff:0:0/96 为 IPv4，拒绝 ::/96 非映射地址，避免共享树误查 IPv4。"""
+    if not ip_str or openasn_reader is None:
+        return ""
+    try:
+        ip_obj = ipaddress.ip_address(str(ip_str))
+        if isinstance(ip_obj, ipaddress.IPv6Address):
+            if ip_obj.ipv4_mapped is not None:
+                lookup_ip = str(ip_obj.ipv4_mapped)
+            elif int(ip_obj) >> 32 == 0:
+                return ""
+            else:
+                lookup_ip = str(ip_obj)
+        else:
+            lookup_ip = str(ip_obj)
+        rec = openasn_reader.get(lookup_ip)
+        if not isinstance(rec, dict):
+            return ""
+        return str(rec.get("core_verdict") or "").strip().lower()
+    except Exception:
+        return ""
+
+
+def _is_residential_asn_ip(ip_str: str, asn_reader, openasn_reader=None) -> bool:
+    """零网络开销离线判断入口 IP 是否属于民用/移动宽带 (排除硬编码 CDN、机房 ASN 与 OpenASN hosting/vpn/enterprise_gateway)。"""
+    if not ip_str or (asn_reader is None and openasn_reader is None):
         return False
     try:
         ip_obj = ipaddress.ip_address(ip_str)
@@ -1629,13 +1726,27 @@ def _is_residential_asn_ip(ip_str: str, asn_reader) -> bool:
         for net in CDN_IP_NETWORKS_EXTRA:
             if ip_obj in net:
                 return False
+        if openasn_reader is not None:
+            verdict = openasn_lookup_verdict(ip_str, openasn_reader)
+            if verdict in ("hosting", "vpn", "enterprise_gateway"):
+                return False
+            if verdict in ("residential_isp", "mobile"):
+                # 仍核对一次本地黑名单 ASN，双保险防误标
+                if asn_reader is not None:
+                    rec_chk = asn_reader.get(ip_str)
+                    asn_chk = rec_chk.get("autonomous_system_number") if isinstance(rec_chk, dict) else None
+                    if isinstance(asn_chk, int) and asn_chk in DATACENTER_ASNS:
+                        return False
+                return True
+        if asn_reader is None:
+            return False
         rec = asn_reader.get(ip_str)
         if not isinstance(rec, dict):
             return False
         asn_num = rec.get("autonomous_system_number")
         if not isinstance(asn_num, int) or asn_num in DATACENTER_ASNS:
             return False
-        return asn_num in RESIDENTIAL_ASNS
+        return asn_num in _get_all_residential_asns()
     except Exception:
         return False
 
@@ -1643,27 +1754,30 @@ def _is_residential_asn_ip(ip_str: str, asn_reader) -> bool:
 def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
     """端口预检 + 零成本离线 ASN 预标 (反转漏斗):
     CI 海外环境下直接淘汰 TCP 预检失败的死节点 (hy2/tuic/UDP-OpenVPN 已放行);
-    对命中 RESIDENTIAL_ASNS 的直连候选放宽 TCP 超时并提升探测优先级。"""
+    对命中 OpenASN / residential-asn-dataset / RESIDENTIAL_ASNS 的直连候选放宽 TCP 超时并提升探测优先级。"""
     global RES_HINT_RAWS
-    print(f"[*] 端口预检 (TCP {PORT_KNOCK_TIMEOUT}s / 家宽预标 {PORT_KNOCK_RES_TIMEOUT}s, 512 并发): {len(candidates)} 候选 ...")
-    passed, deferred = [], []
-    res_hint_new = set()
-    res_hint_passed = 0
-    res_hint_dropped = 0
+    extra_res_cnt = len(_load_extra_residential_asns())
     asn_reader = None
+    openasn_reader = None
     try:
         asn_path = os.path.join(RUNTIME_DIR, "ASN.mmdb")
         if os.path.isfile(asn_path):
             asn_reader = maxminddb.open_database(asn_path)
     except Exception:
         asn_reader = None
+    openasn_reader = _open_openasn_db()
+    print(f"[*] 端口预检 (TCP {PORT_KNOCK_TIMEOUT}s / 家宽预标 {PORT_KNOCK_RES_TIMEOUT}s, 512 并发, OpenASN={'ON' if openasn_reader else 'OFF'}, 扩展ASN={extra_res_cnt}): {len(candidates)} 候选 ...")
+    passed, deferred = [], []
+    res_hint_new = set()
+    res_hint_passed = 0
+    res_hint_dropped = 0
 
     def _knock(item):
         raw, outbound, server, port, proto = item
         t_proto = str((outbound or {}).get("proto") or "").lower()
         is_udp = proto in ("hysteria2", "tuic") or (proto == "openvpn" and t_proto == "udp")
         ip = resolve_host(server)
-        is_res_hint = (raw in RES_HINT_RAWS) or _is_residential_asn_ip(ip, asn_reader)
+        is_res_hint = (raw in RES_HINT_RAWS) or _is_residential_asn_ip(ip, asn_reader, openasn_reader)
         if is_udp:
             return True, is_res_hint
         if not ip:
@@ -1695,6 +1809,8 @@ def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
     finally:
         if asn_reader:
             asn_reader.close()
+        if openasn_reader:
+            openasn_reader.close()
 
     RES_HINT_RAWS.update(res_hint_new)
     FUNNEL_STATS.update({
@@ -2317,6 +2433,7 @@ def chain_retest(test_results: list) -> list:
     """
     # 改用本地离线 GeoLite2 (Country/ASN.mmdb) 粗筛候选，不再调用已弃用的 ip-api.com/batch
     country_reader = asn_reader = None
+    openasn_reader = _open_openasn_db()
     try:
         country_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "Country.mmdb"))
         asn_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "ASN.mmdb"))
@@ -2343,7 +2460,7 @@ def chain_retest(test_results: list) -> list:
                     cc = cc or off_c
                     asn = asn or off_asn
                     org = org or off_org
-                t, c = classify_network_type(eip, cc, asn, org, None)
+                t, c = classify_network_type(eip, cc, asn, org, None, openasn_reader=openasn_reader)
                 if eip:
                     ip_type_cache[eip] = (t, c)
             if t in ("residential", "mobile") and c >= 60:
@@ -2353,6 +2470,8 @@ def chain_retest(test_results: list) -> list:
             country_reader.close()
         if asn_reader:
             asn_reader.close()
+        if openasn_reader:
+            openasn_reader.close()
 
     if not res_candidates:
         print("[*] 链式复测: 无家宽候选, 跳过")
@@ -2550,7 +2669,7 @@ def _match_name_pattern(text: str, patterns: list, word_boundary_short: bool = T
     return False
 
 
-def classify_network_type(ip: str, country: str, asn, org: str, ip_api_rec: dict = None) -> tuple:
+def classify_network_type(ip: str, country: str, asn, org: str, ip_api_rec: dict = None, openasn_reader=None) -> tuple:
     """
     返回 (net_type, confidence):
       net_type ∈ {datacenter, residential, mobile, cdn, unknown}
@@ -2627,8 +2746,15 @@ def classify_network_type(ip: str, country: str, asn, org: str, ip_api_rec: dict
     if asn_int and asn_int in DATACENTER_ASNS:
         return "datacenter", 80
 
-    # 3b) 民用 ASN 白名单: 不直接返回, 需复核 ISP 名称与 rDNS 是否含商宽/固定IP/机房特征
-    if asn_int and asn_int in RESIDENTIAL_ASNS:
+    # 3a) OpenASN 离线辅助判定 (仅在在线情报缺失时生效；最终在线权威仍归 IPPure)
+    openasn_verdict = openasn_lookup_verdict(ip_str, openasn_reader) if (not ip_api_rec and openasn_reader is not None) else ""
+    if openasn_verdict in ("hosting", "vpn", "enterprise_gateway"):
+        return "datacenter", 82
+    if openasn_verdict == "mobile":
+        return "mobile", 78
+
+    # 3b) 民用 ASN 白名单 (含 residential-asn-dataset) 或 OpenASN residential_isp: 需复核 ISP 名称与 rDNS 是否含商宽/固定IP/机房特征
+    if (asn_int and asn_int in _get_all_residential_asns()) or openasn_verdict == "residential_isp":
         idc_checked = _sanitize_isp_for_business_check(idc_text)
         if _match_name_pattern(idc_text, IDC_NAME_PATTERNS, False) or _match_name_pattern(idc_checked, BUSINESS_STATIC_PATTERNS, False):
             return "datacenter", 75
@@ -3009,6 +3135,7 @@ def scamalytics_fraud_score(ip: str) -> int:
 def classify_and_export(test_results: list):
     print("[*] 出口 IP 离线初标 (MaxMind GeoLite2；在线权威统一走 IPPure) ...")
     country_reader = asn_reader = None
+    openasn_reader = _open_openasn_db()
     try:
         country_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "Country.mmdb"))
         asn_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "ASN.mmdb"))
@@ -3052,7 +3179,7 @@ def classify_and_export(test_results: list):
             confidence = int(r.get("confidence") or 0)
         else:
             net_type, confidence = classify_network_type(
-                exit_ip, country, asn, org, None)
+                exit_ip, country, asn, org, None, openasn_reader=openasn_reader)
 
         # 无真实出口 IP 的节点: 国家未知, 不入家宽区
         if not exit_ip:
@@ -3103,6 +3230,8 @@ def classify_and_export(test_results: list):
         country_reader.close()
     if asn_reader:
         asn_reader.close()
+    if openasn_reader:
+        openasn_reader.close()
 
     # ── 风险过滤 ──
     # MITM 劫持节点: 高危, 直接丢弃 (204 能通但证书被劫持 = 中间人)
@@ -4871,7 +5000,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 住宅节点会交叉核验 IP 类型、网络归属、ASN、rDNS 与风控信号，只保留通过复核的结果。筛选较严格，因此数量通常少于全量总池。
 
-**判定基准（IPPure 唯一主力）**：以 `my.ippure.com/v1/info`（最多 {IPPURE_MAX_ATTEMPTS} 次自动重试）的 `countryCode`（出口国家）、`isResidential`（是否家宽）、`isBroadcast`（原生/广播）与 `fraudScore`（风险分）为唯一在线权威；仅在连续 {IPPURE_MAX_ATTEMPTS} 次失败时回退至本地离线 MaxMind GeoLite2 与 `Scamalytics` 风险分。确认家宽宽松保留 `fraud < {RES_MAX_FRAUD_SCORE}`，独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {RES_MAX_LATENCY_MS}ms。
+**判定基准（IPPure 唯一主力）**：以 `my.ippure.com/v1/info`（最多 {IPPURE_MAX_ATTEMPTS} 次自动重试）的 `countryCode`（出口国家）、`isResidential`（是否家宽）、`isBroadcast`（原生/广播）与 `fraudScore`（风险分）为唯一在线权威；离线预标与兜底结合本地 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset`（连续 {IPPURE_MAX_ATTEMPTS} 次失败时叠加 `Scamalytics` 风险分）。确认家宽宽松保留 `fraud < {RES_MAX_FRAUD_SCORE}`，独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {RES_MAX_LATENCY_MS}ms。
 
 | 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
 | :--- | :---: | :---: | :---: |
@@ -4911,7 +5040,7 @@ def update_readme(total_count, res_count, airport_count=0):
 | :--- | :--- |
 | **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**预标测活、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
-| **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退本地 MaxMind 离线库与 `Scamalytics`（普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
+| **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；离线预标与兜底结合 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset`（仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退并叠加 `Scamalytics`：普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
 | **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
 | **统一控制台** | SubHub 运行在 Cloudflare Pages，提供搜索、节点预览、二维码导入与受控订阅网关。 |
@@ -5611,6 +5740,7 @@ def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
         return {"shard_ippure_targets": 0, "shard_speed_targets": 0, "shard_speed_ok": 0}
 
     country_reader = asn_reader = None
+    openasn_reader = _open_openasn_db()
     try:
         country_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "Country.mmdb"))
         asn_reader = maxminddb.open_database(os.path.join(RUNTIME_DIR, "ASN.mmdb"))
@@ -5618,6 +5748,7 @@ def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
         pass
 
     try:
+        all_res_asns = _get_all_residential_asns()
         for r in alive_out:
             eip = r.get("exit_ip")
             cc = r.get("exit_country_online")
@@ -5635,7 +5766,7 @@ def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
             r["asn"] = asn
             r["org"] = org or ""
             r["fraud_score"] = -1
-            # 仅做 O(1) CDN 段与 ASN 黑白名单初标 (不跑慢速 rDNS，真实类型由随后 IPPure 唯一权威裁决)
+            # 仅做 O(1) CDN 段、OpenASN 与 ASN 黑白名单初标 (不跑慢速 rDNS，真实类型由随后 IPPure 唯一权威裁决)
             net_t, conf = "unknown", 30
             if eip:
                 try:
@@ -5646,8 +5777,14 @@ def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
                         net_t, conf = "cdn", 95
                     elif isinstance(asn, int) and asn in DATACENTER_ASNS:
                         net_t, conf = "datacenter", 80
-                    elif isinstance(asn, int) and asn in RESIDENTIAL_ASNS:
-                        net_t, conf = "residential", 82
+                    else:
+                        ov = openasn_lookup_verdict(str(eip), openasn_reader)
+                        if ov in ("hosting", "vpn", "enterprise_gateway"):
+                            net_t, conf = "datacenter", 82
+                        elif ov == "mobile":
+                            net_t, conf = "mobile", 78
+                        elif ov == "residential_isp" or (isinstance(asn, int) and asn in all_res_asns):
+                            net_t, conf = "residential", 82
                 except ValueError:
                     pass
             r["net_type"] = net_t
@@ -5657,6 +5794,8 @@ def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
             country_reader.close()
         if asn_reader:
             asn_reader.close()
+        if openasn_reader:
+            openasn_reader.close()
 
     # 1) 过滤明显不可用节点 (MITM / 弱加密 / >2000ms)，其余全部进入本分片 IPPure 全量复核
     ippure_targets = []

@@ -503,14 +503,36 @@ def run_test():
         mv.apply_ippure_info([n_unk], {"isResidential": False, "isBroadcast": True, "fraudScore": 22})
         assert n_unk["net_type"] == "datacenter" and n_unk["fraud_score"] == 22, n_unk
 
-        # _is_residential_asn_ip: CDN/datacenter excluded, residential ASN matched
+        # _is_residential_asn_ip: CDN/datacenter excluded, residential ASN matched + OpenASN + residential-asn-dataset
         class _FakeAsnReader:
             def __init__(self, m): self.m = m
             def get(self, ip): return {"autonomous_system_number": self.m[ip]} if ip in self.m else None
-        fake_r = _FakeAsnReader({"211.72.35.1": 3462, "203.0.113.1": 16509})
+        class _FakeOpenAsnReader:
+            def __init__(self, m): self.m = m
+            def get(self, ip): return {"core_verdict": self.m[ip]} if ip in self.m else None
+        fake_r = _FakeAsnReader({"211.72.35.1": 3462, "203.0.113.1": 16509, "198.51.100.5": 4230})
+        fake_oa = _FakeOpenAsnReader({"198.51.100.10": "residential_isp", "198.51.100.11": "mobile", "211.72.35.1": "hosting", "198.51.100.12": "vpn", "198.51.100.13": "enterprise_gateway"})
         assert mv._is_residential_asn_ip("211.72.35.1", fake_r) is True
         assert mv._is_residential_asn_ip("203.0.113.1", fake_r) is False
         assert mv._is_residential_asn_ip("1.1.1.1", fake_r) is False
+        assert mv._is_residential_asn_ip("198.51.100.10", None, fake_oa) is True
+        assert mv._is_residential_asn_ip("198.51.100.11", None, fake_oa) is True
+        assert mv._is_residential_asn_ip("211.72.35.1", fake_r, fake_oa) is False
+        assert mv._is_residential_asn_ip("198.51.100.12", None, fake_oa) is False
+        assert mv._is_residential_asn_ip("198.51.100.13", None, fake_oa) is False
+        assert mv.openasn_lookup_verdict("::ffff:198.51.100.10", fake_oa) == "residential_isp"
+        assert mv.openasn_lookup_verdict("::198.51.100.10", fake_oa) == ""
+        assert mv.classify_network_type("198.51.100.10", "US", None, "", None, openasn_reader=fake_oa) == ("residential", 82)
+        assert mv.classify_network_type("198.51.100.11", "US", None, "", None, openasn_reader=fake_oa) == ("mobile", 78)
+        assert mv.classify_network_type("198.51.100.12", "US", None, "", None, openasn_reader=fake_oa) == ("datacenter", 82)
+        with _tempfile.TemporaryDirectory() as td_asn:
+            jp = os.path.join(td_asn, "residential-asns.json")
+            with open(jp, "w", encoding="utf-8") as jf:
+                json.dump({"countries": [{"asns": [{"asn": 4230}, {"asn": 174}, {"asn": 3356}]}]}, jf)
+            loaded_extra = mv._load_extra_residential_asns(jp, force_reload=True)
+            assert 4230 in loaded_extra and 174 not in loaded_extra and 3356 not in loaded_extra
+            with _patch.object(mv, "_EXTRA_RES_ASNS_CACHE", loaded_extra):
+                assert mv._is_residential_asn_ip("198.51.100.5", fake_r) is True
 
         # residential_state.json roundtrip + 6-miss eviction
         with _tempfile.TemporaryDirectory() as td:
