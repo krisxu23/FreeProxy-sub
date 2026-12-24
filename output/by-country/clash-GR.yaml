@@ -82,9 +82,31 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇬🇷 希腊 (Greece) 01 ⚡181.6M
-  server: 82.47.179.26
+- name: 🇬🇷 希腊 (Greece) 01 ⚡148.9M
+  server: 82.47.179.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇷 希腊 (Greece) 02 ⚡141.7M
+  server: 82.47.179.17
   port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇷 希腊 (Greece) 03 ⚡59.1M
+  server: 82.47.179.24
+  port: 11371
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -141,7 +163,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇷 希腊 (Greece) 01 ⚡181.6M
+  - 🇬🇷 希腊 (Greece) 01 ⚡148.9M
+  - 🇬🇷 希腊 (Greece) 02 ⚡141.7M
+  - 🇬🇷 希腊 (Greece) 03 ⚡59.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -239,7 +263,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇷 希腊 (Greece) 01 ⚡181.6M
+  - 🇬🇷 希腊 (Greece) 01 ⚡148.9M
+  - 🇬🇷 希腊 (Greece) 02 ⚡141.7M
+  - 🇬🇷 希腊 (Greece) 03 ⚡59.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -253,7 +279,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇷 希腊 (Greece) 01 ⚡181.6M
+  - 🇬🇷 希腊 (Greece) 01 ⚡148.9M
+  - 🇬🇷 希腊 (Greece) 02 ⚡141.7M
+  - 🇬🇷 希腊 (Greece) 03 ⚡59.1M
 rule-providers:
   private:
     type: http
