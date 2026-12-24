@@ -73,7 +73,7 @@ jobs:
           name: prepare-shards
           path: .
 
-      - name: Probe Shard ${{ matrix.shard }}/10 (Mihomo v1.19.34)
+      - name: Probe Shard ${{ matrix.shard }}/10 (Concord v0.1.1+3)
         run: python scripts/main_v2.py --stage probe --shard-index ${{ matrix.shard }} --shard-dir runtime/shards --out runtime/results/result-${{ matrix.shard }}.json.gz
         env:
           PYTHONUNBUFFERED: '1'

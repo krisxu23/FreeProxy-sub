@@ -25,6 +25,7 @@ import re
 import sys
 import gzip
 import json
+import tarfile
 import time
 import base64
 import shutil
@@ -84,7 +85,13 @@ RAW_SOURCE_MAP = {}       # uri -> masked source label (用于按源统计存活
 RES_HINT_RAWS = set()     # 离线 ASN 预标或历史家宽池命中的直连候选 URI
 FUNNEL_STATS = {}         # 只读漏斗埋点，写入 e2e_test_report.json
 
-MIHOMO_VERSION = "v1.19.34"
+CONCORD_VERSION = "v0.1.1+3"
+CONCORD_ASSET_VERSION = "v0.1.1.3"
+CONCORD_SHA256 = {
+    "linux": "2715bc68651ac544b02f5d8c10c9fc4aeac22cd1a024a0367e26f8e483614811",
+    "windows": "3618d6bbd71a27e94e6a42f20c8380a73c7e1ebf645b842fb8c2bbeb53881394",
+}
+MIHOMO_VERSION = CONCORD_VERSION  # 仅保留兼容别名，实际测活内核已切换为 Concord (Rust)
 WORKDIR = os.path.dirname(os.path.abspath(__file__))          # scripts/
 BASEDIR = os.path.dirname(WORKDIR)                              # repo root
 OUTPUT_DIR = os.path.join(BASEDIR, "output")
@@ -92,7 +99,8 @@ COUNTRY_DIR = os.path.join(OUTPUT_DIR, "by-country")
 RESIDENTIAL_COUNTRY_DIR = os.path.join(OUTPUT_DIR, "residential-by-country")
 AIRPORT_COUNTRY_DIR = os.path.join(OUTPUT_DIR, "airport-by-country")
 RUNTIME_DIR = os.path.join(BASEDIR, "runtime")                  # kernels & db
-MIHOMO_BIN = os.path.join(RUNTIME_DIR, "mihomo")
+CONCORD_BIN = os.path.join(RUNTIME_DIR, "concord")
+MIHOMO_BIN = CONCORD_BIN
 VPNGATE_STATE_PATH = os.path.join(OUTPUT_DIR, "vpngate_state.json")
 RESIDENTIAL_STATE_PATH = os.path.join(OUTPUT_DIR, "residential_state.json")
 RESIDENTIAL_STATE_TTL_DAYS = 14
@@ -123,8 +131,8 @@ SPEED_TEST_URLS = [               # 测速端点多路 (实测部分节点商屏
     "https://cachefly.cachefly.net/10mb.test",
 ]
 TRACE_URL = "https://www.cloudflare.com/cdn-cgi/trace"      # warp=on 检测套壳节点
-MAX_WORKERS_TEST    = 384           # 同时 Mihomo 实测节点数 (6 并发批 × 64 节点/批)
-BATCH_PROBES_SIZE   = 64            # 单个 Mihomo 进程承载的并发探测节点数 (减少 4× 进程启停开销)
+MAX_WORKERS_TEST    = 512           # 同时 Concord 实测节点数 (2 并发批 × 256 节点/批)
+BATCH_PROBES_SIZE   = 256           # 单个 Concord 进程承载的并发探测节点数 (坏节点隔离不炸整批)
 MAX_WORKERS_FETCH   = 8
 MAX_WORKERS_CLASSIFY = 32
 IP_INTEL_CACHE_TTL  = 86400         # IP 情报本地缓存有效期 (秒)
@@ -562,29 +570,58 @@ def download_file(url: str, dest: str, timeout: int = 300, retries: int = 3):
     raise RuntimeError(f"下载最终失败 ({mirrors[0]}): {last_err}")
 
 
+def _sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest().lower()
+
+
 def setup_environment():
-    print("[*] 准备 Mihomo 内核与 GeoLite2 离线数据库 ...")
+    print("[*] 准备 Concord 测活内核 (Rust) 与 GeoLite2 离线数据库 ...")
     os.makedirs(RUNTIME_DIR, exist_ok=True)
 
-    # --- Mihomo (>= 1.19.34, 原生支持 openvpn + listeners + dialer-proxy) ---
-    exe = MIHOMO_BIN + (".exe" if os.name == "nt" else "")
+    # --- Concord (Rust, 单节点异常仅警告跳过不炸整批；导出 YAML 仍 100% 兼容 Mihomo/Clash) ---
+    exe = CONCORD_BIN + (".exe" if os.name == "nt" else "")
     if not os.path.exists(exe) or os.path.getsize(exe) < 1024:
         system = "windows" if os.name == "nt" else "linux"
-        ext = "zip" if system == "windows" else "gz"
-        url = (f"https://github.com/MetaCubeX/mihomo/releases/download/"
-               f"{MIHOMO_VERSION}/mihomo-{system}-amd64-{MIHOMO_VERSION}.{ext}")
-        archive = os.path.join(RUNTIME_DIR, f"mihomo.{ext}")
+        if system == "windows":
+            asset = f"concord-{CONCORD_ASSET_VERSION}-x86_64-pc-windows-msvc.zip"
+        else:
+            asset = f"concord-{CONCORD_ASSET_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+        tag_enc = urllib.parse.quote(CONCORD_VERSION, safe="")
+        url = f"https://github.com/concord-net/concord/releases/download/{tag_enc}/{asset}"
+        archive = os.path.join(RUNTIME_DIR, asset)
         download_file(url, archive)
+        expected_sha = CONCORD_SHA256[system]
+        actual_sha = _sha256_file(archive)
+        if actual_sha != expected_sha:
+            try:
+                os.remove(archive)
+            except OSError:
+                pass
+            raise RuntimeError(f"Concord 压缩包 SHA256 校验失败: got={actual_sha}, expected={expected_sha}")
         if system == "windows":
             with zipfile.ZipFile(archive) as z:
-                for name in z.namelist():
-                    if name.endswith(".exe"):
-                        with z.open(name) as src, open(exe, "wb") as dst:
-                            shutil.copyfileobj(src, dst)
-                        break
+                target = next((n for n in z.namelist() if os.path.basename(n).lower() == "concord.exe"), None)
+                if not target:
+                    raise RuntimeError("Concord zip 中未找到 concord.exe")
+                with z.open(target) as src, open(exe, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
         else:
-            with gzip.open(archive, "rb") as src, open(exe, "wb") as dst:
-                shutil.copyfileobj(src, dst)
+            with tarfile.open(archive, "r:gz") as tf:
+                member = next(
+                    (m for m in tf.getmembers() if m.isfile() and os.path.basename(m.name) in ("concord", f"concord-{CONCORD_ASSET_VERSION}-x86_64-unknown-linux-gnu")),
+                    None,
+                )
+                if not member:
+                    raise RuntimeError("Concord tar.gz 中未找到 concord 可执行文件")
+                src = tf.extractfile(member)
+                if src is None:
+                    raise RuntimeError("无法读取 Concord tar.gz 成员内容")
+                with src, open(exe, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
         os.chmod(exe, 0o755)
         try:
             os.remove(archive)
@@ -592,16 +629,13 @@ def setup_environment():
             pass
     # 校验内核可运行且版本匹配
     try:
-        ver = subprocess.run([exe, "-v"], capture_output=True, text=True, timeout=20)
+        ver = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=20)
         if ver.returncode != 0:
-            raise RuntimeError(f"mihomo -v 退出码异常: {ver.returncode}")
-        first = (ver.stdout or "").splitlines()[0].strip() if ver.stdout else "?"
-        expected_ver = MIHOMO_VERSION.lstrip("v")
-        if expected_ver not in first:
-            print(f"[!] 警告: 现有 Mihomo 版本 ({first}) 与目标 {MIHOMO_VERSION} 不一致")
-        print(f"[+] Mihomo 内核就绪: {first}")
+            raise RuntimeError(f"concord --version 退出码异常: {ver.returncode}")
+        first = (ver.stdout or ver.stderr or "").splitlines()[0].strip() or "?"
+        print(f"[+] Concord 内核就绪: {first}")
     except Exception as e:
-        print(f"[!] Mihomo 内核无法运行: {e}")
+        print(f"[!] Concord 内核无法运行: {e}")
         raise
 
     # --- GeoLite2 数据库 ---
@@ -2047,27 +2081,43 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
     }
 
 
-def _wait_ports_ready(proc, ports: list, timeout: float = 6.0) -> bool:
+def _wait_ready_ports(proc, ports: list, timeout: float = 6.0, settle_sec: float = 2.0) -> list:
+    """等待 SOCKS 端口就绪；兼容 Concord 跳过单个畸形节点（部分就绪稳定 settle_sec 后立即放行）。"""
+    if not ports:
+        return []
     deadline = time.time() + timeout
     pending = list(ports)
+    ready = []
+    last_ready_change = None
     while time.time() < deadline and pending:
         if proc.poll() is not None:
-            return False
+            return ready
         next_pending = []
+        newly_ready = 0
         for p in pending:
             try:
                 with socket.create_connection(("127.0.0.1", p), timeout=0.35):
-                    pass
+                    ready.append(p)
+                    newly_ready += 1
             except Exception:
                 next_pending.append(p)
+        if newly_ready:
+            last_ready_change = time.time()
         pending = next_pending
-        if pending:
-            time.sleep(0.12)
-    return len(pending) == 0
+        if not pending:
+            break
+        if ready and last_ready_change is not None and (time.time() - last_ready_change) >= settle_sec:
+            break
+        time.sleep(0.12)
+    return ready
+
+
+def _wait_ports_ready(proc, ports: list, timeout: float = 6.0) -> bool:
+    return len(_wait_ready_ports(proc, ports, timeout=timeout)) == len(ports)
 
 
 def _mihomo_exe() -> str:
-    return MIHOMO_BIN + (".exe" if os.name == "nt" else "")
+    return CONCORD_BIN + (".exe" if os.name == "nt" else "")
 
 
 def _check_mihomo_cfg(exe: str, cfg_path: str, home_dir: str, timeout: int = 15) -> bool:
@@ -2084,7 +2134,7 @@ def _check_mihomo_cfg(exe: str, cfg_path: str, home_dir: str, timeout: int = 15)
 
 def _start_mihomo(exe: str, cfg_path: str, home_dir: str):
     return subprocess.Popen(
-        [exe, "-d", home_dir, "-f", cfg_path],
+        [exe, "run", "-d", home_dir, "-f", cfg_path],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         creationflags=(subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0),
     )
@@ -2180,11 +2230,14 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
     proc = None
     try:
         proc = _start_mihomo(exe, cfg_path, home_dir)
-        wait_sec = 14.0 if len(items) >= 32 else 10.0
-        if not _wait_ports_ready(proc, active_ports, timeout=wait_sec):
-            raise RuntimeError("batch mihomo ports not ready")
+        wait_sec = 12.0 if len(items) >= 64 else 8.0
+        ready_ports = _wait_ready_ports(proc, active_ports, timeout=wait_sec)
+        if not ready_ports:
+            raise RuntimeError("batch concord ports not ready")
+        if len(ready_ports) < len(active_ports):
+            FUNNEL_STATS["concord_skipped_ports"] = FUNNEL_STATS.get("concord_skipped_ports", 0) + (len(active_ports) - len(ready_ports))
         results = []
-        pairs = [(port_to_item[p], p) for p in active_ports if p in port_to_item]
+        pairs = [(port_to_item[p], p) for p in ready_ports if p in port_to_item]
         with ThreadPoolExecutor(max_workers=len(pairs)) as sub_ex:
             for r in sub_ex.map(lambda pair: _probe_via_socks(pair[0], pair[1], fast_liveness=fast_liveness), pairs):
                 if r:
@@ -3404,10 +3457,12 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                     node["speed_probe_failed"] = True
                 continue
             proc = _start_mihomo(exe, cfg_path, home_dir)
-            if not _wait_ports_ready(proc, active_ports, timeout=8.0):
+            ready_ports = _wait_ready_ports(proc, active_ports, timeout=8.0)
+            if not ready_ports:
                 for node in batch:
                     node["speed_probe_failed"] = True
                 continue
+            ready_set = set(ready_ports)
 
             def _speed_one(pair):
                 node, sport = pair
@@ -3451,10 +3506,9 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                 else:
                     node["speed_probe_failed"] = True
 
-            pairs = [(n, p) for n, p in zip(batch, ports) if p in set(active_ports)]
-            active_set = set(active_ports)
+            pairs = [(n, p) for n, p in zip(batch, ports) if p in ready_set]
             for n, p in zip(batch, ports):
-                if p not in active_set:
+                if p not in ready_set:
                     n["speed_probe_failed"] = True
             with ThreadPoolExecutor(max_workers=min(SPEED_PROBE_WORKERS, len(pairs))) as ex:
                 list(ex.map(_speed_one, pairs))
@@ -3580,8 +3634,10 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
             if not _check_mihomo_cfg(exe, cfg_path, home_dir, timeout=15):
                 continue
             proc = _start_mihomo(exe, cfg_path, home_dir)
-            if not _wait_ports_ready(proc, active_ports, timeout=8.0):
+            ready_ports = _wait_ready_ports(proc, active_ports, timeout=8.0)
+            if not ready_ports:
                 continue
+            ready_set = set(ready_ports)
 
             def _fetch_one(item):
                 key, _rep, sport = item
@@ -3601,7 +3657,7 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                         time.sleep(0.4)
                 return key, None
 
-            items = [(k, n, p) for (k, n), p in zip(batch, ports) if p in active_set]
+            items = [(k, n, p) for (k, n), p in zip(batch, ports) if p in ready_set]
             with ThreadPoolExecutor(max_workers=min(IPPURE_WORKERS, len(items))) as ex:
                 for key, info in ex.map(_fetch_one, items):
                     if not info:
@@ -3653,8 +3709,10 @@ def probe_residential_ai_unlock(residential_nodes: list):
             if not _check_mihomo_cfg(exe, cfg_path, home_dir, timeout=15):
                 continue
             proc = _start_mihomo(exe, cfg_path, home_dir)
-            if not _wait_ports_ready(proc, active_ports, timeout=8.0):
+            ready_ports = _wait_ready_ports(proc, active_ports, timeout=8.0)
+            if not ready_ports:
                 continue
+            ready_set = set(ready_ports)
 
             def _check_one(pair):
                 node, sport = pair
@@ -3712,7 +3770,7 @@ def probe_residential_ai_unlock(residential_nodes: list):
                     pass
                 node["ai_tags"] = tags
 
-            pairs = [(n, p) for n, p in zip(targets, ports) if p in set(active_ports)]
+            pairs = [(n, p) for n, p in zip(targets, ports) if p in ready_set]
             with ThreadPoolExecutor(max_workers=min(8, len(pairs))) as ex:
                 list(ex.map(_check_one, pairs))
         except Exception:
@@ -4732,7 +4790,7 @@ def update_readme(total_count, res_count, airport_count=0):
 [![节点总数](https://img.shields.io/badge/NODES-{total_count}-22c55e?style=flat-square&logo=githubactions&logoColor=white)](#-全部节点总订阅)
 [![更新流水线](https://img.shields.io/github/actions/workflow/status/{repo_name}/update.yml?branch=main&label=UPDATE&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/{repo_name}/actions/workflows/update.yml)
 [![机场订阅池](https://img.shields.io/github/actions/workflow/status/{repo_name}/airport.yml?branch=main&label=AIRPORT%20POOL&style=flat-square&logo=telegram&logoColor=white)](https://github.com/{repo_name}/actions/workflows/airport.yml)
-[![Mihomo](https://img.shields.io/badge/KERNEL-Mihomo%20{MIHOMO_VERSION}-3b82f6?style=flat-square)](https://github.com/MetaCubeX/mihomo)
+[![Concord](https://img.shields.io/badge/KERNEL-Concord%20v0.1.1%2B3-3b82f6?style=flat-square)](https://github.com/concord-net/concord)
 
 **连续双探针真测活 · ≥ {MIN_SPEED_MBPS:g} Mbps 全量实测速 · IPPure 原生家宽主审 · 机场订阅自动发现**
 
@@ -4835,7 +4893,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 Mihomo {MIHOMO_VERSION} 按 **{BATCH_PROBES_SIZE} 节点/批** 建立真实代理隧道（异常时二分隔离坏节点），前置零成本离线 `ASN.mmdb` 家宽预标与跨轮 `residential_state.json` 记忆池（放宽 TCP/二击超时并豁免阶段 B `70KB/s` 盲杀）；对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}）。 |
+| **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 建立真实代理隧道（坏节点警告跳过不炸整批，导出配置仍 100% 兼容 Mihomo/Clash），前置零成本离线 `ASN.mmdb` 家宽预标与跨轮 `residential_state.json` 记忆池（放宽 TCP/二击超时并豁免阶段 B `70KB/s` 盲杀）；对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}）。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
 | **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退本地 MaxMind 离线库与 `Scamalytics`（普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |

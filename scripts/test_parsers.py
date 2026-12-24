@@ -430,7 +430,7 @@ def run_test():
              _patch.object(mv, "_alloc_socks_port", return_value=51234), \
              _patch.object(mv, "_check_mihomo_cfg", return_value=True), \
              _patch.object(mv, "_start_mihomo", return_value=object()), \
-             _patch.object(mv, "_wait_ports_ready", return_value=True), \
+             _patch.object(mv, "_wait_ready_ports", side_effect=lambda proc, ports, **kw: list(ports)), \
              _patch.object(mv, "_stop_mihomo", return_value=None), \
              _patch.object(mv, "get_probe_session", return_value=_FakeSess()), \
              _patch.object(mv.time, "sleep", return_value=None):
@@ -473,7 +473,18 @@ def run_test():
     try:
         assert len(mv.SOURCE_URLS) >= 12 and len(mv.SOURCE_DIRECTORY_URLS) >= 1
         assert any(u.endswith("all-nodes.txt.gz") for u in mv.SOURCE_URLS)
-        assert mv.BATCH_PROBES_SIZE == 64 and mv.RES_SPEED_PROBE_TIMEOUT == 6.0
+        assert mv.CONCORD_VERSION == "v0.1.1+3" and len(mv.CONCORD_SHA256["linux"]) == 64
+        assert mv.BATCH_PROBES_SIZE == 256 and mv.RES_SPEED_PROBE_TIMEOUT == 6.0
+
+        # _wait_ready_ports tolerates partial readiness (Concord skips bad node without failing batch)
+        class _FakeProc:
+            def poll(self): return None
+        with _patch.object(mv.socket, "create_connection", side_effect=lambda addr, timeout=None: _FakeCM() if addr[1] == 51001 else (_ for _ in ()).throw(ConnectionRefusedError())):
+            class _FakeCM:
+                def __enter__(self): return self
+                def __exit__(self, *a): return False
+            rp = mv._wait_ready_ports(_FakeProc(), [51001, 51002], timeout=1.0, settle_sec=0.05)
+        assert rp == [51001], f"expected partial ready [51001], got {rp}"
 
         # apply_ippure_info: unknown + isResidential=False -> datacenter
         n_unk = {"net_type": "unknown", "confidence": 30, "fraud_score": -1}

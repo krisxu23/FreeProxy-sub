@@ -50,7 +50,7 @@ export function PipelineBanner({ data, linkMode, onNavigate, onOpenCommand }: Pi
             <p className="text-xs sm:text-sm text-[var(--fg-muted)] max-w-xl leading-relaxed">
               单仓融合 <span className="font-mono text-[var(--fg)]">ProxyNodeHub</span> 广域发现、
               <span className="font-mono text-[var(--fg)]">airport/</span> 自动注册与{' '}
-              <span className="font-mono text-[var(--fg)]">Mihomo v1.19.34</span> 全协议真测，
+              <span className="font-mono text-[var(--fg)]">Concord v0.1.1+3</span> 全协议真测，
               覆盖 <span className="font-semibold text-[var(--fg)]">{data.tables.country.length}</span> 个地区，
               严筛 <span className="font-semibold text-[var(--ok)]">{totals.residential}</span> 条家宽与{' '}
               <span className="font-semibold text-[var(--cyan)]">{totals.airport}</span> 条机场专线。

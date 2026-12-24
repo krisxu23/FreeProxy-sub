@@ -10,7 +10,7 @@
 [![节点总数](https://img.shields.io/badge/NODES-1642-22c55e?style=flat-square&logo=githubactions&logoColor=white)](#-全部节点总订阅)
 [![更新流水线](https://img.shields.io/github/actions/workflow/status/krisxu23/FreeProxy-sub/update.yml?branch=main&label=UPDATE&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/krisxu23/FreeProxy-sub/actions/workflows/update.yml)
 [![机场订阅池](https://img.shields.io/github/actions/workflow/status/krisxu23/FreeProxy-sub/airport.yml?branch=main&label=AIRPORT%20POOL&style=flat-square&logo=telegram&logoColor=white)](https://github.com/krisxu23/FreeProxy-sub/actions/workflows/airport.yml)
-[![Mihomo](https://img.shields.io/badge/KERNEL-Mihomo%20v1.19.34-3b82f6?style=flat-square)](https://github.com/MetaCubeX/mihomo)
+[![Concord](https://img.shields.io/badge/KERNEL-Concord%20v0.1.1%2B3-3b82f6?style=flat-square)](https://github.com/concord-net/concord)
 
 **连续双探针真测活 · ≥ 20 Mbps 全量实测速 · IPPure 原生家宽主审 · 机场订阅自动发现**
 
@@ -212,7 +212,7 @@ https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 Mihomo v1.19.34 按 **64 节点/批** 建立真实代理隧道（异常时二分隔离坏节点），前置零成本离线 `ASN.mmdb` 家宽预标与跨轮 `residential_state.json` 记忆池（放宽 TCP/二击超时并豁免阶段 B `70KB/s` 盲杀）；对全部通过硬过滤的候选执行 30 MB / 3.5s（家宽 6.0s 多源重试）统一实测速（无 Top N 截断，16 并发 / 默认不限时跑完为止）。 |
+| **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 **Concord v0.1.1+3 (Rust)** 按 **256 节点/批** 建立真实代理隧道（坏节点警告跳过不炸整批，导出配置仍 100% 兼容 Mihomo/Clash），前置零成本离线 `ASN.mmdb` 家宽预标与跨轮 `residential_state.json` 记忆池（放宽 TCP/二击超时并豁免阶段 B `70KB/s` 盲杀）；对全部通过硬过滤的候选执行 30 MB / 3.5s（家宽 6.0s 多源重试）统一实测速（无 Top N 截断，16 并发 / 默认不限时跑完为止）。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ 20 Mbps、中位延迟 ≤ 800ms、`fraud < 70` 且信任 TLS；稀缺家宽独立门槛 ≥ 0.5 Mbps、≤ 2000ms、`fraud < 90`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
 | **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 3 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；仅对连续 3 次失败的极少数节点回退本地 MaxMind 离线库与 `Scamalytics`（普通/机场剔除 `fraud ≥ 70`，家宽仅剔除 `fraud ≥ 90`）。 |
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
