@@ -61,8 +61,8 @@ export function formatRelativeTime(iso: string): string {
 }
 
 export const RESIDENTIAL_SIGNALS = [
-  { step: '01', title: '多源联邦与反转漏斗', desc: '聚合多路公开订阅与动态源目录，前置离线 ASN.mmdb 家宽预标与跨轮家宽记忆池，64 节点/批二分容错双 HTTPS 测活。' },
-  { step: '02', title: '全量统一实测速', desc: '无 Top N 截断，30 MB / 3.5s（家宽 6.0s 多源重试）/ 10 并发测速（家宽 → 机场 → 普通优先，默认不限时跑完为止）。' },
+  { step: '01', title: '10 分片并发与反转漏斗', desc: '聚合多路订阅与全量 gzip 归档，切分 10 台 Runner 并行预检与双 HTTPS 测活（前置 ASN.mmdb 预标与跨轮家宽记忆池）。' },
+  { step: '02', title: '全量统一实测速', desc: '无 Top N 截断，30 MB / 3.5s（家宽 6.0s 多源重试）/ 16 并发测速（家宽 → 机场 → 普通优先，默认不限时跑完为止）。' },
   { step: '03', title: 'IPPure 主权威复核', desc: '经代理调用 my.ippure.com/v1/info（最多 3 次重试），以 countryCode / isResidential / isBroadcast / fraudScore 为准。' },
   { step: '04', title: '分池严筛门槛', desc: '普通/机场 ≥20 Mbps、≤800ms、fraud<70 且禁 ⚠TLS；稀缺家宽 ≥0.5 Mbps、≤2000ms、fraud<90（防 MITM 的 ⚠TLS 后排）。' },
   { step: '05', title: '离线与风险兜底', desc: '仅在 IPPure 连续 3 次失败时，回退本地 MaxMind GeoLite2（Country/ASN.mmdb）与 Scamalytics 风险分。' },

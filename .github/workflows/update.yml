@@ -12,10 +12,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-
+    timeout-minutes: 15
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -28,22 +27,110 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
 
       - name: Install Dependencies
-        run: |
-          pip install -r scripts/requirements.txt
+        run: pip install -r scripts/requirements.txt
 
-      - name: Run Real-Prober and Classifier (Mihomo v1.19.34 全协议)
-        run: |
-          python scripts/main_v2.py
+      - name: Fetch, Deduplicate & Split into 10 Shards
+        run: python scripts/main_v2.py --stage prepare --shards 10 --shard-dir runtime/shards
         env:
           PYTHONUNBUFFERED: '1'
-          # 停用 VPN Gate OpenVPN 链式节点，仅保留常规直连协议节点
           FREESUB_ENABLE_VPNGATE: '0'
-          # 可选：额外补充外部机场源（默认已自动直读本地 output/airport-pool/subscribes.txt）
           FREESUB_AIRPORT_SOURCE_URLS: ${{ secrets.FREESUB_AIRPORT_SOURCE_URLS }}
 
+      - name: Upload Prepared Shards
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepare-shards
+          path: |
+            runtime/shards/
+            output/sources_health.json
+          retention-days: 1
+
+  probe-shard:
+    needs: [prepare]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install Dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Download Prepared Shards
+        uses: actions/download-artifact@v4
+        with:
+          name: prepare-shards
+          path: .
+
+      - name: Probe Shard ${{ matrix.shard }}/10 (Mihomo v1.19.34)
+        run: python scripts/main_v2.py --stage probe --shard-index ${{ matrix.shard }} --shard-dir runtime/shards --out runtime/results/result-${{ matrix.shard }}.json.gz
+        env:
+          PYTHONUNBUFFERED: '1'
+          FREESUB_ENABLE_VPNGATE: '0'
+          FREESUB_SHARD_BUDGET_SEC: '1500'
+
+      - name: Upload Shard Result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-result-${{ matrix.shard }}
+          path: |
+            runtime/results/result-${{ matrix.shard }}.json.gz
+            runtime/results/result-${{ matrix.shard }}.json.gz.meta.json
+          retention-days: 1
+          if-no-files-found: ignore
+
+  merge-export:
+    needs: [prepare, probe-shard]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install Dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Download Prepared Metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: prepare-shards
+          path: .
+
+      - name: Download All Shard Results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: probe-result-*
+          path: runtime/results
+          merge-multiple: false
+
+      - name: Merge, IPPure, Speed Probe & Export
+        run: python scripts/main_v2.py --stage merge --shard-dir runtime/shards --results-dir runtime/results
+        env:
+          PYTHONUNBUFFERED: '1'
+          FREESUB_ENABLE_VPNGATE: '0'
+
       - name: Verify Generated Subscription Outputs
-        run: |
-          python scripts/main_v2.py --verify-output
+        run: python scripts/main_v2.py --verify-output
 
       - name: Upload test artifacts (调试用, 7天保留)
         uses: actions/upload-artifact@v4

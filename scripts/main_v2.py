@@ -143,7 +143,7 @@ SPEED_PROBE_TOP_N     = 0           # 0 = 不截断，对全部通过硬过滤�
 SPEED_PROBE_BYTES     = 30_000_000  # 30MB 高上限 (3.5s 内不限速，可实测 60-100+ Mbps)
 SPEED_PROBE_TIMEOUT   = 3.5         # 单节点实测速窗口 (秒)
 RES_SPEED_PROBE_TIMEOUT = 6.0       # 稀缺家宽候选实测速窗口 (秒，多源重试降低误杀)
-SPEED_PROBE_WORKERS   = 10          # 并发测速上限 (兼顾吞吐与 Runner 网卡稳定)
+SPEED_PROBE_WORKERS   = 16          # 并发测速上限 (兼顾吞吐与 Runner 网卡稳定)
 SPEED_PROBE_BUDGET_SEC = int(os.environ.get("FREESUB_SPEED_PROBE_BUDGET_SEC", "0"))  # 0 = 不限时，跑完为止
 IPPURE_INFO_URL       = "https://my.ippure.com/v1/info"
 IPPURE_TIMEOUT        = 5.0
@@ -2142,6 +2142,7 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
         return [r] if r else []
 
     def _fallback_split():
+        FUNNEL_STATS["batch_bisect_fallbacks"] = FUNNEL_STATS.get("batch_bisect_fallbacks", 0) + 1
         if len(items) > 8:
             mid = len(items) // 2
             return (
@@ -3375,7 +3376,7 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
     ]
     res_id_set = {id(n) for n in residential_nodes}
     print(f"[*] 全量节点统一实测速 (≤{SPEED_PROBE_BYTES // 1_000_000}MB / {SPEED_PROBE_TIMEOUT:.1f}s, 家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试 / 并发={SPEED_PROBE_WORKERS}): {len(candidates)} 个 ...")
-    batch_size = min(12, len(candidates))
+    batch_size = min(16, len(candidates))
     budget_hit = False
     for i in range(0, len(candidates), batch_size):
         if deadline_ts and time.time() >= deadline_ts:
@@ -4834,7 +4835,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | 由 Mihomo {MIHOMO_VERSION} 按 **{BATCH_PROBES_SIZE} 节点/批** 建立真实代理隧道（异常时二分隔离坏节点），前置零成本离线 `ASN.mmdb` 家宽预标与跨轮 `residential_state.json` 记忆池（放宽 TCP/二击超时并豁免阶段 B `70KB/s` 盲杀）；对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}）。 |
+| **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 Mihomo {MIHOMO_VERSION} 按 **{BATCH_PROBES_SIZE} 节点/批** 建立真实代理隧道（异常时二分隔离坏节点），前置零成本离线 `ASN.mmdb` 家宽预标与跨轮 `residential_state.json` 记忆池（放宽 TCP/二击超时并豁免阶段 B `70KB/s` 盲杀）；对全部通过硬过滤的候选执行 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）统一实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}）。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
 | **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退本地 MaxMind 离线库与 `Scamalytics`（普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
@@ -5354,6 +5355,434 @@ def main():
     print(f"国家 Top10: {top_c}")
 
 
+def _prepare_candidates_pipeline():
+    """共享的抓取 → 解析 → 完整指纹去重 → 分层队列编排逻辑 (单机与分片 prepare 共用)。"""
+    global AIRPORT_KEYS, RES_HINT_RAWS
+    raw_nodes = fetch_raw_nodes()
+    candidates = []
+    parse_fail = 0
+    for uri in raw_nodes:
+        parsed = parse_node_uri(uri)
+        if not parsed:
+            parse_fail += 1
+            continue
+        outbound, server, port, proto = parsed
+        if BLACKLIST_NAME_HINTS.search(urllib.parse.unquote(uri.split("#", 1)[-1] if "#" in uri else "")):
+            continue
+        candidates.append((uri, outbound, server, port, proto))
+
+    seen_keys, deduped, key_by_raw, dup_count = {}, [], {}, 0
+    for item in candidates:
+        uri, outbound, server, port, proto = item
+        key = (server.lower() if server else "", port, proto, cred_fingerprint(outbound, proto))
+        if key in seen_keys:
+            seen_keys[key].append(uri)
+            dup_count += 1
+        else:
+            seen_keys[key] = [uri]
+            key_by_raw[uri] = key
+            deduped.append(item)
+    if dup_count:
+        print(f"[*] 测前去重(完整指纹): {len(candidates)} → {len(deduped)} (剔除重复 {dup_count} — 结果将回填)")
+    AIRPORT_KEYS = {k for k, uris in seen_keys.items() if any(u in AIRPORT_RAW_URIS for u in uris)}
+    if AIRPORT_KEYS:
+        print(f"[*] 机场来源标记(去重后): {len(AIRPORT_KEYS)} 个唯一节点 (总合计仍包含全部节点)")
+    candidates = deduped
+
+    proto_stat = {}
+    for _, _, _, _, p in candidates:
+        proto_stat[p] = proto_stat.get(p, 0) + 1
+    print(f"[*] 解析成功(去重后): {len(candidates)} | 失败 {parse_fail} | 协议分布 {proto_stat}")
+
+    res_state = load_residential_state(RESIDENTIAL_STATE_PATH)
+    res_state_keys = set()
+    for sk in res_state.keys():
+        parts = sk.split("|", 3)
+        if len(parts) == 4:
+            res_state_keys.add((parts[0], int(parts[1]) if parts[1].isdigit() else 0, parts[2], parts[3]))
+
+    prev_alive_keys = set()
+    prev_v2 = os.path.join(OUTPUT_DIR, "v2ray.txt")
+    if os.path.exists(prev_v2):
+        try:
+            with open(prev_v2, "r", encoding="utf-8") as f:
+                for u in extract_nodes_from_text(f.read()):
+                    p = parse_node_uri(u)
+                    if p:
+                        ob, srv, pt, pr = p
+                        prev_alive_keys.add(((srv or "").lower(), pt, pr, cred_fingerprint(ob, pr)))
+        except Exception:
+            pass
+
+    tier_res_prev, tier_live, tier_airport, tier_vpngate, tier_hot, tier_rest = [], [], [], [], [], []
+    for it in candidates:
+        k = key_by_raw.get(it[0])
+        if k in res_state_keys:
+            RES_HINT_RAWS.add(it[0])
+            tier_res_prev.append(it)
+        elif k in prev_alive_keys:
+            tier_live.append(it)
+        elif k in AIRPORT_KEYS or it[0] in AIRPORT_RAW_URIS:
+            tier_airport.append(it)
+        elif it[4] == "openvpn":
+            tier_vpngate.append(it)
+        elif len(seen_keys.get(k, ())) >= 2:
+            tier_hot.append(it)
+        else:
+            tier_rest.append(it)
+    tier_hot.sort(key=lambda it: len(seen_keys.get(key_by_raw.get(it[0]), ())), reverse=True)
+    if len(tier_rest) > 1:
+        shift = (datetime.now(timezone.utc).hour * 5000) % len(tier_rest)
+        tier_rest = tier_rest[shift:] + tier_rest[:shift]
+    priority_raws = {it[0] for it in (tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot)}
+    ordered = tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_rest
+    print(f"[*] 探测队列编排: 历史家宽 {len(tier_res_prev)} → 上轮活池 {len(tier_live)} → 机场专线 {len(tier_airport)} → VPN Gate {len(tier_vpngate)} → 多源热门 {len(tier_hot)} → 轮转增量 {len(tier_rest)}")
+    return raw_nodes, ordered, seen_keys, key_by_raw, priority_raws, parse_fail
+
+
+def _key_to_str(key_tuple) -> str:
+    srv, pt, pr, fp = key_tuple
+    return f"{srv}|{pt}|{pr}|{fp}"
+
+
+def _write_json_gz(path: str, payload) -> None:
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    tmp = f"{path}.tmp.{os.getpid()}"
+    with gzip.open(tmp, "wt", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
+def _read_json_gz(path: str):
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
+    """阶段1 (CI prepare): 统一抓取、严格去重、分层编排并轮询切分为 N 片 gzip 分片。"""
+    global RES_HINT_RAWS, FUNNEL_STATS
+    RES_HINT_RAWS = set()
+    FUNNEL_STATS = {}
+    t_start = time.time()
+    shard_count = max(1, int(shard_count))
+    print(f"==== 分片准备阶段 prepare · {shard_count} 片 · {datetime.now(timezone.utc).isoformat()} ====")
+    ensure_directories()
+    os.makedirs(shard_dir, exist_ok=True)
+
+    raw_nodes, candidates, seen_keys, key_by_raw, priority_raws, parse_fail = _prepare_candidates_pipeline()
+    if not candidates:
+        raise RuntimeError("无可测节点 (订阅源全部失效?) — 终止分片任务以保护线上 output")
+
+    src_list = []
+    src_idx_map = {}
+    def _src_id(uri: str) -> int:
+        s = RAW_SOURCE_MAP.get(uri) or ""
+        if not s:
+            return -1
+        idx = src_idx_map.get(s)
+        if idx is None:
+            idx = len(src_list)
+            src_idx_map[s] = idx
+            src_list.append(s)
+        return idx
+
+    shards = [[] for _ in range(shard_count)]
+    for i, (uri, ob, srv, pt, pr) in enumerate(candidates):
+        k = key_by_raw.get(uri)
+        is_air = bool(uri in AIRPORT_RAW_URIS or (k and k in AIRPORT_KEYS))
+        shards[i % shard_count].append([
+            uri, ob, srv, pt, pr,
+            1 if uri in RES_HINT_RAWS else 0,
+            1 if uri in priority_raws else 0,
+            1 if is_air else 0,
+            _src_id(uri),
+        ])
+
+    for si, items in enumerate(shards):
+        _write_json_gz(os.path.join(shard_dir, f"shard-{si}.json.gz"), items)
+
+    # 仅存储有重复的 extra URI，供 merge 阶段精确回填 (避免冗余体积)
+    dedup_extra = {}
+    for k, uris in seen_keys.items():
+        if len(uris) > 1:
+            dedup_extra[_key_to_str(k)] = uris[1:]
+
+    raw_source_counts = {}
+    for u in raw_nodes:
+        s = RAW_SOURCE_MAP.get(u)
+        if s:
+            raw_source_counts[s] = raw_source_counts.get(s, 0) + 1
+
+    meta = {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "shard_count": shard_count,
+        "raw_count": len(raw_nodes),
+        "parse_fail": parse_fail,
+        "deduped_count": len(candidates),
+        "sources": src_list,
+        "raw_source_counts": raw_source_counts,
+        "dedup_extra": dedup_extra,
+        "prepare_elapsed_sec": round(time.time() - t_start, 2),
+    }
+    _write_json_gz(os.path.join(shard_dir, "meta.json.gz"), meta)
+    print(f"[+] prepare 完成 ({meta['prepare_elapsed_sec']}s): {len(candidates)} 唯一节点已均分至 {shard_count} 片 ({len(shards[0])} 条/片)")
+
+
+def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
+    """阶段2 (CI probe-shard): 单台 Runner 并发预检与测活指定分片，仅输出存活结果。"""
+    global RES_HINT_RAWS, FUNNEL_STATS
+    RES_HINT_RAWS = set()
+    FUNNEL_STATS = {}
+    t_start = time.time()
+    shard_path = os.path.join(shard_dir, f"shard-{shard_index}.json.gz")
+    if not os.path.isfile(shard_path):
+        raise FileNotFoundError(f"分片文件不存在: {shard_path}")
+    print(f"==== 分片测活阶段 probe · shard {shard_index} · {datetime.now(timezone.utc).isoformat()} ====")
+    ensure_directories()
+    setup_environment()
+
+    raw_items = _read_json_gz(shard_path)
+    candidates = []
+    priority_raws = set()
+    meta_by_raw = {}
+    for row in raw_items:
+        uri, ob, srv, pt, pr, is_rh, is_pri, is_air, src_id = row
+        candidates.append((uri, ob, srv, int(pt), pr))
+        if is_rh:
+            RES_HINT_RAWS.add(uri)
+        if is_pri:
+            priority_raws.add(uri)
+        meta_by_raw[uri] = (bool(is_air), int(src_id))
+
+    candidates = prefilter_candidates(candidates, priority_raws=priority_raws)
+    shard_budget_sec = int(os.environ.get("FREESUB_SHARD_BUDGET_SEC", str(25 * 60)))
+    deadline_ts = _budget_deadline(shard_budget_sec, t_start)
+    results = run_liveness_test(candidates, deadline_ts=deadline_ts, priority_raws=priority_raws)
+
+    alive_out = []
+    for r in results:
+        if not (r.get("alive") and not r.get("is_stalled")):
+            continue
+        uri = r.get("raw") or ""
+        is_air, src_id = meta_by_raw.get(uri, (False, -1))
+        rec = dict(r)
+        rec["is_airport"] = is_air
+        rec["src_id"] = src_id
+        rec["is_res_hint"] = (uri in RES_HINT_RAWS)
+        alive_out.append(rec)
+
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    _write_json_gz(out_path, alive_out)
+    meta_out = out_path + ".meta.json"
+    shard_meta = {
+        "shard_index": shard_index,
+        "input_count": len(raw_items),
+        "prefilter_passed": len(candidates),
+        "liveness_total": len(results),
+        "alive_count": len(alive_out),
+        "mitm_dropped": sum(1 for r in results if r.get("mitm_risk")),
+        "stalled_dropped": sum(1 for r in results if r.get("is_stalled")),
+        "elapsed_sec": round(time.time() - t_start, 2),
+        "funnel_stats": FUNNEL_STATS,
+    }
+    with open(meta_out, "w", encoding="utf-8") as f:
+        json.dump(shard_meta, f, ensure_ascii=False, indent=2)
+    print(f"[+] shard {shard_index} 完成 ({shard_meta['elapsed_sec']}s): 输入 {len(raw_items)} → 预检 {len(candidates)} → 真活 {len(alive_out)} (bisect={FUNNEL_STATS.get('batch_bisect_fallbacks', 0)})")
+
+
+def run_stage_merge(shard_dir: str, results_dir: str) -> None:
+    """阶段3 (CI merge-export): 合并全部分片真活节点，执行回填/链式复测/IPPure/全量测速/导出。"""
+    global AIRPORT_RAW_URIS, AIRPORT_KEYS, RAW_SOURCE_MAP, RES_HINT_RAWS, FUNNEL_STATS
+    AIRPORT_RAW_URIS = set()
+    AIRPORT_KEYS = set()
+    RAW_SOURCE_MAP = {}
+    RES_HINT_RAWS = set()
+    FUNNEL_STATS = {}
+    t_start = time.time()
+    print(f"==== 分片汇总导出阶段 merge · {datetime.now(timezone.utc).isoformat()} ====")
+    ensure_directories()
+    setup_environment()
+
+    meta_path = os.path.join(shard_dir, "meta.json.gz")
+    if not os.path.isfile(meta_path):
+        raise FileNotFoundError(f"缺少 prepare 元数据: {meta_path}")
+    meta = _read_json_gz(meta_path)
+    src_list = meta.get("sources") or []
+    dedup_extra = meta.get("dedup_extra") or {}
+    raw_source_counts = meta.get("raw_source_counts") or {}
+    raw_count = int(meta.get("raw_count") or 0)
+    parse_fail = int(meta.get("parse_fail") or 0)
+    deduped_count = int(meta.get("deduped_count") or 0)
+
+    import glob as _glob
+    res_files = sorted(_glob.glob(os.path.join(results_dir, "**", "result-*.json.gz"), recursive=True))
+    meta_files = sorted(_glob.glob(os.path.join(results_dir, "**", "result-*.json.gz.meta.json"), recursive=True))
+    print(f"[*] 发现 {len(res_files)} 个分片结果文件 (期望 {meta.get('shard_count')})")
+    if not res_files:
+        print("[!] 未发现任何分片结果文件 — 保留上次 output")
+        return
+
+    test_results = []
+    agg_prefilter = {"prefilter_total": 0, "prefilter_passed": 0, "prefilter_dropped": 0,
+                     "prefilter_res_hint_total": 0, "prefilter_res_hint_passed": 0, "prefilter_res_hint_dropped": 0,
+                     "batch_bisect_fallbacks": 0}
+    shard_mitm = 0
+    shard_stalled = 0
+    for mp in meta_files:
+        try:
+            sm = json.load(open(mp, "r", encoding="utf-8"))
+            shard_mitm += int(sm.get("mitm_dropped") or 0)
+            shard_stalled += int(sm.get("stalled_dropped") or 0)
+            fs = sm.get("funnel_stats") or {}
+            for k in agg_prefilter:
+                agg_prefilter[k] += int(fs.get(k) or 0)
+        except Exception:
+            pass
+    FUNNEL_STATS.update(agg_prefilter)
+    FUNNEL_STATS["shards_merged"] = len(res_files)
+    FUNNEL_STATS["shards_expected"] = int(meta.get("shard_count") or 0)
+
+    for rf in res_files:
+        try:
+            items = _read_json_gz(rf)
+        except Exception as e:
+            print(f"[!] 读取分片失败 {rf}: {e}")
+            continue
+        for r in items:
+            uri = r.get("raw") or ""
+            sid = int(r.get("src_id", -1))
+            if 0 <= sid < len(src_list):
+                RAW_SOURCE_MAP.setdefault(uri, src_list[sid])
+            if r.get("is_airport"):
+                AIRPORT_RAW_URIS.add(uri)
+                ob = r.get("outbound")
+                if isinstance(ob, dict):
+                    AIRPORT_KEYS.add(((r.get("server") or "").lower(), r.get("port"), r.get("proto"), cred_fingerprint(ob, r.get("proto", ""))))
+            if r.get("is_res_hint"):
+                RES_HINT_RAWS.add(uri)
+            test_results.append(r)
+
+    print(f"[+] 分片汇总真活节点: {len(test_results)} (机场标记 {len(AIRPORT_RAW_URIS)} | 历史/ASN家宽预标 {len(RES_HINT_RAWS)} | 断流淘汰 {shard_stalled} | MITM {shard_mitm} | 二分回退 {agg_prefilter['batch_bisect_fallbacks']})")
+
+    # 精确指纹回填
+    if dedup_extra:
+        result_by_k = {}
+        for r in test_results:
+            ob = r.get("outbound")
+            if isinstance(ob, dict):
+                ks = _key_to_str(((r.get("server") or "").lower(), r.get("port"), r.get("proto"), cred_fingerprint(ob, r.get("proto", ""))))
+                result_by_k[ks] = r
+        expanded = list(test_results)
+        backfilled = 0
+        for ks, extra_uris in dedup_extra.items():
+            r = result_by_k.get(ks)
+            if not r or not r.get("alive"):
+                continue
+            for eu in extra_uris:
+                clone = dict(r)
+                clone["raw"] = eu
+                expanded.append(clone)
+                backfilled += 1
+        if backfilled:
+            print(f"[+] 重复节点回填: +{backfilled} (精确指纹继承)")
+        test_results = expanded
+
+    if not test_results:
+        print("[!] 全部节点测活失败 — 保留上次 output")
+        return
+
+    test_results = chain_retest(test_results)
+    prev_export_count = load_previous_export_count(OUTPUT_DIR)
+    prev_policy = load_filter_policy(OUTPUT_DIR)
+    policy_changed = prev_policy.get("policy_version") != FILTER_POLICY_VERSION
+    unique_nodes, residential, non_residential = classify_and_export(test_results)
+    if not unique_nodes:
+        print("[!] 分类后无存活节点 — 保留上次 output")
+        return
+    if policy_changed and prev_export_count >= MIN_SHRINK_FLOOR and len(unique_nodes) < prev_export_count * MIN_SHRINK_RATIO:
+        print(f"[*] 筛选策略版本变更 ({prev_policy.get('policy_version') or 'legacy'} → {FILTER_POLICY_VERSION})，首轮放行收缩保护 ({prev_export_count} → {len(unique_nodes)})")
+    shrink_hit, shrink_msg = check_shrink_guard(len(unique_nodes), prev_export_count, policy_changed=policy_changed)
+    if shrink_hit:
+        print(f"[!] 反雪崩保护触发: {shrink_msg}")
+        return
+    total, res, airport_cnt = export_all(unique_nodes, residential, non_residential)
+    save_filter_policy(OUTPUT_DIR, exported_count=total)
+    FUNNEL_STATS["res_state_pool_size"] = update_residential_state(RESIDENTIAL_STATE_PATH, residential)
+
+    # 基于 meta.raw_source_counts 汇总 source_yield
+    sy_map = {src: {"source": src, "raw": cnt, "alive": 0, "exported": 0, "residential": 0} for src, cnt in raw_source_counts.items()}
+    for r in test_results:
+        s = RAW_SOURCE_MAP.get(r.get("raw") or "")
+        if s and r.get("alive") and not r.get("is_stalled"):
+            sy_map.setdefault(s, {"source": s, "raw": 0, "alive": 0, "exported": 0, "residential": 0})["alive"] += 1
+    for n in unique_nodes:
+        s = RAW_SOURCE_MAP.get(n.get("raw") or "")
+        if s:
+            sy_map.setdefault(s, {"source": s, "raw": 0, "alive": 0, "exported": 0, "residential": 0})["exported"] += 1
+    for n in residential:
+        s = RAW_SOURCE_MAP.get(n.get("raw") or "")
+        if s:
+            sy_map.setdefault(s, {"source": s, "raw": 0, "alive": 0, "exported": 0, "residential": 0})["residential"] += 1
+    source_yield = sorted(sy_map.values(), key=lambda x: (-x["residential"], -x["exported"], -x["alive"]))
+
+    verify_errs = verify_output_artifacts(OUTPUT_DIR)
+    if verify_errs:
+        print(f"[!] 产物一致性门禁告警 ({len(verify_errs)} 项): {verify_errs[:3]}")
+    else:
+        print("[+] 产物一致性门禁通过 ✅")
+    update_readme(total, res, airport_cnt)
+
+    elapsed = time.time() - t_start
+    by_type, by_proto, by_country = {}, {}, {}
+    for n in unique_nodes:
+        by_type[n["net_type"]] = by_type.get(n["net_type"], 0) + 1
+        by_proto[n["proto"]] = by_proto.get(n["proto"], 0) + 1
+        by_country[n["country"]] = by_country.get(n["country"], 0) + 1
+
+    report = {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "mode": "sharded",
+        "policy_version": FILTER_POLICY_VERSION,
+        "policy_min_speed_mbps": MIN_SPEED_MBPS,
+        "policy_res_min_speed_mbps": RES_MIN_SPEED_MBPS,
+        "policy_max_latency_ms": MAX_LATENCY_MS,
+        "policy_max_fraud_score": MAX_FRAUD_SCORE,
+        "policy_res_max_fraud_score": RES_MAX_FRAUD_SCORE,
+        "elapsed_sec": round(elapsed, 2),
+        "raw_fetched": raw_count,
+        "deduped_candidates": deduped_count,
+        "parse_fail": parse_fail,
+        "liveness_passed": len(test_results),
+        "unique_exported": len(unique_nodes),
+        "residential_exported": len(residential),
+        "airport_exported": airport_cnt,
+        "mitm_dropped": shard_mitm,
+        "stalled_dropped": shard_stalled,
+        "udp_ok_count": sum(1 for r in test_results if r.get("udp_ok")),
+        "dns_ok_count": sum(1 for r in test_results if r.get("dns_ok")),
+        "by_type": by_type,
+        "by_proto": by_proto,
+        "by_country": by_country,
+        "funnel_stats": FUNNEL_STATS,
+        "source_yield": source_yield[:40],
+    }
+    try:
+        with open(os.path.join(OUTPUT_DIR, "e2e_test_report.json"), "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"[!] 写入 e2e_test_report.json 失败: {e}")
+
+    print("\n===== 运行报告 (分片合并) =====")
+    print(f"merge耗时: {elapsed:.0f}s | 抓取 {raw_count} → 解析成功 {deduped_count} → 真活 {len(test_results)} → 去重后 {len(unique_nodes)} → 家宽 {len(residential)}")
+    print(f"家宽漏斗埋点: {FUNNEL_STATS}")
+    top_sy = [f"{s['source'].split('/')[-1]}(res={s['residential']},exp={s['exported']},raw={s['raw']})" for s in source_yield[:6] if s["residential"] > 0 or s["exported"] > 0]
+    if top_sy:
+        print("高产出源 Top6: " + ", ".join(top_sy))
+    print(f"节点类型分布: {by_type}")
+    print(f"协议分布(出库): {by_proto}")
+    print(f"国家 Top10: {sorted(by_country.items(), key=lambda x: -x[1])[:10]}")
+
+
 if __name__ == "__main__":
     if "--verify-output" in sys.argv:
         v_errs = verify_output_artifacts(OUTPUT_DIR)
@@ -5362,5 +5791,23 @@ if __name__ == "__main__":
                 print(f"[!] {e}")
             sys.exit(1)
         print("[+] output 产物一致性校验通过 ✅")
+        sys.exit(0)
+    if "--stage" in sys.argv:
+        import argparse as _ap
+        p = _ap.ArgumentParser()
+        p.add_argument("--stage", required=True, choices=["prepare", "probe", "merge"])
+        p.add_argument("--shards", type=int, default=10)
+        p.add_argument("--shard-index", type=int, default=0)
+        p.add_argument("--shard-dir", default=os.path.join(RUNTIME_DIR, "shards"))
+        p.add_argument("--results-dir", default=os.path.join(RUNTIME_DIR, "results"))
+        p.add_argument("--out", default="")
+        args = p.parse_args()
+        if args.stage == "prepare":
+            run_stage_prepare(args.shards, args.shard_dir)
+        elif args.stage == "probe":
+            out_file = args.out or os.path.join(args.results_dir, f"result-{args.shard_index}.json.gz")
+            run_stage_probe(args.shard_index, args.shard_dir, out_file)
+        elif args.stage == "merge":
+            run_stage_merge(args.shard_dir, args.results_dir)
         sys.exit(0)
     main()

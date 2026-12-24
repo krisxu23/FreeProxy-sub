@@ -540,6 +540,56 @@ def run_test():
     except AssertionError as e:
         FAIL.append(f"[PHASE7] {e}")
 
+    # 阶段8: 10 分片并发流水线 (prepare -> probe -> merge) 端到端数据往返模拟
+    print()
+    print("=" * 70)
+    print("阶段8: 分片流水线往返模拟")
+    print("=" * 70)
+    try:
+        assert mv.SPEED_PROBE_WORKERS == 16
+        with _tempfile.TemporaryDirectory() as td:
+            sh_dir = os.path.join(td, "shards")
+            rs_dir = os.path.join(td, "results")
+            fake_uris = [
+                "vless://11111111-1111-1111-1111-111111111111@1.1.1.1:443?security=tls&sni=a.example.com#n1",
+                "vless://22222222-2222-2222-2222-222222222222@2.2.2.2:443?security=tls&sni=b.example.com#n2",
+                "vless://11111111-1111-1111-1111-111111111111@1.1.1.1:443?security=tls&sni=a.example.com#dup-n1",
+            ]
+            with _patch.object(mv, "fetch_raw_nodes", return_value=fake_uris), \
+                 _patch.object(mv, "load_residential_state", return_value={}):
+                mv.RAW_SOURCE_MAP = {u: "https://example.com/sub.txt" for u in fake_uris}
+                mv.run_stage_prepare(shard_count=2, shard_dir=sh_dir)
+            meta = mv._read_json_gz(os.path.join(sh_dir, "meta.json.gz"))
+            assert meta["deduped_count"] == 2 and len(meta["dedup_extra"]) == 1, meta
+
+            def _fake_live(cands, **kw):
+                return [{
+                    "raw": it[0], "outbound": it[1], "server": it[2], "port": it[3], "proto": it[4],
+                    "alive": True, "is_stalled": False, "mitm_risk": False, "udp_ok": True, "dns_ok": True,
+                    "latency_ms": 50, "exit_ip": it[2], "speed_bps": 5_000_000,
+                } for it in cands]
+
+            for si in range(2):
+                out_p = os.path.join(rs_dir, f"probe-result-{si}", f"result-{si}.json.gz")
+                with _patch.object(mv, "setup_environment", return_value=None), \
+                     _patch.object(mv, "prefilter_candidates", side_effect=lambda c, **kw: c), \
+                     _patch.object(mv, "run_liveness_test", side_effect=_fake_live):
+                    mv.run_stage_probe(si, sh_dir, out_p)
+                assert os.path.isfile(out_p) and os.path.isfile(out_p + ".meta.json")
+
+            seen_merged = {"n": 0}
+            def _fake_cls(results):
+                seen_merged["n"] = len(results)
+                return [], [], []
+            with _patch.object(mv, "setup_environment", return_value=None), \
+                 _patch.object(mv, "chain_retest", side_effect=lambda r: r), \
+                 _patch.object(mv, "classify_and_export", side_effect=_fake_cls):
+                mv.run_stage_merge(sh_dir, rs_dir)
+            assert seen_merged["n"] == 3, f"expected 2 alive + 1 backfilled dup = 3, got {seen_merged['n']}"
+        print("  ✅ 阶段8 全部断言通过 (prepare 均分 / probe 压缩输出 / merge 汇总+精确回填)")
+    except AssertionError as e:
+        FAIL.append(f"[PHASE8] {e}")
+
     print()
     print("=" * 70)
     if FAIL:
