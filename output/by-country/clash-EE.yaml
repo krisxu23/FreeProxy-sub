@@ -82,38 +82,44 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡159.4M
+- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡247.4M
+  server: 2.27.243.120
+  port: 443
+  udp: true
+  type: vless
+  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
+  tls: true
+  servername: germanyhetz.onlineblog.ir
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: httpupgrade
+  httpupgrade-opts:
+    path: /
+    headers:
+      Host: germanyhetz.onlineblog.ir
+- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡190.4M
+  server: germanyhetz.onlineblog.ir
+  port: 443
+  udp: true
+  type: vless
+  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
+  tls: true
+  servername: germanyhetz.onlineblog.ir
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: httpupgrade
+  httpupgrade-opts:
+    path: /
+    headers:
+      Host: germanyhetz.onlineblog.ir
+- name: 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡156.9M
   server: 77.247.111.25
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡81.5M R55
-  server: 79.182.72.98
-  port: 443
-  udp: true
-  type: vless
-  uuid: 63752397-93b6-4508-960e-d02af372e220
-  tls: true
-  reality-opts:
-    public-key: ZBj8ykmGgOh2RDDt2Lw-EdhPo_H2mfmTRVGJ2mfTMzI
-    short-id: e8295d03424ff37a
-  servername: 4d4f0et.ee5.tidalnest.shop
-  client-fingerprint: random
-- name: 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡70.1M R55
-  server: 79.182.72.77
-  port: 443
-  udp: true
-  type: vless
-  uuid: 63752397-93b6-4508-960e-d02af372e220
-  tls: true
-  reality-opts:
-    public-key: ZBj8ykmGgOh2RDDt2Lw-EdhPo_H2mfmTRVGJ2mfTMzI
-    short-id: e8295d03424ff37a
-  servername: 4d4f0et.ee5.tidalnest.shop
-  client-fingerprint: firefox
-- name: 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡60.3M R55
+- name: 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡38.8M R55
   server: 4d4f0et.ee5.tidalnest.shop
   port: 443
   udp: true
@@ -124,7 +130,19 @@ proxies:
     public-key: ZBj8ykmGgOh2RDDt2Lw-EdhPo_H2mfmTRVGJ2mfTMzI
     short-id: e8295d03424ff37a
   servername: 4d4f0et.ee5.tidalnest.shop
-  client-fingerprint: firefox
+  client-fingerprint: random
+- name: 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡31.2M R55
+  server: 79.182.72.77
+  port: 443
+  udp: true
+  type: vless
+  uuid: 63752397-93b6-4508-960e-d02af372e220
+  tls: true
+  reality-opts:
+    public-key: ZBj8ykmGgOh2RDDt2Lw-EdhPo_H2mfmTRVGJ2mfTMzI
+    short-id: e8295d03424ff37a
+  servername: 4d4f0et.ee5.tidalnest.shop
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -173,10 +191,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡159.4M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡81.5M R55
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡70.1M R55
-  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡60.3M R55
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡247.4M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡190.4M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡156.9M
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡38.8M R55
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡31.2M R55
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -274,10 +293,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡159.4M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡81.5M R55
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡70.1M R55
-  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡60.3M R55
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡247.4M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡190.4M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡156.9M
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡38.8M R55
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡31.2M R55
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -291,10 +311,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡159.4M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡81.5M R55
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡70.1M R55
-  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡60.3M R55
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡247.4M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡190.4M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡156.9M
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡38.8M R55
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡31.2M R55
 rule-providers:
   private:
     type: http
