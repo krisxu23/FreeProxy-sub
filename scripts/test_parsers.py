@@ -471,7 +471,8 @@ def run_test():
     print("阶段7: P0/P1/P2 优化回归")
     print("=" * 70)
     try:
-        assert len(mv.SOURCE_URLS) >= 10 and len(mv.SOURCE_DIRECTORY_URLS) >= 1
+        assert len(mv.SOURCE_URLS) >= 12 and len(mv.SOURCE_DIRECTORY_URLS) >= 1
+        assert any(u.endswith("all-nodes.txt.gz") for u in mv.SOURCE_URLS)
         assert mv.BATCH_PROBES_SIZE == 64 and mv.RES_SPEED_PROBE_TIMEOUT == 6.0
 
         # apply_ippure_info: unknown + isResidential=False -> datacenter

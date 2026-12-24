@@ -55,7 +55,9 @@ import vpngate_source as vgs
 # ══════════════════════════════════════════════════════════════════
 
 SOURCE_URLS = [
-    # ===== krisxu23/ProxyNodeHub 自建发现 (每 6h 自动更新) =====
+    # ===== krisxu23/ProxyNodeHub 自建发现 (每 6h 自动更新：全量 gzip Release + 热门多源 + 兼容单文件) =====
+    "https://raw.githubusercontent.com/krisxu23/ProxyNodeHub/main/output/hot.txt",
+    "https://github.com/krisxu23/ProxyNodeHub/releases/download/latest/all-nodes.txt.gz",
     "https://raw.githubusercontent.com/krisxu23/ProxyNodeHub/main/output/subscriptions.txt",
     # ===== 已实测可用的独立公开聚合源 (剔除开放 SOCKS5/HTTP 肉鸡源) =====
     "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/verified.txt",
@@ -1334,11 +1336,16 @@ def fetch_raw_nodes() -> list:
         for cand_url in candidates:
             for attempt in range(3):
                 try:
-                    r = http_get(cand_url, timeout=30)
+                    r = http_get(cand_url, timeout=45 if cand_url.endswith(".gz") else 30)
                     last_status = r.status_code
                     if r.status_code == 200:
-                        got = extract_nodes_from_text(r.text)
-                        sub_urls = _extract_sub_url_list(r.text, strict=True) if (is_airport and not got) else []
+                        raw_bytes = r.content or b""
+                        if cand_url.endswith(".gz") or raw_bytes[:2] == b"\x1f\x8b":
+                            body_text = gzip.decompress(raw_bytes).decode("utf-8", errors="ignore")
+                        else:
+                            body_text = r.text
+                        got = extract_nodes_from_text(body_text)
+                        sub_urls = _extract_sub_url_list(body_text, strict=True) if (is_airport and not got) else []
                         return url, cand_url, got, None, last_status, round((time.time() - t0) * 1000), is_airport, idx, sub_urls
                     last_err = f"HTTP {r.status_code}"
                     if r.status_code in (404, 410):
