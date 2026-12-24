@@ -82,14 +82,22 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡214.0M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡127.3M
+  server: 130.78.31.166
+  port: 2096
+  udp: true
+  type: trojan
+  password: 3SKD1faZz6EZq2WwkuMHCmhGFjFFQRLZ
+  sni: node-7412808bcf.hosttcp.fun
+  skip-cert-verify: false
+- name: 🇵🇱 波兰 (Poland) 02 ⚡125.6M
   server: 84.20.4.84
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 02 ⚡144.8M R48
+- name: 🇵🇱 波兰 (Poland) 03 ⚡122.1M R48
   server: 191.217.244.98
   port: 443
   udp: true
@@ -102,28 +110,7 @@ proxies:
     short-id: 49ba45948553221f
   servername: m.lyard.ru
   client-fingerprint: firefox
-- name: 🇵🇱 波兰 (Poland) 03 ⚡135.8M
-  server: 130.78.31.166
-  port: 2096
-  udp: true
-  type: trojan
-  password: 3SKD1faZz6EZq2WwkuMHCmhGFjFFQRLZ
-  sni: node-7412808bcf.hosttcp.fun
-  skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 04 ⚡135.0M R50
-  server: 82.118.22.161
-  port: 443
-  udp: true
-  type: vless
-  uuid: 05488656-d4bf-4634-8b2e-e4ff5a56c7e2
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: xY1KpNxaIGmi6jfeudYQ_aaLGQqWK_uHStnwUFd2_2E
-    short-id: fa3ea655619a3e78
-  servername: www.cloudflare.com
-  client-fingerprint: safari
-- name: 🇵🇱 波兰 (Poland) 05 ⚡112.6M
+- name: 🇵🇱 波兰 (Poland) 04 ⚡119.5M
   server: 84.20.4.84
   port: 1270
   udp: true
@@ -134,6 +121,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇵🇱 波兰 (Poland) 05 ⚡74.2M R69
+  server: 150.241.87.52
+  port: 443
+  udp: true
+  type: vless
+  uuid: 07f8eee3-d263-44e0-86eb-146617ea25e7
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: GBO_paFyK9FihgPMH8r_vHa4IKMkSGfvAQ2fhPK_1H4
+  servername: pl.galacticworld.online
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -182,11 +181,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡214.0M
-  - 🇵🇱 波兰 (Poland) 02 ⚡144.8M R48
-  - 🇵🇱 波兰 (Poland) 03 ⚡135.8M
-  - 🇵🇱 波兰 (Poland) 04 ⚡135.0M R50
-  - 🇵🇱 波兰 (Poland) 05 ⚡112.6M
+  - 🇵🇱 波兰 (Poland) 01 ⚡127.3M
+  - 🇵🇱 波兰 (Poland) 02 ⚡125.6M
+  - 🇵🇱 波兰 (Poland) 03 ⚡122.1M R48
+  - 🇵🇱 波兰 (Poland) 04 ⚡119.5M
+  - 🇵🇱 波兰 (Poland) 05 ⚡74.2M R69
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -284,11 +283,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡214.0M
-  - 🇵🇱 波兰 (Poland) 02 ⚡144.8M R48
-  - 🇵🇱 波兰 (Poland) 03 ⚡135.8M
-  - 🇵🇱 波兰 (Poland) 04 ⚡135.0M R50
-  - 🇵🇱 波兰 (Poland) 05 ⚡112.6M
+  - 🇵🇱 波兰 (Poland) 01 ⚡127.3M
+  - 🇵🇱 波兰 (Poland) 02 ⚡125.6M
+  - 🇵🇱 波兰 (Poland) 03 ⚡122.1M R48
+  - 🇵🇱 波兰 (Poland) 04 ⚡119.5M
+  - 🇵🇱 波兰 (Poland) 05 ⚡74.2M R69
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -302,11 +301,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡214.0M
-  - 🇵🇱 波兰 (Poland) 02 ⚡144.8M R48
-  - 🇵🇱 波兰 (Poland) 03 ⚡135.8M
-  - 🇵🇱 波兰 (Poland) 04 ⚡135.0M R50
-  - 🇵🇱 波兰 (Poland) 05 ⚡112.6M
+  - 🇵🇱 波兰 (Poland) 01 ⚡127.3M
+  - 🇵🇱 波兰 (Poland) 02 ⚡125.6M
+  - 🇵🇱 波兰 (Poland) 03 ⚡122.1M R48
+  - 🇵🇱 波兰 (Poland) 04 ⚡119.5M
+  - 🇵🇱 波兰 (Poland) 05 ⚡74.2M R69
 rule-providers:
   private:
     type: http
