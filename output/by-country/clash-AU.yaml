@@ -72,8 +72,52 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡144.7M R53
-  server: 82.110.49.16
+- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡295.4M
+  server: 104.18.125.141
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇦🇺 澳大利亚 (Australia) 02 ⚡128.4M R53
+  server: 82.110.49.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇺 澳大利亚 (Australia) 03 ⚡128.3M R53
+  server: 82.110.49.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇺 澳大利亚 (Australia) 04 ⚡122.2M
+  server: 158.173.18.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇺 澳大利亚 (Australia) 05 ⚡121.6M R50
+  server: 82.110.49.7
   port: 52014
   udp: true
   type: vless
@@ -84,33 +128,30 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇦🇺 澳大利亚 (Australia) 02 ⚡105.9M R50
-  server: 82.110.49.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇦🇺 澳大利亚 (Australia) 03 ⚡101.8M R65
-  server: 51.161.204.242
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3c778768-d511-4221-8be3-3eba45640e9e
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: l0I4SmPtUDyjp1PAeSxBJ5qr9vubCOl9w3b-eDI4x24
-    short-id: d432fe14bbdc17f6
-  servername: www.cloudflare.com
   client-fingerprint: firefox
-- name: 🇦🇺 澳大利亚 (Australia) 04 ⚡96.6M
-  server: 104.19.149.171
+- name: 🇦🇺 澳大利亚 (Australia) 06 ⚡98.1M
+  server: 155.117.215.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇺 澳大利亚 (Australia) 07 ⚡95.9M
+  server: 155.117.215.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇺 澳大利亚 (Australia) 08 ⚡54.9M
+  server: 158.173.18.209
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇺 澳大利亚 (Australia) 09 ⚡31.7M
+  server: 172.66.214.132
   port: 443
   udp: true
   type: vless
@@ -118,25 +159,12 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇦🇺 澳大利亚 (Australia) 05 ⚡60.7M
-  server: 158.173.18.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇺 澳大利亚 (Australia) 06 ⚡41.9M
-  server: 158.173.18.209
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -191,12 +219,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡144.7M R53
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡105.9M R50
-  - 🇦🇺 澳大利亚 (Australia) 03 ⚡101.8M R65
-  - 🇦🇺 澳大利亚 (Australia) 04 ⚡96.6M
-  - 🇦🇺 澳大利亚 (Australia) 05 ⚡60.7M
-  - 🇦🇺 澳大利亚 (Australia) 06 ⚡41.9M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡295.4M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡128.4M R53
+  - 🇦🇺 澳大利亚 (Australia) 03 ⚡128.3M R53
+  - 🇦🇺 澳大利亚 (Australia) 04 ⚡122.2M
+  - 🇦🇺 澳大利亚 (Australia) 05 ⚡121.6M R50
+  - 🇦🇺 澳大利亚 (Australia) 06 ⚡98.1M
+  - 🇦🇺 澳大利亚 (Australia) 07 ⚡95.9M
+  - 🇦🇺 澳大利亚 (Australia) 08 ⚡54.9M
+  - 🇦🇺 澳大利亚 (Australia) 09 ⚡31.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -296,12 +327,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡144.7M R53
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡105.9M R50
-  - 🇦🇺 澳大利亚 (Australia) 03 ⚡101.8M R65
-  - 🇦🇺 澳大利亚 (Australia) 04 ⚡96.6M
-  - 🇦🇺 澳大利亚 (Australia) 05 ⚡60.7M
-  - 🇦🇺 澳大利亚 (Australia) 06 ⚡41.9M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡295.4M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡128.4M R53
+  - 🇦🇺 澳大利亚 (Australia) 03 ⚡128.3M R53
+  - 🇦🇺 澳大利亚 (Australia) 04 ⚡122.2M
+  - 🇦🇺 澳大利亚 (Australia) 05 ⚡121.6M R50
+  - 🇦🇺 澳大利亚 (Australia) 06 ⚡98.1M
+  - 🇦🇺 澳大利亚 (Australia) 07 ⚡95.9M
+  - 🇦🇺 澳大利亚 (Australia) 08 ⚡54.9M
+  - 🇦🇺 澳大利亚 (Australia) 09 ⚡31.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -315,12 +349,15 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡144.7M R53
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡105.9M R50
-  - 🇦🇺 澳大利亚 (Australia) 03 ⚡101.8M R65
-  - 🇦🇺 澳大利亚 (Australia) 04 ⚡96.6M
-  - 🇦🇺 澳大利亚 (Australia) 05 ⚡60.7M
-  - 🇦🇺 澳大利亚 (Australia) 06 ⚡41.9M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡295.4M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡128.4M R53
+  - 🇦🇺 澳大利亚 (Australia) 03 ⚡128.3M R53
+  - 🇦🇺 澳大利亚 (Australia) 04 ⚡122.2M
+  - 🇦🇺 澳大利亚 (Australia) 05 ⚡121.6M R50
+  - 🇦🇺 澳大利亚 (Australia) 06 ⚡98.1M
+  - 🇦🇺 澳大利亚 (Australia) 07 ⚡95.9M
+  - 🇦🇺 澳大利亚 (Australia) 08 ⚡54.9M
+  - 🇦🇺 澳大利亚 (Australia) 09 ⚡31.7M
 rule-providers:
   private:
     type: http

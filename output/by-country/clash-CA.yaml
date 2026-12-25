@@ -72,8 +72,23 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡1356.5M R61
-  server: 178.93.212.141
+- name: 🇨🇦 加拿大 (Canada) 01 ⚡2316.4M
+  server: 3.96.230.43
+  port: 443
+  udp: true
+  type: vless
+  uuid: 01a020fd-22a3-4684-9022-3df41b6b17ef
+  tls: true
+  servername: aws93-89e0.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=tb3icqwbp0sb5edcfc6u6ggbsvq4hlzpfearwptb5u5gzjkzkvtc2qqd9ymsnftc
+    headers:
+      Host: 3.96.230.43
+- name: 🇨🇦 加拿大 (Canada) 02 ⚡1906.6M R68
+  server: 178.93.212.213
   port: 11371
   udp: true
   type: vmess
@@ -83,34 +98,36 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 02 ⚡1112.4M R65
-  server: 178.93.212.97
-  port: 52014
+- name: 🇨🇦 加拿大 (Canada) 03 ⚡1824.2M
+  server: 15.175.80.35
+  port: 443
   udp: true
   type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  uuid: 7ef2cdb8-c2c2-48d3-aa4a-614eb0b02d72
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
+  servername: aws75-bc96.ir-learn.com
+  skip-cert-verify: false
   client-fingerprint: chrome
-- name: 🇨🇦 加拿大 (Canada) 03 ⚡882.4M R61
-  server: 178.93.212.142
-  port: 52014
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=foex3y6v75h90k6t2m7swvtgs29gu2ujk7vyr18sj26qj3oyx1vb8qyx58bw9yu6
+    headers:
+      Host: 15.175.80.35
+- name: 🇨🇦 加拿大 (Canada) 04 ⚡1193.0M
+  server: lfk45ky1.zibayeman.com
+  port: 8443
   udp: true
   type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  uuid: 75689fde-9424-4005-aece-5718bb202b8a
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇨🇦 加拿大 (Canada) 04 ⚡870.6M R61
-  server: 178.93.212.143
+  servername: lfk45ky1.zibayeman.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+- name: 🇨🇦 加拿大 (Canada) 05 ⚡855.0M R68
+  server: 178.93.212.44
   port: 1270
   udp: true
   type: vmess
@@ -120,23 +137,30 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 05 ⚡856.9M
-  server: aws12-4383.ir-learn.com
-  port: 443
+- name: 🇨🇦 加拿大 (Canada) 06 (机场) ⚡840.9M
+  server: 178.93.212.114
+  port: 11371
   udp: true
-  type: vless
-  uuid: 117a1ac9-67ed-4857-afe0-b71e36df2e1c
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: aws12-4383.ir-learn.com
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=sw7wa5hd23h6tpdg5zyyjhz29te2p1kubcufs7bati9w26sxmad21onibouzqu39
-    headers:
-      Host: aws12-4383.ir-learn.com
-- name: 🇨🇦 加拿大 (Canada) 06 ⚡835.5M
-  server: 3.97.54.16
+- name: 🇨🇦 加拿大 (Canada) 07 (机场) ⚡794.7M R63
+  server: 178.93.212.150
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 08 ⚡684.0M
+  server: aws21-d83b.ir-learn.com
   port: 443
   udp: true
   type: vless
@@ -148,65 +172,8 @@ proxies:
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2
-- name: 🇨🇦 加拿大 (Canada) 07 ⚡791.5M R59
-  server: 178.93.212.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 08 ⚡772.8M
-  server: 3.96.230.43
-  port: 443
-  udp: true
-  type: vless
-  uuid: 01a020fd-22a3-4684-9022-3df41b6b17ef
-  tls: true
-  servername: aws93-89e0.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=tb3icqwbp0sb5edcfc6u6ggbsvq4hlzpfearwptb5u5gzjkzkvtc2qqd9ymsnftc
-- name: 🇨🇦 加拿大 (Canada) 09 ⚡710.9M
-  server: 16.52.223.57
-  port: 443
-  udp: true
-  type: vless
-  uuid: 117a1ac9-67ed-4857-afe0-b71e36df2e1c
-  tls: true
-  servername: aws12-4383.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=sw7wa5hd23h6tpdg5zyyjhz29te2p1kubcufs7bati9w26sxmad21onibouzqu39
-- name: 🇨🇦 加拿大 (Canada) 10 ⚡640.1M R69
-  server: 38.111.114.86
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 11 ⚡604.8M R59
-  server: 178.93.212.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇨🇦 加拿大 (Canada) 12 ⚡587.6M R68
-  server: 178.93.212.44
+- name: 🇨🇦 加拿大 (Canada) 09 (机场) ⚡676.1M R63
+  server: 178.93.212.152
   port: 1270
   udp: true
   type: vmess
@@ -216,31 +183,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 13 ⚡568.4M
-  server: 16.54.172.77
-  port: 443
-  udp: true
-  type: vless
-  uuid: e1332474-ccd2-4d25-a847-a9f5a8ee9b15
-  tls: true
-  servername: aws30-0e86.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=0vfolshpw45gh4kzp3y6ptrtvy6bbc8lpt7u1ougrib4t6iu7psrl2qv5kmvfa62
-- name: 🇨🇦 加拿大 (Canada) 14 ⚡560.0M R68
-  server: 178.93.212.42
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 15 ⚡518.7M R68
+- name: 🇨🇦 加拿大 (Canada) 10 ⚡639.0M R68
   server: 178.93.212.43
   port: 52014
   udp: true
@@ -252,43 +195,8 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇨🇦 加拿大 (Canada) 16 (机场) ⚡518.6M R59
-  server: 178.93.212.224
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 17 ⚡503.1M R62
-  server: 178.93.212.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇨🇦 加拿大 (Canada) 18 ⚡490.6M R59
-  server: 178.93.212.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 19 ⚡486.0M R59
+  client-fingerprint: firefox
+- name: 🇨🇦 加拿大 (Canada) 11 ⚡595.9M R59
   server: 178.93.212.223
   port: 52014
   udp: true
@@ -300,98 +208,8 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇨🇦 加拿大 (Canada) 20 ⚡449.6M R62
-  server: 178.93.212.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 21 (机场) ⚡449.5M R65
-  server: 178.93.212.98
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 22 ⚡446.2M R59
-  server: 178.93.212.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 23 (机场) ⚡445.2M R63
-  server: 178.93.212.150
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 24 ⚡440.0M R59
-  server: 178.93.212.222
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 25 ⚡423.7M R59
-  server: 178.93.212.225
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 26 ⚡377.2M
-  server: 15.175.80.35
-  port: 443
-  udp: true
-  type: vless
-  uuid: 7ef2cdb8-c2c2-48d3-aa4a-614eb0b02d72
-  tls: true
-  servername: aws75-bc96.ir-learn.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=foex3y6v75h90k6t2m7swvtgs29gu2ujk7vyr18sj26qj3oyx1vb8qyx58bw9yu6
-- name: 🇨🇦 加拿大 (Canada) 27 ⚡366.3M R69
-  server: 38.111.114.86
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 28 ⚡364.1M
-  server: aws48-a255.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 96ef3729-5154-4be4-a050-92e7f1d7088e
-  tls: true
-  servername: aws48-a255.ir-learn.com
-  skip-cert-verify: false
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=r8324wmvfdr2r5jzl5sd0dhxwu19h6dlpdw3xztiay6crnxjsblm2wo6bhhryulu
-- name: 🇨🇦 加拿大 (Canada) 29 ⚡353.1M R63
+- name: 🇨🇦 加拿大 (Canada) 12 ⚡545.7M R63
   server: 178.93.212.151
   port: 52014
   udp: true
@@ -403,22 +221,71 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇨🇦 加拿大 (Canada) 13 ⚡516.7M R65
+  server: 178.93.212.97
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
   client-fingerprint: random
-- name: 🇨🇦 加拿大 (Canada) 30 ⚡343.7M R61
-  server: 178.93.212.144
+- name: 🇨🇦 加拿大 (Canada) 14 ⚡513.1M R62
+  server: 178.93.212.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 15 ⚡499.1M R61
+  server: 178.93.212.142
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇨🇦 加拿大 (Canada) 16 ⚡484.8M
+  server: aws12-4383.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 117a1ac9-67ed-4857-afe0-b71e36df2e1c
+  tls: true
+  servername: aws12-4383.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=sw7wa5hd23h6tpdg5zyyjhz29te2p1kubcufs7bati9w26sxmad21onibouzqu39
+- name: 🇨🇦 加拿大 (Canada) 17 ⚡450.9M R63
+  server: 178.93.212.153
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 31 ⚡342.7M R65
-  server: 178.93.212.99
+- name: 🇨🇦 加拿大 (Canada) 18 ⚡448.8M R68
+  server: 178.93.212.216
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 32 ⚡325.5M
+- name: 🇨🇦 加拿大 (Canada) 19 ⚡439.8M
   server: aws30-0e86.ir-learn.com
   port: 443
   udp: true
@@ -433,19 +300,8 @@ proxies:
     path: /Cpanel/Api/Logs/key=0vfolshpw45gh4kzp3y6ptrtvy6bbc8lpt7u1ougrib4t6iu7psrl2qv5kmvfa62
     headers:
       Host: aws30-0e86.ir-learn.com
-- name: 🇨🇦 加拿大 (Canada) 33 ⚡315.9M R68
-  server: 178.93.212.215
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 34 ⚡221.3M R65
-  server: 178.93.212.96
+- name: 🇨🇦 加拿大 (Canada) 20 ⚡432.3M R59
+  server: 178.93.212.222
   port: 11371
   udp: true
   type: vmess
@@ -455,7 +311,163 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 35 (机场) ⚡220.6M R68
+- name: 🇨🇦 加拿大 (Canada) 21 ⚡419.8M R62
+  server: 178.93.212.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇨🇦 加拿大 (Canada) 22 ⚡384.8M
+  server: 16.54.172.77
+  port: 443
+  udp: true
+  type: vless
+  uuid: e1332474-ccd2-4d25-a847-a9f5a8ee9b15
+  tls: true
+  servername: aws30-0e86.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=0vfolshpw45gh4kzp3y6ptrtvy6bbc8lpt7u1ougrib4t6iu7psrl2qv5kmvfa62
+    headers:
+      Host: aws30-0e86.ir-learn.com
+- name: 🇨🇦 加拿大 (Canada) 23 ⚡381.8M R62
+  server: 178.93.212.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 24 ⚡369.7M R65
+  server: 178.93.212.99
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 25 ⚡368.5M R69
+  server: 38.111.114.86
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 26 ⚡360.8M R59
+  server: 178.93.212.225
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 27 ⚡358.7M R59
+  server: 178.93.212.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇨🇦 加拿大 (Canada) 28 ⚡356.6M R59
+  server: 178.93.212.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 29 ⚡333.8M
+  server: 3.97.54.16
+  port: 443
+  udp: true
+  type: vless
+  uuid: f08dd7d5-13d4-4bfa-9796-248feb4d1796
+  tls: true
+  servername: aws21-d83b.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2
+    headers:
+      Host: aws21-d83b.ir-learn.com
+- name: 🇨🇦 加拿大 (Canada) 30 ⚡328.2M R69
+  server: 38.111.114.86
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 31 ⚡280.1M R62
+  server: 178.93.212.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 32 ⚡279.4M R68
+  server: 178.93.212.45
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 33 ⚡260.8M
+  server: 172.67.74.177
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇨🇦 加拿大 (Canada) 34 (机场) ⚡237.4M R65
+  server: 178.93.212.98
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 35 ⚡204.7M R59
+  server: 178.93.212.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 36 ⚡204.5M R68
   server: 178.93.212.214
   port: 52014
   udp: true
@@ -468,30 +480,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇨🇦 加拿大 (Canada) 36 ⚡217.0M R68
-  server: 178.93.212.45
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 37 ⚡185.8M
-  server: www.wto.org
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇨🇦 加拿大 (Canada) 38 ⚡185.3M R68
-  server: 178.93.212.213
+- name: 🇨🇦 加拿大 (Canada) 37 ⚡195.0M
+  server: 82.152.192.43
   port: 11371
   udp: true
   type: vmess
@@ -501,15 +491,19 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 39 ⚡183.8M R68
-  server: 178.93.212.216
-  port: 19999
+- name: 🇨🇦 加拿大 (Canada) 38 ⚡163.7M R68
+  server: 178.93.212.215
+  port: 1270
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 40 ⚡167.6M R62
-  server: 178.93.212.15
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 39 (机场) ⚡163.1M R61
+  server: 178.93.212.141
   port: 11371
   udp: true
   type: vmess
@@ -519,8 +513,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 41 (机场) ⚡162.7M R63
-  server: 178.93.212.152
+- name: 🇨🇦 加拿大 (Canada) 40 (机场) ⚡162.9M R59
+  server: 178.93.212.224
   port: 1270
   udp: true
   type: vmess
@@ -530,8 +524,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 42 ⚡159.9M R62
-  server: 178.93.212.17
+- name: 🇨🇦 加拿大 (Canada) 41 ⚡155.1M R59
+  server: 178.93.212.8
   port: 1270
   udp: true
   type: vmess
@@ -541,15 +535,56 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 43 ⚡149.4M R63
-  server: 178.93.212.153
-  port: 19999
+- name: 🇨🇦 加拿大 (Canada) 42 ⚡154.7M R65
+  server: 178.93.212.96
+  port: 11371
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 44 ⚡132.2M
-  server: 104.18.37.154
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 43 ⚡154.6M R61
+  server: 178.93.212.143
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 44 ⚡153.7M R68
+  server: 178.93.212.42
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 45 ⚡147.0M
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: unsafe
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇨🇦 加拿大 (Canada) 46 ⚡89.4M R49
+  server: 104.25.251.142
   port: 443
   udp: true
   type: vless
@@ -563,24 +598,8 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇨🇦 加拿大 (Canada) 45 ⚡106.3M
-  server: scanned-besides-minute-automation.trycloudflare.com
-  port: 443
-  udp: true
-  type: vmess
-  uuid: 430a785b-5eaf-42a8-83c0-7f08aa42639a
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: scanned-besides-minute-automation.trycloudflare.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /430a785b-5eaf-42a8-83c0-7f08aa42639a-vm
-    headers:
-      Host: scanned-besides-minute-automation.trycloudflare.com
-- name: 🇨🇦 加拿大 (Canada) 46 ⚡58.5M R49
-  server: 104.17.139.125
+- name: 🇨🇦 加拿大 (Canada) 47 ⚡50.5M R49
+  server: 104.19.34.37
   port: 443
   udp: true
   type: vless
@@ -588,21 +607,6 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇨🇦 加拿大 (Canada) 47 ⚡50.9M
-  server: 172.67.67.89
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
@@ -662,53 +666,53 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡1356.5M R61
-  - 🇨🇦 加拿大 (Canada) 02 ⚡1112.4M R65
-  - 🇨🇦 加拿大 (Canada) 03 ⚡882.4M R61
-  - 🇨🇦 加拿大 (Canada) 04 ⚡870.6M R61
-  - 🇨🇦 加拿大 (Canada) 05 ⚡856.9M
-  - 🇨🇦 加拿大 (Canada) 06 ⚡835.5M
-  - 🇨🇦 加拿大 (Canada) 07 ⚡791.5M R59
-  - 🇨🇦 加拿大 (Canada) 08 ⚡772.8M
-  - 🇨🇦 加拿大 (Canada) 09 ⚡710.9M
-  - 🇨🇦 加拿大 (Canada) 10 ⚡640.1M R69
-  - 🇨🇦 加拿大 (Canada) 11 ⚡604.8M R59
-  - 🇨🇦 加拿大 (Canada) 12 ⚡587.6M R68
-  - 🇨🇦 加拿大 (Canada) 13 ⚡568.4M
-  - 🇨🇦 加拿大 (Canada) 14 ⚡560.0M R68
-  - 🇨🇦 加拿大 (Canada) 15 ⚡518.7M R68
-  - 🇨🇦 加拿大 (Canada) 16 (机场) ⚡518.6M R59
-  - 🇨🇦 加拿大 (Canada) 17 ⚡503.1M R62
-  - 🇨🇦 加拿大 (Canada) 18 ⚡490.6M R59
-  - 🇨🇦 加拿大 (Canada) 19 ⚡486.0M R59
-  - 🇨🇦 加拿大 (Canada) 20 ⚡449.6M R62
-  - 🇨🇦 加拿大 (Canada) 21 (机场) ⚡449.5M R65
-  - 🇨🇦 加拿大 (Canada) 22 ⚡446.2M R59
-  - 🇨🇦 加拿大 (Canada) 23 (机场) ⚡445.2M R63
-  - 🇨🇦 加拿大 (Canada) 24 ⚡440.0M R59
-  - 🇨🇦 加拿大 (Canada) 25 ⚡423.7M R59
-  - 🇨🇦 加拿大 (Canada) 26 ⚡377.2M
-  - 🇨🇦 加拿大 (Canada) 27 ⚡366.3M R69
-  - 🇨🇦 加拿大 (Canada) 28 ⚡364.1M
-  - 🇨🇦 加拿大 (Canada) 29 ⚡353.1M R63
-  - 🇨🇦 加拿大 (Canada) 30 ⚡343.7M R61
-  - 🇨🇦 加拿大 (Canada) 31 ⚡342.7M R65
-  - 🇨🇦 加拿大 (Canada) 32 ⚡325.5M
-  - 🇨🇦 加拿大 (Canada) 33 ⚡315.9M R68
-  - 🇨🇦 加拿大 (Canada) 34 ⚡221.3M R65
-  - 🇨🇦 加拿大 (Canada) 35 (机场) ⚡220.6M R68
-  - 🇨🇦 加拿大 (Canada) 36 ⚡217.0M R68
-  - 🇨🇦 加拿大 (Canada) 37 ⚡185.8M
-  - 🇨🇦 加拿大 (Canada) 38 ⚡185.3M R68
-  - 🇨🇦 加拿大 (Canada) 39 ⚡183.8M R68
-  - 🇨🇦 加拿大 (Canada) 40 ⚡167.6M R62
-  - 🇨🇦 加拿大 (Canada) 41 (机场) ⚡162.7M R63
-  - 🇨🇦 加拿大 (Canada) 42 ⚡159.9M R62
-  - 🇨🇦 加拿大 (Canada) 43 ⚡149.4M R63
-  - 🇨🇦 加拿大 (Canada) 44 ⚡132.2M
-  - 🇨🇦 加拿大 (Canada) 45 ⚡106.3M
-  - 🇨🇦 加拿大 (Canada) 46 ⚡58.5M R49
-  - 🇨🇦 加拿大 (Canada) 47 ⚡50.9M
+  - 🇨🇦 加拿大 (Canada) 01 ⚡2316.4M
+  - 🇨🇦 加拿大 (Canada) 02 ⚡1906.6M R68
+  - 🇨🇦 加拿大 (Canada) 03 ⚡1824.2M
+  - 🇨🇦 加拿大 (Canada) 04 ⚡1193.0M
+  - 🇨🇦 加拿大 (Canada) 05 ⚡855.0M R68
+  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡840.9M
+  - 🇨🇦 加拿大 (Canada) 07 (机场) ⚡794.7M R63
+  - 🇨🇦 加拿大 (Canada) 08 ⚡684.0M
+  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡676.1M R63
+  - 🇨🇦 加拿大 (Canada) 10 ⚡639.0M R68
+  - 🇨🇦 加拿大 (Canada) 11 ⚡595.9M R59
+  - 🇨🇦 加拿大 (Canada) 12 ⚡545.7M R63
+  - 🇨🇦 加拿大 (Canada) 13 ⚡516.7M R65
+  - 🇨🇦 加拿大 (Canada) 14 ⚡513.1M R62
+  - 🇨🇦 加拿大 (Canada) 15 ⚡499.1M R61
+  - 🇨🇦 加拿大 (Canada) 16 ⚡484.8M
+  - 🇨🇦 加拿大 (Canada) 17 ⚡450.9M R63
+  - 🇨🇦 加拿大 (Canada) 18 ⚡448.8M R68
+  - 🇨🇦 加拿大 (Canada) 19 ⚡439.8M
+  - 🇨🇦 加拿大 (Canada) 20 ⚡432.3M R59
+  - 🇨🇦 加拿大 (Canada) 21 ⚡419.8M R62
+  - 🇨🇦 加拿大 (Canada) 22 ⚡384.8M
+  - 🇨🇦 加拿大 (Canada) 23 ⚡381.8M R62
+  - 🇨🇦 加拿大 (Canada) 24 ⚡369.7M R65
+  - 🇨🇦 加拿大 (Canada) 25 ⚡368.5M R69
+  - 🇨🇦 加拿大 (Canada) 26 ⚡360.8M R59
+  - 🇨🇦 加拿大 (Canada) 27 ⚡358.7M R59
+  - 🇨🇦 加拿大 (Canada) 28 ⚡356.6M R59
+  - 🇨🇦 加拿大 (Canada) 29 ⚡333.8M
+  - 🇨🇦 加拿大 (Canada) 30 ⚡328.2M R69
+  - 🇨🇦 加拿大 (Canada) 31 ⚡280.1M R62
+  - 🇨🇦 加拿大 (Canada) 32 ⚡279.4M R68
+  - 🇨🇦 加拿大 (Canada) 33 ⚡260.8M
+  - 🇨🇦 加拿大 (Canada) 34 (机场) ⚡237.4M R65
+  - 🇨🇦 加拿大 (Canada) 35 ⚡204.7M R59
+  - 🇨🇦 加拿大 (Canada) 36 ⚡204.5M R68
+  - 🇨🇦 加拿大 (Canada) 37 ⚡195.0M
+  - 🇨🇦 加拿大 (Canada) 38 ⚡163.7M R68
+  - 🇨🇦 加拿大 (Canada) 39 (机场) ⚡163.1M R61
+  - 🇨🇦 加拿大 (Canada) 40 (机场) ⚡162.9M R59
+  - 🇨🇦 加拿大 (Canada) 41 ⚡155.1M R59
+  - 🇨🇦 加拿大 (Canada) 42 ⚡154.7M R65
+  - 🇨🇦 加拿大 (Canada) 43 ⚡154.6M R61
+  - 🇨🇦 加拿大 (Canada) 44 ⚡153.7M R68
+  - 🇨🇦 加拿大 (Canada) 45 ⚡147.0M
+  - 🇨🇦 加拿大 (Canada) 46 ⚡89.4M R49
+  - 🇨🇦 加拿大 (Canada) 47 ⚡50.5M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -808,53 +812,53 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡1356.5M R61
-  - 🇨🇦 加拿大 (Canada) 02 ⚡1112.4M R65
-  - 🇨🇦 加拿大 (Canada) 03 ⚡882.4M R61
-  - 🇨🇦 加拿大 (Canada) 04 ⚡870.6M R61
-  - 🇨🇦 加拿大 (Canada) 05 ⚡856.9M
-  - 🇨🇦 加拿大 (Canada) 06 ⚡835.5M
-  - 🇨🇦 加拿大 (Canada) 07 ⚡791.5M R59
-  - 🇨🇦 加拿大 (Canada) 08 ⚡772.8M
-  - 🇨🇦 加拿大 (Canada) 09 ⚡710.9M
-  - 🇨🇦 加拿大 (Canada) 10 ⚡640.1M R69
-  - 🇨🇦 加拿大 (Canada) 11 ⚡604.8M R59
-  - 🇨🇦 加拿大 (Canada) 12 ⚡587.6M R68
-  - 🇨🇦 加拿大 (Canada) 13 ⚡568.4M
-  - 🇨🇦 加拿大 (Canada) 14 ⚡560.0M R68
-  - 🇨🇦 加拿大 (Canada) 15 ⚡518.7M R68
-  - 🇨🇦 加拿大 (Canada) 16 (机场) ⚡518.6M R59
-  - 🇨🇦 加拿大 (Canada) 17 ⚡503.1M R62
-  - 🇨🇦 加拿大 (Canada) 18 ⚡490.6M R59
-  - 🇨🇦 加拿大 (Canada) 19 ⚡486.0M R59
-  - 🇨🇦 加拿大 (Canada) 20 ⚡449.6M R62
-  - 🇨🇦 加拿大 (Canada) 21 (机场) ⚡449.5M R65
-  - 🇨🇦 加拿大 (Canada) 22 ⚡446.2M R59
-  - 🇨🇦 加拿大 (Canada) 23 (机场) ⚡445.2M R63
-  - 🇨🇦 加拿大 (Canada) 24 ⚡440.0M R59
-  - 🇨🇦 加拿大 (Canada) 25 ⚡423.7M R59
-  - 🇨🇦 加拿大 (Canada) 26 ⚡377.2M
-  - 🇨🇦 加拿大 (Canada) 27 ⚡366.3M R69
-  - 🇨🇦 加拿大 (Canada) 28 ⚡364.1M
-  - 🇨🇦 加拿大 (Canada) 29 ⚡353.1M R63
-  - 🇨🇦 加拿大 (Canada) 30 ⚡343.7M R61
-  - 🇨🇦 加拿大 (Canada) 31 ⚡342.7M R65
-  - 🇨🇦 加拿大 (Canada) 32 ⚡325.5M
-  - 🇨🇦 加拿大 (Canada) 33 ⚡315.9M R68
-  - 🇨🇦 加拿大 (Canada) 34 ⚡221.3M R65
-  - 🇨🇦 加拿大 (Canada) 35 (机场) ⚡220.6M R68
-  - 🇨🇦 加拿大 (Canada) 36 ⚡217.0M R68
-  - 🇨🇦 加拿大 (Canada) 37 ⚡185.8M
-  - 🇨🇦 加拿大 (Canada) 38 ⚡185.3M R68
-  - 🇨🇦 加拿大 (Canada) 39 ⚡183.8M R68
-  - 🇨🇦 加拿大 (Canada) 40 ⚡167.6M R62
-  - 🇨🇦 加拿大 (Canada) 41 (机场) ⚡162.7M R63
-  - 🇨🇦 加拿大 (Canada) 42 ⚡159.9M R62
-  - 🇨🇦 加拿大 (Canada) 43 ⚡149.4M R63
-  - 🇨🇦 加拿大 (Canada) 44 ⚡132.2M
-  - 🇨🇦 加拿大 (Canada) 45 ⚡106.3M
-  - 🇨🇦 加拿大 (Canada) 46 ⚡58.5M R49
-  - 🇨🇦 加拿大 (Canada) 47 ⚡50.9M
+  - 🇨🇦 加拿大 (Canada) 01 ⚡2316.4M
+  - 🇨🇦 加拿大 (Canada) 02 ⚡1906.6M R68
+  - 🇨🇦 加拿大 (Canada) 03 ⚡1824.2M
+  - 🇨🇦 加拿大 (Canada) 04 ⚡1193.0M
+  - 🇨🇦 加拿大 (Canada) 05 ⚡855.0M R68
+  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡840.9M
+  - 🇨🇦 加拿大 (Canada) 07 (机场) ⚡794.7M R63
+  - 🇨🇦 加拿大 (Canada) 08 ⚡684.0M
+  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡676.1M R63
+  - 🇨🇦 加拿大 (Canada) 10 ⚡639.0M R68
+  - 🇨🇦 加拿大 (Canada) 11 ⚡595.9M R59
+  - 🇨🇦 加拿大 (Canada) 12 ⚡545.7M R63
+  - 🇨🇦 加拿大 (Canada) 13 ⚡516.7M R65
+  - 🇨🇦 加拿大 (Canada) 14 ⚡513.1M R62
+  - 🇨🇦 加拿大 (Canada) 15 ⚡499.1M R61
+  - 🇨🇦 加拿大 (Canada) 16 ⚡484.8M
+  - 🇨🇦 加拿大 (Canada) 17 ⚡450.9M R63
+  - 🇨🇦 加拿大 (Canada) 18 ⚡448.8M R68
+  - 🇨🇦 加拿大 (Canada) 19 ⚡439.8M
+  - 🇨🇦 加拿大 (Canada) 20 ⚡432.3M R59
+  - 🇨🇦 加拿大 (Canada) 21 ⚡419.8M R62
+  - 🇨🇦 加拿大 (Canada) 22 ⚡384.8M
+  - 🇨🇦 加拿大 (Canada) 23 ⚡381.8M R62
+  - 🇨🇦 加拿大 (Canada) 24 ⚡369.7M R65
+  - 🇨🇦 加拿大 (Canada) 25 ⚡368.5M R69
+  - 🇨🇦 加拿大 (Canada) 26 ⚡360.8M R59
+  - 🇨🇦 加拿大 (Canada) 27 ⚡358.7M R59
+  - 🇨🇦 加拿大 (Canada) 28 ⚡356.6M R59
+  - 🇨🇦 加拿大 (Canada) 29 ⚡333.8M
+  - 🇨🇦 加拿大 (Canada) 30 ⚡328.2M R69
+  - 🇨🇦 加拿大 (Canada) 31 ⚡280.1M R62
+  - 🇨🇦 加拿大 (Canada) 32 ⚡279.4M R68
+  - 🇨🇦 加拿大 (Canada) 33 ⚡260.8M
+  - 🇨🇦 加拿大 (Canada) 34 (机场) ⚡237.4M R65
+  - 🇨🇦 加拿大 (Canada) 35 ⚡204.7M R59
+  - 🇨🇦 加拿大 (Canada) 36 ⚡204.5M R68
+  - 🇨🇦 加拿大 (Canada) 37 ⚡195.0M
+  - 🇨🇦 加拿大 (Canada) 38 ⚡163.7M R68
+  - 🇨🇦 加拿大 (Canada) 39 (机场) ⚡163.1M R61
+  - 🇨🇦 加拿大 (Canada) 40 (机场) ⚡162.9M R59
+  - 🇨🇦 加拿大 (Canada) 41 ⚡155.1M R59
+  - 🇨🇦 加拿大 (Canada) 42 ⚡154.7M R65
+  - 🇨🇦 加拿大 (Canada) 43 ⚡154.6M R61
+  - 🇨🇦 加拿大 (Canada) 44 ⚡153.7M R68
+  - 🇨🇦 加拿大 (Canada) 45 ⚡147.0M
+  - 🇨🇦 加拿大 (Canada) 46 ⚡89.4M R49
+  - 🇨🇦 加拿大 (Canada) 47 ⚡50.5M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -868,53 +872,53 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡1356.5M R61
-  - 🇨🇦 加拿大 (Canada) 02 ⚡1112.4M R65
-  - 🇨🇦 加拿大 (Canada) 03 ⚡882.4M R61
-  - 🇨🇦 加拿大 (Canada) 04 ⚡870.6M R61
-  - 🇨🇦 加拿大 (Canada) 05 ⚡856.9M
-  - 🇨🇦 加拿大 (Canada) 06 ⚡835.5M
-  - 🇨🇦 加拿大 (Canada) 07 ⚡791.5M R59
-  - 🇨🇦 加拿大 (Canada) 08 ⚡772.8M
-  - 🇨🇦 加拿大 (Canada) 09 ⚡710.9M
-  - 🇨🇦 加拿大 (Canada) 10 ⚡640.1M R69
-  - 🇨🇦 加拿大 (Canada) 11 ⚡604.8M R59
-  - 🇨🇦 加拿大 (Canada) 12 ⚡587.6M R68
-  - 🇨🇦 加拿大 (Canada) 13 ⚡568.4M
-  - 🇨🇦 加拿大 (Canada) 14 ⚡560.0M R68
-  - 🇨🇦 加拿大 (Canada) 15 ⚡518.7M R68
-  - 🇨🇦 加拿大 (Canada) 16 (机场) ⚡518.6M R59
-  - 🇨🇦 加拿大 (Canada) 17 ⚡503.1M R62
-  - 🇨🇦 加拿大 (Canada) 18 ⚡490.6M R59
-  - 🇨🇦 加拿大 (Canada) 19 ⚡486.0M R59
-  - 🇨🇦 加拿大 (Canada) 20 ⚡449.6M R62
-  - 🇨🇦 加拿大 (Canada) 21 (机场) ⚡449.5M R65
-  - 🇨🇦 加拿大 (Canada) 22 ⚡446.2M R59
-  - 🇨🇦 加拿大 (Canada) 23 (机场) ⚡445.2M R63
-  - 🇨🇦 加拿大 (Canada) 24 ⚡440.0M R59
-  - 🇨🇦 加拿大 (Canada) 25 ⚡423.7M R59
-  - 🇨🇦 加拿大 (Canada) 26 ⚡377.2M
-  - 🇨🇦 加拿大 (Canada) 27 ⚡366.3M R69
-  - 🇨🇦 加拿大 (Canada) 28 ⚡364.1M
-  - 🇨🇦 加拿大 (Canada) 29 ⚡353.1M R63
-  - 🇨🇦 加拿大 (Canada) 30 ⚡343.7M R61
-  - 🇨🇦 加拿大 (Canada) 31 ⚡342.7M R65
-  - 🇨🇦 加拿大 (Canada) 32 ⚡325.5M
-  - 🇨🇦 加拿大 (Canada) 33 ⚡315.9M R68
-  - 🇨🇦 加拿大 (Canada) 34 ⚡221.3M R65
-  - 🇨🇦 加拿大 (Canada) 35 (机场) ⚡220.6M R68
-  - 🇨🇦 加拿大 (Canada) 36 ⚡217.0M R68
-  - 🇨🇦 加拿大 (Canada) 37 ⚡185.8M
-  - 🇨🇦 加拿大 (Canada) 38 ⚡185.3M R68
-  - 🇨🇦 加拿大 (Canada) 39 ⚡183.8M R68
-  - 🇨🇦 加拿大 (Canada) 40 ⚡167.6M R62
-  - 🇨🇦 加拿大 (Canada) 41 (机场) ⚡162.7M R63
-  - 🇨🇦 加拿大 (Canada) 42 ⚡159.9M R62
-  - 🇨🇦 加拿大 (Canada) 43 ⚡149.4M R63
-  - 🇨🇦 加拿大 (Canada) 44 ⚡132.2M
-  - 🇨🇦 加拿大 (Canada) 45 ⚡106.3M
-  - 🇨🇦 加拿大 (Canada) 46 ⚡58.5M R49
-  - 🇨🇦 加拿大 (Canada) 47 ⚡50.9M
+  - 🇨🇦 加拿大 (Canada) 01 ⚡2316.4M
+  - 🇨🇦 加拿大 (Canada) 02 ⚡1906.6M R68
+  - 🇨🇦 加拿大 (Canada) 03 ⚡1824.2M
+  - 🇨🇦 加拿大 (Canada) 04 ⚡1193.0M
+  - 🇨🇦 加拿大 (Canada) 05 ⚡855.0M R68
+  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡840.9M
+  - 🇨🇦 加拿大 (Canada) 07 (机场) ⚡794.7M R63
+  - 🇨🇦 加拿大 (Canada) 08 ⚡684.0M
+  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡676.1M R63
+  - 🇨🇦 加拿大 (Canada) 10 ⚡639.0M R68
+  - 🇨🇦 加拿大 (Canada) 11 ⚡595.9M R59
+  - 🇨🇦 加拿大 (Canada) 12 ⚡545.7M R63
+  - 🇨🇦 加拿大 (Canada) 13 ⚡516.7M R65
+  - 🇨🇦 加拿大 (Canada) 14 ⚡513.1M R62
+  - 🇨🇦 加拿大 (Canada) 15 ⚡499.1M R61
+  - 🇨🇦 加拿大 (Canada) 16 ⚡484.8M
+  - 🇨🇦 加拿大 (Canada) 17 ⚡450.9M R63
+  - 🇨🇦 加拿大 (Canada) 18 ⚡448.8M R68
+  - 🇨🇦 加拿大 (Canada) 19 ⚡439.8M
+  - 🇨🇦 加拿大 (Canada) 20 ⚡432.3M R59
+  - 🇨🇦 加拿大 (Canada) 21 ⚡419.8M R62
+  - 🇨🇦 加拿大 (Canada) 22 ⚡384.8M
+  - 🇨🇦 加拿大 (Canada) 23 ⚡381.8M R62
+  - 🇨🇦 加拿大 (Canada) 24 ⚡369.7M R65
+  - 🇨🇦 加拿大 (Canada) 25 ⚡368.5M R69
+  - 🇨🇦 加拿大 (Canada) 26 ⚡360.8M R59
+  - 🇨🇦 加拿大 (Canada) 27 ⚡358.7M R59
+  - 🇨🇦 加拿大 (Canada) 28 ⚡356.6M R59
+  - 🇨🇦 加拿大 (Canada) 29 ⚡333.8M
+  - 🇨🇦 加拿大 (Canada) 30 ⚡328.2M R69
+  - 🇨🇦 加拿大 (Canada) 31 ⚡280.1M R62
+  - 🇨🇦 加拿大 (Canada) 32 ⚡279.4M R68
+  - 🇨🇦 加拿大 (Canada) 33 ⚡260.8M
+  - 🇨🇦 加拿大 (Canada) 34 (机场) ⚡237.4M R65
+  - 🇨🇦 加拿大 (Canada) 35 ⚡204.7M R59
+  - 🇨🇦 加拿大 (Canada) 36 ⚡204.5M R68
+  - 🇨🇦 加拿大 (Canada) 37 ⚡195.0M
+  - 🇨🇦 加拿大 (Canada) 38 ⚡163.7M R68
+  - 🇨🇦 加拿大 (Canada) 39 (机场) ⚡163.1M R61
+  - 🇨🇦 加拿大 (Canada) 40 (机场) ⚡162.9M R59
+  - 🇨🇦 加拿大 (Canada) 41 ⚡155.1M R59
+  - 🇨🇦 加拿大 (Canada) 42 ⚡154.7M R65
+  - 🇨🇦 加拿大 (Canada) 43 ⚡154.6M R61
+  - 🇨🇦 加拿大 (Canada) 44 ⚡153.7M R68
+  - 🇨🇦 加拿大 (Canada) 45 ⚡147.0M
+  - 🇨🇦 加拿大 (Canada) 46 ⚡89.4M R49
+  - 🇨🇦 加拿大 (Canada) 47 ⚡50.5M R49
 rule-providers:
   private:
     type: http
