@@ -82,41 +82,74 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡147.9M
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡425.8M
+  server: www.hltv.org
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡172.6M
   server: 149.50.214.4
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡143.4M R52
-  server: 45.90.59.15
+- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡167.6M R53
+  server: 23.166.88.35
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡166.8M
+  server: 104.18.125.141
   port: 443
   udp: true
   type: vless
-  uuid: 3950b45e-740d-4dca-ac95-505ec8534592
-  flow: xtls-rprx-vision
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  reality-opts:
-    public-key: P7S4UPFlQbmiBr4txyy8NZIMTrmO3UdxyH16WBU-YzY
-    short-id: 19253fae84102271
-  servername: www.cloudflare.com
-  client-fingerprint: firefox
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡118.3M R52
-  server: 45.90.59.15
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡161.2M R50
+  server: 79.127.184.110
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡145.3M R68
+  server: 172.67.159.162
   port: 443
   udp: true
   type: vless
-  uuid: 3950b45e-740d-4dca-ac95-505ec8534592
-  flow: xtls-rprx-vision
+  uuid: 538193f3-8f09-483f-9a0c-4ee2b2af9d0e
   tls: true
-  reality-opts:
-    public-key: P7S4UPFlQbmiBr4txyy8NZIMTrmO3UdxyH16WBU-YzY
-    short-id: 19253fae84102271
-  servername: www.cloudflare.com
-  client-fingerprint: random
-- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡104.4M R68
-  server: 188.114.99.137
+  servername: abibas.nl.eu.org
+  skip-cert-verify: false
+  client-fingerprint: unsafe
+  network: ws
+  ws-opts:
+    path: /l33tLhx0SFASG4l9FERJ1g#TELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI?ed=2560
+    headers:
+      Host: abibas.nl.eu.org
+- name: 🇨🇭 瑞士 (Switzerland) 07 ⚡130.9M R68
+  server: 188.114.98.0
   port: 443
   udp: true
   type: vless
@@ -130,23 +163,8 @@ proxies:
     path: /l33tLhx0SFASG4l9FERJ1g
     headers:
       Host: abibas.nl.eu.org
-- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡103.0M R68
-  server: 172.67.159.162
-  port: 443
-  udp: true
-  type: vless
-  uuid: 538193f3-8f09-483f-9a0c-4ee2b2af9d0e
-  tls: true
-  servername: abibas.nl.eu.org
-  skip-cert-verify: false
-  client-fingerprint: random
-  network: ws
-  ws-opts:
-    path: /l33tLhx0SFASG4l9FERJ1g
-    headers:
-      Host: abibas.nl.eu.org
-- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡103.0M R68
-  server: 188.114.98.0
+- name: 🇨🇭 瑞士 (Switzerland) 08 ⚡130.8M R68
+  server: 188.114.99.0
   port: 443
   udp: true
   type: vless
@@ -160,19 +178,22 @@ proxies:
     path: /l33tLhx0SFASG4l9FERJ1g
     headers:
       Host: abibas.nl.eu.org
-- name: 🇨🇭 瑞士 (Switzerland) 07 ⚡99.4M R68
-  server: 104.21.71.115
+- name: 🇨🇭 瑞士 (Switzerland) 09 ⚡123.8M
+  server: 104.19.192.197
   port: 443
   udp: true
-  type: trojan
-  password: Puj01Rc8UcA9IzcFcYOs8KMOhCz6aX2Q
-  sni: libredhistoirechinois.nl.eu.org
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /tjwsLhx0SFASG4l9FERJ1g
-- name: 🇨🇭 瑞士 (Switzerland) 08 ⚡94.0M R68
-  server: 188.114.99.0
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇨🇭 瑞士 (Switzerland) 10 ⚡122.8M R68
+  server: 188.114.99.137
   port: 443
   udp: true
   type: vless
@@ -180,36 +201,64 @@ proxies:
   tls: true
   servername: abibas.nl.eu.org
   skip-cert-verify: false
+  client-fingerprint: firefox
   network: ws
   ws-opts:
     path: /l33tLhx0SFASG4l9FERJ1g
     headers:
       Host: abibas.nl.eu.org
-- name: 🇨🇭 瑞士 (Switzerland) 09 ⚡91.5M R47
-  server: 149.50.214.2
-  port: 19999
+- name: 🇨🇭 瑞士 (Switzerland) 11 ⚡80.8M R44
+  server: 79.182.72.14
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 10 ⚡69.3M R42
+  type: vless
+  uuid: 891f0db1-7a8c-40b5-9c47-39f540e12c64
+  tls: true
+  reality-opts:
+    public-key: ndzG-2RYd6SzaNQwok_pua1ZRvHooxdrXXF7x2cEoWs
+    short-id: ae8143e4b336a2cf
+  servername: db55a1t.ch3.dunmore.icu
+  client-fingerprint: chrome
+- name: 🇨🇭 瑞士 (Switzerland) 12 ⚡80.2M R42
+  server: 149.50.214.5
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇨🇭 瑞士 (Switzerland) 13 ⚡70.1M R57
+  server: 45.90.59.15
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3950b45e-740d-4dca-ac95-505ec8534592
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: P7S4UPFlQbmiBr4txyy8NZIMTrmO3UdxyH16WBU-YzY
+    short-id: 19253fae84102271
+  servername: www.cloudflare.com
+  client-fingerprint: random
+- name: 🇨🇭 瑞士 (Switzerland) 14 ⚡65.3M R42
   server: 149.50.214.5
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 11 ⚡66.1M R60
-  server: 82.153.233.60
-  port: 11371
+- name: 🇨🇭 瑞士 (Switzerland) 15 ⚡60.3M R47
+  server: 149.50.214.2
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -258,17 +307,21 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡147.9M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡143.4M R52
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡118.3M R52
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡104.4M R68
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡103.0M R68
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡103.0M R68
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡99.4M R68
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡94.0M R68
-  - 🇨🇭 瑞士 (Switzerland) 09 ⚡91.5M R47
-  - 🇨🇭 瑞士 (Switzerland) 10 ⚡69.3M R42
-  - 🇨🇭 瑞士 (Switzerland) 11 ⚡66.1M R60
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡425.8M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡172.6M
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡167.6M R53
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡166.8M
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡161.2M R50
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡145.3M R68
+  - 🇨🇭 瑞士 (Switzerland) 07 ⚡130.9M R68
+  - 🇨🇭 瑞士 (Switzerland) 08 ⚡130.8M R68
+  - 🇨🇭 瑞士 (Switzerland) 09 ⚡123.8M
+  - 🇨🇭 瑞士 (Switzerland) 10 ⚡122.8M R68
+  - 🇨🇭 瑞士 (Switzerland) 11 ⚡80.8M R44
+  - 🇨🇭 瑞士 (Switzerland) 12 ⚡80.2M R42
+  - 🇨🇭 瑞士 (Switzerland) 13 ⚡70.1M R57
+  - 🇨🇭 瑞士 (Switzerland) 14 ⚡65.3M R42
+  - 🇨🇭 瑞士 (Switzerland) 15 ⚡60.3M R47
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -366,17 +419,21 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡147.9M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡143.4M R52
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡118.3M R52
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡104.4M R68
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡103.0M R68
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡103.0M R68
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡99.4M R68
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡94.0M R68
-  - 🇨🇭 瑞士 (Switzerland) 09 ⚡91.5M R47
-  - 🇨🇭 瑞士 (Switzerland) 10 ⚡69.3M R42
-  - 🇨🇭 瑞士 (Switzerland) 11 ⚡66.1M R60
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡425.8M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡172.6M
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡167.6M R53
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡166.8M
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡161.2M R50
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡145.3M R68
+  - 🇨🇭 瑞士 (Switzerland) 07 ⚡130.9M R68
+  - 🇨🇭 瑞士 (Switzerland) 08 ⚡130.8M R68
+  - 🇨🇭 瑞士 (Switzerland) 09 ⚡123.8M
+  - 🇨🇭 瑞士 (Switzerland) 10 ⚡122.8M R68
+  - 🇨🇭 瑞士 (Switzerland) 11 ⚡80.8M R44
+  - 🇨🇭 瑞士 (Switzerland) 12 ⚡80.2M R42
+  - 🇨🇭 瑞士 (Switzerland) 13 ⚡70.1M R57
+  - 🇨🇭 瑞士 (Switzerland) 14 ⚡65.3M R42
+  - 🇨🇭 瑞士 (Switzerland) 15 ⚡60.3M R47
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -390,17 +447,21 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡147.9M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡143.4M R52
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡118.3M R52
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡104.4M R68
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡103.0M R68
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡103.0M R68
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡99.4M R68
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡94.0M R68
-  - 🇨🇭 瑞士 (Switzerland) 09 ⚡91.5M R47
-  - 🇨🇭 瑞士 (Switzerland) 10 ⚡69.3M R42
-  - 🇨🇭 瑞士 (Switzerland) 11 ⚡66.1M R60
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡425.8M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡172.6M
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡167.6M R53
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡166.8M
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡161.2M R50
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡145.3M R68
+  - 🇨🇭 瑞士 (Switzerland) 07 ⚡130.9M R68
+  - 🇨🇭 瑞士 (Switzerland) 08 ⚡130.8M R68
+  - 🇨🇭 瑞士 (Switzerland) 09 ⚡123.8M
+  - 🇨🇭 瑞士 (Switzerland) 10 ⚡122.8M R68
+  - 🇨🇭 瑞士 (Switzerland) 11 ⚡80.8M R44
+  - 🇨🇭 瑞士 (Switzerland) 12 ⚡80.2M R42
+  - 🇨🇭 瑞士 (Switzerland) 13 ⚡70.1M R57
+  - 🇨🇭 瑞士 (Switzerland) 14 ⚡65.3M R42
+  - 🇨🇭 瑞士 (Switzerland) 15 ⚡60.3M R47
 rule-providers:
   private:
     type: http

@@ -82,14 +82,36 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇳🇬 尼日利亚 (Nigeria) 01 ⚡98.0M R61
-  server: 103.97.91.17
-  port: 2443
+- name: 🌐 其他地区 (Other) 01 ⚡111.2M
+  server: 81.163.22.114
+  port: 443
   udp: true
-  type: hysteria2
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  sni: la.freeguard.org
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
   skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 02 ⚡111.2M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 03 ⚡111.2M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -138,7 +160,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡98.0M R61
+  - 🌐 其他地区 (Other) 01 ⚡111.2M
+  - 🌐 其他地区 (Other) 02 ⚡111.2M
+  - 🌐 其他地区 (Other) 03 ⚡111.2M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -236,7 +260,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡98.0M R61
+  - 🌐 其他地区 (Other) 01 ⚡111.2M
+  - 🌐 其他地区 (Other) 02 ⚡111.2M
+  - 🌐 其他地区 (Other) 03 ⚡111.2M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -250,7 +276,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡98.0M R61
+  - 🌐 其他地区 (Other) 01 ⚡111.2M
+  - 🌐 其他地区 (Other) 02 ⚡111.2M
+  - 🌐 其他地区 (Other) 03 ⚡111.2M
 rule-providers:
   private:
     type: http

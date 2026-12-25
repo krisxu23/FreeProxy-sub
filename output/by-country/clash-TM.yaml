@@ -82,49 +82,17 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡132.1M
-  server: www.price.com.hk
-  port: 443
+- name: 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡173.0M R45
+  server: 62.93.166.184
+  port: 1270
   udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: xx.jimobenpao.com
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇹🇼 中国台湾 (Taiwan) 02 ⚡120.9M
-  server: 104.18.93.7
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇹🇼 中国台湾 (Taiwan) 03 ⚡87.8M R46
-  server: freea.glyphara.com
-  port: 30202
-  udp: true
-  type: vless
-  uuid: 28b4e086-ecf1-49b0-8cd6-ab973507b4d9
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 9ahErgB4NKffqiZe3HHRx7Wb5br086fhnI75YuCdN0U
-    short-id: 10fa499e
-  servername: itunes.apple.com
-  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -152,8 +120,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 台湾
-  - 台湾-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -163,7 +131,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 台湾
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -173,9 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡132.1M
-  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡120.9M
-  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡87.8M R46
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡173.0M R45
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -200,7 +166,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 台湾
+  - 其他节点
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -229,7 +195,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 台湾
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -252,7 +218,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 台湾
+  - 其他节点
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -269,13 +235,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 台湾
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
-  - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡132.1M
-  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡120.9M
-  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡87.8M R46
+  - 其他节点-自动选择
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡173.0M R45
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -287,11 +251,9 @@ proxy-groups:
   exclude-type: DIRECT
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   hidden: true
-  name: 台湾-自动选择
+  name: 其他节点-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡132.1M
-  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡120.9M
-  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡87.8M R46
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡173.0M R45
 rule-providers:
   private:
     type: http

@@ -82,19 +82,14 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇹🇭 泰国 (Thailand) 01 ⚡137.7M R52
-  server: 87.229.48.7
-  port: 52014
+- name: 🇹🇭 泰国 (Thailand) 01 ⚡45.0M R46
+  server: 117.18.125.227
+  port: 33000
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
+  type: hysteria2
+  password: 21a94b87-449a-4542-8537-af5f97599d5b
+  sni: hy0.kipfel.dev
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -143,7 +138,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇭 泰国 (Thailand) 01 ⚡137.7M R52
+  - 🇹🇭 泰国 (Thailand) 01 ⚡45.0M R46
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -241,7 +236,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇭 泰国 (Thailand) 01 ⚡137.7M R52
+  - 🇹🇭 泰国 (Thailand) 01 ⚡45.0M R46
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -255,7 +250,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇭 泰国 (Thailand) 01 ⚡137.7M R52
+  - 🇹🇭 泰国 (Thailand) 01 ⚡45.0M R46
 rule-providers:
   private:
     type: http
