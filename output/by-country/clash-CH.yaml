@@ -1,9 +1,9 @@
 mixed-port: 7890
 allow-lan: true
+bind-address: '*'
 ipv6: true
 mode: rule
 log-level: info
-bind-address: '*'
 unified-delay: true
 tcp-concurrent: true
 keep-alive-interval: 60
@@ -14,19 +14,14 @@ external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download
 profile:
   store-selected: true
   store-fake-ip: true
-ntp:
-  enable: true
-  write-to-system: false
-  server: ntp.aliyun.com
-  port: 123
-  interval: 360
 tun:
   enable: true
-  stack: mixed
+  stack: mips
   auto-route: true
   strict-route: true
   auto-redirect: true
   auto-detect-interface: true
+  congestion-controller: bbr3
   dns-hijack:
   - any:53
   - tcp://any:53
@@ -57,9 +52,6 @@ dns:
   nameserver-policy:
     '*': system
     rule-set:private: system
-    rule-set:douyin:
-    - 180.184.1.1#DIRECT
-    - 180.184.2.2#DIRECT
     rule-set:cn: &id001
     - 223.5.5.5#DIRECT
     - 119.29.29.29#DIRECT
@@ -73,73 +65,14 @@ hosts:
   - 8.8.8.8
   - 8.8.4.4
   services.googleapis.cn: services.googleapis.com
-  +.mcdn.bilivideo.com:
-  - 0.0.0.0
-  +.mcdn.bilivideo.cn:
-  - 0.0.0.0
-  +.edge.mountaintoys.cn:
-  - 0.0.0.0
-  +.h2.smtcdns.net:
-  - 0.0.0.0
+ntp:
+  enable: true
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡208.2M
-  server: 149.50.214.4
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡193.9M R53
-  server: 23.166.88.35
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡145.8M R52
-  server: 45.90.59.15
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3950b45e-740d-4dca-ac95-505ec8534592
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: P7S4UPFlQbmiBr4txyy8NZIMTrmO3UdxyH16WBU-YzY
-    short-id: 19253fae84102271
-  servername: www.cloudflare.com
-  client-fingerprint: random
-- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡137.9M R48
-  server: 104.18.46.46
-  port: 80
-  udp: true
-  type: vless
-  uuid: 47fcef29-ab4e-4aa6-932b-d95a18f28a4e
-  network: ws
-  ws-opts:
-    path: /?ed=2560security=tls
-    headers:
-      Host: 8nj2r.2k8t.f88.hh.vavava.kdns.fr
-- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡103.0M R42
-  server: 149.50.214.5
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡100.5M R44
-  server: 79.182.72.14
-  port: 443
-  udp: true
-  type: vless
-  uuid: 891f0db1-7a8c-40b5-9c47-39f540e12c64
-  tls: true
-  reality-opts:
-    public-key: ndzG-2RYd6SzaNQwok_pua1ZRvHooxdrXXF7x2cEoWs
-    short-id: ae8143e4b336a2cf
-  servername: db55a1t.ch3.dunmore.icu
-  client-fingerprint: firefox
-- name: 🇨🇭 瑞士 (Switzerland) 07 ⚡99.6M R42
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡217.6M R42
   server: 149.50.214.5
   port: 52014
   udp: true
@@ -152,13 +85,47 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇨🇭 瑞士 (Switzerland) 08 ⚡83.0M R47
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡181.1M R42
+  server: 149.50.214.5
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡122.8M R47
   server: 149.50.214.2
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡110.2M R53
+  server: 23.166.88.35
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡93.3M
+  server: 149.50.214.4
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡82.6M R52
+  server: 45.90.59.15
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3950b45e-740d-4dca-ac95-505ec8534592
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: P7S4UPFlQbmiBr4txyy8NZIMTrmO3UdxyH16WBU-YzY
+    short-id: 19253fae84102271
+  servername: www.cloudflare.com
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -167,9 +134,15 @@ proxies:
 - name: 🇨🇳 直连 | IPv6优先
   type: direct
   ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
 proxy-groups:
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -189,7 +162,7 @@ proxy-groups:
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -200,36 +173,34 @@ proxy-groups:
   - 其他节点
   - 手动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡208.2M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡193.9M R53
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡145.8M R52
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡137.9M R48
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡103.0M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡100.5M R44
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡99.6M R42
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡83.0M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡217.6M R42
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡181.1M R42
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡122.8M R47
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡110.2M R53
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡93.3M
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡82.6M R52
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 自动选择
   proxies: *id002
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -241,7 +212,7 @@ proxy-groups:
   - 手动选择
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -250,7 +221,7 @@ proxy-groups:
   proxies: *id003
   default-selected: 默认代理
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -258,7 +229,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
   proxies: *id003
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -271,7 +242,7 @@ proxy-groups:
   - 其他节点
   - 直连
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -282,7 +253,7 @@ proxy-groups:
   - REJECT-DROP
   - PASS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -293,7 +264,7 @@ proxy-groups:
   - 直连
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -303,8 +274,10 @@ proxy-groups:
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -312,35 +285,31 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡208.2M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡193.9M R53
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡145.8M R52
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡137.9M R48
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡103.0M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡100.5M R44
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡99.6M R42
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡83.0M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡217.6M R42
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡181.1M R42
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡122.8M R47
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡110.2M R53
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡93.3M
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡82.6M R52
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡208.2M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡193.9M R53
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡145.8M R52
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡137.9M R48
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡103.0M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡100.5M R44
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡99.6M R42
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡83.0M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡217.6M R42
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡181.1M R42
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡122.8M R47
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡110.2M R53
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡93.3M
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡82.6M R52
 rule-providers:
   private:
     type: http
@@ -356,7 +325,7 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
-    path: ./ruleset/private.mrs
+    path: ./ruleset/private_ip.mrs
     path-in-bundle: geo/geoip/private.mrs
   games_cn:
     type: http
@@ -420,8 +389,64 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
-    path: ./ruleset/cn.mrs
+    path: ./ruleset/cn_ip.mrs
     path-in-bundle: geo/geoip/cn.mrs
+  google:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
+    path-in-bundle: geo/geosite/google.mrs
+  google_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
+    path: ./ruleset/google_ip.mrs
+    path-in-bundle: geo/geoip/google.mrs
+  ai:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/ai.mrs
+    path-in-bundle: geo/geosite/category-ai-!cn.mrs
+  telegram:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
+    path-in-bundle: geo/geosite/telegram.mrs
+  telegram_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/telegram_ip.mrs
+    path-in-bundle: geo/geoip/telegram.mrs
+  steam:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+    path: ./ruleset/steam.mrs
+    path-in-bundle: geo/geosite/steam.mrs
+  steam_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+    path: ./ruleset/steam_ip.mrs
+    path-in-bundle: geo/geoip/steam.mrs
   geolocation-!cn:
     type: http
     format: mrs
@@ -430,6 +455,14 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
     path: ./ruleset/geolocation-!cn.mrs
     path-in-bundle: geo/geosite/geolocation-!cn.mrs
+  category-ads:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
+    path: ./ruleset/category-ads.mrs
+    path-in-bundle: geo/geosite/category-ads.mrs
   fakeip_filter:
     type: http
     format: mrs
@@ -446,78 +479,6 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
     path: ./ruleset/cn.mrs
     path-in-bundle: geo/geosite/cn.mrs
-  douyin:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/douyin.mrs
-    path: ./ruleset/douyin.mrs
-    path-in-bundle: geo/geosite/douyin.mrs
-  google:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geosite/google.mrs
-  google_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geoip/google.mrs
-  ai:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
-    path: ./ruleset/category-ai-!cn.mrs
-    path-in-bundle: geo/geosite/category-ai-!cn.mrs
-  telegram:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geosite/telegram.mrs
-  telegram_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geoip/telegram.mrs
-  steam:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geosite/steam.mrs
-  steam_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geoip/steam.mrs
-  category-ads:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
-    path: ./ruleset/category-ads.mrs
-    path-in-bundle: geo/geosite/category-ads.mrs
 rules:
 - RULE-SET,category-ads,AdBlock
 - RULE-SET,private,DIRECT
@@ -529,14 +490,11 @@ rules:
 - RULE-SET,nvidia_cn,直连
 - RULE-SET,apple_cn,直连
 - RULE-SET,microsoft_cn,直连
-- DOMAIN,fsend.cn,直连
-- DOMAIN,international-gfe.download.nvidia.com,直连
-- DOMAIN-SUFFIX,ctaiot.com,直连
+- RULE-SET,google,Google
 - RULE-SET,ai,AI
 - DOMAIN,cdn.usefathom.com,AI
 - DOMAIN-SUFFIX,intercom.io,AI
 - DOMAIN-SUFFIX,intercomcdn.com,AI
-- RULE-SET,google,Google
 - RULE-SET,telegram,Telegram
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
@@ -546,3 +504,4 @@ rules:
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
 - MATCH,漏网之鱼
+- NETWORK,UDP,REJECT

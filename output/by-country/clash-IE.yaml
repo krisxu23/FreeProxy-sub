@@ -1,9 +1,9 @@
 mixed-port: 7890
 allow-lan: true
+bind-address: '*'
 ipv6: true
 mode: rule
 log-level: info
-bind-address: '*'
 unified-delay: true
 tcp-concurrent: true
 keep-alive-interval: 60
@@ -14,19 +14,14 @@ external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download
 profile:
   store-selected: true
   store-fake-ip: true
-ntp:
-  enable: true
-  write-to-system: false
-  server: ntp.aliyun.com
-  port: 123
-  interval: 360
 tun:
   enable: true
-  stack: mixed
+  stack: mips
   auto-route: true
   strict-route: true
   auto-redirect: true
   auto-detect-interface: true
+  congestion-controller: bbr3
   dns-hijack:
   - any:53
   - tcp://any:53
@@ -57,9 +52,6 @@ dns:
   nameserver-policy:
     '*': system
     rule-set:private: system
-    rule-set:douyin:
-    - 180.184.1.1#DIRECT
-    - 180.184.2.2#DIRECT
     rule-set:cn: &id001
     - 223.5.5.5#DIRECT
     - 119.29.29.29#DIRECT
@@ -73,97 +65,29 @@ hosts:
   - 8.8.8.8
   - 8.8.4.4
   services.googleapis.cn: services.googleapis.com
-  +.mcdn.bilivideo.com:
-  - 0.0.0.0
-  +.mcdn.bilivideo.cn:
-  - 0.0.0.0
-  +.edge.mountaintoys.cn:
-  - 0.0.0.0
-  +.h2.smtcdns.net:
-  - 0.0.0.0
+ntp:
+  enable: true
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 360
 proxies:
-- name: 🇮🇪 爱尔兰 (Ireland) 01 ⚡246.1M
-  server: 149.34.243.244
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇪 爱尔兰 (Ireland) 02 ⚡232.3M
-  server: aws23-5f99.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 01 ⚡239.0M
+  server: 40.180.36.153
   port: 443
   udp: true
   type: vless
-  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
+  uuid: b2c1eb5d-8c0e-4fbe-8949-d45e86a096a4
   tls: true
-  servername: aws23-5f99.ir-learn.com
+  servername: aws32-6220.ir-learn.com
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
-- name: 🇮🇪 爱尔兰 (Ireland) 03 ⚡229.5M
-  server: 3.248.159.87
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50a6b5fc-c9f5-47f3-a419-d5f130afc5d9
-  tls: true
-  servername: aws14-9484.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=y9vfh21uzkfvkfxtlfcss1mluazir9oayifp75107obquqkjrtf9zgz3m4h97dji
+    path: /Cpanel/Api/Logs/key=qstd2vqyg3ew8fkjtcpvdgsz7l7ssxcygfom0hc9czrke0f0t5j1w45tr9a56rol
     headers:
-      Host: aws14-9484.ir-learn.com
-- name: 🇮🇪 爱尔兰 (Ireland) 04 ⚡223.1M
-  server: aws14-9484.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50a6b5fc-c9f5-47f3-a419-d5f130afc5d9
-  tls: true
-  servername: aws14-9484.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=y9vfh21uzkfvkfxtlfcss1mluazir9oayifp75107obquqkjrtf9zgz3m4h97dji
-    headers:
-      Host: aws14-9484.ir-learn.com
-- name: 🇮🇪 爱尔兰 (Ireland) 05 ⚡221.0M
-  server: 52.210.159.34
-  port: 443
-  udp: true
-  type: vless
-  uuid: 9dd9257b-60a9-4f6d-82e8-a24674aa1f86
-  tls: true
-  servername: aws77-6ead.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=s6878jcbfkaf2q39dlkwta071mrl6pbbxw5hb2oaq6h7g804vabf3w64ztw4y8vg
-    headers:
-      Host: aws77-6ead.ir-learn.com
-- name: 🇮🇪 爱尔兰 (Ireland) 06 ⚡220.8M
-  server: 51.24.252.205
-  port: 443
-  udp: true
-  type: vless
-  uuid: 1d00151e-a3c7-479a-877a-0aac4011c6cb
-  tls: true
-  servername: aws94-bffb.ir-learn.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=sizj2d94osy1kus5vapiph9bfy63clwxsri3zj23dsowmruep9scpmv2qeuofikw
-- name: 🇮🇪 爱尔兰 (Ireland) 07 ⚡219.2M
+      Host: aws32-6220.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 02 ⚡238.5M
   server: aws50-3e74.ir-learn.com
   port: 443
   udp: true
@@ -176,35 +100,61 @@ proxies:
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=pk3lsvv98szjmzteqek4smpkdb6eghc3t74daurnxvxymmwud6aktlnsaictobai
+- name: 🇮🇪 爱尔兰 (Ireland) 03 ⚡236.6M
+  server: 63.33.112.153
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3ef6bee2-dfba-4f2f-8248-885178ac17e4
+  tls: true
+  servername: aws95-03d6.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=5kap2udvc1mknx3k3idr8b2qftfu9tt4yf34tfjwj1ywglwzftk3r3yotu1sstbv
+- name: 🇮🇪 爱尔兰 (Ireland) 04 ⚡220.9M
+  server: aws23-5f99.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
+  tls: true
+  servername: aws23-5f99.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
     headers:
-      Host: aws50-3e74.ir-learn.com
-- name: 🇮🇪 爱尔兰 (Ireland) 08 ⚡216.7M
-  server: 54.77.118.105
+      Host: aws23-5f99.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 05 ⚡213.1M
+  server: 51.24.252.205
   port: 443
   udp: true
   type: vless
-  uuid: 23edfcca-b804-4fbf-a284-f54ca645192c
+  uuid: 1d00151e-a3c7-479a-877a-0aac4011c6cb
   tls: true
-  servername: aws50-3e74.ir-learn.com
+  servername: aws94-bffb.ir-learn.com
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=pk3lsvv98szjmzteqek4smpkdb6eghc3t74daurnxvxymmwud6aktlnsaictobai
-- name: 🇮🇪 爱尔兰 (Ireland) 09 ⚡210.3M
-  server: aws4873-91dd.ir-learn.com
+    path: /Cpanel/Api/Logs/key=sizj2d94osy1kus5vapiph9bfy63clwxsri3zj23dsowmruep9scpmv2qeuofikw
+    headers:
+      Host: aws94-bffb.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 06 ⚡210.8M
+  server: 18.171.108.153
   port: 443
   udp: true
   type: vless
-  uuid: 50dbb011-4bed-4354-b657-eb464aea0a05
+  uuid: 80e679e1-36ba-4f0d-a0b6-6f14674e18ef
   tls: true
-  servername: aws4873-91dd.ir-learn.com
+  servername: aws13-e282.ir-learn.com
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=qsjvsuzh7tr36o8vl73a4fd8s5el137j6j78n5e04ii7rkfuzq68npefs7w12gzx
-- name: 🇮🇪 爱尔兰 (Ireland) 10 ⚡198.5M
+    path: /Cpanel/Api/Logs/key=vrfwk2xglf1to2yeuv6ggwo0ggznutl7ispy8ryea339666zop3s3mqxf8x1feuh
+- name: 🇮🇪 爱尔兰 (Ireland) 07 ⚡210.7M
   server: 18.169.111.171
   port: 443
   udp: true
@@ -219,7 +169,22 @@ proxies:
     path: /Cpanel/Api/Logs/key=qsjvsuzh7tr36o8vl73a4fd8s5el137j6j78n5e04ii7rkfuzq68npefs7w12gzx
     headers:
       Host: aws4873-91dd.ir-learn.com
-- name: 🇮🇪 爱尔兰 (Ireland) 11 ⚡197.5M
+- name: 🇮🇪 爱尔兰 (Ireland) 08 ⚡203.3M
+  server: 54.77.118.105
+  port: 443
+  udp: true
+  type: vless
+  uuid: 23edfcca-b804-4fbf-a284-f54ca645192c
+  tls: true
+  servername: aws50-3e74.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=pk3lsvv98szjmzteqek4smpkdb6eghc3t74daurnxvxymmwud6aktlnsaictobai
+    headers:
+      Host: aws50-3e74.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 09 ⚡201.9M
   server: aws49-1d3e.ir-learn.com
   port: 443
   udp: true
@@ -228,11 +193,44 @@ proxies:
   tls: true
   servername: aws49-1d3e.ir-learn.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=a6v18wfw23q4e7e60juzjt2nhfqre1mh0ak05aw5egfkeezk1p598t4orqyylbyo
-- name: 🇮🇪 爱尔兰 (Ireland) 12 ⚡128.9M
-  server: 40.180.36.153
+    headers:
+      Host: aws49-1d3e.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 10 ⚡145.4M
+  server: aws14-9484.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50a6b5fc-c9f5-47f3-a419-d5f130afc5d9
+  tls: true
+  servername: aws14-9484.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=y9vfh21uzkfvkfxtlfcss1mluazir9oayifp75107obquqkjrtf9zgz3m4h97dji
+    headers:
+      Host: aws14-9484.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 11 ⚡124.1M
+  server: 172.64.151.178
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇮🇪 爱尔兰 (Ireland) 12 ⚡123.2M
+  server: aws32-6220.ir-learn.com
   port: 443
   udp: true
   type: vless
@@ -244,8 +242,8 @@ proxies:
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=qstd2vqyg3ew8fkjtcpvdgsz7l7ssxcygfom0hc9czrke0f0t5j1w45tr9a56rol
-- name: 🇮🇪 爱尔兰 (Ireland) 13 ⚡125.7M
-  server: aws32-6220.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 13 ⚡119.7M
+  server: leviko-ie5075.shopingggg.ir
   port: 443
   udp: true
   type: vless
@@ -253,23 +251,35 @@ proxies:
   tls: true
   servername: aws32-6220.ir-learn.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=qstd2vqyg3ew8fkjtcpvdgsz7l7ssxcygfom0hc9czrke0f0t5j1w45tr9a56rol
-- name: 🇮🇪 爱尔兰 (Ireland) 14 ⚡116.5M
-  server: 18.171.108.153
+    headers:
+      Host: aws32-6220.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 14 ⚡118.2M
+  server: 3.248.159.87
   port: 443
   udp: true
   type: vless
-  uuid: 80e679e1-36ba-4f0d-a0b6-6f14674e18ef
+  uuid: 50a6b5fc-c9f5-47f3-a419-d5f130afc5d9
   tls: true
-  servername: aws13-e282.ir-learn.com
+  servername: aws14-9484.ir-learn.com
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=vrfwk2xglf1to2yeuv6ggwo0ggznutl7ispy8ryea339666zop3s3mqxf8x1feuh
-    headers:
-      Host: aws13-e282.ir-learn.com
+    path: /Cpanel/Api/Logs/key=y9vfh21uzkfvkfxtlfcss1mluazir9oayifp75107obquqkjrtf9zgz3m4h97dji
+- name: 🇮🇪 爱尔兰 (Ireland) 15 ⚡80.9M
+  server: 149.34.243.244
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -278,9 +288,15 @@ proxies:
 - name: 🇨🇳 直连 | IPv6优先
   type: direct
   ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
 proxy-groups:
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -300,7 +316,7 @@ proxy-groups:
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -311,42 +327,43 @@ proxy-groups:
   - 其他节点
   - 手动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡246.1M
-  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡232.3M
-  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡229.5M
-  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡223.1M
-  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡221.0M
-  - 🇮🇪 爱尔兰 (Ireland) 06 ⚡220.8M
-  - 🇮🇪 爱尔兰 (Ireland) 07 ⚡219.2M
-  - 🇮🇪 爱尔兰 (Ireland) 08 ⚡216.7M
-  - 🇮🇪 爱尔兰 (Ireland) 09 ⚡210.3M
-  - 🇮🇪 爱尔兰 (Ireland) 10 ⚡198.5M
-  - 🇮🇪 爱尔兰 (Ireland) 11 ⚡197.5M
-  - 🇮🇪 爱尔兰 (Ireland) 12 ⚡128.9M
-  - 🇮🇪 爱尔兰 (Ireland) 13 ⚡125.7M
-  - 🇮🇪 爱尔兰 (Ireland) 14 ⚡116.5M
+  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡239.0M
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡238.5M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡236.6M
+  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡220.9M
+  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡213.1M
+  - 🇮🇪 爱尔兰 (Ireland) 06 ⚡210.8M
+  - 🇮🇪 爱尔兰 (Ireland) 07 ⚡210.7M
+  - 🇮🇪 爱尔兰 (Ireland) 08 ⚡203.3M
+  - 🇮🇪 爱尔兰 (Ireland) 09 ⚡201.9M
+  - 🇮🇪 爱尔兰 (Ireland) 10 ⚡145.4M
+  - 🇮🇪 爱尔兰 (Ireland) 11 ⚡124.1M
+  - 🇮🇪 爱尔兰 (Ireland) 12 ⚡123.2M
+  - 🇮🇪 爱尔兰 (Ireland) 13 ⚡119.7M
+  - 🇮🇪 爱尔兰 (Ireland) 14 ⚡118.2M
+  - 🇮🇪 爱尔兰 (Ireland) 15 ⚡80.9M
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 自动选择
   proxies: *id002
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -358,7 +375,7 @@ proxy-groups:
   - 手动选择
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -367,7 +384,7 @@ proxy-groups:
   proxies: *id003
   default-selected: 默认代理
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -375,7 +392,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
   proxies: *id003
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -388,7 +405,7 @@ proxy-groups:
   - 其他节点
   - 直连
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -399,7 +416,7 @@ proxy-groups:
   - REJECT-DROP
   - PASS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -410,7 +427,7 @@ proxy-groups:
   - 直连
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -420,8 +437,10 @@ proxy-groups:
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -429,47 +448,49 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡246.1M
-  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡232.3M
-  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡229.5M
-  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡223.1M
-  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡221.0M
-  - 🇮🇪 爱尔兰 (Ireland) 06 ⚡220.8M
-  - 🇮🇪 爱尔兰 (Ireland) 07 ⚡219.2M
-  - 🇮🇪 爱尔兰 (Ireland) 08 ⚡216.7M
-  - 🇮🇪 爱尔兰 (Ireland) 09 ⚡210.3M
-  - 🇮🇪 爱尔兰 (Ireland) 10 ⚡198.5M
-  - 🇮🇪 爱尔兰 (Ireland) 11 ⚡197.5M
-  - 🇮🇪 爱尔兰 (Ireland) 12 ⚡128.9M
-  - 🇮🇪 爱尔兰 (Ireland) 13 ⚡125.7M
-  - 🇮🇪 爱尔兰 (Ireland) 14 ⚡116.5M
+  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡239.0M
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡238.5M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡236.6M
+  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡220.9M
+  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡213.1M
+  - 🇮🇪 爱尔兰 (Ireland) 06 ⚡210.8M
+  - 🇮🇪 爱尔兰 (Ireland) 07 ⚡210.7M
+  - 🇮🇪 爱尔兰 (Ireland) 08 ⚡203.3M
+  - 🇮🇪 爱尔兰 (Ireland) 09 ⚡201.9M
+  - 🇮🇪 爱尔兰 (Ireland) 10 ⚡145.4M
+  - 🇮🇪 爱尔兰 (Ireland) 11 ⚡124.1M
+  - 🇮🇪 爱尔兰 (Ireland) 12 ⚡123.2M
+  - 🇮🇪 爱尔兰 (Ireland) 13 ⚡119.7M
+  - 🇮🇪 爱尔兰 (Ireland) 14 ⚡118.2M
+  - 🇮🇪 爱尔兰 (Ireland) 15 ⚡80.9M
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡246.1M
-  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡232.3M
-  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡229.5M
-  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡223.1M
-  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡221.0M
-  - 🇮🇪 爱尔兰 (Ireland) 06 ⚡220.8M
-  - 🇮🇪 爱尔兰 (Ireland) 07 ⚡219.2M
-  - 🇮🇪 爱尔兰 (Ireland) 08 ⚡216.7M
-  - 🇮🇪 爱尔兰 (Ireland) 09 ⚡210.3M
-  - 🇮🇪 爱尔兰 (Ireland) 10 ⚡198.5M
-  - 🇮🇪 爱尔兰 (Ireland) 11 ⚡197.5M
-  - 🇮🇪 爱尔兰 (Ireland) 12 ⚡128.9M
-  - 🇮🇪 爱尔兰 (Ireland) 13 ⚡125.7M
-  - 🇮🇪 爱尔兰 (Ireland) 14 ⚡116.5M
+  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡239.0M
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡238.5M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡236.6M
+  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡220.9M
+  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡213.1M
+  - 🇮🇪 爱尔兰 (Ireland) 06 ⚡210.8M
+  - 🇮🇪 爱尔兰 (Ireland) 07 ⚡210.7M
+  - 🇮🇪 爱尔兰 (Ireland) 08 ⚡203.3M
+  - 🇮🇪 爱尔兰 (Ireland) 09 ⚡201.9M
+  - 🇮🇪 爱尔兰 (Ireland) 10 ⚡145.4M
+  - 🇮🇪 爱尔兰 (Ireland) 11 ⚡124.1M
+  - 🇮🇪 爱尔兰 (Ireland) 12 ⚡123.2M
+  - 🇮🇪 爱尔兰 (Ireland) 13 ⚡119.7M
+  - 🇮🇪 爱尔兰 (Ireland) 14 ⚡118.2M
+  - 🇮🇪 爱尔兰 (Ireland) 15 ⚡80.9M
 rule-providers:
   private:
     type: http
@@ -485,7 +506,7 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
-    path: ./ruleset/private.mrs
+    path: ./ruleset/private_ip.mrs
     path-in-bundle: geo/geoip/private.mrs
   games_cn:
     type: http
@@ -549,8 +570,64 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
-    path: ./ruleset/cn.mrs
+    path: ./ruleset/cn_ip.mrs
     path-in-bundle: geo/geoip/cn.mrs
+  google:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
+    path-in-bundle: geo/geosite/google.mrs
+  google_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
+    path: ./ruleset/google_ip.mrs
+    path-in-bundle: geo/geoip/google.mrs
+  ai:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/ai.mrs
+    path-in-bundle: geo/geosite/category-ai-!cn.mrs
+  telegram:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
+    path-in-bundle: geo/geosite/telegram.mrs
+  telegram_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/telegram_ip.mrs
+    path-in-bundle: geo/geoip/telegram.mrs
+  steam:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+    path: ./ruleset/steam.mrs
+    path-in-bundle: geo/geosite/steam.mrs
+  steam_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+    path: ./ruleset/steam_ip.mrs
+    path-in-bundle: geo/geoip/steam.mrs
   geolocation-!cn:
     type: http
     format: mrs
@@ -559,6 +636,14 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
     path: ./ruleset/geolocation-!cn.mrs
     path-in-bundle: geo/geosite/geolocation-!cn.mrs
+  category-ads:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
+    path: ./ruleset/category-ads.mrs
+    path-in-bundle: geo/geosite/category-ads.mrs
   fakeip_filter:
     type: http
     format: mrs
@@ -575,78 +660,6 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
     path: ./ruleset/cn.mrs
     path-in-bundle: geo/geosite/cn.mrs
-  douyin:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/douyin.mrs
-    path: ./ruleset/douyin.mrs
-    path-in-bundle: geo/geosite/douyin.mrs
-  google:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geosite/google.mrs
-  google_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geoip/google.mrs
-  ai:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
-    path: ./ruleset/category-ai-!cn.mrs
-    path-in-bundle: geo/geosite/category-ai-!cn.mrs
-  telegram:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geosite/telegram.mrs
-  telegram_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geoip/telegram.mrs
-  steam:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geosite/steam.mrs
-  steam_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geoip/steam.mrs
-  category-ads:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
-    path: ./ruleset/category-ads.mrs
-    path-in-bundle: geo/geosite/category-ads.mrs
 rules:
 - RULE-SET,category-ads,AdBlock
 - RULE-SET,private,DIRECT
@@ -658,14 +671,11 @@ rules:
 - RULE-SET,nvidia_cn,直连
 - RULE-SET,apple_cn,直连
 - RULE-SET,microsoft_cn,直连
-- DOMAIN,fsend.cn,直连
-- DOMAIN,international-gfe.download.nvidia.com,直连
-- DOMAIN-SUFFIX,ctaiot.com,直连
+- RULE-SET,google,Google
 - RULE-SET,ai,AI
 - DOMAIN,cdn.usefathom.com,AI
 - DOMAIN-SUFFIX,intercom.io,AI
 - DOMAIN-SUFFIX,intercomcdn.com,AI
-- RULE-SET,google,Google
 - RULE-SET,telegram,Telegram
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
@@ -675,3 +685,4 @@ rules:
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
 - MATCH,漏网之鱼
+- NETWORK,UDP,REJECT

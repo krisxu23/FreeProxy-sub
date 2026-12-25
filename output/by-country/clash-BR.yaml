@@ -1,9 +1,9 @@
 mixed-port: 7890
 allow-lan: true
+bind-address: '*'
 ipv6: true
 mode: rule
 log-level: info
-bind-address: '*'
 unified-delay: true
 tcp-concurrent: true
 keep-alive-interval: 60
@@ -14,19 +14,14 @@ external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download
 profile:
   store-selected: true
   store-fake-ip: true
-ntp:
-  enable: true
-  write-to-system: false
-  server: ntp.aliyun.com
-  port: 123
-  interval: 360
 tun:
   enable: true
-  stack: mixed
+  stack: mips
   auto-route: true
   strict-route: true
   auto-redirect: true
   auto-detect-interface: true
+  congestion-controller: bbr3
   dns-hijack:
   - any:53
   - tcp://any:53
@@ -57,9 +52,6 @@ dns:
   nameserver-policy:
     '*': system
     rule-set:private: system
-    rule-set:douyin:
-    - 180.184.1.1#DIRECT
-    - 180.184.2.2#DIRECT
     rule-set:cn: &id001
     - 223.5.5.5#DIRECT
     - 119.29.29.29#DIRECT
@@ -73,23 +65,61 @@ hosts:
   - 8.8.8.8
   - 8.8.4.4
   services.googleapis.cn: services.googleapis.com
-  +.mcdn.bilivideo.com:
-  - 0.0.0.0
-  +.mcdn.bilivideo.cn:
-  - 0.0.0.0
-  +.edge.mountaintoys.cn:
-  - 0.0.0.0
-  +.h2.smtcdns.net:
-  - 0.0.0.0
+ntp:
+  enable: true
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 360
 proxies:
-- name: 🇧🇷 巴西 (Brazil) 01 ⚡183.8M R45
-  server: 103.14.27.77
+- name: 🇧🇷 巴西 (Brazil) 01 ⚡189.3M
+  server: 151.244.213.35
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 02 ⚡186.9M R47
+  server: 103.14.27.239
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 02 ⚡176.8M R62
+- name: 🇧🇷 巴西 (Brazil) 03 ⚡170.5M R62
+  server: 151.245.115.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 04 ⚡167.9M
+  server: 151.244.213.33
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 05 ⚡166.9M R62
+  server: 151.245.115.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇷 巴西 (Brazil) 06 ⚡165.1M R62
   server: 151.245.115.16
   port: 52014
   udp: true
@@ -101,34 +131,16 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇧🇷 巴西 (Brazil) 03 ⚡175.5M R62
-  server: 151.245.115.18
+  client-fingerprint: chrome
+- name: 🇧🇷 巴西 (Brazil) 07 ⚡149.9M R45
+  server: 103.14.27.77
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 04 ⚡153.3M R62
-  server: 151.245.115.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 05 ⚡145.3M R47
-  server: 103.14.27.239
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 06 ⚡87.3M R62
-  server: 151.245.115.17
+- name: 🇧🇷 巴西 (Brazil) 08 ⚡146.1M R45
+  server: 103.14.27.77
   port: 1270
   udp: true
   type: vmess
@@ -138,8 +150,70 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 07 ⚡80.0M
-  server: 151.244.213.43
+- name: 🇧🇷 巴西 (Brazil) 09 ⚡77.7M
+  server: 151.244.213.53
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 10 ⚡77.3M
+  server: 151.244.213.54
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇷 巴西 (Brazil) 11 ⚡75.7M
+  server: 151.244.213.51
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 12 ⚡75.2M
+  server: 151.244.213.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 13 ⚡75.0M
+  server: 151.244.213.26
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 14 ⚡74.5M
+  server: 151.244.213.42
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 15 ⚡73.7M
+  server: 151.244.213.61
   port: 52014
   udp: true
   type: vless
@@ -151,53 +225,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇧🇷 巴西 (Brazil) 08 ⚡77.8M
-  server: 151.244.213.53
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 09 ⚡77.7M
-  server: 151.244.213.60
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 10 ⚡77.5M
-  server: 151.244.213.35
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 11 ⚡76.9M
-  server: 151.244.213.25
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇧🇷 巴西 (Brazil) 12 ⚡76.8M
+- name: 🇧🇷 巴西 (Brazil) 16 ⚡72.8M
   server: 151.244.213.7
   port: 52014
   udp: true
@@ -210,49 +238,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇧🇷 巴西 (Brazil) 13 ⚡76.1M
-  server: 151.244.213.54
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 14 ⚡75.8M
-  server: 151.244.213.62
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 15 ⚡75.8M
-  server: 151.244.213.26
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 16 ⚡73.8M
-  server: 151.244.213.61
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇧🇷 巴西 (Brazil) 17 ⚡73.2M
+- name: 🇧🇷 巴西 (Brazil) 17 ⚡70.2M
   server: 151.244.213.52
   port: 52014
   udp: true
@@ -264,44 +250,8 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇧🇷 巴西 (Brazil) 18 ⚡73.0M
-  server: 151.244.213.45
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 19 ⚡72.2M
-  server: 151.244.213.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 20 ⚡65.1M
-  server: 151.244.213.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 21 ⚡63.7M
-  server: 151.244.213.42
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 22 ⚡60.1M
+  client-fingerprint: chrome
+- name: 🇧🇷 巴西 (Brazil) 18 ⚡69.6M
   server: 151.244.213.24
   port: 11371
   udp: true
@@ -312,15 +262,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 23 ⚡56.2M
-  server: 151.244.213.27
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 24 ⚡21.3M
-  server: 151.244.213.33
+- name: 🇧🇷 巴西 (Brazil) 19 ⚡64.6M
+  server: 151.244.213.60
   port: 11371
   udp: true
   type: vmess
@@ -330,6 +273,46 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 20 ⚡64.3M
+  server: 151.244.213.45
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇷 巴西 (Brazil) 21 ⚡64.0M
+  server: 151.244.213.25
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇧🇷 巴西 (Brazil) 22 ⚡61.3M
+  server: 151.244.213.43
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇧🇷 巴西 (Brazil) 23 ⚡44.0M
+  server: 151.244.213.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -338,9 +321,15 @@ proxies:
 - name: 🇨🇳 直连 | IPv6优先
   type: direct
   ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
 proxy-groups:
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -360,7 +349,7 @@ proxy-groups:
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -371,52 +360,51 @@ proxy-groups:
   - 其他节点
   - 手动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇷 巴西 (Brazil) 01 ⚡183.8M R45
-  - 🇧🇷 巴西 (Brazil) 02 ⚡176.8M R62
-  - 🇧🇷 巴西 (Brazil) 03 ⚡175.5M R62
-  - 🇧🇷 巴西 (Brazil) 04 ⚡153.3M R62
-  - 🇧🇷 巴西 (Brazil) 05 ⚡145.3M R47
-  - 🇧🇷 巴西 (Brazil) 06 ⚡87.3M R62
-  - 🇧🇷 巴西 (Brazil) 07 ⚡80.0M
-  - 🇧🇷 巴西 (Brazil) 08 ⚡77.8M
+  - 🇧🇷 巴西 (Brazil) 01 ⚡189.3M
+  - 🇧🇷 巴西 (Brazil) 02 ⚡186.9M R47
+  - 🇧🇷 巴西 (Brazil) 03 ⚡170.5M R62
+  - 🇧🇷 巴西 (Brazil) 04 ⚡167.9M
+  - 🇧🇷 巴西 (Brazil) 05 ⚡166.9M R62
+  - 🇧🇷 巴西 (Brazil) 06 ⚡165.1M R62
+  - 🇧🇷 巴西 (Brazil) 07 ⚡149.9M R45
+  - 🇧🇷 巴西 (Brazil) 08 ⚡146.1M R45
   - 🇧🇷 巴西 (Brazil) 09 ⚡77.7M
-  - 🇧🇷 巴西 (Brazil) 10 ⚡77.5M
-  - 🇧🇷 巴西 (Brazil) 11 ⚡76.9M
-  - 🇧🇷 巴西 (Brazil) 12 ⚡76.8M
-  - 🇧🇷 巴西 (Brazil) 13 ⚡76.1M
-  - 🇧🇷 巴西 (Brazil) 14 ⚡75.8M
-  - 🇧🇷 巴西 (Brazil) 15 ⚡75.8M
-  - 🇧🇷 巴西 (Brazil) 16 ⚡73.8M
-  - 🇧🇷 巴西 (Brazil) 17 ⚡73.2M
-  - 🇧🇷 巴西 (Brazil) 18 ⚡73.0M
-  - 🇧🇷 巴西 (Brazil) 19 ⚡72.2M
-  - 🇧🇷 巴西 (Brazil) 20 ⚡65.1M
-  - 🇧🇷 巴西 (Brazil) 21 ⚡63.7M
-  - 🇧🇷 巴西 (Brazil) 22 ⚡60.1M
-  - 🇧🇷 巴西 (Brazil) 23 ⚡56.2M
-  - 🇧🇷 巴西 (Brazil) 24 ⚡21.3M
+  - 🇧🇷 巴西 (Brazil) 10 ⚡77.3M
+  - 🇧🇷 巴西 (Brazil) 11 ⚡75.7M
+  - 🇧🇷 巴西 (Brazil) 12 ⚡75.2M
+  - 🇧🇷 巴西 (Brazil) 13 ⚡75.0M
+  - 🇧🇷 巴西 (Brazil) 14 ⚡74.5M
+  - 🇧🇷 巴西 (Brazil) 15 ⚡73.7M
+  - 🇧🇷 巴西 (Brazil) 16 ⚡72.8M
+  - 🇧🇷 巴西 (Brazil) 17 ⚡70.2M
+  - 🇧🇷 巴西 (Brazil) 18 ⚡69.6M
+  - 🇧🇷 巴西 (Brazil) 19 ⚡64.6M
+  - 🇧🇷 巴西 (Brazil) 20 ⚡64.3M
+  - 🇧🇷 巴西 (Brazil) 21 ⚡64.0M
+  - 🇧🇷 巴西 (Brazil) 22 ⚡61.3M
+  - 🇧🇷 巴西 (Brazil) 23 ⚡44.0M
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 自动选择
   proxies: *id002
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -428,7 +416,7 @@ proxy-groups:
   - 手动选择
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -437,7 +425,7 @@ proxy-groups:
   proxies: *id003
   default-selected: 默认代理
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -445,7 +433,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
   proxies: *id003
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -458,7 +446,7 @@ proxy-groups:
   - 其他节点
   - 直连
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -469,7 +457,7 @@ proxy-groups:
   - REJECT-DROP
   - PASS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -480,7 +468,7 @@ proxy-groups:
   - 直连
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -490,8 +478,10 @@ proxy-groups:
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -499,67 +489,65 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇷 巴西 (Brazil) 01 ⚡183.8M R45
-  - 🇧🇷 巴西 (Brazil) 02 ⚡176.8M R62
-  - 🇧🇷 巴西 (Brazil) 03 ⚡175.5M R62
-  - 🇧🇷 巴西 (Brazil) 04 ⚡153.3M R62
-  - 🇧🇷 巴西 (Brazil) 05 ⚡145.3M R47
-  - 🇧🇷 巴西 (Brazil) 06 ⚡87.3M R62
-  - 🇧🇷 巴西 (Brazil) 07 ⚡80.0M
-  - 🇧🇷 巴西 (Brazil) 08 ⚡77.8M
+  - 🇧🇷 巴西 (Brazil) 01 ⚡189.3M
+  - 🇧🇷 巴西 (Brazil) 02 ⚡186.9M R47
+  - 🇧🇷 巴西 (Brazil) 03 ⚡170.5M R62
+  - 🇧🇷 巴西 (Brazil) 04 ⚡167.9M
+  - 🇧🇷 巴西 (Brazil) 05 ⚡166.9M R62
+  - 🇧🇷 巴西 (Brazil) 06 ⚡165.1M R62
+  - 🇧🇷 巴西 (Brazil) 07 ⚡149.9M R45
+  - 🇧🇷 巴西 (Brazil) 08 ⚡146.1M R45
   - 🇧🇷 巴西 (Brazil) 09 ⚡77.7M
-  - 🇧🇷 巴西 (Brazil) 10 ⚡77.5M
-  - 🇧🇷 巴西 (Brazil) 11 ⚡76.9M
-  - 🇧🇷 巴西 (Brazil) 12 ⚡76.8M
-  - 🇧🇷 巴西 (Brazil) 13 ⚡76.1M
-  - 🇧🇷 巴西 (Brazil) 14 ⚡75.8M
-  - 🇧🇷 巴西 (Brazil) 15 ⚡75.8M
-  - 🇧🇷 巴西 (Brazil) 16 ⚡73.8M
-  - 🇧🇷 巴西 (Brazil) 17 ⚡73.2M
-  - 🇧🇷 巴西 (Brazil) 18 ⚡73.0M
-  - 🇧🇷 巴西 (Brazil) 19 ⚡72.2M
-  - 🇧🇷 巴西 (Brazil) 20 ⚡65.1M
-  - 🇧🇷 巴西 (Brazil) 21 ⚡63.7M
-  - 🇧🇷 巴西 (Brazil) 22 ⚡60.1M
-  - 🇧🇷 巴西 (Brazil) 23 ⚡56.2M
-  - 🇧🇷 巴西 (Brazil) 24 ⚡21.3M
+  - 🇧🇷 巴西 (Brazil) 10 ⚡77.3M
+  - 🇧🇷 巴西 (Brazil) 11 ⚡75.7M
+  - 🇧🇷 巴西 (Brazil) 12 ⚡75.2M
+  - 🇧🇷 巴西 (Brazil) 13 ⚡75.0M
+  - 🇧🇷 巴西 (Brazil) 14 ⚡74.5M
+  - 🇧🇷 巴西 (Brazil) 15 ⚡73.7M
+  - 🇧🇷 巴西 (Brazil) 16 ⚡72.8M
+  - 🇧🇷 巴西 (Brazil) 17 ⚡70.2M
+  - 🇧🇷 巴西 (Brazil) 18 ⚡69.6M
+  - 🇧🇷 巴西 (Brazil) 19 ⚡64.6M
+  - 🇧🇷 巴西 (Brazil) 20 ⚡64.3M
+  - 🇧🇷 巴西 (Brazil) 21 ⚡64.0M
+  - 🇧🇷 巴西 (Brazil) 22 ⚡61.3M
+  - 🇧🇷 巴西 (Brazil) 23 ⚡44.0M
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇷 巴西 (Brazil) 01 ⚡183.8M R45
-  - 🇧🇷 巴西 (Brazil) 02 ⚡176.8M R62
-  - 🇧🇷 巴西 (Brazil) 03 ⚡175.5M R62
-  - 🇧🇷 巴西 (Brazil) 04 ⚡153.3M R62
-  - 🇧🇷 巴西 (Brazil) 05 ⚡145.3M R47
-  - 🇧🇷 巴西 (Brazil) 06 ⚡87.3M R62
-  - 🇧🇷 巴西 (Brazil) 07 ⚡80.0M
-  - 🇧🇷 巴西 (Brazil) 08 ⚡77.8M
+  - 🇧🇷 巴西 (Brazil) 01 ⚡189.3M
+  - 🇧🇷 巴西 (Brazil) 02 ⚡186.9M R47
+  - 🇧🇷 巴西 (Brazil) 03 ⚡170.5M R62
+  - 🇧🇷 巴西 (Brazil) 04 ⚡167.9M
+  - 🇧🇷 巴西 (Brazil) 05 ⚡166.9M R62
+  - 🇧🇷 巴西 (Brazil) 06 ⚡165.1M R62
+  - 🇧🇷 巴西 (Brazil) 07 ⚡149.9M R45
+  - 🇧🇷 巴西 (Brazil) 08 ⚡146.1M R45
   - 🇧🇷 巴西 (Brazil) 09 ⚡77.7M
-  - 🇧🇷 巴西 (Brazil) 10 ⚡77.5M
-  - 🇧🇷 巴西 (Brazil) 11 ⚡76.9M
-  - 🇧🇷 巴西 (Brazil) 12 ⚡76.8M
-  - 🇧🇷 巴西 (Brazil) 13 ⚡76.1M
-  - 🇧🇷 巴西 (Brazil) 14 ⚡75.8M
-  - 🇧🇷 巴西 (Brazil) 15 ⚡75.8M
-  - 🇧🇷 巴西 (Brazil) 16 ⚡73.8M
-  - 🇧🇷 巴西 (Brazil) 17 ⚡73.2M
-  - 🇧🇷 巴西 (Brazil) 18 ⚡73.0M
-  - 🇧🇷 巴西 (Brazil) 19 ⚡72.2M
-  - 🇧🇷 巴西 (Brazil) 20 ⚡65.1M
-  - 🇧🇷 巴西 (Brazil) 21 ⚡63.7M
-  - 🇧🇷 巴西 (Brazil) 22 ⚡60.1M
-  - 🇧🇷 巴西 (Brazil) 23 ⚡56.2M
-  - 🇧🇷 巴西 (Brazil) 24 ⚡21.3M
+  - 🇧🇷 巴西 (Brazil) 10 ⚡77.3M
+  - 🇧🇷 巴西 (Brazil) 11 ⚡75.7M
+  - 🇧🇷 巴西 (Brazil) 12 ⚡75.2M
+  - 🇧🇷 巴西 (Brazil) 13 ⚡75.0M
+  - 🇧🇷 巴西 (Brazil) 14 ⚡74.5M
+  - 🇧🇷 巴西 (Brazil) 15 ⚡73.7M
+  - 🇧🇷 巴西 (Brazil) 16 ⚡72.8M
+  - 🇧🇷 巴西 (Brazil) 17 ⚡70.2M
+  - 🇧🇷 巴西 (Brazil) 18 ⚡69.6M
+  - 🇧🇷 巴西 (Brazil) 19 ⚡64.6M
+  - 🇧🇷 巴西 (Brazil) 20 ⚡64.3M
+  - 🇧🇷 巴西 (Brazil) 21 ⚡64.0M
+  - 🇧🇷 巴西 (Brazil) 22 ⚡61.3M
+  - 🇧🇷 巴西 (Brazil) 23 ⚡44.0M
 rule-providers:
   private:
     type: http
@@ -575,7 +563,7 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
-    path: ./ruleset/private.mrs
+    path: ./ruleset/private_ip.mrs
     path-in-bundle: geo/geoip/private.mrs
   games_cn:
     type: http
@@ -639,8 +627,64 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
-    path: ./ruleset/cn.mrs
+    path: ./ruleset/cn_ip.mrs
     path-in-bundle: geo/geoip/cn.mrs
+  google:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
+    path-in-bundle: geo/geosite/google.mrs
+  google_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
+    path: ./ruleset/google_ip.mrs
+    path-in-bundle: geo/geoip/google.mrs
+  ai:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/ai.mrs
+    path-in-bundle: geo/geosite/category-ai-!cn.mrs
+  telegram:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
+    path-in-bundle: geo/geosite/telegram.mrs
+  telegram_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/telegram_ip.mrs
+    path-in-bundle: geo/geoip/telegram.mrs
+  steam:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+    path: ./ruleset/steam.mrs
+    path-in-bundle: geo/geosite/steam.mrs
+  steam_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+    path: ./ruleset/steam_ip.mrs
+    path-in-bundle: geo/geoip/steam.mrs
   geolocation-!cn:
     type: http
     format: mrs
@@ -649,6 +693,14 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
     path: ./ruleset/geolocation-!cn.mrs
     path-in-bundle: geo/geosite/geolocation-!cn.mrs
+  category-ads:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
+    path: ./ruleset/category-ads.mrs
+    path-in-bundle: geo/geosite/category-ads.mrs
   fakeip_filter:
     type: http
     format: mrs
@@ -665,78 +717,6 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
     path: ./ruleset/cn.mrs
     path-in-bundle: geo/geosite/cn.mrs
-  douyin:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/douyin.mrs
-    path: ./ruleset/douyin.mrs
-    path-in-bundle: geo/geosite/douyin.mrs
-  google:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geosite/google.mrs
-  google_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geoip/google.mrs
-  ai:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
-    path: ./ruleset/category-ai-!cn.mrs
-    path-in-bundle: geo/geosite/category-ai-!cn.mrs
-  telegram:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geosite/telegram.mrs
-  telegram_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geoip/telegram.mrs
-  steam:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geosite/steam.mrs
-  steam_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geoip/steam.mrs
-  category-ads:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
-    path: ./ruleset/category-ads.mrs
-    path-in-bundle: geo/geosite/category-ads.mrs
 rules:
 - RULE-SET,category-ads,AdBlock
 - RULE-SET,private,DIRECT
@@ -748,14 +728,11 @@ rules:
 - RULE-SET,nvidia_cn,直连
 - RULE-SET,apple_cn,直连
 - RULE-SET,microsoft_cn,直连
-- DOMAIN,fsend.cn,直连
-- DOMAIN,international-gfe.download.nvidia.com,直连
-- DOMAIN-SUFFIX,ctaiot.com,直连
+- RULE-SET,google,Google
 - RULE-SET,ai,AI
 - DOMAIN,cdn.usefathom.com,AI
 - DOMAIN-SUFFIX,intercom.io,AI
 - DOMAIN-SUFFIX,intercomcdn.com,AI
-- RULE-SET,google,Google
 - RULE-SET,telegram,Telegram
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
@@ -765,3 +742,4 @@ rules:
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
 - MATCH,漏网之鱼
+- NETWORK,UDP,REJECT

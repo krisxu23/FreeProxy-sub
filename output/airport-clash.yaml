@@ -1,9 +1,9 @@
 mixed-port: 7890
 allow-lan: true
+bind-address: '*'
 ipv6: true
 mode: rule
 log-level: info
-bind-address: '*'
 unified-delay: true
 tcp-concurrent: true
 keep-alive-interval: 60
@@ -14,19 +14,14 @@ external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download
 profile:
   store-selected: true
   store-fake-ip: true
-ntp:
-  enable: true
-  write-to-system: false
-  server: ntp.aliyun.com
-  port: 123
-  interval: 360
 tun:
   enable: true
-  stack: mixed
+  stack: mips
   auto-route: true
   strict-route: true
   auto-redirect: true
   auto-detect-interface: true
+  congestion-controller: bbr3
   dns-hijack:
   - any:53
   - tcp://any:53
@@ -57,9 +52,6 @@ dns:
   nameserver-policy:
     '*': system
     rule-set:private: system
-    rule-set:douyin:
-    - 180.184.1.1#DIRECT
-    - 180.184.2.2#DIRECT
     rule-set:cn: &id001
     - 223.5.5.5#DIRECT
     - 119.29.29.29#DIRECT
@@ -73,27 +65,14 @@ hosts:
   - 8.8.8.8
   - 8.8.4.4
   services.googleapis.cn: services.googleapis.com
-  +.mcdn.bilivideo.com:
-  - 0.0.0.0
-  +.mcdn.bilivideo.cn:
-  - 0.0.0.0
-  +.edge.mountaintoys.cn:
-  - 0.0.0.0
-  +.h2.smtcdns.net:
-  - 0.0.0.0
+ntp:
+  enable: true
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡437.2M R63
-  server: 178.93.212.152
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡419.4M R61
+- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡1405.9M R61
   server: 178.93.212.141
   port: 11371
   udp: true
@@ -104,135 +83,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡373.3M R63
-  server: 178.93.212.150
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 04 (机场) ⚡347.6M R59
-  server: 178.93.212.224
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 05 (机场) ⚡269.2M R67
-  server: 38.83.113.52
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 06 (机场) ⚡263.0M
-  server: 178.93.212.116
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 07 (机场) ⚡251.3M
-  server: 158.173.134.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 08 (机场) ⚡243.3M R55
-  server: 82.153.62.99
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 09 (机场) ⚡221.2M R65
-  server: 178.93.212.98
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 10 (机场) ⚡208.0M R50
-  server: 45.43.206.168
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🌐 其他地区 (Other) 11 (机场) ⚡190.8M
-  server: 104.21.0.1
-  port: 80
-  udp: true
-  type: vmess
-  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /ws
-    headers:
-      Host: vmess.lbw666.dpdns.org
-- name: 🌐 其他地区 (Other) 12 (机场) ⚡190.8M
-  server: 104.21.0.1
-  port: 80
-  udp: true
-  type: vmess
-  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /ws
-    headers:
-      Host: vmess.lbw666.dpdns.org
-- name: 🌐 其他地区 (Other) 13 (机场) ⚡190.8M
-  server: 104.21.0.1
-  port: 80
-  udp: true
-  type: vmess
-  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /ws
-    headers:
-      Host: vmess.lbw666.dpdns.org
-- name: 🌐 其他地区 (Other) 14 (机场) ⚡190.8M
-  server: 104.21.0.1
-  port: 80
-  udp: true
-  type: vmess
-  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /ws
-    headers:
-      Host: vmess.lbw666.dpdns.org
-- name: 🇺🇸 美国 (United States) 15 (机场) ⚡153.9M R42
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡963.9M R42
   server: 40.27.216.51
   port: 11371
   udp: true
@@ -243,8 +94,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 16 (机场) ⚡153.2M
-  server: 151.242.20.8
+- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡780.3M R59
+  server: 178.93.212.224
   port: 1270
   udp: true
   type: vmess
@@ -254,8 +105,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇪 比利时 (Belgium) 17 (机场) ⚡109.1M R47
-  server: 82.152.192.231
+- name: 🇨🇦 加拿大 (Canada) 04 (机场) ⚡678.6M R63
+  server: 178.93.212.150
   port: 11371
   udp: true
   type: vmess
@@ -265,7 +116,54 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 18 (机场) ⚡69.6M R55
+- name: 🇨🇦 加拿大 (Canada) 05 (机场) ⚡449.7M R63
+  server: 178.93.212.152
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 06 (机场) ⚡400.7M R50
+  server: 45.43.206.168
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 07 (机场) ⚡381.0M R67
+  server: 38.83.113.52
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 08 (机场) ⚡334.1M R65
+  server: 178.93.212.98
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 09 (机场) ⚡299.6M
+  server: 158.173.134.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 10 (机场) ⚡258.9M R55
   server: 82.153.62.98
   port: 1270
   udp: true
@@ -276,9 +174,9 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 19 (机场) ⚡64.4M R40
-  server: 82.153.62.180
-  port: 1270
+- name: 🇧🇪 比利时 (Belgium) 11 (机场) ⚡242.4M R47
+  server: 82.152.192.231
+  port: 11371
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -287,15 +185,49 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 20 (机场) ⚡21.3M R47
-  server: 57.131.151.126
-  port: 4443
+- name: 🇩🇪 德国 (Germany) 12 (机场) ⚡146.8M R55
+  server: 82.153.62.99
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 34542a7b-a4a1-424b-a201-f1a442ebb903
-  alterId: 0
-  cipher: auto
-- name: 🇹🇼 中国台湾 (Taiwan) 21 (家宽·GPT⁺+Gemini·机场) ⚡132.2M ⚠TLS
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 13 (机场) ⚡25.5M R68
+  server: 178.93.212.214
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇺🇸 美国 (United States) 14 (机场) ⚡22.8M R62
+  server: 108.165.122.252
+  port: 8890
+  udp: true
+  type: vless
+  uuid: e6b39bae-ee37-4565-b8af-8bb35189013b
+  tls: true
+  reality-opts:
+    public-key: tTHRd5LsG-0NkQFnAhzW9Y9bJZmQ78te-N0go0NEPW4
+  servername: addons.mozilla.org
+  client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: grpc
+- name: 🇹🇼 中国台湾 (Taiwan) 15 (家宽·原生·GPT⁺+Gemini·机场) ⚡136.5M ⚠TLS
+  server: er8u54dh.df6h451rh.xin
+  port: 443
+  udp: true
+  type: anytls
+  password: 2902c46c8493
+  sni: er8u54dh.df6h451rh.xin
+  skip-cert-verify: true
+- name: 🇹🇼 中国台湾 (Taiwan) 16 (家宽·原生·GPT⁺+Gemini·机场) ⚡124.2M ⚠TLS
   server: rtifgjdr.df6h451rh.xin
   port: 443
   udp: true
@@ -303,15 +235,15 @@ proxies:
   password: 2902c46c8493
   sni: docs.microsoft.com
   skip-cert-verify: true
-- name: 🇭🇰 中国香港 (Hong Kong) 22 (家宽·原生·Gemini+Claude·机场) ⚡30.0M ⚠TLS
-  server: 56481.df6h451rh.xin
+- name: 🇹🇼 中国台湾 (Taiwan) 17 (家宽·原生·GPT⁺+Gemini·机场) ⚡85.9M ⚠TLS
+  server: mfjh645drfj1dr6j5.df6h451rh.xin
   port: 443
   udp: true
   type: anytls
-  password: 2902c46c8493
-  sni: images.ctfassets.net
+  password: 0324fbc29561
+  sni: mfjh645drfj1dr6j5.df6h451rh.xin
   skip-cert-verify: true
-- name: 🇭🇰 中国香港 (Hong Kong) 23 (家宽·原生·Gemini+Claude·机场) ⚡12.1M ⚠TLS
+- name: 🇭🇰 中国香港 (Hong Kong) 18 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡65.8M ⚠TLS
   server: ibsdsf.df6h451rh.xin
   port: 443
   udp: true
@@ -319,15 +251,23 @@ proxies:
   password: 2902c46c8493
   sni: docs.microsoft.com
   skip-cert-verify: true
-- name: 🇹🇼 中国台湾 (Taiwan) 24 (家宽·原生·GPT⁺+Gemini·机场) ⚡10.0M ⚠TLS
-  server: er8u54dh.df6h451rh.xin
+- name: 🇭🇰 中国香港 (Hong Kong) 19 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡3.3M ⚠TLS
+  server: 56481.df6h451rh.xin
   port: 443
   udp: true
   type: anytls
   password: 2902c46c8493
-  sni: px.ads.linkedin.com
+  sni: images.ctfassets.net
   skip-cert-verify: true
-- name: 🇭🇰 中国香港 (Hong Kong) 25 (家宽·原生·Gemini+Claude·机场) ⚡1.4M ⚠TLS
+- name: 🇹🇼 中国台湾 (Taiwan) 20 (家宽·原生·GPT⁺+Gemini·机场) ⚡2.6M ⚠TLS
+  server: a54ge.df6h451rh.xin
+  port: 443
+  udp: true
+  type: anytls
+  password: 0324fbc29561
+  sni: docs.microsoft.com
+  skip-cert-verify: true
+- name: 🇭🇰 中国香港 (Hong Kong) 21 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡2.5M ⚠TLS
   server: 5641sdds.df6h451rh.xin
   port: 443
   udp: true
@@ -343,9 +283,15 @@ proxies:
 - name: 🇨🇳 直连 | IPv6优先
   type: direct
   ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
 proxy-groups:
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -373,7 +319,7 @@ proxy-groups:
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -388,53 +334,49 @@ proxy-groups:
   - 其他节点
   - 手动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡437.2M R63
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡419.4M R61
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡373.3M R63
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡347.6M R59
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡269.2M R67
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡263.0M
-  - 🇬🇧 英国 (United Kingdom) 07 (机场) ⚡251.3M
-  - 🇩🇪 德国 (Germany) 08 (机场) ⚡243.3M R55
-  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡221.2M R65
-  - 🇺🇸 美国 (United States) 10 (机场) ⚡208.0M R50
-  - 🌐 其他地区 (Other) 11 (机场) ⚡190.8M
-  - 🌐 其他地区 (Other) 12 (机场) ⚡190.8M
-  - 🌐 其他地区 (Other) 13 (机场) ⚡190.8M
-  - 🌐 其他地区 (Other) 14 (机场) ⚡190.8M
-  - 🇺🇸 美国 (United States) 15 (机场) ⚡153.9M R42
-  - 🇲🇽 墨西哥 (Mexico) 16 (机场) ⚡153.2M
-  - 🇧🇪 比利时 (Belgium) 17 (机场) ⚡109.1M R47
-  - 🇩🇪 德国 (Germany) 18 (机场) ⚡69.6M R55
-  - 🇩🇪 德国 (Germany) 19 (机场) ⚡64.4M R40
-  - 🇩🇪 德国 (Germany) 20 (机场) ⚡21.3M R47
-  - 🇹🇼 中国台湾 (Taiwan) 21 (家宽·GPT⁺+Gemini·机场) ⚡132.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 22 (家宽·原生·Gemini+Claude·机场) ⚡30.0M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 23 (家宽·原生·Gemini+Claude·机场) ⚡12.1M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 24 (家宽·原生·GPT⁺+Gemini·机场) ⚡10.0M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 25 (家宽·原生·Gemini+Claude·机场) ⚡1.4M ⚠TLS
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡1405.9M R61
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡963.9M R42
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡780.3M R59
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡678.6M R63
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡449.7M R63
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡400.7M R50
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡381.0M R67
+  - 🇨🇦 加拿大 (Canada) 08 (机场) ⚡334.1M R65
+  - 🇬🇧 英国 (United Kingdom) 09 (机场) ⚡299.6M
+  - 🇩🇪 德国 (Germany) 10 (机场) ⚡258.9M R55
+  - 🇧🇪 比利时 (Belgium) 11 (机场) ⚡242.4M R47
+  - 🇩🇪 德国 (Germany) 12 (机场) ⚡146.8M R55
+  - 🇨🇦 加拿大 (Canada) 13 (机场) ⚡25.5M R68
+  - 🇺🇸 美国 (United States) 14 (机场) ⚡22.8M R62
+  - 🇹🇼 中国台湾 (Taiwan) 15 (家宽·原生·GPT⁺+Gemini·机场) ⚡136.5M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 16 (家宽·原生·GPT⁺+Gemini·机场) ⚡124.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 17 (家宽·原生·GPT⁺+Gemini·机场) ⚡85.9M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 18 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡65.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 19 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡3.3M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 20 (家宽·原生·GPT⁺+Gemini·机场) ⚡2.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 21 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡2.5M ⚠TLS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 自动选择
   proxies: *id002
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -450,7 +392,7 @@ proxy-groups:
   - 家宽节点
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -459,7 +401,7 @@ proxy-groups:
   proxies: *id003
   default-selected: 美国
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -467,7 +409,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
   proxies: *id003
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -484,7 +426,7 @@ proxy-groups:
   - 其他节点
   - 直连
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -495,7 +437,7 @@ proxy-groups:
   - REJECT-DROP
   - PASS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -510,7 +452,7 @@ proxy-groups:
   - 家宽节点
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -520,8 +462,10 @@ proxy-groups:
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -529,27 +473,27 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 22 (家宽·原生·Gemini+Claude·机场) ⚡30.0M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 23 (家宽·原生·Gemini+Claude·机场) ⚡12.1M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 25 (家宽·原生·Gemini+Claude·机场) ⚡1.4M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 18 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡65.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 19 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡3.3M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 21 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡2.5M ⚠TLS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 22 (家宽·原生·Gemini+Claude·机场) ⚡30.0M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 23 (家宽·原生·Gemini+Claude·机场) ⚡12.1M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 25 (家宽·原生·Gemini+Claude·机场) ⚡1.4M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 18 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡65.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 19 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡3.3M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 21 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡2.5M ⚠TLS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -557,27 +501,29 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡269.2M R67
-  - 🇺🇸 美国 (United States) 10 (机场) ⚡208.0M R50
-  - 🇺🇸 美国 (United States) 15 (机场) ⚡153.9M R42
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡963.9M R42
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡400.7M R50
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡381.0M R67
+  - 🇺🇸 美国 (United States) 14 (机场) ⚡22.8M R62
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡269.2M R67
-  - 🇺🇸 美国 (United States) 10 (机场) ⚡208.0M R50
-  - 🇺🇸 美国 (United States) 15 (机场) ⚡153.9M R42
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡963.9M R42
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡400.7M R50
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡381.0M R67
+  - 🇺🇸 美国 (United States) 14 (机场) ⚡22.8M R62
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -585,25 +531,29 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
   - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 21 (家宽·GPT⁺+Gemini·机场) ⚡132.2M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 24 (家宽·原生·GPT⁺+Gemini·机场) ⚡10.0M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 15 (家宽·原生·GPT⁺+Gemini·机场) ⚡136.5M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 16 (家宽·原生·GPT⁺+Gemini·机场) ⚡124.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 17 (家宽·原生·GPT⁺+Gemini·机场) ⚡85.9M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 20 (家宽·原生·GPT⁺+Gemini·机场) ⚡2.6M ⚠TLS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 台湾-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 21 (家宽·GPT⁺+Gemini·机场) ⚡132.2M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 24 (家宽·原生·GPT⁺+Gemini·机场) ⚡10.0M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 15 (家宽·原生·GPT⁺+Gemini·机场) ⚡136.5M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 16 (家宽·原生·GPT⁺+Gemini·机场) ⚡124.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 17 (家宽·原生·GPT⁺+Gemini·机场) ⚡85.9M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 20 (家宽·原生·GPT⁺+Gemini·机场) ⚡2.6M ⚠TLS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -611,31 +561,35 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 21 (家宽·GPT⁺+Gemini·机场) ⚡132.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 22 (家宽·原生·Gemini+Claude·机场) ⚡30.0M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 23 (家宽·原生·Gemini+Claude·机场) ⚡12.1M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 24 (家宽·原生·GPT⁺+Gemini·机场) ⚡10.0M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 25 (家宽·原生·Gemini+Claude·机场) ⚡1.4M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 15 (家宽·原生·GPT⁺+Gemini·机场) ⚡136.5M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 16 (家宽·原生·GPT⁺+Gemini·机场) ⚡124.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 17 (家宽·原生·GPT⁺+Gemini·机场) ⚡85.9M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 18 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡65.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 19 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡3.3M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 20 (家宽·原生·GPT⁺+Gemini·机场) ⚡2.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 21 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡2.5M ⚠TLS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 21 (家宽·GPT⁺+Gemini·机场) ⚡132.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 22 (家宽·原生·Gemini+Claude·机场) ⚡30.0M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 23 (家宽·原生·Gemini+Claude·机场) ⚡12.1M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 24 (家宽·原生·GPT⁺+Gemini·机场) ⚡10.0M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 25 (家宽·原生·Gemini+Claude·机场) ⚡1.4M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 15 (家宽·原生·GPT⁺+Gemini·机场) ⚡136.5M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 16 (家宽·原生·GPT⁺+Gemini·机场) ⚡124.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 17 (家宽·原生·GPT⁺+Gemini·机场) ⚡85.9M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 18 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡65.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 19 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡3.3M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 20 (家宽·原生·GPT⁺+Gemini·机场) ⚡2.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 21 (家宽·原生·GPT⁺+Gemini+Claude·机场) ⚡2.5M ⚠TLS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -643,53 +597,39 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡437.2M R63
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡419.4M R61
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡373.3M R63
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡347.6M R59
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡263.0M
-  - 🇬🇧 英国 (United Kingdom) 07 (机场) ⚡251.3M
-  - 🇩🇪 德国 (Germany) 08 (机场) ⚡243.3M R55
-  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡221.2M R65
-  - 🌐 其他地区 (Other) 11 (机场) ⚡190.8M
-  - 🌐 其他地区 (Other) 12 (机场) ⚡190.8M
-  - 🌐 其他地区 (Other) 13 (机场) ⚡190.8M
-  - 🌐 其他地区 (Other) 14 (机场) ⚡190.8M
-  - 🇲🇽 墨西哥 (Mexico) 16 (机场) ⚡153.2M
-  - 🇧🇪 比利时 (Belgium) 17 (机场) ⚡109.1M R47
-  - 🇩🇪 德国 (Germany) 18 (机场) ⚡69.6M R55
-  - 🇩🇪 德国 (Germany) 19 (机场) ⚡64.4M R40
-  - 🇩🇪 德国 (Germany) 20 (机场) ⚡21.3M R47
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡1405.9M R61
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡780.3M R59
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡678.6M R63
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡449.7M R63
+  - 🇨🇦 加拿大 (Canada) 08 (机场) ⚡334.1M R65
+  - 🇬🇧 英国 (United Kingdom) 09 (机场) ⚡299.6M
+  - 🇩🇪 德国 (Germany) 10 (机场) ⚡258.9M R55
+  - 🇧🇪 比利时 (Belgium) 11 (机场) ⚡242.4M R47
+  - 🇩🇪 德国 (Germany) 12 (机场) ⚡146.8M R55
+  - 🇨🇦 加拿大 (Canada) 13 (机场) ⚡25.5M R68
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡437.2M R63
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡419.4M R61
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡373.3M R63
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡347.6M R59
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡263.0M
-  - 🇬🇧 英国 (United Kingdom) 07 (机场) ⚡251.3M
-  - 🇩🇪 德国 (Germany) 08 (机场) ⚡243.3M R55
-  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡221.2M R65
-  - 🌐 其他地区 (Other) 11 (机场) ⚡190.8M
-  - 🌐 其他地区 (Other) 12 (机场) ⚡190.8M
-  - 🌐 其他地区 (Other) 13 (机场) ⚡190.8M
-  - 🌐 其他地区 (Other) 14 (机场) ⚡190.8M
-  - 🇲🇽 墨西哥 (Mexico) 16 (机场) ⚡153.2M
-  - 🇧🇪 比利时 (Belgium) 17 (机场) ⚡109.1M R47
-  - 🇩🇪 德国 (Germany) 18 (机场) ⚡69.6M R55
-  - 🇩🇪 德国 (Germany) 19 (机场) ⚡64.4M R40
-  - 🇩🇪 德国 (Germany) 20 (机场) ⚡21.3M R47
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡1405.9M R61
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡780.3M R59
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡678.6M R63
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡449.7M R63
+  - 🇨🇦 加拿大 (Canada) 08 (机场) ⚡334.1M R65
+  - 🇬🇧 英国 (United Kingdom) 09 (机场) ⚡299.6M
+  - 🇩🇪 德国 (Germany) 10 (机场) ⚡258.9M R55
+  - 🇧🇪 比利时 (Belgium) 11 (机场) ⚡242.4M R47
+  - 🇩🇪 德国 (Germany) 12 (机场) ⚡146.8M R55
+  - 🇨🇦 加拿大 (Canada) 13 (机场) ⚡25.5M R68
 rule-providers:
   private:
     type: http
@@ -705,7 +645,7 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
-    path: ./ruleset/private.mrs
+    path: ./ruleset/private_ip.mrs
     path-in-bundle: geo/geoip/private.mrs
   games_cn:
     type: http
@@ -769,8 +709,64 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
-    path: ./ruleset/cn.mrs
+    path: ./ruleset/cn_ip.mrs
     path-in-bundle: geo/geoip/cn.mrs
+  google:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
+    path-in-bundle: geo/geosite/google.mrs
+  google_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
+    path: ./ruleset/google_ip.mrs
+    path-in-bundle: geo/geoip/google.mrs
+  ai:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/ai.mrs
+    path-in-bundle: geo/geosite/category-ai-!cn.mrs
+  telegram:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
+    path-in-bundle: geo/geosite/telegram.mrs
+  telegram_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/telegram_ip.mrs
+    path-in-bundle: geo/geoip/telegram.mrs
+  steam:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+    path: ./ruleset/steam.mrs
+    path-in-bundle: geo/geosite/steam.mrs
+  steam_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+    path: ./ruleset/steam_ip.mrs
+    path-in-bundle: geo/geoip/steam.mrs
   geolocation-!cn:
     type: http
     format: mrs
@@ -779,6 +775,14 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
     path: ./ruleset/geolocation-!cn.mrs
     path-in-bundle: geo/geosite/geolocation-!cn.mrs
+  category-ads:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
+    path: ./ruleset/category-ads.mrs
+    path-in-bundle: geo/geosite/category-ads.mrs
   fakeip_filter:
     type: http
     format: mrs
@@ -795,78 +799,6 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
     path: ./ruleset/cn.mrs
     path-in-bundle: geo/geosite/cn.mrs
-  douyin:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/douyin.mrs
-    path: ./ruleset/douyin.mrs
-    path-in-bundle: geo/geosite/douyin.mrs
-  google:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geosite/google.mrs
-  google_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geoip/google.mrs
-  ai:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
-    path: ./ruleset/category-ai-!cn.mrs
-    path-in-bundle: geo/geosite/category-ai-!cn.mrs
-  telegram:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geosite/telegram.mrs
-  telegram_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geoip/telegram.mrs
-  steam:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geosite/steam.mrs
-  steam_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geoip/steam.mrs
-  category-ads:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
-    path: ./ruleset/category-ads.mrs
-    path-in-bundle: geo/geosite/category-ads.mrs
 rules:
 - RULE-SET,category-ads,AdBlock
 - RULE-SET,private,DIRECT
@@ -878,14 +810,11 @@ rules:
 - RULE-SET,nvidia_cn,直连
 - RULE-SET,apple_cn,直连
 - RULE-SET,microsoft_cn,直连
-- DOMAIN,fsend.cn,直连
-- DOMAIN,international-gfe.download.nvidia.com,直连
-- DOMAIN-SUFFIX,ctaiot.com,直连
+- RULE-SET,google,Google
 - RULE-SET,ai,AI
 - DOMAIN,cdn.usefathom.com,AI
 - DOMAIN-SUFFIX,intercom.io,AI
 - DOMAIN-SUFFIX,intercomcdn.com,AI
-- RULE-SET,google,Google
 - RULE-SET,telegram,Telegram
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
@@ -895,3 +824,4 @@ rules:
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
 - MATCH,漏网之鱼
+- NETWORK,UDP,REJECT

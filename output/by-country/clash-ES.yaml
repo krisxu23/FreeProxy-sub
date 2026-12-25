@@ -1,9 +1,9 @@
 mixed-port: 7890
 allow-lan: true
+bind-address: '*'
 ipv6: true
 mode: rule
 log-level: info
-bind-address: '*'
 unified-delay: true
 tcp-concurrent: true
 keep-alive-interval: 60
@@ -14,19 +14,14 @@ external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download
 profile:
   store-selected: true
   store-fake-ip: true
-ntp:
-  enable: true
-  write-to-system: false
-  server: ntp.aliyun.com
-  port: 123
-  interval: 360
 tun:
   enable: true
-  stack: mixed
+  stack: mips
   auto-route: true
   strict-route: true
   auto-redirect: true
   auto-detect-interface: true
+  congestion-controller: bbr3
   dns-hijack:
   - any:53
   - tcp://any:53
@@ -57,9 +52,6 @@ dns:
   nameserver-policy:
     '*': system
     rule-set:private: system
-    rule-set:douyin:
-    - 180.184.1.1#DIRECT
-    - 180.184.2.2#DIRECT
     rule-set:cn: &id001
     - 223.5.5.5#DIRECT
     - 119.29.29.29#DIRECT
@@ -73,60 +65,14 @@ hosts:
   - 8.8.8.8
   - 8.8.4.4
   services.googleapis.cn: services.googleapis.com
-  +.mcdn.bilivideo.com:
-  - 0.0.0.0
-  +.mcdn.bilivideo.cn:
-  - 0.0.0.0
-  +.edge.mountaintoys.cn:
-  - 0.0.0.0
-  +.h2.smtcdns.net:
-  - 0.0.0.0
+ntp:
+  enable: true
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 360
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 ⚡208.9M
-  server: 45.86.229.170
-  port: 56019
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: ObtKsL3n3IqPZqXC1G8FmR
-- name: 🇪🇸 西班牙 (Spain) 02 ⚡195.3M
-  server: 185.116.172.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇪🇸 西班牙 (Spain) 03 ⚡109.9M R64
-  server: 93.177.115.33
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 04 ⚡103.4M R64
-  server: 93.177.115.34
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇪🇸 西班牙 (Spain) 05 ⚡103.3M R54
+- name: 🇪🇸 西班牙 (Spain) 01 ⚡249.6M R54
   server: 93.177.115.43
   port: 52014
   udp: true
@@ -138,8 +84,41 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇪🇸 西班牙 (Spain) 06 ⚡103.0M R65
+  client-fingerprint: random
+- name: 🇪🇸 西班牙 (Spain) 02 ⚡248.5M R64
+  server: 93.177.115.33
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇸 西班牙 (Spain) 03 ⚡245.5M R53
+  server: 93.177.115.51
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇸 西班牙 (Spain) 04 ⚡242.7M R54
+  server: 93.177.115.42
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇸 西班牙 (Spain) 05 ⚡240.6M R65
   server: 93.177.115.61
   port: 52014
   udp: true
@@ -151,21 +130,15 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇪🇸 西班牙 (Spain) 07 ⚡102.7M R53
-  server: 93.177.115.52
-  port: 52014
+  client-fingerprint: chrome
+- name: 🇪🇸 西班牙 (Spain) 06 ⚡238.2M R65
+  server: 93.177.115.63
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇪🇸 西班牙 (Spain) 08 ⚡101.3M R65
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇸 西班牙 (Spain) 07 ⚡238.2M R65
   server: 93.177.115.60
   port: 11371
   udp: true
@@ -176,61 +149,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 09 ⚡100.3M R54
-  server: 93.177.115.42
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 10 ⚡95.7M R65
-  server: 93.177.115.63
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 11 ⚡95.4M R54
-  server: 93.177.115.45
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 12 ⚡94.9M
-  server: 151.247.78.33
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 13 ⚡90.9M R53
-  server: 93.177.115.54
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 14 ⚡89.3M
-  server: 151.247.78.35
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 15 ⚡88.2M
+- name: 🇪🇸 西班牙 (Spain) 08 ⚡236.0M
   server: 151.247.78.34
   port: 52014
   udp: true
@@ -243,9 +162,43 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇪🇸 西班牙 (Spain) 16 ⚡87.1M R66
-  server: 80.174.120.6
-  port: 11371
+- name: 🇪🇸 西班牙 (Spain) 09 ⚡229.5M R54
+  server: 93.177.115.45
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇸 西班牙 (Spain) 10 ⚡228.2M R53
+  server: 93.177.115.54
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇸 西班牙 (Spain) 11 ⚡225.7M R64
+  server: 93.177.115.36
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇸 西班牙 (Spain) 12 ⚡215.7M R53
+  server: 93.177.115.52
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇪🇸 西班牙 (Spain) 13 ⚡215.2M
+  server: 151.247.78.35
+  port: 1270
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -254,22 +207,15 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 17 ⚡84.0M R66
+- name: 🇪🇸 西班牙 (Spain) 14 ⚡206.5M R66
   server: 80.174.120.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 18 ⚡82.2M
-  server: 151.247.78.36
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 19 ⚡76.4M R53
-  server: 93.177.115.51
+- name: 🇪🇸 西班牙 (Spain) 15 ⚡194.4M
+  server: 151.247.78.33
   port: 11371
   udp: true
   type: vmess
@@ -279,7 +225,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 20 ⚡72.4M R66
+- name: 🇪🇸 西班牙 (Spain) 16 ⚡176.1M R66
   server: 80.174.120.7
   port: 52014
   udp: true
@@ -291,67 +237,37 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇪🇸 西班牙 (Spain) 21 ⚡72.2M R64
-  server: 93.177.115.36
+  client-fingerprint: chrome
+- name: 🇪🇸 西班牙 (Spain) 17 ⚡156.0M
+  server: 151.247.78.36
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 22 ⚡41.6M
-  server: 196.196.148.207
-  port: 443
+- name: 🇪🇸 西班牙 (Spain) 18 ⚡155.6M R66
+  server: 80.174.120.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇸 西班牙 (Spain) 19 ⚡97.7M R64
+  server: 93.177.115.34
+  port: 52014
   udp: true
   type: vless
-  uuid: 1b60a0a8-1e24-491e-9445-038a790721af
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: Mc4_vLcI7iVeW9w64qZpcbuF0Deq8fl1paj-UwSgS1U
-    short-id: 39437118b75c6fdd
-  servername: 5889fet.es18.fenwould.pics
-  client-fingerprint: firefox
-- name: 🇪🇸 西班牙 (Spain) 23 ⚡32.9M R61
-  server: 196.242.3.52
-  port: 443
-  udp: true
-  type: vless
-  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: DvIWL_JHH5bv-kBzbR9S6J64hzTmYDg78FsxklNqJlQ
-    short-id: 495b02e4ce9bacd3
-  servername: da1c91t.es2.hopnode.icu
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 24 ⚡32.7M R61
-  server: ec5a2bg.es2.hopnode.icu
-  port: 443
-  udp: true
-  type: vless
-  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  tls: true
-  reality-opts:
-    public-key: 1NW9DQLSRIp0w5yRRxl6MIBwfG9N_qFC_wmOeLxZRy8
-    short-id: 5bdc33e6167b1475
-  servername: ec5a2bg.es2.hopnode.icu
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: fbff9296e4c2
-- name: 🇪🇸 西班牙 (Spain) 25 ⚡27.1M
-  server: 5889fet.es18.fenwould.pics
-  port: 443
-  udp: true
-  type: vless
-  uuid: 1b60a0a8-1e24-491e-9445-038a790721af
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: Mc4_vLcI7iVeW9w64qZpcbuF0Deq8fl1paj-UwSgS1U
-    short-id: 39437118b75c6fdd
-  servername: 5889fet.es18.fenwould.pics
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
   client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -361,9 +277,15 @@ proxies:
 - name: 🇨🇳 直连 | IPv6优先
   type: direct
   ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
 proxy-groups:
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -383,7 +305,7 @@ proxy-groups:
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -394,53 +316,47 @@ proxy-groups:
   - 其他节点
   - 手动选择
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 ⚡208.9M
-  - 🇪🇸 西班牙 (Spain) 02 ⚡195.3M
-  - 🇪🇸 西班牙 (Spain) 03 ⚡109.9M R64
-  - 🇪🇸 西班牙 (Spain) 04 ⚡103.4M R64
-  - 🇪🇸 西班牙 (Spain) 05 ⚡103.3M R54
-  - 🇪🇸 西班牙 (Spain) 06 ⚡103.0M R65
-  - 🇪🇸 西班牙 (Spain) 07 ⚡102.7M R53
-  - 🇪🇸 西班牙 (Spain) 08 ⚡101.3M R65
-  - 🇪🇸 西班牙 (Spain) 09 ⚡100.3M R54
-  - 🇪🇸 西班牙 (Spain) 10 ⚡95.7M R65
-  - 🇪🇸 西班牙 (Spain) 11 ⚡95.4M R54
-  - 🇪🇸 西班牙 (Spain) 12 ⚡94.9M
-  - 🇪🇸 西班牙 (Spain) 13 ⚡90.9M R53
-  - 🇪🇸 西班牙 (Spain) 14 ⚡89.3M
-  - 🇪🇸 西班牙 (Spain) 15 ⚡88.2M
-  - 🇪🇸 西班牙 (Spain) 16 ⚡87.1M R66
-  - 🇪🇸 西班牙 (Spain) 17 ⚡84.0M R66
-  - 🇪🇸 西班牙 (Spain) 18 ⚡82.2M
-  - 🇪🇸 西班牙 (Spain) 19 ⚡76.4M R53
-  - 🇪🇸 西班牙 (Spain) 20 ⚡72.4M R66
-  - 🇪🇸 西班牙 (Spain) 21 ⚡72.2M R64
-  - 🇪🇸 西班牙 (Spain) 22 ⚡41.6M
-  - 🇪🇸 西班牙 (Spain) 23 ⚡32.9M R61
-  - 🇪🇸 西班牙 (Spain) 24 ⚡32.7M R61
-  - 🇪🇸 西班牙 (Spain) 25 ⚡27.1M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡249.6M R54
+  - 🇪🇸 西班牙 (Spain) 02 ⚡248.5M R64
+  - 🇪🇸 西班牙 (Spain) 03 ⚡245.5M R53
+  - 🇪🇸 西班牙 (Spain) 04 ⚡242.7M R54
+  - 🇪🇸 西班牙 (Spain) 05 ⚡240.6M R65
+  - 🇪🇸 西班牙 (Spain) 06 ⚡238.2M R65
+  - 🇪🇸 西班牙 (Spain) 07 ⚡238.2M R65
+  - 🇪🇸 西班牙 (Spain) 08 ⚡236.0M
+  - 🇪🇸 西班牙 (Spain) 09 ⚡229.5M R54
+  - 🇪🇸 西班牙 (Spain) 10 ⚡228.2M R53
+  - 🇪🇸 西班牙 (Spain) 11 ⚡225.7M R64
+  - 🇪🇸 西班牙 (Spain) 12 ⚡215.7M R53
+  - 🇪🇸 西班牙 (Spain) 13 ⚡215.2M
+  - 🇪🇸 西班牙 (Spain) 14 ⚡206.5M R66
+  - 🇪🇸 西班牙 (Spain) 15 ⚡194.4M
+  - 🇪🇸 西班牙 (Spain) 16 ⚡176.1M R66
+  - 🇪🇸 西班牙 (Spain) 17 ⚡156.0M
+  - 🇪🇸 西班牙 (Spain) 18 ⚡155.6M R66
+  - 🇪🇸 西班牙 (Spain) 19 ⚡97.7M R64
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 自动选择
   proxies: *id002
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -452,7 +368,7 @@ proxy-groups:
   - 手动选择
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -461,7 +377,7 @@ proxy-groups:
   proxies: *id003
   default-selected: 默认代理
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -469,7 +385,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
   proxies: *id003
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -482,7 +398,7 @@ proxy-groups:
   - 其他节点
   - 直连
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -493,7 +409,7 @@ proxy-groups:
   - REJECT-DROP
   - PASS
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -504,7 +420,7 @@ proxy-groups:
   - 直连
   - 其他节点
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -514,8 +430,10 @@ proxy-groups:
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
@@ -523,69 +441,57 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 ⚡208.9M
-  - 🇪🇸 西班牙 (Spain) 02 ⚡195.3M
-  - 🇪🇸 西班牙 (Spain) 03 ⚡109.9M R64
-  - 🇪🇸 西班牙 (Spain) 04 ⚡103.4M R64
-  - 🇪🇸 西班牙 (Spain) 05 ⚡103.3M R54
-  - 🇪🇸 西班牙 (Spain) 06 ⚡103.0M R65
-  - 🇪🇸 西班牙 (Spain) 07 ⚡102.7M R53
-  - 🇪🇸 西班牙 (Spain) 08 ⚡101.3M R65
-  - 🇪🇸 西班牙 (Spain) 09 ⚡100.3M R54
-  - 🇪🇸 西班牙 (Spain) 10 ⚡95.7M R65
-  - 🇪🇸 西班牙 (Spain) 11 ⚡95.4M R54
-  - 🇪🇸 西班牙 (Spain) 12 ⚡94.9M
-  - 🇪🇸 西班牙 (Spain) 13 ⚡90.9M R53
-  - 🇪🇸 西班牙 (Spain) 14 ⚡89.3M
-  - 🇪🇸 西班牙 (Spain) 15 ⚡88.2M
-  - 🇪🇸 西班牙 (Spain) 16 ⚡87.1M R66
-  - 🇪🇸 西班牙 (Spain) 17 ⚡84.0M R66
-  - 🇪🇸 西班牙 (Spain) 18 ⚡82.2M
-  - 🇪🇸 西班牙 (Spain) 19 ⚡76.4M R53
-  - 🇪🇸 西班牙 (Spain) 20 ⚡72.4M R66
-  - 🇪🇸 西班牙 (Spain) 21 ⚡72.2M R64
-  - 🇪🇸 西班牙 (Spain) 22 ⚡41.6M
-  - 🇪🇸 西班牙 (Spain) 23 ⚡32.9M R61
-  - 🇪🇸 西班牙 (Spain) 24 ⚡32.7M R61
-  - 🇪🇸 西班牙 (Spain) 25 ⚡27.1M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡249.6M R54
+  - 🇪🇸 西班牙 (Spain) 02 ⚡248.5M R64
+  - 🇪🇸 西班牙 (Spain) 03 ⚡245.5M R53
+  - 🇪🇸 西班牙 (Spain) 04 ⚡242.7M R54
+  - 🇪🇸 西班牙 (Spain) 05 ⚡240.6M R65
+  - 🇪🇸 西班牙 (Spain) 06 ⚡238.2M R65
+  - 🇪🇸 西班牙 (Spain) 07 ⚡238.2M R65
+  - 🇪🇸 西班牙 (Spain) 08 ⚡236.0M
+  - 🇪🇸 西班牙 (Spain) 09 ⚡229.5M R54
+  - 🇪🇸 西班牙 (Spain) 10 ⚡228.2M R53
+  - 🇪🇸 西班牙 (Spain) 11 ⚡225.7M R64
+  - 🇪🇸 西班牙 (Spain) 12 ⚡215.7M R53
+  - 🇪🇸 西班牙 (Spain) 13 ⚡215.2M
+  - 🇪🇸 西班牙 (Spain) 14 ⚡206.5M R66
+  - 🇪🇸 西班牙 (Spain) 15 ⚡194.4M
+  - 🇪🇸 西班牙 (Spain) 16 ⚡176.1M R66
+  - 🇪🇸 西班牙 (Spain) 17 ⚡156.0M
+  - 🇪🇸 西班牙 (Spain) 18 ⚡155.6M R66
+  - 🇪🇸 西班牙 (Spain) 19 ⚡97.7M R64
 - timeout: 5000
-  url: https://www.apple.com/library/test/success.html
+  url: https://captive.apple.com
   max-failed-times: 3
   empty-fallback: REJECT
-  type: url-test
   interval: 600
   lazy: true
-  tolerance: 50
-  exclude-type: DIRECT
+  tolerance: 30
+  exclude-type: direct
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 ⚡208.9M
-  - 🇪🇸 西班牙 (Spain) 02 ⚡195.3M
-  - 🇪🇸 西班牙 (Spain) 03 ⚡109.9M R64
-  - 🇪🇸 西班牙 (Spain) 04 ⚡103.4M R64
-  - 🇪🇸 西班牙 (Spain) 05 ⚡103.3M R54
-  - 🇪🇸 西班牙 (Spain) 06 ⚡103.0M R65
-  - 🇪🇸 西班牙 (Spain) 07 ⚡102.7M R53
-  - 🇪🇸 西班牙 (Spain) 08 ⚡101.3M R65
-  - 🇪🇸 西班牙 (Spain) 09 ⚡100.3M R54
-  - 🇪🇸 西班牙 (Spain) 10 ⚡95.7M R65
-  - 🇪🇸 西班牙 (Spain) 11 ⚡95.4M R54
-  - 🇪🇸 西班牙 (Spain) 12 ⚡94.9M
-  - 🇪🇸 西班牙 (Spain) 13 ⚡90.9M R53
-  - 🇪🇸 西班牙 (Spain) 14 ⚡89.3M
-  - 🇪🇸 西班牙 (Spain) 15 ⚡88.2M
-  - 🇪🇸 西班牙 (Spain) 16 ⚡87.1M R66
-  - 🇪🇸 西班牙 (Spain) 17 ⚡84.0M R66
-  - 🇪🇸 西班牙 (Spain) 18 ⚡82.2M
-  - 🇪🇸 西班牙 (Spain) 19 ⚡76.4M R53
-  - 🇪🇸 西班牙 (Spain) 20 ⚡72.4M R66
-  - 🇪🇸 西班牙 (Spain) 21 ⚡72.2M R64
-  - 🇪🇸 西班牙 (Spain) 22 ⚡41.6M
-  - 🇪🇸 西班牙 (Spain) 23 ⚡32.9M R61
-  - 🇪🇸 西班牙 (Spain) 24 ⚡32.7M R61
-  - 🇪🇸 西班牙 (Spain) 25 ⚡27.1M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡249.6M R54
+  - 🇪🇸 西班牙 (Spain) 02 ⚡248.5M R64
+  - 🇪🇸 西班牙 (Spain) 03 ⚡245.5M R53
+  - 🇪🇸 西班牙 (Spain) 04 ⚡242.7M R54
+  - 🇪🇸 西班牙 (Spain) 05 ⚡240.6M R65
+  - 🇪🇸 西班牙 (Spain) 06 ⚡238.2M R65
+  - 🇪🇸 西班牙 (Spain) 07 ⚡238.2M R65
+  - 🇪🇸 西班牙 (Spain) 08 ⚡236.0M
+  - 🇪🇸 西班牙 (Spain) 09 ⚡229.5M R54
+  - 🇪🇸 西班牙 (Spain) 10 ⚡228.2M R53
+  - 🇪🇸 西班牙 (Spain) 11 ⚡225.7M R64
+  - 🇪🇸 西班牙 (Spain) 12 ⚡215.7M R53
+  - 🇪🇸 西班牙 (Spain) 13 ⚡215.2M
+  - 🇪🇸 西班牙 (Spain) 14 ⚡206.5M R66
+  - 🇪🇸 西班牙 (Spain) 15 ⚡194.4M
+  - 🇪🇸 西班牙 (Spain) 16 ⚡176.1M R66
+  - 🇪🇸 西班牙 (Spain) 17 ⚡156.0M
+  - 🇪🇸 西班牙 (Spain) 18 ⚡155.6M R66
+  - 🇪🇸 西班牙 (Spain) 19 ⚡97.7M R64
 rule-providers:
   private:
     type: http
@@ -601,7 +507,7 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
-    path: ./ruleset/private.mrs
+    path: ./ruleset/private_ip.mrs
     path-in-bundle: geo/geoip/private.mrs
   games_cn:
     type: http
@@ -665,8 +571,64 @@ rule-providers:
     interval: 86400
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
-    path: ./ruleset/cn.mrs
+    path: ./ruleset/cn_ip.mrs
     path-in-bundle: geo/geoip/cn.mrs
+  google:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
+    path-in-bundle: geo/geosite/google.mrs
+  google_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
+    path: ./ruleset/google_ip.mrs
+    path-in-bundle: geo/geoip/google.mrs
+  ai:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/ai.mrs
+    path-in-bundle: geo/geosite/category-ai-!cn.mrs
+  telegram:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
+    path-in-bundle: geo/geosite/telegram.mrs
+  telegram_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/telegram_ip.mrs
+    path-in-bundle: geo/geoip/telegram.mrs
+  steam:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+    path: ./ruleset/steam.mrs
+    path-in-bundle: geo/geosite/steam.mrs
+  steam_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+    path: ./ruleset/steam_ip.mrs
+    path-in-bundle: geo/geoip/steam.mrs
   geolocation-!cn:
     type: http
     format: mrs
@@ -675,6 +637,14 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
     path: ./ruleset/geolocation-!cn.mrs
     path-in-bundle: geo/geosite/geolocation-!cn.mrs
+  category-ads:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
+    path: ./ruleset/category-ads.mrs
+    path-in-bundle: geo/geosite/category-ads.mrs
   fakeip_filter:
     type: http
     format: mrs
@@ -691,78 +661,6 @@ rule-providers:
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
     path: ./ruleset/cn.mrs
     path-in-bundle: geo/geosite/cn.mrs
-  douyin:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/douyin.mrs
-    path: ./ruleset/douyin.mrs
-    path-in-bundle: geo/geosite/douyin.mrs
-  google:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geosite/google.mrs
-  google_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
-    path: ./ruleset/google.mrs
-    path-in-bundle: geo/geoip/google.mrs
-  ai:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
-    path: ./ruleset/category-ai-!cn.mrs
-    path-in-bundle: geo/geosite/category-ai-!cn.mrs
-  telegram:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geosite/telegram.mrs
-  telegram_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
-    path: ./ruleset/telegram.mrs
-    path-in-bundle: geo/geoip/telegram.mrs
-  steam:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geosite/steam.mrs
-  steam_ip:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: ipcidr
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
-    path: ./ruleset/steam.mrs
-    path-in-bundle: geo/geoip/steam.mrs
-  category-ads:
-    type: http
-    format: mrs
-    interval: 86400
-    behavior: domain
-    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
-    path: ./ruleset/category-ads.mrs
-    path-in-bundle: geo/geosite/category-ads.mrs
 rules:
 - RULE-SET,category-ads,AdBlock
 - RULE-SET,private,DIRECT
@@ -774,14 +672,11 @@ rules:
 - RULE-SET,nvidia_cn,直连
 - RULE-SET,apple_cn,直连
 - RULE-SET,microsoft_cn,直连
-- DOMAIN,fsend.cn,直连
-- DOMAIN,international-gfe.download.nvidia.com,直连
-- DOMAIN-SUFFIX,ctaiot.com,直连
+- RULE-SET,google,Google
 - RULE-SET,ai,AI
 - DOMAIN,cdn.usefathom.com,AI
 - DOMAIN-SUFFIX,intercom.io,AI
 - DOMAIN-SUFFIX,intercomcdn.com,AI
-- RULE-SET,google,Google
 - RULE-SET,telegram,Telegram
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
@@ -791,3 +686,4 @@ rules:
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
 - MATCH,漏网之鱼
+- NETWORK,UDP,REJECT
