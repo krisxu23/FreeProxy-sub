@@ -82,19 +82,35 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 (机场) ⚡56.6M R61
-  server: da1c91t.es2.hopnode.icu
+- name: 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡9.3M
+  server: kozel.cc.cd
   port: 443
   udp: true
   type: vless
-  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  flow: xtls-rprx-vision
+  uuid: 3b01a777-55e7-49f6-8637-d94ee69607c6
   tls: true
-  reality-opts:
-    public-key: DvIWL_JHH5bv-kBzbR9S6J64hzTmYDg78FsxklNqJlQ
-    short-id: 495b02e4ce9bacd3
-  servername: da1c91t.es2.hopnode.icu
+  servername: kozel.cc.cd
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /118.151.222.66=17317fp=chrome
+    headers:
+      Host: kozel.cc.cd
+- name: 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT⁺+Gemini) ⚡6.6M
+  server: 188.114.97.6
+  port: 443
+  udp: true
+  type: vless
+  uuid: 1246e51a-97cd-4d5c-9842-76dd3420bbe2
+  tls: true
+  servername: investor.fb.com.r3xxe.eu.cc
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /id-tksi
+    headers:
+      Host: investor.fb.com.r3xxe.eu.cc
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -122,6 +138,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -133,6 +151,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -143,7 +162,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 (机场) ⚡56.6M R61
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡9.3M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT⁺+Gemini) ⚡6.6M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -168,6 +188,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -197,6 +218,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -220,6 +242,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
@@ -237,11 +260,38 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡9.3M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT⁺+Gemini) ⚡6.6M
+- timeout: 5000
+  url: https://www.apple.com/library/test/success.html
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: url-test
+  interval: 600
+  lazy: true
+  tolerance: 50
+  exclude-type: DIRECT
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡9.3M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT⁺+Gemini) ⚡6.6M
+- timeout: 5000
+  url: https://www.apple.com/library/test/success.html
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 (机场) ⚡56.6M R61
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡9.3M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT⁺+Gemini) ⚡6.6M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -255,7 +305,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 (机场) ⚡56.6M R61
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡9.3M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT⁺+Gemini) ⚡6.6M
 rule-providers:
   private:
     type: http
