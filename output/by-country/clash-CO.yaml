@@ -82,18 +82,7 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇨🇴 哥伦比亚 (Colombia) 01 ⚡238.3M
-  server: 78.105.114.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇴 哥伦比亚 (Colombia) 02 ⚡231.9M
+- name: 🇨🇴 哥伦比亚 (Colombia) 01 ⚡316.3M
   server: 78.105.114.7
   port: 52014
   udp: true
@@ -105,8 +94,26 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇨🇴 哥伦比亚 (Colombia) 03 ⚡159.4M
+  client-fingerprint: firefox
+- name: 🇨🇴 哥伦比亚 (Colombia) 02 ⚡238.5M
+  server: 78.105.114.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇴 哥伦比亚 (Colombia) 03 ⚡201.1M
+  server: 78.105.114.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇴 哥伦比亚 (Colombia) 04 ⚡150.3M
   server: 78.105.114.6
   port: 11371
   udp: true
@@ -117,14 +124,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇴 哥伦比亚 (Colombia) 04 ⚡142.6M
-  server: 78.105.114.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇴 哥伦比亚 (Colombia) 05 ⚡91.3M
+- name: 🇨🇴 哥伦比亚 (Colombia) 05 ⚡134.4M
   server: 78.105.114.16
   port: 52014
   udp: true
@@ -136,15 +136,8 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇨🇴 哥伦比亚 (Colombia) 06 ⚡85.3M
-  server: 78.105.114.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇴 哥伦比亚 (Colombia) 07 ⚡77.4M
+  client-fingerprint: random
+- name: 🇨🇴 哥伦比亚 (Colombia) 06 ⚡117.5M
   server: 78.105.114.15
   port: 11371
   udp: true
@@ -155,7 +148,14 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇴 哥伦比亚 (Colombia) 08 ⚡64.8M
+- name: 🇨🇴 哥伦比亚 (Colombia) 07 ⚡110.0M
+  server: 78.105.114.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇴 哥伦比亚 (Colombia) 08 ⚡99.0M
   server: platform102.golnamakcert.top
   port: 80
   udp: true
@@ -164,8 +164,6 @@ proxies:
   network: ws
   ws-opts:
     path: /platform102
-    headers:
-      Host: platform102.golnamakcert.top
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -214,14 +212,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇴 哥伦比亚 (Colombia) 01 ⚡238.3M
-  - 🇨🇴 哥伦比亚 (Colombia) 02 ⚡231.9M
-  - 🇨🇴 哥伦比亚 (Colombia) 03 ⚡159.4M
-  - 🇨🇴 哥伦比亚 (Colombia) 04 ⚡142.6M
-  - 🇨🇴 哥伦比亚 (Colombia) 05 ⚡91.3M
-  - 🇨🇴 哥伦比亚 (Colombia) 06 ⚡85.3M
-  - 🇨🇴 哥伦比亚 (Colombia) 07 ⚡77.4M
-  - 🇨🇴 哥伦比亚 (Colombia) 08 ⚡64.8M
+  - 🇨🇴 哥伦比亚 (Colombia) 01 ⚡316.3M
+  - 🇨🇴 哥伦比亚 (Colombia) 02 ⚡238.5M
+  - 🇨🇴 哥伦比亚 (Colombia) 03 ⚡201.1M
+  - 🇨🇴 哥伦比亚 (Colombia) 04 ⚡150.3M
+  - 🇨🇴 哥伦比亚 (Colombia) 05 ⚡134.4M
+  - 🇨🇴 哥伦比亚 (Colombia) 06 ⚡117.5M
+  - 🇨🇴 哥伦比亚 (Colombia) 07 ⚡110.0M
+  - 🇨🇴 哥伦比亚 (Colombia) 08 ⚡99.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -319,14 +317,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇴 哥伦比亚 (Colombia) 01 ⚡238.3M
-  - 🇨🇴 哥伦比亚 (Colombia) 02 ⚡231.9M
-  - 🇨🇴 哥伦比亚 (Colombia) 03 ⚡159.4M
-  - 🇨🇴 哥伦比亚 (Colombia) 04 ⚡142.6M
-  - 🇨🇴 哥伦比亚 (Colombia) 05 ⚡91.3M
-  - 🇨🇴 哥伦比亚 (Colombia) 06 ⚡85.3M
-  - 🇨🇴 哥伦比亚 (Colombia) 07 ⚡77.4M
-  - 🇨🇴 哥伦比亚 (Colombia) 08 ⚡64.8M
+  - 🇨🇴 哥伦比亚 (Colombia) 01 ⚡316.3M
+  - 🇨🇴 哥伦比亚 (Colombia) 02 ⚡238.5M
+  - 🇨🇴 哥伦比亚 (Colombia) 03 ⚡201.1M
+  - 🇨🇴 哥伦比亚 (Colombia) 04 ⚡150.3M
+  - 🇨🇴 哥伦比亚 (Colombia) 05 ⚡134.4M
+  - 🇨🇴 哥伦比亚 (Colombia) 06 ⚡117.5M
+  - 🇨🇴 哥伦比亚 (Colombia) 07 ⚡110.0M
+  - 🇨🇴 哥伦比亚 (Colombia) 08 ⚡99.0M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -340,14 +338,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇴 哥伦比亚 (Colombia) 01 ⚡238.3M
-  - 🇨🇴 哥伦比亚 (Colombia) 02 ⚡231.9M
-  - 🇨🇴 哥伦比亚 (Colombia) 03 ⚡159.4M
-  - 🇨🇴 哥伦比亚 (Colombia) 04 ⚡142.6M
-  - 🇨🇴 哥伦比亚 (Colombia) 05 ⚡91.3M
-  - 🇨🇴 哥伦比亚 (Colombia) 06 ⚡85.3M
-  - 🇨🇴 哥伦比亚 (Colombia) 07 ⚡77.4M
-  - 🇨🇴 哥伦比亚 (Colombia) 08 ⚡64.8M
+  - 🇨🇴 哥伦比亚 (Colombia) 01 ⚡316.3M
+  - 🇨🇴 哥伦比亚 (Colombia) 02 ⚡238.5M
+  - 🇨🇴 哥伦比亚 (Colombia) 03 ⚡201.1M
+  - 🇨🇴 哥伦比亚 (Colombia) 04 ⚡150.3M
+  - 🇨🇴 哥伦比亚 (Colombia) 05 ⚡134.4M
+  - 🇨🇴 哥伦比亚 (Colombia) 06 ⚡117.5M
+  - 🇨🇴 哥伦比亚 (Colombia) 07 ⚡110.0M
+  - 🇨🇴 哥伦比亚 (Colombia) 08 ⚡99.0M
 rule-providers:
   private:
     type: http

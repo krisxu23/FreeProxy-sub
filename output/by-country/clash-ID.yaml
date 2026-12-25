@@ -82,20 +82,65 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡25.6M
-  server: kozel.cc.cd
+- name: 🇮🇩 印尼 (Indonesia) 01 ⚡371.4M R51
+  server: www.wto.org
   port: 443
   udp: true
   type: vless
-  uuid: 3b01a777-55e7-49f6-8637-d94ee69607c6
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  servername: kozel.cc.cd
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇮🇩 印尼 (Indonesia) 02 ⚡261.2M R51
+  server: 172.64.145.58
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇮🇩 印尼 (Indonesia) 03 ⚡161.6M R51
+  server: 104.25.245.106
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇮🇩 印尼 (Indonesia) 04 ⚡160.4M R51
+  server: 104.25.240.209
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /118.151.222.66=17317fp=chrome
+    path: /
     headers:
-      Host: kozel.cc.cd
+      Host: xx.jimobenpao.com
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,7 +189,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡25.6M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡371.4M R51
+  - 🇮🇩 印尼 (Indonesia) 02 ⚡261.2M R51
+  - 🇮🇩 印尼 (Indonesia) 03 ⚡161.6M R51
+  - 🇮🇩 印尼 (Indonesia) 04 ⚡160.4M R51
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -242,7 +290,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡25.6M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡371.4M R51
+  - 🇮🇩 印尼 (Indonesia) 02 ⚡261.2M R51
+  - 🇮🇩 印尼 (Indonesia) 03 ⚡161.6M R51
+  - 🇮🇩 印尼 (Indonesia) 04 ⚡160.4M R51
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -256,7 +307,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡25.6M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡371.4M R51
+  - 🇮🇩 印尼 (Indonesia) 02 ⚡261.2M R51
+  - 🇮🇩 印尼 (Indonesia) 03 ⚡161.6M R51
+  - 🇮🇩 印尼 (Indonesia) 04 ⚡160.4M R51
 rule-providers:
   private:
     type: http
