@@ -82,17 +82,18 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 ⚡114.5M
-  server: game.celvixo.ir
-  port: 2087
+- name: 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡162.2M R45
+  server: 47.253.226.114
+  port: 443
   udp: true
   type: vless
-  uuid: cc0289d5-f755-44d7-707d-f4e46f7baf03
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: cp.xelzano.ir
+  uuid: 055a1ce8-2a16-4a0d-a2c2-22826c9b2413
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Svl81isn16RPAFnjtmYw7A6TPnsEPLHuYYaJht65Rzc
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡114.5M
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡162.2M R45
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -239,7 +240,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡114.5M
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡162.2M R45
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -253,7 +254,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡114.5M
+  - 🇹🇲 土库曼斯坦 (Turkmenistan) 01 ⚡162.2M R45
 rule-providers:
   private:
     type: http
