@@ -72,8 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺+Gemini) ⚡91.2M
-  server: 104.18.125.141
+- name: 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT+Gemini) ⚡278.1M
+  server: 104.25.245.106
   port: 443
   udp: true
   type: vless
@@ -81,38 +81,40 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: unsafe
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡59.2M
-  server: 185.86.145.83
-  port: 9444
+- name: 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡111.3M
+  server: 172.66.0.118
+  port: 443
   udp: true
   type: vless
-  uuid: dd3bc619-0564-4a11-841f-110bf1473977
-  flow: xtls-rprx-vision
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  reality-opts:
-    public-key: zoQ5Lz62_sEMvHJywCYjYpunMOlGG1rf_jL81iCbwQk
-    short-id: 413da1312ccce8fb
-  servername: res.cdnguard.org
-  client-fingerprint: qq
-- name: 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡35.2M
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡36.4M
   server: 130.12.242.106
   port: 443
   udp: true
   type: vless
   uuid: bc058e69-0444-4c7b-98da-bd67f0b143da
-  flow: xtls-rprx-vision
+  flow: xtls-rprx-vision-udp443
   tls: true
   reality-opts:
     public-key: vnjp7zIK2H3CGdjSis_79KXqS6IG-opmpbETPUD-EC8
     short-id: 15affa0af66dfc79
   servername: deepl.com
-  client-fingerprint: chrome
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -170,9 +172,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺+Gemini) ⚡91.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡59.2M
-  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡35.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT+Gemini) ⚡278.1M
+  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡111.3M
+  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡36.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -275,9 +277,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺+Gemini) ⚡91.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡59.2M
-  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡35.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT+Gemini) ⚡278.1M
+  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡111.3M
+  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡36.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -291,9 +293,9 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺+Gemini) ⚡91.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡59.2M
-  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡35.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT+Gemini) ⚡278.1M
+  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡111.3M
+  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡36.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -303,9 +305,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺+Gemini) ⚡91.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡59.2M
-  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡35.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT+Gemini) ⚡278.1M
+  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡111.3M
+  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡36.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -319,9 +321,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺+Gemini) ⚡91.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡59.2M
-  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡35.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT+Gemini) ⚡278.1M
+  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺) ⚡111.3M
+  - 🇳🇱 荷兰 (Netherlands) 03 (家宽·GPT⁺) ⚡36.4M
 rule-providers:
   private:
     type: http

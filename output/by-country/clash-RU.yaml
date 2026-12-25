@@ -72,48 +72,28 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡81.0M R66
-  server: 82.22.99.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡72.2M R66
-  server: 82.22.99.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇬 保加利亚 (Bulgaria) 03 ⚡71.3M R66
-  server: 82.22.99.7
-  port: 52014
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡54.8M
+  server: 92.243.66.100
+  port: 443
   udp: true
   type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  uuid: 45e66283-51ea-4184-8104-bef27b73b989
   tls: true
   reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
+    public-key: 4nhF89BIEKCqs1qhHMVjYYh-cxtyd1_OlSQ43szlLn0
+    short-id: 36042356472229fd
+  servername: 3ac64dg.msk5.hopnode.icu
   client-fingerprint: chrome
-- name: 🇧🇬 保加利亚 (Bulgaria) 04 ⚡68.8M R66
-  server: 82.22.99.8
-  port: 1270
+  network: grpc
+  grpc-opts:
+    grpc-service-name: df15f9ab7ee1
+- name: 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚡41.3M
+  server: 31.77.143.194
+  port: 41697
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: wVLeGJNfDXwqQflLCSryq2
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -168,10 +148,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡81.0M R66
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡72.2M R66
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡71.3M R66
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡68.8M R66
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡54.8M
+  - 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚡41.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,10 +249,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡81.0M R66
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡72.2M R66
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡71.3M R66
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡68.8M R66
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡54.8M
+  - 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚡41.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -288,10 +264,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡81.0M R66
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡72.2M R66
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡71.3M R66
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡68.8M R66
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡54.8M
+  - 🇷🇺 俄罗斯 (Russia) 02 (机场) ⚡41.3M
 rule-providers:
   private:
     type: http

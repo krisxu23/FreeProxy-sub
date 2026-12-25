@@ -72,17 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 ⚡97.3M
-  server: game.celvixo.ir
-  port: 2087
+- name: 🇮🇸 冰岛 (Iceland) 01 ⚡313.5M R40
+  server: 38.64.138.97
+  port: 52014
   udp: true
   type: vless
-  uuid: 1d44bc46-0d29-4827-cf64-d2dd03786924
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: cp.xelzano.ir
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡97.3M
+  - 🇮🇸 冰岛 (Iceland) 01 ⚡313.5M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡97.3M
+  - 🇮🇸 冰岛 (Iceland) 01 ⚡313.5M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡97.3M
+  - 🇮🇸 冰岛 (Iceland) 01 ⚡313.5M R40
 rule-providers:
   private:
     type: http
