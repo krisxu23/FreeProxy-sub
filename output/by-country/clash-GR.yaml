@@ -72,18 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇷 希腊 (Greece) 01 ⚡174.0M
-  server: 82.47.179.15
-  port: 11371
+- name: 🇬🇷 希腊 (Greece) 01 ⚡177.7M
+  server: 82.47.179.25
+  port: 52014
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇬🇷 希腊 (Greece) 02 ⚡148.1M
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇷 希腊 (Greece) 02 ⚡171.6M
   server: 82.47.179.16
   port: 52014
   udp: true
@@ -95,9 +97,20 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇬🇷 希腊 (Greece) 03 ⚡67.2M
-  server: 82.47.179.26
+  client-fingerprint: chrome
+- name: 🇬🇷 希腊 (Greece) 03 ⚡160.7M
+  server: 82.47.179.24
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇷 希腊 (Greece) 04 ⚡142.5M
+  server: 82.47.179.17
   port: 1270
   udp: true
   type: vmess
@@ -161,9 +174,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇷 希腊 (Greece) 01 ⚡174.0M
-  - 🇬🇷 希腊 (Greece) 02 ⚡148.1M
-  - 🇬🇷 希腊 (Greece) 03 ⚡67.2M
+  - 🇬🇷 希腊 (Greece) 01 ⚡177.7M
+  - 🇬🇷 希腊 (Greece) 02 ⚡171.6M
+  - 🇬🇷 希腊 (Greece) 03 ⚡160.7M
+  - 🇬🇷 希腊 (Greece) 04 ⚡142.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -263,9 +277,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇷 希腊 (Greece) 01 ⚡174.0M
-  - 🇬🇷 希腊 (Greece) 02 ⚡148.1M
-  - 🇬🇷 希腊 (Greece) 03 ⚡67.2M
+  - 🇬🇷 希腊 (Greece) 01 ⚡177.7M
+  - 🇬🇷 希腊 (Greece) 02 ⚡171.6M
+  - 🇬🇷 希腊 (Greece) 03 ⚡160.7M
+  - 🇬🇷 希腊 (Greece) 04 ⚡142.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -279,9 +294,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇷 希腊 (Greece) 01 ⚡174.0M
-  - 🇬🇷 希腊 (Greece) 02 ⚡148.1M
-  - 🇬🇷 希腊 (Greece) 03 ⚡67.2M
+  - 🇬🇷 希腊 (Greece) 01 ⚡177.7M
+  - 🇬🇷 希腊 (Greece) 02 ⚡171.6M
+  - 🇬🇷 希腊 (Greece) 03 ⚡160.7M
+  - 🇬🇷 希腊 (Greece) 04 ⚡142.5M
 rule-providers:
   private:
     type: http

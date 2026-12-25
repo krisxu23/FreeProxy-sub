@@ -72,20 +72,36 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡7.4M ⚠TLS
-  server: 104.18.1.196
+- name: 🌐 其他地区 (Other) 01 ⚡128.3M
+  server: 81.163.22.114
   port: 443
   udp: true
   type: vless
-  uuid: e21a391d-ecdb-468a-815d-09b6db7b5447
+  uuid: 00000000-0000-0001-0000-000000000000
   tls: true
-  servername: vpn.exbal.my.id
-  skip-cert-verify: true
-  network: ws
-  ws-opts:
-    path: /36.95.152.58-12137
-    headers:
-      Host: vpn.exbal.my.id
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 02 ⚡128.3M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 03 ⚡108.0M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -119,8 +135,6 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -132,7 +146,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -143,7 +156,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡7.4M ⚠TLS
+  - 🌐 其他地区 (Other) 01 ⚡128.3M
+  - 🌐 其他地区 (Other) 02 ⚡128.3M
+  - 🌐 其他地区 (Other) 03 ⚡108.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -168,7 +183,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -198,7 +212,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -222,7 +235,6 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -242,35 +254,13 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡7.4M ⚠TLS
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡7.4M ⚠TLS
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡7.4M ⚠TLS
+  - 🌐 其他地区 (Other) 01 ⚡128.3M
+  - 🌐 其他地区 (Other) 02 ⚡128.3M
+  - 🌐 其他地区 (Other) 03 ⚡108.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,7 +274,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡7.4M ⚠TLS
+  - 🌐 其他地区 (Other) 01 ⚡128.3M
+  - 🌐 其他地区 (Other) 02 ⚡128.3M
+  - 🌐 其他地区 (Other) 03 ⚡108.0M
 rule-providers:
   private:
     type: http

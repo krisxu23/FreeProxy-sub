@@ -72,25 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡195.9M R41
-  server: 13.143.197.5
-  port: 443
-  udp: true
-  type: vless
-  uuid: 111023e9-68bf-40e9-bcf5-e2bcdaa87688
-  flow: xtls-rprx-vision
-  tls: true
-  servername: prsv.space.done.s-keno.ru
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 02 ⚡188.5M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡171.6M
   server: 84.20.4.84
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 03 ⚡184.1M
+- name: 🇵🇱 波兰 (Poland) 02 ⚡146.5M
   server: 84.20.4.84
   port: 1270
   udp: true
@@ -101,80 +90,26 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 04 ⚡144.8M
-  server: 82.118.22.161
-  port: 443
+- name: 🇵🇱 波兰 (Poland) 03 ⚡129.2M
+  server: pl.farvyboy.ir
+  port: 16036
   udp: true
-  type: vless
-  uuid: 05488656-d4bf-4634-8b2e-e4ff5a56c7e2
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: xY1KpNxaIGmi6jfeudYQ_aaLGQqWK_uHStnwUFd2_2E
-    short-id: fa3ea655619a3e78
-  servername: www.cloudflare.com
-  client-fingerprint: edge
-- name: 🇵🇱 波兰 (Poland) 05 ⚡130.6M
-  server: 2.27.171.13
-  port: 443
+  type: ss
+  cipher: aes-256-gcm
+  password: VQEf8SOBFdwthT9luG1+0W3Y9JWtoSdkPeSxTbm/NGs=
+- name: 🇵🇱 波兰 (Poland) 04 ⚡27.8M
+  server: 54.37.131.126
+  port: 80
   udp: true
-  type: vless
-  uuid: a560ae32-a2f9-4bcd-b1fc-e8b145c208fe
-  tls: true
-  servername: sweetshop.freeprovider.online
-  skip-cert-verify: false
+  type: vmess
+  uuid: d6f852a4-7eee-4d79-bca6-824e52193ba1
+  alterId: 0
+  cipher: auto
   network: ws
   ws-opts:
-    path: /api/track/visits
-- name: 🇵🇱 波兰 (Poland) 06 ⚡125.7M
-  server: 2.27.171.13
-  port: 443
-  udp: true
-  type: vless
-  uuid: a560ae32-a2f9-4bcd-b1fc-e8b145c208fe
-  tls: true
-  servername: sweetshop.freeprovider.online
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /api/track/visits
-- name: 🇵🇱 波兰 (Poland) 07 ⚡118.5M R67
-  server: 150.251.113.34
-  port: 443
-  udp: true
-  type: vless
-  uuid: d7d724b5-17ce-4f3c-877d-dfbf0f07afa1
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 8yMLSTbkpJFfbgTjNzotzz7U8OT6AERrclgKdKrXXW8
-    short-id: 150a627d15154cf2
-  servername: www.cloudflare.com
-  client-fingerprint: ios
-- name: 🇵🇱 波兰 (Poland) 08 ⚡94.9M R41
-  server: prsv.space.done.s-keno.ru
-  port: 443
-  udp: true
-  type: vless
-  uuid: 111023e9-68bf-40e9-bcf5-e2bcdaa87688
-  flow: xtls-rprx-vision
-  tls: true
-  servername: prsv.space.done.s-keno.ru
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 09 ⚡92.8M R50
-  server: 191.217.244.98
-  port: 443
-  udp: true
-  type: vless
-  uuid: de84ebc1-b565-4036-8bdd-5e6e3612a516
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: x56un-2RMDIwXT8_D2qiMCyV-IZ7s-nFAf7sinOL2ko
-    short-id: 49ba45948553221f
-  servername: m.lyard.ru
-  client-fingerprint: chrome
+    path: /
+    headers:
+      Host: google.whatsapp.snapp.torob.basalam.hesanid8.ir.
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -229,15 +164,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡195.9M R41
-  - 🇵🇱 波兰 (Poland) 02 ⚡188.5M
-  - 🇵🇱 波兰 (Poland) 03 ⚡184.1M
-  - 🇵🇱 波兰 (Poland) 04 ⚡144.8M
-  - 🇵🇱 波兰 (Poland) 05 ⚡130.6M
-  - 🇵🇱 波兰 (Poland) 06 ⚡125.7M
-  - 🇵🇱 波兰 (Poland) 07 ⚡118.5M R67
-  - 🇵🇱 波兰 (Poland) 08 ⚡94.9M R41
-  - 🇵🇱 波兰 (Poland) 09 ⚡92.8M R50
+  - 🇵🇱 波兰 (Poland) 01 ⚡171.6M
+  - 🇵🇱 波兰 (Poland) 02 ⚡146.5M
+  - 🇵🇱 波兰 (Poland) 03 ⚡129.2M
+  - 🇵🇱 波兰 (Poland) 04 ⚡27.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -337,15 +267,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡195.9M R41
-  - 🇵🇱 波兰 (Poland) 02 ⚡188.5M
-  - 🇵🇱 波兰 (Poland) 03 ⚡184.1M
-  - 🇵🇱 波兰 (Poland) 04 ⚡144.8M
-  - 🇵🇱 波兰 (Poland) 05 ⚡130.6M
-  - 🇵🇱 波兰 (Poland) 06 ⚡125.7M
-  - 🇵🇱 波兰 (Poland) 07 ⚡118.5M R67
-  - 🇵🇱 波兰 (Poland) 08 ⚡94.9M R41
-  - 🇵🇱 波兰 (Poland) 09 ⚡92.8M R50
+  - 🇵🇱 波兰 (Poland) 01 ⚡171.6M
+  - 🇵🇱 波兰 (Poland) 02 ⚡146.5M
+  - 🇵🇱 波兰 (Poland) 03 ⚡129.2M
+  - 🇵🇱 波兰 (Poland) 04 ⚡27.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -359,15 +284,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡195.9M R41
-  - 🇵🇱 波兰 (Poland) 02 ⚡188.5M
-  - 🇵🇱 波兰 (Poland) 03 ⚡184.1M
-  - 🇵🇱 波兰 (Poland) 04 ⚡144.8M
-  - 🇵🇱 波兰 (Poland) 05 ⚡130.6M
-  - 🇵🇱 波兰 (Poland) 06 ⚡125.7M
-  - 🇵🇱 波兰 (Poland) 07 ⚡118.5M R67
-  - 🇵🇱 波兰 (Poland) 08 ⚡94.9M R41
-  - 🇵🇱 波兰 (Poland) 09 ⚡92.8M R50
+  - 🇵🇱 波兰 (Poland) 01 ⚡171.6M
+  - 🇵🇱 波兰 (Poland) 02 ⚡146.5M
+  - 🇵🇱 波兰 (Poland) 03 ⚡129.2M
+  - 🇵🇱 波兰 (Poland) 04 ⚡27.8M
 rule-providers:
   private:
     type: http

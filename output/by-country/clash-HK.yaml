@@ -72,7 +72,23 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡84.3M
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡145.7M
+  server: hy2-nl2.tofreedom.ru
+  port: 1935
+  udp: true
+  type: hysteria2
+  password: hy-20261223062921-93768d54:k5V4UHY2DYOQ_2tUgrW75bGS9B_O7wOv3rHz3MwzJuM
+  sni: hy2-nl2.tofreedom.ru
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡124.8M
+  server: 31.59.44.47
+  port: 1935
+  udp: true
+  type: hysteria2
+  password: hy-20261223062921-93768d54:k5V4UHY2DYOQ_2tUgrW75bGS9B_O7wOv3rHz3MwzJuM
+  sni: hy2-nl2.tofreedom.ru
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡105.0M
   server: netherlands2.tofreedom.ru
   port: 443
   udp: true
@@ -139,7 +155,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡84.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡145.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡124.8M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡105.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +257,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡84.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡145.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡124.8M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡105.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +273,9 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡84.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡145.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡124.8M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡105.0M
 rule-providers:
   private:
     type: http
