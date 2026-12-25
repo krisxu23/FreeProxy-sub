@@ -72,13 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇿 捷克 (Czech) 01 ⚡93.5M R52
-  server: hy2-us.tofreedom.ru
-  port: 1935
+- name: 🇱🇰 斯里兰卡 (Sri Lanka) 01 ⚡512.6M R45
+  server: 172.252.128.15
+  port: 11371
   udp: true
-  type: hysteria2
-  password: hy-20261223062921-c0c0dfb3:KJI6QxSNrQ8Lkze-fq0-iIRUHSsmfJkGvuDAhlo1DLk
-  sni: hy2-us.tofreedom.ru
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -134,7 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇿 捷克 (Czech) 01 ⚡93.5M R52
+  - 🇱🇰 斯里兰卡 (Sri Lanka) 01 ⚡512.6M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇿 捷克 (Czech) 01 ⚡93.5M R52
+  - 🇱🇰 斯里兰卡 (Sri Lanka) 01 ⚡512.6M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +251,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇿 捷克 (Czech) 01 ⚡93.5M R52
+  - 🇱🇰 斯里兰卡 (Sri Lanka) 01 ⚡512.6M R45
 rule-providers:
   private:
     type: http
