@@ -12,7 +12,126 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build Collector Engine
+        run: dotnet build collector/Discover -c Release --nologo
+
+      - name: Restore Collector State Cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p runtime/collector_work/state runtime/collector_work/output runtime/collector
+          for f in source_registry.json.gz source_cache.bin.gz seen_keys.bin.gz; do
+            gh release download collector-state -p "$f" -D runtime/collector_work/output --clobber 2>/dev/null || echo "skip missing $f"
+          done
+          for f in features.json collector_state.json sub_health.json; do
+            gh release download collector-state -p "$f" -D runtime/collector_work/state --clobber 2>/dev/null || echo "skip missing $f"
+          done
+
+      - name: Run Collector Discovery (with Safe Fallback)
+        id: run_collector
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COLLECTOR_ROOT: ${{ github.workspace }}/runtime/collector_work
+          PROXYNODEHUB_PAT: ${{ secrets.PROXYNODEHUB_PAT }}
+          PROXYNODEHUB_REPO_COUNT: '1200'
+          PROXYNODEHUB_CONCURRENCY: '12'
+        run: |
+          set -uo pipefail
+          if [ -z "${PROXYNODEHUB_PAT:-}" ]; then
+            echo "[!] 未配置 PROXYNODEHUB_PAT Secret，尝试复用 Release collector-state 缓存（请按 README 提示配置）。"
+            COLLECTOR_OK=0
+          elif dotnet run --project collector/Discover -c Release --no-build; then
+            COLLECTOR_OK=1
+          else
+            echo "[!] collector 本轮异常，自动回退复用上次缓存，不中断测活主线。"
+            COLLECTOR_OK=0
+          fi
+          if [ "$COLLECTOR_OK" = "1" ]; then
+            for f in hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
+              [ -f "runtime/collector_work/output/$f" ] && cp -f "runtime/collector_work/output/$f" "runtime/collector/$f"
+            done
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+          else
+            for f in hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
+              gh release download collector-state -p "$f" -D runtime/collector --clobber 2>/dev/null || true
+            done
+            echo "fresh=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Persist Collector State & Pools to Release (collector-state)
+        if: steps.run_collector.outputs.fresh == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          FILES=(
+            runtime/collector_work/output/all-nodes.txt.gz
+            runtime/collector_work/output/clean-high-signal.txt.gz
+            runtime/collector_work/output/delta-added.txt.gz
+            runtime/collector_work/output/hot.txt.gz
+            runtime/collector_work/output/subscriptions.txt.gz
+            runtime/collector_work/output/seen_keys.bin.gz
+            runtime/collector_work/output/source_registry.json.gz
+            runtime/collector_work/output/source_cache.bin.gz
+            runtime/collector_work/output/manifest.json
+            runtime/collector_work/state/features.json
+            runtime/collector_work/state/collector_state.json
+            runtime/collector_work/state/sub_health.json
+          )
+          EXISTING=()
+          for f in "${FILES[@]}"; do
+            [ -f "$f" ] && EXISTING+=("$f")
+          done
+          TITLE="内置采集引擎节点池与增量缓存（不入主分支 Git）"
+          NOTES_FILE="$(mktemp)"
+          printf '%s\n' \
+            '本 Release 存放内置 `collector/` 引擎的全量 `.gz` 节点池与增量缓存，避免主分支 `.git` 膨胀。' \
+            '' \
+            '### 节点池文件说明' \
+            '- `all-nodes.txt.gz`：全量严格去重节点池' \
+            '- `clean-high-signal.txt.gz`：RFC 3986 结构校验后的高信噪比池（直传给测活阶段）' \
+            '- `delta-added.txt.gz`：相比上一轮新增节点' \
+            '- `hot.txt.gz`：多源共振热门池（≥ 2 来源，最多 10 万条）' \
+            '- `subscriptions.txt.gz`：精简兼容池（最多 15 万条）' \
+            '- `manifest.json`：采集统计清单' \
+            '' \
+            '### 内部增量缓存' \
+            '- `seen_keys.bin.gz` / `source_registry.json.gz` / `source_cache.bin.gz` / `features.json` / `collector_state.json` / `sub_health.json`' \
+            > "$NOTES_FILE"
+          if [ "${#EXISTING[@]}" -gt 0 ]; then
+            if gh release view collector-state >/dev/null 2>&1; then
+              gh release upload collector-state "${EXISTING[@]}" --clobber
+              gh release edit collector-state --title "$TITLE" --notes-file "$NOTES_FILE"
+            else
+              gh release create collector-state "${EXISTING[@]}" --title "$TITLE" --notes-file "$NOTES_FILE" --latest=false
+            fi
+          fi
+          rm -f "$NOTES_FILE"
+
+      - name: Upload Collector Pools Artifact (Direct to prepare)
+        uses: actions/upload-artifact@v4
+        with:
+          name: collector-pools
+          path: runtime/collector/
+          retention-days: 1
+          if-no-files-found: ignore
+
   prepare:
+    needs: [discover]
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,11 +148,19 @@ jobs:
       - name: Install Dependencies
         run: pip install -r scripts/requirements.txt
 
+      - name: Download Collector Pools Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: collector-pools
+          path: runtime/collector
+        continue-on-error: true
+
       - name: Fetch, Deduplicate & Split into 14 Shards
         run: python scripts/main_v2.py --stage prepare --shards 14 --shard-dir runtime/shards
         env:
           PYTHONUNBUFFERED: '1'
           FREESUB_ENABLE_VPNGATE: '0'
+          FREESUB_COLLECTOR_DIR: runtime/collector
           FREESUB_AIRPORT_SOURCE_URLS: ${{ secrets.FREESUB_AIRPORT_SOURCE_URLS }}
 
       - name: Upload Prepared Shards

@@ -1,0 +1,151 @@
+using System.Text.Json;
+using ProxyNodeHub;
+
+namespace ProxyNodeHub.Discover;
+
+public sealed record DiscoverySettings(
+    int RepoCount = 10,
+    int InactiveDays = 7,
+    int AnalysisConcurrency = 1,
+    bool SkipSearched = false,
+    bool SkipFavorites = false,
+    int SearchHistoryDays = 1,
+    string DownloadMirror = "");
+
+public sealed record DiscoverySnapshot(
+    DateTimeOffset GeneratedAt,
+    RepoInfo[] Repositories,
+    string[] Subscriptions,
+    int FailedSearches = 0,
+    int FailedRepositories = 0,
+    int FailedDownloads = 0);
+
+public sealed record LogEntry(DateTimeOffset At, string Message);
+
+public sealed record RunHistory(
+    DateTimeOffset StartedAt,
+    DateTimeOffset FinishedAt,
+    bool Success,
+    int Subscriptions,
+    string? Error,
+    LogEntry[] Logs);
+
+public sealed record SearchMemory(string FullName, DateTimeOffset SearchedAt);
+
+public sealed record CollectorState(
+    DiscoverySettings Settings,
+    DiscoverySnapshot? Current,
+    RepoInfo[] Favorites,
+    RunHistory[] History)
+{
+    public SearchMemory[] SearchHistory { get; init; } = [];
+}
+
+/// <summary>无头采集专用轻量状态存储（取代原 Web 版 StateStore，零 ASP.NET 依赖，不落盘运行日志）。</summary>
+public sealed class CollectorStateStore
+{
+    private readonly string path;
+    private readonly object gate = new();
+    private CollectorState state;
+
+    public static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        IncludeFields = true,
+        PropertyNameCaseInsensitive = true
+    };
+
+    public CollectorState State => Volatile.Read(ref state);
+
+    public CollectorStateStore(string directory, DiscoverySettings defaults)
+    {
+        Directory.CreateDirectory(directory);
+        path = Path.Combine(directory, "collector_state.json");
+        if (File.Exists(path))
+        {
+            try
+            {
+                var loaded = JsonSerializer.Deserialize<CollectorState>(File.ReadAllText(path), JsonOptions);
+                if (loaded is not null && loaded.Settings is not null)
+                {
+                    state = loaded with
+                    {
+                        Favorites = loaded.Favorites ?? [],
+                        History = loaded.History ?? [],
+                        SearchHistory = loaded.SearchHistory ?? []
+                    };
+                    return;
+                }
+            }
+            catch { }
+        }
+        state = new(defaults, null, [], []);
+    }
+
+    public static HashSet<string> ExplorationExclusions(CollectorState source, DateTimeOffset now)
+    {
+        var excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (source.Settings.SkipSearched)
+            excluded.UnionWith(source.SearchHistory
+                .Where(h => h.SearchedAt > now.AddDays(-source.Settings.SearchHistoryDays))
+                .Select(h => h.FullName));
+        if (source.Settings.SkipFavorites)
+            excluded.UnionWith(source.Favorites.Select(r => r.FullName));
+        return excluded;
+    }
+
+    public void ClearLogs()
+    {
+        lock (gate)
+        {
+            var next = state with { History = state.History.Select(h => h with { Logs = [] }).ToArray() };
+            AtomicFile.Write(path, JsonSerializer.Serialize(next, JsonOptions));
+            Volatile.Write(ref state, next);
+        }
+    }
+
+    public void FinishRun(DiscoverySnapshot? snapshot, RunHistory run, string[]? searched = null, bool merge = false)
+    {
+        lock (gate)
+        {
+            var current = state.Current;
+            if (snapshot is not null)
+            {
+                if (merge && current is not null)
+                {
+                    var replacements = snapshot.Repositories.ToDictionary(r => r.FullName, StringComparer.OrdinalIgnoreCase);
+                    var untouched = current.Repositories.Where(r => !replacements.ContainsKey(r.FullName)).ToArray();
+                    var replacedUrls = current.Repositories
+                        .Where(r => replacements.ContainsKey(r.FullName))
+                        .SelectMany(r => r.Links).Select(l => l.Url).ToHashSet(StringComparer.Ordinal);
+                    var untouchedUrls = untouched.SelectMany(r => r.Links).Select(l => l.Url).ToHashSet(StringComparer.Ordinal);
+                    var repos = untouched.Concat(snapshot.Repositories).OrderByDescending(r => r.Score).ToArray();
+                    var subs = current.Subscriptions
+                        .Where(u => !replacedUrls.Contains(u) || untouchedUrls.Contains(u))
+                        .Concat(snapshot.Subscriptions)
+                        .Distinct(StringComparer.Ordinal)
+                        .ToArray();
+                    current = snapshot with { Repositories = repos, Subscriptions = subs };
+                }
+                else
+                {
+                    current = snapshot;
+                }
+            }
+            var slimRun = run with { Logs = [] };
+            var memory = (searched ?? [])
+                .Select(n => new SearchMemory(n, run.FinishedAt))
+                .Concat(state.SearchHistory)
+                .Where(h => h.SearchedAt >= run.FinishedAt.AddDays(-30))
+                .DistinctBy(h => h.FullName, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var next = state with
+            {
+                Current = current,
+                History = new[] { slimRun }.Concat(state.History.Take(19)).ToArray(),
+                SearchHistory = memory
+            };
+            AtomicFile.Write(path, JsonSerializer.Serialize(next, JsonOptions));
+            Volatile.Write(ref state, next);
+        }
+    }
+}

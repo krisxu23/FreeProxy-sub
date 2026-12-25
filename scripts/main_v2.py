@@ -56,10 +56,10 @@ import vpngate_source as vgs
 # ══════════════════════════════════════════════════════════════════
 
 SOURCE_URLS = [
-    # ===== krisxu23/ProxyNodeHub 自建发现 (Release latest .gz：热门多源 + 增量优先 + RFC 高信噪比池) =====
-    "https://github.com/krisxu23/ProxyNodeHub/releases/download/latest/hot.txt.gz",
-    "https://github.com/krisxu23/ProxyNodeHub/releases/download/latest/delta-added.txt.gz",
-    "https://github.com/krisxu23/ProxyNodeHub/releases/download/latest/clean-high-signal.txt.gz",
+    # ===== 内置 collector (.NET 10) 发现池 (CI 通过 Artifact 直传本地读取，以下 Release 地址仅作离线/单机兜底) =====
+    "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/hot.txt.gz",
+    "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/delta-added.txt.gz",
+    "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz",
     # ===== 已实测可用的独立公开聚合源 (剔除开放 SOCKS5/HTTP 肉鸡源) =====
     "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/verified.txt",
     "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/top_discovery.txt",
@@ -1343,10 +1343,45 @@ def fetch_raw_nodes() -> list:
     health_records = []
     print("[*] 抓取全部订阅源 ...")
 
+    collector_dir = (os.environ.get("FREESUB_COLLECTOR_DIR") or "").strip()
+    local_collector_used = set()
+    if collector_dir and os.path.isdir(collector_dir):
+        for fname in ("hot.txt.gz", "delta-added.txt.gz", "clean-high-signal.txt.gz"):
+            fpath = os.path.join(collector_dir, fname)
+            if not os.path.isfile(fpath):
+                continue
+            t0 = time.time()
+            try:
+                with gzip.open(fpath, "rt", encoding="utf-8", errors="ignore") as gf:
+                    got = extract_nodes_from_text(gf.read())
+                if got:
+                    for u in got:
+                        RAW_SOURCE_MAP.setdefault(u, f"collector://{fname}")
+                    nodes.update(got)
+                    local_collector_used.add(fname)
+                    elapsed_ms = round((time.time() - t0) * 1000)
+                    print(f"[+] 本地直读 collector/{fname}: {len(got)} 条 ({elapsed_ms}ms，零公网请求)")
+                    health_records.append({
+                        "url": f"collector://{fname}",
+                        "resolved_url": f"collector://{fname}",
+                        "source_type": "public",
+                        "ok": True,
+                        "status_code": 200,
+                        "raw_count": len(got),
+                        "error": None,
+                        "elapsed_ms": elapsed_ms,
+                    })
+            except Exception as e:
+                print(f"[!] 读取本地 collector/{fname} 失败 (回退远端): {e}")
+
     airport_urls = _get_airport_source_urls()
     airport_url_set = set(airport_urls)
+    remote_base_urls = [
+        u for u in SOURCE_URLS
+        if not any(u.endswith(f"/collector-state/{fn}") and fn in local_collector_used for fn in ("hot.txt.gz", "delta-added.txt.gz", "clean-high-signal.txt.gz"))
+    ]
     dynamic_urls = _discover_directory_source_urls(set(SOURCE_URLS) | airport_url_set)
-    all_public_urls = list(SOURCE_URLS) + dynamic_urls
+    all_public_urls = remote_base_urls + dynamic_urls
     fetch_jobs = [(u, False, 0) for u in all_public_urls] + [
         (u, True, idx) for idx, u in enumerate(airport_urls, start=1)
     ]
@@ -5047,7 +5082,8 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ```mermaid
 flowchart LR
-    A["公开聚合源"] --> D["Mihomo 真隧道测活"]
+    C["collector (.NET 10) 多源聚合"] -->|"Artifact 直传 .gz"| D["Concord 14分片真隧道测活"]
+    A["公开聚合源"] --> D
     B["机场发现与自动注册"] --> P["健康订阅池"]
     P --> D
     D --> E["IPPure 原生家宽主审"]
@@ -5065,18 +5101,30 @@ flowchart LR
 
 | 路径 | 作用 |
 | :--- | :--- |
+| `collector/` | 内置 `.NET 10` 无头节点采集引擎（64 关键词、工具仓过滤、Meta BFS、`ETag/304` + v2 字典缓存、TG 增量游标、32 分片 16B `NodeKey` 去重与 RFC 结构体检） |
 | `assets/` | README 使用的 Banner、统计卡片与分布图 |
-| `scripts/` | Mihomo 测活、住宅 IP 识别、分类导出与 README 生成 |
+| `scripts/` | Concord 真隧道测活、OpenASN/residential-asn-dataset 预标、IPPure 住宅识别、分类导出与 README 生成 |
 | `airport/` | 机场发现、多邮箱注册、直发校验与冷却池维护 |
 | `web/` | SubHub 控制台与 Cloudflare Pages Functions |
 | `output/` | 订阅产物、地区分类、机场池与源健康统计 |
-| `.github/workflows/` | 定时调度、产物校验、发布与运行记录清理 |
+| `.github/workflows/` | 统一主线（采集→测活→发布）、机场池与运行记录清理 |
 
 | Workflow | 时间 | 工作内容 |
 | :--- | :--- | :--- |
-| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | 读取节点源与机场池，完成双探针测活、全量实测速、严筛导出并更新 README |
-| `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=5`）并复核直发与健康度 |
+| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ 14 分片 Concord 测活/IPPure/实测速 → 严筛导出并更新 README |
+| `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
 | `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
+
+### 🔑 必配 GitHub Actions Secret（`PROXYNODEHUB_PAT`）
+
+内置 `collector` 引擎需要 GitHub Search API 配额才能完成全量扩源发现（未配置时会降级读取 Release `collector-state` 缓存，不影响发布但无法持续扩源）：
+
+1. 打开 GitHub → **Settings → Developer settings → Personal access tokens → Tokens (classic)**（或 Fine-grained token）。
+2. 生成一个无需写权限的只读 Token（classic 选 **`public_repo`** 或不勾选任何写权限即可，仅用于提高搜索 API 限流配额）。
+3. 打开本仓库 **`Settings → Secrets and variables → Actions → New repository secret`**：
+   - **Name**：`PROXYNODEHUB_PAT`
+   - **Secret**：粘贴刚才生成的 Token，点击 **Add secret**。
+4. 该 Token 仅在 `discover` 步骤注入给采集进程，**不用于 git 推送，也不会打印到任何日志**。
 
 ---
 
@@ -5104,7 +5152,7 @@ npm install
 npm run dev
 ```
 
-**公开仓库边界**：`output/airport-pool/subscribes.txt` 中的原始链接在 GitHub Raw 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。外部原料来源为 [krisxu23/ProxyNodeHub](https://github.com/krisxu23/ProxyNodeHub) 及公开 Telegram 频道，可通过 `TG_DISCOVER_CHANNELS` 自定义。
+**公开仓库边界**：`output/airport-pool/subscribes.txt` 中的原始链接在 GitHub Raw 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。内置 `collector` 抓取 GitHub 公开聚合仓与 Telegram 频道，全部缓存仅存于本仓 Release `collector-state`（不入 `.git`）。
 """
     with open(os.path.join(BASEDIR, "README.md"), "w", encoding="utf-8") as f:
         f.write(readme)

@@ -488,6 +488,21 @@ def run_test():
         assert any(u.endswith("delta-added.txt.gz") for u in mv.SOURCE_URLS)
         assert any(u.endswith("hot.txt.gz") for u in mv.SOURCE_URLS)
         assert not any("ProxyNodeHub/main/output/" in u for u in mv.SOURCE_URLS)
+        assert not any("krisxu23/ProxyNodeHub/" in u for u in mv.SOURCE_URLS)
+        # FREESUB_COLLECTOR_DIR local .gz bypasses remote HTTP fetch
+        import gzip as _gz
+        with _tempfile.TemporaryDirectory() as td_col:
+            with _gz.open(os.path.join(td_col, "clean-high-signal.txt.gz"), "wt", encoding="utf-8") as cf:
+                cf.write("vless://44444444-4444-4444-4444-444444444444@198.51.100.9:443?security=tls&sni=local.example.com#local\n")
+            with _patch.dict(os.environ, {"FREESUB_COLLECTOR_DIR": td_col, "FREESUB_ENABLE_VPNGATE": "0"}), \
+                 _patch.object(mv, "BASEDIR", td_col), \
+                 _patch.object(mv, "SOURCE_URLS", ["https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz"]), \
+                 _patch.object(mv, "SOURCE_DIRECTORY_URLS", []), \
+                 _patch.object(mv, "_get_airport_source_urls", return_value=[]), \
+                 _patch.object(mv, "FREESUB_ENABLE_VPNGATE", False), \
+                 _patch.object(mv, "http_get", side_effect=AssertionError("must not fetch local collector file over HTTP")):
+                got_local = mv.fetch_raw_nodes()
+            assert len(got_local) == 1 and "198.51.100.9" in got_local[0]
         assert mv.CONCORD_VERSION == "v0.1.1+3" and len(mv.CONCORD_SHA256["linux"]) == 64
         assert mv.BATCH_PROBES_SIZE == 256 and mv.RES_SPEED_PROBE_TIMEOUT == 6.0
 

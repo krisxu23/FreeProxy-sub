@@ -234,7 +234,8 @@ https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt
 
 ```mermaid
 flowchart LR
-    A["公开聚合源"] --> D["Mihomo 真隧道测活"]
+    C["collector (.NET 10) 多源聚合"] -->|"Artifact 直传 .gz"| D["Concord 14分片真隧道测活"]
+    A["公开聚合源"] --> D
     B["机场发现与自动注册"] --> P["健康订阅池"]
     P --> D
     D --> E["IPPure 原生家宽主审"]
@@ -252,18 +253,30 @@ flowchart LR
 
 | 路径 | 作用 |
 | :--- | :--- |
+| `collector/` | 内置 `.NET 10` 无头节点采集引擎（64 关键词、工具仓过滤、Meta BFS、`ETag/304` + v2 字典缓存、TG 增量游标、32 分片 16B `NodeKey` 去重与 RFC 结构体检） |
 | `assets/` | README 使用的 Banner、统计卡片与分布图 |
-| `scripts/` | Mihomo 测活、住宅 IP 识别、分类导出与 README 生成 |
+| `scripts/` | Concord 真隧道测活、OpenASN/residential-asn-dataset 预标、IPPure 住宅识别、分类导出与 README 生成 |
 | `airport/` | 机场发现、多邮箱注册、直发校验与冷却池维护 |
 | `web/` | SubHub 控制台与 Cloudflare Pages Functions |
 | `output/` | 订阅产物、地区分类、机场池与源健康统计 |
-| `.github/workflows/` | 定时调度、产物校验、发布与运行记录清理 |
+| `.github/workflows/` | 统一主线（采集→测活→发布）、机场池与运行记录清理 |
 
 | Workflow | 时间 | 工作内容 |
 | :--- | :--- | :--- |
-| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | 读取节点源与机场池，完成双探针测活、全量实测速、严筛导出并更新 README |
-| `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=5`）并复核直发与健康度 |
+| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ 14 分片 Concord 测活/IPPure/实测速 → 严筛导出并更新 README |
+| `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
 | `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
+
+### 🔑 必配 GitHub Actions Secret（`PROXYNODEHUB_PAT`）
+
+内置 `collector` 引擎需要 GitHub Search API 配额才能完成全量扩源发现（未配置时会降级读取 Release `collector-state` 缓存，不影响发布但无法持续扩源）：
+
+1. 打开 GitHub → **Settings → Developer settings → Personal access tokens → Tokens (classic)**（或 Fine-grained token）。
+2. 生成一个无需写权限的只读 Token（classic 选 **`public_repo`** 或不勾选任何写权限即可，仅用于提高搜索 API 限流配额）。
+3. 打开本仓库 **`Settings → Secrets and variables → Actions → New repository secret`**：
+   - **Name**：`PROXYNODEHUB_PAT`
+   - **Secret**：粘贴刚才生成的 Token，点击 **Add secret**。
+4. 该 Token 仅在 `discover` 步骤注入给采集进程，**不用于 git 推送，也不会打印到任何日志**。
 
 ---
 
@@ -291,4 +304,4 @@ npm install
 npm run dev
 ```
 
-**公开仓库边界**：`output/airport-pool/subscribes.txt` 中的原始链接在 GitHub Raw 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。外部原料来源为 [krisxu23/ProxyNodeHub](https://github.com/krisxu23/ProxyNodeHub) 及公开 Telegram 频道，可通过 `TG_DISCOVER_CHANNELS` 自定义。
+**公开仓库边界**：`output/airport-pool/subscribes.txt` 中的原始链接在 GitHub Raw 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。内置 `collector` 抓取 GitHub 公开聚合仓与 Telegram 频道，全部缓存仅存于本仓 Release `collector-state`（不入 `.git`）。

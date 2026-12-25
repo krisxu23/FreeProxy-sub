@@ -1,0 +1,1020 @@
+using System.Buffers.Binary;
+using System.Collections.Concurrent;
+using System.IO.Compression;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using ProxyNodeHub;
+
+namespace ProxyNodeHub.Discover;
+
+/// <summary>
+/// 高性能无头发现与发布引擎（全链路 Phase 1+2+3 重构）：
+///   - FeatureLibrary 批量落盘（800× → 1× 写盘）+ KnownSubPaths 严格去重
+///   - state.json 剥离运行日志（体积 -81%），大产物全部迁至 GitHub Release latest（.git 永不膨胀）
+///   - 工具仓/非节点仓前置过滤 + 64 关键词 + per_page=100 + Meta 索引 BFS 递归扩源
+///   - ETag / If-None-Match 304 条件抓取 + 二进制 source_cache 保证零流量零误差增量复用
+///   - Telegram 频道 last_post_id 增量游标（仅抓新帖，告别每轮重翻 30 页旧消息）
+///   - 32 分片无锁 16 字节 NodeKey 去重 + RFC 3986 结构体检 + delta/clean/hot/compat/all 多路发布
+/// </summary>
+internal static class Program
+{
+    private const int CompatMaxNodes = 150_000;
+    private const int HotMaxNodes = 100_000;
+    private const int MemoryHardCap = 5_000_000;
+    private const int SubCooldownHours = 48;
+    private const int SubFailThreshold = 3;
+    private const int TgMaxPagesInitial = 30;
+    private const int TgMaxPagesIncremental = 6;
+    private const int TgRollingCacheCap = 1_000;
+    private const int SourceCacheMaxPerUrl = 20_000;
+    private const int MetaExpandMaxUrls = 250;
+    private const int ShardCount = 32;
+    private const int ShardMask = ShardCount - 1;
+    private const string ReleaseBase = "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/";
+
+    private static readonly byte[] CacheMagic = [(byte)'P', (byte)'N', (byte)'S', (byte)'C'];
+    private static readonly object LogGate = new();
+    private static readonly List<LogEntry> Entries = new();
+    private static readonly JsonSerializerOptions PrettyJson = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions CompactJson = new() { WriteIndented = false };
+
+    private sealed class UniqueEntry
+    {
+        public required NodeKey Key { get; init; }
+        public required string Uri { get; init; }
+        public required string Proto { get; init; }
+        public int SeenCount { get; set; }
+        public bool IsClean { get; init; }
+    }
+
+    private sealed class DedupShard
+    {
+        public readonly object Gate = new();
+        public readonly Dictionary<NodeKey, UniqueEntry> Map = new();
+    }
+
+    private sealed class SubHealthRecord
+    {
+        public int FailStreak { get; set; }
+        public long LastOkEpoch { get; set; }
+        public long LastFailEpoch { get; set; }
+        public string LastError { get; set; } = "";
+        public string? ETag { get; set; }
+        public string? LastModified { get; set; }
+        public int LastNodeCount { get; set; }
+        public int UniqueNew { get; set; }
+    }
+
+    private sealed class SourceRegistry
+    {
+        public int Version { get; set; } = 1;
+        public Dictionary<string, SubHealthRecord> Subscriptions { get; set; } = new(StringComparer.Ordinal);
+        public Dictionary<string, long> TgCursors { get; set; } = new(StringComparer.Ordinal);
+    }
+
+    private sealed class SourceYieldRecord
+    {
+        public required string Url { get; init; }
+        public int Raw { get; set; }
+        public int UniqueNew { get; set; }
+    }
+
+    private sealed record TgFetchResult(
+        Dictionary<string, List<string>> ChannelNodes,
+        Dictionary<string, long> NewCursors,
+        int TotalFetched,
+        int IncrementalHits);
+
+    private sealed record MergeOutput(
+        string ManifestJson,
+        int TotalRaw,
+        int TotalUnique,
+        int CleanCount,
+        int DeltaCount,
+        int CompatCount,
+        int HotCount,
+        int Etag304Hits,
+        int MetaExpanded);
+
+    private static void Log(string message)
+    {
+        var entry = new LogEntry(DateTimeOffset.UtcNow, message);
+        lock (LogGate) Entries.Add(entry);
+        Console.WriteLine($"[{entry.At:yyyy-MM-dd HH:mm:ss}] {message}");
+    }
+
+    private static async Task<int> Main()
+    {
+        try
+        {
+            await RunAsync();
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[失败] {ex.GetType().Name}: {ex.Message}");
+            if (ex.StackTrace is not null) Console.Error.WriteLine(ex.StackTrace);
+            return 1;
+        }
+    }
+
+    private static async Task RunAsync()
+    {
+        var root = FindRepoRoot();
+        var stateDir = Path.Combine(root, "state");
+        var outputDir = Path.Combine(root, "output");
+        var manifestPath = Path.Combine(outputDir, "manifest.json");
+        var subHealthPath = Path.Combine(stateDir, "sub_health.json");
+        var registryGzPath = Path.Combine(outputDir, "source_registry.json.gz");
+        var sourceCacheGzPath = Path.Combine(outputDir, "source_cache.bin.gz");
+        var seenKeysGzPath = Path.Combine(outputDir, "seen_keys.bin.gz");
+        Directory.CreateDirectory(stateDir);
+        Directory.CreateDirectory(outputDir);
+
+        var token = Environment.GetEnvironmentVariable("PROXYNODEHUB_PAT");
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            token = null;
+            Log("未设置 PROXYNODEHUB_PAT，按匿名模式运行；匿名搜索配额不足以支撑一轮完整发现。");
+        }
+        else
+        {
+            Log("已读取 PROXYNODEHUB_PAT（值不打印）。");
+        }
+
+        var store = new CollectorStateStore(stateDir, new DiscoverySettings());
+        if (store.State.History.Any(h => h.Logs.Length > 0))
+        {
+            store.ClearLogs();
+            Log("已一次性清理 state.json 中遗留的历史运行日志。");
+        }
+        var features = new FeatureLibrary(stateDir);
+        var started = DateTimeOffset.UtcNow;
+        var searched = new ConcurrentBag<string>();
+        var contentCache = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+        DiscoverySnapshot? snapshot = null;
+        string? error = null;
+
+        using var github = new GitHubService(token, restrictPublicSources: true);
+        try
+        {
+            var settings = store.State.Settings;
+            var repoCount = settings.RepoCount;
+            var repoCountRaw = Environment.GetEnvironmentVariable("PROXYNODEHUB_REPO_COUNT");
+            if (int.TryParse(repoCountRaw, out var repoCountOverride) && repoCountOverride is >= 1 and <= 3000)
+            {
+                repoCount = repoCountOverride;
+                Log($"每轮仓库数覆盖为 {repoCount}（环境变量 PROXYNODEHUB_REPO_COUNT）。");
+            }
+            var concurrency = settings.AnalysisConcurrency;
+            var concRaw = Environment.GetEnvironmentVariable("PROXYNODEHUB_CONCURRENCY");
+            if (int.TryParse(concRaw, out var concOverride) && concOverride is >= 1 and <= 24)
+            {
+                concurrency = concOverride;
+                Log($"分析并发度覆盖为 {concurrency}（环境变量 PROXYNODEHUB_CONCURRENCY）。");
+            }
+            await github.ConfigurePublicMirrorAsync(settings.DownloadMirror, CancellationToken.None);
+            var exclusions = CollectorStateStore.ExplorationExclusions(store.State, started);
+
+            features.BeginBatch();
+            try
+            {
+                using var budget = new CancellationTokenSource(TimeSpan.FromMinutes(30));
+                snapshot = await DiscoverAsync(github, settings, repoCount, concurrency, features, exclusions, contentCache, searched.Add, budget.Token);
+            }
+            finally
+            {
+                features.Flush();
+            }
+            Log($"发现完成：{snapshot.Repositories.Length} 个仓库，{snapshot.Subscriptions.Length} 条有效订阅（内存直传缓存 {contentCache.Count} 个文件，特征库批量落盘 1 次）。");
+            if (snapshot.FailedSearches + snapshot.FailedRepositories + snapshot.FailedDownloads > 0)
+                Log($"部分来源失败：搜索 {snapshot.FailedSearches}，仓库 {snapshot.FailedRepositories}，下载 {snapshot.FailedDownloads}；发布本轮验证通过的结果。");
+        }
+        catch (OperationCanceledException)
+        {
+            error = "任务已取消或超过时限，保留上次结果。";
+        }
+        catch (Exception ex)
+        {
+            var detail = ex.Message.Length > 200 ? ex.Message[..200] : ex.Message;
+            error = ex is InvalidDataException ? ex.Message : $"更新失败：{ex.GetType().Name}: {detail}，保留上次结果。";
+            var topFrame = ex.StackTrace?.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim();
+            if (!string.IsNullOrEmpty(topFrame)) Log($"异常堆栈首帧：{topFrame}");
+        }
+
+        if (error is not null) Log(error);
+        var finished = DateTimeOffset.UtcNow;
+        // 无头 CI 不把运行日志写进 state.json，体积立减 ~81%（完整日志已在 GitHub Actions 留存）。
+        store.FinishRun(snapshot,
+            new RunHistory(started, finished, snapshot is not null, snapshot?.Subscriptions.Length ?? 0, error, []),
+            searched.ToArray(), merge: true);
+        if (snapshot is null) throw new InvalidOperationException(error ?? "本轮未产生有效快照。");
+
+        var urls = store.State.Current?.Subscriptions ?? [];
+        if (urls.Length == 0) throw new InvalidDataException("没有可发布的订阅。");
+
+        using var exportBudget = new CancellationTokenSource(TimeSpan.FromMinutes(22));
+        var merged = await MergeAndExportAsync(
+            github, urls, subHealthPath, registryGzPath, sourceCacheGzPath, seenKeysGzPath,
+            outputDir, contentCache, exportBudget.Token);
+        AtomicFile.Write(manifestPath, merged.ManifestJson);
+        Log($"已发布 unique={merged.TotalUnique} (raw={merged.TotalRaw}) | clean={merged.CleanCount} | delta={merged.DeltaCount} | hot={merged.HotCount} | compat={merged.CompatCount} | 304={merged.Etag304Hits} | meta+={merged.MetaExpanded}。");
+    }
+
+    private static async Task<DiscoverySnapshot> DiscoverAsync(
+        GitHubService github, DiscoverySettings settings, int repoCount, int concurrency,
+        FeatureLibrary features, HashSet<string> exclusions,
+        ConcurrentDictionary<string, string> contentCache,
+        Action<string> analyzed, CancellationToken ct)
+    {
+        var found = new Dictionary<string, GitHubRepo>(StringComparer.OrdinalIgnoreCase);
+        var failedSearches = 0;
+        var filteredTools = 0;
+        var rateLimited = false;
+        var queries = DiscoveryEngine.ExtendedQueries(settings.InactiveDays);
+
+        async Task RunSearchPageAsync(IEnumerable<string> qs, int page)
+        {
+            foreach (var query in qs)
+            {
+                if (rateLimited) break;
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    foreach (var repo in await github.SearchReposAsync(query, 100, ct, page: page))
+                    {
+                        if (repo.Fork || GitHubAnalyzer.IsStale(repo) || exclusions.Contains(repo.FullName))
+                            continue;
+                        if (DiscoveryEngine.IsKnownToolRepo(repo.FullName) ||
+                            features.Get(repo.FullName)?.Category == RepoCategory.NotNodeRepo)
+                        {
+                            filteredTools++;
+                            continue;
+                        }
+                        found.TryAdd(repo.FullName, repo);
+                    }
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
+                {
+                    failedSearches++;
+                    rateLimited = true;
+                    Log($"搜索触发 GitHub API 限流 ({(int?)ex.StatusCode})，提前进入仓库分析阶段（已命中 {found.Count}）。");
+                    break;
+                }
+                catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException)
+                {
+                    failedSearches++;
+                    Log($"搜索请求失败：{ex.GetType().Name}。");
+                }
+                // 搜索接口独立 30 req/min 预算，保持 2.05s 间隔严格低于限流阈值
+                await Task.Delay(TimeSpan.FromMilliseconds(2050), ct);
+                if (page > 1 && found.Count >= repoCount) break;
+            }
+        }
+
+        await RunSearchPageAsync(queries, 1);
+        if (!rateLimited && found.Count < repoCount)
+            await RunSearchPageAsync(queries.Take(28), 2);
+        if (!rateLimited && found.Count < repoCount)
+            await RunSearchPageAsync(queries.Take(14), 3);
+
+        if (found.Count == 0)
+            throw new InvalidDataException(exclusions.Count > 0
+                ? "排除已分析或已收藏仓库后没有新来源；可重置搜索记忆或执行普通刷新。保留上次结果。"
+                : "没有发现仓库，请检查网络或 GitHub API 限额；保留上次结果。");
+        Log($"搜索命中 {found.Count} 个候选仓库（前置过滤工具/非节点仓 {filteredTools} 个，本轮目标分析 {Math.Min(repoCount, found.Count)} 个）。");
+
+        var candidates = found.Values
+            .OrderByDescending(r => r.Stars)
+            .ThenByDescending(r => r.PushedAt ?? "", StringComparer.Ordinal)
+            .Take(repoCount)
+            .Select(GitHubAnalyzer.ToRepoInfo)
+            .ToArray();
+        var (repos, failed) = await AnalyzeAsync(github, candidates, concurrency, features, contentCache, analyzed, ct);
+        if (repos.Length == 0) throw new InvalidDataException("本轮没有验证通过的订阅，保留上次有效结果。");
+        var urls = repos.SelectMany(r => r.Links).Select(l => l.Url).Distinct(StringComparer.Ordinal).ToArray();
+        if (urls.Length == 0) throw new InvalidDataException("本轮没有验证通过的订阅，保留上次有效结果。");
+        return new(DateTimeOffset.UtcNow, repos, urls, failedSearches, failed, github.FailedDownloads);
+    }
+
+    private static async Task<(RepoInfo[] Repositories, int Failed)> AnalyzeAsync(
+        GitHubService github, RepoInfo[] candidates, int concurrency, FeatureLibrary features,
+        ConcurrentDictionary<string, string> contentCache, Action<string> analyzed, CancellationToken ct)
+    {
+        using var limit = new SemaphoreSlim(concurrency, concurrency);
+        var failed = 0;
+        var completed = 0;
+        var results = await Task.WhenAll(candidates.Select(async original =>
+        {
+            await limit.WaitAsync(ct);
+            try
+            {
+                var repo = JsonSerializer.Deserialize<RepoInfo>(
+                    JsonSerializer.Serialize(original, CollectorStateStore.JsonOptions), CollectorStateStore.JsonOptions)!;
+                var outcome = await DiscoveryEngine.AnalyzeAsync(github, repo, ct, Log, features, contentCache);
+                if (!(outcome.CommitsSucceeded && outcome.SubscriptionsSucceeded)) Interlocked.Increment(ref failed);
+                repo.Links = repo.Links
+                    .Where(l => l.IsAnalyzed && l.IsValid && l.NodeCount > 0 && GitHubService.IsAllowedSubscription(l.Url))
+                    .DistinctBy(l => l.Url, StringComparer.Ordinal)
+                    .ToList();
+                repo.TotalNodes = GitHubAnalyzer.BestNodeCount(repo);
+                var done = Interlocked.Increment(ref completed);
+                if (done % 25 == 0 || done == candidates.Length)
+                    Log($"分析进度 {done}/{candidates.Length}");
+                analyzed(repo.FullName);
+                return repo.Links.Count > 0 ? repo : null;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref failed);
+                var done = Interlocked.Increment(ref completed);
+                var topFrame = ex.StackTrace?.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim();
+                Log($"│  ✗ 单仓库隔离跳过 {original.FullName} ({ex.GetType().Name}: {ex.Message})" + (string.IsNullOrEmpty(topFrame) ? "" : $" @ {topFrame}"));
+                if (done % 25 == 0 || done == candidates.Length)
+                    Log($"分析进度 {done}/{candidates.Length}");
+                return null;
+            }
+            finally { limit.Release(); }
+        }));
+        return (results.OfType<RepoInfo>().OrderByDescending(r => r.Score).ToArray(), failed);
+    }
+
+    private static readonly string[] TelegramChannels =
+    {
+        "v2rayng_org", "v2ray_free_conf", "PrivateVPNs", "FreeV2rays",
+        "v2ray_configs_pool", "ConfigsHUB", "Hope_Net", "OutlineVpnOfficial",
+        "meli_proxyy", "V2rayNGn", "forwardv2ray", "vpnfail_v2ray",
+        "v2rayng_vpn", "Free_V2ray_Configs", "V2rayNG_Fast", "shadowsocks_v2ray",
+        "v2ray_alpha", "vless_vmess_trojan", "v2ray_config_free", "V2rayCollector",
+        "ConfigV2rayNG", "FreeV2rayVPN", "ShadowsocksM", "trojan_vpn",
+        "v2ray_ng_free", "V2rayNG_Config", "v2ray_sub", "proxy_kafee",
+        "V2rayNG3", "v2ray_reality", "hysteria2_free", "v2ray_iran",
+        "free_configs_v2ray", "V2rayFreeConfig", "oneclickvpnkeys", "v2ray_outlineir",
+        "server_v2ray", "DirectVPN", "V2ray_Official", "freev2rayng"
+    };
+
+    private static readonly Regex TgUriRegex = new(
+        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls)://[^\s""'<>\\`<]+",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex TgPostIdRegex = new(
+        @"data-post=""[^/""]+/(\d+)""",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex MetaSubUrlRegex = new(
+        @"https://(?:raw\.githubusercontent\.com|gist\.githubusercontent\.com|(?:cdn|fastly|testingcf)\.jsdelivr\.net|gitlab\.com|codeberg\.org)/[^\s\)\]""'<>,;`]+",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    /// <summary>从公开 Telegram 频道增量抓取新消息（利用 last_post_id 游标避免每轮重翻 30 页旧历史）。</summary>
+    private static async Task<TgFetchResult> FetchTelegramChannelsAsync(
+        Dictionary<string, long> prevCursors, CancellationToken ct)
+    {
+        var channelNodes = new ConcurrentDictionary<string, List<string>>(StringComparer.Ordinal);
+        var newCursors = new ConcurrentDictionary<string, long>(prevCursors, StringComparer.Ordinal);
+        var totalFetched = 0;
+        var incrementalHits = 0;
+
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+        http.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (compatible; ProxyNodeHub/2.0)");
+        using var limit = new SemaphoreSlim(8, 8);
+
+        await Task.WhenAll(TelegramChannels.Select(async ch =>
+        {
+            await limit.WaitAsync(ct);
+            try
+            {
+                var srcLabel = $"tg://{ch}";
+                var prevMax = prevCursors.TryGetValue(ch, out var p) ? p : 0;
+                var maxPages = prevMax > 0 ? TgMaxPagesIncremental : TgMaxPagesInitial;
+                long maxSeen = prevMax;
+                string? beforeId = null;
+                var collected = new List<string>();
+                if (prevMax > 0) Interlocked.Increment(ref incrementalHits);
+
+                for (var page = 0; page < maxPages; page++)
+                {
+                    var url = beforeId is null ? $"https://t.me/s/{ch}" : $"https://t.me/s/{ch}?before={beforeId}";
+                    var html = await http.GetStringAsync(url, ct);
+                    var decoded = WebUtility.HtmlDecode(html);
+                    foreach (Match m in TgUriRegex.Matches(decoded))
+                    {
+                        var uri = m.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
+                        if (uri.Length > 12) collected.Add(uri);
+                    }
+                    long minId = long.MaxValue;
+                    foreach (Match pm in TgPostIdRegex.Matches(html))
+                    {
+                        if (long.TryParse(pm.Groups[1].Value, out var pid))
+                        {
+                            if (pid < minId) minId = pid;
+                            if (pid > maxSeen) maxSeen = pid;
+                        }
+                    }
+                    if (minId == long.MaxValue || minId.ToString() == beforeId)
+                        break;
+                    if (prevMax > 0 && minId <= prevMax)
+                        break;
+                    beforeId = minId.ToString();
+                    if (page + 1 < maxPages)
+                        await Task.Delay(80, ct);
+                }
+
+                if (maxSeen > prevMax)
+                    newCursors[ch] = maxSeen;
+                if (collected.Count > 0)
+                {
+                    channelNodes[srcLabel] = collected;
+                    Interlocked.Add(ref totalFetched, collected.Count);
+                }
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch { }
+            finally { limit.Release(); }
+        }));
+
+        Log($"Telegram 公开频道（{TelegramChannels.Length} 频道，增量游标命中 {incrementalHits}）抓取 {totalFetched} 条原始节点。");
+        return new(
+            new Dictionary<string, List<string>>(channelNodes, StringComparer.Ordinal),
+            new Dictionary<string, long>(newCursors, StringComparer.Ordinal),
+            totalFetched,
+            incrementalHits);
+    }
+
+    private static SourceRegistry LoadRegistry(string registryGzPath, string legacyHealthPath)
+    {
+        try
+        {
+            if (File.Exists(registryGzPath))
+            {
+                using var fs = File.OpenRead(registryGzPath);
+                using var gz = new GZipStream(fs, CompressionMode.Decompress);
+                var loaded = JsonSerializer.Deserialize<SourceRegistry>(gz);
+                if (loaded is not null)
+                {
+                    loaded.Subscriptions ??= new(StringComparer.Ordinal);
+                    loaded.TgCursors ??= new(StringComparer.Ordinal);
+                    Log($"已加载 source_registry.json.gz：{loaded.Subscriptions.Count} 条订阅元数据，{loaded.TgCursors.Count} 条 TG 游标。");
+                    return loaded;
+                }
+            }
+        }
+        catch (Exception ex) { Log($"读取 source_registry.json.gz 失败（将回退 sub_health.json）：{ex.GetType().Name}"); }
+
+        var reg = new SourceRegistry();
+        try
+        {
+            if (File.Exists(legacyHealthPath))
+            {
+                var old = JsonSerializer.Deserialize<Dictionary<string, SubHealthRecord>>(File.ReadAllText(legacyHealthPath));
+                if (old is not null) reg.Subscriptions = new(old, StringComparer.Ordinal);
+            }
+        }
+        catch { }
+        return reg;
+    }
+
+    private static void SaveRegistry(string registryGzPath, string slimHealthPath, SourceRegistry reg, long nowEpoch)
+    {
+        var cutoff = nowEpoch - 30L * 86400;
+        reg.Subscriptions = reg.Subscriptions
+            .Where(kv => Math.Max(kv.Value.LastOkEpoch, kv.Value.LastFailEpoch) >= cutoff)
+            .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+
+        var tmpGz = registryGzPath + ".tmp";
+        using (var fs = new FileStream(tmpGz, FileMode.Create, FileAccess.Write, FileShare.None))
+        using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
+            JsonSerializer.Serialize(gz, reg, CompactJson);
+        File.Move(tmpGz, registryGzPath, overwrite: true);
+
+        // 在仓库 state/ 仅保留轻量化失败冷却表（不含 ETag），方便向后兼容。
+        try
+        {
+            var slim = reg.Subscriptions
+                .Where(kv => kv.Value.FailStreak > 0)
+                .ToDictionary(kv => kv.Key, kv => new { kv.Value.FailStreak, kv.Value.LastFailEpoch, kv.Value.LastOkEpoch, kv.Value.LastError }, StringComparer.Ordinal);
+            AtomicFile.Write(slimHealthPath, JsonSerializer.Serialize(slim, CompactJson));
+        }
+        catch (Exception ex) { Log($"写入 sub_health.json 失败：{ex.GetType().Name}"); }
+    }
+
+    private static Dictionary<string, List<string>> LoadSourceCache(string path)
+    {
+        var dict = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        if (!File.Exists(path)) return dict;
+        try
+        {
+            using var fs = File.OpenRead(path);
+            using var gz = new GZipStream(fs, CompressionMode.Decompress);
+            using var br = new BinaryReader(gz, Encoding.UTF8);
+            var magic = br.ReadBytes(4);
+            if (magic.Length != 4 || !magic.AsSpan().SequenceEqual(CacheMagic)) return dict;
+            var version = br.ReadInt32();
+            if (version != 2) return dict;
+            var strCount = br.ReadInt32();
+            if (strCount < 0 || strCount > MemoryHardCap * 2) return dict;
+            var stringTable = new string[strCount];
+            for (var s = 0; s < strCount; s++) stringTable[s] = br.ReadString();
+
+            var count = br.ReadInt32();
+            for (var i = 0; i < count; i++)
+            {
+                var url = br.ReadString();
+                var n = br.ReadInt32();
+                if (n < 0 || n > SourceCacheMaxPerUrl) return new(StringComparer.Ordinal);
+                var list = new List<string>(n);
+                for (var j = 0; j < n; j++)
+                {
+                    var idx = br.ReadInt32();
+                    if (idx < 0 || idx >= strCount) return new(StringComparer.Ordinal);
+                    list.Add(stringTable[idx]);
+                }
+                dict[url] = list;
+            }
+            Log($"已加载 source_cache.bin.gz (v2)：{dict.Count} 个源，字典 {strCount} 条唯一节点。");
+        }
+        catch (Exception ex)
+        {
+            Log($"读取 source_cache.bin.gz 失败（将全量拉取）：{ex.GetType().Name}");
+            return new(StringComparer.Ordinal);
+        }
+        return dict;
+    }
+
+    private static void SaveSourceCache(string path, ConcurrentDictionary<string, List<string>> cache)
+    {
+        var items = cache.Where(kv => kv.Value.Count > 0 && kv.Value.Count <= SourceCacheMaxPerUrl).ToArray();
+        var stringIds = new Dictionary<string, int>(StringComparer.Ordinal);
+        var stringTable = new List<string>();
+        foreach (var (_, lines) in items)
+        {
+            foreach (var line in lines)
+            {
+                if (!stringIds.ContainsKey(line))
+                {
+                    stringIds[line] = stringTable.Count;
+                    stringTable.Add(line);
+                }
+            }
+        }
+        var tmp = path + ".tmp";
+        using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+        using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
+        using (var bw = new BinaryWriter(gz, Encoding.UTF8))
+        {
+            bw.Write(CacheMagic);
+            bw.Write(2);
+            bw.Write(stringTable.Count);
+            foreach (var s in stringTable) bw.Write(s);
+            bw.Write(items.Length);
+            foreach (var (url, lines) in items)
+            {
+                bw.Write(url);
+                bw.Write(lines.Count);
+                foreach (var line in lines) bw.Write(stringIds[line]);
+            }
+        }
+        File.Move(tmp, path, overwrite: true);
+    }
+
+    private static HashSet<NodeKey> LoadSeenKeys(string path)
+    {
+        var set = new HashSet<NodeKey>();
+        if (!File.Exists(path)) return set;
+        try
+        {
+            using var fs = File.OpenRead(path);
+            using var gz = new GZipStream(fs, CompressionMode.Decompress);
+            Span<byte> buf = stackalloc byte[16];
+            while (true)
+            {
+                var read = gz.ReadAtLeast(buf, 16, throwOnEndOfStream: false);
+                if (read < 16) break;
+                var hi = BinaryPrimitives.ReadUInt64BigEndian(buf[..8]);
+                var lo = BinaryPrimitives.ReadUInt64BigEndian(buf[8..16]);
+                set.Add(new NodeKey(hi, lo));
+            }
+            Log($"已加载 seen_keys.bin.gz：{set.Count} 个上轮指纹用于 delta 计算。");
+        }
+        catch (Exception ex)
+        {
+            Log($"读取 seen_keys.bin.gz 失败（本轮 delta 将视作全量）：{ex.GetType().Name}");
+            return new HashSet<NodeKey>();
+        }
+        return set;
+    }
+
+    private static async Task SaveSeenKeysAsync(string path, List<UniqueEntry> ordered)
+    {
+        var tmp = path + ".tmp";
+        await using var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None);
+        await using var gz = new GZipStream(fs, CompressionLevel.Fastest);
+        var buf = new byte[16];
+        foreach (var e in ordered)
+        {
+            BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(0, 8), e.Key.Hi);
+            BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(8, 8), e.Key.Lo);
+            await gz.WriteAsync(buf);
+        }
+        File.Move(tmp, path, overwrite: true);
+    }
+
+    private static async Task WriteGzipLinesAsync(string path, IEnumerable<string> lines)
+    {
+        var tmp = path + ".tmp";
+        await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+        await using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
+        await using (var sw = new StreamWriter(gz, new UTF8Encoding(false)))
+        {
+            foreach (var line in lines)
+                await sw.WriteLineAsync(line);
+        }
+        File.Move(tmp, path, overwrite: true);
+    }
+
+    private static readonly string[] MetaSkipExtensions =
+        { ".png", ".jpg", ".gif", ".svg", ".md", ".list", ".srs", ".mrs", ".db", ".dat", ".mmdb" };
+
+    private static readonly string[] MetaSkipSubstrings =
+        { "geosite", "geoip", "rules-dat", "clash-rules", "acl4ssr", "warning-list", "telegramcidr", "adblock", "/rule/", "/rules/" };
+
+    private static List<string> ExtractMetaSubUrls(string content, HashSet<string> existingUrls)
+    {
+        var discovered = new List<string>();
+        if (content.Length > 2 * 1024 * 1024) return discovered;
+        var hits = MetaSubUrlRegex.Matches(content);
+        if (hits.Count < 3) return discovered;
+        foreach (Match m in hits)
+        {
+            var u = m.Value.TrimEnd('.', ')', '`', ',');
+            if (!GitHubService.IsAllowedSubscription(u)) continue;
+            var lower = u.ToLowerInvariant();
+            if (MetaSkipExtensions.Any(ext => lower.EndsWith(ext, StringComparison.Ordinal))) continue;
+            if (MetaSkipSubstrings.Any(sub => lower.Contains(sub, StringComparison.Ordinal))) continue;
+            if (existingUrls.Add(u))
+                discovered.Add(u);
+            if (discovered.Count >= 50) break;
+        }
+        return discovered;
+    }
+
+    private static async Task<MergeOutput> MergeAndExportAsync(
+        GitHubService github, string[] urls, string subHealthPath,
+        string registryGzPath, string sourceCacheGzPath, string seenKeysGzPath,
+        string outputDir, ConcurrentDictionary<string, string> contentCache, CancellationToken ct)
+    {
+        var nowEpoch = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var cooldownCutoff = nowEpoch - SubCooldownHours * 3600L;
+        var registry = LoadRegistry(registryGzPath, subHealthPath);
+        var prevSourceCache = LoadSourceCache(sourceCacheGzPath);
+        var prevSeenKeys = LoadSeenKeys(seenKeysGzPath);
+        var nextSourceCache = new ConcurrentDictionary<string, List<string>>(StringComparer.Ordinal);
+        var healthGate = new object();
+
+        var urlSet = new HashSet<string>(urls, StringComparer.Ordinal);
+        var activeUrls = new List<string>();
+        var cooledCount = 0;
+        foreach (var u in urls)
+        {
+            if (registry.Subscriptions.TryGetValue(u, out var rec) &&
+                rec.FailStreak >= SubFailThreshold && rec.LastFailEpoch >= cooldownCutoff)
+            {
+                cooledCount++;
+                continue;
+            }
+            activeUrls.Add(u);
+        }
+        if (cooledCount > 0)
+            Log($"订阅冷却池跳过 {cooledCount} 条连续失败≥{SubFailThreshold} 次且未满 {SubCooldownHours}h 的死链。");
+
+        var shards = new DedupShard[ShardCount];
+        for (var i = 0; i < ShardCount; i++) shards[i] = new DedupShard();
+        var sourceYield = new ConcurrentDictionary<string, SourceYieldRecord>(StringComparer.Ordinal);
+        var metaQueue = new ConcurrentQueue<string>();
+        var metaSeen = new HashSet<string>(urlSet, StringComparer.Ordinal);
+        var metaGate = new object();
+        long totalRaw = 0;
+        long totalUnique = 0;
+        var okCount = 0;
+        var skipped = 0;
+        var etag304Hits = 0;
+        var memCacheHits = 0;
+        var metaExpanded = 0;
+
+        void AddLines(string source, List<string> lines)
+        {
+            if (lines.Count == 0) return;
+            var sy = sourceYield.GetOrAdd(source, u => new SourceYieldRecord { Url = u });
+            var rawAdded = lines.Count;
+            var newAdded = 0;
+            Interlocked.Add(ref totalRaw, rawAdded);
+
+            foreach (var line in lines)
+            {
+                var key = NodeParser.GetNodeKey(line);
+                var shard = shards[(int)(key.Hi & ShardMask)];
+                lock (shard.Gate)
+                {
+                    if (shard.Map.TryGetValue(key, out var existing))
+                    {
+                        existing.SeenCount++;
+                    }
+                    else if (Interlocked.Read(ref totalUnique) < MemoryHardCap)
+                    {
+                        shard.Map[key] = new UniqueEntry
+                        {
+                            Key = key,
+                            Uri = line,
+                            Proto = NodeParser.GetProtocol(line),
+                            SeenCount = 1,
+                            IsClean = NodeParser.IsCleanNodeUri(line)
+                        };
+                        Interlocked.Increment(ref totalUnique);
+                        newAdded++;
+                    }
+                }
+            }
+            lock (sy)
+            {
+                sy.Raw += rawAdded;
+                sy.UniqueNew += newAdded;
+            }
+            lock (healthGate)
+            {
+                if (registry.Subscriptions.TryGetValue(source, out var rec))
+                {
+                    rec.LastNodeCount = lines.Count;
+                    rec.UniqueNew = newAdded;
+                }
+            }
+        }
+
+        void MarkOk(string url, string? etag, string? lastMod)
+        {
+            lock (healthGate)
+            {
+                var prev = registry.Subscriptions.TryGetValue(url, out var r) ? r : new SubHealthRecord();
+                prev.FailStreak = 0;
+                prev.LastOkEpoch = nowEpoch;
+                if (!string.IsNullOrWhiteSpace(etag)) prev.ETag = etag;
+                if (!string.IsNullOrWhiteSpace(lastMod)) prev.LastModified = lastMod;
+                registry.Subscriptions[url] = prev;
+            }
+        }
+
+        void MarkFail(string url, string err)
+        {
+            lock (healthGate)
+            {
+                var prev = registry.Subscriptions.TryGetValue(url, out var r) ? r : new SubHealthRecord();
+                prev.FailStreak++;
+                prev.LastFailEpoch = nowEpoch;
+                prev.LastError = err.Length > 80 ? err[..80] : err;
+                registry.Subscriptions[url] = prev;
+            }
+        }
+
+        using var limit = new SemaphoreSlim(32, 32);
+        var tgTask = FetchTelegramChannelsAsync(registry.TgCursors, ct);
+
+        async Task ProcessUrlAsync(string url, bool allowMetaExpand)
+        {
+            await limit.WaitAsync(ct);
+            try
+            {
+                List<string>? lines = null;
+                string? etag = null;
+                string? lastMod = null;
+                if (contentCache.TryRemove(url, out var cachedContent))
+                {
+                    Interlocked.Increment(ref memCacheHits);
+                    lines = NodeParser.SplitNodeLines(cachedContent);
+                    if (allowMetaExpand)
+                    {
+                        List<string> extra;
+                        lock (metaGate) extra = ExtractMetaSubUrls(cachedContent, metaSeen);
+                        foreach (var eu in extra)
+                        {
+                            if (Interlocked.Increment(ref metaExpanded) <= MetaExpandMaxUrls)
+                                metaQueue.Enqueue(eu);
+                        }
+                    }
+                }
+                else
+                {
+                    prevSourceCache.TryGetValue(url, out var prevLines);
+                    string? prevEtag = null;
+                    string? prevLastMod = null;
+                    lock (healthGate)
+                    {
+                        if (registry.Subscriptions.TryGetValue(url, out var prevRec))
+                        {
+                            prevEtag = prevRec.ETag;
+                            prevLastMod = prevRec.LastModified;
+                        }
+                    }
+                    var canUse304 = prevLines is { Count: > 0 } && (!string.IsNullOrEmpty(prevEtag) || !string.IsNullOrEmpty(prevLastMod));
+                    var res = await github.GetUrlConditionalAsync(
+                        url,
+                        canUse304 ? prevEtag : null,
+                        canUse304 ? prevLastMod : null,
+                        ct);
+                    if (res.NotModified && prevLines is { Count: > 0 })
+                    {
+                        Interlocked.Increment(ref etag304Hits);
+                        lines = prevLines;
+                        etag = prevEtag;
+                        lastMod = prevLastMod;
+                    }
+                    else if (res.Content is not null)
+                    {
+                        etag = res.ETag;
+                        lastMod = res.LastModified;
+                        lines = NodeParser.SplitNodeLines(res.Content);
+                        if (allowMetaExpand)
+                        {
+                            List<string> extra;
+                            lock (metaGate) extra = ExtractMetaSubUrls(res.Content, metaSeen);
+                            foreach (var eu in extra)
+                            {
+                                if (Interlocked.Increment(ref metaExpanded) <= MetaExpandMaxUrls)
+                                    metaQueue.Enqueue(eu);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        throw new HttpRequestException("Subscription download failed.");
+                    }
+                }
+
+                if (lines.Count == 0)
+                    throw new InvalidDataException("不包含可解析节点。");
+
+                if (lines.Count <= SourceCacheMaxPerUrl)
+                    nextSourceCache[url] = lines;
+                MarkOk(url, etag, lastMod);
+                AddLines(url, lines);
+                Interlocked.Increment(ref okCount);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or InvalidOperationException or UriFormatException or OperationCanceledException)
+            {
+                MarkFail(url, ex.Message);
+                Interlocked.Increment(ref skipped);
+                Log($"跳过无法使用的订阅 {url}：{ex.Message}");
+            }
+            finally { limit.Release(); }
+        }
+
+        await Task.WhenAll(activeUrls.Select(u => ProcessUrlAsync(u, allowMetaExpand: true)));
+
+        // Meta 聚合索引 BFS 深度 1 递归拉取（如 twj0/subseek 等订阅目录）
+        var expandedBatch = new List<string>();
+        while (metaQueue.TryDequeue(out var eu)) expandedBatch.Add(eu);
+        if (expandedBatch.Count > 0)
+        {
+            Log($"Meta 聚合索引递归发现 {expandedBatch.Count} 条额外订阅 URL，并发拉取中...");
+            await Task.WhenAll(expandedBatch.Select(u => ProcessUrlAsync(u, allowMetaExpand: false)));
+        }
+
+        var tg = await tgTask;
+        foreach (var (ch, maxId) in tg.NewCursors)
+            registry.TgCursors[ch] = maxId;
+        foreach (var (src, newLines) in tg.ChannelNodes)
+        {
+            var mergedTg = new List<string>(newLines);
+            if (prevSourceCache.TryGetValue(src, out var oldTg) && oldTg.Count > 0 && tg.IncrementalHits > 0)
+            {
+                var seenTg = new HashSet<string>(mergedTg, StringComparer.Ordinal);
+                foreach (var oldLine in oldTg)
+                {
+                    if (mergedTg.Count >= TgRollingCacheCap) break;
+                    if (seenTg.Add(oldLine)) mergedTg.Add(oldLine);
+                }
+            }
+            if (mergedTg.Count > TgRollingCacheCap)
+                mergedTg = mergedTg.Take(TgRollingCacheCap).ToList();
+            nextSourceCache[src] = mergedTg;
+            AddLines(src, mergedTg);
+        }
+        // 保留本轮无新帖的频道滚动缓存，避免增量模式丢失近期有效节点。
+        foreach (var (src, oldTg) in prevSourceCache)
+        {
+            if (src.StartsWith("tg://", StringComparison.Ordinal) && !nextSourceCache.ContainsKey(src) && oldTg.Count > 0)
+            {
+                nextSourceCache[src] = oldTg;
+                AddLines(src, oldTg);
+            }
+        }
+
+        SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
+        SaveSourceCache(sourceCacheGzPath, nextSourceCache);
+
+        var allEntries = new List<UniqueEntry>((int)Math.Min(totalUnique + 16, MemoryHardCap));
+        foreach (var shard in shards)
+        {
+            lock (shard.Gate) allEntries.AddRange(shard.Map.Values);
+        }
+        if (allEntries.Count == 0)
+            throw new InvalidDataException("所有订阅下载与频道抓取均未产出可用节点，未覆盖结果。");
+
+        // 确定性排序：多源共振频次降序 → 16B NodeKey 升序
+        var ordered = allEntries
+            .OrderByDescending(e => e.SeenCount)
+            .ThenBy(e => e.Key)
+            .ToList();
+
+        var cleanList = ordered.Where(e => e.IsClean).Select(e => e.Uri).ToList();
+        var deltaList = prevSeenKeys.Count > 0
+            ? ordered.Where(e => !prevSeenKeys.Contains(e.Key)).Select(e => e.Uri).ToList()
+            : ordered.Where(e => e.IsClean).Select(e => e.Uri).ToList();
+        var compatList = ordered.Take(CompatMaxNodes).Select(e => e.Uri).ToList();
+        var hotList = ordered.Where(e => e.SeenCount >= 2).Take(HotMaxNodes).Select(e => e.Uri).ToList();
+
+        var byProto = ordered
+            .GroupBy(e => e.Proto, StringComparer.Ordinal)
+            .OrderByDescending(g => g.Count())
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+
+        await Task.WhenAll(
+            WriteGzipLinesAsync(Path.Combine(outputDir, "all-nodes.txt.gz"), ordered.Select(e => e.Uri)),
+            WriteGzipLinesAsync(Path.Combine(outputDir, "clean-high-signal.txt.gz"), cleanList),
+            WriteGzipLinesAsync(Path.Combine(outputDir, "delta-added.txt.gz"), deltaList),
+            WriteGzipLinesAsync(Path.Combine(outputDir, "subscriptions.txt.gz"), compatList),
+            WriteGzipLinesAsync(Path.Combine(outputDir, "hot.txt.gz"), hotList),
+            SaveSeenKeysAsync(seenKeysGzPath, ordered));
+
+        var topSources = sourceYield.Values
+            .OrderByDescending(s => s.UniqueNew)
+            .ThenByDescending(s => s.Raw)
+            .Take(50)
+            .Select(s => new { url = s.Url, raw = s.Raw, unique_new = s.UniqueNew })
+            .ToArray();
+
+        var manifest = new
+        {
+            updated_utc = DateTimeOffset.UtcNow.ToString("O"),
+            total_raw = totalRaw,
+            total_unique = ordered.Count,
+            clean_count = cleanList.Count,
+            delta_count = deltaList.Count,
+            compat_count = compatList.Count,
+            hot_count = hotList.Count,
+            sources_ok = okCount,
+            sources_skipped = skipped,
+            sources_cooled = cooledCount,
+            etag_304_hits = etag304Hits,
+            mem_cache_hits = memCacheHits,
+            meta_expanded = expandedBatch.Count,
+            tg_incremental_channels = tg.IncrementalHits,
+            all_gz_url = ReleaseBase + "all-nodes.txt.gz",
+            clean_gz_url = ReleaseBase + "clean-high-signal.txt.gz",
+            delta_gz_url = ReleaseBase + "delta-added.txt.gz",
+            hot_gz_url = ReleaseBase + "hot.txt.gz",
+            compat_gz_url = ReleaseBase + "subscriptions.txt.gz",
+            by_proto = byProto,
+            top_sources = topSources
+        };
+
+        Log($"共跳过 {skipped} 条失效订阅，冷却 {cooledCount} 条，成功 {okCount} 条（304复用 {etag304Hits} | 内存直传 {memCacheHits} | Meta递归 +{expandedBatch.Count}）。");
+        Log($"合并 {totalRaw} 条节点，32 分片去重后 {ordered.Count} 条（clean={cleanList.Count} | delta={deltaList.Count} | hot≥2={hotList.Count}）。");
+        Log($"协议分布：{string.Join(", ", byProto.Select(kv => $"{kv.Key}={kv.Value}"))}");
+
+        return new MergeOutput(
+            JsonSerializer.Serialize(manifest, PrettyJson) + "\n",
+            (int)Math.Min(totalRaw, int.MaxValue),
+            ordered.Count,
+            cleanList.Count,
+            deltaList.Count,
+            compatList.Count,
+            hotList.Count,
+            etag304Hits,
+            expandedBatch.Count);
+    }
+
+    private static string FindRepoRoot()
+    {
+        var overrideRoot = Environment.GetEnvironmentVariable("COLLECTOR_ROOT");
+        if (!string.IsNullOrWhiteSpace(overrideRoot))
+        {
+            var full = Path.GetFullPath(overrideRoot);
+            Directory.CreateDirectory(full);
+            return full;
+        }
+        foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        {
+            var dir = new DirectoryInfo(Path.GetFullPath(start));
+            while (dir is not null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "collector", "Discover", "Discover.csproj")))
+                    return Path.Combine(dir.FullName, "runtime", "collector_work");
+                dir = dir.Parent;
+            }
+        }
+        throw new DirectoryNotFoundException("找不到 FreeProxy-sub 采集目录（collector/Discover/Discover.csproj）；请设置 COLLECTOR_ROOT。");
+    }
+}
