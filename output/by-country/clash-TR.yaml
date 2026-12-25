@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 ⚡166.6M
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡185.2M
   server: tr.webasterix.com
   port: 443
   udp: true
@@ -84,13 +84,17 @@ proxies:
     public-key: VjlkrkeNT74SVwlIiCyubUzQYgrl0xXj7A07Mw2MoHc
   servername: cdn745villo.rucdn.pro
   client-fingerprint: firefox
-- name: 🇹🇷 土耳其 (Turkey) 02 ⚡150.9M R66
-  server: Main.sorixety.zqpm.ir
-  port: 5003
+- name: 🇹🇷 土耳其 (Turkey) 02 ⚡116.9M
+  server: game.celvixo.ir
+  port: 2087
   udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: ce6aYKgOE-ZHNYYf-_fTLXTT9nMSb-rh
+  type: vless
+  uuid: 1d44bc46-0d29-4827-cf64-d2dd03786924
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: cp.xelzano.ir
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -145,8 +149,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡166.6M
-  - 🇹🇷 土耳其 (Turkey) 02 ⚡150.9M R66
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡185.2M
+  - 🇹🇷 土耳其 (Turkey) 02 ⚡116.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -246,8 +250,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡166.6M
-  - 🇹🇷 土耳其 (Turkey) 02 ⚡150.9M R66
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡185.2M
+  - 🇹🇷 土耳其 (Turkey) 02 ⚡116.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,8 +265,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡166.6M
-  - 🇹🇷 土耳其 (Turkey) 02 ⚡150.9M R66
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡185.2M
+  - 🇹🇷 土耳其 (Turkey) 02 ⚡116.9M
 rule-providers:
   private:
     type: http

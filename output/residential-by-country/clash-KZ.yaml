@@ -72,17 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇭 泰国 (Thailand) 01 (家宽·GPT⁺+Gemini) ⚡38.1M
-  server: aisplay.ais.co.th
-  port: 80
+- name: 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M ⚠TLS
+  server: 5.180.52.135
+  port: 443
   udp: true
   type: vless
-  uuid: 12a4595e-70f1-4bbe-8ae8-eae3363c4891
-  network: ws
-  ws-opts:
-    path: /ggf
-    headers:
-      Host: dz1wsoabehhmc.cloudfront.net
+  uuid: b7ee2aa5-f439-4de9-8cda-17bf5c01155d
+  flow: xtls-rprx-vision
+  tls: true
+  servername: kz1.yndx-game.com
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -140,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT⁺+Gemini) ⚡38.1M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -243,7 +242,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT⁺+Gemini) ⚡38.1M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,7 +256,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT⁺+Gemini) ⚡38.1M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,7 +266,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT⁺+Gemini) ⚡38.1M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,7 +280,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT⁺+Gemini) ⚡38.1M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M ⚠TLS
 rule-providers:
   private:
     type: http
