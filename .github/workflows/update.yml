@@ -25,7 +25,9 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Build Collector Engine
-        run: dotnet build collector/Discover -c Release --nologo
+        run: |
+          dotnet build collector/Discover -c Release --nologo
+          dotnet run --project collector/Discover -c Release --no-build -- --self-test
 
       - name: Restore Collector State Cache
         env:
@@ -48,6 +50,9 @@ jobs:
           PROXYNODEHUB_PAT: ${{ secrets.PROXYNODEHUB_PAT }}
           PROXYNODEHUB_REPO_COUNT: '1200'
           PROXYNODEHUB_CONCURRENCY: '12'
+          FREESUB_TG_CONCURRENCY: '12'
+          FREESUB_TG_SUB_FOLLOW: '1'
+          FREESUB_TG_SEEDS_PATH: ${{ github.workspace }}/config/tg_seeds.json
         run: |
           set -uo pipefail
           if [ -z "${PROXYNODEHUB_PAT:-}" ]; then
@@ -60,12 +65,12 @@ jobs:
             COLLECTOR_OK=0
           fi
           if [ "$COLLECTOR_OK" = "1" ]; then
-            for f in hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
+            for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
               [ -f "runtime/collector_work/output/$f" ] && cp -f "runtime/collector_work/output/$f" "runtime/collector/$f"
             done
             echo "fresh=true" >> "$GITHUB_OUTPUT"
           else
-            for f in hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
+            for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
               gh release download collector-state -p "$f" -D runtime/collector --clobber 2>/dev/null || true
             done
             echo "fresh=false" >> "$GITHUB_OUTPUT"
@@ -81,6 +86,7 @@ jobs:
             runtime/collector_work/output/all-nodes.txt.gz
             runtime/collector_work/output/clean-high-signal.txt.gz
             runtime/collector_work/output/delta-added.txt.gz
+            runtime/collector_work/output/tg-fresh.txt.gz
             runtime/collector_work/output/hot.txt.gz
             runtime/collector_work/output/subscriptions.txt.gz
             runtime/collector_work/output/seen_keys.bin.gz
@@ -104,6 +110,7 @@ jobs:
             '- `all-nodes.txt.gz`：全量严格去重节点池' \
             '- `clean-high-signal.txt.gz`：RFC 3986 结构校验后的高信噪比池（直传给测活阶段）' \
             '- `delta-added.txt.gz`：相比上一轮新增节点' \
+            '- `tg-fresh.txt.gz`：本轮 TG 频道新抓节点（含安全跟随的订阅链接，直传优先测活队列）' \
             '- `hot.txt.gz`：多源共振热门池（≥ 2 来源，最多 10 万条）' \
             '- `subscriptions.txt.gz`：精简兼容池（最多 15 万条）' \
             '- `manifest.json`：采集统计清单' \
@@ -160,6 +167,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: '1'
           FREESUB_ENABLE_VPNGATE: '0'
+          FREESUB_TG_EXPAND: '1'
           FREESUB_COLLECTOR_DIR: runtime/collector
           FREESUB_AIRPORT_SOURCE_URLS: ${{ secrets.FREESUB_AIRPORT_SOURCE_URLS }}
 

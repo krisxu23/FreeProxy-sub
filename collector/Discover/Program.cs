@@ -25,9 +25,6 @@ internal static class Program
     private const int MemoryHardCap = 5_000_000;
     private const int SubCooldownHours = 48;
     private const int SubFailThreshold = 3;
-    private const int TgMaxPagesInitial = 30;
-    private const int TgMaxPagesIncremental = 6;
-    private const int TgRollingCacheCap = 1_000;
     private const int SourceCacheMaxPerUrl = 20_000;
     private const int MetaExpandMaxUrls = 250;
     private const int ShardCount = 32;
@@ -69,9 +66,10 @@ internal static class Program
 
     private sealed class SourceRegistry
     {
-        public int Version { get; set; } = 1;
+        public int Version { get; set; } = 2;
         public Dictionary<string, SubHealthRecord> Subscriptions { get; set; } = new(StringComparer.Ordinal);
         public Dictionary<string, long> TgCursors { get; set; } = new(StringComparer.Ordinal);
+        public Dictionary<string, TgChannelRecord> TgChannels { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
     private sealed class SourceYieldRecord
@@ -81,11 +79,15 @@ internal static class Program
         public int UniqueNew { get; set; }
     }
 
-    private sealed record TgFetchResult(
-        Dictionary<string, List<string>> ChannelNodes,
-        Dictionary<string, long> NewCursors,
-        int TotalFetched,
-        int IncrementalHits);
+    private sealed record TgTopChannelItem(
+        string ch,
+        int raw,
+        int unique_new,
+        int sub_links,
+        int pages,
+        bool hit_cap,
+        double density,
+        string status);
 
     private sealed record MergeOutput(
         string ManifestJson,
@@ -105,10 +107,15 @@ internal static class Program
         Console.WriteLine($"[{entry.At:yyyy-MM-dd HH:mm:ss}] {message}");
     }
 
-    private static async Task<int> Main()
+    private static async Task<int> Main(string[] args)
     {
         try
         {
+            if (args.Any(a => string.Equals(a, "--self-test", StringComparison.OrdinalIgnoreCase)))
+            {
+                TelegramCollector.RunSelfTest();
+                return 0;
+            }
             await RunAsync();
             return 0;
         }
@@ -343,106 +350,9 @@ internal static class Program
         return (results.OfType<RepoInfo>().OrderByDescending(r => r.Score).ToArray(), failed);
     }
 
-    private static readonly string[] TelegramChannels =
-    {
-        "v2rayng_org", "v2ray_free_conf", "PrivateVPNs", "FreeV2rays",
-        "v2ray_configs_pool", "ConfigsHUB", "Hope_Net", "OutlineVpnOfficial",
-        "meli_proxyy", "V2rayNGn", "forwardv2ray", "vpnfail_v2ray",
-        "v2rayng_vpn", "Free_V2ray_Configs", "V2rayNG_Fast", "shadowsocks_v2ray",
-        "v2ray_alpha", "vless_vmess_trojan", "v2ray_config_free", "V2rayCollector",
-        "ConfigV2rayNG", "FreeV2rayVPN", "ShadowsocksM", "trojan_vpn",
-        "v2ray_ng_free", "V2rayNG_Config", "v2ray_sub", "proxy_kafee",
-        "V2rayNG3", "v2ray_reality", "hysteria2_free", "v2ray_iran",
-        "free_configs_v2ray", "V2rayFreeConfig", "oneclickvpnkeys", "v2ray_outlineir",
-        "server_v2ray", "DirectVPN", "V2ray_Official", "freev2rayng"
-    };
-
-    private static readonly Regex TgUriRegex = new(
-        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls)://[^\s""'<>\\`<]+",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-    private static readonly Regex TgPostIdRegex = new(
-        @"data-post=""[^/""]+/(\d+)""",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
     private static readonly Regex MetaSubUrlRegex = new(
         @"https://(?:raw\.githubusercontent\.com|gist\.githubusercontent\.com|(?:cdn|fastly|testingcf)\.jsdelivr\.net|gitlab\.com|codeberg\.org)/[^\s\)\]""'<>,;`]+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-    /// <summary>从公开 Telegram 频道增量抓取新消息（利用 last_post_id 游标避免每轮重翻 30 页旧历史）。</summary>
-    private static async Task<TgFetchResult> FetchTelegramChannelsAsync(
-        Dictionary<string, long> prevCursors, CancellationToken ct)
-    {
-        var channelNodes = new ConcurrentDictionary<string, List<string>>(StringComparer.Ordinal);
-        var newCursors = new ConcurrentDictionary<string, long>(prevCursors, StringComparer.Ordinal);
-        var totalFetched = 0;
-        var incrementalHits = 0;
-
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
-        http.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (compatible; ProxyNodeHub/2.0)");
-        using var limit = new SemaphoreSlim(8, 8);
-
-        await Task.WhenAll(TelegramChannels.Select(async ch =>
-        {
-            await limit.WaitAsync(ct);
-            try
-            {
-                var srcLabel = $"tg://{ch}";
-                var prevMax = prevCursors.TryGetValue(ch, out var p) ? p : 0;
-                var maxPages = prevMax > 0 ? TgMaxPagesIncremental : TgMaxPagesInitial;
-                long maxSeen = prevMax;
-                string? beforeId = null;
-                var collected = new List<string>();
-                if (prevMax > 0) Interlocked.Increment(ref incrementalHits);
-
-                for (var page = 0; page < maxPages; page++)
-                {
-                    var url = beforeId is null ? $"https://t.me/s/{ch}" : $"https://t.me/s/{ch}?before={beforeId}";
-                    var html = await http.GetStringAsync(url, ct);
-                    var decoded = WebUtility.HtmlDecode(html);
-                    foreach (Match m in TgUriRegex.Matches(decoded))
-                    {
-                        var uri = m.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
-                        if (uri.Length > 12) collected.Add(uri);
-                    }
-                    long minId = long.MaxValue;
-                    foreach (Match pm in TgPostIdRegex.Matches(html))
-                    {
-                        if (long.TryParse(pm.Groups[1].Value, out var pid))
-                        {
-                            if (pid < minId) minId = pid;
-                            if (pid > maxSeen) maxSeen = pid;
-                        }
-                    }
-                    if (minId == long.MaxValue || minId.ToString() == beforeId)
-                        break;
-                    if (prevMax > 0 && minId <= prevMax)
-                        break;
-                    beforeId = minId.ToString();
-                    if (page + 1 < maxPages)
-                        await Task.Delay(80, ct);
-                }
-
-                if (maxSeen > prevMax)
-                    newCursors[ch] = maxSeen;
-                if (collected.Count > 0)
-                {
-                    channelNodes[srcLabel] = collected;
-                    Interlocked.Add(ref totalFetched, collected.Count);
-                }
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch { }
-            finally { limit.Release(); }
-        }));
-
-        Log($"Telegram 公开频道（{TelegramChannels.Length} 频道，增量游标命中 {incrementalHits}）抓取 {totalFetched} 条原始节点。");
-        return new(
-            new Dictionary<string, List<string>>(channelNodes, StringComparer.Ordinal),
-            new Dictionary<string, long>(newCursors, StringComparer.Ordinal),
-            totalFetched,
-            incrementalHits);
-    }
 
     private static SourceRegistry LoadRegistry(string registryGzPath, string legacyHealthPath)
     {
@@ -457,7 +367,8 @@ internal static class Program
                 {
                     loaded.Subscriptions ??= new(StringComparer.Ordinal);
                     loaded.TgCursors ??= new(StringComparer.Ordinal);
-                    Log($"已加载 source_registry.json.gz：{loaded.Subscriptions.Count} 条订阅元数据，{loaded.TgCursors.Count} 条 TG 游标。");
+                    loaded.TgChannels ??= new(StringComparer.OrdinalIgnoreCase);
+                    Log($"已加载 source_registry.json.gz (v{loaded.Version})：{loaded.Subscriptions.Count} 条订阅元数据，{loaded.TgCursors.Count} 条旧游标，{loaded.TgChannels.Count} 个 TG 频道。");
                     return loaded;
                 }
             }
@@ -704,9 +615,9 @@ internal static class Program
         var memCacheHits = 0;
         var metaExpanded = 0;
 
-        void AddLines(string source, List<string> lines)
+        int AddLines(string source, List<string> lines)
         {
-            if (lines.Count == 0) return;
+            if (lines.Count == 0) return 0;
             var sy = sourceYield.GetOrAdd(source, u => new SourceYieldRecord { Url = u });
             var rawAdded = lines.Count;
             var newAdded = 0;
@@ -750,6 +661,7 @@ internal static class Program
                     rec.UniqueNew = newAdded;
                 }
             }
+            return newAdded;
         }
 
         void MarkOk(string url, string? etag, string? lastMod)
@@ -778,7 +690,13 @@ internal static class Program
         }
 
         using var limit = new SemaphoreSlim(32, 32);
-        var tgTask = FetchTelegramChannelsAsync(registry.TgCursors, ct);
+        var prevTgCursors = new Dictionary<string, long>(registry.TgCursors, StringComparer.OrdinalIgnoreCase);
+        foreach (var (ch, rec) in registry.TgChannels)
+        {
+            if (rec.LastPostId > 0) prevTgCursors[ch] = rec.LastPostId;
+        }
+        var tgSeedsPath = TelegramCollector.ResolveSeedsPath();
+        var tgTask = TelegramCollector.FetchAllAsync(registry.TgChannels, registry.TgCursors, tgSeedsPath, Log, ct);
 
         async Task ProcessUrlAsync(string url, bool allowMetaExpand)
         {
@@ -882,33 +800,149 @@ internal static class Program
         }
 
         var tg = await tgTask;
-        foreach (var (ch, maxId) in tg.NewCursors)
-            registry.TgCursors[ch] = maxId;
+        var tgFreshBag = new List<string>();
+        var tgUniqueNewTotal = 0;
+
+        // S2-a: TG 发现的 GitHub/jsDelivr/GitLab/Codeberg 订阅走现有 ProcessUrlAsync
+        var tgKnownSubs = new List<string>();
+        foreach (var u in tg.KnownHostSubUrls)
+        {
+            bool added;
+            lock (metaGate) added = metaSeen.Add(u);
+            if (added && tgKnownSubs.Count < TelegramCollector.TgSubExpandMaxUrls)
+                tgKnownSubs.Add(u);
+        }
+        var tgSubOk = 0;
+        if (tgKnownSubs.Count > 0)
+        {
+            Log($"TG 帖子发现 {tgKnownSubs.Count} 条代码托管订阅 URL，并入并发管线拉取...");
+            await Task.WhenAll(tgKnownSubs.Select(async u =>
+            {
+                await ProcessUrlAsync(u, allowMetaExpand: false);
+                if (nextSourceCache.TryGetValue(u, out var gotLines) && gotLines.Count > 0)
+                {
+                    Interlocked.Increment(ref tgSubOk);
+                    lock (tgFreshBag) tgFreshBag.AddRange(gotLines);
+                }
+            }));
+        }
+
+        // S2-b: TG 帖子发现的第三方 HTTPS 订阅走 SSRF 防护独立拉取器
+        bool IsSubCooled(string u)
+        {
+            lock (healthGate)
+            {
+                return registry.Subscriptions.TryGetValue(u, out var r)
+                       && r.FailStreak >= SubFailThreshold
+                       && r.LastFailEpoch >= cooldownCutoff;
+            }
+        }
+        var (tgThirdPartyNodes, tgThirdPartyOk) = await TelegramCollector.FetchThirdPartySubsAsync(
+            tg.ThirdPartySubUrls,
+            registry.TgChannels,
+            u => MarkOk(u, null, null),
+            MarkFail,
+            IsSubCooled,
+            ct);
+        tgSubOk += tgThirdPartyOk;
+        if (tgThirdPartyNodes.Count > 0)
+        {
+            var subNew = AddLines("tg-sub://expanded", tgThirdPartyNodes);
+            tgUniqueNewTotal += subNew;
+            tgFreshBag.AddRange(tgThirdPartyNodes);
+            Log($"TG 第三方订阅链接抓取成功 {tgThirdPartyOk}/{tg.ThirdPartySubUrls.Count}，新增节点 {subNew}（raw={tgThirdPartyNodes.Count}）。");
+        }
+
+        // 合并 TG 频道本轮新节点 + 按单频道修复后的滚动缓存逻辑（B4 分级封顶）
+        var tgTopStats = new List<TgTopChannelItem>();
         foreach (var (src, newLines) in tg.ChannelNodes)
         {
+            var ch = src.StartsWith("tg://", StringComparison.Ordinal) ? src[5..] : src;
+            var hadPrevCursor = prevTgCursors.TryGetValue(ch, out var pMax) && pMax > 0;
+            TgChannelRecord? chRec;
+            lock (registry.TgChannels)
+            {
+                registry.TgChannels.TryGetValue(ch, out chRec);
+            }
+            var cap = chRec is not null ? TelegramCollector.ComputeRollingCap(chRec) : TelegramCollector.RollingCapMid;
             var mergedTg = new List<string>(newLines);
-            if (prevSourceCache.TryGetValue(src, out var oldTg) && oldTg.Count > 0 && tg.IncrementalHits > 0)
+            if (hadPrevCursor && prevSourceCache.TryGetValue(src, out var oldTg) && oldTg.Count > 0)
             {
                 var seenTg = new HashSet<string>(mergedTg, StringComparer.Ordinal);
                 foreach (var oldLine in oldTg)
                 {
-                    if (mergedTg.Count >= TgRollingCacheCap) break;
+                    if (mergedTg.Count >= cap) break;
                     if (seenTg.Add(oldLine)) mergedTg.Add(oldLine);
                 }
             }
-            if (mergedTg.Count > TgRollingCacheCap)
-                mergedTg = mergedTg.Take(TgRollingCacheCap).ToList();
+            if (mergedTg.Count > cap)
+                mergedTg = mergedTg.Take(cap).ToList();
             nextSourceCache[src] = mergedTg;
-            AddLines(src, mergedTg);
+            var chUniqueNew = AddLines(src, mergedTg);
+            tgUniqueNewTotal += chUniqueNew;
+            if (tg.FreshNodes.TryGetValue(src, out var freshLines))
+                tgFreshBag.AddRange(freshLines);
+
+            if (chRec is not null)
+            {
+                lock (registry.TgChannels)
+                {
+                    chRec.LastUniqueNew = chUniqueNew;
+                    if (chUniqueNew == 0)
+                        chRec.ZeroNewStreak++;
+                    else
+                        chRec.ZeroNewStreak = 0;
+                    chRec.DensityScore = TelegramCollector.ComputeDensityScore(chRec.DensityScore, newLines.Count, chUniqueNew, chRec.LastSubLinks);
+                    chRec.RollingCap = TelegramCollector.ComputeRollingCap(chRec);
+                    if (chRec.ZeroNewStreak >= 8 && chRec.LastRaw == 0 && chRec.Source != "builtin")
+                        chRec.Status = "cooldown";
+                    if (chRec.LastPostId > 0)
+                        registry.TgCursors[ch] = chRec.LastPostId;
+                }
+                tgTopStats.Add(new TgTopChannelItem(
+                    ch,
+                    newLines.Count,
+                    chUniqueNew,
+                    chRec.LastSubLinks,
+                    chRec.LastPagesScanned,
+                    chRec.HitPageCap,
+                    chRec.DensityScore,
+                    chRec.Status));
+            }
         }
-        // 保留本轮无新帖的频道滚动缓存，避免增量模式丢失近期有效节点。
+        // 保留本轮无新帖的活跃频道滚动缓存，避免增量模式丢失近期有效节点。
         foreach (var (src, oldTg) in prevSourceCache)
         {
             if (src.StartsWith("tg://", StringComparison.Ordinal) && !nextSourceCache.ContainsKey(src) && oldTg.Count > 0)
             {
-                nextSourceCache[src] = oldTg;
-                AddLines(src, oldTg);
+                var ch = src[5..];
+                TgChannelRecord? chRec;
+                lock (registry.TgChannels)
+                    registry.TgChannels.TryGetValue(ch, out chRec);
+                if (chRec is not null && chRec.Status == "dead") continue;
+                var cap = chRec is not null ? TelegramCollector.ComputeRollingCap(chRec) : TelegramCollector.RollingCapMid;
+                var trimmed = oldTg.Count > cap ? oldTg.Take(cap).ToList() : oldTg;
+                nextSourceCache[src] = trimmed;
+                AddLines(src, trimmed);
             }
+        }
+        // 同步 registry.TgCursors 供向后兼容
+        // 同期校验：避免未使用的 TG 内部变量产生 CS0219 / CS8602 警告
+        registry.Version = 2;
+        foreach (var (ch, rec) in registry.TgChannels)
+        {
+            if (rec.LastPostId > 0) registry.TgCursors[ch] = rec.LastPostId;
+        }
+
+        // 仅保留本轮 TG 新抓节点（不含滚动旧缓存），用于下游 prepare 优先队列
+        var tgFreshSeen = new HashSet<NodeKey>();
+        var tgFreshList = new List<string>(Math.Min(tgFreshBag.Count, TelegramCollector.TgFreshMaxNodes));
+        foreach (var u in tgFreshBag)
+        {
+            if (tgFreshList.Count >= TelegramCollector.TgFreshMaxNodes) break;
+            if (!NodeParser.IsCleanNodeUri(u)) continue;
+            if (tgFreshSeen.Add(NodeParser.GetNodeKey(u)))
+                tgFreshList.Add(u);
         }
 
         SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
@@ -944,6 +978,7 @@ internal static class Program
             WriteGzipLinesAsync(Path.Combine(outputDir, "all-nodes.txt.gz"), ordered.Select(e => e.Uri)),
             WriteGzipLinesAsync(Path.Combine(outputDir, "clean-high-signal.txt.gz"), cleanList),
             WriteGzipLinesAsync(Path.Combine(outputDir, "delta-added.txt.gz"), deltaList),
+            WriteGzipLinesAsync(Path.Combine(outputDir, "tg-fresh.txt.gz"), tgFreshList),
             WriteGzipLinesAsync(Path.Combine(outputDir, "subscriptions.txt.gz"), compatList),
             WriteGzipLinesAsync(Path.Combine(outputDir, "hot.txt.gz"), hotList),
             SaveSeenKeysAsync(seenKeysGzPath, ordered));
@@ -971,9 +1006,27 @@ internal static class Program
             mem_cache_hits = memCacheHits,
             meta_expanded = expandedBatch.Count,
             tg_incremental_channels = tg.IncrementalHits,
+            tg_channels_total = registry.TgChannels.Count,
+            tg_channels_active = registry.TgChannels.Count(kv => kv.Value.Status == "active"),
+            tg_channels_candidate = registry.TgChannels.Count(kv => kv.Value.Status == "candidate"),
+            tg_channels_ok = tg.ChannelsOk,
+            tg_channels_failed = tg.ChannelsFailed,
+            tg_channels_429 = tg.Channels429,
+            tg_raw = tg.TotalFetched,
+            tg_fresh_raw = tg.FreshTotal,
+            tg_fresh_exported = tgFreshList.Count,
+            tg_unique_new = tgUniqueNewTotal,
+            tg_sub_urls_found = tg.SubUrlsFound,
+            tg_sub_urls_ok = tgSubOk,
+            tg_bfs_discovered = tg.BfsDiscovered.Count,
+            tg_docs_found = tg.DocsFound,
+            tg_docs_ok = tg.DocsOk,
+            tg_top_channels = tgTopStats.OrderByDescending(x => x.unique_new).ThenByDescending(x => x.raw).Take(30).ToArray(),
+            tg_failed_samples = tg.FailedSamples,
             all_gz_url = ReleaseBase + "all-nodes.txt.gz",
             clean_gz_url = ReleaseBase + "clean-high-signal.txt.gz",
             delta_gz_url = ReleaseBase + "delta-added.txt.gz",
+            tg_fresh_gz_url = ReleaseBase + "tg-fresh.txt.gz",
             hot_gz_url = ReleaseBase + "hot.txt.gz",
             compat_gz_url = ReleaseBase + "subscriptions.txt.gz",
             by_proto = byProto,

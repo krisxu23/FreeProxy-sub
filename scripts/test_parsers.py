@@ -772,6 +772,59 @@ def run_test():
 
     print()
     print("=" * 70)
+    print("阶段11: TG 新鲜节点优先队列 (tg-fresh.txt.gz) 与回滚开关回归")
+    print("=" * 70)
+    try:
+        import gzip as _gz11
+        u_hot = "vless://aaaa1111-1111-1111-1111-111111111111@198.51.100.10:443?security=tls&sni=h.example.com#hot"
+        u_tg1 = "vless://bbbb1111-1111-1111-1111-111111111111@198.51.100.11:443?security=tls&sni=t1.example.com#tg1"
+        u_tg2 = "trojan://pw123@198.51.100.12:443?sni=t2.example.com#tg2"
+        u_rest = "vless://cccc1111-1111-1111-1111-111111111111@198.51.100.13:443?security=tls&sni=r.example.com#rest"
+        with _tempfile.TemporaryDirectory() as td11:
+            with _gz11.open(os.path.join(td11, "tg-fresh.txt.gz"), "wt", encoding="utf-8") as gf:
+                gf.write(u_tg1 + "\n" + u_tg2 + "\n")
+            with _gz11.open(os.path.join(td11, "clean-high-signal.txt.gz"), "wt", encoding="utf-8") as gf:
+                gf.write(u_tg1 + "\n" + u_hot + "\n" + u_rest + "\n")
+            with _patch.dict(os.environ, {"FREESUB_COLLECTOR_DIR": td11, "FREESUB_ENABLE_VPNGATE": "0"}), \
+                 _patch.object(mv, "BASEDIR", td11), \
+                 _patch.object(mv, "SOURCE_URLS", [
+                     "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/tg-fresh.txt.gz",
+                     "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz",
+                 ]), \
+                 _patch.object(mv, "SOURCE_DIRECTORY_URLS", []), \
+                 _patch.object(mv, "_get_airport_source_urls", return_value=[]), \
+                 _patch.object(mv, "FREESUB_ENABLE_VPNGATE", False), \
+                 _patch.object(mv, "http_get", side_effect=AssertionError("must read local tg-fresh")):
+                got11 = mv.fetch_raw_nodes()
+            assert mv.RAW_SOURCE_MAP[u_tg1] == "collector://tg-fresh.txt.gz", f"tg provenance lost: {mv.RAW_SOURCE_MAP[u_tg1]}"
+            assert u_tg1 in mv.TG_FRESH_RAW_URIS and u_tg2 in mv.TG_FRESH_RAW_URIS
+            assert len(got11) == 4
+
+        cands11, key_map11, seen11 = [], {}, {}
+        for u in (u_rest, u_tg1, u_tg2, u_hot):
+            ob, srv, pt, pr = mv.parse_node_uri(u)
+            k = ((srv or "").lower(), pt, pr, mv.cred_fingerprint(ob, pr))
+            cands11.append((u, ob, srv, pt, pr))
+            key_map11[u] = k
+            seen11[k] = {"a", "b"} if u == u_hot else {"a"}
+
+        with _patch.dict(os.environ, {"FREESUB_TG_EXPAND": "1"}):
+            ord_on, prio_on = mv._queue_summary_tiers(cands11, key_map11, set(), set(), seen11)
+        assert [x[0] for x in ord_on[:3]] == [u_hot, u_tg1, u_tg2] or [x[0] for x in ord_on[:3]] == [u_hot, u_tg2, u_tg1], [x[0] for x in ord_on]
+        assert ord_on[-1][0] == u_rest and u_tg1 in prio_on and u_tg2 in prio_on and u_rest not in prio_on
+
+        with _patch.dict(os.environ, {"FREESUB_TG_EXPAND": "0"}):
+            _, prio_off = mv._queue_summary_tiers(cands11, key_map11, set(), set(), seen11)
+        assert u_tg1 not in prio_off and u_hot in prio_off
+        assert mv._is_tg_fresh_source("collector://tg-fresh.txt.gz") is True
+        assert mv._is_tg_fresh_source("collector://hot.txt.gz") is False
+
+        print("  ✅ 阶段11 全部断言通过 (tg-fresh 溯源 / 协议交错优先队列 / FREESUB_TG_EXPAND=0 回滚)")
+    except AssertionError as e:
+        FAIL.append(f"[PHASE11] {e}")
+
+    print()
+    print("=" * 70)
     if FAIL:
         print(f"共 {len(FAIL)} 项失败:")
         for f in FAIL:

@@ -58,6 +58,7 @@ import vpngate_source as vgs
 
 SOURCE_URLS = [
     # ===== 内置 collector (.NET 10) 发现池 (CI 通过 Artifact 直传本地读取，以下 Release 地址仅作离线/单机兜底) =====
+    "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/tg-fresh.txt.gz",
     "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/hot.txt.gz",
     "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/delta-added.txt.gz",
     "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz",
@@ -82,6 +83,8 @@ SOURCE_DIRECTORY_URLS = [
 AIRPORT_SOURCE_URLS = []
 AIRPORT_RAW_URIS = set()
 AIRPORT_KEYS = set()
+TG_FRESH_RAW_URIS = set()
+TG_FRESH_KEYS = set()
 RAW_SOURCE_MAP = {}       # uri -> masked source label (用于按源统计存活/家宽产出率)
 RES_HINT_RAWS = set()     # 离线 ASN 预标或历史家宽池命中的直连候选 URI
 FUNNEL_STATS = {}         # 只读漏斗埋点，写入 e2e_test_report.json
@@ -106,6 +109,7 @@ VPNGATE_STATE_PATH = os.path.join(OUTPUT_DIR, "vpngate_state.json")
 RESIDENTIAL_STATE_PATH = os.path.join(OUTPUT_DIR, "residential_state.json")
 RESIDENTIAL_STATE_TTL_DAYS = 14
 FREESUB_ENABLE_VPNGATE = os.environ.get("FREESUB_ENABLE_VPNGATE", "1") != "0"
+FREESUB_TG_EXPAND = os.environ.get("FREESUB_TG_EXPAND", "1") != "0"
 
 # --- 测活阈值 (毫秒/秒) ---
 # ★ 分层超时: 首击宽 (5.5s 容慢节点), 重试窄 (2.5s 快速放弃死节点); 家宽预标候选独立放宽
@@ -1337,8 +1341,9 @@ def _discover_directory_source_urls(existing_urls: set) -> list[str]:
 
 
 def fetch_raw_nodes() -> list:
-    global AIRPORT_RAW_URIS, RAW_SOURCE_MAP
+    global AIRPORT_RAW_URIS, TG_FRESH_RAW_URIS, RAW_SOURCE_MAP
     AIRPORT_RAW_URIS = set()
+    TG_FRESH_RAW_URIS = set()
     RAW_SOURCE_MAP = {}
     nodes = set()
     health_records = []
@@ -1347,7 +1352,7 @@ def fetch_raw_nodes() -> list:
     collector_dir = (os.environ.get("FREESUB_COLLECTOR_DIR") or "").strip()
     local_collector_used = set()
     if collector_dir and os.path.isdir(collector_dir):
-        for fname in ("hot.txt.gz", "delta-added.txt.gz", "clean-high-signal.txt.gz"):
+        for fname in ("tg-fresh.txt.gz", "hot.txt.gz", "delta-added.txt.gz", "clean-high-signal.txt.gz"):
             fpath = os.path.join(collector_dir, fname)
             if not os.path.isfile(fpath):
                 continue
@@ -1356,6 +1361,8 @@ def fetch_raw_nodes() -> list:
                 with gzip.open(fpath, "rt", encoding="utf-8", errors="ignore") as gf:
                     got = extract_nodes_from_text(gf.read())
                 if got:
+                    if fname == "tg-fresh.txt.gz":
+                        TG_FRESH_RAW_URIS.update(got)
                     for u in got:
                         RAW_SOURCE_MAP.setdefault(u, f"collector://{fname}")
                     nodes.update(got)
@@ -1379,7 +1386,7 @@ def fetch_raw_nodes() -> list:
     airport_url_set = set(airport_urls)
     remote_base_urls = [
         u for u in SOURCE_URLS
-        if not any(u.endswith(f"/collector-state/{fn}") and fn in local_collector_used for fn in ("hot.txt.gz", "delta-added.txt.gz", "clean-high-signal.txt.gz"))
+        if not any(u.endswith(f"/collector-state/{fn}") and fn in local_collector_used for fn in ("tg-fresh.txt.gz", "hot.txt.gz", "delta-added.txt.gz", "clean-high-signal.txt.gz"))
     ]
     dynamic_urls = _discover_directory_source_urls(set(SOURCE_URLS) | airport_url_set)
     all_public_urls = remote_base_urls + dynamic_urls
@@ -1512,6 +1519,8 @@ def fetch_raw_nodes() -> list:
                 print(f"[+] {display_url}{tag} → {len(got)} 节点")
             if is_airport or url in airport_url_set:
                 AIRPORT_RAW_URIS.update(got)
+            if url.endswith("/collector-state/tg-fresh.txt.gz"):
+                TG_FRESH_RAW_URIS.update(got)
             for u_raw in got:
                 RAW_SOURCE_MAP.setdefault(u_raw, display_url)
             nodes.update(got)
@@ -5518,6 +5527,76 @@ def _compute_source_yield(raw_nodes: list, test_results: list, exported_nodes: l
     return sorted(stats.values(), key=lambda x: (-x["residential"], -x["exported"], -x["alive"]))
 
 
+def _interleave_by_proto(items: list) -> list:
+    if len(items) <= 2:
+        return items
+    buckets = {}
+    for it in items:
+        buckets.setdefault(it[4], []).append(it)
+    out = []
+    keys = list(buckets.keys())
+    idx = 0
+    while True:
+        added = False
+        for k in keys:
+            b = buckets[k]
+            if idx < len(b):
+                out.append(b[idx])
+                added = True
+        if not added:
+            break
+        idx += 1
+    return out
+
+
+def _is_tg_fresh_source(src: str) -> bool:
+    return bool(src) and (src == "collector://tg-fresh.txt.gz" or src.endswith("/collector-state/tg-fresh.txt.gz"))
+
+
+def _build_tg_fresh_keys() -> set:
+    keys = set()
+    for u in TG_FRESH_RAW_URIS:
+        p = parse_node_uri(u)
+        if p:
+            ob, srv, pt, pr = p
+            keys.add(((srv or "").lower(), pt, pr, cred_fingerprint(ob, pr)))
+    return keys
+
+
+def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set, prev_alive_keys: set, seen_map: dict):
+    global TG_FRESH_KEYS
+    tg_expand = os.environ.get("FREESUB_TG_EXPAND", "1" if FREESUB_TG_EXPAND else "0") != "0"
+    TG_FRESH_KEYS = _build_tg_fresh_keys() if tg_expand and TG_FRESH_RAW_URIS else set()
+
+    tier_res_prev, tier_live, tier_airport, tier_vpngate, tier_hot, tier_tg_fresh, tier_rest = [], [], [], [], [], [], []
+    for it in candidates:
+        k = key_by_raw.get(it[0])
+        if k in res_state_keys:
+            RES_HINT_RAWS.add(it[0])
+            tier_res_prev.append(it)
+        elif k in prev_alive_keys:
+            tier_live.append(it)
+        elif k in AIRPORT_KEYS or it[0] in AIRPORT_RAW_URIS:
+            tier_airport.append(it)
+        elif it[4] == "openvpn":
+            tier_vpngate.append(it)
+        elif len(seen_map.get(k, ())) >= 2:
+            tier_hot.append(it)
+        elif tg_expand and (it[0] in TG_FRESH_RAW_URIS or (k and k in TG_FRESH_KEYS)):
+            tier_tg_fresh.append(it)
+        else:
+            tier_rest.append(it)
+    tier_hot.sort(key=lambda it: len(seen_map.get(key_by_raw.get(it[0]), ())), reverse=True)
+    tier_tg_fresh = _interleave_by_proto(tier_tg_fresh)
+    if len(tier_rest) > 1:
+        shift = (datetime.now(timezone.utc).hour * 5000) % len(tier_rest)
+        tier_rest = tier_rest[shift:] + tier_rest[:shift]
+    priority_raws = {it[0] for it in (tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh)}
+    ordered = tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh + tier_rest
+    print(f"[*] 探测队列编排: 历史家宽 {len(tier_res_prev)} → 上轮活池 {len(tier_live)} → 机场专线 {len(tier_airport)} → VPN Gate {len(tier_vpngate)} → 多源热门 {len(tier_hot)} → TG新鲜 {len(tier_tg_fresh)} → 轮转增量 {len(tier_rest)}")
+    return ordered, priority_raws
+
+
 def main():
     global RES_HINT_RAWS, FUNNEL_STATS
     RES_HINT_RAWS = set()
@@ -5595,29 +5674,7 @@ def main():
         except Exception:
             pass
 
-    tier_res_prev, tier_live, tier_airport, tier_vpngate, tier_hot, tier_rest = [], [], [], [], [], []
-    for it in candidates:
-        k = key_by_raw.get(it[0])
-        if k in res_state_keys:
-            RES_HINT_RAWS.add(it[0])
-            tier_res_prev.append(it)
-        elif k in prev_alive_keys:
-            tier_live.append(it)
-        elif k in AIRPORT_KEYS or it[0] in AIRPORT_RAW_URIS:
-            tier_airport.append(it)
-        elif it[4] == "openvpn":
-            tier_vpngate.append(it)
-        elif len(DEDUP_MAP.get(k, ())) >= 2:
-            tier_hot.append(it)
-        else:
-            tier_rest.append(it)
-    tier_hot.sort(key=lambda it: len(DEDUP_MAP.get(key_by_raw.get(it[0]), ())), reverse=True)
-    if len(tier_rest) > 1:
-        shift = (datetime.now(timezone.utc).hour * 5000) % len(tier_rest)
-        tier_rest = tier_rest[shift:] + tier_rest[:shift]
-    priority_raws = {it[0] for it in (tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot)}
-    candidates = tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_rest
-    print(f"[*] 探测队列编排: 历史家宽 {len(tier_res_prev)} → 上轮活池 {len(tier_live)} → 机场专线 {len(tier_airport)} → VPN Gate {len(tier_vpngate)} → 多源热门 {len(tier_hot)} → 轮转增量 {len(tier_rest)}")
+    candidates, priority_raws = _queue_summary_tiers(candidates, key_by_raw, res_state_keys, prev_alive_keys, DEDUP_MAP)
 
     # 3. 端口预检 + 离线 ASN 家宽预标 (反转漏斗)
     candidates = prefilter_candidates(candidates, priority_raws=priority_raws)
@@ -5800,29 +5857,7 @@ def _prepare_candidates_pipeline():
         except Exception:
             pass
 
-    tier_res_prev, tier_live, tier_airport, tier_vpngate, tier_hot, tier_rest = [], [], [], [], [], []
-    for it in candidates:
-        k = key_by_raw.get(it[0])
-        if k in res_state_keys:
-            RES_HINT_RAWS.add(it[0])
-            tier_res_prev.append(it)
-        elif k in prev_alive_keys:
-            tier_live.append(it)
-        elif k in AIRPORT_KEYS or it[0] in AIRPORT_RAW_URIS:
-            tier_airport.append(it)
-        elif it[4] == "openvpn":
-            tier_vpngate.append(it)
-        elif len(seen_keys.get(k, ())) >= 2:
-            tier_hot.append(it)
-        else:
-            tier_rest.append(it)
-    tier_hot.sort(key=lambda it: len(seen_keys.get(key_by_raw.get(it[0]), ())), reverse=True)
-    if len(tier_rest) > 1:
-        shift = (datetime.now(timezone.utc).hour * 5000) % len(tier_rest)
-        tier_rest = tier_rest[shift:] + tier_rest[:shift]
-    priority_raws = {it[0] for it in (tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot)}
-    ordered = tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_rest
-    print(f"[*] 探测队列编排: 历史家宽 {len(tier_res_prev)} → 上轮活池 {len(tier_live)} → 机场专线 {len(tier_airport)} → VPN Gate {len(tier_vpngate)} → 多源热门 {len(tier_hot)} → 轮转增量 {len(tier_rest)}")
+    ordered, priority_raws = _queue_summary_tiers(candidates, key_by_raw, res_state_keys, prev_alive_keys, seen_keys)
     return raw_nodes, ordered, seen_keys, key_by_raw, priority_raws, parse_fail
 
 
@@ -6240,6 +6275,11 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
         if s:
             sy_map.setdefault(s, {"source": s, "raw": 0, "alive": 0, "exported": 0, "residential": 0})["residential"] += 1
     source_yield = sorted(sy_map.values(), key=lambda x: (-x["residential"], -x["exported"], -x["alive"]))
+    tg_fresh_stats = {"raw": 0, "alive": 0, "exported": 0, "residential": 0}
+    for s_row in source_yield:
+        if _is_tg_fresh_source(s_row["source"]):
+            for fld in ("raw", "alive", "exported", "residential"):
+                tg_fresh_stats[fld] += int(s_row.get(fld) or 0)
 
     verify_errs = verify_output_artifacts(OUTPUT_DIR)
     if verify_errs:
@@ -6280,6 +6320,7 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
         "by_proto": by_proto,
         "by_country": by_country,
         "funnel_stats": FUNNEL_STATS,
+        "tg_fresh_stats": tg_fresh_stats,
         "source_yield": source_yield[:40],
     }
     try:
@@ -6291,6 +6332,8 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     print("\n===== 运行报告 (分片合并) =====")
     print(f"merge耗时: {elapsed:.0f}s | 抓取 {raw_count} → 解析成功 {deduped_count} → 真活 {len(test_results)} → 去重后 {len(unique_nodes)} → 家宽 {len(residential)}")
     print(f"家宽漏斗埋点: {FUNNEL_STATS}")
+    if tg_fresh_stats["raw"] or tg_fresh_stats["alive"] or tg_fresh_stats["exported"]:
+        print(f"TG新鲜来源转化: raw={tg_fresh_stats['raw']} → alive={tg_fresh_stats['alive']} → exported={tg_fresh_stats['exported']} → residential={tg_fresh_stats['residential']}")
     top_sy = [f"{s['source'].split('/')[-1]}(res={s['residential']},exp={s['exported']},raw={s['raw']})" for s in source_yield[:6] if s["residential"] > 0 or s["exported"] > 0]
     if top_sy:
         print("高产出源 Top6: " + ", ".join(top_sy))
