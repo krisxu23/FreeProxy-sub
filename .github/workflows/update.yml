@@ -29,8 +29,8 @@ jobs:
       - name: Install Dependencies
         run: pip install -r scripts/requirements.txt
 
-      - name: Fetch, Deduplicate & Split into 10 Shards
-        run: python scripts/main_v2.py --stage prepare --shards 10 --shard-dir runtime/shards
+      - name: Fetch, Deduplicate & Split into 14 Shards
+        run: python scripts/main_v2.py --stage prepare --shards 14 --shard-dir runtime/shards
         env:
           PYTHONUNBUFFERED: '1'
           FREESUB_ENABLE_VPNGATE: '0'
@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -73,7 +73,7 @@ jobs:
           name: prepare-shards
           path: .
 
-      - name: Probe Shard ${{ matrix.shard }}/10 (Concord v0.1.1+3)
+      - name: Probe Shard ${{ matrix.shard }}/14 (Concord v0.1.1+3)
         run: python scripts/main_v2.py --stage probe --shard-index ${{ matrix.shard }} --shard-dir runtime/shards --out runtime/results/result-${{ matrix.shard }}.json.gz
         env:
           PYTHONUNBUFFERED: '1'

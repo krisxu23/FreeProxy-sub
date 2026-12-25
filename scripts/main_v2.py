@@ -56,10 +56,10 @@ import vpngate_source as vgs
 # ══════════════════════════════════════════════════════════════════
 
 SOURCE_URLS = [
-    # ===== krisxu23/ProxyNodeHub 自建发现 (每 6h 自动更新：全量 gzip Release + 热门多源 + 兼容单文件) =====
-    "https://raw.githubusercontent.com/krisxu23/ProxyNodeHub/main/output/hot.txt",
-    "https://github.com/krisxu23/ProxyNodeHub/releases/download/latest/all-nodes.txt.gz",
-    "https://raw.githubusercontent.com/krisxu23/ProxyNodeHub/main/output/subscriptions.txt",
+    # ===== krisxu23/ProxyNodeHub 自建发现 (Release latest .gz：热门多源 + 增量优先 + RFC 高信噪比池) =====
+    "https://github.com/krisxu23/ProxyNodeHub/releases/download/latest/hot.txt.gz",
+    "https://github.com/krisxu23/ProxyNodeHub/releases/download/latest/delta-added.txt.gz",
+    "https://github.com/krisxu23/ProxyNodeHub/releases/download/latest/clean-high-signal.txt.gz",
     # ===== 已实测可用的独立公开聚合源 (剔除开放 SOCKS5/HTTP 肉鸡源) =====
     "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/verified.txt",
     "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/top_discovery.txt",
@@ -3218,7 +3218,7 @@ def classify_and_export(test_results: list):
         }
         # 保留分片阶段已完成的 IPPure 与实测速结果，避免 merge 重复执行
         for extra_k in (
-            "ippure_checked", "ippure_is_residential", "ippure_is_broadcast",
+            "ippure_checked", "ippure_attempted", "ippure_is_residential", "ippure_is_broadcast",
             "ippure_fraud_score", "is_native", "speed_mbps", "speed_probed",
             "speed_probe_failed", "speed_stalled", "insecure_tls", "security_note",
         ):
@@ -3279,7 +3279,7 @@ def classify_and_export(test_results: list):
     # 以 IPPure countryCode / isResidential / isBroadcast / fraudScore 为唯一在线权威
     ippure_stage1_targets = [
         n for n in unique_nodes
-        if not n.get("ippure_checked") and (id(n) in res_ids or n.get("net_type") == "unknown")
+        if not n.get("ippure_checked") and not n.get("ippure_attempted") and (id(n) in res_ids or n.get("net_type") == "unknown")
     ]
     if ippure_stage1_targets:
         probe_nodes_ippure(
@@ -3392,8 +3392,8 @@ def classify_and_export(test_results: list):
     )
     unique_nodes = residential + non_residential
 
-    # IPPure 第二段: 对全部通过测速且尚未复核的高速节点执行主权威复核 (最多 3 次重试，默认不限时)
-    ippure_stage2_targets = [n for n in non_residential if not n.get("ippure_checked")]
+    # IPPure 第二段: 对全部通过测速且尚未在分片尝试复核的高速节点执行主权威复核 (最多 3 次重试，默认不限时)
+    ippure_stage2_targets = [n for n in non_residential if not n.get("ippure_checked") and not n.get("ippure_attempted")]
     if ippure_stage2_targets:
         probe_nodes_ippure(
             ippure_stage2_targets,
@@ -5038,7 +5038,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**预标测活、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
+| **真隧道测活** | GitHub Actions **14 分片并发 `matrix`**（`prepare → probe-shard[0..13] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**预标测活、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
 | **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；离线预标与兜底结合 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset`（仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退并叠加 `Scamalytics`：普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
@@ -5822,6 +5822,8 @@ def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
             label=f"shard-{shard_index} IPPure(全量无盲区)",
             deadline_ts=_budget_deadline(IPPURE_BUDGET_SEC),
         )
+        for _ir in ippure_targets:
+            _ir["ippure_attempted"] = True
 
     # 2) 按 IPPure 最新结论划分家宽/普通，剔除明显不达标节点后在本分片独占带宽实测速
     res_cands, non_res_cands = [], []

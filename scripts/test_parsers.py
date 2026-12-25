@@ -484,7 +484,10 @@ def run_test():
     print("=" * 70)
     try:
         assert len(mv.SOURCE_URLS) >= 12 and len(mv.SOURCE_DIRECTORY_URLS) >= 1
-        assert any(u.endswith("all-nodes.txt.gz") for u in mv.SOURCE_URLS)
+        assert any(u.endswith("clean-high-signal.txt.gz") for u in mv.SOURCE_URLS)
+        assert any(u.endswith("delta-added.txt.gz") for u in mv.SOURCE_URLS)
+        assert any(u.endswith("hot.txt.gz") for u in mv.SOURCE_URLS)
+        assert not any("ProxyNodeHub/main/output/" in u for u in mv.SOURCE_URLS)
         assert mv.CONCORD_VERSION == "v0.1.1+3" and len(mv.CONCORD_SHA256["linux"]) == 64
         assert mv.BATCH_PROBES_SIZE == 256 and mv.RES_SPEED_PROBE_TIMEOUT == 6.0
 

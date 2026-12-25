@@ -225,7 +225,7 @@ https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | GitHub Actions **10 分片并发 `matrix`**（`prepare → probe-shard[0..9] → merge-export`），由 **Concord v0.1.1+3 (Rust)** 按 **256 节点/批** 在分片内**并行完成**预标测活、**全量无盲区 `IPPure` 复核**与独占网卡 30 MB / 3.5s（家宽 6.0s 多源重试）实测速（无 Top N 截断，16 并发 / 默认不限时跑完为止），导出配置仍 100% 兼容 Mihomo/Clash。 |
+| **真隧道测活** | GitHub Actions **14 分片并发 `matrix`**（`prepare → probe-shard[0..13] → merge-export`），由 **Concord v0.1.1+3 (Rust)** 按 **256 节点/批** 在分片内**并行完成**预标测活、**全量无盲区 `IPPure` 复核**与独占网卡 30 MB / 3.5s（家宽 6.0s 多源重试）实测速（无 Top N 截断，16 并发 / 默认不限时跑完为止），导出配置仍 100% 兼容 Mihomo/Clash。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ 20 Mbps、中位延迟 ≤ 800ms、`fraud < 70` 且信任 TLS；稀缺家宽独立门槛 ≥ 0.5 Mbps、≤ 2000ms、`fraud < 90`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
 | **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 3 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；离线预标与兜底结合 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset`（仅对连续 3 次失败的极少数节点回退并叠加 `Scamalytics`：普通/机场剔除 `fraud ≥ 70`，家宽仅剔除 `fraud ≥ 90`）。 |
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
