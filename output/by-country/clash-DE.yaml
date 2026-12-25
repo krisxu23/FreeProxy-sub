@@ -72,8 +72,23 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 ⚡319.1M
-  server: cloudflare.182682.xyz
+- name: 🇩🇪 德国 (Germany) 01 ⚡377.8M R43
+  server: 188.164.248.18
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇩🇪 德国 (Germany) 02 ⚡321.6M
+  server: 104.25.251.142
   port: 443
   udp: true
   type: vless
@@ -87,377 +102,8 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇩🇪 德国 (Germany) 02 ⚡256.8M
-  server: 87.86.208.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 03 ⚡256.6M R55
-  server: 82.153.62.96
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 04 ⚡254.4M
-  server: 87.83.235.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 05 ⚡252.6M R58
-  server: 82.153.62.115
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 06 ⚡238.8M
-  server: 158.173.140.209
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 07 ⚡213.5M
-  server: 158.173.199.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 08 ⚡205.0M R58
-  server: 82.153.62.114
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 09 ⚡199.4M
-  server: 186.241.190.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 10 ⚡190.9M R47
-  server: 152.233.20.235
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 11 ⚡190.5M
-  server: 158.173.197.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 12 ⚡190.1M R58
-  server: 82.153.62.116
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 13 ⚡189.4M R47
-  server: 152.233.20.235
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 14 ⚡189.1M
-  server: 158.173.199.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 15 ⚡188.8M
-  server: 158.173.199.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 16 ⚡185.8M
-  server: 158.173.198.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 17 ⚡185.7M
-  server: 158.173.196.80
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 18 ⚡185.5M R51
-  server: 82.153.62.53
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 19 ⚡185.4M
-  server: 212.60.154.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 20 ⚡183.1M
-  server: 158.173.196.79
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 21 ⚡181.4M
-  server: 186.241.190.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 22 ⚡180.1M
-  server: 212.60.154.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 23 ⚡178.4M R58
-  server: 82.153.62.117
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 24 ⚡176.5M
-  server: 158.173.198.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 25 ⚡176.3M
-  server: 158.173.197.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 26 ⚡174.6M
-  server: 87.86.208.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 27 ⚡172.4M R58
-  server: 82.153.62.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 28 ⚡172.3M
-  server: 158.173.196.81
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 29 ⚡171.7M
-  server: 158.173.140.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 30 ⚡171.3M
-  server: 87.83.235.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 31 ⚡170.6M R68
-  server: de-tube-03.wl-hub.stre4m.net
-  port: 443
-  udp: true
-  type: vless
-  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 32 ⚡169.9M
-  server: 158.173.197.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 33 ⚡169.2M
-  server: de-tube-02.wl-hub.stre4m.net
-  port: 443
-  udp: true
-  type: vless
-  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 34 ⚡169.1M
-  server: 87.86.208.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 35 ⚡168.8M
-  server: 186.241.190.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 36 ⚡167.4M
-  server: 87.83.235.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 37 ⚡167.3M
-  server: 104.19.34.37
+- name: 🇩🇪 德国 (Germany) 03 ⚡283.9M
+  server: www.fiverr.com
   port: 443
   udp: true
   type: vless
@@ -465,33 +111,13 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇩🇪 德国 (Germany) 38 ⚡167.1M
-  server: 217.217.222.230
-  port: 20003
-  udp: true
-  type: trojan
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  sni: hk.catxstar.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 39 ⚡164.5M R58
-  server: 82.153.62.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 40 (机场) ⚡164.2M R55
-  server: 82.153.62.98
+- name: 🇩🇪 德国 (Germany) 04 ⚡259.4M R50
+  server: 82.153.62.26
   port: 1270
   udp: true
   type: vmess
@@ -501,33 +127,30 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 41 ⚡161.3M R58
-  server: 82.153.62.16
-  port: 52014
+- name: 🇩🇪 德国 (Germany) 05 ⚡257.2M R48
+  server: 82.153.62.44
+  port: 1270
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 42 ⚡161.0M
-  server: 104.224.47.183
-  port: 443
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 06 ⚡255.6M R56
+  server: 82.153.62.35
+  port: 1270
   udp: true
-  type: vless
-  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 43 ⚡157.6M
-  server: 212.60.154.7
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 07 ⚡251.8M R48
+  server: 82.153.62.43
   port: 52014
   udp: true
   type: vless
@@ -539,134 +162,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 44 ⚡156.3M
-  server: 87.83.235.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 45 ⚡156.2M
-  server: 158.173.140.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 46 ⚡153.8M
-  server: 186.241.190.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 47 ⚡153.2M R58
-  server: 82.153.62.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 48 ⚡150.3M
-  server: aws37-7f78.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 7044c50d-2ff7-4f42-9351-1f7f99aaa886
-  tls: true
-  servername: aws37-7f78.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=93bwal29a9dj081wvyj2xozv67e61f35l7cnelgx38veetbizrlzowwy069i4xbg
-- name: 🇩🇪 德国 (Germany) 49 ⚡149.1M
-  server: 104.224.47.123
-  port: 443
-  udp: true
-  type: vless
-  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 50 ⚡148.2M
-  server: 87.86.208.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 51 ⚡142.4M
-  server: 87.83.235.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 52 ⚡140.0M
-  server: 158.173.197.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 53 ⚡139.5M
-  server: 212.60.154.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 54 ⚡137.6M
-  server: 87.83.235.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 55 ⚡135.8M
-  server: 158.173.140.208
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 56 ⚡133.8M
+- name: 🇩🇪 德国 (Germany) 08 ⚡250.8M
   server: 158.173.198.16
   port: 52014
   udp: true
@@ -678,470 +174,8 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 57 ⚡127.1M
-  server: 109.176.202.7
-  port: 443
-  udp: true
-  type: vless
-  uuid: 7f116341-0109-4266-875b-828176e74040
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: XU7da9vkBex4TUPo1d-ctFY_N6zouBiCRnbnUK82i3Q
-    short-id: fee1f986a72444db
-  servername: id-nl-01.mintrocket.org
   client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 58 ⚡117.1M
-  server: 158.173.196.82
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 59 ⚡113.2M
-  server: 158.173.199.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 60 ⚡108.0M
-  server: 158.173.198.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 61 ⚡106.4M
-  server: 158.173.198.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 62 ⚡100.2M
-  server: aws28-0cb6.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 7105fc6b-928b-4526-936b-1ee8eb154796
-  tls: true
-  servername: aws28-0cb6.ir-learn.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=m2tf7i63ju60i14jva3f8c2eofa3481j2ai7gpwxx3dihnqrvli1xyrqx181g4u8
-- name: 🇩🇪 德国 (Germany) 63 ⚡96.7M
-  server: 151.241.173.112
-  port: 443
-  udp: true
-  type: vless
-  uuid: 1e938e70-de83-4ab3-94dd-7413e5341366
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: v5nETViDgQBMLUaX3SDx785goXpunHLMVTVQ-p-fTEk
-    short-id: 8a8fb1485bee7c6b
-  servername: www.apple.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 64 ⚡93.5M
-  server: 158.173.199.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 65 ⚡92.8M
-  server: 87.82.206.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 66 ⚡88.5M
-  server: 87.86.210.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 67 ⚡87.7M
-  server: 63.180.94.47
-  port: 443
-  udp: true
-  type: vless
-  uuid: 7105fc6b-928b-4526-936b-1ee8eb154796
-  tls: true
-  servername: aws28-0cb6.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=m2tf7i63ju60i14jva3f8c2eofa3481j2ai7gpwxx3dihnqrvli1xyrqx181g4u8
-    headers:
-      Host: aws28-0cb6.ir-learn.com
-- name: 🇩🇪 德国 (Germany) 68 ⚡86.9M
-  server: 212.60.154.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 69 ⚡86.3M
-  server: 158.173.197.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 70 ⚡86.1M
-  server: 158.173.197.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 71 ⚡85.6M R50
-  server: 18.169.111.171
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50dbb011-4bed-4354-b657-eb464aea0a05
-  tls: true
-  servername: aws4873-91dd.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=qsjvsuzh7tr36o8vl73a4fd8s5el137j6j78n5e04ii7rkfuzq68npefs7w12gzx
-    headers:
-      Host: aws4873-91dd.ir-learn.com
-- name: 🇩🇪 德国 (Germany) 72 ⚡85.3M
-  server: 87.86.210.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 73 ⚡85.1M
-  server: 87.86.208.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 74 ⚡84.9M
-  server: 87.82.206.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 75 ⚡84.8M
-  server: 158.173.196.71
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 76 ⚡84.0M
-  server: 87.82.206.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 77 ⚡83.9M
-  server: 158.173.196.72
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 78 ⚡83.9M
-  server: 212.60.154.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 79 ⚡83.6M
-  server: 87.86.210.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 80 ⚡83.5M
-  server: 158.173.197.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 81 ⚡83.2M
-  server: 87.82.206.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 82 ⚡82.2M
-  server: 87.86.210.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 83 ⚡82.2M
-  server: 158.173.199.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 84 ⚡81.6M
-  server: 158.173.196.73
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 85 ⚡81.0M R48
-  server: 82.153.62.42
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 86 ⚡80.8M R56
-  server: 82.153.62.33
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 87 ⚡80.6M R40
-  server: 144.31.125.60
-  port: 443
-  udp: true
-  type: vless
-  uuid: 9015f0bc-2053-4ca1-9b9b-a018b97b32d2
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SVgtyuD9khylgHuB0treGekxVSHPOS-wPZTNHUf6zj8
-    short-id: 85c86a9863
-  servername: www.intel.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 88 ⚡79.1M R62
-  server: 82.153.62.107
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 89 ⚡78.6M R62
-  server: 82.153.62.106
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 90 ⚡78.5M
-  server: 87.82.206.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 91 ⚡78.4M
-  server: 87.86.208.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 92 ⚡78.3M
-  server: 87.86.208.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 93 ⚡78.2M R50
-  server: 82.153.62.26
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 94 ⚡78.2M R48
-  server: 82.153.62.44
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 95 ⚡78.0M R56
-  server: 82.153.62.35
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 96 ⚡76.5M R50
-  server: 82.153.62.25
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 97 ⚡76.3M
-  server: 87.86.210.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 98 ⚡76.0M
+- name: 🇩🇪 德国 (Germany) 09 ⚡250.6M
   server: 212.60.154.16
   port: 52014
   udp: true
@@ -1154,15 +188,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 99 ⚡75.8M R56
-  server: 82.153.62.36
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 100 ⚡75.7M R48
-  server: 82.153.62.43
+- name: 🇩🇪 德国 (Germany) 10 ⚡250.5M
+  server: 87.86.210.7
   port: 52014
   udp: true
   type: vless
@@ -1174,8 +201,42 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 101 ⚡73.5M R51
-  server: 82.153.62.52
+- name: 🇩🇪 德国 (Germany) 11 ⚡248.3M
+  server: 87.82.206.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 12 ⚡244.6M
+  server: 87.82.206.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 13 ⚡241.0M R56
+  server: 82.153.62.36
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 14 ⚡240.5M R50
+  server: 82.153.62.27
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 15 ⚡234.8M
+  server: 87.86.210.16
   port: 52014
   udp: true
   type: vless
@@ -1187,8 +248,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 102 ⚡73.2M R62
-  server: 82.153.62.105
+- name: 🇩🇪 德国 (Germany) 16 ⚡234.5M
+  server: 158.173.199.15
   port: 11371
   udp: true
   type: vmess
@@ -1198,8 +259,23 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 103 ⚡72.8M R51
-  server: 82.153.62.51
+- name: 🇩🇪 德国 (Germany) 17 ⚡233.6M R47
+  server: 104.17.72.165
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇩🇪 德国 (Germany) 18 ⚡227.6M
+  server: 158.173.198.15
   port: 11371
   udp: true
   type: vmess
@@ -1209,7 +285,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 104 ⚡72.8M R56
+- name: 🇩🇪 德国 (Germany) 19 ⚡226.1M
+  server: 158.173.140.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 20 ⚡224.5M R56
   server: 82.153.62.34
   port: 52014
   udp: true
@@ -1222,15 +309,28 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 105 ⚡72.0M R50
-  server: 82.153.62.27
+- name: 🇩🇪 德国 (Germany) 21 ⚡218.0M R47
+  server: 152.233.20.235
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 106 ⚡71.8M
-  server: 158.173.196.70
+- name: 🇩🇪 德国 (Germany) 22 ⚡210.4M
+  server: 158.173.199.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 23 ⚡210.2M R48
+  server: 82.153.62.42
   port: 11371
   udp: true
   type: vmess
@@ -1240,7 +340,152 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 107 ⚡71.7M
+- name: 🇩🇪 德国 (Germany) 24 ⚡209.9M R68
+  server: de-tube-03.wl-hub.stre4m.net
+  port: 443
+  udp: true
+  type: vless
+  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 25 ⚡209.9M
+  server: 212.60.154.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 26 ⚡203.4M
+  server: 158.173.198.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 27 ⚡201.1M
+  server: 158.173.199.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 28 ⚡198.5M
+  server: 87.86.210.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 29 ⚡194.6M R47
+  server: 152.233.20.235
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 30 ⚡188.9M
+  server: 87.82.206.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 31 ⚡185.1M
+  server: 158.173.199.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 32 ⚡184.9M
+  server: 87.86.210.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 33 ⚡179.4M
+  server: 63.180.94.47
+  port: 443
+  udp: true
+  type: vless
+  uuid: 7105fc6b-928b-4526-936b-1ee8eb154796
+  tls: true
+  servername: aws28-0cb6.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=m2tf7i63ju60i14jva3f8c2eofa3481j2ai7gpwxx3dihnqrvli1xyrqx181g4u8
+    headers:
+      Host: aws28-0cb6.ir-learn.com
+- name: 🇩🇪 德国 (Germany) 34 ⚡177.8M
+  server: 87.86.210.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 35 ⚡172.0M R56
+  server: 82.153.62.33
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 36 ⚡169.5M
+  server: aws37-7f78.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 7044c50d-2ff7-4f42-9351-1f7f99aaa886
+  tls: true
+  servername: aws37-7f78.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=93bwal29a9dj081wvyj2xozv67e61f35l7cnelgx38veetbizrlzowwy069i4xbg
+    headers:
+      Host: aws37-7f78.ir-learn.com
+- name: 🇩🇪 德国 (Germany) 37 ⚡169.4M
+  server: 158.173.140.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 38 ⚡168.9M
   server: 212.60.154.17
   port: 1270
   udp: true
@@ -1251,19 +496,15 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 108 ⚡71.2M
-  server: 87.83.235.8
-  port: 1270
+- name: 🇩🇪 德国 (Germany) 39 ⚡160.9M
+  server: 158.173.140.209
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 109 ⚡70.9M
-  server: 158.173.199.7
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 40 ⚡152.2M
+  server: 64.204.147.34
   port: 52014
   udp: true
   type: vless
@@ -1275,52 +516,139 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 110 ⚡70.6M
-  server: 158.173.198.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 111 ⚡70.1M R62
-  server: 45.129.242.56
+- name: 🇩🇪 德国 (Germany) 41 ⚡152.0M
+  server: static.253.111.98.91.clients.your-server.de
   port: 443
   udp: true
   type: vless
-  uuid: ebdfaf99-41d8-4e48-8196-d54510ffb556
+  uuid: 6baac4bf-cf1f-4c94-970b-de08bbf0fa8f
   flow: xtls-rprx-vision
   tls: true
-  reality-opts:
-    public-key: YURKlEQ3rap4KOXXGsVFZyYev2oDU2gCEbNTXPdKWRY
-    short-id: abcdef
-  servername: www.cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 112 ⚡70.0M R51
-  server: 82.153.62.54
-  port: 19999
+  servername: static.131.236.224.46.clients.your-server.de
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 42 ⚡140.2M
+  server: 87.82.206.17
+  port: 1270
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 113 ⚡69.9M R44
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 43 ⚡140.0M R62
+  server: 198.202.211.1
+  port: 2083
+  udp: true
+  type: vless
+  uuid: f06b7460-1371-4dfa-a37d-be983ae74827
+  tls: true
+  servername: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
+- name: 🇩🇪 德国 (Germany) 44 ⚡136.7M
+  server: 158.173.140.208
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 45 ⚡135.8M R67
+  server: 91.107.191.188
+  port: 2080
+  udp: true
+  type: vless
+  uuid: 60b5495a-9876-477b-8b56-fabbf1567551
+- name: 🇩🇪 德国 (Germany) 46 ⚡134.9M R43
+  server: 104.17.72.165
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇩🇪 德国 (Germany) 47 ⚡133.4M R44
   server: 57.129.41.216
   port: 80
   udp: true
   type: vless
-  uuid: 3cfa0d9b-6279-4b73-8533-09ad84e49c80
+  uuid: 18535741-e8b3-4b43-9348-785b55936751
   network: ws
   ws-opts:
     path: /vless/
     headers:
-      Host: ov-germany1.09vpn.com
-- name: 🇩🇪 德国 (Germany) 114 ⚡69.5M
-  server: 87.86.208.18
-  port: 19999
+      Host: ov-germany1.09vpn.com%F0%9F%%8FLimburg
+- name: 🇩🇪 德国 (Germany) 48 ⚡132.4M
+  server: 141.193.213.20
+  port: 2053
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 115 ⚡67.9M
+  type: vless
+  uuid: d33f5c14-93de-4f12-b3d5-02d5a0d2abc3
+  tls: true
+  servername: HR1J3Hv2ad.d8sop4rGJR.worKers.DeV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: HR1J3Hv2ad.d8sop4rGJR.worKers.DeV
+- name: 🇩🇪 德国 (Germany) 49 ⚡130.5M
+  server: 95.81.123.150
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 3f053e97-3329-459c-bf20-d8c74ca7d03a
+  tls: true
+  reality-opts:
+    public-key: oRgfT_i7AzI-jnMtdxD1rUTQPTYZYQT2azgGN4xyMWs
+    short-id: 11fabcaec9235f38
+  servername: make-academy.ru
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 50 ⚡112.9M
+  server: 158.173.199.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 51 ⚡112.2M
+  server: 188.164.248.18
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇩🇪 德国 (Germany) 52 ⚡111.2M
   server: leviko-de2771.shopingggg.ir
   port: 443
   udp: true
@@ -1334,106 +662,9 @@ proxies:
   ws-opts:
     path: /Cpanel/Api/Logs/key=m2tf7i63ju60i14jva3f8c2eofa3481j2ai7gpwxx3dihnqrvli1xyrqx181g4u8
     headers:
-      Host: leviko-de2771.shopingggg.ir
-- name: 🇩🇪 德国 (Germany) 116 ⚡63.6M R44
-  server: 57.129.113.16
-  port: 8388
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: NcAXc0UZI6yQJE1p8QmOv8
-- name: 🇩🇪 德国 (Germany) 117 ⚡60.6M
-  server: 158.173.198.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 118 ⚡58.8M R41
-  server: helixop.myddns.me
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 81629f74-4ef8-46c5-96f2-48cb0aa1e68e
-  tls: true
-  servername: helixop.myddns.me
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-- name: 🇩🇪 德国 (Germany) 119 ⚡57.5M
-  server: 87.86.210.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 120 ⚡56.7M
-  server: 87.82.206.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 121 ⚡56.6M
-  server: 158.173.199.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 122 ⚡55.0M
-  server: 186.241.190.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 123 ⚡54.7M
-  server: 186.241.190.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 124 ⚡54.5M
-  server: 158.173.197.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 125 ⚡54.2M
-  server: 186.241.190.17
+      Host: aws28-0cb6.ir-learn.com
+- name: 🇩🇪 德国 (Germany) 53 ⚡110.9M
+  server: 158.173.198.8
   port: 1270
   udp: true
   type: vmess
@@ -1443,22 +674,19 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 126 ⚡53.7M
-  server: 87.86.210.18
-  port: 19999
+- name: 🇩🇪 德国 (Germany) 54 ⚡109.7M
+  server: 87.86.208.6
+  port: 11371
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 127 ⚡53.3M
-  server: 186.241.190.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 128 ⚡51.3M
-  server: 87.82.206.17
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 55 ⚡109.5M
+  server: 87.82.206.8
   port: 1270
   udp: true
   type: vmess
@@ -1468,36 +696,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 129 ⚡50.2M
-  server: 157.254.38.210
-  port: 20003
-  udp: true
-  type: trojan
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  sni: hk.catxstar.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 130 ⚡45.1M
-  server: sclass-c2.catcat321.com
-  port: 20003
-  udp: true
-  type: trojan
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  sni: hk.catxstar.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 131 ⚡42.5M R57
-  server: 141.147.61.235
-  port: 26261
-  udp: true
-  type: vless
-  uuid: 0a66dfee-7f0c-4a19-b2de-ba632facc32e
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: w-7Zi8h9ZuTV9WKJdWr5x1HkOQWnrBorOqJIdgNsHRg
-  servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 132 ⚡38.6M R43
-  server: 104.25.244.43
+- name: 🇩🇪 德国 (Germany) 56 ⚡109.4M
+  server: 104.17.31.117
   port: 443
   udp: true
   type: vless
@@ -1511,20 +711,339 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇩🇪 德国 (Germany) 133 ⚡27.9M R50
-  server: 13a9c6t.de3.brisbyne.shop
-  port: 443
+- name: 🇩🇪 德国 (Germany) 57 ⚡109.3M
+  server: 87.83.235.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 58 ⚡108.8M
+  server: 87.83.235.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 59 ⚡107.9M
+  server: 158.173.197.7
+  port: 52014
   udp: true
   type: vless
-  uuid: 1b60a0a8-1e24-491e-9445-038a790721af
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 3vKMynzZG8z1lMaqpL92hRDTRqY0nEmG6elLjZt4GFs
-    short-id: 9208a7485c010536
-  servername: 13a9c6t.de3.brisbyne.shop
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 60 ⚡107.8M
+  server: 87.83.235.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 134 ⚡27.5M R50
+- name: 🇩🇪 德国 (Germany) 61 ⚡106.1M
+  server: 158.173.198.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 62 ⚡105.9M
+  server: static.144.75.238.62.clients.your-server.de
+  port: 443
+  udp: true
+  type: vless
+  uuid: 6baac4bf-cf1f-4c94-970b-de08bbf0fa8f
+  flow: xtls-rprx-vision
+  tls: true
+  servername: static.65.113.98.91.clients.your-server.de
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 63 ⚡105.9M
+  server: 158.173.196.70
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 64 ⚡105.0M
+  server: 109.176.202.7
+  port: 443
+  udp: true
+  type: vless
+  uuid: 7f116341-0109-4266-875b-828176e74040
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: XU7da9vkBex4TUPo1d-ctFY_N6zouBiCRnbnUK82i3Q
+    short-id: fee1f986a72444db
+  servername: id-nl-01.mintrocket.org
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 65 ⚡104.0M
+  server: 87.86.208.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 66 ⚡103.5M
+  server: 158.173.196.80
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 67 ⚡103.2M
+  server: 87.83.235.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 68 ⚡102.7M
+  server: 87.86.208.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 69 ⚡101.4M
+  server: 87.86.210.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 70 ⚡100.6M
+  server: 158.173.198.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 71 ⚡97.3M
+  server: 158.173.197.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 72 ⚡96.6M
+  server: 158.173.196.82
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 73 ⚡96.2M
+  server: 87.83.235.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 74 ⚡94.8M
+  server: 87.83.235.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 75 ⚡93.8M
+  server: 158.173.196.72
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 76 ⚡92.8M
+  server: 162.159.152.69
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇩🇪 德国 (Germany) 77 ⚡90.8M
+  server: 158.173.197.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 78 ⚡89.3M
+  server: 212.60.154.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇩🇪 德国 (Germany) 79 ⚡89.3M R41
+  server: helixop.myddns.me
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 81629f74-4ef8-46c5-96f2-48cb0aa1e68e
+  tls: true
+  servername: helixop.myddns.me
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: helixop.myddns.me
+- name: 🇩🇪 德国 (Germany) 80 ⚡87.2M
+  server: 158.173.197.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 81 ⚡86.7M
+  server: 87.83.235.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 82 ⚡86.6M
+  server: 87.82.206.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 83 ⚡86.1M
+  server: 87.86.208.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 84 ⚡85.8M
+  server: 212.60.154.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 85 ⚡83.3M
+  server: 158.173.196.79
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 86 ⚡82.8M R50
   server: 151.241.173.79
   port: 443
   udp: true
@@ -1537,19 +1056,587 @@ proxies:
     short-id: c0129ed0f372d951
   servername: www.apple.com
   client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 135 ⚡20.0M R44
-  server: 45.92.161.22
-  port: 2053
+- name: 🇩🇪 德国 (Germany) 87 ⚡82.0M R50
+  server: 82.153.62.24
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 88 ⚡81.6M
+  server: 151.241.173.112
+  port: 443
   udp: true
   type: vless
-  uuid: 4b0f681b-16c7-449e-a9f3-e2fda6690633
+  uuid: 1e938e70-de83-4ab3-94dd-7413e5341366
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: ubx6jQMHBeLwEtWjyhliptI9tXMGppiYE2yKO0QqIwo
-    short-id: 4761ff99
-  servername: addons.mozilla.org
+    public-key: v5nETViDgQBMLUaX3SDx785goXpunHLMVTVQ-p-fTEk
+    short-id: 8a8fb1485bee7c6b
+  servername: www.apple.com
   client-fingerprint: random
+- name: 🇩🇪 德国 (Germany) 89 ⚡80.9M
+  server: 87.86.208.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 90 ⚡80.8M
+  server: 158.173.199.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 91 ⚡80.8M R62
+  server: 82.153.62.107
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 92 ⚡80.1M R58
+  server: 82.153.62.116
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 93 ⚡79.7M R51
+  server: 82.153.62.52
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇩🇪 德国 (Germany) 94 ⚡79.5M
+  server: 212.60.154.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 95 ⚡79.2M
+  server: 158.173.196.71
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇩🇪 德国 (Germany) 96 ⚡78.9M R58
+  server: 82.153.62.114
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 97 ⚡78.2M
+  server: 158.173.196.73
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 98 ⚡78.2M R58
+  server: 82.153.62.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 99 ⚡78.0M R58
+  server: 82.153.62.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇩🇪 德国 (Germany) 100 ⚡77.9M R62
+  server: 82.153.62.108
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 101 ⚡77.7M R40
+  server: 144.31.125.60
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9015f0bc-2053-4ca1-9b9b-a018b97b32d2
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SVgtyuD9khylgHuB0treGekxVSHPOS-wPZTNHUf6zj8
+    short-id: 85c86a9863
+  servername: www.intel.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 102 ⚡77.1M
+  server: 158.173.197.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 103 ⚡76.7M
+  server: 104.224.47.183
+  port: 443
+  udp: true
+  type: vless
+  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 104 ⚡76.4M R62
+  server: 82.153.62.106
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇩🇪 德国 (Germany) 105 (机场) ⚡75.8M R55
+  server: 82.153.62.98
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 106 ⚡75.6M
+  server: 158.173.199.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 107 ⚡75.2M
+  server: 212.60.154.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 108 (机场) ⚡75.0M R55
+  server: 82.153.62.99
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 109 ⚡73.8M R58
+  server: 82.153.62.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 110 ⚡73.6M R51
+  server: 82.153.62.54
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 111 ⚡73.2M R51
+  server: 82.153.62.51
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 112 ⚡73.1M
+  server: de-tube-02.wl-hub.stre4m.net
+  port: 443
+  udp: true
+  type: vless
+  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 113 ⚡73.0M R58
+  server: 82.153.62.115
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 114 ⚡72.7M R51
+  server: 82.153.62.53
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 115 ⚡71.4M R58
+  server: 82.153.62.117
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 116 ⚡70.4M
+  server: 87.82.206.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 117 ⚡69.9M
+  server: 87.86.208.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 118 ⚡68.8M
+  server: 104.17.3.81
+  port: 80
+  udp: true
+  type: vless
+  uuid: fdd8f4d0-4500-11ef-8227-1577c1651679
+  network: ws
+  ws-opts:
+    path: /worryfree
+    headers:
+      Host: sg-vless-ws.bypass.id
+- name: 🇩🇪 德国 (Germany) 119 ⚡66.5M R62
+  server: 82.153.62.105
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 120 ⚡66.5M
+  server: 158.173.197.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 121 ⚡65.8M
+  server: 158.173.199.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 122 ⚡63.5M
+  server: 158.173.196.81
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 123 ⚡63.5M
+  server: 158.173.198.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 124 ⚡62.9M R50
+  server: 82.153.62.25
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 125 ⚡62.5M
+  server: 212.60.154.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 126 ⚡62.5M
+  server: 158.173.197.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 127 ⚡59.8M
+  server: 87.86.210.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 128 ⚡58.4M
+  server: 158.173.197.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 129 ⚡58.1M R58
+  server: 82.153.62.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 130 ⚡55.9M R55
+  server: 82.153.62.96
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 131 ⚡54.7M
+  server: 186.241.190.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 132 ⚡54.6M
+  server: 104.224.47.123
+  port: 443
+  udp: true
+  type: vless
+  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 133 ⚡54.5M
+  server: 186.241.190.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 134 ⚡54.4M
+  server: 186.241.190.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 135 ⚡54.2M
+  server: 186.241.190.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 136 ⚡54.2M
+  server: 186.241.190.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 137 ⚡54.1M
+  server: 186.241.190.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇩🇪 德国 (Germany) 138 ⚡54.0M
+  server: 186.241.190.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 139 ⚡53.0M
+  server: 186.241.190.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 140 ⚡40.3M R57
+  server: 141.147.61.235
+  port: 26261
+  udp: true
+  type: vless
+  uuid: 0a66dfee-7f0c-4a19-b2de-ba632facc32e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: w-7Zi8h9ZuTV9WKJdWr5x1HkOQWnrBorOqJIdgNsHRg
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 141 ⚡31.2M R50
+  server: 82.41.162.62
+  port: 443
+  udp: true
+  type: vless
+  uuid: 1b60a0a8-1e24-491e-9445-038a790721af
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 3vKMynzZG8z1lMaqpL92hRDTRqY0nEmG6elLjZt4GFs
+    short-id: 9208a7485c010536
+  servername: 13a9c6t.de3.brisbyne.shop
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -1604,141 +1691,147 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 ⚡319.1M
-  - 🇩🇪 德国 (Germany) 02 ⚡256.8M
-  - 🇩🇪 德国 (Germany) 03 ⚡256.6M R55
-  - 🇩🇪 德国 (Germany) 04 ⚡254.4M
-  - 🇩🇪 德国 (Germany) 05 ⚡252.6M R58
-  - 🇩🇪 德国 (Germany) 06 ⚡238.8M
-  - 🇩🇪 德国 (Germany) 07 ⚡213.5M
-  - 🇩🇪 德国 (Germany) 08 ⚡205.0M R58
-  - 🇩🇪 德国 (Germany) 09 ⚡199.4M
-  - 🇩🇪 德国 (Germany) 10 ⚡190.9M R47
-  - 🇩🇪 德国 (Germany) 11 ⚡190.5M
-  - 🇩🇪 德国 (Germany) 12 ⚡190.1M R58
-  - 🇩🇪 德国 (Germany) 13 ⚡189.4M R47
-  - 🇩🇪 德国 (Germany) 14 ⚡189.1M
-  - 🇩🇪 德国 (Germany) 15 ⚡188.8M
-  - 🇩🇪 德国 (Germany) 16 ⚡185.8M
-  - 🇩🇪 德国 (Germany) 17 ⚡185.7M
-  - 🇩🇪 德国 (Germany) 18 ⚡185.5M R51
-  - 🇩🇪 德国 (Germany) 19 ⚡185.4M
-  - 🇩🇪 德国 (Germany) 20 ⚡183.1M
-  - 🇩🇪 德国 (Germany) 21 ⚡181.4M
-  - 🇩🇪 德国 (Germany) 22 ⚡180.1M
-  - 🇩🇪 德国 (Germany) 23 ⚡178.4M R58
-  - 🇩🇪 德国 (Germany) 24 ⚡176.5M
-  - 🇩🇪 德国 (Germany) 25 ⚡176.3M
-  - 🇩🇪 德国 (Germany) 26 ⚡174.6M
-  - 🇩🇪 德国 (Germany) 27 ⚡172.4M R58
-  - 🇩🇪 德国 (Germany) 28 ⚡172.3M
-  - 🇩🇪 德国 (Germany) 29 ⚡171.7M
-  - 🇩🇪 德国 (Germany) 30 ⚡171.3M
-  - 🇩🇪 德国 (Germany) 31 ⚡170.6M R68
-  - 🇩🇪 德国 (Germany) 32 ⚡169.9M
-  - 🇩🇪 德国 (Germany) 33 ⚡169.2M
-  - 🇩🇪 德国 (Germany) 34 ⚡169.1M
-  - 🇩🇪 德国 (Germany) 35 ⚡168.8M
-  - 🇩🇪 德国 (Germany) 36 ⚡167.4M
-  - 🇩🇪 德国 (Germany) 37 ⚡167.3M
-  - 🇩🇪 德国 (Germany) 38 ⚡167.1M
-  - 🇩🇪 德国 (Germany) 39 ⚡164.5M R58
-  - 🇩🇪 德国 (Germany) 40 (机场) ⚡164.2M R55
-  - 🇩🇪 德国 (Germany) 41 ⚡161.3M R58
-  - 🇩🇪 德国 (Germany) 42 ⚡161.0M
-  - 🇩🇪 德国 (Germany) 43 ⚡157.6M
-  - 🇩🇪 德国 (Germany) 44 ⚡156.3M
-  - 🇩🇪 德国 (Germany) 45 ⚡156.2M
-  - 🇩🇪 德国 (Germany) 46 ⚡153.8M
-  - 🇩🇪 德国 (Germany) 47 ⚡153.2M R58
-  - 🇩🇪 德国 (Germany) 48 ⚡150.3M
-  - 🇩🇪 德国 (Germany) 49 ⚡149.1M
-  - 🇩🇪 德国 (Germany) 50 ⚡148.2M
-  - 🇩🇪 德国 (Germany) 51 ⚡142.4M
-  - 🇩🇪 德国 (Germany) 52 ⚡140.0M
-  - 🇩🇪 德国 (Germany) 53 ⚡139.5M
-  - 🇩🇪 德国 (Germany) 54 ⚡137.6M
-  - 🇩🇪 德国 (Germany) 55 ⚡135.8M
-  - 🇩🇪 德国 (Germany) 56 ⚡133.8M
-  - 🇩🇪 德国 (Germany) 57 ⚡127.1M
-  - 🇩🇪 德国 (Germany) 58 ⚡117.1M
-  - 🇩🇪 德国 (Germany) 59 ⚡113.2M
-  - 🇩🇪 德国 (Germany) 60 ⚡108.0M
-  - 🇩🇪 德国 (Germany) 61 ⚡106.4M
-  - 🇩🇪 德国 (Germany) 62 ⚡100.2M
-  - 🇩🇪 德国 (Germany) 63 ⚡96.7M
-  - 🇩🇪 德国 (Germany) 64 ⚡93.5M
-  - 🇩🇪 德国 (Germany) 65 ⚡92.8M
-  - 🇩🇪 德国 (Germany) 66 ⚡88.5M
-  - 🇩🇪 德国 (Germany) 67 ⚡87.7M
-  - 🇩🇪 德国 (Germany) 68 ⚡86.9M
-  - 🇩🇪 德国 (Germany) 69 ⚡86.3M
-  - 🇩🇪 德国 (Germany) 70 ⚡86.1M
-  - 🇩🇪 德国 (Germany) 71 ⚡85.6M R50
-  - 🇩🇪 德国 (Germany) 72 ⚡85.3M
-  - 🇩🇪 德国 (Germany) 73 ⚡85.1M
-  - 🇩🇪 德国 (Germany) 74 ⚡84.9M
-  - 🇩🇪 德国 (Germany) 75 ⚡84.8M
-  - 🇩🇪 德国 (Germany) 76 ⚡84.0M
-  - 🇩🇪 德国 (Germany) 77 ⚡83.9M
-  - 🇩🇪 德国 (Germany) 78 ⚡83.9M
-  - 🇩🇪 德国 (Germany) 79 ⚡83.6M
-  - 🇩🇪 德国 (Germany) 80 ⚡83.5M
-  - 🇩🇪 德国 (Germany) 81 ⚡83.2M
-  - 🇩🇪 德国 (Germany) 82 ⚡82.2M
-  - 🇩🇪 德国 (Germany) 83 ⚡82.2M
-  - 🇩🇪 德国 (Germany) 84 ⚡81.6M
-  - 🇩🇪 德国 (Germany) 85 ⚡81.0M R48
-  - 🇩🇪 德国 (Germany) 86 ⚡80.8M R56
-  - 🇩🇪 德国 (Germany) 87 ⚡80.6M R40
-  - 🇩🇪 德国 (Germany) 88 ⚡79.1M R62
-  - 🇩🇪 德国 (Germany) 89 ⚡78.6M R62
-  - 🇩🇪 德国 (Germany) 90 ⚡78.5M
-  - 🇩🇪 德国 (Germany) 91 ⚡78.4M
-  - 🇩🇪 德国 (Germany) 92 ⚡78.3M
-  - 🇩🇪 德国 (Germany) 93 ⚡78.2M R50
-  - 🇩🇪 德国 (Germany) 94 ⚡78.2M R48
-  - 🇩🇪 德国 (Germany) 95 ⚡78.0M R56
-  - 🇩🇪 德国 (Germany) 96 ⚡76.5M R50
-  - 🇩🇪 德国 (Germany) 97 ⚡76.3M
-  - 🇩🇪 德国 (Germany) 98 ⚡76.0M
-  - 🇩🇪 德国 (Germany) 99 ⚡75.8M R56
-  - 🇩🇪 德国 (Germany) 100 ⚡75.7M R48
-  - 🇩🇪 德国 (Germany) 101 ⚡73.5M R51
-  - 🇩🇪 德国 (Germany) 102 ⚡73.2M R62
-  - 🇩🇪 德国 (Germany) 103 ⚡72.8M R51
-  - 🇩🇪 德国 (Germany) 104 ⚡72.8M R56
-  - 🇩🇪 德国 (Germany) 105 ⚡72.0M R50
-  - 🇩🇪 德国 (Germany) 106 ⚡71.8M
-  - 🇩🇪 德国 (Germany) 107 ⚡71.7M
-  - 🇩🇪 德国 (Germany) 108 ⚡71.2M
-  - 🇩🇪 德国 (Germany) 109 ⚡70.9M
-  - 🇩🇪 德国 (Germany) 110 ⚡70.6M
-  - 🇩🇪 德国 (Germany) 111 ⚡70.1M R62
-  - 🇩🇪 德国 (Germany) 112 ⚡70.0M R51
-  - 🇩🇪 德国 (Germany) 113 ⚡69.9M R44
-  - 🇩🇪 德国 (Germany) 114 ⚡69.5M
-  - 🇩🇪 德国 (Germany) 115 ⚡67.9M
-  - 🇩🇪 德国 (Germany) 116 ⚡63.6M R44
-  - 🇩🇪 德国 (Germany) 117 ⚡60.6M
-  - 🇩🇪 德国 (Germany) 118 ⚡58.8M R41
-  - 🇩🇪 德国 (Germany) 119 ⚡57.5M
-  - 🇩🇪 德国 (Germany) 120 ⚡56.7M
-  - 🇩🇪 德国 (Germany) 121 ⚡56.6M
-  - 🇩🇪 德国 (Germany) 122 ⚡55.0M
-  - 🇩🇪 德国 (Germany) 123 ⚡54.7M
-  - 🇩🇪 德国 (Germany) 124 ⚡54.5M
-  - 🇩🇪 德国 (Germany) 125 ⚡54.2M
-  - 🇩🇪 德国 (Germany) 126 ⚡53.7M
-  - 🇩🇪 德国 (Germany) 127 ⚡53.3M
-  - 🇩🇪 德国 (Germany) 128 ⚡51.3M
-  - 🇩🇪 德国 (Germany) 129 ⚡50.2M
-  - 🇩🇪 德国 (Germany) 130 ⚡45.1M
-  - 🇩🇪 德国 (Germany) 131 ⚡42.5M R57
-  - 🇩🇪 德国 (Germany) 132 ⚡38.6M R43
-  - 🇩🇪 德国 (Germany) 133 ⚡27.9M R50
-  - 🇩🇪 德国 (Germany) 134 ⚡27.5M R50
-  - 🇩🇪 德国 (Germany) 135 ⚡20.0M R44
+  - 🇩🇪 德国 (Germany) 01 ⚡377.8M R43
+  - 🇩🇪 德国 (Germany) 02 ⚡321.6M
+  - 🇩🇪 德国 (Germany) 03 ⚡283.9M
+  - 🇩🇪 德国 (Germany) 04 ⚡259.4M R50
+  - 🇩🇪 德国 (Germany) 05 ⚡257.2M R48
+  - 🇩🇪 德国 (Germany) 06 ⚡255.6M R56
+  - 🇩🇪 德国 (Germany) 07 ⚡251.8M R48
+  - 🇩🇪 德国 (Germany) 08 ⚡250.8M
+  - 🇩🇪 德国 (Germany) 09 ⚡250.6M
+  - 🇩🇪 德国 (Germany) 10 ⚡250.5M
+  - 🇩🇪 德国 (Germany) 11 ⚡248.3M
+  - 🇩🇪 德国 (Germany) 12 ⚡244.6M
+  - 🇩🇪 德国 (Germany) 13 ⚡241.0M R56
+  - 🇩🇪 德国 (Germany) 14 ⚡240.5M R50
+  - 🇩🇪 德国 (Germany) 15 ⚡234.8M
+  - 🇩🇪 德国 (Germany) 16 ⚡234.5M
+  - 🇩🇪 德国 (Germany) 17 ⚡233.6M R47
+  - 🇩🇪 德国 (Germany) 18 ⚡227.6M
+  - 🇩🇪 德国 (Germany) 19 ⚡226.1M
+  - 🇩🇪 德国 (Germany) 20 ⚡224.5M R56
+  - 🇩🇪 德国 (Germany) 21 ⚡218.0M R47
+  - 🇩🇪 德国 (Germany) 22 ⚡210.4M
+  - 🇩🇪 德国 (Germany) 23 ⚡210.2M R48
+  - 🇩🇪 德国 (Germany) 24 ⚡209.9M R68
+  - 🇩🇪 德国 (Germany) 25 ⚡209.9M
+  - 🇩🇪 德国 (Germany) 26 ⚡203.4M
+  - 🇩🇪 德国 (Germany) 27 ⚡201.1M
+  - 🇩🇪 德国 (Germany) 28 ⚡198.5M
+  - 🇩🇪 德国 (Germany) 29 ⚡194.6M R47
+  - 🇩🇪 德国 (Germany) 30 ⚡188.9M
+  - 🇩🇪 德国 (Germany) 31 ⚡185.1M
+  - 🇩🇪 德国 (Germany) 32 ⚡184.9M
+  - 🇩🇪 德国 (Germany) 33 ⚡179.4M
+  - 🇩🇪 德国 (Germany) 34 ⚡177.8M
+  - 🇩🇪 德国 (Germany) 35 ⚡172.0M R56
+  - 🇩🇪 德国 (Germany) 36 ⚡169.5M
+  - 🇩🇪 德国 (Germany) 37 ⚡169.4M
+  - 🇩🇪 德国 (Germany) 38 ⚡168.9M
+  - 🇩🇪 德国 (Germany) 39 ⚡160.9M
+  - 🇩🇪 德国 (Germany) 40 ⚡152.2M
+  - 🇩🇪 德国 (Germany) 41 ⚡152.0M
+  - 🇩🇪 德国 (Germany) 42 ⚡140.2M
+  - 🇩🇪 德国 (Germany) 43 ⚡140.0M R62
+  - 🇩🇪 德国 (Germany) 44 ⚡136.7M
+  - 🇩🇪 德国 (Germany) 45 ⚡135.8M R67
+  - 🇩🇪 德国 (Germany) 46 ⚡134.9M R43
+  - 🇩🇪 德国 (Germany) 47 ⚡133.4M R44
+  - 🇩🇪 德国 (Germany) 48 ⚡132.4M
+  - 🇩🇪 德国 (Germany) 49 ⚡130.5M
+  - 🇩🇪 德国 (Germany) 50 ⚡112.9M
+  - 🇩🇪 德国 (Germany) 51 ⚡112.2M
+  - 🇩🇪 德国 (Germany) 52 ⚡111.2M
+  - 🇩🇪 德国 (Germany) 53 ⚡110.9M
+  - 🇩🇪 德国 (Germany) 54 ⚡109.7M
+  - 🇩🇪 德国 (Germany) 55 ⚡109.5M
+  - 🇩🇪 德国 (Germany) 56 ⚡109.4M
+  - 🇩🇪 德国 (Germany) 57 ⚡109.3M
+  - 🇩🇪 德国 (Germany) 58 ⚡108.8M
+  - 🇩🇪 德国 (Germany) 59 ⚡107.9M
+  - 🇩🇪 德国 (Germany) 60 ⚡107.8M
+  - 🇩🇪 德国 (Germany) 61 ⚡106.1M
+  - 🇩🇪 德国 (Germany) 62 ⚡105.9M
+  - 🇩🇪 德国 (Germany) 63 ⚡105.9M
+  - 🇩🇪 德国 (Germany) 64 ⚡105.0M
+  - 🇩🇪 德国 (Germany) 65 ⚡104.0M
+  - 🇩🇪 德国 (Germany) 66 ⚡103.5M
+  - 🇩🇪 德国 (Germany) 67 ⚡103.2M
+  - 🇩🇪 德国 (Germany) 68 ⚡102.7M
+  - 🇩🇪 德国 (Germany) 69 ⚡101.4M
+  - 🇩🇪 德国 (Germany) 70 ⚡100.6M
+  - 🇩🇪 德国 (Germany) 71 ⚡97.3M
+  - 🇩🇪 德国 (Germany) 72 ⚡96.6M
+  - 🇩🇪 德国 (Germany) 73 ⚡96.2M
+  - 🇩🇪 德国 (Germany) 74 ⚡94.8M
+  - 🇩🇪 德国 (Germany) 75 ⚡93.8M
+  - 🇩🇪 德国 (Germany) 76 ⚡92.8M
+  - 🇩🇪 德国 (Germany) 77 ⚡90.8M
+  - 🇩🇪 德国 (Germany) 78 ⚡89.3M
+  - 🇩🇪 德国 (Germany) 79 ⚡89.3M R41
+  - 🇩🇪 德国 (Germany) 80 ⚡87.2M
+  - 🇩🇪 德国 (Germany) 81 ⚡86.7M
+  - 🇩🇪 德国 (Germany) 82 ⚡86.6M
+  - 🇩🇪 德国 (Germany) 83 ⚡86.1M
+  - 🇩🇪 德国 (Germany) 84 ⚡85.8M
+  - 🇩🇪 德国 (Germany) 85 ⚡83.3M
+  - 🇩🇪 德国 (Germany) 86 ⚡82.8M R50
+  - 🇩🇪 德国 (Germany) 87 ⚡82.0M R50
+  - 🇩🇪 德国 (Germany) 88 ⚡81.6M
+  - 🇩🇪 德国 (Germany) 89 ⚡80.9M
+  - 🇩🇪 德国 (Germany) 90 ⚡80.8M
+  - 🇩🇪 德国 (Germany) 91 ⚡80.8M R62
+  - 🇩🇪 德国 (Germany) 92 ⚡80.1M R58
+  - 🇩🇪 德国 (Germany) 93 ⚡79.7M R51
+  - 🇩🇪 德国 (Germany) 94 ⚡79.5M
+  - 🇩🇪 德国 (Germany) 95 ⚡79.2M
+  - 🇩🇪 德国 (Germany) 96 ⚡78.9M R58
+  - 🇩🇪 德国 (Germany) 97 ⚡78.2M
+  - 🇩🇪 德国 (Germany) 98 ⚡78.2M R58
+  - 🇩🇪 德国 (Germany) 99 ⚡78.0M R58
+  - 🇩🇪 德国 (Germany) 100 ⚡77.9M R62
+  - 🇩🇪 德国 (Germany) 101 ⚡77.7M R40
+  - 🇩🇪 德国 (Germany) 102 ⚡77.1M
+  - 🇩🇪 德国 (Germany) 103 ⚡76.7M
+  - 🇩🇪 德国 (Germany) 104 ⚡76.4M R62
+  - 🇩🇪 德国 (Germany) 105 (机场) ⚡75.8M R55
+  - 🇩🇪 德国 (Germany) 106 ⚡75.6M
+  - 🇩🇪 德国 (Germany) 107 ⚡75.2M
+  - 🇩🇪 德国 (Germany) 108 (机场) ⚡75.0M R55
+  - 🇩🇪 德国 (Germany) 109 ⚡73.8M R58
+  - 🇩🇪 德国 (Germany) 110 ⚡73.6M R51
+  - 🇩🇪 德国 (Germany) 111 ⚡73.2M R51
+  - 🇩🇪 德国 (Germany) 112 ⚡73.1M
+  - 🇩🇪 德国 (Germany) 113 ⚡73.0M R58
+  - 🇩🇪 德国 (Germany) 114 ⚡72.7M R51
+  - 🇩🇪 德国 (Germany) 115 ⚡71.4M R58
+  - 🇩🇪 德国 (Germany) 116 ⚡70.4M
+  - 🇩🇪 德国 (Germany) 117 ⚡69.9M
+  - 🇩🇪 德国 (Germany) 118 ⚡68.8M
+  - 🇩🇪 德国 (Germany) 119 ⚡66.5M R62
+  - 🇩🇪 德国 (Germany) 120 ⚡66.5M
+  - 🇩🇪 德国 (Germany) 121 ⚡65.8M
+  - 🇩🇪 德国 (Germany) 122 ⚡63.5M
+  - 🇩🇪 德国 (Germany) 123 ⚡63.5M
+  - 🇩🇪 德国 (Germany) 124 ⚡62.9M R50
+  - 🇩🇪 德国 (Germany) 125 ⚡62.5M
+  - 🇩🇪 德国 (Germany) 126 ⚡62.5M
+  - 🇩🇪 德国 (Germany) 127 ⚡59.8M
+  - 🇩🇪 德国 (Germany) 128 ⚡58.4M
+  - 🇩🇪 德国 (Germany) 129 ⚡58.1M R58
+  - 🇩🇪 德国 (Germany) 130 ⚡55.9M R55
+  - 🇩🇪 德国 (Germany) 131 ⚡54.7M
+  - 🇩🇪 德国 (Germany) 132 ⚡54.6M
+  - 🇩🇪 德国 (Germany) 133 ⚡54.5M
+  - 🇩🇪 德国 (Germany) 134 ⚡54.4M
+  - 🇩🇪 德国 (Germany) 135 ⚡54.2M
+  - 🇩🇪 德国 (Germany) 136 ⚡54.2M
+  - 🇩🇪 德国 (Germany) 137 ⚡54.1M
+  - 🇩🇪 德国 (Germany) 138 ⚡54.0M
+  - 🇩🇪 德国 (Germany) 139 ⚡53.0M
+  - 🇩🇪 德国 (Germany) 140 ⚡40.3M R57
+  - 🇩🇪 德国 (Germany) 141 ⚡31.2M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -1838,141 +1931,147 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 ⚡319.1M
-  - 🇩🇪 德国 (Germany) 02 ⚡256.8M
-  - 🇩🇪 德国 (Germany) 03 ⚡256.6M R55
-  - 🇩🇪 德国 (Germany) 04 ⚡254.4M
-  - 🇩🇪 德国 (Germany) 05 ⚡252.6M R58
-  - 🇩🇪 德国 (Germany) 06 ⚡238.8M
-  - 🇩🇪 德国 (Germany) 07 ⚡213.5M
-  - 🇩🇪 德国 (Germany) 08 ⚡205.0M R58
-  - 🇩🇪 德国 (Germany) 09 ⚡199.4M
-  - 🇩🇪 德国 (Germany) 10 ⚡190.9M R47
-  - 🇩🇪 德国 (Germany) 11 ⚡190.5M
-  - 🇩🇪 德国 (Germany) 12 ⚡190.1M R58
-  - 🇩🇪 德国 (Germany) 13 ⚡189.4M R47
-  - 🇩🇪 德国 (Germany) 14 ⚡189.1M
-  - 🇩🇪 德国 (Germany) 15 ⚡188.8M
-  - 🇩🇪 德国 (Germany) 16 ⚡185.8M
-  - 🇩🇪 德国 (Germany) 17 ⚡185.7M
-  - 🇩🇪 德国 (Germany) 18 ⚡185.5M R51
-  - 🇩🇪 德国 (Germany) 19 ⚡185.4M
-  - 🇩🇪 德国 (Germany) 20 ⚡183.1M
-  - 🇩🇪 德国 (Germany) 21 ⚡181.4M
-  - 🇩🇪 德国 (Germany) 22 ⚡180.1M
-  - 🇩🇪 德国 (Germany) 23 ⚡178.4M R58
-  - 🇩🇪 德国 (Germany) 24 ⚡176.5M
-  - 🇩🇪 德国 (Germany) 25 ⚡176.3M
-  - 🇩🇪 德国 (Germany) 26 ⚡174.6M
-  - 🇩🇪 德国 (Germany) 27 ⚡172.4M R58
-  - 🇩🇪 德国 (Germany) 28 ⚡172.3M
-  - 🇩🇪 德国 (Germany) 29 ⚡171.7M
-  - 🇩🇪 德国 (Germany) 30 ⚡171.3M
-  - 🇩🇪 德国 (Germany) 31 ⚡170.6M R68
-  - 🇩🇪 德国 (Germany) 32 ⚡169.9M
-  - 🇩🇪 德国 (Germany) 33 ⚡169.2M
-  - 🇩🇪 德国 (Germany) 34 ⚡169.1M
-  - 🇩🇪 德国 (Germany) 35 ⚡168.8M
-  - 🇩🇪 德国 (Germany) 36 ⚡167.4M
-  - 🇩🇪 德国 (Germany) 37 ⚡167.3M
-  - 🇩🇪 德国 (Germany) 38 ⚡167.1M
-  - 🇩🇪 德国 (Germany) 39 ⚡164.5M R58
-  - 🇩🇪 德国 (Germany) 40 (机场) ⚡164.2M R55
-  - 🇩🇪 德国 (Germany) 41 ⚡161.3M R58
-  - 🇩🇪 德国 (Germany) 42 ⚡161.0M
-  - 🇩🇪 德国 (Germany) 43 ⚡157.6M
-  - 🇩🇪 德国 (Germany) 44 ⚡156.3M
-  - 🇩🇪 德国 (Germany) 45 ⚡156.2M
-  - 🇩🇪 德国 (Germany) 46 ⚡153.8M
-  - 🇩🇪 德国 (Germany) 47 ⚡153.2M R58
-  - 🇩🇪 德国 (Germany) 48 ⚡150.3M
-  - 🇩🇪 德国 (Germany) 49 ⚡149.1M
-  - 🇩🇪 德国 (Germany) 50 ⚡148.2M
-  - 🇩🇪 德国 (Germany) 51 ⚡142.4M
-  - 🇩🇪 德国 (Germany) 52 ⚡140.0M
-  - 🇩🇪 德国 (Germany) 53 ⚡139.5M
-  - 🇩🇪 德国 (Germany) 54 ⚡137.6M
-  - 🇩🇪 德国 (Germany) 55 ⚡135.8M
-  - 🇩🇪 德国 (Germany) 56 ⚡133.8M
-  - 🇩🇪 德国 (Germany) 57 ⚡127.1M
-  - 🇩🇪 德国 (Germany) 58 ⚡117.1M
-  - 🇩🇪 德国 (Germany) 59 ⚡113.2M
-  - 🇩🇪 德国 (Germany) 60 ⚡108.0M
-  - 🇩🇪 德国 (Germany) 61 ⚡106.4M
-  - 🇩🇪 德国 (Germany) 62 ⚡100.2M
-  - 🇩🇪 德国 (Germany) 63 ⚡96.7M
-  - 🇩🇪 德国 (Germany) 64 ⚡93.5M
-  - 🇩🇪 德国 (Germany) 65 ⚡92.8M
-  - 🇩🇪 德国 (Germany) 66 ⚡88.5M
-  - 🇩🇪 德国 (Germany) 67 ⚡87.7M
-  - 🇩🇪 德国 (Germany) 68 ⚡86.9M
-  - 🇩🇪 德国 (Germany) 69 ⚡86.3M
-  - 🇩🇪 德国 (Germany) 70 ⚡86.1M
-  - 🇩🇪 德国 (Germany) 71 ⚡85.6M R50
-  - 🇩🇪 德国 (Germany) 72 ⚡85.3M
-  - 🇩🇪 德国 (Germany) 73 ⚡85.1M
-  - 🇩🇪 德国 (Germany) 74 ⚡84.9M
-  - 🇩🇪 德国 (Germany) 75 ⚡84.8M
-  - 🇩🇪 德国 (Germany) 76 ⚡84.0M
-  - 🇩🇪 德国 (Germany) 77 ⚡83.9M
-  - 🇩🇪 德国 (Germany) 78 ⚡83.9M
-  - 🇩🇪 德国 (Germany) 79 ⚡83.6M
-  - 🇩🇪 德国 (Germany) 80 ⚡83.5M
-  - 🇩🇪 德国 (Germany) 81 ⚡83.2M
-  - 🇩🇪 德国 (Germany) 82 ⚡82.2M
-  - 🇩🇪 德国 (Germany) 83 ⚡82.2M
-  - 🇩🇪 德国 (Germany) 84 ⚡81.6M
-  - 🇩🇪 德国 (Germany) 85 ⚡81.0M R48
-  - 🇩🇪 德国 (Germany) 86 ⚡80.8M R56
-  - 🇩🇪 德国 (Germany) 87 ⚡80.6M R40
-  - 🇩🇪 德国 (Germany) 88 ⚡79.1M R62
-  - 🇩🇪 德国 (Germany) 89 ⚡78.6M R62
-  - 🇩🇪 德国 (Germany) 90 ⚡78.5M
-  - 🇩🇪 德国 (Germany) 91 ⚡78.4M
-  - 🇩🇪 德国 (Germany) 92 ⚡78.3M
-  - 🇩🇪 德国 (Germany) 93 ⚡78.2M R50
-  - 🇩🇪 德国 (Germany) 94 ⚡78.2M R48
-  - 🇩🇪 德国 (Germany) 95 ⚡78.0M R56
-  - 🇩🇪 德国 (Germany) 96 ⚡76.5M R50
-  - 🇩🇪 德国 (Germany) 97 ⚡76.3M
-  - 🇩🇪 德国 (Germany) 98 ⚡76.0M
-  - 🇩🇪 德国 (Germany) 99 ⚡75.8M R56
-  - 🇩🇪 德国 (Germany) 100 ⚡75.7M R48
-  - 🇩🇪 德国 (Germany) 101 ⚡73.5M R51
-  - 🇩🇪 德国 (Germany) 102 ⚡73.2M R62
-  - 🇩🇪 德国 (Germany) 103 ⚡72.8M R51
-  - 🇩🇪 德国 (Germany) 104 ⚡72.8M R56
-  - 🇩🇪 德国 (Germany) 105 ⚡72.0M R50
-  - 🇩🇪 德国 (Germany) 106 ⚡71.8M
-  - 🇩🇪 德国 (Germany) 107 ⚡71.7M
-  - 🇩🇪 德国 (Germany) 108 ⚡71.2M
-  - 🇩🇪 德国 (Germany) 109 ⚡70.9M
-  - 🇩🇪 德国 (Germany) 110 ⚡70.6M
-  - 🇩🇪 德国 (Germany) 111 ⚡70.1M R62
-  - 🇩🇪 德国 (Germany) 112 ⚡70.0M R51
-  - 🇩🇪 德国 (Germany) 113 ⚡69.9M R44
-  - 🇩🇪 德国 (Germany) 114 ⚡69.5M
-  - 🇩🇪 德国 (Germany) 115 ⚡67.9M
-  - 🇩🇪 德国 (Germany) 116 ⚡63.6M R44
-  - 🇩🇪 德国 (Germany) 117 ⚡60.6M
-  - 🇩🇪 德国 (Germany) 118 ⚡58.8M R41
-  - 🇩🇪 德国 (Germany) 119 ⚡57.5M
-  - 🇩🇪 德国 (Germany) 120 ⚡56.7M
-  - 🇩🇪 德国 (Germany) 121 ⚡56.6M
-  - 🇩🇪 德国 (Germany) 122 ⚡55.0M
-  - 🇩🇪 德国 (Germany) 123 ⚡54.7M
-  - 🇩🇪 德国 (Germany) 124 ⚡54.5M
-  - 🇩🇪 德国 (Germany) 125 ⚡54.2M
-  - 🇩🇪 德国 (Germany) 126 ⚡53.7M
-  - 🇩🇪 德国 (Germany) 127 ⚡53.3M
-  - 🇩🇪 德国 (Germany) 128 ⚡51.3M
-  - 🇩🇪 德国 (Germany) 129 ⚡50.2M
-  - 🇩🇪 德国 (Germany) 130 ⚡45.1M
-  - 🇩🇪 德国 (Germany) 131 ⚡42.5M R57
-  - 🇩🇪 德国 (Germany) 132 ⚡38.6M R43
-  - 🇩🇪 德国 (Germany) 133 ⚡27.9M R50
-  - 🇩🇪 德国 (Germany) 134 ⚡27.5M R50
-  - 🇩🇪 德国 (Germany) 135 ⚡20.0M R44
+  - 🇩🇪 德国 (Germany) 01 ⚡377.8M R43
+  - 🇩🇪 德国 (Germany) 02 ⚡321.6M
+  - 🇩🇪 德国 (Germany) 03 ⚡283.9M
+  - 🇩🇪 德国 (Germany) 04 ⚡259.4M R50
+  - 🇩🇪 德国 (Germany) 05 ⚡257.2M R48
+  - 🇩🇪 德国 (Germany) 06 ⚡255.6M R56
+  - 🇩🇪 德国 (Germany) 07 ⚡251.8M R48
+  - 🇩🇪 德国 (Germany) 08 ⚡250.8M
+  - 🇩🇪 德国 (Germany) 09 ⚡250.6M
+  - 🇩🇪 德国 (Germany) 10 ⚡250.5M
+  - 🇩🇪 德国 (Germany) 11 ⚡248.3M
+  - 🇩🇪 德国 (Germany) 12 ⚡244.6M
+  - 🇩🇪 德国 (Germany) 13 ⚡241.0M R56
+  - 🇩🇪 德国 (Germany) 14 ⚡240.5M R50
+  - 🇩🇪 德国 (Germany) 15 ⚡234.8M
+  - 🇩🇪 德国 (Germany) 16 ⚡234.5M
+  - 🇩🇪 德国 (Germany) 17 ⚡233.6M R47
+  - 🇩🇪 德国 (Germany) 18 ⚡227.6M
+  - 🇩🇪 德国 (Germany) 19 ⚡226.1M
+  - 🇩🇪 德国 (Germany) 20 ⚡224.5M R56
+  - 🇩🇪 德国 (Germany) 21 ⚡218.0M R47
+  - 🇩🇪 德国 (Germany) 22 ⚡210.4M
+  - 🇩🇪 德国 (Germany) 23 ⚡210.2M R48
+  - 🇩🇪 德国 (Germany) 24 ⚡209.9M R68
+  - 🇩🇪 德国 (Germany) 25 ⚡209.9M
+  - 🇩🇪 德国 (Germany) 26 ⚡203.4M
+  - 🇩🇪 德国 (Germany) 27 ⚡201.1M
+  - 🇩🇪 德国 (Germany) 28 ⚡198.5M
+  - 🇩🇪 德国 (Germany) 29 ⚡194.6M R47
+  - 🇩🇪 德国 (Germany) 30 ⚡188.9M
+  - 🇩🇪 德国 (Germany) 31 ⚡185.1M
+  - 🇩🇪 德国 (Germany) 32 ⚡184.9M
+  - 🇩🇪 德国 (Germany) 33 ⚡179.4M
+  - 🇩🇪 德国 (Germany) 34 ⚡177.8M
+  - 🇩🇪 德国 (Germany) 35 ⚡172.0M R56
+  - 🇩🇪 德国 (Germany) 36 ⚡169.5M
+  - 🇩🇪 德国 (Germany) 37 ⚡169.4M
+  - 🇩🇪 德国 (Germany) 38 ⚡168.9M
+  - 🇩🇪 德国 (Germany) 39 ⚡160.9M
+  - 🇩🇪 德国 (Germany) 40 ⚡152.2M
+  - 🇩🇪 德国 (Germany) 41 ⚡152.0M
+  - 🇩🇪 德国 (Germany) 42 ⚡140.2M
+  - 🇩🇪 德国 (Germany) 43 ⚡140.0M R62
+  - 🇩🇪 德国 (Germany) 44 ⚡136.7M
+  - 🇩🇪 德国 (Germany) 45 ⚡135.8M R67
+  - 🇩🇪 德国 (Germany) 46 ⚡134.9M R43
+  - 🇩🇪 德国 (Germany) 47 ⚡133.4M R44
+  - 🇩🇪 德国 (Germany) 48 ⚡132.4M
+  - 🇩🇪 德国 (Germany) 49 ⚡130.5M
+  - 🇩🇪 德国 (Germany) 50 ⚡112.9M
+  - 🇩🇪 德国 (Germany) 51 ⚡112.2M
+  - 🇩🇪 德国 (Germany) 52 ⚡111.2M
+  - 🇩🇪 德国 (Germany) 53 ⚡110.9M
+  - 🇩🇪 德国 (Germany) 54 ⚡109.7M
+  - 🇩🇪 德国 (Germany) 55 ⚡109.5M
+  - 🇩🇪 德国 (Germany) 56 ⚡109.4M
+  - 🇩🇪 德国 (Germany) 57 ⚡109.3M
+  - 🇩🇪 德国 (Germany) 58 ⚡108.8M
+  - 🇩🇪 德国 (Germany) 59 ⚡107.9M
+  - 🇩🇪 德国 (Germany) 60 ⚡107.8M
+  - 🇩🇪 德国 (Germany) 61 ⚡106.1M
+  - 🇩🇪 德国 (Germany) 62 ⚡105.9M
+  - 🇩🇪 德国 (Germany) 63 ⚡105.9M
+  - 🇩🇪 德国 (Germany) 64 ⚡105.0M
+  - 🇩🇪 德国 (Germany) 65 ⚡104.0M
+  - 🇩🇪 德国 (Germany) 66 ⚡103.5M
+  - 🇩🇪 德国 (Germany) 67 ⚡103.2M
+  - 🇩🇪 德国 (Germany) 68 ⚡102.7M
+  - 🇩🇪 德国 (Germany) 69 ⚡101.4M
+  - 🇩🇪 德国 (Germany) 70 ⚡100.6M
+  - 🇩🇪 德国 (Germany) 71 ⚡97.3M
+  - 🇩🇪 德国 (Germany) 72 ⚡96.6M
+  - 🇩🇪 德国 (Germany) 73 ⚡96.2M
+  - 🇩🇪 德国 (Germany) 74 ⚡94.8M
+  - 🇩🇪 德国 (Germany) 75 ⚡93.8M
+  - 🇩🇪 德国 (Germany) 76 ⚡92.8M
+  - 🇩🇪 德国 (Germany) 77 ⚡90.8M
+  - 🇩🇪 德国 (Germany) 78 ⚡89.3M
+  - 🇩🇪 德国 (Germany) 79 ⚡89.3M R41
+  - 🇩🇪 德国 (Germany) 80 ⚡87.2M
+  - 🇩🇪 德国 (Germany) 81 ⚡86.7M
+  - 🇩🇪 德国 (Germany) 82 ⚡86.6M
+  - 🇩🇪 德国 (Germany) 83 ⚡86.1M
+  - 🇩🇪 德国 (Germany) 84 ⚡85.8M
+  - 🇩🇪 德国 (Germany) 85 ⚡83.3M
+  - 🇩🇪 德国 (Germany) 86 ⚡82.8M R50
+  - 🇩🇪 德国 (Germany) 87 ⚡82.0M R50
+  - 🇩🇪 德国 (Germany) 88 ⚡81.6M
+  - 🇩🇪 德国 (Germany) 89 ⚡80.9M
+  - 🇩🇪 德国 (Germany) 90 ⚡80.8M
+  - 🇩🇪 德国 (Germany) 91 ⚡80.8M R62
+  - 🇩🇪 德国 (Germany) 92 ⚡80.1M R58
+  - 🇩🇪 德国 (Germany) 93 ⚡79.7M R51
+  - 🇩🇪 德国 (Germany) 94 ⚡79.5M
+  - 🇩🇪 德国 (Germany) 95 ⚡79.2M
+  - 🇩🇪 德国 (Germany) 96 ⚡78.9M R58
+  - 🇩🇪 德国 (Germany) 97 ⚡78.2M
+  - 🇩🇪 德国 (Germany) 98 ⚡78.2M R58
+  - 🇩🇪 德国 (Germany) 99 ⚡78.0M R58
+  - 🇩🇪 德国 (Germany) 100 ⚡77.9M R62
+  - 🇩🇪 德国 (Germany) 101 ⚡77.7M R40
+  - 🇩🇪 德国 (Germany) 102 ⚡77.1M
+  - 🇩🇪 德国 (Germany) 103 ⚡76.7M
+  - 🇩🇪 德国 (Germany) 104 ⚡76.4M R62
+  - 🇩🇪 德国 (Germany) 105 (机场) ⚡75.8M R55
+  - 🇩🇪 德国 (Germany) 106 ⚡75.6M
+  - 🇩🇪 德国 (Germany) 107 ⚡75.2M
+  - 🇩🇪 德国 (Germany) 108 (机场) ⚡75.0M R55
+  - 🇩🇪 德国 (Germany) 109 ⚡73.8M R58
+  - 🇩🇪 德国 (Germany) 110 ⚡73.6M R51
+  - 🇩🇪 德国 (Germany) 111 ⚡73.2M R51
+  - 🇩🇪 德国 (Germany) 112 ⚡73.1M
+  - 🇩🇪 德国 (Germany) 113 ⚡73.0M R58
+  - 🇩🇪 德国 (Germany) 114 ⚡72.7M R51
+  - 🇩🇪 德国 (Germany) 115 ⚡71.4M R58
+  - 🇩🇪 德国 (Germany) 116 ⚡70.4M
+  - 🇩🇪 德国 (Germany) 117 ⚡69.9M
+  - 🇩🇪 德国 (Germany) 118 ⚡68.8M
+  - 🇩🇪 德国 (Germany) 119 ⚡66.5M R62
+  - 🇩🇪 德国 (Germany) 120 ⚡66.5M
+  - 🇩🇪 德国 (Germany) 121 ⚡65.8M
+  - 🇩🇪 德国 (Germany) 122 ⚡63.5M
+  - 🇩🇪 德国 (Germany) 123 ⚡63.5M
+  - 🇩🇪 德国 (Germany) 124 ⚡62.9M R50
+  - 🇩🇪 德国 (Germany) 125 ⚡62.5M
+  - 🇩🇪 德国 (Germany) 126 ⚡62.5M
+  - 🇩🇪 德国 (Germany) 127 ⚡59.8M
+  - 🇩🇪 德国 (Germany) 128 ⚡58.4M
+  - 🇩🇪 德国 (Germany) 129 ⚡58.1M R58
+  - 🇩🇪 德国 (Germany) 130 ⚡55.9M R55
+  - 🇩🇪 德国 (Germany) 131 ⚡54.7M
+  - 🇩🇪 德国 (Germany) 132 ⚡54.6M
+  - 🇩🇪 德国 (Germany) 133 ⚡54.5M
+  - 🇩🇪 德国 (Germany) 134 ⚡54.4M
+  - 🇩🇪 德国 (Germany) 135 ⚡54.2M
+  - 🇩🇪 德国 (Germany) 136 ⚡54.2M
+  - 🇩🇪 德国 (Germany) 137 ⚡54.1M
+  - 🇩🇪 德国 (Germany) 138 ⚡54.0M
+  - 🇩🇪 德国 (Germany) 139 ⚡53.0M
+  - 🇩🇪 德国 (Germany) 140 ⚡40.3M R57
+  - 🇩🇪 德国 (Germany) 141 ⚡31.2M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -1986,141 +2085,147 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 ⚡319.1M
-  - 🇩🇪 德国 (Germany) 02 ⚡256.8M
-  - 🇩🇪 德国 (Germany) 03 ⚡256.6M R55
-  - 🇩🇪 德国 (Germany) 04 ⚡254.4M
-  - 🇩🇪 德国 (Germany) 05 ⚡252.6M R58
-  - 🇩🇪 德国 (Germany) 06 ⚡238.8M
-  - 🇩🇪 德国 (Germany) 07 ⚡213.5M
-  - 🇩🇪 德国 (Germany) 08 ⚡205.0M R58
-  - 🇩🇪 德国 (Germany) 09 ⚡199.4M
-  - 🇩🇪 德国 (Germany) 10 ⚡190.9M R47
-  - 🇩🇪 德国 (Germany) 11 ⚡190.5M
-  - 🇩🇪 德国 (Germany) 12 ⚡190.1M R58
-  - 🇩🇪 德国 (Germany) 13 ⚡189.4M R47
-  - 🇩🇪 德国 (Germany) 14 ⚡189.1M
-  - 🇩🇪 德国 (Germany) 15 ⚡188.8M
-  - 🇩🇪 德国 (Germany) 16 ⚡185.8M
-  - 🇩🇪 德国 (Germany) 17 ⚡185.7M
-  - 🇩🇪 德国 (Germany) 18 ⚡185.5M R51
-  - 🇩🇪 德国 (Germany) 19 ⚡185.4M
-  - 🇩🇪 德国 (Germany) 20 ⚡183.1M
-  - 🇩🇪 德国 (Germany) 21 ⚡181.4M
-  - 🇩🇪 德国 (Germany) 22 ⚡180.1M
-  - 🇩🇪 德国 (Germany) 23 ⚡178.4M R58
-  - 🇩🇪 德国 (Germany) 24 ⚡176.5M
-  - 🇩🇪 德国 (Germany) 25 ⚡176.3M
-  - 🇩🇪 德国 (Germany) 26 ⚡174.6M
-  - 🇩🇪 德国 (Germany) 27 ⚡172.4M R58
-  - 🇩🇪 德国 (Germany) 28 ⚡172.3M
-  - 🇩🇪 德国 (Germany) 29 ⚡171.7M
-  - 🇩🇪 德国 (Germany) 30 ⚡171.3M
-  - 🇩🇪 德国 (Germany) 31 ⚡170.6M R68
-  - 🇩🇪 德国 (Germany) 32 ⚡169.9M
-  - 🇩🇪 德国 (Germany) 33 ⚡169.2M
-  - 🇩🇪 德国 (Germany) 34 ⚡169.1M
-  - 🇩🇪 德国 (Germany) 35 ⚡168.8M
-  - 🇩🇪 德国 (Germany) 36 ⚡167.4M
-  - 🇩🇪 德国 (Germany) 37 ⚡167.3M
-  - 🇩🇪 德国 (Germany) 38 ⚡167.1M
-  - 🇩🇪 德国 (Germany) 39 ⚡164.5M R58
-  - 🇩🇪 德国 (Germany) 40 (机场) ⚡164.2M R55
-  - 🇩🇪 德国 (Germany) 41 ⚡161.3M R58
-  - 🇩🇪 德国 (Germany) 42 ⚡161.0M
-  - 🇩🇪 德国 (Germany) 43 ⚡157.6M
-  - 🇩🇪 德国 (Germany) 44 ⚡156.3M
-  - 🇩🇪 德国 (Germany) 45 ⚡156.2M
-  - 🇩🇪 德国 (Germany) 46 ⚡153.8M
-  - 🇩🇪 德国 (Germany) 47 ⚡153.2M R58
-  - 🇩🇪 德国 (Germany) 48 ⚡150.3M
-  - 🇩🇪 德国 (Germany) 49 ⚡149.1M
-  - 🇩🇪 德国 (Germany) 50 ⚡148.2M
-  - 🇩🇪 德国 (Germany) 51 ⚡142.4M
-  - 🇩🇪 德国 (Germany) 52 ⚡140.0M
-  - 🇩🇪 德国 (Germany) 53 ⚡139.5M
-  - 🇩🇪 德国 (Germany) 54 ⚡137.6M
-  - 🇩🇪 德国 (Germany) 55 ⚡135.8M
-  - 🇩🇪 德国 (Germany) 56 ⚡133.8M
-  - 🇩🇪 德国 (Germany) 57 ⚡127.1M
-  - 🇩🇪 德国 (Germany) 58 ⚡117.1M
-  - 🇩🇪 德国 (Germany) 59 ⚡113.2M
-  - 🇩🇪 德国 (Germany) 60 ⚡108.0M
-  - 🇩🇪 德国 (Germany) 61 ⚡106.4M
-  - 🇩🇪 德国 (Germany) 62 ⚡100.2M
-  - 🇩🇪 德国 (Germany) 63 ⚡96.7M
-  - 🇩🇪 德国 (Germany) 64 ⚡93.5M
-  - 🇩🇪 德国 (Germany) 65 ⚡92.8M
-  - 🇩🇪 德国 (Germany) 66 ⚡88.5M
-  - 🇩🇪 德国 (Germany) 67 ⚡87.7M
-  - 🇩🇪 德国 (Germany) 68 ⚡86.9M
-  - 🇩🇪 德国 (Germany) 69 ⚡86.3M
-  - 🇩🇪 德国 (Germany) 70 ⚡86.1M
-  - 🇩🇪 德国 (Germany) 71 ⚡85.6M R50
-  - 🇩🇪 德国 (Germany) 72 ⚡85.3M
-  - 🇩🇪 德国 (Germany) 73 ⚡85.1M
-  - 🇩🇪 德国 (Germany) 74 ⚡84.9M
-  - 🇩🇪 德国 (Germany) 75 ⚡84.8M
-  - 🇩🇪 德国 (Germany) 76 ⚡84.0M
-  - 🇩🇪 德国 (Germany) 77 ⚡83.9M
-  - 🇩🇪 德国 (Germany) 78 ⚡83.9M
-  - 🇩🇪 德国 (Germany) 79 ⚡83.6M
-  - 🇩🇪 德国 (Germany) 80 ⚡83.5M
-  - 🇩🇪 德国 (Germany) 81 ⚡83.2M
-  - 🇩🇪 德国 (Germany) 82 ⚡82.2M
-  - 🇩🇪 德国 (Germany) 83 ⚡82.2M
-  - 🇩🇪 德国 (Germany) 84 ⚡81.6M
-  - 🇩🇪 德国 (Germany) 85 ⚡81.0M R48
-  - 🇩🇪 德国 (Germany) 86 ⚡80.8M R56
-  - 🇩🇪 德国 (Germany) 87 ⚡80.6M R40
-  - 🇩🇪 德国 (Germany) 88 ⚡79.1M R62
-  - 🇩🇪 德国 (Germany) 89 ⚡78.6M R62
-  - 🇩🇪 德国 (Germany) 90 ⚡78.5M
-  - 🇩🇪 德国 (Germany) 91 ⚡78.4M
-  - 🇩🇪 德国 (Germany) 92 ⚡78.3M
-  - 🇩🇪 德国 (Germany) 93 ⚡78.2M R50
-  - 🇩🇪 德国 (Germany) 94 ⚡78.2M R48
-  - 🇩🇪 德国 (Germany) 95 ⚡78.0M R56
-  - 🇩🇪 德国 (Germany) 96 ⚡76.5M R50
-  - 🇩🇪 德国 (Germany) 97 ⚡76.3M
-  - 🇩🇪 德国 (Germany) 98 ⚡76.0M
-  - 🇩🇪 德国 (Germany) 99 ⚡75.8M R56
-  - 🇩🇪 德国 (Germany) 100 ⚡75.7M R48
-  - 🇩🇪 德国 (Germany) 101 ⚡73.5M R51
-  - 🇩🇪 德国 (Germany) 102 ⚡73.2M R62
-  - 🇩🇪 德国 (Germany) 103 ⚡72.8M R51
-  - 🇩🇪 德国 (Germany) 104 ⚡72.8M R56
-  - 🇩🇪 德国 (Germany) 105 ⚡72.0M R50
-  - 🇩🇪 德国 (Germany) 106 ⚡71.8M
-  - 🇩🇪 德国 (Germany) 107 ⚡71.7M
-  - 🇩🇪 德国 (Germany) 108 ⚡71.2M
-  - 🇩🇪 德国 (Germany) 109 ⚡70.9M
-  - 🇩🇪 德国 (Germany) 110 ⚡70.6M
-  - 🇩🇪 德国 (Germany) 111 ⚡70.1M R62
-  - 🇩🇪 德国 (Germany) 112 ⚡70.0M R51
-  - 🇩🇪 德国 (Germany) 113 ⚡69.9M R44
-  - 🇩🇪 德国 (Germany) 114 ⚡69.5M
-  - 🇩🇪 德国 (Germany) 115 ⚡67.9M
-  - 🇩🇪 德国 (Germany) 116 ⚡63.6M R44
-  - 🇩🇪 德国 (Germany) 117 ⚡60.6M
-  - 🇩🇪 德国 (Germany) 118 ⚡58.8M R41
-  - 🇩🇪 德国 (Germany) 119 ⚡57.5M
-  - 🇩🇪 德国 (Germany) 120 ⚡56.7M
-  - 🇩🇪 德国 (Germany) 121 ⚡56.6M
-  - 🇩🇪 德国 (Germany) 122 ⚡55.0M
-  - 🇩🇪 德国 (Germany) 123 ⚡54.7M
-  - 🇩🇪 德国 (Germany) 124 ⚡54.5M
-  - 🇩🇪 德国 (Germany) 125 ⚡54.2M
-  - 🇩🇪 德国 (Germany) 126 ⚡53.7M
-  - 🇩🇪 德国 (Germany) 127 ⚡53.3M
-  - 🇩🇪 德国 (Germany) 128 ⚡51.3M
-  - 🇩🇪 德国 (Germany) 129 ⚡50.2M
-  - 🇩🇪 德国 (Germany) 130 ⚡45.1M
-  - 🇩🇪 德国 (Germany) 131 ⚡42.5M R57
-  - 🇩🇪 德国 (Germany) 132 ⚡38.6M R43
-  - 🇩🇪 德国 (Germany) 133 ⚡27.9M R50
-  - 🇩🇪 德国 (Germany) 134 ⚡27.5M R50
-  - 🇩🇪 德国 (Germany) 135 ⚡20.0M R44
+  - 🇩🇪 德国 (Germany) 01 ⚡377.8M R43
+  - 🇩🇪 德国 (Germany) 02 ⚡321.6M
+  - 🇩🇪 德国 (Germany) 03 ⚡283.9M
+  - 🇩🇪 德国 (Germany) 04 ⚡259.4M R50
+  - 🇩🇪 德国 (Germany) 05 ⚡257.2M R48
+  - 🇩🇪 德国 (Germany) 06 ⚡255.6M R56
+  - 🇩🇪 德国 (Germany) 07 ⚡251.8M R48
+  - 🇩🇪 德国 (Germany) 08 ⚡250.8M
+  - 🇩🇪 德国 (Germany) 09 ⚡250.6M
+  - 🇩🇪 德国 (Germany) 10 ⚡250.5M
+  - 🇩🇪 德国 (Germany) 11 ⚡248.3M
+  - 🇩🇪 德国 (Germany) 12 ⚡244.6M
+  - 🇩🇪 德国 (Germany) 13 ⚡241.0M R56
+  - 🇩🇪 德国 (Germany) 14 ⚡240.5M R50
+  - 🇩🇪 德国 (Germany) 15 ⚡234.8M
+  - 🇩🇪 德国 (Germany) 16 ⚡234.5M
+  - 🇩🇪 德国 (Germany) 17 ⚡233.6M R47
+  - 🇩🇪 德国 (Germany) 18 ⚡227.6M
+  - 🇩🇪 德国 (Germany) 19 ⚡226.1M
+  - 🇩🇪 德国 (Germany) 20 ⚡224.5M R56
+  - 🇩🇪 德国 (Germany) 21 ⚡218.0M R47
+  - 🇩🇪 德国 (Germany) 22 ⚡210.4M
+  - 🇩🇪 德国 (Germany) 23 ⚡210.2M R48
+  - 🇩🇪 德国 (Germany) 24 ⚡209.9M R68
+  - 🇩🇪 德国 (Germany) 25 ⚡209.9M
+  - 🇩🇪 德国 (Germany) 26 ⚡203.4M
+  - 🇩🇪 德国 (Germany) 27 ⚡201.1M
+  - 🇩🇪 德国 (Germany) 28 ⚡198.5M
+  - 🇩🇪 德国 (Germany) 29 ⚡194.6M R47
+  - 🇩🇪 德国 (Germany) 30 ⚡188.9M
+  - 🇩🇪 德国 (Germany) 31 ⚡185.1M
+  - 🇩🇪 德国 (Germany) 32 ⚡184.9M
+  - 🇩🇪 德国 (Germany) 33 ⚡179.4M
+  - 🇩🇪 德国 (Germany) 34 ⚡177.8M
+  - 🇩🇪 德国 (Germany) 35 ⚡172.0M R56
+  - 🇩🇪 德国 (Germany) 36 ⚡169.5M
+  - 🇩🇪 德国 (Germany) 37 ⚡169.4M
+  - 🇩🇪 德国 (Germany) 38 ⚡168.9M
+  - 🇩🇪 德国 (Germany) 39 ⚡160.9M
+  - 🇩🇪 德国 (Germany) 40 ⚡152.2M
+  - 🇩🇪 德国 (Germany) 41 ⚡152.0M
+  - 🇩🇪 德国 (Germany) 42 ⚡140.2M
+  - 🇩🇪 德国 (Germany) 43 ⚡140.0M R62
+  - 🇩🇪 德国 (Germany) 44 ⚡136.7M
+  - 🇩🇪 德国 (Germany) 45 ⚡135.8M R67
+  - 🇩🇪 德国 (Germany) 46 ⚡134.9M R43
+  - 🇩🇪 德国 (Germany) 47 ⚡133.4M R44
+  - 🇩🇪 德国 (Germany) 48 ⚡132.4M
+  - 🇩🇪 德国 (Germany) 49 ⚡130.5M
+  - 🇩🇪 德国 (Germany) 50 ⚡112.9M
+  - 🇩🇪 德国 (Germany) 51 ⚡112.2M
+  - 🇩🇪 德国 (Germany) 52 ⚡111.2M
+  - 🇩🇪 德国 (Germany) 53 ⚡110.9M
+  - 🇩🇪 德国 (Germany) 54 ⚡109.7M
+  - 🇩🇪 德国 (Germany) 55 ⚡109.5M
+  - 🇩🇪 德国 (Germany) 56 ⚡109.4M
+  - 🇩🇪 德国 (Germany) 57 ⚡109.3M
+  - 🇩🇪 德国 (Germany) 58 ⚡108.8M
+  - 🇩🇪 德国 (Germany) 59 ⚡107.9M
+  - 🇩🇪 德国 (Germany) 60 ⚡107.8M
+  - 🇩🇪 德国 (Germany) 61 ⚡106.1M
+  - 🇩🇪 德国 (Germany) 62 ⚡105.9M
+  - 🇩🇪 德国 (Germany) 63 ⚡105.9M
+  - 🇩🇪 德国 (Germany) 64 ⚡105.0M
+  - 🇩🇪 德国 (Germany) 65 ⚡104.0M
+  - 🇩🇪 德国 (Germany) 66 ⚡103.5M
+  - 🇩🇪 德国 (Germany) 67 ⚡103.2M
+  - 🇩🇪 德国 (Germany) 68 ⚡102.7M
+  - 🇩🇪 德国 (Germany) 69 ⚡101.4M
+  - 🇩🇪 德国 (Germany) 70 ⚡100.6M
+  - 🇩🇪 德国 (Germany) 71 ⚡97.3M
+  - 🇩🇪 德国 (Germany) 72 ⚡96.6M
+  - 🇩🇪 德国 (Germany) 73 ⚡96.2M
+  - 🇩🇪 德国 (Germany) 74 ⚡94.8M
+  - 🇩🇪 德国 (Germany) 75 ⚡93.8M
+  - 🇩🇪 德国 (Germany) 76 ⚡92.8M
+  - 🇩🇪 德国 (Germany) 77 ⚡90.8M
+  - 🇩🇪 德国 (Germany) 78 ⚡89.3M
+  - 🇩🇪 德国 (Germany) 79 ⚡89.3M R41
+  - 🇩🇪 德国 (Germany) 80 ⚡87.2M
+  - 🇩🇪 德国 (Germany) 81 ⚡86.7M
+  - 🇩🇪 德国 (Germany) 82 ⚡86.6M
+  - 🇩🇪 德国 (Germany) 83 ⚡86.1M
+  - 🇩🇪 德国 (Germany) 84 ⚡85.8M
+  - 🇩🇪 德国 (Germany) 85 ⚡83.3M
+  - 🇩🇪 德国 (Germany) 86 ⚡82.8M R50
+  - 🇩🇪 德国 (Germany) 87 ⚡82.0M R50
+  - 🇩🇪 德国 (Germany) 88 ⚡81.6M
+  - 🇩🇪 德国 (Germany) 89 ⚡80.9M
+  - 🇩🇪 德国 (Germany) 90 ⚡80.8M
+  - 🇩🇪 德国 (Germany) 91 ⚡80.8M R62
+  - 🇩🇪 德国 (Germany) 92 ⚡80.1M R58
+  - 🇩🇪 德国 (Germany) 93 ⚡79.7M R51
+  - 🇩🇪 德国 (Germany) 94 ⚡79.5M
+  - 🇩🇪 德国 (Germany) 95 ⚡79.2M
+  - 🇩🇪 德国 (Germany) 96 ⚡78.9M R58
+  - 🇩🇪 德国 (Germany) 97 ⚡78.2M
+  - 🇩🇪 德国 (Germany) 98 ⚡78.2M R58
+  - 🇩🇪 德国 (Germany) 99 ⚡78.0M R58
+  - 🇩🇪 德国 (Germany) 100 ⚡77.9M R62
+  - 🇩🇪 德国 (Germany) 101 ⚡77.7M R40
+  - 🇩🇪 德国 (Germany) 102 ⚡77.1M
+  - 🇩🇪 德国 (Germany) 103 ⚡76.7M
+  - 🇩🇪 德国 (Germany) 104 ⚡76.4M R62
+  - 🇩🇪 德国 (Germany) 105 (机场) ⚡75.8M R55
+  - 🇩🇪 德国 (Germany) 106 ⚡75.6M
+  - 🇩🇪 德国 (Germany) 107 ⚡75.2M
+  - 🇩🇪 德国 (Germany) 108 (机场) ⚡75.0M R55
+  - 🇩🇪 德国 (Germany) 109 ⚡73.8M R58
+  - 🇩🇪 德国 (Germany) 110 ⚡73.6M R51
+  - 🇩🇪 德国 (Germany) 111 ⚡73.2M R51
+  - 🇩🇪 德国 (Germany) 112 ⚡73.1M
+  - 🇩🇪 德国 (Germany) 113 ⚡73.0M R58
+  - 🇩🇪 德国 (Germany) 114 ⚡72.7M R51
+  - 🇩🇪 德国 (Germany) 115 ⚡71.4M R58
+  - 🇩🇪 德国 (Germany) 116 ⚡70.4M
+  - 🇩🇪 德国 (Germany) 117 ⚡69.9M
+  - 🇩🇪 德国 (Germany) 118 ⚡68.8M
+  - 🇩🇪 德国 (Germany) 119 ⚡66.5M R62
+  - 🇩🇪 德国 (Germany) 120 ⚡66.5M
+  - 🇩🇪 德国 (Germany) 121 ⚡65.8M
+  - 🇩🇪 德国 (Germany) 122 ⚡63.5M
+  - 🇩🇪 德国 (Germany) 123 ⚡63.5M
+  - 🇩🇪 德国 (Germany) 124 ⚡62.9M R50
+  - 🇩🇪 德国 (Germany) 125 ⚡62.5M
+  - 🇩🇪 德国 (Germany) 126 ⚡62.5M
+  - 🇩🇪 德国 (Germany) 127 ⚡59.8M
+  - 🇩🇪 德国 (Germany) 128 ⚡58.4M
+  - 🇩🇪 德国 (Germany) 129 ⚡58.1M R58
+  - 🇩🇪 德国 (Germany) 130 ⚡55.9M R55
+  - 🇩🇪 德国 (Germany) 131 ⚡54.7M
+  - 🇩🇪 德国 (Germany) 132 ⚡54.6M
+  - 🇩🇪 德国 (Germany) 133 ⚡54.5M
+  - 🇩🇪 德国 (Germany) 134 ⚡54.4M
+  - 🇩🇪 德国 (Germany) 135 ⚡54.2M
+  - 🇩🇪 德国 (Germany) 136 ⚡54.2M
+  - 🇩🇪 德国 (Germany) 137 ⚡54.1M
+  - 🇩🇪 德国 (Germany) 138 ⚡54.0M
+  - 🇩🇪 德国 (Germany) 139 ⚡53.0M
+  - 🇩🇪 德国 (Germany) 140 ⚡40.3M R57
+  - 🇩🇪 德国 (Germany) 141 ⚡31.2M R50
 rule-providers:
   private:
     type: http
