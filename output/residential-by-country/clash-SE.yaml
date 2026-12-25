@@ -72,45 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡145.2M
-  server: 87.229.48.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡142.1M
-  server: 188.164.248.18
+- name: 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡20.4M
+  server: se-video.lalibobi.online
   port: 443
   udp: true
   type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡142.0M
-  server: 91.124.168.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  uuid: 7e0bf8a1-f160-419a-bdb9-a6d3fd6431fa
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
+    public-key: W8IUMiPdyrKVUcz4GPA6FHCOpZvYKcosQEC43nOXAic
+    short-id: 6cd06c49787c4a35
+  servername: se-video.lalibobi.online
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,8 +118,10 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 新加坡
-  - 新加坡-自动选择
+  - 家宽节点
+  - 家宽节点-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -155,7 +131,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 新加坡
+  - 家宽节点
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -165,9 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡145.2M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡142.1M
-  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡142.0M
+  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡20.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -192,7 +167,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 新加坡
+  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -221,7 +197,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 新加坡
+  - 家宽节点
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -244,7 +221,8 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 新加坡
+  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -263,13 +241,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 新加坡
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
-  - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡145.2M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡142.1M
-  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡142.0M
+  - 家宽节点-自动选择
+  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡20.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,11 +257,33 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 新加坡-自动选择
+  name: 家宽节点-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡145.2M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡142.1M
-  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡142.0M
+  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡20.4M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  proxies:
+  - 其他节点-自动选择
+  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡20.4M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 其他节点-自动选择
+  proxies:
+  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡20.4M
 rule-providers:
   private:
     type: http

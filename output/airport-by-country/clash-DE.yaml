@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡256.2M
+- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡112.5M
   server: 158.173.196.81
   port: 1270
   udp: true
@@ -83,29 +83,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡250.9M
-  server: 87.86.208.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 03 (机场) ⚡81.1M R48
-  server: 82.153.62.44
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 04 (机场) ⚡59.9M
+- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡88.1M
   server: 87.86.208.17
   port: 1270
   udp: true
@@ -116,13 +94,28 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 05 (机场) ⚡40.1M
-  server: 108.130.109.144
-  port: 443
+- name: 🇩🇪 德国 (Germany) 03 (机场) ⚡77.9M R48
+  server: 82.153.62.44
+  port: 1270
   udp: true
-  type: ss
-  cipher: 2022-blake3-chacha20-poly1305
-  password: x1WCLDGbNF+B51OKTuk3f3QXMUrMp3egH/0RIhX95Po=
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 04 (机场) ⚡64.3M
+  server: 87.86.208.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -177,11 +170,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡256.2M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡250.9M
-  - 🇩🇪 德国 (Germany) 03 (机场) ⚡81.1M R48
-  - 🇩🇪 德国 (Germany) 04 (机场) ⚡59.9M
-  - 🇩🇪 德国 (Germany) 05 (机场) ⚡40.1M
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡112.5M
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡88.1M
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡77.9M R48
+  - 🇩🇪 德国 (Germany) 04 (机场) ⚡64.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,11 +273,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡256.2M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡250.9M
-  - 🇩🇪 德国 (Germany) 03 (机场) ⚡81.1M R48
-  - 🇩🇪 德国 (Germany) 04 (机场) ⚡59.9M
-  - 🇩🇪 德国 (Germany) 05 (机场) ⚡40.1M
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡112.5M
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡88.1M
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡77.9M R48
+  - 🇩🇪 德国 (Germany) 04 (机场) ⚡64.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -299,11 +290,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡256.2M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡250.9M
-  - 🇩🇪 德国 (Germany) 03 (机场) ⚡81.1M R48
-  - 🇩🇪 德国 (Germany) 04 (机场) ⚡59.9M
-  - 🇩🇪 德国 (Germany) 05 (机场) ⚡40.1M
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡112.5M
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡88.1M
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡77.9M R48
+  - 🇩🇪 德国 (Germany) 04 (机场) ⚡64.3M
 rule-providers:
   private:
     type: http

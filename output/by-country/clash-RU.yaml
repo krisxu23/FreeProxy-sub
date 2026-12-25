@@ -72,18 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡53.8M
-  server: russia-tcp.h1.vpnprime.ru
-  port: 443
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡88.0M
+  server: 45.15.154.100
+  port: 1080
   udp: true
-  type: vless
-  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
-  tls: true
-  reality-opts:
-    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
-    short-id: ec25ece1e3a2ca63
-  servername: 90ac46t.msk1.safetunn.shop
-  client-fingerprint: chrome
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: UtWhjh720Kl0Lsi5C8Y6qa65WZI5I4sW
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -138,7 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡53.8M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡88.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -238,7 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡53.8M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡88.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,7 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡53.8M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡88.0M
 rule-providers:
   private:
     type: http

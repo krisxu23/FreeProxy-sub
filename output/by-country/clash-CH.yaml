@@ -72,14 +72,35 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡223.7M
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡229.9M
   server: 149.50.214.4
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡198.9M R42
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡130.1M R53
+  server: 23.166.88.35
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡82.7M R47
+  server: 149.50.214.2
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡75.0M R42
+  server: 149.50.214.5
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡74.3M R42
   server: 149.50.214.5
   port: 52014
   udp: true
@@ -91,50 +112,7 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡189.6M R42
-  server: 149.50.214.5
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡147.1M R53
-  server: 23.166.88.35
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡141.7M R65
-  server: 186.190.215.60
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡86.9M
-  server: 104.18.47.36
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇨🇭 瑞士 (Switzerland) 07 ⚡85.0M R47
-  server: 149.50.214.2
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -189,13 +167,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡223.7M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡198.9M R42
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡189.6M R42
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡147.1M R53
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡141.7M R65
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡86.9M
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡85.0M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡229.9M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡130.1M R53
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡82.7M R47
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡75.0M R42
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡74.3M R42
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -295,13 +271,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡223.7M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡198.9M R42
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡189.6M R42
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡147.1M R53
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡141.7M R65
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡86.9M
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡85.0M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡229.9M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡130.1M R53
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡82.7M R47
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡75.0M R42
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡74.3M R42
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -315,13 +289,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡223.7M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡198.9M R42
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡189.6M R42
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡147.1M R53
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡141.7M R65
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡86.9M
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡85.0M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡229.9M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡130.1M R53
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡82.7M R47
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡75.0M R42
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡74.3M R42
 rule-providers:
   private:
     type: http

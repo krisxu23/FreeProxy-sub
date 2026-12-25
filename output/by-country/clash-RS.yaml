@@ -72,17 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 ⚡79.8M
-  server: game.celvixo.ir
-  port: 2087
+- name: 🇷🇸 塞尔维亚 (Serbia) 01 ⚡31.0M R45
+  server: 161.97.160.224
+  port: 443
   udp: true
   type: vless
-  uuid: dd1cb82b-f85b-4647-18cf-0bfb475c0a9d
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: cp.xelzano.ir
+  uuid: b81b4d1b-7f20-48f1-82dc-d24bef898cab
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0
+    short-id: e6
+  servername: passport.yandex.ru
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡79.8M
+  - 🇷🇸 塞尔维亚 (Serbia) 01 ⚡31.0M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡79.8M
+  - 🇷🇸 塞尔维亚 (Serbia) 01 ⚡31.0M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡79.8M
+  - 🇷🇸 塞尔维亚 (Serbia) 01 ⚡31.0M R45
 rule-providers:
   private:
     type: http

@@ -72,8 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇹 奥地利 (Austria) 01 ⚡224.7M R54
-  server: 154.47.19.45
+- name: 🇦🇹 奥地利 (Austria) 01 ⚡230.2M R48
+  server: 154.47.19.44
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 02 ⚡229.4M R48
+  server: 154.47.19.44
   port: 52014
   udp: true
   type: vless
@@ -84,9 +95,9 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇦🇹 奥地利 (Austria) 02 ⚡215.1M R56
-  server: 82.110.60.15
+  client-fingerprint: chrome
+- name: 🇦🇹 奥地利 (Austria) 03 ⚡219.2M
+  server: 154.47.19.226
   port: 11371
   udp: true
   type: vmess
@@ -96,21 +107,43 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 03 ⚡214.9M R54
-  server: 154.47.19.45
+- name: 🇦🇹 奥地利 (Austria) 04 ⚡213.6M
+  server: 31.77.117.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇹 奥地利 (Austria) 04 ⚡213.4M R59
-  server: 154.47.19.43
+- name: 🇦🇹 奥地利 (Austria) 05 ⚡213.2M
+  server: 31.77.117.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇹 奥地利 (Austria) 05 ⚡185.6M R56
+- name: 🇦🇹 奥地利 (Austria) 06 ⚡194.3M R56
+  server: 82.110.60.35
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 07 ⚡190.7M
+  server: 31.77.117.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 08 ⚡183.9M R56
   server: 82.110.60.16
   port: 52014
   udp: true
@@ -123,34 +156,18 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇦🇹 奥地利 (Austria) 06 ⚡185.3M R53
-  server: 154.47.19.33
-  port: 19999
+- name: 🇦🇹 奥地利 (Austria) 09 ⚡173.0M R42
+  server: 154.47.19.26
+  port: 11371
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇹 奥地利 (Austria) 07 ⚡184.2M
-  server: 31.77.117.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇹 奥地利 (Austria) 08 ⚡184.2M R56
-  server: 82.110.60.34
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇦🇹 奥地利 (Austria) 09 ⚡179.8M R56
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 10 ⚡171.6M R56
   server: 82.110.60.17
   port: 1270
   udp: true
@@ -161,135 +178,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 10 ⚡178.5M R66
-  server: 82.110.60.88
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇦🇹 奥地利 (Austria) 11 ⚡177.6M R48
-  server: 154.47.19.44
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 12 ⚡177.3M R66
-  server: 82.110.60.89
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 13 ⚡167.4M R56
-  server: 82.110.60.33
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 14 ⚡159.8M R45
-  server: 154.47.19.38
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇹 奥地利 (Austria) 15 ⚡149.7M R56
-  server: 82.110.60.35
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 16 ⚡147.0M
-  server: 31.77.117.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 17 ⚡144.7M R48
-  server: 154.47.19.44
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇦🇹 奥地利 (Austria) 18 ⚡144.3M
-  server: 154.47.19.226
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 19 ⚡141.0M R54
-  server: 154.47.19.45
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 20 ⚡139.2M R54
-  server: 154.47.19.45
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇦🇹 奥地利 (Austria) 21 ⚡133.1M
-  server: 31.77.117.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇹 奥地利 (Austria) 22 ⚡103.5M R66
+- name: 🇦🇹 奥地利 (Austria) 11 ⚡168.7M R66
   server: 82.110.60.25
   port: 52014
   udp: true
@@ -301,8 +190,15 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇦🇹 奥地利 (Austria) 23 ⚡65.9M R66
+  client-fingerprint: random
+- name: 🇦🇹 奥地利 (Austria) 12 ⚡164.1M R45
+  server: 154.47.19.38
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇹 奥地利 (Austria) 13 ⚡148.1M R66
   server: 82.110.60.26
   port: 1270
   udp: true
@@ -313,6 +209,125 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 14 ⚡143.5M R53
+  server: 154.47.19.33
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇹 奥地利 (Austria) 15 ⚡137.0M R56
+  server: 82.110.60.33
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 16 ⚡131.2M R56
+  server: 82.110.60.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 17 ⚡122.6M R56
+  server: 82.110.60.34
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇦🇹 奥地利 (Austria) 18 ⚡104.6M R66
+  server: 82.110.60.87
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 19 ⚡94.2M R66
+  server: 82.110.60.88
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇦🇹 奥地利 (Austria) 20 ⚡90.5M R54
+  server: 154.47.19.45
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 21 ⚡89.8M R54
+  server: 154.47.19.45
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 22 ⚡77.4M R54
+  server: 154.47.19.45
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇹 奥地利 (Austria) 23 ⚡71.2M R66
+  server: 82.110.60.89
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇹 奥地利 (Austria) 24 ⚡58.6M R54
+  server: 154.47.19.45
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -367,29 +382,30 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇹 奥地利 (Austria) 01 ⚡224.7M R54
-  - 🇦🇹 奥地利 (Austria) 02 ⚡215.1M R56
-  - 🇦🇹 奥地利 (Austria) 03 ⚡214.9M R54
-  - 🇦🇹 奥地利 (Austria) 04 ⚡213.4M R59
-  - 🇦🇹 奥地利 (Austria) 05 ⚡185.6M R56
-  - 🇦🇹 奥地利 (Austria) 06 ⚡185.3M R53
-  - 🇦🇹 奥地利 (Austria) 07 ⚡184.2M
-  - 🇦🇹 奥地利 (Austria) 08 ⚡184.2M R56
-  - 🇦🇹 奥地利 (Austria) 09 ⚡179.8M R56
-  - 🇦🇹 奥地利 (Austria) 10 ⚡178.5M R66
-  - 🇦🇹 奥地利 (Austria) 11 ⚡177.6M R48
-  - 🇦🇹 奥地利 (Austria) 12 ⚡177.3M R66
-  - 🇦🇹 奥地利 (Austria) 13 ⚡167.4M R56
-  - 🇦🇹 奥地利 (Austria) 14 ⚡159.8M R45
-  - 🇦🇹 奥地利 (Austria) 15 ⚡149.7M R56
-  - 🇦🇹 奥地利 (Austria) 16 ⚡147.0M
-  - 🇦🇹 奥地利 (Austria) 17 ⚡144.7M R48
-  - 🇦🇹 奥地利 (Austria) 18 ⚡144.3M
-  - 🇦🇹 奥地利 (Austria) 19 ⚡141.0M R54
-  - 🇦🇹 奥地利 (Austria) 20 ⚡139.2M R54
-  - 🇦🇹 奥地利 (Austria) 21 ⚡133.1M
-  - 🇦🇹 奥地利 (Austria) 22 ⚡103.5M R66
-  - 🇦🇹 奥地利 (Austria) 23 ⚡65.9M R66
+  - 🇦🇹 奥地利 (Austria) 01 ⚡230.2M R48
+  - 🇦🇹 奥地利 (Austria) 02 ⚡229.4M R48
+  - 🇦🇹 奥地利 (Austria) 03 ⚡219.2M
+  - 🇦🇹 奥地利 (Austria) 04 ⚡213.6M
+  - 🇦🇹 奥地利 (Austria) 05 ⚡213.2M
+  - 🇦🇹 奥地利 (Austria) 06 ⚡194.3M R56
+  - 🇦🇹 奥地利 (Austria) 07 ⚡190.7M
+  - 🇦🇹 奥地利 (Austria) 08 ⚡183.9M R56
+  - 🇦🇹 奥地利 (Austria) 09 ⚡173.0M R42
+  - 🇦🇹 奥地利 (Austria) 10 ⚡171.6M R56
+  - 🇦🇹 奥地利 (Austria) 11 ⚡168.7M R66
+  - 🇦🇹 奥地利 (Austria) 12 ⚡164.1M R45
+  - 🇦🇹 奥地利 (Austria) 13 ⚡148.1M R66
+  - 🇦🇹 奥地利 (Austria) 14 ⚡143.5M R53
+  - 🇦🇹 奥地利 (Austria) 15 ⚡137.0M R56
+  - 🇦🇹 奥地利 (Austria) 16 ⚡131.2M R56
+  - 🇦🇹 奥地利 (Austria) 17 ⚡122.6M R56
+  - 🇦🇹 奥地利 (Austria) 18 ⚡104.6M R66
+  - 🇦🇹 奥地利 (Austria) 19 ⚡94.2M R66
+  - 🇦🇹 奥地利 (Austria) 20 ⚡90.5M R54
+  - 🇦🇹 奥地利 (Austria) 21 ⚡89.8M R54
+  - 🇦🇹 奥地利 (Austria) 22 ⚡77.4M R54
+  - 🇦🇹 奥地利 (Austria) 23 ⚡71.2M R66
+  - 🇦🇹 奥地利 (Austria) 24 ⚡58.6M R54
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -489,29 +505,30 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇹 奥地利 (Austria) 01 ⚡224.7M R54
-  - 🇦🇹 奥地利 (Austria) 02 ⚡215.1M R56
-  - 🇦🇹 奥地利 (Austria) 03 ⚡214.9M R54
-  - 🇦🇹 奥地利 (Austria) 04 ⚡213.4M R59
-  - 🇦🇹 奥地利 (Austria) 05 ⚡185.6M R56
-  - 🇦🇹 奥地利 (Austria) 06 ⚡185.3M R53
-  - 🇦🇹 奥地利 (Austria) 07 ⚡184.2M
-  - 🇦🇹 奥地利 (Austria) 08 ⚡184.2M R56
-  - 🇦🇹 奥地利 (Austria) 09 ⚡179.8M R56
-  - 🇦🇹 奥地利 (Austria) 10 ⚡178.5M R66
-  - 🇦🇹 奥地利 (Austria) 11 ⚡177.6M R48
-  - 🇦🇹 奥地利 (Austria) 12 ⚡177.3M R66
-  - 🇦🇹 奥地利 (Austria) 13 ⚡167.4M R56
-  - 🇦🇹 奥地利 (Austria) 14 ⚡159.8M R45
-  - 🇦🇹 奥地利 (Austria) 15 ⚡149.7M R56
-  - 🇦🇹 奥地利 (Austria) 16 ⚡147.0M
-  - 🇦🇹 奥地利 (Austria) 17 ⚡144.7M R48
-  - 🇦🇹 奥地利 (Austria) 18 ⚡144.3M
-  - 🇦🇹 奥地利 (Austria) 19 ⚡141.0M R54
-  - 🇦🇹 奥地利 (Austria) 20 ⚡139.2M R54
-  - 🇦🇹 奥地利 (Austria) 21 ⚡133.1M
-  - 🇦🇹 奥地利 (Austria) 22 ⚡103.5M R66
-  - 🇦🇹 奥地利 (Austria) 23 ⚡65.9M R66
+  - 🇦🇹 奥地利 (Austria) 01 ⚡230.2M R48
+  - 🇦🇹 奥地利 (Austria) 02 ⚡229.4M R48
+  - 🇦🇹 奥地利 (Austria) 03 ⚡219.2M
+  - 🇦🇹 奥地利 (Austria) 04 ⚡213.6M
+  - 🇦🇹 奥地利 (Austria) 05 ⚡213.2M
+  - 🇦🇹 奥地利 (Austria) 06 ⚡194.3M R56
+  - 🇦🇹 奥地利 (Austria) 07 ⚡190.7M
+  - 🇦🇹 奥地利 (Austria) 08 ⚡183.9M R56
+  - 🇦🇹 奥地利 (Austria) 09 ⚡173.0M R42
+  - 🇦🇹 奥地利 (Austria) 10 ⚡171.6M R56
+  - 🇦🇹 奥地利 (Austria) 11 ⚡168.7M R66
+  - 🇦🇹 奥地利 (Austria) 12 ⚡164.1M R45
+  - 🇦🇹 奥地利 (Austria) 13 ⚡148.1M R66
+  - 🇦🇹 奥地利 (Austria) 14 ⚡143.5M R53
+  - 🇦🇹 奥地利 (Austria) 15 ⚡137.0M R56
+  - 🇦🇹 奥地利 (Austria) 16 ⚡131.2M R56
+  - 🇦🇹 奥地利 (Austria) 17 ⚡122.6M R56
+  - 🇦🇹 奥地利 (Austria) 18 ⚡104.6M R66
+  - 🇦🇹 奥地利 (Austria) 19 ⚡94.2M R66
+  - 🇦🇹 奥地利 (Austria) 20 ⚡90.5M R54
+  - 🇦🇹 奥地利 (Austria) 21 ⚡89.8M R54
+  - 🇦🇹 奥地利 (Austria) 22 ⚡77.4M R54
+  - 🇦🇹 奥地利 (Austria) 23 ⚡71.2M R66
+  - 🇦🇹 奥地利 (Austria) 24 ⚡58.6M R54
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -525,29 +542,30 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇹 奥地利 (Austria) 01 ⚡224.7M R54
-  - 🇦🇹 奥地利 (Austria) 02 ⚡215.1M R56
-  - 🇦🇹 奥地利 (Austria) 03 ⚡214.9M R54
-  - 🇦🇹 奥地利 (Austria) 04 ⚡213.4M R59
-  - 🇦🇹 奥地利 (Austria) 05 ⚡185.6M R56
-  - 🇦🇹 奥地利 (Austria) 06 ⚡185.3M R53
-  - 🇦🇹 奥地利 (Austria) 07 ⚡184.2M
-  - 🇦🇹 奥地利 (Austria) 08 ⚡184.2M R56
-  - 🇦🇹 奥地利 (Austria) 09 ⚡179.8M R56
-  - 🇦🇹 奥地利 (Austria) 10 ⚡178.5M R66
-  - 🇦🇹 奥地利 (Austria) 11 ⚡177.6M R48
-  - 🇦🇹 奥地利 (Austria) 12 ⚡177.3M R66
-  - 🇦🇹 奥地利 (Austria) 13 ⚡167.4M R56
-  - 🇦🇹 奥地利 (Austria) 14 ⚡159.8M R45
-  - 🇦🇹 奥地利 (Austria) 15 ⚡149.7M R56
-  - 🇦🇹 奥地利 (Austria) 16 ⚡147.0M
-  - 🇦🇹 奥地利 (Austria) 17 ⚡144.7M R48
-  - 🇦🇹 奥地利 (Austria) 18 ⚡144.3M
-  - 🇦🇹 奥地利 (Austria) 19 ⚡141.0M R54
-  - 🇦🇹 奥地利 (Austria) 20 ⚡139.2M R54
-  - 🇦🇹 奥地利 (Austria) 21 ⚡133.1M
-  - 🇦🇹 奥地利 (Austria) 22 ⚡103.5M R66
-  - 🇦🇹 奥地利 (Austria) 23 ⚡65.9M R66
+  - 🇦🇹 奥地利 (Austria) 01 ⚡230.2M R48
+  - 🇦🇹 奥地利 (Austria) 02 ⚡229.4M R48
+  - 🇦🇹 奥地利 (Austria) 03 ⚡219.2M
+  - 🇦🇹 奥地利 (Austria) 04 ⚡213.6M
+  - 🇦🇹 奥地利 (Austria) 05 ⚡213.2M
+  - 🇦🇹 奥地利 (Austria) 06 ⚡194.3M R56
+  - 🇦🇹 奥地利 (Austria) 07 ⚡190.7M
+  - 🇦🇹 奥地利 (Austria) 08 ⚡183.9M R56
+  - 🇦🇹 奥地利 (Austria) 09 ⚡173.0M R42
+  - 🇦🇹 奥地利 (Austria) 10 ⚡171.6M R56
+  - 🇦🇹 奥地利 (Austria) 11 ⚡168.7M R66
+  - 🇦🇹 奥地利 (Austria) 12 ⚡164.1M R45
+  - 🇦🇹 奥地利 (Austria) 13 ⚡148.1M R66
+  - 🇦🇹 奥地利 (Austria) 14 ⚡143.5M R53
+  - 🇦🇹 奥地利 (Austria) 15 ⚡137.0M R56
+  - 🇦🇹 奥地利 (Austria) 16 ⚡131.2M R56
+  - 🇦🇹 奥地利 (Austria) 17 ⚡122.6M R56
+  - 🇦🇹 奥地利 (Austria) 18 ⚡104.6M R66
+  - 🇦🇹 奥地利 (Austria) 19 ⚡94.2M R66
+  - 🇦🇹 奥地利 (Austria) 20 ⚡90.5M R54
+  - 🇦🇹 奥地利 (Austria) 21 ⚡89.8M R54
+  - 🇦🇹 奥地利 (Austria) 22 ⚡77.4M R54
+  - 🇦🇹 奥地利 (Austria) 23 ⚡71.2M R66
+  - 🇦🇹 奥地利 (Austria) 24 ⚡58.6M R54
 rule-providers:
   private:
     type: http
