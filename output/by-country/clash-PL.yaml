@@ -72,22 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡80.8M R50
-  server: 82.118.22.161
-  port: 443
-  udp: true
-  type: vless
-  uuid: 05488656-d4bf-4634-8b2e-e4ff5a56c7e2
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: xY1KpNxaIGmi6jfeudYQ_aaLGQqWK_uHStnwUFd2_2E
-    short-id: fa3ea655619a3e78
-  servername: www.cloudflare.com
-  client-fingerprint: ios
-- name: 🇵🇱 波兰 (Poland) 02 ⚡67.3M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡195.3M
   server: 84.20.4.84
-  port: 1270
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 02 ⚡136.8M R46
+  server: 82.153.62.51
+  port: 11371
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -96,28 +90,21 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 03 ⚡64.6M
-  server: 82.118.22.161
+- name: 🇵🇱 波兰 (Poland) 03 ⚡80.3M R67
+  server: 150.251.113.34
   port: 443
   udp: true
   type: vless
-  uuid: 05488656-d4bf-4634-8b2e-e4ff5a56c7e2
+  uuid: d7d724b5-17ce-4f3c-877d-dfbf0f07afa1
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: xY1KpNxaIGmi6jfeudYQ_aaLGQqWK_uHStnwUFd2_2E
-    short-id: fa3ea655619a3e78
+    public-key: 8yMLSTbkpJFfbgTjNzotzz7U8OT6AERrclgKdKrXXW8
+    short-id: 150a627d15154cf2
   servername: www.cloudflare.com
-  client-fingerprint: edge
-- name: 🇵🇱 波兰 (Poland) 04 ⚡52.1M
-  server: 84.20.4.84
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 05 ⚡24.1M R66
-  server: 188.132.174.143
+  client-fingerprint: firefox
+- name: 🇵🇱 波兰 (Poland) 04 ⚡21.5M R66
+  server: c739cet.pl6.hopnode.icu
   port: 443
   udp: true
   type: vless
@@ -128,22 +115,7 @@ proxies:
     public-key: KacNsEOTNhsYhKkrscOSYyaMTpauvoIgUUx9KKDS-GI
     short-id: 4fe1be6dc5eb3a59
   servername: c739cet.pl6.hopnode.icu
-  client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 06 ⚡23.1M R66
-  server: 188.132.174.143
-  port: 443
-  udp: true
-  type: vless
-  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  tls: true
-  reality-opts:
-    public-key: TYZ5XAp6nBsEM8Y0T5uVU47LW3f-lV2X6SPAXDfqX2E
-    short-id: 943707aa6d8f9300
-  servername: dc56f0g.pl6.hopnode.icu
-  client-fingerprint: edge
-  network: grpc
-  grpc-opts:
-    grpc-service-name: f285e2f0f29d
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -198,12 +170,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡80.8M R50
-  - 🇵🇱 波兰 (Poland) 02 ⚡67.3M
-  - 🇵🇱 波兰 (Poland) 03 ⚡64.6M
-  - 🇵🇱 波兰 (Poland) 04 ⚡52.1M
-  - 🇵🇱 波兰 (Poland) 05 ⚡24.1M R66
-  - 🇵🇱 波兰 (Poland) 06 ⚡23.1M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡195.3M
+  - 🇵🇱 波兰 (Poland) 02 ⚡136.8M R46
+  - 🇵🇱 波兰 (Poland) 03 ⚡80.3M R67
+  - 🇵🇱 波兰 (Poland) 04 ⚡21.5M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -303,12 +273,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡80.8M R50
-  - 🇵🇱 波兰 (Poland) 02 ⚡67.3M
-  - 🇵🇱 波兰 (Poland) 03 ⚡64.6M
-  - 🇵🇱 波兰 (Poland) 04 ⚡52.1M
-  - 🇵🇱 波兰 (Poland) 05 ⚡24.1M R66
-  - 🇵🇱 波兰 (Poland) 06 ⚡23.1M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡195.3M
+  - 🇵🇱 波兰 (Poland) 02 ⚡136.8M R46
+  - 🇵🇱 波兰 (Poland) 03 ⚡80.3M R67
+  - 🇵🇱 波兰 (Poland) 04 ⚡21.5M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -322,12 +290,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡80.8M R50
-  - 🇵🇱 波兰 (Poland) 02 ⚡67.3M
-  - 🇵🇱 波兰 (Poland) 03 ⚡64.6M
-  - 🇵🇱 波兰 (Poland) 04 ⚡52.1M
-  - 🇵🇱 波兰 (Poland) 05 ⚡24.1M R66
-  - 🇵🇱 波兰 (Poland) 06 ⚡23.1M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡195.3M
+  - 🇵🇱 波兰 (Poland) 02 ⚡136.8M R46
+  - 🇵🇱 波兰 (Poland) 03 ⚡80.3M R67
+  - 🇵🇱 波兰 (Poland) 04 ⚡21.5M R66
 rule-providers:
   private:
     type: http

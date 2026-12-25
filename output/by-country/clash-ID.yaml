@@ -72,37 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡335.0M R51
-  server: 104.16.117.219
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇮🇩 印尼 (Indonesia) 02 ⚡315.1M R51
-  server: cloudflare.182682.xyz
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇮🇩 印尼 (Indonesia) 03 ⚡77.9M
+- name: 🇮🇩 印尼 (Indonesia) 01 ⚡81.8M
   server: 23.27.98.35
   port: 443
   udp: true
@@ -112,7 +82,22 @@ proxies:
   tls: true
   servername: ins.burmy.xyz
   skip-cert-verify: false
+  client-fingerprint: firefox
+- name: 🇮🇩 印尼 (Indonesia) 02 ⚡72.0M
+  server: 104.19.192.197
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -167,9 +152,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡335.0M R51
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡315.1M R51
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡77.9M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡81.8M
+  - 🇮🇩 印尼 (Indonesia) 02 ⚡72.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,9 +253,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡335.0M R51
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡315.1M R51
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡77.9M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡81.8M
+  - 🇮🇩 印尼 (Indonesia) 02 ⚡72.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -285,9 +268,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡335.0M R51
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡315.1M R51
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡77.9M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡81.8M
+  - 🇮🇩 印尼 (Indonesia) 02 ⚡72.0M
 rule-providers:
   private:
     type: http
