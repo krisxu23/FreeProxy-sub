@@ -82,18 +82,21 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡96.3M
-  server: 168.113.187.116
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡318.2M R58
+  server: 188.114.98.5
   port: 443
   udp: true
   type: vless
-  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
-  flow: xtls-rprx-vision
+  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
   tls: true
-  servername: files.vpvi.store
+  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
   skip-cert-verify: false
-  client-fingerprint: edge
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡85.8M
+  network: ws
+  ws-opts:
+    path: /9ea36182644d0f1f
+    headers:
+      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡171.4M
   server: 222.167.237.12
   port: 443
   udp: true
@@ -106,27 +109,48 @@ proxies:
   network: grpc
   grpc-opts:
     grpc-service-name: 3fa1cdac1830d911
-- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡83.5M
-  server: 201.10.76.172
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡130.7M R58
+  server: 188.114.98.0
   port: 443
   udp: true
   type: vless
-  uuid: 645710cd-317d-420b-bb07-db6620cc65d0
+  uuid: bb2a729c-6185-4170-8769-6f5b9f64d5b8
   tls: true
-  servername: 7sc8q8kwlv0z9d5h.cdn.cachefleet.com
+  servername: cloud-sync-3d1512-gw.maziarkish.workers.dev
   skip-cert-verify: false
-  client-fingerprint: edge
-  network: grpc
-  grpc-opts:
-    grpc-service-name: 67h2o3erm0t9imsj
-- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡77.3M
-  server: 31.77.143.194
-  port: 41697
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /11290579a72cdb4e?ed=2560
+    headers:
+      Host: cloud-sync-3d1512-gw.maziarkish.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡129.5M R58
+  server: 141.193.213.20
+  port: 8443
   udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: wVLeGJNfDXwqQflLCSryq2
-- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡65.7M
+  type: vless
+  uuid: d2a5ef3c-c6ee-4ea3-8e6b-411082fb81ca
+  tls: true
+  servername: NzLa52RmyjQ7KWZ.hquioIwLaH.WorKErs.deV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: NzLa52RmyjQ7KWZ.hquioIwLaH.WorKErs.deV
+- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡118.3M
+  server: 168.113.187.116
+  port: 443
+  udp: true
+  type: vless
+  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
+  flow: xtls-rprx-vision
+  tls: true
+  servername: files.vpvi.store
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🇷🇺 俄罗斯 (Russia) 06 ⚡116.2M
   server: 135.126.85.18
   port: 443
   udp: true
@@ -139,6 +163,28 @@ proxies:
   network: grpc
   grpc-opts:
     grpc-service-name: 15e506a251cb5002
+- name: 🇷🇺 俄罗斯 (Russia) 07 ⚡104.6M R58
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
+  tls: true
+  servername: web-flow-263808-gw.poryya22o.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: unsafe
+  network: ws
+  ws-opts:
+    path: /1e0b190b5bbf9d36?ed=2560
+    headers:
+      Host: web-flow-263808-gw.poryya22o.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 08 ⚡100.1M
+  server: 31.77.143.194
+  port: 41697
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: wVLeGJNfDXwqQflLCSryq2
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -187,11 +233,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡96.3M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡85.8M
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡83.5M
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡77.3M
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡65.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡318.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡171.4M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡130.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡129.5M R58
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡118.3M
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡116.2M
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡104.6M R58
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡100.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -289,11 +338,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡96.3M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡85.8M
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡83.5M
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡77.3M
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡65.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡318.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡171.4M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡130.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡129.5M R58
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡118.3M
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡116.2M
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡104.6M R58
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡100.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -307,11 +359,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡96.3M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡85.8M
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡83.5M
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡77.3M
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡65.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡318.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡171.4M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡130.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡129.5M R58
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡118.3M
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡116.2M
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡104.6M R58
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡100.1M
 rule-providers:
   private:
     type: http

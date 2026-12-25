@@ -82,36 +82,8 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡161.5M
-  server: 172.64.152.138
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡159.4M
-  server: 188.164.248.18
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡128.1M
-  server: 104.18.93.7
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡245.3M
+  server: www.fiverr.com
   port: 443
   udp: true
   type: vless
@@ -125,8 +97,8 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡78.5M
-  server: 188.114.98.0
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡222.4M
+  server: 104.17.139.125
   port: 443
   udp: true
   type: vless
@@ -134,12 +106,108 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: unsafe
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡204.6M
+  server: www.hubspot.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡163.1M
+  server: 172.66.214.132
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡159.3M
+  server: 104.18.99.69
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡109.5M R45
+  server: 204.115.18.151
+  port: 8443
+  udp: true
+  type: hysteria2
+  password: 0c89122e-8757-4e76-bae2-c3b47d581b53
+  sni: hk01.static-s3.org
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 07 ⚡78.3M
+  server: www.price.com.hk
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇭🇰 中国香港 (Hong Kong) 08 ⚡74.4M
+  server: www.wto.org
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇭🇰 中国香港 (Hong Kong) 09 ⚡73.8M
+  server: netherlands2.tofreedom.ru
+  port: 443
+  udp: true
+  type: vless
+  uuid: 29eb7396-5092-5573-8125-5b25ffd99e92
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: nrVlHzZT1WZ7lS-RWMrWe4jeN-Ysgw_SAc4FaSBbIR4
+    short-id: 0abbcba361e36b47
+  servername: netherlands2.tofreedom.ru
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -188,10 +256,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡161.5M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡159.4M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡128.1M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡78.5M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡245.3M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡222.4M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡204.6M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡163.1M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡159.3M
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡109.5M R45
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡78.3M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡74.4M
+  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡73.8M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -289,10 +362,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡161.5M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡159.4M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡128.1M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡78.5M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡245.3M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡222.4M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡204.6M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡163.1M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡159.3M
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡109.5M R45
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡78.3M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡74.4M
+  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡73.8M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -306,10 +384,15 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡161.5M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡159.4M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡128.1M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡78.5M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡245.3M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡222.4M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡204.6M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡163.1M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡159.3M
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡109.5M R45
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡78.3M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡74.4M
+  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡73.8M
 rule-providers:
   private:
     type: http

@@ -82,8 +82,8 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡307.3M R51
-  server: 188.164.248.143
+- name: 🇮🇩 印尼 (Indonesia) 01 ⚡400.1M
+  server: icook.hk
   port: 443
   udp: true
   type: vless
@@ -91,6 +91,22 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇮🇩 印尼 (Indonesia) 02 ⚡227.3M
+  server: 104.17.135.4
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
@@ -144,7 +160,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡307.3M R51
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡400.1M
+  - 🇮🇩 印尼 (Indonesia) 02 ⚡227.3M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -242,7 +259,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡307.3M R51
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡400.1M
+  - 🇮🇩 印尼 (Indonesia) 02 ⚡227.3M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -256,7 +274,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡307.3M R51
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡400.1M
+  - 🇮🇩 印尼 (Indonesia) 02 ⚡227.3M
 rule-providers:
   private:
     type: http
