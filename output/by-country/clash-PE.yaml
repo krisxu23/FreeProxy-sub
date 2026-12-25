@@ -72,7 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇪 秘鲁 (Peru) 01 ⚡157.5M R58
+- name: 🇵🇪 秘鲁 (Peru) 01 ⚡227.1M R58
+  server: 79.127.176.65
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇪 秘鲁 (Peru) 02 ⚡157.8M R58
   server: 79.127.176.65
   port: 1270
   udp: true
@@ -83,13 +90,6 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇵🇪 秘鲁 (Peru) 02 ⚡148.8M R58
-  server: 79.127.176.65
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,8 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇪 秘鲁 (Peru) 01 ⚡157.5M R58
-  - 🇵🇪 秘鲁 (Peru) 02 ⚡148.8M R58
+  - 🇵🇪 秘鲁 (Peru) 01 ⚡227.1M R58
+  - 🇵🇪 秘鲁 (Peru) 02 ⚡157.8M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,8 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇪 秘鲁 (Peru) 01 ⚡157.5M R58
-  - 🇵🇪 秘鲁 (Peru) 02 ⚡148.8M R58
+  - 🇵🇪 秘鲁 (Peru) 01 ⚡227.1M R58
+  - 🇵🇪 秘鲁 (Peru) 02 ⚡157.8M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -260,8 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇪 秘鲁 (Peru) 01 ⚡157.5M R58
-  - 🇵🇪 秘鲁 (Peru) 02 ⚡148.8M R58
+  - 🇵🇪 秘鲁 (Peru) 01 ⚡227.1M R58
+  - 🇵🇪 秘鲁 (Peru) 02 ⚡157.8M R58
 rule-providers:
   private:
     type: http

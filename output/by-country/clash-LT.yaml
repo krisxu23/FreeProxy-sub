@@ -72,78 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡153.3M R51
-  server: 104.18.94.107
-  port: 443
+- name: 🇱🇹 立陶宛 (Lithuania) 01 ⚡594.1M
+  server: 68.67.199.108
+  port: 19999
   udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇮🇩 印尼 (Indonesia) 02 ⚡134.9M
-  server: 104.18.47.36
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇮🇩 印尼 (Indonesia) 03 ⚡120.9M
-  server: www.pcmag.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇮🇩 印尼 (Indonesia) 04 ⚡112.0M
-  server: 104.25.245.106
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇮🇩 印尼 (Indonesia) 05 ⚡111.3M
-  server: 104.17.72.165
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -198,11 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡153.3M R51
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡134.9M
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡120.9M
-  - 🇮🇩 印尼 (Indonesia) 04 ⚡112.0M
-  - 🇮🇩 印尼 (Indonesia) 05 ⚡111.3M
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡594.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -302,11 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡153.3M R51
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡134.9M
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡120.9M
-  - 🇮🇩 印尼 (Indonesia) 04 ⚡112.0M
-  - 🇮🇩 印尼 (Indonesia) 05 ⚡111.3M
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡594.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -320,11 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡153.3M R51
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡134.9M
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡120.9M
-  - 🇮🇩 印尼 (Indonesia) 04 ⚡112.0M
-  - 🇮🇩 印尼 (Indonesia) 05 ⚡111.3M
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡594.1M
 rule-providers:
   private:
     type: http
