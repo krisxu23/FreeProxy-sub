@@ -72,8 +72,30 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡136.8M
-  server: 91.124.168.9
+- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡143.4M
+  server: 87.229.48.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡142.7M
+  server: 91.124.168.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡124.2M
+  server: 91.124.168.18
   port: 19999
   udp: true
   type: ss
@@ -133,7 +155,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡136.8M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡143.4M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡142.7M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡124.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +257,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
   - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡136.8M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡143.4M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡142.7M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡124.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +273,9 @@ proxy-groups:
   hidden: true
   name: 新加坡-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡136.8M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡143.4M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡142.7M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡124.2M
 rule-providers:
   private:
     type: http

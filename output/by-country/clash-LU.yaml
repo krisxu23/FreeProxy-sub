@@ -72,7 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇺 卢森堡 (Luxembourg) 01 ⚡231.8M R65
+- name: 🇱🇺 卢森堡 (Luxembourg) 01 ⚡181.9M R65
+  server: 92.223.88.176
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇱🇺 卢森堡 (Luxembourg) 02 ⚡167.0M R65
   server: 92.223.88.176
   port: 1270
   udp: true
@@ -83,26 +90,6 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇱🇺 卢森堡 (Luxembourg) 02 ⚡213.8M
-  server: 158.173.198.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇱🇺 卢森堡 (Luxembourg) 03 ⚡205.6M R65
-  server: 92.223.88.176
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -157,9 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡231.8M R65
-  - 🇱🇺 卢森堡 (Luxembourg) 02 ⚡213.8M
-  - 🇱🇺 卢森堡 (Luxembourg) 03 ⚡205.6M R65
+  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡181.9M R65
+  - 🇱🇺 卢森堡 (Luxembourg) 02 ⚡167.0M R65
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,9 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡231.8M R65
-  - 🇱🇺 卢森堡 (Luxembourg) 02 ⚡213.8M
-  - 🇱🇺 卢森堡 (Luxembourg) 03 ⚡205.6M R65
+  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡181.9M R65
+  - 🇱🇺 卢森堡 (Luxembourg) 02 ⚡167.0M R65
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -275,9 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡231.8M R65
-  - 🇱🇺 卢森堡 (Luxembourg) 02 ⚡213.8M
-  - 🇱🇺 卢森堡 (Luxembourg) 03 ⚡205.6M R65
+  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡181.9M R65
+  - 🇱🇺 卢森堡 (Luxembourg) 02 ⚡167.0M R65
 rule-providers:
   private:
     type: http
