@@ -72,19 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇴 罗马尼亚 (Romania) 01 ⚡96.5M R53
-  server: 46.28.67.55
-  port: 443
+- name: 🇹🇭 泰国 (Thailand) 01 (机场) ⚡31.8M R46
+  server: 117.18.125.227
+  port: 33000
   udp: true
-  type: vless
-  uuid: d1a6a033-fdbd-46a6-a177-3370ba042b9f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: i2dJ1_XGDpp50qpEclh6SWSWkxt4B0t2hi2qOVQbeSU
-    short-id: d06d78e974491b6e
-  servername: www.cloudflare.com
-  client-fingerprint: edge
+  type: hysteria2
+  password: 21a94b87-449a-4542-8537-af5f97599d5b
+  sni: hy0.kipfel.dev
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +134,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡96.5M R53
+  - 🇹🇭 泰国 (Thailand) 01 (机场) ⚡31.8M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +234,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡96.5M R53
+  - 🇹🇭 泰国 (Thailand) 01 (机场) ⚡31.8M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +248,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡96.5M R53
+  - 🇹🇭 泰国 (Thailand) 01 (机场) ⚡31.8M R46
 rule-providers:
   private:
     type: http

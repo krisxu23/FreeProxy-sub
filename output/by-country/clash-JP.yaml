@@ -72,7 +72,96 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 ⚡204.8M
+- name: 🇯🇵 日本 (Japan) 01 ⚡443.6M
+  server: icook.tw
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 02 ⚡383.6M
+  server: www.price.com.hk
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 03 ⚡274.9M
+  server: 104.25.251.142
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 04 ⚡237.6M
+  server: 136.176.200.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 05 ⚡206.7M
+  server: 136.176.200.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇯🇵 日本 (Japan) 06 ⚡199.0M
+  server: 136.176.200.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇯🇵 日本 (Japan) 07 ⚡168.9M R44
+  server: 13.196.21.89
+  port: 443
+  udp: true
+  type: vless
+  uuid: d6659172-5236-42c6-a6ed-89f9d9b6be49
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: pR8CV43xvSgvzSXPVLCVomjw-yZvNyqU32kietO2pEc
+    short-id: a6115a2c
+  servername: iosapps.itunes.apple.com
+  client-fingerprint: ios
+- name: 🇯🇵 日本 (Japan) 08 ⚡126.5M
   server: 156.231.116.252
   port: 10646
   udp: true
@@ -82,42 +171,7 @@ proxies:
   skip-cert-verify: false
   obfs: salamander
   obfs-password: bstvav34c52yyiry
-- name: 🇯🇵 日本 (Japan) 02 ⚡150.5M R49
-  server: 8.209.196.11
-  port: 5555
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: '123456'
-- name: 🇯🇵 日本 (Japan) 03 ⚡113.8M
-  server: 104.19.192.197
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 04 ⚡63.6M R52
-  server: 162.159.237.72
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 05 ⚡48.5M R52
+- name: 🇯🇵 日本 (Japan) 09 ⚡122.9M R52
   server: www.hubspot.com
   port: 443
   udp: true
@@ -132,6 +186,68 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 10 ⚡104.6M
+  server: 104.17.72.165
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 11 ⚡103.4M
+  server: www.upwork.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 12 ⚡100.7M
+  server: 104.18.37.57
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 13 ⚡93.7M R49
+  server: 8.209.198.176
+  port: 5555
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: '123456'
+- name: 🇯🇵 日本 (Japan) 14 ⚡51.1M
+  server: 156.231.116.252
+  port: 10646
+  udp: true
+  type: hysteria2
+  password: vn6ur865fuguzrhm
+  sni: 156.231.116.252
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: bstvav34c52yyiry
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -186,11 +302,20 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 ⚡204.8M
-  - 🇯🇵 日本 (Japan) 02 ⚡150.5M R49
-  - 🇯🇵 日本 (Japan) 03 ⚡113.8M
-  - 🇯🇵 日本 (Japan) 04 ⚡63.6M R52
-  - 🇯🇵 日本 (Japan) 05 ⚡48.5M R52
+  - 🇯🇵 日本 (Japan) 01 ⚡443.6M
+  - 🇯🇵 日本 (Japan) 02 ⚡383.6M
+  - 🇯🇵 日本 (Japan) 03 ⚡274.9M
+  - 🇯🇵 日本 (Japan) 04 ⚡237.6M
+  - 🇯🇵 日本 (Japan) 05 ⚡206.7M
+  - 🇯🇵 日本 (Japan) 06 ⚡199.0M
+  - 🇯🇵 日本 (Japan) 07 ⚡168.9M R44
+  - 🇯🇵 日本 (Japan) 08 ⚡126.5M
+  - 🇯🇵 日本 (Japan) 09 ⚡122.9M R52
+  - 🇯🇵 日本 (Japan) 10 ⚡104.6M
+  - 🇯🇵 日本 (Japan) 11 ⚡103.4M
+  - 🇯🇵 日本 (Japan) 12 ⚡100.7M
+  - 🇯🇵 日本 (Japan) 13 ⚡93.7M R49
+  - 🇯🇵 日本 (Japan) 14 ⚡51.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -290,11 +415,20 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 ⚡204.8M
-  - 🇯🇵 日本 (Japan) 02 ⚡150.5M R49
-  - 🇯🇵 日本 (Japan) 03 ⚡113.8M
-  - 🇯🇵 日本 (Japan) 04 ⚡63.6M R52
-  - 🇯🇵 日本 (Japan) 05 ⚡48.5M R52
+  - 🇯🇵 日本 (Japan) 01 ⚡443.6M
+  - 🇯🇵 日本 (Japan) 02 ⚡383.6M
+  - 🇯🇵 日本 (Japan) 03 ⚡274.9M
+  - 🇯🇵 日本 (Japan) 04 ⚡237.6M
+  - 🇯🇵 日本 (Japan) 05 ⚡206.7M
+  - 🇯🇵 日本 (Japan) 06 ⚡199.0M
+  - 🇯🇵 日本 (Japan) 07 ⚡168.9M R44
+  - 🇯🇵 日本 (Japan) 08 ⚡126.5M
+  - 🇯🇵 日本 (Japan) 09 ⚡122.9M R52
+  - 🇯🇵 日本 (Japan) 10 ⚡104.6M
+  - 🇯🇵 日本 (Japan) 11 ⚡103.4M
+  - 🇯🇵 日本 (Japan) 12 ⚡100.7M
+  - 🇯🇵 日本 (Japan) 13 ⚡93.7M R49
+  - 🇯🇵 日本 (Japan) 14 ⚡51.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -308,11 +442,20 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 ⚡204.8M
-  - 🇯🇵 日本 (Japan) 02 ⚡150.5M R49
-  - 🇯🇵 日本 (Japan) 03 ⚡113.8M
-  - 🇯🇵 日本 (Japan) 04 ⚡63.6M R52
-  - 🇯🇵 日本 (Japan) 05 ⚡48.5M R52
+  - 🇯🇵 日本 (Japan) 01 ⚡443.6M
+  - 🇯🇵 日本 (Japan) 02 ⚡383.6M
+  - 🇯🇵 日本 (Japan) 03 ⚡274.9M
+  - 🇯🇵 日本 (Japan) 04 ⚡237.6M
+  - 🇯🇵 日本 (Japan) 05 ⚡206.7M
+  - 🇯🇵 日本 (Japan) 06 ⚡199.0M
+  - 🇯🇵 日本 (Japan) 07 ⚡168.9M R44
+  - 🇯🇵 日本 (Japan) 08 ⚡126.5M
+  - 🇯🇵 日本 (Japan) 09 ⚡122.9M R52
+  - 🇯🇵 日本 (Japan) 10 ⚡104.6M
+  - 🇯🇵 日本 (Japan) 11 ⚡103.4M
+  - 🇯🇵 日本 (Japan) 12 ⚡100.7M
+  - 🇯🇵 日本 (Japan) 13 ⚡93.7M R49
+  - 🇯🇵 日本 (Japan) 14 ⚡51.1M
 rule-providers:
   private:
     type: http

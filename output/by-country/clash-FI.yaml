@@ -72,8 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇮 芬兰 (Finland) 01 ⚡210.0M
-  server: 107.149.35.7
+- name: 🇫🇮 芬兰 (Finland) 01 ⚡495.9M
+  server: 178.93.212.52
   port: 52014
   udp: true
   type: vless
@@ -85,14 +85,33 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 02 ⚡150.6M
+- name: 🇫🇮 芬兰 (Finland) 02 ⚡190.7M
+  server: 95.216.27.15
+  port: 2054
+  udp: true
+  type: vless
+  uuid: 8ba0939a-dbbd-4820-9d0e-acf91aae7203
+  tls: true
+  reality-opts:
+    public-key: Tkkg6_NdththGNMt1e0fPoXL7Fp4N2EvZQST4yarBCM
+    short-id: abc0f18b2c98bc7e
+  servername: www.google.com
+  client-fingerprint: chrome
+- name: 🇫🇮 芬兰 (Finland) 03 ⚡144.2M
   server: 65.109.214.14
   port: 3036
   udp: true
   type: ss
   cipher: chacha20-ietf-poly1305
-  password: FNXIdpZkDvUa7V2aSuYD-u2F_kCCTjbu
-- name: 🇫🇮 芬兰 (Finland) 03 ⚡144.6M
+  password: vUNL2dTsuF-cox1pFoklHZ7_99DfEFei
+- name: 🇫🇮 芬兰 (Finland) 04 ⚡87.2M
+  server: 107.149.35.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇮 芬兰 (Finland) 05 ⚡87.0M
   server: 107.149.35.6
   port: 11371
   udp: true
@@ -103,62 +122,14 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 04 ⚡107.6M R48
-  server: fl.toppane.xyz
-  port: 443
-  udp: true
-  type: vless
-  uuid: 308a6b34-b29b-4511-b64f-518a74e31578
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: Gl9PqKGwKDcsvlLSshmP_0Y4bBN5-7ry2JEKKNdKjjg
-    short-id: 77319f6f7cad2383
-  servername: fl.toppane.xyz
-  client-fingerprint: firefox
-- name: 🇫🇮 芬兰 (Finland) 05 ⚡81.6M
+- name: 🇫🇮 芬兰 (Finland) 06 ⚡84.2M
   server: 107.149.35.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇮 芬兰 (Finland) 06 ⚡77.7M
-  server: 107.149.35.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇫🇮 芬兰 (Finland) 07 ⚡64.0M
-  server: 107.149.35.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 08 ⚡63.8M
-  server: 107.149.35.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 09 (机场) ⚡56.6M
+- name: 🇫🇮 芬兰 (Finland) 07 (机场) ⚡76.7M
   server: 82.41.162.246
   port: 443
   udp: true
@@ -173,13 +144,43 @@ proxies:
   network: grpc
   grpc-opts:
     grpc-service-name: f2f5fad2c5c2
-- name: 🇫🇮 芬兰 (Finland) 10 ⚡46.9M
-  server: 107.149.35.9
-  port: 19999
+- name: 🇫🇮 芬兰 (Finland) 08 ⚡73.8M
+  server: 107.149.35.7
+  port: 52014
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇫🇮 芬兰 (Finland) 09 ⚡72.5M
+  server: 107.149.35.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇮 芬兰 (Finland) 10 ⚡67.1M
+  server: 107.149.35.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -234,16 +235,16 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇮 芬兰 (Finland) 01 ⚡210.0M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡150.6M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡144.6M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡107.6M R48
-  - 🇫🇮 芬兰 (Finland) 05 ⚡81.6M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡77.7M
-  - 🇫🇮 芬兰 (Finland) 07 ⚡64.0M
-  - 🇫🇮 芬兰 (Finland) 08 ⚡63.8M
-  - 🇫🇮 芬兰 (Finland) 09 (机场) ⚡56.6M
-  - 🇫🇮 芬兰 (Finland) 10 ⚡46.9M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡495.9M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡190.7M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡144.2M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡87.2M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡87.0M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡84.2M
+  - 🇫🇮 芬兰 (Finland) 07 (机场) ⚡76.7M
+  - 🇫🇮 芬兰 (Finland) 08 ⚡73.8M
+  - 🇫🇮 芬兰 (Finland) 09 ⚡72.5M
+  - 🇫🇮 芬兰 (Finland) 10 ⚡67.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -343,16 +344,16 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇮 芬兰 (Finland) 01 ⚡210.0M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡150.6M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡144.6M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡107.6M R48
-  - 🇫🇮 芬兰 (Finland) 05 ⚡81.6M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡77.7M
-  - 🇫🇮 芬兰 (Finland) 07 ⚡64.0M
-  - 🇫🇮 芬兰 (Finland) 08 ⚡63.8M
-  - 🇫🇮 芬兰 (Finland) 09 (机场) ⚡56.6M
-  - 🇫🇮 芬兰 (Finland) 10 ⚡46.9M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡495.9M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡190.7M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡144.2M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡87.2M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡87.0M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡84.2M
+  - 🇫🇮 芬兰 (Finland) 07 (机场) ⚡76.7M
+  - 🇫🇮 芬兰 (Finland) 08 ⚡73.8M
+  - 🇫🇮 芬兰 (Finland) 09 ⚡72.5M
+  - 🇫🇮 芬兰 (Finland) 10 ⚡67.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -366,16 +367,16 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇮 芬兰 (Finland) 01 ⚡210.0M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡150.6M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡144.6M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡107.6M R48
-  - 🇫🇮 芬兰 (Finland) 05 ⚡81.6M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡77.7M
-  - 🇫🇮 芬兰 (Finland) 07 ⚡64.0M
-  - 🇫🇮 芬兰 (Finland) 08 ⚡63.8M
-  - 🇫🇮 芬兰 (Finland) 09 (机场) ⚡56.6M
-  - 🇫🇮 芬兰 (Finland) 10 ⚡46.9M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡495.9M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡190.7M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡144.2M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡87.2M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡87.0M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡84.2M
+  - 🇫🇮 芬兰 (Finland) 07 (机场) ⚡76.7M
+  - 🇫🇮 芬兰 (Finland) 08 ⚡73.8M
+  - 🇫🇮 芬兰 (Finland) 09 ⚡72.5M
+  - 🇫🇮 芬兰 (Finland) 10 ⚡67.1M
 rule-providers:
   private:
     type: http
