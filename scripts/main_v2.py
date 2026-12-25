@@ -23,6 +23,7 @@
 import os
 import re
 import sys
+import copy
 import gzip
 import json
 import tarfile
@@ -4204,175 +4205,207 @@ def _select_top_front_candidates(non_residential: list, limit: int = CHAIN_FRONT
     return sorted(eligible, key=_rank_key)[:max(1, int(limit))]
 
 
-def _clash_rule_providers(concord: bool = False) -> dict:
-    rule_base = "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/"
+MYCLASH_TEMPLATE_DIR = os.path.join(BASEDIR, "config", "myclash")
+_MYCLASH_TEMPLATE_FILES = {
+    False: "mihomoConfigLite.yaml",
+    True: "concordConfigLite.yaml",
+}
+_MYCLASH_RUNTIME_KEYS = (
+    "mixed-port",
+    "port",
+    "socks-port",
+    "redir-port",
+    "tproxy-port",
+    "allow-lan",
+    "bind-address",
+    "lan-allowed-ips",
+    "lan-disallowed-ips",
+    "ipv6",
+    "mode",
+    "log-level",
+    "unified-delay",
+    "tcp-concurrent",
+    "keep-alive-interval",
+    "keep-alive-idle",
+    "disable-keep-alive",
+    "find-process-mode",
+    "global-client-fingerprint",
+    "etag-support",
+    "geodata-mode",
+    "geodata-loader",
+    "geo-auto-update",
+    "geo-update-interval",
+    "geox-url",
+    "external-controller",
+    "external-ui",
+    "external-ui-url",
+    "profile",
+    "ntp",
+    "tun",
+    "sniffer",
+    "dns",
+    "hosts",
+    "tls",
+    "experimental",
+)
+_MYCLASH_TEMPLATE_CACHE = {}
 
-    def _rp_domain(subpath):
-        d = {"type": "http", "format": "mrs", "interval": 86400, "behavior": "domain",
-             "url": f"{rule_base}{subpath}", "path": f"./ruleset/{os.path.basename(subpath)}"}
-        if not concord:
-            d["path-in-bundle"] = f"geo/{subpath}"
-        return d
 
-    def _rp_ip(subpath):
-        d = {"type": "http", "format": "mrs", "interval": 86400, "behavior": "ipcidr",
-             "url": f"{rule_base}{subpath}", "path": f"./ruleset/{os.path.basename(subpath)}"}
-        if not concord:
-            d["path-in-bundle"] = f"geo/{subpath}"
-        return d
+def _strip_concord_forbidden(cfg: dict) -> dict:
+    for bad_k in ("external-controller", "external-ui", "external-ui-url"):
+        cfg.pop(bad_k, None)
+    tun_cfg = cfg.get("tun")
+    if isinstance(tun_cfg, dict):
+        tun_cfg.pop("auto-redirect", None)
+        tun_cfg.pop("stack", None)
+    rp_map = cfg.get("rule-providers")
+    if isinstance(rp_map, dict):
+        for rp in rp_map.values():
+            if isinstance(rp, dict):
+                rp.pop("path-in-bundle", None)
+    return cfg
 
-    return {
-        "private": _rp_domain("geosite/private.mrs"),
-        "private_ip": _rp_ip("geoip/private.mrs"),
-        "games_cn": _rp_domain("geosite/category-games@cn.mrs"),
-        "games_download_cn": _rp_domain("geosite/category-game-platforms-download@cn.mrs"),
-        "synology": _rp_domain("geosite/synology.mrs"),
-        "nvidia_cn": _rp_domain("geosite/nvidia@cn.mrs"),
-        "apple_cn": _rp_domain("geosite/apple@cn.mrs"),
-        "microsoft_cn": _rp_domain("geosite/microsoft@cn.mrs"),
-        "geolocation-cn": _rp_domain("geosite/geolocation-cn.mrs"),
-        "cn_ip": _rp_ip("geoip/cn.mrs"),
-        "geolocation-!cn": _rp_domain("geosite/geolocation-!cn.mrs"),
-        "fakeip_filter": _rp_domain("geosite/fakeip-filter.mrs"),
-        "cn": _rp_domain("geosite/cn.mrs"),
-        "douyin": _rp_domain("geosite/douyin.mrs"),
-        "google": _rp_domain("geosite/google.mrs"),
-        "google_ip": _rp_ip("geoip/google.mrs"),
-        "ai": _rp_domain("geosite/category-ai-!cn.mrs"),
-        "telegram": _rp_domain("geosite/telegram.mrs"),
-        "telegram_ip": _rp_ip("geoip/telegram.mrs"),
-        "steam": _rp_domain("geosite/steam.mrs"),
-        "steam_ip": _rp_ip("geoip/steam.mrs"),
-        "category-ads": _rp_domain("geosite/category-ads.mrs"),
+
+def _load_myclash_template(concord: bool = False) -> dict:
+    """读取仓库内同步的 AIsouler/MyClash Lite YAML 快照并解析锚点，返回独立深拷贝字典。"""
+    fname = _MYCLASH_TEMPLATE_FILES[bool(concord)]
+    path = os.path.join(MYCLASH_TEMPLATE_DIR, fname)
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"缺少 MyClash Lite 模板快照: {path}")
+    mtime_ns = os.stat(path).st_mtime_ns
+    cache_key = (path, bool(concord))
+    cached = _MYCLASH_TEMPLATE_CACHE.get(cache_key)
+    if cached and cached[0] == mtime_ns:
+        return copy.deepcopy(cached[1])
+
+    with open(path, "r", encoding="utf-8") as f:
+        raw = yaml.safe_load(f)
+    if not isinstance(raw, dict):
+        raise ValueError(f"MyClash Lite 模板格式异常: {path}")
+
+    globals_cfg = {k: raw[k] for k in _MYCLASH_RUNTIME_KEYS if k in raw}
+    rule_providers = raw.get("rule-providers")
+    rules = raw.get("rules")
+    if not isinstance(rule_providers, dict) or not isinstance(rules, list) or not rules:
+        raise ValueError(f"MyClash Lite 模板缺少 rule-providers 或 rules: {path}")
+
+    direct_proxies = [
+        p for p in (raw.get("proxies") or [])
+        if isinstance(p, dict) and str(p.get("type", "")).lower() == "direct" and p.get("name")
+    ]
+    if not direct_proxies:
+        direct_proxies = [
+            {"name": "🇨🇳 直连 | 双栈", "type": "direct"},
+            {"name": "🇨🇳 直连 | IPv4优先", "type": "direct", "ip-version": "ipv4-prefer"},
+            {"name": "🇨🇳 直连 | IPv6优先", "type": "direct", "ip-version": "ipv6-prefer"},
+        ]
+
+    icon_base = "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/"
+    group_base = {
+        "timeout": 5000,
+        "url": "https://captive.apple.com",
+        "max-failed-times": 3,
+        "empty-fallback": "REJECT",
     }
+    auto_type = "smart" if concord else "url-test"
+    auto_params = {
+        "interval": 600,
+        "lazy": True,
+        "tolerance": 30,
+        "exclude-type": "direct",
+        "icon": f"{icon_base}{'Smart.svg' if concord else 'Auto.svg'}",
+    }
+    for g in (raw.get("proxy-groups") or []):
+        if not isinstance(g, dict):
+            continue
+        gtype = g.get("type")
+        if gtype == "select" and g.get("name") == "默认代理":
+            for k in ("timeout", "url", "max-failed-times", "empty-fallback"):
+                if k in g:
+                    group_base[k] = g[k]
+        elif gtype in ("smart", "url-test") and g.get("name") in ("智能选择", "自动选择"):
+            for k in ("interval", "lazy", "tolerance", "exclude-type", "icon"):
+                if k in g:
+                    auto_params[k] = g[k]
+            auto_type = gtype
+
+    parsed = {
+        "path": path,
+        "globals": globals_cfg,
+        "direct_proxies": direct_proxies,
+        "rule_providers": rule_providers,
+        "rules": rules,
+        "group_base": group_base,
+        "auto_params": auto_params,
+        "auto_type": auto_type,
+    }
+    _MYCLASH_TEMPLATE_CACHE[cache_key] = (mtime_ns, parsed)
+    return copy.deepcopy(parsed)
+
+
+def _rewrite_dns_exit_group(dns_cfg: dict, dns_exit_group: str) -> dict:
+    if not isinstance(dns_cfg, dict) or not dns_exit_group or dns_exit_group == "默认代理":
+        return dns_cfg
+    for k in ("nameserver", "fallback"):
+        vals = dns_cfg.get(k)
+        if isinstance(vals, list):
+            dns_cfg[k] = [
+                v.replace("#默认代理", f"#{dns_exit_group}") if isinstance(v, str) else v
+                for v in vals
+            ]
+    return dns_cfg
+
+
+def _clash_rule_providers(concord: bool = False) -> dict:
+    rp = _load_myclash_template(concord=concord)["rule_providers"]
+    if concord:
+        for v in rp.values():
+            if isinstance(v, dict):
+                v.pop("path-in-bundle", None)
+    return rp
 
 
 def _clash_assemble_config(proxies: list, proxy_groups: list, dns_exit_group: str = "默认代理", concord: bool = False) -> dict:
-    china_dns = ["223.5.5.5#DIRECT", "119.29.29.29#DIRECT"]
-    foreign_dns = [f"1.1.1.1#{dns_exit_group}", f"https://dns.google/dns-query#{dns_exit_group}"]
-    default_dns = ["114.114.114.114#DIRECT", "tls://223.5.5.5#DIRECT", "https://1.12.12.12/dns-query#DIRECT"]
-    proxy_server_dns = ["114.114.114.114#DIRECT", "tls://223.5.5.5#DIRECT", "https://doh.pub/dns-query#DIRECT"]
-
-    tun_cfg = {
-        "enable": True, "auto-route": True, "strict-route": True,
-        "auto-detect-interface": True,
-        "dns-hijack": ["any:53", "tcp://any:53"],
-    }
-    if not concord:
-        tun_cfg["stack"] = "mixed"
-        tun_cfg["auto-redirect"] = True
-
-    cfg = {
-        "mixed-port": 7890,
-        "allow-lan": True,
-        "ipv6": True,
-        "mode": "rule",
-        "log-level": "info",
-        "bind-address": "*",
-        "unified-delay": True,
-        "tcp-concurrent": True,
-        "keep-alive-interval": 60,
-        "find-process-mode": "strict",
-        "profile": {"store-selected": True, "store-fake-ip": True},
-        "ntp": {"enable": True, "write-to-system": False, "server": "ntp.aliyun.com", "port": 123, "interval": 360},
-        "tun": tun_cfg,
-        "dns": {
-            "enable": True, "ipv6": True, "use-hosts": True, "cache-algorithm": "arc",
-            "use-system-hosts": True, "enhanced-mode": "fake-ip",
-            "fake-ip-range": "198.18.0.1/15", "fake-ip-range6": "2001:2::1/48",
-            "fake-ip-filter": ["rule-set:private", "rule-set:fakeip_filter", "rule-set:cn"],
-            "default-nameserver": default_dns,
-            "proxy-server-nameserver": proxy_server_dns,
-            "nameserver": foreign_dns,
-            "nameserver-policy": {
-                "*": "system",
-                "rule-set:private": "system",
-                "rule-set:douyin": ["180.184.1.1#DIRECT", "180.184.2.2#DIRECT"],
-                "rule-set:cn": china_dns,
-            },
-            "direct-nameserver": china_dns,
-            "direct-nameserver-follow-policy": True,
-        },
-        "hosts": {
-            "doh.pub": ["1.12.12.12", "120.53.53.53"],
-            "dns.google": ["8.8.8.8", "8.8.4.4"],
-            "services.googleapis.cn": "services.googleapis.com",
-            "+.mcdn.bilivideo.com": ["0.0.0.0"],
-            "+.mcdn.bilivideo.cn": ["0.0.0.0"],
-            "+.edge.mountaintoys.cn": ["0.0.0.0"],
-            "+.h2.smtcdns.net": ["0.0.0.0"],
-        },
-        "proxies": proxies,
-        "proxy-groups": proxy_groups,
-        "rule-providers": _clash_rule_providers(concord=concord),
-        "rules": [
-            "RULE-SET,category-ads,AdBlock",
-            "RULE-SET,private,DIRECT",
-            "RULE-SET,private_ip,DIRECT,no-resolve",
-            "RULE-SET,geolocation-cn,直连",
-            "RULE-SET,games_cn,直连",
-            "RULE-SET,games_download_cn,直连",
-            "RULE-SET,synology,直连",
-            "RULE-SET,nvidia_cn,直连",
-            "RULE-SET,apple_cn,直连",
-            "RULE-SET,microsoft_cn,直连",
-            "DOMAIN,fsend.cn,直连",
-            "DOMAIN,international-gfe.download.nvidia.com,直连",
-            "DOMAIN-SUFFIX,ctaiot.com,直连",
-            "RULE-SET,ai,AI",
-            "DOMAIN,cdn.usefathom.com,AI",
-            "DOMAIN-SUFFIX,intercom.io,AI",
-            "DOMAIN-SUFFIX,intercomcdn.com,AI",
-            "RULE-SET,google,Google",
-            "RULE-SET,telegram,Telegram",
-            "RULE-SET,steam,Steam",
-            "RULE-SET,geolocation-!cn,默认代理",
-            "RULE-SET,cn_ip,直连",
-            "RULE-SET,private_ip,DIRECT",
-            "RULE-SET,google_ip,Google",
-            "RULE-SET,telegram_ip,Telegram",
-            "RULE-SET,steam_ip,Steam",
-            "MATCH,漏网之鱼",
-        ],
-    }
-    if not concord:
-        cfg["external-controller"] = "127.0.0.1:9090"
-        cfg["external-ui"] = "ui"
-        cfg["external-ui-url"] = "https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip"
+    tpl = _load_myclash_template(concord=concord)
+    cfg = {}
+    for k, v in tpl["globals"].items():
+        if k in ("dns", "hosts", "ntp", "tun"):
+            continue
+        cfg[k] = v
+    for k in ("tun", "dns", "hosts", "ntp"):
+        if k in tpl["globals"]:
+            cfg[k] = tpl["globals"][k]
+    if "dns" in cfg:
+        cfg["dns"] = _rewrite_dns_exit_group(cfg["dns"], dns_exit_group)
+    cfg["proxies"] = proxies
+    cfg["proxy-groups"] = proxy_groups
+    cfg["rule-providers"] = tpl["rule_providers"]
+    cfg["rules"] = tpl["rules"]
+    if concord:
+        _strip_concord_forbidden(cfg)
     return cfg
 
 
 def build_clash_config(clash_proxies: list, concord: bool = False) -> dict:
-    """按 AIsouler/MyClash 精简版规范生成 Mihomo (url-test) 或 Concord (smart、零告警) 配置。"""
+    """基于同步的 AIsouler/MyClash Lite 模板生成 Mihomo (url-test) 或 Concord (smart、零告警) 配置。"""
+    tpl = _load_myclash_template(concord=concord)
     names = [p["name"] for p in clash_proxies]
     all_names = names if names else ["DIRECT"]
     buckets, home_names, other_names = _group_names_by_region(names)
 
     icon_base = "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/"
-    direct_proxies = [
-        {"name": "🇨🇳 直连 | 双栈", "type": "direct"},
-        {"name": "🇨🇳 直连 | IPv4优先", "type": "direct", "ip-version": "ipv4-prefer"},
-        {"name": "🇨🇳 直连 | IPv6优先", "type": "direct", "ip-version": "ipv6-prefer"},
-    ]
+    direct_proxies = tpl["direct_proxies"]
     direct_names = [p["name"] for p in direct_proxies]
 
-    group_base = {
-        "timeout": 5000,
-        "url": "https://www.apple.com/library/test/success.html",
-        "max-failed-times": 3,
-        "empty-fallback": "REJECT",
-    }
+    group_base = dict(tpl["group_base"])
     auto_type = "smart" if concord else "url-test"
     auto_label = "智能选择" if concord else "自动选择"
     auto_icon = f"{icon_base}Smart.svg" if concord else f"{icon_base}Auto.svg"
     url_test_base = {
         **group_base,
+        **tpl["auto_params"],
         "type": auto_type,
-        "interval": 600,
-        "lazy": True,
-        "tolerance": 50,
-        "exclude-type": "DIRECT",
-        "icon": auto_icon,
+        "icon": tpl["auto_params"].get("icon") or auto_icon,
         "hidden": True,
     }
 
@@ -4480,26 +4513,21 @@ def build_residential_mihomo_config(
     - 落地: 全部家宽落地节点（含常规协议与 VPN Gate）统一挂 dialer-proxy: 前置 (UDP OpenVPN 走 前置-UDP专线)
     - DNS: 强制经 #家宽落地 远程 DoH 解析，防止前置或本地 DNS 泄漏
     """
+    tpl = _load_myclash_template(concord=concord)
     icon_base = "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/"
-    direct_proxies = [
-        {"name": "🇨🇳 直连 | 双栈", "type": "direct"},
-        {"name": "🇨🇳 直连 | IPv4优先", "type": "direct", "ip-version": "ipv4-prefer"},
-        {"name": "🇨🇳 直连 | IPv6优先", "type": "direct", "ip-version": "ipv6-prefer"},
-    ]
+    direct_proxies = tpl["direct_proxies"]
     direct_names = [p["name"] for p in direct_proxies]
 
     auto_type = "smart" if concord else "url-test"
-    auto_icon = f"{icon_base}Smart.svg" if concord else f"{icon_base}Auto.svg"
+    auto_icon = tpl["auto_params"].get("icon") or f"{icon_base}{'Smart.svg' if concord else 'Auto.svg'}"
     front_auto_name = "前置-智能选择" if concord else "前置-自动优选"
     landing_auto_name = "落地-智能选择" if concord else "落地-自动换班"
     reg_auto_suffix = "智能" if concord else "自动"
 
     group_base = {
-        "timeout": 5000,
+        **tpl["group_base"],
         "url": "https://1.1.1.1/cdn-cgi/trace",
         "expected-status": 200,
-        "max-failed-times": 3,
-        "empty-fallback": "REJECT",
     }
     if concord:
         group_base.pop("expected-status", None)
@@ -4509,16 +4537,13 @@ def build_residential_mihomo_config(
         "interval": 180,
         "lazy": False,
         "tolerance": 80,
-        "exclude-type": "DIRECT",
+        "exclude-type": tpl["auto_params"].get("exclude-type", "direct"),
         "icon": auto_icon,
     }
     front_url_test_base = {
         **group_base,
+        **tpl["auto_params"],
         "type": auto_type,
-        "interval": 600,
-        "lazy": True,
-        "tolerance": 50,
-        "exclude-type": "DIRECT",
         "icon": auto_icon,
     }
     front_lb_base = {
@@ -5075,6 +5100,8 @@ def update_readme(total_count, res_count, airport_count=0):
 
 > **手机链式家宽提醒**：Base64 `residential.txt` 不支持 `dialer-proxy` 链式语法，手机使用家宽请务必导入 **`residential-concord.yaml`**（新版 FlClash / Concord 内核，零配置警告）或 **`residential-clash.yaml`**（Mihomo 系客户端）。
 
+> **上游配置同步**：DNS / `hosts` / `tun` / `ntp` / `rule-providers` / `rules` 及直连变体、测速参数已改为读取仓库内 `config/myclash/*Lite.yaml` 快照，由 `.github/workflows/sync-myclash.yml` 每日自动检查 `AIsouler/MyClash` 更新，通过单测与规则目标校验后自动刷新。
+
 <details>
 <summary><b>复制订阅地址</b></summary>
 
@@ -5377,6 +5404,16 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
             dp = p.get("dialer-proxy")
             if dp and dp not in names:
                 errs.append(f"dangling dialer-proxy ref in {path}: {p.get('name')} -> {dp}")
+        for rule in (cfg.get("rules") or []):
+            if not isinstance(rule, str):
+                continue
+            parts = [seg.strip() for seg in rule.split(",")]
+            while len(parts) > 1 and parts[-1].lower() in ("no-resolve", "src"):
+                parts.pop()
+            if len(parts) >= 2:
+                target = parts[-1]
+                if target and target not in names:
+                    errs.append(f"dangling rule target in {path}: {rule} -> {target}")
 
     _check_clash_file(os.path.join(output_dir, "clash.yaml"))
     for opt_name in ("concord.yaml", "residential-clash.yaml", "residential-mihomo.yaml", "residential-concord.yaml", "airport-clash.yaml", "airport-concord.yaml"):

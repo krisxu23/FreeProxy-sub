@@ -718,6 +718,60 @@ def run_test():
 
     print()
     print("=" * 70)
+    print("阶段10: AIsouler/MyClash Lite 模板快照加载、参数继承与规则目标门禁")
+    print("=" * 70)
+    try:
+        meta_path = os.path.join(mv.MYCLASH_TEMPLATE_DIR, "sync_meta.json")
+        with open(meta_path, "r", encoding="utf-8") as mf:
+            meta = _json.load(mf)
+        assert meta.get("repo") == "AIsouler/MyClash" and len(meta.get("commit_sha", "")) >= 7
+
+        m_tpl = mv._load_myclash_template(concord=False)
+        c_tpl = mv._load_myclash_template(concord=True)
+        assert len(m_tpl["direct_proxies"]) == 5 and len(c_tpl["direct_proxies"]) == 5
+        assert m_tpl["group_base"]["url"] == "https://captive.apple.com"
+        assert m_tpl["auto_params"]["tolerance"] == 30 and c_tpl["auto_params"]["tolerance"] == 30
+
+        m_cfg = mv.build_clash_config([{"name": "🇭🇰 中国香港 01", "type": "ss", "server": "1.1.1.1", "port": 443}], concord=False)
+        m_groups = {g["name"]: g for g in m_cfg["proxy-groups"]}
+        assert m_cfg["tun"]["stack"] == "mips" and m_cfg["tun"]["congestion-controller"] == "bbr3"
+        assert m_groups["自动选择"]["url"] == "https://captive.apple.com" and m_groups["自动选择"]["tolerance"] == 30
+        assert "rule-set:douyin" not in (m_cfg["dns"].get("nameserver-policy") or {})
+        assert "+.mcdn.bilivideo.com" not in (m_cfg.get("hosts") or {})
+        assert "proxy-providers" not in m_cfg and "group_common_auto" not in m_cfg
+
+        c_cfg10 = mv.build_clash_config([{"name": "🇺🇸 美国 01", "type": "vless", "server": "2.2.2.2", "port": 443}], concord=True)
+        c_groups10 = {g["name"]: g for g in c_cfg10["proxy-groups"]}
+        assert c_groups10["智能选择"]["type"] == "smart" and c_groups10["智能选择"]["tolerance"] == 30
+        assert "stack" not in c_cfg10["tun"] and "auto-redirect" not in c_cfg10["tun"]
+        assert "external-controller" not in c_cfg10 and "proxy-providers" not in c_cfg10
+
+        rm10 = mv.build_residential_mihomo_config(
+            [{"name": "前置 | 🇭🇰 中国香港 01", "type": "ss", "server": "1.1.1.1", "port": 443}],
+            [{"name": "🇺🇸 美国 01 (家宽)", "type": "vless", "server": "3.3.3.3", "port": 443, "dialer-proxy": "前置"}],
+            concord=False,
+        )
+        assert all("#家宽落地" in ns for ns in rm10["dns"]["nameserver"])
+        assert {g["name"]: g for g in rm10["proxy-groups"]}["前置-自动优选"]["tolerance"] == 30
+
+        # 规则目标门禁: 非法目标必须被拦截
+        import base64 as _b64_10, yaml as _yaml_10
+        bad_cfg = mv.build_clash_config([{"name": "🇭🇰 中国香港 01", "type": "ss", "server": "1.1.1.1", "port": 443}], concord=False)
+        bad_cfg["rules"] = ["RULE-SET,ai,NonExistentUpstreamGroup", "MATCH,漏网之鱼"]
+        with _tempfile.TemporaryDirectory() as td10:
+            with open(os.path.join(td10, "v2ray.txt"), "w", encoding="utf-8") as vf:
+                vf.write(_b64_10.b64encode(b"ss://YWVzLTI1Ni1nY206cHc=@1.1.1.1:443#HK").decode())
+            with open(os.path.join(td10, "clash.yaml"), "w", encoding="utf-8") as cf:
+                _yaml_10.safe_dump(bad_cfg, cf, allow_unicode=True)
+            r_errs = mv.verify_output_artifacts(td10)
+        assert any("NonExistentUpstreamGroup" in e for e in r_errs), f"expected dangling rule target error, got: {r_errs}"
+
+        print("  ✅ 阶段10 全部断言通过 (MyClash Lite 快照加载 / mips+bbr3 / tolerance=30 / 规则目标门禁)")
+    except (AssertionError, FileNotFoundError, ValueError) as e:
+        FAIL.append(f"[PHASE10] {e}")
+
+    print()
+    print("=" * 70)
     if FAIL:
         print(f"共 {len(FAIL)} 项失败:")
         for f in FAIL:
