@@ -72,8 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 ⚡177.1M
-  server: 158.247.218.240
+- name: 🇰🇷 韩国 (South Korea) 01 ⚡152.4M
+  server: 141.164.34.105
   port: 1270
   udp: true
   type: vmess
@@ -83,22 +83,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇰🇷 韩国 (South Korea) 02 ⚡176.3M
-  server: 104.18.94.238
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇰🇷 韩国 (South Korea) 03 ⚡176.2M
-  server: 158.247.218.240
+- name: 🇰🇷 韩国 (South Korea) 02 ⚡146.8M R59
+  server: 141.164.37.134
   port: 52014
   udp: true
   type: vless
@@ -110,7 +96,14 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇰🇷 韩国 (South Korea) 04 ⚡141.4M
+- name: 🇰🇷 韩国 (South Korea) 03 ⚡142.1M
+  server: 141.164.34.105
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇰🇷 韩国 (South Korea) 04 ⚡140.1M
   server: 158.247.197.93
   port: 1270
   udp: true
@@ -121,35 +114,29 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇰🇷 韩国 (South Korea) 05 ⚡131.7M
-  server: 158.247.197.93
-  port: 52014
+- name: 🇰🇷 韩国 (South Korea) 05 ⚡139.7M
+  server: 158.247.218.240
+  port: 1270
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇰🇷 韩国 (South Korea) 06 ⚡121.8M
-  server: 172.64.156.164
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇰🇷 韩国 (South Korea) 07 ⚡113.2M R59
+- name: 🇰🇷 韩国 (South Korea) 06 ⚡135.2M
+  server: 158.247.225.206
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇰🇷 韩国 (South Korea) 07 ⚡133.6M R59
   server: 141.164.37.134
   port: 19999
   udp: true
@@ -210,13 +197,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 ⚡177.1M
-  - 🇰🇷 韩国 (South Korea) 02 ⚡176.3M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡176.2M
-  - 🇰🇷 韩国 (South Korea) 04 ⚡141.4M
-  - 🇰🇷 韩国 (South Korea) 05 ⚡131.7M
-  - 🇰🇷 韩国 (South Korea) 06 ⚡121.8M
-  - 🇰🇷 韩国 (South Korea) 07 ⚡113.2M R59
+  - 🇰🇷 韩国 (South Korea) 01 ⚡152.4M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡146.8M R59
+  - 🇰🇷 韩国 (South Korea) 03 ⚡142.1M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡140.1M
+  - 🇰🇷 韩国 (South Korea) 05 ⚡139.7M
+  - 🇰🇷 韩国 (South Korea) 06 ⚡135.2M
+  - 🇰🇷 韩国 (South Korea) 07 ⚡133.6M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -316,13 +303,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 ⚡177.1M
-  - 🇰🇷 韩国 (South Korea) 02 ⚡176.3M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡176.2M
-  - 🇰🇷 韩国 (South Korea) 04 ⚡141.4M
-  - 🇰🇷 韩国 (South Korea) 05 ⚡131.7M
-  - 🇰🇷 韩国 (South Korea) 06 ⚡121.8M
-  - 🇰🇷 韩国 (South Korea) 07 ⚡113.2M R59
+  - 🇰🇷 韩国 (South Korea) 01 ⚡152.4M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡146.8M R59
+  - 🇰🇷 韩国 (South Korea) 03 ⚡142.1M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡140.1M
+  - 🇰🇷 韩国 (South Korea) 05 ⚡139.7M
+  - 🇰🇷 韩国 (South Korea) 06 ⚡135.2M
+  - 🇰🇷 韩国 (South Korea) 07 ⚡133.6M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -336,13 +323,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 ⚡177.1M
-  - 🇰🇷 韩国 (South Korea) 02 ⚡176.3M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡176.2M
-  - 🇰🇷 韩国 (South Korea) 04 ⚡141.4M
-  - 🇰🇷 韩国 (South Korea) 05 ⚡131.7M
-  - 🇰🇷 韩国 (South Korea) 06 ⚡121.8M
-  - 🇰🇷 韩国 (South Korea) 07 ⚡113.2M R59
+  - 🇰🇷 韩国 (South Korea) 01 ⚡152.4M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡146.8M R59
+  - 🇰🇷 韩国 (South Korea) 03 ⚡142.1M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡140.1M
+  - 🇰🇷 韩国 (South Korea) 05 ⚡139.7M
+  - 🇰🇷 韩国 (South Korea) 06 ⚡135.2M
+  - 🇰🇷 韩国 (South Korea) 07 ⚡133.6M R59
 rule-providers:
   private:
     type: http

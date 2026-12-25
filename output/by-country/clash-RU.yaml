@@ -72,7 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡109.1M
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡121.2M
+  server: 45.15.154.100
+  port: 1080
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: UtWhjh720Kl0Lsi5C8Y6qa65WZI5I4sW
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡77.3M
   server: 45.15.154.100
   port: 660
   udp: true
@@ -80,42 +87,37 @@ proxies:
   uuid: 014bfeb5-aba7-4bf8-8f3e-2b3872a86191
   alterId: 0
   cipher: auto
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡106.8M
-  server: 45.15.154.100
-  port: 1080
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡67.7M
+  server: rucr.zanity.net
+  port: 41697
   udp: true
   type: ss
   cipher: chacha20-ietf-poly1305
-  password: LdYJ8iYZOs8fddXuUlls6aa2mts9xycI
-- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡88.6M
-  server: russia-tcp.h1.vpnprime.ru
+  password: wVLeGJNfDXwqQflLCSryq2
+- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡56.9M
+  server: 92.243.66.100
   port: 443
   udp: true
   type: vless
-  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
+  uuid: 45e66283-51ea-4184-8104-bef27b73b989
   tls: true
   reality-opts:
-    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
-    short-id: ec25ece1e3a2ca63
-  servername: 90ac46t.msk1.safetunn.shop
-  client-fingerprint: edge
-- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡81.2M R58
-  server: 23.227.38.74
-  port: 2083
-  udp: true
-  type: vless
-  uuid: f06b7460-1371-4dfa-a37d-be983ae74827
-  tls: true
-  servername: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
-  skip-cert-verify: false
+    public-key: 4nhF89BIEKCqs1qhHMVjYYh-cxtyd1_OlSQ43szlLn0
+    short-id: 36042356472229fd
+  servername: 3ac64dg.msk5.hopnode.icu
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
-- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡76.9M
-  server: rucr.zanity.net
+  network: grpc
+  grpc-opts:
+    grpc-service-name: df15f9ab7ee1
+- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡53.2M
+  server: 31.76.65.253
+  port: 41697
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: wVLeGJNfDXwqQflLCSryq2
+- name: 🇷🇺 俄罗斯 (Russia) 06 (机场) ⚡34.9M
+  server: 31.77.143.194
   port: 41697
   udp: true
   type: ss
@@ -175,11 +177,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡109.1M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡106.8M
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡88.6M
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡81.2M R58
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡76.9M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡121.2M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡77.3M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡67.7M
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡56.9M
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡53.2M
+  - 🇷🇺 俄罗斯 (Russia) 06 (机场) ⚡34.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -279,11 +282,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡109.1M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡106.8M
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡88.6M
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡81.2M R58
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡76.9M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡121.2M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡77.3M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡67.7M
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡56.9M
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡53.2M
+  - 🇷🇺 俄罗斯 (Russia) 06 (机场) ⚡34.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -297,11 +301,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡109.1M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡106.8M
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡88.6M
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡81.2M R58
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡76.9M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡121.2M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡77.3M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡67.7M
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡56.9M
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡53.2M
+  - 🇷🇺 俄罗斯 (Russia) 06 (机场) ⚡34.9M
 rule-providers:
   private:
     type: http
