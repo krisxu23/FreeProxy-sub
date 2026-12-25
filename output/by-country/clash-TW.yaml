@@ -72,8 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡257.5M
-  server: quasarzone.com
+- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡50.2M
+  server: 172.66.0.172
   port: 443
   udp: true
   type: vless
@@ -81,6 +81,7 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
@@ -140,7 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡257.5M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡50.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +241,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
   - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡257.5M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡50.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +255,7 @@ proxy-groups:
   hidden: true
   name: 台湾-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡257.5M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡50.2M
 rule-providers:
   private:
     type: http
