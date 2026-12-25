@@ -72,25 +72,26 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡239.6M R40
-  server: 5.161.16.83
-  port: 443
-  udp: true
-  type: vless
-  uuid: d2147855-9cea-445e-9e04-16e29f5cdbdb
-  tls: true
-  reality-opts:
-    public-key: LnZaCOjY8aYSxSHKUiXzZ7gOZPbl4QqDFsJ9KELcQC4
-    short-id: bec997b2f7
-  servername: www.oracle.com
-  client-fingerprint: random
-- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡170.9M
+- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡174.3M
   server: 77.247.111.25
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡24.8M R46
+  server: 652d3et.ee5.h1clayd.shop
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2fdf0aa3-2133-471b-a20e-c1abcf3fee74
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: O8AF53e8IMV5TKnIzohgInkW5CD0bRCQnyXhmZUiJyk
+    short-id: 4d74686c4207cc92
+  servername: 652d3et.ee5.h1clayd.shop
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -145,8 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡239.6M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡170.9M
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡174.3M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡24.8M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -246,8 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡239.6M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡170.9M
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡174.3M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡24.8M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,8 +262,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡239.6M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡170.9M
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡174.3M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡24.8M R46
 rule-providers:
   private:
     type: http

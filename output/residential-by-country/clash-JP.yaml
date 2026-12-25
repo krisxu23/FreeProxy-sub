@@ -72,7 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡83.9M
+- name: 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡63.5M
+  server: 216.144.233.50
+  port: 23103
+  udp: true
+  type: vless
+  uuid: 1b777abb-e104-408e-b2a0-db3a38f433e4
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 8DXCULqdASe-VnpQUvrlqiHUg6O272H0Xj3NUxmk1Qw
+    short-id: 68fe8b46be07cec2
+  servername: www.bing.com
+  client-fingerprint: random
+- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺) ⚡46.6M
   server: 126.25.69.241
   port: 2082
   udp: true
@@ -142,7 +155,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡83.9M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡63.5M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺) ⚡46.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +259,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡83.9M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡63.5M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺) ⚡46.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +274,8 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡83.9M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡63.5M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺) ⚡46.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +285,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡83.9M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡63.5M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺) ⚡46.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +300,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡83.9M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡63.5M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺) ⚡46.6M
 rule-providers:
   private:
     type: http
