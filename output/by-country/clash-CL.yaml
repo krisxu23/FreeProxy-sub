@@ -72,7 +72,36 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇱 智利 (Chile) 01 ⚡181.7M
+- name: 🇨🇱 智利 (Chile) 01 ⚡175.7M
+  server: 207.210.103.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇱 智利 (Chile) 02 ⚡170.1M
+  server: 207.210.103.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇱 智利 (Chile) 03 ⚡166.6M
+  server: 207.210.103.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇱 智利 (Chile) 04 ⚡162.2M
   server: 207.210.103.16
   port: 52014
   udp: true
@@ -85,43 +114,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇨🇱 智利 (Chile) 02 ⚡170.3M
-  server: 207.210.103.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇱 智利 (Chile) 03 ⚡163.9M
-  server: 207.210.103.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇱 智利 (Chile) 04 ⚡149.9M
-  server: 207.210.103.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇱 智利 (Chile) 05 ⚡79.4M
-  server: 207.210.103.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇱 智利 (Chile) 06 ⚡68.5M
+- name: 🇨🇱 智利 (Chile) 05 ⚡73.7M
   server: 207.210.103.6
   port: 11371
   udp: true
@@ -132,6 +125,13 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇨🇱 智利 (Chile) 06 ⚡69.7M
+  server: 207.210.103.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -186,12 +186,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇱 智利 (Chile) 01 ⚡181.7M
-  - 🇨🇱 智利 (Chile) 02 ⚡170.3M
-  - 🇨🇱 智利 (Chile) 03 ⚡163.9M
-  - 🇨🇱 智利 (Chile) 04 ⚡149.9M
-  - 🇨🇱 智利 (Chile) 05 ⚡79.4M
-  - 🇨🇱 智利 (Chile) 06 ⚡68.5M
+  - 🇨🇱 智利 (Chile) 01 ⚡175.7M
+  - 🇨🇱 智利 (Chile) 02 ⚡170.1M
+  - 🇨🇱 智利 (Chile) 03 ⚡166.6M
+  - 🇨🇱 智利 (Chile) 04 ⚡162.2M
+  - 🇨🇱 智利 (Chile) 05 ⚡73.7M
+  - 🇨🇱 智利 (Chile) 06 ⚡69.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -291,12 +291,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇱 智利 (Chile) 01 ⚡181.7M
-  - 🇨🇱 智利 (Chile) 02 ⚡170.3M
-  - 🇨🇱 智利 (Chile) 03 ⚡163.9M
-  - 🇨🇱 智利 (Chile) 04 ⚡149.9M
-  - 🇨🇱 智利 (Chile) 05 ⚡79.4M
-  - 🇨🇱 智利 (Chile) 06 ⚡68.5M
+  - 🇨🇱 智利 (Chile) 01 ⚡175.7M
+  - 🇨🇱 智利 (Chile) 02 ⚡170.1M
+  - 🇨🇱 智利 (Chile) 03 ⚡166.6M
+  - 🇨🇱 智利 (Chile) 04 ⚡162.2M
+  - 🇨🇱 智利 (Chile) 05 ⚡73.7M
+  - 🇨🇱 智利 (Chile) 06 ⚡69.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -310,12 +310,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇱 智利 (Chile) 01 ⚡181.7M
-  - 🇨🇱 智利 (Chile) 02 ⚡170.3M
-  - 🇨🇱 智利 (Chile) 03 ⚡163.9M
-  - 🇨🇱 智利 (Chile) 04 ⚡149.9M
-  - 🇨🇱 智利 (Chile) 05 ⚡79.4M
-  - 🇨🇱 智利 (Chile) 06 ⚡68.5M
+  - 🇨🇱 智利 (Chile) 01 ⚡175.7M
+  - 🇨🇱 智利 (Chile) 02 ⚡170.1M
+  - 🇨🇱 智利 (Chile) 03 ⚡166.6M
+  - 🇨🇱 智利 (Chile) 04 ⚡162.2M
+  - 🇨🇱 智利 (Chile) 05 ⚡73.7M
+  - 🇨🇱 智利 (Chile) 06 ⚡69.7M
 rule-providers:
   private:
     type: http
