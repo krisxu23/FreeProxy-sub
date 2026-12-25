@@ -82,7 +82,35 @@ hosts:
   +.h2.smtcdns.net:
   - 0.0.0.0
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡34.9M
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡121.0M
+  server: www.hltv.org
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡74.9M R48
+  server: freea.glyphara.com
+  port: 30101
+  udp: true
+  type: vless
+  uuid: 28b4e086-ecf1-49b0-8cd6-ab973507b4d9
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: egnl0iFXY3IZYfvHwoNd72sCaULkoFRoL78wQiFwcDU
+    short-id: 176d4445
+  servername: itunes.apple.com
+  client-fingerprint: firefox
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡52.1M
   server: netherlands2.tofreedom.ru
   port: 443
   udp: true
@@ -143,7 +171,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡34.9M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡121.0M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡74.9M R48
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡52.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -241,7 +271,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡34.9M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡121.0M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡74.9M R48
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡52.1M
 - timeout: 5000
   url: https://www.apple.com/library/test/success.html
   max-failed-times: 3
@@ -255,7 +287,9 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡34.9M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡121.0M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡74.9M R48
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡52.1M
 rule-providers:
   private:
     type: http
