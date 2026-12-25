@@ -4018,20 +4018,15 @@ def export_all(unique_nodes, residential, non_residential):
     all_links, all_proxies = build_group(unique_nodes, include_openvpn=False)
     with open(os.path.join(OUTPUT_DIR, "v2ray.txt"), "w", encoding="utf-8") as f:
         f.write(base64.b64encode("\n".join(all_links).encode()).decode())
-    export_clash_yaml(all_proxies, os.path.join(OUTPUT_DIR, "clash.yaml"))
+    export_clash_yaml(all_proxies, os.path.join(OUTPUT_DIR, "clash.yaml"), concord=False)
+    export_clash_yaml(all_proxies, os.path.join(OUTPUT_DIR, "concord.yaml"), concord=True)
 
-    # 2) 家宽总订阅 (常规协议)
+    # 2) 家宽总订阅 (Base64 TXT 不支持 dialer-proxy；YAML 全量走下方 Top 100 链式前置输出)
     res_links, res_proxies = build_group(residential, force_res=True, include_openvpn=False)
     with open(os.path.join(OUTPUT_DIR, "residential.txt"), "w", encoding="utf-8") as f:
         f.write(base64.b64encode("\n".join(res_links).encode()).decode())
-    if res_proxies:
-        export_clash_yaml(res_proxies, os.path.join(OUTPUT_DIR, "residential-clash.yaml"))
-    else:
-        p = os.path.join(OUTPUT_DIR, "residential-clash.yaml")
-        if os.path.exists(p):
-            os.remove(p)
 
-    # 2.2) 机场总订阅 (独立提取，总合计仍保留在上方 v2ray.txt / clash.yaml 中)
+    # 2.2) 机场总订阅 (独立提取，总合计仍保留在上方 v2ray.txt / clash.yaml / concord.yaml 中)
     airport_nodes = [
         n for n in unique_nodes
         if n.get("is_airport") and (n.get("outbound") or {}).get("type") != "openvpn"
@@ -4040,17 +4035,16 @@ def export_all(unique_nodes, residential, non_residential):
     with open(os.path.join(OUTPUT_DIR, "airport.txt"), "w", encoding="utf-8") as f:
         f.write(base64.b64encode("\n".join(air_links).encode()).decode())
     if air_proxies:
-        export_clash_yaml(air_proxies, os.path.join(OUTPUT_DIR, "airport-clash.yaml"))
+        export_clash_yaml(air_proxies, os.path.join(OUTPUT_DIR, "airport-clash.yaml"), concord=False)
+        export_clash_yaml(air_proxies, os.path.join(OUTPUT_DIR, "airport-concord.yaml"), concord=True)
     else:
-        p = os.path.join(OUTPUT_DIR, "airport-clash.yaml")
-        if os.path.exists(p):
-            os.remove(p)
+        for fn in ("airport-clash.yaml", "airport-concord.yaml"):
+            p = os.path.join(OUTPUT_DIR, fn)
+            if os.path.exists(p):
+                os.remove(p)
 
-    # 2.5) Mihomo (>=1.19.34) 专用链式家宽订阅 (全量按国家分类前置 → VPN Gate / 家宽落地)
-    front_candidates = [
-        n for n in non_residential
-        if n.get("outbound") and n["outbound"].get("type") != "openvpn"
-    ]
+    # 2.5) 链式家宽订阅 (精选 Top 100 高质量普通节点做前置，全部家宽落地统一挂 dialer-proxy: 前置)
+    front_candidates = _select_top_front_candidates(non_residential, limit=CHAIN_FRONT_TOP_N)
     front_proxies = []
     udp_front_names = []
     for idx, item in enumerate(front_candidates, start=1):
@@ -4081,6 +4075,9 @@ def export_all(unique_nodes, residential, non_residential):
             elif front_proxies:
                 ob["dialer_proxy"] = "前置"
             alive_vg_keys.append(f"{ob.get('server')}:{ob.get('server_port')}:{ob.get('proto')}")
+        elif front_proxies:
+            # 常规协议家宽落地统一挂前置链式代理（前置默认选中自动优选/智能选择，并保留 DIRECT 可随时切直连）
+            ob["dialer_proxy"] = "前置"
         lname = make_node_name(item, idx, force_residential=True)
         try:
             cp = outbound_to_clash(ob, lname)
@@ -4095,13 +4092,18 @@ def export_all(unique_nodes, residential, non_residential):
         except Exception as e:
             print(f"[!] 更新 vpngate_state.json 失败: {e}")
 
-    mihomo_res_path = os.path.join(OUTPUT_DIR, "residential-mihomo.yaml")
-    if landing_proxies:
-        export_residential_mihomo_yaml(
-            front_proxies, landing_proxies, mihomo_res_path, udp_front_names=udp_front_names
-        )
-    elif os.path.exists(mihomo_res_path):
-        os.remove(mihomo_res_path)
+    for res_fname, is_concord in (
+        ("residential-clash.yaml", False),
+        ("residential-mihomo.yaml", False),
+        ("residential-concord.yaml", True),
+    ):
+        res_path = os.path.join(OUTPUT_DIR, res_fname)
+        if landing_proxies:
+            export_residential_mihomo_yaml(
+                front_proxies, landing_proxies, res_path, udp_front_names=udp_front_names, concord=is_concord
+            )
+        elif os.path.exists(res_path):
+            os.remove(res_path)
 
     # 3) 按国家 - 普通区
     shutil.rmtree(COUNTRY_DIR, ignore_errors=True)
@@ -4179,18 +4181,45 @@ def _group_names_by_region(names: list) -> tuple:
     return buckets, home_names, other_names
 
 
-def _clash_rule_providers() -> dict:
+CHAIN_FRONT_TOP_N = 100   # 链式家宽前置精选高质量普通节点上限 (防手机测速耗电/卡顿)
+
+
+def _select_top_front_candidates(non_residential: list, limit: int = CHAIN_FRONT_TOP_N) -> list:
+    """从非家宽普通节点中按可信 TLS、非 WARP、低风控、高吞吐、低延迟精选 Top N 前置节点。"""
+    eligible = [
+        n for n in non_residential
+        if n.get("outbound")
+        and n["outbound"].get("type") != "openvpn"
+        and not n.get("mitm_risk")
+        and not n.get("is_stalled")
+        and n.get("net_type") not in ("residential", "mobile")
+    ]
+    def _rank_key(n: dict):
+        fs = n.get("fraud_score")
+        fs_val = fs if isinstance(fs, int) and fs >= 0 else 999
+        spd = float(n.get("speed_mbps") or 0.0)
+        lat = n.get("latency_ms")
+        lat_val = int(lat) if lat is not None else 99999
+        return (bool(n.get("insecure_tls")), bool(n.get("is_warp")), fs_val, -spd, lat_val)
+    return sorted(eligible, key=_rank_key)[:max(1, int(limit))]
+
+
+def _clash_rule_providers(concord: bool = False) -> dict:
     rule_base = "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/"
 
     def _rp_domain(subpath):
-        return {"type": "http", "format": "mrs", "interval": 86400, "behavior": "domain",
-                "url": f"{rule_base}{subpath}", "path": f"./ruleset/{os.path.basename(subpath)}",
-                "path-in-bundle": f"geo/{subpath}"}
+        d = {"type": "http", "format": "mrs", "interval": 86400, "behavior": "domain",
+             "url": f"{rule_base}{subpath}", "path": f"./ruleset/{os.path.basename(subpath)}"}
+        if not concord:
+            d["path-in-bundle"] = f"geo/{subpath}"
+        return d
 
     def _rp_ip(subpath):
-        return {"type": "http", "format": "mrs", "interval": 86400, "behavior": "ipcidr",
-                "url": f"{rule_base}{subpath}", "path": f"./ruleset/{os.path.basename(subpath)}",
-                "path-in-bundle": f"geo/{subpath}"}
+        d = {"type": "http", "format": "mrs", "interval": 86400, "behavior": "ipcidr",
+             "url": f"{rule_base}{subpath}", "path": f"./ruleset/{os.path.basename(subpath)}"}
+        if not concord:
+            d["path-in-bundle"] = f"geo/{subpath}"
+        return d
 
     return {
         "private": _rp_domain("geosite/private.mrs"),
@@ -4218,13 +4247,22 @@ def _clash_rule_providers() -> dict:
     }
 
 
-def _clash_assemble_config(proxies: list, proxy_groups: list, dns_exit_group: str = "默认代理") -> dict:
+def _clash_assemble_config(proxies: list, proxy_groups: list, dns_exit_group: str = "默认代理", concord: bool = False) -> dict:
     china_dns = ["223.5.5.5#DIRECT", "119.29.29.29#DIRECT"]
     foreign_dns = [f"1.1.1.1#{dns_exit_group}", f"https://dns.google/dns-query#{dns_exit_group}"]
     default_dns = ["114.114.114.114#DIRECT", "tls://223.5.5.5#DIRECT", "https://1.12.12.12/dns-query#DIRECT"]
     proxy_server_dns = ["114.114.114.114#DIRECT", "tls://223.5.5.5#DIRECT", "https://doh.pub/dns-query#DIRECT"]
 
-    return {
+    tun_cfg = {
+        "enable": True, "auto-route": True, "strict-route": True,
+        "auto-detect-interface": True,
+        "dns-hijack": ["any:53", "tcp://any:53"],
+    }
+    if not concord:
+        tun_cfg["stack"] = "mixed"
+        tun_cfg["auto-redirect"] = True
+
+    cfg = {
         "mixed-port": 7890,
         "allow-lan": True,
         "ipv6": True,
@@ -4235,16 +4273,9 @@ def _clash_assemble_config(proxies: list, proxy_groups: list, dns_exit_group: st
         "tcp-concurrent": True,
         "keep-alive-interval": 60,
         "find-process-mode": "strict",
-        "external-controller": "127.0.0.1:9090",
-        "external-ui": "ui",
-        "external-ui-url": "https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip",
         "profile": {"store-selected": True, "store-fake-ip": True},
         "ntp": {"enable": True, "write-to-system": False, "server": "ntp.aliyun.com", "port": 123, "interval": 360},
-        "tun": {
-            "enable": True, "stack": "mixed", "auto-route": True, "strict-route": True,
-            "auto-redirect": True, "auto-detect-interface": True,
-            "dns-hijack": ["any:53", "tcp://any:53"],
-        },
+        "tun": tun_cfg,
         "dns": {
             "enable": True, "ipv6": True, "use-hosts": True, "cache-algorithm": "arc",
             "use-system-hosts": True, "enhanced-mode": "fake-ip",
@@ -4273,7 +4304,7 @@ def _clash_assemble_config(proxies: list, proxy_groups: list, dns_exit_group: st
         },
         "proxies": proxies,
         "proxy-groups": proxy_groups,
-        "rule-providers": _clash_rule_providers(),
+        "rule-providers": _clash_rule_providers(concord=concord),
         "rules": [
             "RULE-SET,category-ads,AdBlock",
             "RULE-SET,private,DIRECT",
@@ -4304,10 +4335,15 @@ def _clash_assemble_config(proxies: list, proxy_groups: list, dns_exit_group: st
             "MATCH,漏网之鱼",
         ],
     }
+    if not concord:
+        cfg["external-controller"] = "127.0.0.1:9090"
+        cfg["external-ui"] = "ui"
+        cfg["external-ui-url"] = "https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip"
+    return cfg
 
 
-def build_clash_config(clash_proxies: list) -> dict:
-    """按 AIsouler/MyClash 精简版 Script.js 规范生成完整 Mihomo (Clash.Meta) 配置"""
+def build_clash_config(clash_proxies: list, concord: bool = False) -> dict:
+    """按 AIsouler/MyClash 精简版规范生成 Mihomo (url-test) 或 Concord (smart、零告警) 配置。"""
     names = [p["name"] for p in clash_proxies]
     all_names = names if names else ["DIRECT"]
     buckets, home_names, other_names = _group_names_by_region(names)
@@ -4326,14 +4362,17 @@ def build_clash_config(clash_proxies: list) -> dict:
         "max-failed-times": 3,
         "empty-fallback": "REJECT",
     }
+    auto_type = "smart" if concord else "url-test"
+    auto_label = "智能选择" if concord else "自动选择"
+    auto_icon = f"{icon_base}Smart.svg" if concord else f"{icon_base}Auto.svg"
     url_test_base = {
         **group_base,
-        "type": "url-test",
+        "type": auto_type,
         "interval": 600,
         "lazy": True,
         "tolerance": 50,
         "exclude-type": "DIRECT",
-        "icon": f"{icon_base}Auto.svg",
+        "icon": auto_icon,
         "hidden": True,
     }
 
@@ -4343,7 +4382,7 @@ def build_clash_config(clash_proxies: list) -> dict:
     def _add_region(rname, icon_file, r_nodes):
         if not r_nodes:
             return
-        auto_name = f"{rname}-自动选择"
+        auto_name = f"{rname}-{auto_label}"
         region_select_names.append(rname)
         region_groups.append({
             **group_base, "type": "select", "name": rname,
@@ -4358,16 +4397,16 @@ def build_clash_config(clash_proxies: list) -> dict:
     _add_region("家宽节点", "Home.svg", home_names)
     _add_region("其他节点", "WorldMap.svg", other_names)
 
-    base_group_names = ["自动选择", "手动选择"]
+    base_group_names = [auto_label, "手动选择"]
     svc_candidates = ["默认代理"] + base_group_names + region_select_names
     ai_default = "美国" if "美国" in region_select_names else "默认代理"
 
     functional_groups = [
         {**group_base, "type": "select", "name": "默认代理", "icon": f"{icon_base}Proxy.svg",
-         "proxies": ["自动选择"] + region_select_names + ["手动选择"]},
+         "proxies": [auto_label] + region_select_names + ["手动选择"]},
         {**group_base, "type": "select", "name": "手动选择", "icon": f"{icon_base}Static.svg",
          "proxies": all_names},
-        {**url_test_base, "name": "自动选择", "proxies": all_names, "hidden": True},
+        {**url_test_base, "name": auto_label, "proxies": all_names, "hidden": True},
         {**group_base, "type": "select", "name": "Google", "icon": f"{icon_base}Google.svg",
          "proxies": svc_candidates},
         {**group_base, "type": "select", "name": "AI", "icon": f"{icon_base}OpenAI.svg",
@@ -4393,11 +4432,12 @@ def build_clash_config(clash_proxies: list) -> dict:
         proxies=clash_proxies + direct_proxies,
         proxy_groups=[global_group] + functional_groups + [direct_group] + region_groups,
         dns_exit_group="默认代理",
+        concord=concord,
     )
 
 
-def export_clash_yaml(clash_proxies, filepath):
-    config = build_clash_config(clash_proxies)
+def export_clash_yaml(clash_proxies, filepath, concord: bool = False):
+    config = build_clash_config(clash_proxies, concord=concord)
     with open(filepath, "w", encoding="utf-8") as f:
         yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
 
@@ -4433,12 +4473,11 @@ def _bucket_proxies_by_country(names: list) -> list[tuple[str, list[str]]]:
 
 
 def build_residential_mihomo_config(
-    front_proxies: list, landing_proxies: list, udp_front_names: list | None = None
+    front_proxies: list, landing_proxies: list, udp_front_names: list | None = None, concord: bool = False
 ) -> dict:
-    """生成 Mihomo (>=1.19.34) 专用链式家宽配置:
-    - 前置: freesub 全部普通节点，按国家分 select + url-test 自动优选 (另配 UDP 专线供 UDP OpenVPN)
-    - 落地: VPN Gate OpenVPN (dialer-proxy: 前置 / 前置-UDP专线) + 原生家宽，支持自动换班与手动钉死
-    - 业务分组: 默认代理及各业务组同时包含家宽落地与全部普通前置国家组
+    """生成链式家宽配置（Mihomo url-test 或 Concord smart 零告警版）：
+    - 前置: 精选 Top 100 高质量普通节点，默认走 前置-自动优选 / 前置-智能选择，并支持手动切地区或 DIRECT 直连
+    - 落地: 全部家宽落地节点（含常规协议与 VPN Gate）统一挂 dialer-proxy: 前置 (UDP OpenVPN 走 前置-UDP专线)
     - DNS: 强制经 #家宽落地 远程 DoH 解析，防止前置或本地 DNS 泄漏
     """
     icon_base = "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/"
@@ -4449,6 +4488,12 @@ def build_residential_mihomo_config(
     ]
     direct_names = [p["name"] for p in direct_proxies]
 
+    auto_type = "smart" if concord else "url-test"
+    auto_icon = f"{icon_base}Smart.svg" if concord else f"{icon_base}Auto.svg"
+    front_auto_name = "前置-智能选择" if concord else "前置-自动优选"
+    landing_auto_name = "落地-智能选择" if concord else "落地-自动换班"
+    reg_auto_suffix = "智能" if concord else "自动"
+
     group_base = {
         "timeout": 5000,
         "url": "https://1.1.1.1/cdn-cgi/trace",
@@ -4456,23 +4501,25 @@ def build_residential_mihomo_config(
         "max-failed-times": 3,
         "empty-fallback": "REJECT",
     }
+    if concord:
+        group_base.pop("expected-status", None)
     landing_url_test_base = {
         **group_base,
-        "type": "url-test",
+        "type": auto_type,
         "interval": 180,
         "lazy": False,
         "tolerance": 80,
         "exclude-type": "DIRECT",
-        "icon": f"{icon_base}Auto.svg",
+        "icon": auto_icon,
     }
     front_url_test_base = {
         **group_base,
-        "type": "url-test",
+        "type": auto_type,
         "interval": 600,
         "lazy": True,
         "tolerance": 50,
         "exclude-type": "DIRECT",
-        "icon": f"{icon_base}Auto.svg",
+        "icon": auto_icon,
     }
     front_lb_base = {
         **group_base,
@@ -4484,7 +4531,7 @@ def build_residential_mihomo_config(
         "icon": f"{icon_base}Auto.svg",
     }
 
-    # --- 1. 前置组 (按国家分: 自动优选 + 负载均衡置前, 具体节点顺位在后) ---
+    # --- 1. 前置组 (精选 Top 100 高质量普通节点，默认自动优选/智能选择，保留 DIRECT 兜底直连) ---
     front_names = [p["name"] for p in front_proxies]
     front_groups = []
     front_region_selects = []
@@ -4492,49 +4539,78 @@ def build_residential_mihomo_config(
     if front_names:
         for rname, r_nodes in _bucket_proxies_by_country(front_names):
             sel_name = f"前置-{rname}"
-            auto_name = f"前置-{rname}-自动"
+            auto_name = f"前置-{rname}-{reg_auto_suffix}"
             lb_name = f"前置-{rname}-均衡"
             front_region_selects.append(sel_name)
-            front_groups.append({
-                **group_base, "type": "select", "name": sel_name,
-                "proxies": [auto_name, lb_name] + r_nodes,
-            })
-            front_groups.append({
-                **front_url_test_base, "name": auto_name, "proxies": r_nodes, "hidden": True,
-            })
-            front_groups.append({
-                **front_lb_base, "name": lb_name, "proxies": r_nodes, "hidden": True,
-            })
+            if concord:
+                front_groups.append({
+                    **group_base, "type": "select", "name": sel_name,
+                    "proxies": [auto_name] + r_nodes,
+                })
+                front_groups.append({
+                    **front_url_test_base, "name": auto_name, "proxies": r_nodes, "hidden": True,
+                })
+            else:
+                front_groups.append({
+                    **group_base, "type": "select", "name": sel_name,
+                    "proxies": [auto_name, lb_name] + r_nodes,
+                })
+                front_groups.append({
+                    **front_url_test_base, "name": auto_name, "proxies": r_nodes, "hidden": True,
+                })
+                front_groups.append({
+                    **front_lb_base, "name": lb_name, "proxies": r_nodes, "hidden": True,
+                })
         front_groups.append({
-            **front_url_test_base, "name": "前置-自动优选", "proxies": front_names, "hidden": True,
+            **front_url_test_base, "name": front_auto_name, "proxies": front_names, "hidden": True,
         })
-        front_groups.append({
-            **front_lb_base, "name": "前置-负载均衡", "proxies": front_names, "hidden": True,
-        })
+        if not concord:
+            front_groups.append({
+                **front_lb_base, "name": "前置-负载均衡", "proxies": front_names, "hidden": True,
+            })
         front_groups.append({
             **group_base, "type": "select", "name": "前置-手动全选", "proxies": front_names,
         })
-        root_members = ["前置-自动优选", "前置-负载均衡"] + front_region_selects + ["前置-手动全选"]
+        root_members = (
+            [front_auto_name] + front_region_selects + ["前置-手动全选", "DIRECT"]
+            if concord
+            else [front_auto_name, "前置-负载均衡"] + front_region_selects + ["前置-手动全选", "DIRECT"]
+        )
         if udp_front_names:
-            front_groups.append({
-                **group_base, "type": "select", "name": "前置-UDP专线",
-                "proxies": ["前置-UDP-自动", "前置-UDP-均衡"] + list(udp_front_names),
-            })
-            front_groups.append({
-                **front_url_test_base, "name": "前置-UDP-自动",
-                "proxies": list(udp_front_names), "hidden": True,
-            })
-            front_groups.append({
-                **front_lb_base, "name": "前置-UDP-均衡",
-                "proxies": list(udp_front_names), "hidden": True,
-            })
-            root_members.append("前置-UDP专线")
+            udp_auto = f"前置-UDP-{reg_auto_suffix}"
+            if concord:
+                front_groups.append({
+                    **group_base, "type": "select", "name": "前置-UDP专线",
+                    "proxies": [udp_auto] + list(udp_front_names) + ["DIRECT"],
+                })
+                front_groups.append({
+                    **front_url_test_base, "name": udp_auto,
+                    "proxies": list(udp_front_names), "hidden": True,
+                })
+            else:
+                front_groups.append({
+                    **group_base, "type": "select", "name": "前置-UDP专线",
+                    "proxies": [udp_auto, "前置-UDP-均衡"] + list(udp_front_names) + ["DIRECT"],
+                })
+                front_groups.append({
+                    **front_url_test_base, "name": udp_auto,
+                    "proxies": list(udp_front_names), "hidden": True,
+                })
+                front_groups.append({
+                    **front_lb_base, "name": "前置-UDP-均衡",
+                    "proxies": list(udp_front_names), "hidden": True,
+                })
+            root_members.insert(-1, "前置-UDP专线")
         front_root = {
             **group_base, "type": "select", "name": "前置",
             "icon": f"{icon_base}Proxy.svg",
             "proxies": root_members,
         }
-        front_entry_groups = ["前置", "前置-自动优选", "前置-负载均衡"] + front_region_selects + ["前置-手动全选"]
+        front_entry_groups = (
+            ["前置", front_auto_name] + front_region_selects + ["前置-手动全选"]
+            if concord
+            else ["前置", front_auto_name, "前置-负载均衡"] + front_region_selects + ["前置-手动全选"]
+        )
     else:
         front_root = {
             **group_base, "type": "select", "name": "前置",
@@ -4542,14 +4618,14 @@ def build_residential_mihomo_config(
         }
         front_entry_groups = ["前置"]
 
-    # --- 2. 落地组 (自动优选置首，具体单节点顺位在后便于手动钉死) ---
+    # --- 2. 落地组 (自动优选/智能选择置首，具体单节点顺位在后便于手动钉死) ---
     landing_names = [p["name"] for p in landing_proxies] or ["DIRECT"]
     landing_groups = []
     landing_region_selects = []
     if landing_proxies:
         for rname, r_nodes in _bucket_proxies_by_country(landing_names):
             sel_name = f"落地-{rname}"
-            auto_name = f"落地-{rname}-自动"
+            auto_name = f"落地-{rname}-{reg_auto_suffix}"
             landing_region_selects.append(sel_name)
             landing_groups.append({
                 **group_base, "type": "select", "name": sel_name,
@@ -4560,12 +4636,12 @@ def build_residential_mihomo_config(
                 **landing_url_test_base, "name": auto_name, "proxies": r_nodes, "hidden": True,
             })
     landing_auto = {
-        **landing_url_test_base, "name": "落地-自动换班", "proxies": landing_names, "hidden": True,
+        **landing_url_test_base, "name": landing_auto_name, "proxies": landing_names, "hidden": True,
     }
     landing_root = {
         **group_base, "type": "select", "name": "家宽落地",
         "icon": f"{icon_base}Home.svg",
-        "proxies": ["落地-自动换班"] + landing_region_selects,
+        "proxies": [landing_auto_name] + landing_region_selects,
     }
 
     default_members = ["家宽落地"] + landing_region_selects + front_entry_groups
@@ -4603,13 +4679,14 @@ def build_residential_mihomo_config(
         proxies=landing_proxies + front_proxies + direct_proxies,
         proxy_groups=[global_group] + all_groups,
         dns_exit_group="家宽落地",
+        concord=concord,
     )
 
 
 def export_residential_mihomo_yaml(
-    front_proxies: list, landing_proxies: list, filepath: str, udp_front_names: list | None = None
+    front_proxies: list, landing_proxies: list, filepath: str, udp_front_names: list | None = None, concord: bool = False
 ):
-    config = build_residential_mihomo_config(front_proxies, landing_proxies, udp_front_names=udp_front_names)
+    config = build_residential_mihomo_config(front_proxies, landing_proxies, udp_front_names=udp_front_names, concord=concord)
     with open(filepath, "w", encoding="utf-8") as f:
         yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
 
@@ -4990,11 +5067,13 @@ def update_readme(total_count, res_count, airport_count=0):
   <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区与机场专线节点数" width="100%" />
 </div>
 
-| 订阅池 | 适用场景 | Clash YAML | Base64 TXT |
-| :--- | :--- | :---: | :---: |
-| **全量总池** | 汇总全部真测存活节点，默认推荐 | [CDN]({cdn_base}/clash.yaml) · [Raw]({raw_base}/clash.yaml) | [CDN]({cdn_base}/v2ray.txt) · [Raw]({raw_base}/v2ray.txt) |
-| **家宽专区** | 需要住宅 IP 特征时使用 | [CDN]({cdn_base}/residential-clash.yaml) · [Raw]({raw_base}/residential-clash.yaml) | [CDN]({cdn_base}/residential.txt) · [Raw]({raw_base}/residential.txt) |
-| **机场专线** | 使用机场来源的独立提取结果 | [CDN]({cdn_base}/airport-clash.yaml) · [Raw]({raw_base}/airport-clash.yaml) | [CDN]({cdn_base}/airport.txt) · [Raw]({raw_base}/airport.txt) |
+| 订阅池 | 适用场景 | Mihomo YAML (`url-test`) | Concord / FlClash YAML (`smart` 零告警) | Base64 TXT |
+| :--- | :--- | :---: | :---: | :---: |
+| **全量总池** | 汇总全部真测存活节点，默认推荐 | [CDN]({cdn_base}/clash.yaml) · [Raw]({raw_base}/clash.yaml) | [CDN]({cdn_base}/concord.yaml) · [Raw]({raw_base}/concord.yaml) | [CDN]({cdn_base}/v2ray.txt) · [Raw]({raw_base}/v2ray.txt) |
+| **家宽专区** | 全部家宽落地自动挂 `dialer-proxy: 前置`（精选 Top 100 高质量普通节点，含 `DIRECT` 兜底） | [CDN]({cdn_base}/residential-clash.yaml) · [Raw]({raw_base}/residential-clash.yaml) | [CDN]({cdn_base}/residential-concord.yaml) · [Raw]({raw_base}/residential-concord.yaml) | [CDN]({cdn_base}/residential.txt) · [Raw]({raw_base}/residential.txt) |
+| **机场专线** | 使用机场来源的独立提取结果 | [CDN]({cdn_base}/airport-clash.yaml) · [Raw]({raw_base}/airport-clash.yaml) | [CDN]({cdn_base}/airport-concord.yaml) · [Raw]({raw_base}/airport-concord.yaml) | [CDN]({cdn_base}/airport.txt) · [Raw]({raw_base}/airport.txt) |
+
+> **手机链式家宽提醒**：Base64 `residential.txt` 不支持 `dialer-proxy` 链式语法，手机使用家宽请务必导入 **`residential-concord.yaml`**（新版 FlClash / Concord 内核，零配置警告）或 **`residential-clash.yaml`**（Mihomo 系客户端）。
 
 <details>
 <summary><b>复制订阅地址</b></summary>
@@ -5003,16 +5082,20 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ```text
 {cdn_base}/clash.yaml
+{cdn_base}/concord.yaml
 {raw_base}/clash.yaml
+{raw_base}/concord.yaml
 {cdn_base}/v2ray.txt
 {raw_base}/v2ray.txt
 ```
 
-**家宽专区**
+**家宽专区（YAML 已内置 Top 100 自动前置链式代理）**
 
 ```text
 {cdn_base}/residential-clash.yaml
+{cdn_base}/residential-concord.yaml
 {raw_base}/residential-clash.yaml
+{raw_base}/residential-concord.yaml
 {cdn_base}/residential.txt
 {raw_base}/residential.txt
 ```
@@ -5021,7 +5104,9 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ```text
 {cdn_base}/airport-clash.yaml
+{cdn_base}/airport-concord.yaml
 {raw_base}/airport-clash.yaml
+{raw_base}/airport-concord.yaml
 {cdn_base}/airport.txt
 {raw_base}/airport.txt
 ```
@@ -5294,10 +5379,23 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
                 errs.append(f"dangling dialer-proxy ref in {path}: {p.get('name')} -> {dp}")
 
     _check_clash_file(os.path.join(output_dir, "clash.yaml"))
-    for opt_name in ("residential-clash.yaml", "residential-mihomo.yaml", "airport-clash.yaml"):
+    for opt_name in ("concord.yaml", "residential-clash.yaml", "residential-mihomo.yaml", "residential-concord.yaml", "airport-clash.yaml", "airport-concord.yaml"):
         opt_path = os.path.join(output_dir, opt_name)
         if os.path.isfile(opt_path):
             _check_clash_file(opt_path)
+            if opt_name.endswith("concord.yaml"):
+                with open(opt_path, "r", encoding="utf-8") as cf:
+                    ccfg = yaml.safe_load(cf)
+                for bad_k in ("external-controller", "external-ui", "external-ui-url"):
+                    if bad_k in ccfg:
+                        errs.append(f"unsupported Concord key {bad_k} in {opt_path}")
+                tun_d = ccfg.get("tun") or {}
+                for bad_tk in ("auto-redirect", "stack"):
+                    if bad_tk in tun_d:
+                        errs.append(f"unsupported Concord tun.{bad_tk} in {opt_path}")
+                for rp_name, rp_val in (ccfg.get("rule-providers") or {}).items():
+                    if isinstance(rp_val, dict) and "path-in-bundle" in rp_val:
+                        errs.append(f"unsupported Concord path-in-bundle in {opt_path}: {rp_name}")
     return errs
 
 

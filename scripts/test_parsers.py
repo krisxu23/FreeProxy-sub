@@ -672,6 +672,52 @@ def run_test():
 
     print()
     print("=" * 70)
+    print("阶段9: 双内核输出 (Mihomo url-test + Concord smart 零告警) 与 Top 100 链式家宽回归")
+    print("=" * 70)
+    try:
+        # 1) Concord 全量配置: 无告警键 + smart 组
+        c_cfg = mv.build_clash_config([
+            {"name": "🇭🇰 中国香港 01", "type": "ss", "server": "1.1.1.1", "port": 443},
+            {"name": "🇺🇸 美国 01", "type": "vless", "server": "2.2.2.2", "port": 443},
+        ], concord=True)
+        for bad_k in ("external-controller", "external-ui", "external-ui-url"):
+            assert bad_k not in c_cfg, f"Concord 不应包含 {bad_k}"
+        assert "auto-redirect" not in c_cfg["tun"] and "stack" not in c_cfg["tun"]
+        assert all("path-in-bundle" not in v for v in c_cfg["rule-providers"].values())
+        c_groups = {g["name"]: g for g in c_cfg["proxy-groups"]}
+        assert c_groups["智能选择"]["type"] == "smart" and c_groups["香港-智能选择"]["type"] == "smart"
+
+        # 2) Top 100 前置精选: 排除家宽/MITM/断流，按可信 TLS > 低风控 > 高吞吐 > 低延迟 排序并截断至 100
+        synth_non = [
+            {"outbound": {"type": "vless"}, "net_type": "datacenter", "insecure_tls": False, "is_warp": False, "fraud_score": 10, "speed_mbps": 50 + i, "latency_ms": 80}
+            for i in range(120)
+        ] + [
+            {"outbound": {"type": "vless"}, "net_type": "residential", "insecure_tls": False, "fraud_score": 0, "speed_mbps": 999, "latency_ms": 10},
+            {"outbound": {"type": "vless"}, "net_type": "datacenter", "mitm_risk": True, "speed_mbps": 999, "latency_ms": 10},
+            {"outbound": {"type": "vless"}, "net_type": "datacenter", "insecure_tls": True, "fraud_score": 0, "speed_mbps": 999, "latency_ms": 10},
+        ]
+        top_front = mv._select_top_front_candidates(synth_non, limit=mv.CHAIN_FRONT_TOP_N)
+        assert len(top_front) == 100 and mv.CHAIN_FRONT_TOP_N == 100
+        assert all(x["net_type"] == "datacenter" and not x.get("mitm_risk") and not x.get("insecure_tls") for x in top_front)
+        assert top_front[0]["speed_mbps"] == 169.0
+
+        # 3) 链式家宽 Mihomo & Concord: 前置含 DIRECT 兜底，默认首项分别为自动优选/智能选择
+        front_p = [{"name": "前置 | 🇭🇰 中国香港 01", "type": "ss", "server": "1.1.1.1", "port": 443}]
+        land_p = [{"name": "🇺🇸 美国 01 (家宽·GPT)", "type": "vless", "server": "3.3.3.3", "port": 443, "dialer-proxy": "前置"}]
+        rm_cfg = mv.build_residential_mihomo_config(front_p, land_p, concord=False)
+        rc_cfg = mv.build_residential_mihomo_config(front_p, land_p, concord=True)
+        rm_front = {g["name"]: g for g in rm_cfg["proxy-groups"]}["前置"]["proxies"]
+        rc_front = {g["name"]: g for g in rc_cfg["proxy-groups"]}["前置"]["proxies"]
+        assert rm_front[0] == "前置-自动优选" and "DIRECT" in rm_front
+        assert rc_front[0] == "前置-智能选择" and "DIRECT" in rc_front
+        assert {g["name"]: g for g in rc_cfg["proxy-groups"]}["前置-智能选择"]["type"] == "smart"
+        assert "external-controller" not in rc_cfg and "auto-redirect" not in rc_cfg["tun"]
+        print("  ✅ 阶段9 全部断言通过 (Concord 零告警 smart / Top 100 前置精选 / 链式家宽 DIRECT 兜底)")
+    except AssertionError as e:
+        FAIL.append(f"[PHASE9] {e}")
+
+    print()
+    print("=" * 70)
     if FAIL:
         print(f"共 {len(FAIL)} 项失败:")
         for f in FAIL:

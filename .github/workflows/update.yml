@@ -295,7 +295,7 @@ jobs:
           p README.md
           p assets/stats.svg
           p assets/subscribe.svg
-          for f in v2ray.txt clash.yaml residential.txt residential-clash.yaml residential-mihomo.yaml airport.txt airport-clash.yaml; do
+          for f in v2ray.txt clash.yaml concord.yaml residential.txt residential-clash.yaml residential-mihomo.yaml residential-concord.yaml airport.txt airport-clash.yaml airport-concord.yaml; do
             p "output/$f"
           done
           find output/residential-by-country output/airport-by-country output/by-country -type f 2>/dev/null | while read -r f; do
