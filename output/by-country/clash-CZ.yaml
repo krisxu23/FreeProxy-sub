@@ -72,21 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇮 芬兰 (Finland) 01 (机场) ⚡76.8M
-  server: 82.41.162.246
+- name: 🇨🇿 捷克 (Czech) 01 ⚡97.1M
+  server: b.anzgopronet.com
   port: 443
   udp: true
   type: vless
-  uuid: 6ef0be70-f97a-449e-8172-3e7b81b65747
+  uuid: 6b2f9383-6c96-4eef-af83-76cdc2f7402e
+  flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: McJlRg7CqztfclP5SO-VabRSImxBhLl7SqY6IBmlIHk
-    short-id: 0962c67e1369530c
-  servername: de09b2g.fi-p2.safetunn.shop
+    public-key: 0AVsyS7udTbxKRdSyQ2rtFC63icDQOVWq8FvAhhU-WY
+    short-id: 58fbcddfaae3ade9
+  servername: b.anzgopronet.com
   client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: f2f5fad2c5c2
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡76.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡97.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -241,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡76.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡97.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡76.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡97.1M
 rule-providers:
   private:
     type: http

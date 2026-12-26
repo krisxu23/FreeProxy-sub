@@ -72,24 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡118.5M
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡179.0M
   server: masterplus.mlbaz.ir
   port: 555
   udp: true
   type: ss
   cipher: 2022-blake3-aes-256-gcm
   password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡30.9M
-  server: 154.64.249.76
-  port: 443
-  udp: true
-  type: vless
-  uuid: 906814df-0fa2-4c20-b061-d5c1a2131bdb
-  flow: xtls-rprx-vision
-  tls: true
-  servername: liangyan.top
-  skip-cert-verify: false
-  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,8 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡118.5M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡30.9M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡179.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,8 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡118.5M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡30.9M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡179.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -260,8 +247,7 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡118.5M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡30.9M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡179.0M
 rule-providers:
   private:
     type: http

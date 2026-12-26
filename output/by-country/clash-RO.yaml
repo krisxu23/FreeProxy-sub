@@ -72,14 +72,22 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇴 罗马尼亚 (Romania) 01 ⚡182.7M R43
+- name: 🇷🇴 罗马尼亚 (Romania) 01 ⚡140.7M R43
   server: 149.102.239.195
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇷🇴 罗马尼亚 (Romania) 02 ⚡103.5M
+- name: 🇷🇴 罗马尼亚 (Romania) 02 ⚡117.5M
+  server: 187.54.9.125
+  port: 8443
+  udp: true
+  type: hysteria2
+  password: b71cae1a-3637-44df-9f7e-7f2f8267bb18
+  sni: ro.static-s3.org
+  skip-cert-verify: false
+- name: 🇷🇴 罗马尼亚 (Romania) 03 ⚡79.1M
   server: 46.28.67.55
   port: 443
   udp: true
@@ -146,8 +154,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡182.7M R43
-  - 🇷🇴 罗马尼亚 (Romania) 02 ⚡103.5M
+  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡140.7M R43
+  - 🇷🇴 罗马尼亚 (Romania) 02 ⚡117.5M
+  - 🇷🇴 罗马尼亚 (Romania) 03 ⚡79.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,8 +256,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡182.7M R43
-  - 🇷🇴 罗马尼亚 (Romania) 02 ⚡103.5M
+  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡140.7M R43
+  - 🇷🇴 罗马尼亚 (Romania) 02 ⚡117.5M
+  - 🇷🇴 罗马尼亚 (Romania) 03 ⚡79.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -262,8 +272,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡182.7M R43
-  - 🇷🇴 罗马尼亚 (Romania) 02 ⚡103.5M
+  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡140.7M R43
+  - 🇷🇴 罗马尼亚 (Romania) 02 ⚡117.5M
+  - 🇷🇴 罗马尼亚 (Romania) 03 ⚡79.1M
 rule-providers:
   private:
     type: http

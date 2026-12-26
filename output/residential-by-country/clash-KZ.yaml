@@ -72,13 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·GPT⁺+Gemini+Claude) ⚡207.3M
-  server: 38.128.66.100
-  port: 19999
+- name: 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.2M
+  server: 5.180.52.135
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: b7ee2aa5-f439-4de9-8cda-17bf5c01155d
+  flow: xtls-rprx-vision
+  tls: true
+  servername: kz1.yndx-game.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -136,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·GPT⁺+Gemini+Claude) ⚡207.3M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +242,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·GPT⁺+Gemini+Claude) ⚡207.3M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +256,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·GPT⁺+Gemini+Claude) ⚡207.3M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -263,7 +266,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·GPT⁺+Gemini+Claude) ⚡207.3M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,7 +280,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·GPT⁺+Gemini+Claude) ⚡207.3M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.2M
 rule-providers:
   private:
     type: http
