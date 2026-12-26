@@ -72,33 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡154.3M
-  server: 195.123.208.230
-  port: 443
-  udp: true
-  type: vless
-  uuid: 703403ba-a2e8-48b4-9bb2-1afaa39694a6
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: AeXSoF7BJ5RmBfZ7VMvR1RbjFMDTR4cflSTTEiis5WM
-    short-id: 0487227ce0c90d69
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡2.2M
-  server: 46.28.64.160
-  port: 443
-  udp: true
-  type: vless
-  uuid: 351955cd-fcd8-437a-85fa-1e8f223aa662
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: UdORWupnFMb9iXNe961xx4QrCuVwuEg9XCkLOE5eRSg
-    short-id: 532e18d89700dc9b
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini·机场)
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡138.1M
   server: 195.123.213.218
   port: 443
   udp: true
@@ -111,6 +85,32 @@ proxies:
     short-id: 3893b2c91ed5b2e3
   servername: www.cloudflare.com
   client-fingerprint: firefox
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡9.9M
+  server: 46.28.64.160
+  port: 443
+  udp: true
+  type: vless
+  uuid: 351955cd-fcd8-437a-85fa-1e8f223aa662
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: UdORWupnFMb9iXNe961xx4QrCuVwuEg9XCkLOE5eRSg
+    short-id: 532e18d89700dc9b
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini) ⚡4.3M
+  server: 195.123.208.230
+  port: 443
+  udp: true
+  type: vless
+  uuid: 703403ba-a2e8-48b4-9bb2-1afaa39694a6
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: AeXSoF7BJ5RmBfZ7VMvR1RbjFMDTR4cflSTTEiis5WM
+    short-id: 0487227ce0c90d69
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -168,9 +168,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡154.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡2.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini·机场)
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡138.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡9.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini) ⚡4.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -273,9 +273,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡154.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡2.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini·机场)
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡138.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡9.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini) ⚡4.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -289,9 +289,9 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡154.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡2.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini·机场)
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡138.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡9.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini) ⚡4.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -301,9 +301,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡154.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡2.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini·机场)
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡138.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡9.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini) ⚡4.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -317,9 +317,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡154.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡2.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini·机场)
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡138.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT⁺+Gemini) ⚡9.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 (家宽·GPT⁺+Gemini) ⚡4.3M
 rule-providers:
   private:
     type: http

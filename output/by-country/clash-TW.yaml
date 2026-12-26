@@ -72,8 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡156.7M
-  server: www.hubspot.com
+- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡259.9M
+  server: cu.090227.xyz
   port: 443
   udp: true
   type: vless
@@ -81,11 +81,33 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
+- name: 🇹🇼 中国台湾 (Taiwan) 02 ⚡21.1M R58
+  server: 151.242.189.247
+  port: 2443
+  udp: true
+  type: hysteria2
+  password: b652305a-0c63-4527-8cb3-0ea582076124
+  sni: tw2.freeguard.org
+  skip-cert-verify: false
+- name: 🇹🇼 中国台湾 (Taiwan) 03 ⚡20.6M R50
+  server: 652d3et.ee5.h1clayd.shop
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2fdf0aa3-2133-471b-a20e-c1abcf3fee74
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: O8AF53e8IMV5TKnIzohgInkW5CD0bRCQnyXhmZUiJyk
+    short-id: 4d74686c4207cc92
+  servername: 652d3et.ee5.h1clayd.shop
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -140,7 +162,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡156.7M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡259.9M
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡21.1M R58
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡20.6M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +264,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
   - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡156.7M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡259.9M
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡21.1M R58
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡20.6M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +280,9 @@ proxy-groups:
   hidden: true
   name: 台湾-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡156.7M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡259.9M
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡21.1M R58
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡20.6M R50
 rule-providers:
   private:
     type: http
