@@ -72,82 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡935.2M R66
-  server: 178.93.212.98
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡545.5M
-  server: 185.206.170.102
-  port: 443
-  udp: true
-  type: vless
-  uuid: da0c11c7-d837-4727-a018-ee7ae38be7bd
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: dKE4kAMr8YkxL_kSwgzLKu0QGU8C8iPrfgb09zRhfg8
-    short-id: bf073f62c1c2f9d3
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡453.6M R60
-  server: 178.93.212.224
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 04 (机场) ⚡403.1M R64
-  server: 178.93.212.152
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 05 (机场) ⚡362.3M R62
-  server: 178.93.212.141
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 06 (机场) ⚡327.6M R64
-  server: 178.93.212.150
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 07 (机场) ⚡236.9M
-  server: a-2d19d08ba289.juivert.ir
-  port: 1443
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: 52d94ade1836ec4024f7b6abb6765a00
-- name: 🇨🇦 加拿大 (Canada) 08 (机场) ⚡168.7M
+- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡489.1M
   server: 79.141.167.137
   port: 443
   udp: true
@@ -160,6 +85,50 @@ proxies:
     short-id: 52b943d92ae0740f
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡419.2M R66
+  server: 178.93.212.98
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡304.9M R64
+  server: 178.93.212.152
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 04 (机场) ⚡154.1M R64
+  server: 178.93.212.150
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 05 (机场) ⚡150.5M R60
+  server: 178.93.212.224
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -214,14 +183,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡935.2M R66
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡545.5M
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡453.6M R60
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡403.1M R64
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡362.3M R62
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡327.6M R64
-  - 🇨🇦 加拿大 (Canada) 07 (机场) ⚡236.9M
-  - 🇨🇦 加拿大 (Canada) 08 (机场) ⚡168.7M
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡489.1M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡419.2M R66
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡304.9M R64
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡154.1M R64
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡150.5M R60
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -321,14 +287,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡935.2M R66
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡545.5M
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡453.6M R60
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡403.1M R64
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡362.3M R62
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡327.6M R64
-  - 🇨🇦 加拿大 (Canada) 07 (机场) ⚡236.9M
-  - 🇨🇦 加拿大 (Canada) 08 (机场) ⚡168.7M
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡489.1M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡419.2M R66
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡304.9M R64
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡154.1M R64
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡150.5M R60
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -342,14 +305,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡935.2M R66
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡545.5M
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡453.6M R60
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡403.1M R64
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡362.3M R62
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡327.6M R64
-  - 🇨🇦 加拿大 (Canada) 07 (机场) ⚡236.9M
-  - 🇨🇦 加拿大 (Canada) 08 (机场) ⚡168.7M
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡489.1M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡419.2M R66
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡304.9M R64
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡154.1M R64
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡150.5M R60
 rule-providers:
   private:
     type: http

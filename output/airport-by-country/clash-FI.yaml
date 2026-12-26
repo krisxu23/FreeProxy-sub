@@ -72,21 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡113.4M
-  server: 92.243.66.100
+- name: 🇫🇮 芬兰 (Finland) 01 (机场) ⚡184.4M
+  server: 65.109.219.49
   port: 443
   udp: true
   type: vless
-  uuid: 45e66283-51ea-4184-8104-bef27b73b989
+  uuid: fc27b8cf-e2d4-4e72-a6bb-b87c73476257
+  flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 4nhF89BIEKCqs1qhHMVjYYh-cxtyd1_OlSQ43szlLn0
-    short-id: 36042356472229fd
-  servername: 3ac64dg.msk5.hopnode.icu
+    public-key: 5jZHFhjZlqvsukF_WDvL5JRukrPOyqQb144NbPJdjV4
+    short-id: e0a9a29791b649a4
+  servername: www.ubuntu.com
   client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: df15f9ab7ee1
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡113.4M
+  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡184.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -241,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡113.4M
+  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡184.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡113.4M
+  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡184.4M
 rule-providers:
   private:
     type: http

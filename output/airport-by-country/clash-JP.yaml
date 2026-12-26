@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡53.9M R56
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡59.0M R56
   server: 96.62.214.20
   port: 443
   udp: true
@@ -85,6 +85,15 @@ proxies:
     short-id: 4c9c63a5f4c30175
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡31.7M
+  server: hy2.kipfel.dev
+  port: 33000
+  udp: true
+  type: hysteria2
+  password: 21a94b87-449a-4542-8537-af5f97599d5b
+  sni: hy2.kipfel.dev
+  skip-cert-verify: false
+  ports: 33000-39000
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +148,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡53.9M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡59.0M R56
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡31.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +249,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡53.9M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡59.0M R56
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡31.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +264,8 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡53.9M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡59.0M R56
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡31.7M
 rule-providers:
   private:
     type: http

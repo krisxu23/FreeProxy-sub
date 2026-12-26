@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡173.2M R42
+- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡180.0M R42
   server: 187.54.4.240
   port: 443
   udp: true
@@ -80,43 +80,34 @@ proxies:
   password: 8045f409-8bee-4719-9ca0-724d851628a3
   sni: bg-hy2.static-s3.org
   skip-cert-verify: false
-- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡163.4M R60
-  server: 57.129.76.107
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇬 保加利亚 (Bulgaria) 03 ⚡113.1M
-  server: 217.12.210.29
+- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡116.7M
+  server: 195.123.226.21
   port: 443
   udp: true
   type: vless
-  uuid: ea536de8-b654-44f4-b5f4-64f21d4c74a4
+  uuid: 6589c320-db68-43cd-a273-b46299bab355
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: J9jGr8C3jYAzAhv1gdV_W5TVwgSKvIJxJYhzNqG4c0I
-    short-id: 7c6ddbd9d5a814ad
-  servername: www.cloudflare.com
-  client-fingerprint: random
-- name: 🇧🇬 保加利亚 (Bulgaria) 04 ⚡64.3M R60
-  server: 82.22.99.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
+    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
+  servername: gateway.icloud.com
   client-fingerprint: firefox
+- name: 🇧🇬 保加利亚 (Bulgaria) 03 ⚡95.4M
+  server: 104.16.0.1
+  port: 443
+  udp: true
+  type: vmess
+  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: vmess.lbw666.dpdns.org
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws?ed=2048
+    headers:
+      Host: vmess.lbw666.dpdns.org
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -171,10 +162,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡173.2M R42
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡163.4M R60
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡113.1M
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡64.3M R60
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡180.0M R42
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡116.7M
+  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡95.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -274,10 +264,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡173.2M R42
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡163.4M R60
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡113.1M
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡64.3M R60
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡180.0M R42
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡116.7M
+  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡95.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -291,10 +280,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡173.2M R42
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡163.4M R60
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡113.1M
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡64.3M R60
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡180.0M R42
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡116.7M
+  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡95.4M
 rule-providers:
   private:
     type: http

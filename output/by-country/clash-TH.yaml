@@ -72,8 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇭 泰国 (Thailand) 01 ⚡78.3M R46
+- name: 🇹🇭 泰国 (Thailand) 01 ⚡68.9M R46
   server: 117.18.125.227
+  port: 33000
+  udp: true
+  type: hysteria2
+  password: 21a94b87-449a-4542-8537-af5f97599d5b
+  sni: hy0.kipfel.dev
+  skip-cert-verify: false
+- name: 🇹🇭 泰国 (Thailand) 02 ⚡55.1M R46
+  server: hy0.kipfel.dev
   port: 33000
   udp: true
   type: hysteria2
@@ -134,7 +142,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇭 泰国 (Thailand) 01 ⚡78.3M R46
+  - 🇹🇭 泰国 (Thailand) 01 ⚡68.9M R46
+  - 🇹🇭 泰国 (Thailand) 02 ⚡55.1M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +243,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇭 泰国 (Thailand) 01 ⚡78.3M R46
+  - 🇹🇭 泰国 (Thailand) 01 ⚡68.9M R46
+  - 🇹🇭 泰国 (Thailand) 02 ⚡55.1M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +258,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇭 泰国 (Thailand) 01 ⚡78.3M R46
+  - 🇹🇭 泰国 (Thailand) 01 ⚡68.9M R46
+  - 🇹🇭 泰国 (Thailand) 02 ⚡55.1M R46
 rule-providers:
   private:
     type: http
