@@ -72,8 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡191.7M
-  server: www.upwork.com
+- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡156.7M
+  server: www.hubspot.com
   port: 443
   udp: true
   type: vless
@@ -81,40 +81,11 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇹🇼 中国台湾 (Taiwan) 02 ⚡123.5M
-  server: 104.19.151.219
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇹🇼 中国台湾 (Taiwan) 03 ⚡106.2M R46
-  server: freea.glyphara.com
-  port: 30202
-  udp: true
-  type: vless
-  uuid: 24143e60-1f4e-40bb-8edf-65d4ff4cae0f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 9ahErgB4NKffqiZe3HHRx7Wb5br086fhnI75YuCdN0U
-    short-id: 10fa499e
-  servername: itunes.apple.com
-  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -169,9 +140,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡191.7M
-  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡123.5M
-  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡106.2M R46
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡156.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,9 +240,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
   - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡191.7M
-  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡123.5M
-  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡106.2M R46
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡156.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -287,9 +254,7 @@ proxy-groups:
   hidden: true
   name: 台湾-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡191.7M
-  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡123.5M
-  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡106.2M R46
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡156.7M
 rule-providers:
   private:
     type: http
