@@ -72,7 +72,25 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇦 乌克兰 (Ukraine) 01 ⚡122.2M
+- name: 🇺🇦 乌克兰 (Ukraine) 01 ⚡160.4M
+  server: 178.94.237.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇦 乌克兰 (Ukraine) 02 ⚡145.6M
+  server: 178.94.237.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇦 乌克兰 (Ukraine) 03 ⚡97.2M
   server: 217.12.210.29
   port: 443
   udp: true
@@ -84,9 +102,9 @@ proxies:
     public-key: J9jGr8C3jYAzAhv1gdV_W5TVwgSKvIJxJYhzNqG4c0I
     short-id: 7c6ddbd9d5a814ad
   servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 🇺🇦 乌克兰 (Ukraine) 02 ⚡79.5M
-  server: 178.94.237.6
+  client-fingerprint: firefox
+- name: 🇺🇦 乌克兰 (Ukraine) 04 ⚡61.7M
+  server: 178.94.237.15
   port: 11371
   udp: true
   type: vmess
@@ -96,52 +114,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇦 乌克兰 (Ukraine) 03 ⚡79.4M
-  server: 178.94.237.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇺🇦 乌克兰 (Ukraine) 04 ⚡79.1M
-  server: 178.94.237.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇦 乌克兰 (Ukraine) 05 ⚡77.2M
-  server: 178.94.237.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇺🇦 乌克兰 (Ukraine) 06 ⚡76.5M
+- name: 🇺🇦 乌克兰 (Ukraine) 05 ⚡56.7M
   server: 178.94.237.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇦 乌克兰 (Ukraine) 07 ⚡58.6M
-  server: 178.94.237.9
   port: 19999
   udp: true
   type: ss
@@ -201,13 +175,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡122.2M
-  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡79.5M
-  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡79.4M
-  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡79.1M
-  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡77.2M
-  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡76.5M
-  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡58.6M
+  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡160.4M
+  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡145.6M
+  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡97.2M
+  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡61.7M
+  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡56.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -307,13 +279,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡122.2M
-  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡79.5M
-  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡79.4M
-  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡79.1M
-  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡77.2M
-  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡76.5M
-  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡58.6M
+  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡160.4M
+  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡145.6M
+  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡97.2M
+  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡61.7M
+  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡56.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -327,13 +297,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡122.2M
-  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡79.5M
-  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡79.4M
-  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡79.1M
-  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡77.2M
-  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡76.5M
-  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡58.6M
+  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡160.4M
+  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡145.6M
+  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡97.2M
+  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡61.7M
+  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡56.7M
 rule-providers:
   private:
     type: http

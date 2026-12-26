@@ -72,14 +72,35 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇬 尼日利亚 (Nigeria) 01 ⚡20.5M R60
-  server: 103.97.91.17
-  port: 2443
+- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.5M
+  server: 91.124.168.6
+  port: 11371
   udp: true
-  type: hysteria2
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  sni: la.freeguard.org
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.1M
+  server: 91.124.168.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡123.4M
+  server: 91.124.168.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -113,8 +134,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 新加坡
+  - 新加坡-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -124,7 +145,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 新加坡
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -134,7 +155,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡20.5M R60
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.5M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.1M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡123.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -159,7 +182,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -188,7 +211,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 新加坡
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -211,7 +234,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -230,11 +253,13 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 新加坡
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡20.5M R60
+  - 新加坡-自动选择
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.5M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.1M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡123.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -246,9 +271,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 其他节点-自动选择
+  name: 新加坡-自动选择
   proxies:
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡20.5M R60
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.5M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.1M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡123.4M
 rule-providers:
   private:
     type: http

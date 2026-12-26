@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡121.9M
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡98.7M
   server: 168.113.187.116
   port: 443
   udp: true
@@ -82,20 +82,7 @@ proxies:
   tls: true
   servername: files.vpvi.store
   skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡71.2M
-  server: 92.243.66.100
-  port: 443
-  udp: true
-  type: vless
-  uuid: 45e66283-51ea-4184-8104-bef27b73b989
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: lVM40OLZvRWajtVCTFyPY7fZpy0xtAO_w39kNS52Wj4
-    short-id: 2c88f347d4db6b6c
-  servername: 9a7c6ct.msk5.hopnode.icu
-  client-fingerprint: chrome
+  client-fingerprint: edge
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -150,8 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡121.9M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡71.2M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡98.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,8 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡121.9M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡71.2M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡98.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,8 +251,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡121.9M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡71.2M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡98.7M
 rule-providers:
   private:
     type: http

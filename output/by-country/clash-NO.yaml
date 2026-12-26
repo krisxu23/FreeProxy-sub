@@ -72,7 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇴 挪威 (Norway) 01 ⚡160.9M R48
+- name: 🇳🇴 挪威 (Norway) 01 ⚡98.6M R48
+  server: 217.79.117.20
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇴 挪威 (Norway) 02 ⚡82.0M R48
   server: 217.79.117.20
   port: 1270
   udp: true
@@ -83,13 +90,6 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇳🇴 挪威 (Norway) 02 ⚡90.3M R48
-  server: 217.79.117.20
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,8 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇴 挪威 (Norway) 01 ⚡160.9M R48
-  - 🇳🇴 挪威 (Norway) 02 ⚡90.3M R48
+  - 🇳🇴 挪威 (Norway) 01 ⚡98.6M R48
+  - 🇳🇴 挪威 (Norway) 02 ⚡82.0M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,8 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇴 挪威 (Norway) 01 ⚡160.9M R48
-  - 🇳🇴 挪威 (Norway) 02 ⚡90.3M R48
+  - 🇳🇴 挪威 (Norway) 01 ⚡98.6M R48
+  - 🇳🇴 挪威 (Norway) 02 ⚡82.0M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -260,8 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇴 挪威 (Norway) 01 ⚡160.9M R48
-  - 🇳🇴 挪威 (Norway) 02 ⚡90.3M R48
+  - 🇳🇴 挪威 (Norway) 01 ⚡98.6M R48
+  - 🇳🇴 挪威 (Norway) 02 ⚡82.0M R48
 rule-providers:
   private:
     type: http

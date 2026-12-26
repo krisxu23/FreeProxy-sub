@@ -72,19 +72,33 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇦 沙特 (Saudi Arabia) 01 ⚡98.0M
-  server: 185.253.118.245
+- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡121.9M
+  server: 104.18.37.154
   port: 443
   udp: true
   type: vless
-  uuid: a08a6704-b6c0-4893-bdf2-da13f935e58f
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇹🇼 中国台湾 (Taiwan) 02 ⚡101.8M R46
+  server: freea.glyphara.com
+  port: 30202
+  udp: true
+  type: vless
+  uuid: 516d8d82-6170-4ee3-ade7-1f615a845ecd
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: kZW07oEpyKVyNC17AFRYRxpBNMIl4dvg0cke2jWVdmw
-    short-id: cd62f7ddf72a2dcc
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+    public-key: 9ahErgB4NKffqiZe3HHRx7Wb5br086fhnI75YuCdN0U
+    short-id: 10fa499e
+  servername: itunes.apple.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -118,8 +132,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 台湾
+  - 台湾-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -129,7 +143,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 台湾
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -139,7 +153,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡98.0M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡121.9M
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡101.8M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -164,7 +179,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -193,7 +208,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 台湾
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -216,7 +231,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -235,11 +250,12 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 台湾
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡98.0M
+  - 台湾-自动选择
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡121.9M
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡101.8M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,9 +267,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 其他节点-自动选择
+  name: 台湾-自动选择
   proxies:
-  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡98.0M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡121.9M
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡101.8M R46
 rule-providers:
   private:
     type: http

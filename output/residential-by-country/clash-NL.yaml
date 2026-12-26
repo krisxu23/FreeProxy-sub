@@ -72,33 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡34.1M
+- name: 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡19.1M
   server: 130.12.242.106
   port: 443
   udp: true
   type: vless
   uuid: bc058e69-0444-4c7b-98da-bd67f0b143da
-  flow: xtls-rprx-vision
+  flow: xtls-rprx-vision-udp443
   tls: true
   reality-opts:
     public-key: vnjp7zIK2H3CGdjSis_79KXqS6IG-opmpbETPUD-EC8
     short-id: 15affa0af66dfc79
   servername: deepl.com
-  client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺+Gemini) ⚡2.7M
-  server: www.musinsa.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -156,8 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡34.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺+Gemini) ⚡2.7M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡19.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -260,8 +245,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡34.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺+Gemini) ⚡2.7M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡19.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -275,8 +259,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡34.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺+Gemini) ⚡2.7M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡19.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -286,8 +269,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡34.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺+Gemini) ⚡2.7M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡19.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -301,8 +283,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡34.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 (家宽·GPT⁺+Gemini) ⚡2.7M
+  - 🇳🇱 荷兰 (Netherlands) 01 (家宽·GPT⁺) ⚡19.1M
 rule-providers:
   private:
     type: http

@@ -72,32 +72,17 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚡2.2M
+- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚠TLS
   server: 194.77.69.247
   port: 443
   udp: true
   type: vless
-  uuid: d3ef4b75-1bd6-4e0f-9c85-f30acd846006
+  uuid: bf71cd88-704e-48d7-a914-5cd03bb2763e
   flow: xtls-rprx-vision
   tls: true
   servername: de11.hagrid-connected.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 02 (家宽·GPT⁺+Gemini) ⚡91.7M
-  server: 188.114.98.5
-  port: 443
-  udp: true
-  type: vless
-  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
-  tls: true
-  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /9ea36182644d0f1f
-    headers:
-      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
+  skip-cert-verify: true
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -155,8 +140,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚡2.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT⁺+Gemini) ⚡91.7M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,8 +243,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚡2.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT⁺+Gemini) ⚡91.7M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -274,8 +257,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚡2.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT⁺+Gemini) ⚡91.7M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -285,8 +267,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚡2.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT⁺+Gemini) ⚡91.7M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -300,8 +281,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚡2.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT⁺+Gemini) ⚡91.7M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini) ⚠TLS
 rule-providers:
   private:
     type: http
