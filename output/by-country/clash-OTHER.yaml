@@ -72,36 +72,51 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡142.6M
-  server: skk.moe
+- name: 🌐 其他地区 (Other) 01 ⚡94.4M
+  server: 81.163.22.114
   port: 443
   udp: true
   type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  uuid: 00000000-0000-0001-0000-000000000000
   tls: true
-  servername: xx.jimobenpao.com
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
   skip-cert-verify: false
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 02 ⚡117.0M
-  server: 104.25.251.142
+- name: 🌐 其他地区 (Other) 02 ⚡93.0M
+  server: 81.163.22.114
   port: 443
   udp: true
   type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  uuid: 00000000-0000-0001-0000-000000000000
   tls: true
-  servername: xx.jimobenpao.com
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
+- name: 🌐 其他地区 (Other) 03 ⚡26.5M
+  server: 161.97.160.224
+  port: 443
+  udp: true
+  type: vless
+  uuid: b81b4d1b-7f20-48f1-82dc-d24bef898cab
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0
+    short-id: e6
+  servername: passport.yandex.ru
+  client-fingerprint: firefox
+- name: 🌐 其他地区 (Other) 04 ⚡26.5M
+  server: 161.97.160.224
+  port: 443
+  udp: true
+  type: vless
+  uuid: b81b4d1b-7f20-48f1-82dc-d24bef898cab
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0
+    short-id: e6
+  servername: passport.yandex.ru
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -156,8 +171,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡142.6M
-  - 🌐 其他地区 (Other) 02 ⚡117.0M
+  - 🌐 其他地区 (Other) 01 ⚡94.4M
+  - 🌐 其他地区 (Other) 02 ⚡93.0M
+  - 🌐 其他地区 (Other) 03 ⚡26.5M
+  - 🌐 其他地区 (Other) 04 ⚡26.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,8 +274,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡142.6M
-  - 🌐 其他地区 (Other) 02 ⚡117.0M
+  - 🌐 其他地区 (Other) 01 ⚡94.4M
+  - 🌐 其他地区 (Other) 02 ⚡93.0M
+  - 🌐 其他地区 (Other) 03 ⚡26.5M
+  - 🌐 其他地区 (Other) 04 ⚡26.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -272,8 +291,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡142.6M
-  - 🌐 其他地区 (Other) 02 ⚡117.0M
+  - 🌐 其他地区 (Other) 01 ⚡94.4M
+  - 🌐 其他地区 (Other) 02 ⚡93.0M
+  - 🌐 其他地区 (Other) 03 ⚡26.5M
+  - 🌐 其他地区 (Other) 04 ⚡26.5M
 rule-providers:
   private:
     type: http

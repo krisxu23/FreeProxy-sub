@@ -72,18 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇩 摩尔多瓦 (Moldova) 01 ⚡130.6M R40
-  server: 15.204.97.219
-  port: 23576
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡21.2M
+  server: masterplus.mlbaz.ir
+  port: 555
   udp: true
-  type: vless
-  uuid: 48ff2b70-e180-582f-8866-d9a2edeed5f5
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s
-  servername: fuck.rkn
-  client-fingerprint: chrome
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -117,8 +112,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 香港
+  - 香港-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -128,7 +123,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 香港
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -138,7 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇩 摩尔多瓦 (Moldova) 01 ⚡130.6M R40
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡21.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -163,7 +158,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 香港
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -192,7 +187,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 香港
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -215,7 +210,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 香港
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,11 +229,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 香港
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇲🇩 摩尔多瓦 (Moldova) 01 ⚡130.6M R40
+  - 香港-自动选择
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡21.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,9 +245,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 其他节点-自动选择
+  name: 香港-自动选择
   proxies:
-  - 🇲🇩 摩尔多瓦 (Moldova) 01 ⚡130.6M R40
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡21.2M
 rule-providers:
   private:
     type: http
