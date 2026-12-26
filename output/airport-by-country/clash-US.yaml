@@ -72,29 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场) ⚡849.1M
-  server: 157.254.25.26
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 02 (机场) ⚡827.9M
-  server: 157.254.25.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 03 (机场) ⚡718.5M
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡1524.7M
   server: 157.254.25.8
   port: 1270
   udp: true
@@ -105,7 +83,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 04 (机场) ⚡302.0M
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡380.2M
+  server: 157.254.25.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡258.9M
   server: 195.123.240.202
   port: 443
   udp: true
@@ -118,7 +107,38 @@ proxies:
     short-id: b62a206e928f79e5
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 05 (机场) ⚡244.9M
+- name: 🇺🇸 美国 (United States) 04 (机场) ⚡200.7M R41
+  server: 38.91.100.240
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 05 (机场) ⚡170.0M
+  server: 157.254.25.26
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 06 (机场) ⚡137.8M R41
+  server: 107.172.5.109
+  port: 37898
+  udp: true
+  type: vless
+  uuid: 0e6e9101-bb84-45c1-b7c3-37abaa000549
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: KpkUA3bHiswwRaRfBdm-XgVXAD3_2RS5aLXcVR31k34
+    short-id: 4774952613d17244
+  servername: docs.github.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 07 (机场) ⚡84.1M
   server: 195.123.217.226
   port: 443
   udp: true
@@ -130,38 +150,6 @@ proxies:
     public-key: JOFRhs2gRd2i2jViV4LIprSTCW4L1KjTBV1D77kvPEg
     short-id: fbdbf5ffcf9db4f5
   servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 06 (机场) ⚡186.1M R41
-  server: 107.172.5.109
-  port: 37898
-  udp: true
-  type: vless
-  uuid: f51a3dac-64d6-4056-90a7-d71b78ac43ce
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: KpkUA3bHiswwRaRfBdm-XgVXAD3_2RS5aLXcVR31k34
-    short-id: 4774952613d17244
-  servername: docs.github.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 07 (机场) ⚡146.0M R41
-  server: 38.91.100.240
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 08 (机场) ⚡33.9M R62
-  server: 108.165.122.252
-  port: 8881
-  udp: true
-  type: vless
-  uuid: e6b39bae-ee37-4565-b8af-8bb35189013b
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: tTHRd5LsG-0NkQFnAhzW9Y9bJZmQ78te-N0go0NEPW4
-  servername: addons.mozilla.org
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -217,14 +205,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡849.1M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡827.9M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡718.5M
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡302.0M
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡244.9M
-  - 🇺🇸 美国 (United States) 06 (机场) ⚡186.1M R41
-  - 🇺🇸 美国 (United States) 07 (机场) ⚡146.0M R41
-  - 🇺🇸 美国 (United States) 08 (机场) ⚡33.9M R62
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1524.7M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡380.2M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡258.9M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡200.7M R41
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡170.0M
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡137.8M R41
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡84.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -324,14 +311,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡849.1M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡827.9M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡718.5M
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡302.0M
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡244.9M
-  - 🇺🇸 美国 (United States) 06 (机场) ⚡186.1M R41
-  - 🇺🇸 美国 (United States) 07 (机场) ⚡146.0M R41
-  - 🇺🇸 美国 (United States) 08 (机场) ⚡33.9M R62
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1524.7M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡380.2M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡258.9M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡200.7M R41
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡170.0M
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡137.8M R41
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡84.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -345,14 +331,13 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡849.1M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡827.9M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡718.5M
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡302.0M
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡244.9M
-  - 🇺🇸 美国 (United States) 06 (机场) ⚡186.1M R41
-  - 🇺🇸 美国 (United States) 07 (机场) ⚡146.0M R41
-  - 🇺🇸 美国 (United States) 08 (机场) ⚡33.9M R62
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1524.7M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡380.2M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡258.9M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡200.7M R41
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡170.0M
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡137.8M R41
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡84.1M
 rule-providers:
   private:
     type: http
