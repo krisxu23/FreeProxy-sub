@@ -72,48 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡191.9M R53
-  server: 23.166.88.35
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡161.5M R52
-  server: 45.90.59.15
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3950b45e-740d-4dca-ac95-505ec8534592
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: P7S4UPFlQbmiBr4txyy8NZIMTrmO3UdxyH16WBU-YzY
-    short-id: 19253fae84102271
-  servername: www.cloudflare.com
-  client-fingerprint: random
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡147.5M R47
-  server: 149.50.214.2
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡127.3M
-  server: 149.50.214.4
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡86.8M R42
-  server: 149.50.214.5
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡77.1M R42
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡160.9M R42
   server: 149.50.214.5
   port: 52014
   udp: true
@@ -125,20 +84,48 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇨🇭 瑞士 (Switzerland) 07 (机场) ⚡68.7M
-  server: 178.83.226.244
-  port: 443
+  client-fingerprint: random
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡155.9M R42
+  server: 149.50.214.5
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡146.1M R53
+  server: 23.166.88.35
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡114.6M R47
+  server: 149.50.214.2
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡96.6M R60
+  server: 82.153.233.43
+  port: 52014
   udp: true
   type: vless
-  uuid: d4094257-3d0f-4fe1-a23d-a96113cfa96b
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: CajLL200YlPsWdKaBGavBf1ZEP57B8DtUxawQ5xMhl0
-    short-id: 076f4dae5c6b5a15
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡90.9M
+  server: 149.50.214.4
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -193,13 +180,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡191.9M R53
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡161.5M R52
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡147.5M R47
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡127.3M
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡86.8M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡77.1M R42
-  - 🇨🇭 瑞士 (Switzerland) 07 (机场) ⚡68.7M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡160.9M R42
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡155.9M R42
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡146.1M R53
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡114.6M R47
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡96.6M R60
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡90.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -299,13 +285,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡191.9M R53
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡161.5M R52
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡147.5M R47
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡127.3M
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡86.8M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡77.1M R42
-  - 🇨🇭 瑞士 (Switzerland) 07 (机场) ⚡68.7M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡160.9M R42
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡155.9M R42
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡146.1M R53
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡114.6M R47
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡96.6M R60
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡90.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -319,13 +304,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡191.9M R53
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡161.5M R52
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡147.5M R47
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡127.3M
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡86.8M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡77.1M R42
-  - 🇨🇭 瑞士 (Switzerland) 07 (机场) ⚡68.7M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡160.9M R42
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡155.9M R42
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡146.1M R53
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡114.6M R47
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡96.6M R60
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡90.9M
 rule-providers:
   private:
     type: http

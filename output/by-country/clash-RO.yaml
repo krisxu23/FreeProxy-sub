@@ -72,13 +72,39 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇴 罗马尼亚 (Romania) 01 ⚡120.4M R43
+- name: 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡124.5M
+  server: 85.90.196.146
+  port: 443
+  udp: true
+  type: vless
+  uuid: e9c74198-8649-48c3-af41-6b9463d2f8c9
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: x2ZB8fQ2tcPnrJGKwEeoLDsaiMdqXoVkvetGuSyjngI
+    short-id: 01312a10bde874ca
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇷🇴 罗马尼亚 (Romania) 02 ⚡119.0M R43
   server: 149.102.239.195
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇷🇴 罗马尼亚 (Romania) 03 ⚡49.6M
+  server: 46.28.67.55
+  port: 443
+  udp: true
+  type: vless
+  uuid: d1a6a033-fdbd-46a6-a177-3370ba042b9f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: i2dJ1_XGDpp50qpEclh6SWSWkxt4B0t2hi2qOVQbeSU
+    short-id: d06d78e974491b6e
+  servername: www.cloudflare.com
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +159,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡120.4M R43
+  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡124.5M
+  - 🇷🇴 罗马尼亚 (Romania) 02 ⚡119.0M R43
+  - 🇷🇴 罗马尼亚 (Romania) 03 ⚡49.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +261,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡120.4M R43
+  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡124.5M
+  - 🇷🇴 罗马尼亚 (Romania) 02 ⚡119.0M R43
+  - 🇷🇴 罗马尼亚 (Romania) 03 ⚡49.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +277,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇴 罗马尼亚 (Romania) 01 ⚡120.4M R43
+  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡124.5M
+  - 🇷🇴 罗马尼亚 (Romania) 02 ⚡119.0M R43
+  - 🇷🇴 罗马尼亚 (Romania) 03 ⚡49.6M
 rule-providers:
   private:
     type: http

@@ -72,20 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇷 法国 (France) 01 (机场) ⚡147.5M R56
-  server: 164.138.2.35
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 5d01aab9-4daf-4d0b-b4b7-467774895419
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-    short-id: 6ba85179e30d4fc2
-  servername: apple.com
-  client-fingerprint: edge
-- name: 🇫🇷 法国 (France) 02 (机场) ⚡120.3M
+- name: 🇫🇷 法国 (France) 01 (机场) ⚡128.8M
   server: 185.194.217.195
   port: 443
   udp: true
@@ -98,6 +85,19 @@ proxies:
     short-id: 3d22da55714fbd22
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇫🇷 法国 (France) 02 (机场) ⚡89.5M R56
+  server: 164.138.2.35
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 5d01aab9-4daf-4d0b-b4b7-467774895419
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+    short-id: 6ba85179e30d4fc2
+  servername: apple.com
+  client-fingerprint: edge
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -152,8 +152,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇷 法国 (France) 01 (机场) ⚡147.5M R56
-  - 🇫🇷 法国 (France) 02 (机场) ⚡120.3M
+  - 🇫🇷 法国 (France) 01 (机场) ⚡128.8M
+  - 🇫🇷 法国 (France) 02 (机场) ⚡89.5M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,8 +253,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇷 法国 (France) 01 (机场) ⚡147.5M R56
-  - 🇫🇷 法国 (France) 02 (机场) ⚡120.3M
+  - 🇫🇷 法国 (France) 01 (机场) ⚡128.8M
+  - 🇫🇷 法国 (France) 02 (机场) ⚡89.5M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,8 +268,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇷 法国 (France) 01 (机场) ⚡147.5M R56
-  - 🇫🇷 法国 (France) 02 (机场) ⚡120.3M
+  - 🇫🇷 法国 (France) 01 (机场) ⚡128.8M
+  - 🇫🇷 法国 (France) 02 (机场) ⚡89.5M R56
 rule-providers:
   private:
     type: http

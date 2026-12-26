@@ -72,18 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇦 沙特 (Saudi Arabia) 01 ⚡203.5M
-  server: 185.253.118.245
+- name: 🇮🇩 印尼 (Indonesia) 01 ⚡80.3M R50
+  server: 23.27.98.35
   port: 443
   udp: true
   type: vless
-  uuid: a08a6704-b6c0-4893-bdf2-da13f935e58f
+  uuid: d50a4001-5263-4e79-be17-9a8e39aa2bcc
   flow: xtls-rprx-vision
   tls: true
-  reality-opts:
-    public-key: kZW07oEpyKVyNC17AFRYRxpBNMIl4dvg0cke2jWVdmw
-    short-id: cd62f7ddf72a2dcc
-  servername: www.ubuntu.com
+  servername: ins.burmy.xyz
+  skip-cert-verify: false
   client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -139,7 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡203.5M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡80.3M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡203.5M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡80.3M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +251,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡203.5M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡80.3M R50
 rule-providers:
   private:
     type: http
