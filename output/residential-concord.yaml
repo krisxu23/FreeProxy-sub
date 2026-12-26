@@ -67,7 +67,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (家宽·原生·GPT⁺) ⚡299.1M
+- name: 🇺🇸 美国 (United States) 01 (家宽·原生·GPT⁺+Gemini) ⚡203.6M
   server: 154.40.137.87
   port: 443
   udp: true
@@ -81,7 +81,7 @@ proxies:
   servername: www.apple.com
   client-fingerprint: random
   dialer-proxy: 前置
-- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡97.2M
+- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡97.6M
   server: 126.25.69.241
   port: 2082
   udp: true
@@ -92,10 +92,8 @@ proxies:
   network: ws
   ws-opts:
     path: /3b819471-cb38-41a8-ad11-81325bc16ee3-vm
-    headers:
-      Host: www.bing.com
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 03 (家宽·原生·GPT⁺) ⚡86.0M
+- name: 🇺🇸 美国 (United States) 03 (家宽·原生·GPT⁺) ⚡86.9M
   server: 38.244.32.211
   port: 57447
   udp: true
@@ -107,7 +105,7 @@ proxies:
   ws-opts:
     path: /
   dialer-proxy: 前置
-- name: 🇸🇪 瑞典 (Sweden) 04 (家宽·原生·GPT⁺) ⚡53.2M
+- name: 🇸🇪 瑞典 (Sweden) 04 (家宽·原生·GPT⁺) ⚡69.4M
   server: se-video.lalibobi.online
   port: 443
   udp: true
@@ -121,7 +119,51 @@ proxies:
   servername: se-video.lalibobi.online
   client-fingerprint: firefox
   dialer-proxy: 前置
-- name: 🇯🇵 日本 (Japan) 05 (家宽·原生·GPT⁺+Gemini) ⚡8.6M
+- name: 🇺🇸 美国 (United States) 05 (家宽·原生·GPT⁺+Gemini) ⚡52.2M
+  server: 38.244.31.207
+  port: 32655
+  udp: true
+  type: vless
+  uuid: 63638584-4792-444d-9ead-685b554a43b7
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 1_Cu-fIT-sn_LU8qWJi2YU4V28oDnx_NNsjmJMO7XQk
+    short-id: 6e2e2b4d
+  servername: apple.com
+  client-fingerprint: chrome
+  dialer-proxy: 前置
+- name: 🇺🇸 美国 (United States) 06 (家宽·原生·GPT⁺+Gemini) ⚡20.2M
+  server: 16.8.9.3
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9e447387-9824-4e06-8ae9-f4d8c8bd9fe7
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: nYxRHXyZIZaZrKJvXPLGgN1tk2Xdjq7C9mFHMAIUTXQ
+    short-id: 0b65f810089fdb11
+  servername: addons.mozilla.org
+  client-fingerprint: firefox
+  dialer-proxy: 前置
+- name: 🇺🇸 美国 (United States) 07 (家宽·原生·GPT⁺) ⚡5.1M
+  server: 18.160.218.56
+  port: 443
+  udp: true
+  type: vless
+  uuid: 17199980-6251-4e11-9e61-878a238b43d7
+  tls: true
+  servername: d76eob7wpy03j.cloudfront.net
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vless
+    headers:
+      Host: d76eob7wpy03j.cloudfront.net
+  dialer-proxy: 前置
+- name: 🇯🇵 日本 (Japan) 08 (家宽·原生·GPT⁺+Gemini) ⚡2.5M
   server: 216.144.233.50
   port: 23103
   udp: true
@@ -133,17 +175,9 @@ proxies:
     public-key: 8DXCULqdASe-VnpQUvrlqiHUg6O272H0Xj3NUxmk1Qw
     short-id: 68fe8b46be07cec2
   servername: www.bing.com
-  client-fingerprint: chrome
+  client-fingerprint: random
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 06 (家宽·原生·GPT⁺+Gemini) ⚡7.8M
-  server: 16.8.9.3
-  port: 8443
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: m13uRzJs5YfZXFkaPTuxYdI8Ee+4nvvg
-  dialer-proxy: 前置
-- name: 🇩🇪 德国 (Germany) 07 (家宽·原生·GPT⁺+Gemini)
+- name: 🇩🇪 德国 (Germany) 09 (家宽·原生·GPT⁺+Gemini)
   server: 194.77.69.247
   port: 443
   udp: true
@@ -153,16 +187,21 @@ proxies:
   tls: true
   servername: de11.hagrid-connected.com
   skip-cert-verify: false
+  client-fingerprint: firefox
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 08 (家宽·GPT⁺) ⚡661.8M
-  server: 142.214.215.218
-  port: 19999
+- name: 🇩🇪 德国 (Germany) 10 (家宽·原生·GPT⁺+Gemini)
+  server: 194.77.69.247
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: bf71cd88-704e-48d7-a914-5cd03bb2763e
+  flow: xtls-rprx-vision
+  tls: true
+  servername: de11.hagrid-connected.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 09 (家宽·GPT⁺+Gemini) ⚡437.7M
+- name: 🇺🇸 美国 (United States) 11 (家宽·GPT⁺+Gemini) ⚡577.1M
   server: 140.150.199.18
   port: 19999
   udp: true
@@ -170,27 +209,7 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 10 (家宽·GPT⁺+Gemini) ⚡415.4M
-  server: 68.233.32.24
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-  dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 11 (家宽·GPT⁺+Gemini) ⚡305.9M
-  server: 140.150.199.50
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 12 (家宽·GPT⁺) ⚡295.5M R52
+- name: 🇺🇸 美国 (United States) 12 (家宽·GPT⁺) ⚡395.7M R52
   server: 5.34.178.120
   port: 443
   udp: true
@@ -202,21 +221,9 @@ proxies:
     public-key: 4RaNuv9yehmcfpdzvRxCWWzEWERWzZSIHqcgg3l35Cw
     short-id: e16bbf1a5bee2321
   servername: www.cloudflare.com
-  client-fingerprint: firefox
+  client-fingerprint: random
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡290.6M
-  server: 23.175.145.21
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-  dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 14 (家宽·GPT⁺+Gemini) ⚡284.1M
+- name: 🇺🇸 美国 (United States) 13 (家宽·GPT⁺+Gemini) ⚡374.3M
   server: 68.233.32.23
   port: 19999
   udp: true
@@ -224,16 +231,8 @@ proxies:
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
   dialer-proxy: 前置
-- name: 🇳🇱 荷兰 (Netherlands) 15 (家宽·GPT⁺+Gemini+Claude) ⚡279.1M
-  server: 169.197.142.136
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 16 (家宽·GPT⁺+Gemini) ⚡274.4M
-  server: 140.150.199.34
+- name: 🇺🇸 美国 (United States) 14 (家宽·GPT⁺) ⚡366.3M
+  server: 68.233.32.22
   port: 1270
   udp: true
   type: vmess
@@ -244,9 +243,69 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 17 (家宽·GPT⁺) ⚡269.5M
-  server: 68.233.32.21
-  port: 52014
+- name: 🇺🇸 美国 (United States) 15 (家宽·GPT⁺+Gemini) ⚡344.4M
+  server: 140.150.199.34
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  dialer-proxy: 前置
+- name: 🇺🇸 美国 (United States) 16 (家宽·GPT⁺+Gemini) ⚡296.4M
+  server: 23.175.145.172
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  dialer-proxy: 前置
+- name: 🇺🇸 美国 (United States) 17 (家宽·GPT⁺+Gemini) ⚡292.4M
+  server: 140.150.199.42
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  dialer-proxy: 前置
+- name: 🇺🇸 美国 (United States) 18 (家宽·Gemini) ⚡283.0M
+  server: 23.175.145.21
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  dialer-proxy: 前置
+- name: 🇺🇸 美国 (United States) 19 (家宽·GPT⁺) ⚡274.8M
+  server: 68.233.32.20
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  dialer-proxy: 前置
+- name: 🇺🇸 美国 (United States) 20 (家宽·GPT⁺+Gemini) ⚡228.3M
+  server: 140.150.199.50
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+  dialer-proxy: 前置
+- name: 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡206.6M
+  server: 140.150.199.26
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  dialer-proxy: 前置
+- name: 🇺🇸 美国 (United States) 22 (家宽·GPT⁺) ⚡193.9M
+  server: 142.214.215.218
+  port: 8443
   udp: true
   type: vless
   uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
@@ -255,11 +314,11 @@ proxies:
   reality-opts:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
+  servername: adfstat.yandex.ru
   client-fingerprint: random
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 18 (家宽·GPT⁺) ⚡233.2M
-  server: 68.233.32.20
+- name: 🇺🇸 美国 (United States) 23 (家宽·GPT⁺) ⚡171.5M
+  server: 68.233.32.21
   port: 1270
   udp: true
   type: vmess
@@ -270,59 +329,23 @@ proxies:
   servername: xmfhlpy.com
   skip-cert-verify: false
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 19 (家宽·GPT⁺) ⚡230.8M
-  server: 68.233.32.22
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 20 (家宽·GPT⁺+Claude) ⚡216.0M
-  server: 23.175.145.21
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 21 (家宽·GPT⁺+Gemini) ⚡153.7M
-  server: 140.150.199.26
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  dialer-proxy: 前置
-- name: 🇱🇻 拉脱维亚 (Latvia) 22 (家宽·GPT⁺+Gemini) ⚡145.8M
-  server: 195.123.213.218
+- name: 🇺🇸 美国 (United States) 24 (家宽·GPT⁺) ⚡132.3M
+  server: cu.877774.xyz
   port: 443
   udp: true
   type: vless
-  uuid: d59ebc9b-7dbb-4794-a033-c6688b986d70
-  flow: xtls-rprx-vision
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  reality-opts:
-    public-key: yPYdZ8v0Sq9aIWHXPQHzmYPLCCJEc4AHFC5FJrNzKSw
-    short-id: 3893b2c91ed5b2e3
-  servername: www.cloudflare.com
-  client-fingerprint: chrome
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: random
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
   dialer-proxy: 前置
-- name: 🇪🇸 西班牙 (Spain) 23 (家宽·GPT⁺) ⚡136.3M
-  server: 46.28.71.247
-  port: 443
-  udp: true
-  type: vless
-  uuid: 12c53e32-e589-47d6-b857-e4132294f767
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: v4MuZIvFrTPT5GHMSaPryUAbIZlLstmsUTzmC1E-JTE
-    short-id: 0dfc23fe80778c00
-  servername: www.cloudflare.com
-  client-fingerprint: edge
-  dialer-proxy: 前置
-- name: 🇱🇻 拉脱维亚 (Latvia) 24 (家宽·GPT⁺+Gemini) ⚡123.7M
+- name: 🇱🇻 拉脱维亚 (Latvia) 25 (家宽·GPT⁺+Gemini) ⚡108.8M
   server: 46.28.64.160
   port: 443
   udp: true
@@ -336,46 +359,21 @@ proxies:
   servername: www.ubuntu.com
   client-fingerprint: chrome
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 25 (家宽·GPT⁺+Gemini) ⚡114.0M
-  server: 23.175.145.172
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-  dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 26 (家宽·GPT⁺+Gemini) ⚡108.6M
-  server: 140.150.199.42
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-  dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 27 (家宽) ⚡73.5M
-  server: blog.cloudflare.com
+- name: 🇪🇸 西班牙 (Spain) 26 (家宽·GPT⁺) ⚡73.0M
+  server: 46.28.71.247
   port: 443
   udp: true
   type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  uuid: 12c53e32-e589-47d6-b857-e4132294f767
+  flow: xtls-rprx-vision
   tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
+  reality-opts:
+    public-key: v4MuZIvFrTPT5GHMSaPryUAbIZlLstmsUTzmC1E-JTE
+    short-id: 0dfc23fe80778c00
+  servername: www.cloudflare.com
+  client-fingerprint: qq
   dialer-proxy: 前置
-- name: 🇬🇷 希腊 (Greece) 28 (家宽·GPT⁺) ⚡57.8M
+- name: 🇬🇷 希腊 (Greece) 27 (家宽·GPT⁺) ⚡59.3M
   server: 85.90.197.220
   port: 443
   udp: true
@@ -387,9 +385,23 @@ proxies:
     public-key: biNcdU5mywtNw-KyPpLHindBxdEyAolT1WJ26N0b7y4
     short-id: 94acb54627612d43
   servername: www.cloudflare.com
-  client-fingerprint: safari
+  client-fingerprint: chrome
   dialer-proxy: 前置
-- name: 🇪🇸 西班牙 (Spain) 29 (家宽·广播·GPT⁺+Gemini·机场) ⚡153.4M R62
+- name: 🇳🇱 荷兰 (Netherlands) 28 (家宽·GPT⁺) ⚡53.8M
+  server: 130.12.242.106
+  port: 443
+  udp: true
+  type: vless
+  uuid: bc058e69-0444-4c7b-98da-bd67f0b143da
+  flow: xtls-rprx-vision-udp443
+  tls: true
+  reality-opts:
+    public-key: vnjp7zIK2H3CGdjSis_79KXqS6IG-opmpbETPUD-EC8
+    short-id: 15affa0af66dfc79
+  servername: deepl.com
+  client-fingerprint: chrome
+  dialer-proxy: 前置
+- name: 🇪🇸 西班牙 (Spain) 29 (家宽·广播·GPT⁺+Gemini·机场) ⚡150.9M R62
   server: 212.227.41.13
   port: 443
   udp: true
@@ -413,9 +425,8 @@ proxies:
   tls: true
   servername: kz1.yndx-game.com
   skip-cert-verify: false
-  client-fingerprint: chrome
   dialer-proxy: 前置
-- name: 🇺🇸 美国 (United States) 31 (家宽·原生·GPT⁺) ⚡265.8M ⚠R
+- name: 🇺🇸 美国 (United States) 31 (家宽·原生·GPT⁺) ⚡408.0M ⚠R
   server: 69.10.173.62
   port: 52014
   udp: true
@@ -427,9 +438,23 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
+  client-fingerprint: firefox
   dialer-proxy: 前置
-- name: 🇮🇩 印尼 (Indonesia) 32 (家宽·原生·GPT⁺+Gemini+Claude) ⚡86.3M ⚠TLS
+- name: 🇰🇷 韩国 (South Korea) 32 (家宽·原生·GPT⁺) ⚠R
+  server: 203.227.191.97
+  port: 443
+  udp: true
+  type: vless
+  uuid: a816c16c-e49c-4504-b57c-8b984ba79c65
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Q_N-kqitydYrE6X3Z4luYHH2YFpE1aIK8sd9hcOP03w
+    short-id: 48a23b8e56c6a285
+  servername: www.apple.com
+  client-fingerprint: chrome
+  dialer-proxy: 前置
+- name: 🇮🇩 印尼 (Indonesia) 33 (家宽·原生·GPT⁺+Gemini) ⚡82.0M ⚠TLS
   server: 104.18.1.196
   port: 443
   udp: true
@@ -444,7 +469,7 @@ proxies:
     headers:
       Host: vpn.ex-vpn.my.id
   dialer-proxy: 前置
-- name: 🇹🇼 中国台湾 (Taiwan) 33 (家宽·原生·GPT⁺+Gemini) ⚡44.0M ⚠TLS
+- name: 🇹🇼 中国台湾 (Taiwan) 34 (家宽·原生·GPT⁺+Gemini) ⚡42.3M ⚠TLS
   server: iikk.j7qe.47mb.a.rros.cc
   port: 9444
   udp: true
@@ -453,7 +478,7 @@ proxies:
   sni: iikk.j7qe.47mb.a.rros.cc
   skip-cert-verify: true
   dialer-proxy: 前置
-- name: 🇮🇩 印尼 (Indonesia) 34 (家宽·原生·GPT⁺+Gemini) ⚡6.2M ⚠TLS
+- name: 🇮🇩 印尼 (Indonesia) 35 (家宽·原生·GPT⁺+Gemini) ⚡8.0M ⚠TLS
   server: 104.18.1.196
   port: 443
   udp: true
@@ -468,7 +493,7 @@ proxies:
     headers:
       Host: vpn.ex-vpn.my.id
   dialer-proxy: 前置
-- name: 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT⁺+Gemini) ⚡52.4M R43 ⚠TLS
+- name: 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT⁺+Gemini) ⚡78.5M R43 ⚠TLS
   server: 212.227.235.66
   port: 8444
   udp: true
@@ -479,89 +504,7 @@ proxies:
   obfs: salamander
   obfs-password: DPFFQi18XEIWDuvG
   dialer-proxy: 前置
-- name: 前置 | 🇺🇸 美国 (United States) 01 ⚡938.5M
-  server: 149.88.105.194
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇺🇸 美国 (United States) 02 ⚡583.0M
-  server: 76.9.109.52
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 前置 | 🇺🇸 美国 (United States) 03 ⚡581.8M
-  server: 76.9.109.51
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 前置 | 🇺🇸 美国 (United States) 04 ⚡435.8M
-  server: 195.211.98.43
-  port: 443
-  udp: true
-  type: vless
-  uuid: 1b4b11d5-4c2d-4533-9a55-636757cdee94
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: xPnpkXu5qfwIArlHKvJsqKJnGdGbJK1tT2GzWMyLohA
-    short-id: 9c56fddf237e8eaf
-  servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 前置 | 🇺🇸 美国 (United States) 05 ⚡395.6M
-  server: 67.220.67.32
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇺🇸 美国 (United States) 06 ⚡395.5M
-  server: 45.86.49.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 前置 | 🇺🇸 美国 (United States) 07 ⚡359.5M
-  server: 185.242.5.122
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇺🇸 美国 (United States) 08 (机场) ⚡327.6M
-  server: 195.123.240.202
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4bd9a50d-204f-4df6-a8a8-120f4c4d0e61
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: aHhylDmJKn--tWe46ToBKG37oQcAIkK1LEqMUv271ls
-    short-id: b62a206e928f79e5
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 前置 | 🇨🇦 加拿大 (Canada) 09 (机场) ⚡322.3M
+- name: 前置 | 🇨🇦 加拿大 (Canada) 01 (机场) ⚡693.0M
   server: 185.206.170.102
   port: 443
   udp: true
@@ -574,15 +517,48 @@ proxies:
     short-id: bf073f62c1c2f9d3
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 前置 | 🇫🇷 法国 (France) 10 ⚡283.6M
+- name: 前置 | 🇺🇸 美国 (United States) 02 (机场) ⚡615.9M
+  server: 195.123.240.202
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4bd9a50d-204f-4df6-a8a8-120f4c4d0e61
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: aHhylDmJKn--tWe46ToBKG37oQcAIkK1LEqMUv271ls
+    short-id: b62a206e928f79e5
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 前置 | 🇺🇸 美国 (United States) 03 ⚡524.5M
+  server: 195.211.98.43
+  port: 443
+  udp: true
+  type: vless
+  uuid: 1b4b11d5-4c2d-4533-9a55-636757cdee94
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: xPnpkXu5qfwIArlHKvJsqKJnGdGbJK1tT2GzWMyLohA
+    short-id: 9c56fddf237e8eaf
+  servername: www.cloudflare.com
+  client-fingerprint: safari
+- name: 前置 | 🇺🇸 美国 (United States) 04 ⚡348.0M
+  server: 68.233.32.22
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 前置 | 🇫🇷 法国 (France) 05 ⚡272.5M
   server: 198.244.212.134
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇳🇱 荷兰 (Netherlands) 11 ⚡263.2M
-  server: 188.221.171.8
+- name: 前置 | 🇺🇸 美国 (United States) 06 ⚡246.0M
+  server: 172.111.38.157
   port: 1270
   udp: true
   type: vmess
@@ -592,34 +568,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 前置 | 🇵🇹 葡萄牙 (Portugal) 12 (机场) ⚡242.1M
-  server: 188.241.16.211
-  port: 443
-  udp: true
-  type: vless
-  uuid: 9e5ca10a-8a82-4479-80de-c4f6045ff888
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: LlFiL8hk33yWWUgW_mTrTizRE4VD4TQV8sKuRXiIYB4
-    short-id: 737ab3e088bc33c4
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 前置 | 🇺🇸 美国 (United States) 13 ⚡227.1M
-  server: 67.220.95.152
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 前置 | 🇹🇼 中国台湾 (Taiwan) 14 ⚡226.6M
-  server: cf.0sm.com
+- name: 前置 | 🇹🇼 中国台湾 (Taiwan) 07 ⚡197.2M
+  server: 188.114.99.0
   port: 443
   udp: true
   type: vless
@@ -627,84 +577,29 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡185.0M
-  server: 195.123.226.21
+- name: 前置 | 🇩🇪 德国 (Germany) 08 ⚡191.8M
+  server: 104.17.136.198
   port: 443
   udp: true
-  type: vless
-  uuid: 6589c320-db68-43cd-a273-b46299bab355
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
-  servername: gateway.icloud.com
-  client-fingerprint: random
-- name: 前置 | 🇳🇱 荷兰 (Netherlands) 16 ⚡182.4M
-  server: 188.221.171.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 前置 | 🇳🇱 荷兰 (Netherlands) 17 ⚡177.3M
-  server: 188.221.171.6
-  port: 11371
-  udp: true
   type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
   alterId: 0
   cipher: auto
   tls: true
-  servername: xmfhlpy.com
+  servername: vmess.lbw666.dpdns.org
   skip-cert-verify: false
-- name: 前置 | 🇪🇪 爱沙尼亚 (Estonia) 18 ⚡152.8M
-  server: leviko-nl8616.shopingggg.ir
-  port: 443
-  udp: true
-  type: vless
-  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
-  tls: true
-  servername: germanyhetz.onlineblog.ir
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: httpupgrade
-  httpupgrade-opts:
-    path: /
+  network: ws
+  ws-opts:
+    path: /ws
     headers:
-      Host: germanyhetz.onlineblog.ir
-- name: 前置 | 🇧🇪 比利时 (Belgium) 19 ⚡152.5M
-  server: 82.152.192.86
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 前置 | 🇯🇵 日本 (Japan) 20 ⚡151.2M
-  server: 156.231.116.252
-  port: 10646
-  udp: true
-  type: hysteria2
-  password: vn6ur865fuguzrhm
-  sni: 156.231.116.252
-  skip-cert-verify: false
-  obfs: salamander
-  obfs-password: bstvav34c52yyiry
-- name: 前置 | 🇧🇪 比利时 (Belgium) 21 (机场) ⚡141.0M
+      Host: vmess.lbw666.dpdns.org
+- name: 前置 | 🇧🇪 比利时 (Belgium) 09 (机场) ⚡184.3M
   server: 94.126.225.119
   port: 443
   udp: true
@@ -717,40 +612,57 @@ proxies:
     short-id: 0158b5b2be800c56
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 前置 | 🇭🇰 中国香港 (Hong Kong) 22 (机场) ⚡133.7M
-  server: 85.155.149.171
-  port: 443
+- name: 前置 | 🇯🇵 日本 (Japan) 10 ⚡179.8M
+  server: 156.231.116.252
+  port: 10646
+  udp: true
+  type: hysteria2
+  password: vn6ur865fuguzrhm
+  sni: 156.231.116.252
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: bstvav34c52yyiry
+- name: 前置 | 🇺🇸 美国 (United States) 11 ⚡174.0M
+  server: 169.197.141.183
+  port: 52014
   udp: true
   type: vless
-  uuid: 9285b55d-ad50-4908-a1ad-9be28427c462
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: TA40HnnTC91oXccGREVMJzWD_eOUbD2ZNeCowk6oOh0
-    short-id: 131762b75bb6de0e
-  servername: www.ubuntu.com
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
   client-fingerprint: chrome
-- name: 前置 | 🇵🇱 波兰 (Poland) 23 ⚡132.9M
-  server: 82.118.22.161
-  port: 443
+- name: 前置 | 🇸🇪 瑞典 (Sweden) 12 ⚡162.8M
+  server: 138.199.55.246
+  port: 52014
   udp: true
   type: vless
-  uuid: 05488656-d4bf-4634-8b2e-e4ff5a56c7e2
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: xY1KpNxaIGmi6jfeudYQ_aaLGQqWK_uHStnwUFd2_2E
-    short-id: fa3ea655619a3e78
-  servername: www.cloudflare.com
-  client-fingerprint: random
-- name: 前置 | 🇪🇪 爱沙尼亚 (Estonia) 24 ⚡128.8M
-  server: 77.247.111.25
-  port: 19999
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: ios
+- name: 前置 | 🇹🇼 中国台湾 (Taiwan) 13 ⚡158.0M
+  server: bestcf.030101.xyz
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇺🇸 美国 (United States) 25 ⚡123.5M
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇺🇸 美国 (United States) 14 ⚡149.2M
   server: 83.243.86.189
   port: 443
   udp: true
@@ -762,7 +674,54 @@ proxies:
     short-id: 3d6eb45b18abfd6a
   servername: www.tradingview.com
   client-fingerprint: random
-- name: 前置 | 🇺🇸 美国 (United States) 26 (机场) ⚡122.3M
+- name: 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡148.5M
+  server: 195.123.226.21
+  port: 443
+  udp: true
+  type: vless
+  uuid: 6589c320-db68-43cd-a273-b46299bab355
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
+  servername: gateway.icloud.com
+  client-fingerprint: firefox
+- name: 前置 | 🇵🇹 葡萄牙 (Portugal) 16 (机场) ⚡141.6M
+  server: 188.241.16.211
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9e5ca10a-8a82-4479-80de-c4f6045ff888
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: LlFiL8hk33yWWUgW_mTrTizRE4VD4TQV8sKuRXiIYB4
+    short-id: 737ab3e088bc33c4
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 前置 | 🇪🇪 爱沙尼亚 (Estonia) 17 ⚡138.4M
+  server: 77.247.111.25
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 前置 | 🇹🇼 中国台湾 (Taiwan) 18 ⚡136.2M
+  server: www.digitalocean.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇺🇸 美国 (United States) 19 (机场) ⚡118.9M
   server: 195.123.217.226
   port: 443
   udp: true
@@ -775,40 +734,33 @@ proxies:
     short-id: fbdbf5ffcf9db4f5
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 前置 | 🇸🇪 瑞典 (Sweden) 27 ⚡116.7M
-  server: 46.246.98.155
-  port: 44013
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: C18xZzLLidINcA02DYVMgH
-- name: 前置 | 🇧🇪 比利时 (Belgium) 28 ⚡98.9M
-  server: 38.91.100.54
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡91.2M
-  server: 45.95.232.233
-  port: 27020
+- name: 前置 | 🇷🇴 罗马尼亚 (Romania) 20 ⚡111.6M
+  server: 46.28.67.55
+  port: 443
   udp: true
   type: vless
-  uuid: d199d953-be71-4e19-807b-7df54286733f
+  uuid: d1a6a033-fdbd-46a6-a177-3370ba042b9f
+  flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: XxWn04baea-nyjxLud3mjo15Xz1DNwlDOOken4qHNVA
-    short-id: 555ac69b22424282
-  servername: 1c.hlclub.tech
-  client-fingerprint: safari
-  network: grpc
-  grpc-opts:
-    grpc-service-name: grpc-tunnel
-- name: 前置 | 🇳🇱 荷兰 (Netherlands) 30 ⚡87.3M
+    public-key: i2dJ1_XGDpp50qpEclh6SWSWkxt4B0t2hi2qOVQbeSU
+    short-id: d06d78e974491b6e
+  servername: www.cloudflare.com
+  client-fingerprint: firefox
+- name: 前置 | 🇳🇱 荷兰 (Netherlands) 21 (机场) ⚡91.6M
+  server: 5.8.34.15
+  port: 443
+  udp: true
+  type: vless
+  uuid: 196beede-f025-40e9-9843-94837d021dcd
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: U98P9CypcbX3kw7CtFwn_comcSe4Pxz6XDXep6WIzj0
+    short-id: fdf99e88129d7503
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 前置 | 🇳🇱 荷兰 (Netherlands) 22 ⚡91.5M
   server: 188.221.171.15
   port: 11371
   udp: true
@@ -819,22 +771,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 前置 | 🇪🇪 爱沙尼亚 (Estonia) 31 ⚡84.3M
-  server: 2.27.243.120
-  port: 443
+- name: 前置 | 🇳🇱 荷兰 (Netherlands) 23 ⚡89.0M
+  server: 188.221.171.8
+  port: 1270
   udp: true
-  type: vless
-  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: germanyhetz.onlineblog.ir
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: httpupgrade
-  httpupgrade-opts:
-    path: /
-    headers:
-      Host: ''
-- name: 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡84.2M
+- name: 前置 | 🇳🇱 荷兰 (Netherlands) 24 ⚡84.3M
   server: 188.221.171.17
   port: 1270
   udp: true
@@ -845,7 +793,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 前置 | 🇳🇱 荷兰 (Netherlands) 33 ⚡79.8M
+- name: 前置 | 🇳🇱 荷兰 (Netherlands) 25 ⚡84.0M
   server: 188.221.171.16
   port: 52014
   udp: true
@@ -858,47 +806,72 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 前置 | 🇷🇴 罗马尼亚 (Romania) 34 ⚡73.6M
-  server: 46.28.67.55
-  port: 443
+- name: 前置 | 🇸🇪 瑞典 (Sweden) 26 ⚡82.5M
+  server: 46.246.98.155
+  port: 44013
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: C18xZzLLidINcA02DYVMgH
+- name: 前置 | 🇳🇱 荷兰 (Netherlands) 27 ⚡81.3M
+  server: 188.221.171.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 前置 | 🇧🇬 保加利亚 (Bulgaria) 28 ⚡77.0M
+  server: 195.123.227.30
+  port: 4443
   udp: true
   type: vless
-  uuid: d1a6a033-fdbd-46a6-a177-3370ba042b9f
+  uuid: 729fb096-fbee-11f1-8229-2b51a9fc0fbf
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: i2dJ1_XGDpp50qpEclh6SWSWkxt4B0t2hi2qOVQbeSU
-    short-id: d06d78e974491b6e
-  servername: www.cloudflare.com
-  client-fingerprint: edge
-- name: 前置 | 🇮🇹 意大利 (Italy) 35 ⚡69.3M
-  server: 82.118.16.187
-  port: 443
-  udp: true
-  type: vless
-  uuid: dc2259c4-388e-4285-ba18-df619b6672b6
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: R5ycsjJ-v024902dMSqTsSdqxUwCFEXMebdBEWFt9VU
-    short-id: cd6065902eea7a02
-  servername: www.cloudflare.com
-  client-fingerprint: edge
-- name: 前置 | 🇮🇹 意大利 (Italy) 36 ⚡27.4M
-  server: 213.109.192.190
-  port: 443
-  udp: true
-  type: vless
-  uuid: 20eb78d7-e975-4ec0-8002-aa36cdcde91e
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: bGs_UYETHOAXGOCA2hw6mr6ELRK83fNkmyXv42-DPhc
-    short-id: 4ed57c6cd3bc1096
-  servername: www.ubuntu.com
+    public-key: RUEbF1_5M5q5FOruXFAS30LXXsVYijYCrZnvLksTRyo
+    short-id: c12684306c7cd4ec
+  servername: www.chatgpt.com
   client-fingerprint: firefox
-- name: 前置 | 🇮🇱 以色列 (Israel) 37 ⚡160.4M
-  server: 79.176.255.7
+- name: 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡76.6M
+  server: 188.221.171.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 前置 | 🇮🇹 意大利 (Italy) 30 ⚡66.0M
+  server: 82.118.16.189
+  port: 443
+  udp: true
+  type: vless
+  uuid: 29f178f7-f96f-46ba-8fc0-bbcd690ba788
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: zmo2VkZkfjh2kWjaRghXUs39ImQo87LmPhjvzbX3yB4
+    short-id: 1e9a49dd374c1191
+  servername: www.cloudflare.com
+  client-fingerprint: random
+- name: 前置 | 🇵🇱 波兰 (Poland) 31 ⚡65.1M
+  server: 82.118.22.161
+  port: 443
+  udp: true
+  type: vless
+  uuid: 05488656-d4bf-4634-8b2e-e4ff5a56c7e2
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: xY1KpNxaIGmi6jfeudYQ_aaLGQqWK_uHStnwUFd2_2E
+    short-id: fa3ea655619a3e78
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
+- name: 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡64.3M
+  server: 188.221.171.7
   port: 52014
   udp: true
   type: vless
@@ -909,33 +882,34 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 前置 | 🇮🇱 以色列 (Israel) 38 ⚡145.3M
-  server: 79.176.255.9
-  port: 19999
+  client-fingerprint: firefox
+- name: 前置 | 🇧🇪 比利时 (Belgium) 33 ⚡62.9M
+  server: 195.20.19.203
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇮🇱 以色列 (Israel) 39 ⚡138.6M
-  server: 79.176.255.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 0bffd813-8ab5-490d-8a75-681661ca5481
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 前置 | 🇮🇱 以色列 (Israel) 40 ⚡133.9M
-  server: leviko-il7549.shopingggg.ir
-  port: 19999
+  reality-opts:
+    public-key: NZyZcaGHgMSukCFHiZp2wFpAjqtZ-Ygpp0TPyVbpU1s
+    short-id: 5b98ad2859b5669b
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 前置 | 🇺🇸 美国 (United States) 34 ⚡21.7M
+  server: 216.167.97.183
+  port: 40410
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇩🇪 德国 (Germany) 41 ⚡84.9M
+  type: vless
+  uuid: 0ef50eb6-5115-4809-8092-ae42e254aa83
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: wjtEpjV0phpqGgcRiq6B4ReVdJfCxaVW-SHCQVBi4mw
+    short-id: d24288ca
+  servername: explore.amd.com
+  client-fingerprint: random
+- name: 前置 | 🇩🇪 德国 (Germany) 35 ⚡110.7M
   server: 158.173.199.6
   port: 11371
   udp: true
@@ -946,7 +920,14 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 前置 | 🇩🇪 德国 (Germany) 42 ⚡80.9M
+- name: 前置 | 🇸🇬 新加坡 (Singapore) 36 ⚡107.9M
+  server: 91.124.168.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 前置 | 🇩🇪 德国 (Germany) 37 ⚡105.2M
   server: 158.173.199.7
   port: 52014
   udp: true
@@ -958,26 +939,15 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 前置 | 🇩🇪 德国 (Germany) 43 ⚡75.5M
+  client-fingerprint: chrome
+- name: 前置 | 🇩🇪 德国 (Germany) 38 ⚡82.8M
   server: 158.173.199.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇮🇱 以色列 (Israel) 44 ⚡69.0M
-  server: 79.176.255.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 前置 | 🇩🇪 德国 (Germany) 45 ⚡60.8M
+- name: 前置 | 🇩🇪 德国 (Germany) 39 ⚡79.8M
   server: 158.173.199.8
   port: 1270
   udp: true
@@ -988,34 +958,56 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 前置 | 🇺🇸 美国 (United States) 46 ⚡1920.8M
-  server: aws27-a0b2.ir-learn.com
-  port: 443
+- name: 前置 | 🇮🇱 以色列 (Israel) 40 ⚡75.4M
+  server: 79.176.255.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 前置 | 🇮🇱 以色列 (Israel) 41 ⚡68.5M
+  server: 79.176.255.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 前置 | 🇮🇱 以色列 (Israel) 42 ⚡66.4M
+  server: 79.176.255.7
+  port: 52014
   udp: true
   type: vless
-  uuid: 535dc4e2-6a46-423e-9dd8-256fbd31d1c6
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: aws27-a0b2.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=qy790m4udxr3zizd2jr4b3wit3n2cvwa7oqpyvn4a43sojmxeggxy1s1m0x1si60
-    headers:
-      Host: aws27-a0b2.ir-learn.com
-- name: 前置 | 🇺🇸 美国 (United States) 47 ⚡1918.0M
-  server: aws36-dec3.ir-learn.com
-  port: 443
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 前置 | 🇮🇱 以色列 (Israel) 43 ⚡65.7M
+  server: 79.176.255.8
+  port: 1270
   udp: true
-  type: vless
-  uuid: 9015c509-fcfe-46b9-b417-cebac4a0273b
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: aws36-dec3.ir-learn.com
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=ai6vmhp33s654tgkqkt6iswsb1v3p4my2ootmzy8tpuo7wuxc5j18t30a5aldjud
-- name: 前置 | 🇺🇸 美国 (United States) 48 ⚡1749.4M
+- name: 前置 | 🇮🇱 以色列 (Israel) 44 ⚡51.9M
+  server: leviko-il7549.shopingggg.ir
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 前置 | 🇺🇸 美国 (United States) 45 ⚡1206.8M
   server: 100.62.176.71
   port: 443
   udp: true
@@ -1028,22 +1020,9 @@ proxies:
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g
-- name: 前置 | 🇺🇸 美国 (United States) 49 ⚡1614.9M
-  server: 100.55.118.73
-  port: 443
-  udp: true
-  type: vless
-  uuid: 2785c8cb-a8c9-4233-a59f-ce43cf9b3a91
-  tls: true
-  servername: aws17-c3e7.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=t2pbubf3irftgbja1x7eh2o9i52nh6mi8z19uoz5p4jo5423x8550yywrdf3yove
     headers:
-      Host: aws17-c3e7.ir-learn.com
-- name: 前置 | 🇺🇸 美国 (United States) 50 ⚡1588.0M
+      Host: aws26-31bb.ir-learn.com
+- name: 前置 | 🇺🇸 美国 (United States) 46 ⚡1062.4M
   server: aws17-c3e7.ir-learn.com
   port: 443
   udp: true
@@ -1052,11 +1031,41 @@ proxies:
   tls: true
   servername: aws17-c3e7.ir-learn.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=t2pbubf3irftgbja1x7eh2o9i52nh6mi8z19uoz5p4jo5423x8550yywrdf3yove
-- name: 前置 | 🇺🇸 美国 (United States) 51 ⚡1453.1M
-  server: 54.148.89.32
+    headers:
+      Host: aws17-c3e7.ir-learn.com
+- name: 前置 | 🇺🇸 美国 (United States) 47 ⚡555.7M
+  server: aws52-f20e.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2818bf9f-edde-4fe2-aeb0-dd76ab33abb5
+  tls: true
+  servername: aws52-f20e.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=ia27a37ly3zhw4mimwjrbihd380fq704xnto3kdu6g4xk1d4gm5fe8e82k41me1q
+    headers:
+      Host: aws52-f20e.ir-learn.com
+- name: 前置 | 🇺🇸 美国 (United States) 48 ⚡520.7M
+  server: 18.227.189.119
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2818bf9f-edde-4fe2-aeb0-dd76ab33abb5
+  tls: true
+  servername: aws52-f20e.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=ia27a37ly3zhw4mimwjrbihd380fq704xnto3kdu6g4xk1d4gm5fe8e82k41me1q
+- name: 前置 | 🇺🇸 美国 (United States) 49 ⚡468.6M
+  server: aws27-a0b2.ir-learn.com
   port: 443
   udp: true
   type: vless
@@ -1067,22 +1076,45 @@ proxies:
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=qy790m4udxr3zizd2jr4b3wit3n2cvwa7oqpyvn4a43sojmxeggxy1s1m0x1si60
-    headers:
-      Host: aws27-a0b2.ir-learn.com
-- name: 前置 | 🇺🇸 美国 (United States) 52 ⚡964.3M
-  server: 32.190.223.207
+- name: 前置 | 🇺🇸 美国 (United States) 50 ⚡405.2M
+  server: aws36-dec3.ir-learn.com
   port: 443
   udp: true
   type: vless
-  uuid: 1966b41c-2b1d-4377-96b4-be1fcf9d7adf
+  uuid: 9015c509-fcfe-46b9-b417-cebac4a0273b
   tls: true
-  servername: aws18-b40e.ir-learn.com
+  servername: aws36-dec3.ir-learn.com
   skip-cert-verify: false
-  client-fingerprint: firefox
+  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=0i1g2k5967pft1o6e2822fmv7edbdlr5y41ikxu3f0abqebej5xweuvlntkf1g22
-- name: 前置 | 🇺🇸 美国 (United States) 53 ⚡736.8M
+    path: /Cpanel/Api/Logs/key=ai6vmhp33s654tgkqkt6iswsb1v3p4my2ootmzy8tpuo7wuxc5j18t30a5aldjud
+- name: 前置 | 🇺🇸 美国 (United States) 51 ⚡401.8M
+  server: aws16-beee.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: fd609c20-40c8-4ac8-a294-28f8a40bc6ad
+  tls: true
+  servername: aws16-beee.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=j5y3isv065cz6h8lyfhtqk5dsfianl9dilnlatetn8bx1mre0tahl7gc6z3zszve
+- name: 前置 | 🇺🇸 美国 (United States) 52 ⚡374.4M
+  server: 100.55.118.73
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2785c8cb-a8c9-4233-a59f-ce43cf9b3a91
+  tls: true
+  servername: aws17-c3e7.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=t2pbubf3irftgbja1x7eh2o9i52nh6mi8z19uoz5p4jo5423x8550yywrdf3yove
+- name: 前置 | 🇺🇸 美国 (United States) 53 ⚡355.4M
   server: 3.19.178.72
   port: 443
   udp: true
@@ -1091,11 +1123,28 @@ proxies:
   tls: true
   servername: aws79-5734.ir-learn.com
   skip-cert-verify: false
-  client-fingerprint: firefox
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=dn0y3998efafvbtn02ldk0i10w876sl8wmb9w4ufthwcx1qv38cdrh2utbqzwpvh
-- name: 前置 | 🇺🇸 美国 (United States) 54 ⚡717.2M
+    headers:
+      Host: aws79-5734.ir-learn.com
+- name: 前置 | 🇺🇸 美国 (United States) 54 ⚡290.0M
+  server: aws18-b40e.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 1966b41c-2b1d-4377-96b4-be1fcf9d7adf
+  tls: true
+  servername: aws18-b40e.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=0i1g2k5967pft1o6e2822fmv7edbdlr5y41ikxu3f0abqebej5xweuvlntkf1g22#TELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI?ed=2560
+    headers:
+      Host: aws18-b40e.ir-learn.com
+- name: 前置 | 🇺🇸 美国 (United States) 55 ⚡283.3M
   server: 13.184.124.113
   port: 443
   udp: true
@@ -1110,268 +1159,36 @@ proxies:
     path: /Cpanel/Api/Logs/key=j5y3isv065cz6h8lyfhtqk5dsfianl9dilnlatetn8bx1mre0tahl7gc6z3zszve
     headers:
       Host: 13.184.124.113
-- name: 前置 | 🇺🇸 美国 (United States) 55 ⚡692.1M
-  server: aws16-beee.ir-learn.com
+- name: 前置 | 🇺🇸 美国 (United States) 56 ⚡248.2M
+  server: 54.148.89.32
   port: 443
   udp: true
   type: vless
-  uuid: fd609c20-40c8-4ac8-a294-28f8a40bc6ad
+  uuid: 535dc4e2-6a46-423e-9dd8-256fbd31d1c6
   tls: true
-  servername: aws16-beee.ir-learn.com
+  servername: aws27-a0b2.ir-learn.com
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=j5y3isv065cz6h8lyfhtqk5dsfianl9dilnlatetn8bx1mre0tahl7gc6z3zszve
+    path: /Cpanel/Api/Logs/key=qy790m4udxr3zizd2jr4b3wit3n2cvwa7oqpyvn4a43sojmxeggxy1s1m0x1si60
     headers:
-      Host: aws16-beee.ir-learn.com
-- name: 前置 | 🇺🇸 美国 (United States) 56 ⚡533.2M
-  server: aws26-31bb.ir-learn.com
+      Host: 54.148.89.32
+- name: 前置 | 🇺🇸 美国 (United States) 57 ⚡245.0M
+  server: 52.32.174.95
   port: 443
   udp: true
   type: vless
-  uuid: 61d7b154-0477-475c-9a3c-bb5947ffad55
+  uuid: 9015c509-fcfe-46b9-b417-cebac4a0273b
   tls: true
-  servername: aws26-31bb.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g
-- name: 前置 | 🇦🇺 澳大利亚 (Australia) 57 ⚡322.3M
-  server: 38.83.114.26
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇺🇸 美国 (United States) 58 ⚡320.1M
-  server: 104.17.72.165
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇺🇸 美国 (United States) 59 ⚡312.5M
-  server: 104.17.151.180
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇺🇸 美国 (United States) 60 ⚡274.4M
-  server: icook.hk
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 61 ⚡244.8M
-  server: 34.255.236.200
-  port: 443
-  udp: true
-  type: vless
-  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
-  tls: true
-  servername: aws23-5f99.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
-    headers:
-      Host: aws23-5f99.ir-learn.com
-- name: 前置 | 🇸🇬 新加坡 (Singapore) 62 ⚡239.1M
-  server: 104.17.139.125
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡230.3M
-  server: aws14-9484.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50a6b5fc-c9f5-47f3-a419-d5f130afc5d9
-  tls: true
-  servername: aws14-9484.ir-learn.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=y9vfh21uzkfvkfxtlfcss1mluazir9oayifp75107obquqkjrtf9zgz3m4h97dji
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 64 ⚡230.3M
-  server: aws23-5f99.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
-  tls: true
-  servername: aws23-5f99.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
-    headers:
-      Host: aws23-5f99.ir-learn.com
-- name: 前置 | 🇺🇸 美国 (United States) 65 ⚡229.2M
-  server: 104.18.41.212
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇺🇸 美国 (United States) 66 ⚡220.7M
-  server: www.musinsa.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 67 ⚡199.4M
-  server: 18.169.111.171
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50dbb011-4bed-4354-b657-eb464aea0a05
-  tls: true
-  servername: aws4873-91dd.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=qsjvsuzh7tr36o8vl73a4fd8s5el137j6j78n5e04ii7rkfuzq68npefs7w12gzx
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 68 ⚡178.2M
-  server: aws50-3e74.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 23edfcca-b804-4fbf-a284-f54ca645192c
-  tls: true
-  servername: aws50-3e74.ir-learn.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=pk3lsvv98szjmzteqek4smpkdb6eghc3t74daurnxvxymmwud6aktlnsaictobai
-- name: 前置 | 🇧🇷 巴西 (Brazil) 69 ⚡167.4M
-  server: 45.43.206.88
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 前置 | 🇺🇸 美国 (United States) 70 ⚡166.4M
-  server: www.digitalocean.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇸🇪 瑞典 (Sweden) 71 ⚡159.9M
-  server: aws29-7363.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 83c0cc10-b3d8-4480-9800-4de3cdffa8fa
-  tls: true
-  servername: aws29-7363.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=a9sfbeve1qauyw5o24ckz57l5yfy7g37fgtyhmr416m7jpuk7154e8759o01elo4
-    headers:
-      Host: aws29-7363.ir-learn.com
-- name: 前置 | 🇸🇪 瑞典 (Sweden) 72 ⚡157.5M
-  server: 13.63.18.7
-  port: 443
-  udp: true
-  type: vless
-  uuid: 59e7dd31-ef37-4f8c-a7cc-9467d83bbb11
-  tls: true
-  servername: aws11-9f19.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=fis8zcra0fnu0urb8glrwyc3iy497t988kmwb88priskyc78jdoenk6vym2duk1e
-    headers:
-      Host: aws11-9f19.ir-learn.com
-- name: 前置 | 🇸🇪 瑞典 (Sweden) 73 ⚡148.2M
-  server: 16.192.27.65
-  port: 443
-  udp: true
-  type: vless
-  uuid: 83c0cc10-b3d8-4480-9800-4de3cdffa8fa
-  tls: true
-  servername: aws29-7363.ir-learn.com
+  servername: aws36-dec3.ir-learn.com
   skip-cert-verify: false
   client-fingerprint: firefox
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=a9sfbeve1qauyw5o24ckz57l5yfy7g37fgtyhmr416m7jpuk7154e8759o01elo4
-- name: 前置 | 🇺🇸 美国 (United States) 74 ⚡143.8M
-  server: 162.159.152.81
+    path: /Cpanel/Api/Logs/key=ai6vmhp33s654tgkqkt6iswsb1v3p4my2ootmzy8tpuo7wuxc5j18t30a5aldjud
+- name: 前置 | 🇺🇸 美国 (United States) 58 ⚡222.4M
+  server: 104.17.31.117
   port: 443
   udp: true
   type: vless
@@ -1384,7 +1201,7 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 75 ⚡143.1M
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 59 ⚡222.2M
   server: 52.210.159.34
   port: 443
   udp: true
@@ -1397,25 +1214,8 @@ proxies:
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=s6878jcbfkaf2q39dlkwta071mrl6pbbxw5hb2oaq6h7g804vabf3w64ztw4y8vg
-    headers:
-      Host: aws77-6ead.ir-learn.com
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 76 ⚡138.9M
-  server: 40.180.36.153
-  port: 443
-  udp: true
-  type: vless
-  uuid: b2c1eb5d-8c0e-4fbe-8949-d45e86a096a4
-  tls: true
-  servername: aws32-6220.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=qstd2vqyg3ew8fkjtcpvdgsz7l7ssxcygfom0hc9czrke0f0t5j1w45tr9a56rol
-    headers:
-      Host: aws32-6220.ir-learn.com
-- name: 前置 | 🇯🇵 日本 (Japan) 77 ⚡134.9M
-  server: 172.67.74.177
+- name: 前置 | 🇺🇸 美国 (United States) 60 ⚡200.6M
+  server: 104.17.139.125
   port: 443
   udp: true
   type: vless
@@ -1428,8 +1228,8 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 前置 | 🇯🇵 日本 (Japan) 78 ⚡124.8M
-  server: 172.67.195.234
+- name: 前置 | 🇯🇵 日本 (Japan) 61 ⚡191.3M
+  server: icook.tw
   port: 443
   udp: true
   type: vless
@@ -1443,22 +1243,22 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 79 ⚡114.3M
-  server: 51.24.252.205
+- name: 前置 | 🇺🇸 美国 (United States) 62 ⚡182.3M
+  server: 32.190.223.207
   port: 443
   udp: true
   type: vless
-  uuid: 1d00151e-a3c7-479a-877a-0aac4011c6cb
+  uuid: 1966b41c-2b1d-4377-96b4-be1fcf9d7adf
   tls: true
-  servername: aws94-bffb.ir-learn.com
+  servername: aws18-b40e.ir-learn.com
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=sizj2d94osy1kus5vapiph9bfy63clwxsri3zj23dsowmruep9scpmv2qeuofikw
+    path: /Cpanel/Api/Logs/key=0i1g2k5967pft1o6e2822fmv7edbdlr5y41ikxu3f0abqebej5xweuvlntkf1g22
     headers:
-      Host: 51.24.252.205
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡113.4M
+      Host: 32.190.223.207
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡165.9M
   server: 63.33.112.153
   port: 443
   udp: true
@@ -1467,24 +1267,13 @@ proxies:
   tls: true
   servername: aws95-03d6.ir-learn.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=5kap2udvc1mknx3k3idr8b2qftfu9tt4yf34tfjwj1ywglwzftk3r3yotu1sstbv
-- name: 前置 | 🇺🇸 美国 (United States) 81 ⚡109.0M
-  server: 104.21.83.94
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
     headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇺🇸 美国 (United States) 82 ⚡100.5M
+      Host: 63.33.112.153
+- name: 前置 | 🇺🇸 美国 (United States) 64 ⚡155.4M
   server: 162.159.152.69
   port: 443
   udp: true
@@ -1499,21 +1288,37 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 前置 | 🇸🇬 新加坡 (Singapore) 83 ⚡98.8M
-  server: xx.jimobenpao.com
+- name: 前置 | 🇸🇪 瑞典 (Sweden) 65 ⚡151.1M
+  server: leviko-se0632.shopingggg.ir
   port: 443
   udp: true
   type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  uuid: 63c3eab5-4333-463c-aaff-e2b1dfbadad5
   tls: true
-  servername: xx.jimobenpao.com
+  servername: aws92-a1f3.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=u8zmbhdn7zk43f552yzlxctyfd50wgzy5g0hp8amn01wxgymuu39vsvqvvpdot3n
+    headers:
+      Host: aws92-a1f3.ir-learn.com
+- name: 前置 | 🇸🇪 瑞典 (Sweden) 66 ⚡146.2M
+  server: 13.63.18.7
+  port: 443
+  udp: true
+  type: vless
+  uuid: 59e7dd31-ef37-4f8c-a7cc-9467d83bbb11
+  tls: true
+  servername: aws11-9f19.ir-learn.com
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /
-- name: 前置 | 🇺🇸 美国 (United States) 84 ⚡98.0M
-  server: 172.64.150.17
+    path: /Cpanel/Api/Logs/key=fis8zcra0fnu0urb8glrwyc3iy497t988kmwb88priskyc78jdoenk6vym2duk1e
+    headers:
+      Host: aws11-9f19.ir-learn.com
+- name: 前置 | 🇺🇸 美国 (United States) 67 ⚡145.8M
+  server: time.is
   port: 443
   udp: true
   type: vless
@@ -1521,41 +1326,54 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 85 ⚡92.9M
-  server: leviko-ie5075.shopingggg.ir
+- name: 前置 | 🇺🇸 美国 (United States) 68 ⚡140.5M
+  server: 104.16.180.112
   port: 443
   udp: true
   type: vless
-  uuid: b2c1eb5d-8c0e-4fbe-8949-d45e86a096a4
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  servername: aws32-6220.ir-learn.com
+  servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=qstd2vqyg3ew8fkjtcpvdgsz7l7ssxcygfom0hc9czrke0f0t5j1w45tr9a56rol
-- name: 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡89.6M
-  server: aws20-a6b4.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 39934ef3-de9f-479f-870e-17a5bb1d6080
-  tls: true
-  servername: aws20-a6b4.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=82588yow2evvxufkicgqw2jt2rylkrayw6d8rfn0nec8vl2vorhvhktq750adlqf
+    path: /
     headers:
-      Host: aws20-a6b4.ir-learn.com
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 87 ⚡89.3M
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇸🇪 瑞典 (Sweden) 69 ⚡135.5M
+  server: aws11-9f19.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 59e7dd31-ef37-4f8c-a7cc-9467d83bbb11
+  tls: true
+  servername: aws11-9f19.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=fis8zcra0fnu0urb8glrwyc3iy497t988kmwb88priskyc78jdoenk6vym2duk1e
+    headers:
+      Host: aws11-9f19.ir-learn.com
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 70 ⚡131.2M
+  server: aws50-3e74.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 23edfcca-b804-4fbf-a284-f54ca645192c
+  tls: true
+  servername: aws50-3e74.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=pk3lsvv98szjmzteqek4smpkdb6eghc3t74daurnxvxymmwud6aktlnsaictobai
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 71 ⚡128.9M
   server: aws49-1d3e.ir-learn.com
   port: 443
   udp: true
@@ -1564,36 +1382,36 @@ proxies:
   tls: true
   servername: aws49-1d3e.ir-learn.com
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=a6v18wfw23q4e7e60juzjt2nhfqre1mh0ak05aw5egfkeezk1p598t4orqyylbyo
-- name: 前置 | 🇩🇪 德国 (Germany) 88 ⚡87.9M
-  server: 212.60.154.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 前置 | 🇸🇬 新加坡 (Singapore) 89 ⚡85.8M
-  server: 104.16.20.118
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 72 ⚡119.5M
+  server: 40.180.36.153
   port: 443
   udp: true
   type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  uuid: b2c1eb5d-8c0e-4fbe-8949-d45e86a096a4
   tls: true
-  servername: xx.jimobenpao.com
+  servername: aws32-6220.ir-learn.com
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /
+    path: /Cpanel/Api/Logs/key=qstd2vqyg3ew8fkjtcpvdgsz7l7ssxcygfom0hc9czrke0f0t5j1w45tr9a56rol
     headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 90 ⚡85.7M
+      Host: aws32-6220.ir-learn.com
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 73 ⚡114.6M
+  server: 34.255.236.200
+  port: 443
+  udp: true
+  type: vless
+  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
+  tls: true
+  servername: aws23-5f99.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 74 ⚡110.4M
   server: aws4873-91dd.ir-learn.com
   port: 443
   udp: true
@@ -1608,79 +1426,63 @@ proxies:
     path: /Cpanel/Api/Logs/key=qsjvsuzh7tr36o8vl73a4fd8s5el137j6j78n5e04ii7rkfuzq68npefs7w12gzx
     headers:
       Host: aws4873-91dd.ir-learn.com
-- name: 前置 | 🇸🇪 瑞典 (Sweden) 91 ⚡81.5M
-  server: 13.63.224.148
+- name: 前置 | 🇺🇸 美国 (United States) 75 ⚡109.6M
+  server: 104.21.89.251
   port: 443
   udp: true
   type: vless
-  uuid: 39934ef3-de9f-479f-870e-17a5bb1d6080
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  servername: aws20-a6b4.ir-learn.com
+  servername: xx.jimobenpao.com
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=82588yow2evvxufkicgqw2jt2rylkrayw6d8rfn0nec8vl2vorhvhktq750adlqf
-- name: 前置 | 🇸🇪 瑞典 (Sweden) 92 ⚡79.1M
-  server: leviko-se0632.shopingggg.ir
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇸🇬 新加坡 (Singapore) 76 ⚡109.2M
+  server: 172.66.193.56
   port: 443
   udp: true
   type: vless
-  uuid: 63c3eab5-4333-463c-aaff-e2b1dfbadad5
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  servername: aws92-a1f3.ir-learn.com
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 77 ⚡109.1M
+  server: aws23-5f99.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
+  tls: true
+  servername: aws23-5f99.ir-learn.com
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=u8zmbhdn7zk43f552yzlxctyfd50wgzy5g0hp8amn01wxgymuu39vsvqvvpdot3n
+    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
     headers:
-      Host: aws92-a1f3.ir-learn.com
-- name: 前置 | 🇩🇪 德国 (Germany) 93 ⚡73.5M
-  server: 212.60.154.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 前置 | 🇸🇪 瑞典 (Sweden) 94 ⚡73.5M
-  server: 13.61.204.146
+      Host: aws23-5f99.ir-learn.com
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 78 ⚡106.5M
+  server: 51.24.71.12
   port: 443
   udp: true
   type: vless
-  uuid: 63c3eab5-4333-463c-aaff-e2b1dfbadad5
+  uuid: 576e7234-470e-4fef-b094-6d1ddad49d35
   tls: true
-  servername: aws92-a1f3.ir-learn.com
+  servername: aws49-1d3e.ir-learn.com
   skip-cert-verify: false
-  client-fingerprint: chrome
+  client-fingerprint: firefox
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=u8zmbhdn7zk43f552yzlxctyfd50wgzy5g0hp8amn01wxgymuu39vsvqvvpdot3n
-- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 95 ⚡70.7M
-  server: aws32-6220.ir-learn.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: b2c1eb5d-8c0e-4fbe-8949-d45e86a096a4
-  tls: true
-  servername: aws32-6220.ir-learn.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=qstd2vqyg3ew8fkjtcpvdgsz7l7ssxcygfom0hc9czrke0f0t5j1w45tr9a56rol
-    headers:
-      Host: aws32-6220.ir-learn.com
-- name: 前置 | 🇩🇪 德国 (Germany) 96 ⚡62.5M
-  server: 212.60.154.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 前置 | 🇩🇪 德国 (Germany) 97 ⚡61.9M
+    path: /Cpanel/Api/Logs/key=a6v18wfw23q4e7e60juzjt2nhfqre1mh0ak05aw5egfkeezk1p598t4orqyylbyo
+- name: 前置 | 🇩🇪 德国 (Germany) 79 ⚡99.7M
   server: 212.60.154.16
   port: 52014
   udp: true
@@ -1692,8 +1494,146 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
+  client-fingerprint: random
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡93.0M
+  server: leviko-ie5075.shopingggg.ir
+  port: 443
+  udp: true
+  type: vless
+  uuid: b2c1eb5d-8c0e-4fbe-8949-d45e86a096a4
+  tls: true
+  servername: aws32-6220.ir-learn.com
+  skip-cert-verify: false
   client-fingerprint: chrome
-- name: 前置 | 🇺🇸 美国 (United States) 98 ⚡47.9M
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=qstd2vqyg3ew8fkjtcpvdgsz7l7ssxcygfom0hc9czrke0f0t5j1w45tr9a56rol
+    headers:
+      Host: aws32-6220.ir-learn.com
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 81 ⚡92.8M
+  server: 54.77.118.105
+  port: 443
+  udp: true
+  type: vless
+  uuid: 23edfcca-b804-4fbf-a284-f54ca645192c
+  tls: true
+  servername: aws50-3e74.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=pk3lsvv98szjmzteqek4smpkdb6eghc3t74daurnxvxymmwud6aktlnsaictobai
+- name: 前置 | 🇩🇪 德国 (Germany) 82 ⚡91.7M
+  server: 63.184.201.29
+  port: 443
+  udp: true
+  type: vless
+  uuid: 7044c50d-2ff7-4f42-9351-1f7f99aaa886
+  tls: true
+  servername: aws37-7f78.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=93bwal29a9dj081wvyj2xozv67e61f35l7cnelgx38veetbizrlzowwy069i4xbg
+- name: 前置 | 🇩🇪 德国 (Germany) 83 ⚡85.0M
+  server: 212.60.154.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 84 ⚡84.2M
+  server: 18.169.111.171
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50dbb011-4bed-4354-b657-eb464aea0a05
+  tls: true
+  servername: aws4873-91dd.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=qsjvsuzh7tr36o8vl73a4fd8s5el137j6j78n5e04ii7rkfuzq68npefs7w12gzx
+- name: 前置 | 🇸🇪 瑞典 (Sweden) 85 ⚡82.8M
+  server: 13.63.224.148
+  port: 443
+  udp: true
+  type: vless
+  uuid: 39934ef3-de9f-479f-870e-17a5bb1d6080
+  tls: true
+  servername: aws20-a6b4.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=82588yow2evvxufkicgqw2jt2rylkrayw6d8rfn0nec8vl2vorhvhktq750adlqf
+    headers:
+      Host: aws20-a6b4.ir-learn.com
+- name: 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡81.3M
+  server: 16.192.27.65
+  port: 443
+  udp: true
+  type: vless
+  uuid: 83c0cc10-b3d8-4480-9800-4de3cdffa8fa
+  tls: true
+  servername: aws29-7363.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=a9sfbeve1qauyw5o24ckz57l5yfy7g37fgtyhmr416m7jpuk7154e8759o01elo4
+- name: 前置 | 🇩🇪 德国 (Germany) 87 ⚡68.3M
+  server: 212.60.154.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 前置 | 🇩🇪 德国 (Germany) 88 ⚡62.9M
+  server: 212.60.154.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 前置 | 🇸🇪 瑞典 (Sweden) 89 ⚡62.4M
+  server: aws20-a6b4.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 39934ef3-de9f-479f-870e-17a5bb1d6080
+  tls: true
+  servername: aws20-a6b4.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=82588yow2evvxufkicgqw2jt2rylkrayw6d8rfn0nec8vl2vorhvhktq750adlqf
+    headers:
+      Host: aws20-a6b4.ir-learn.com
+- name: 前置 | 🇺🇸 美国 (United States) 90 ⚡55.1M
+  server: 172.66.0.172
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇺🇸 美国 (United States) 91 ⚡52.2M
   server: 172.64.152.138
   port: 443
   udp: true
@@ -1702,29 +1642,14 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: random
+  client-fingerprint: unsafe
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 前置 | 🇺🇸 美国 (United States) 99 ⚡45.9M
-  server: time.is
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: random
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 前置 | 🇸🇬 新加坡 (Singapore) 100 ⚡41.9M
-  server: 162.159.152.81
+- name: 前置 | 🇺🇸 美国 (United States) 92 ⚡51.7M
+  server: 104.19.192.197
   port: 443
   udp: true
   type: vless
@@ -1733,6 +1658,116 @@ proxies:
   servername: xx.jimobenpao.com
   skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇮🇪 爱尔兰 (Ireland) 93 ⚡50.9M
+  server: 18.171.108.153
+  port: 443
+  udp: true
+  type: vless
+  uuid: 80e679e1-36ba-4f0d-a0b6-6f14674e18ef
+  tls: true
+  servername: aws13-e282.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=vrfwk2xglf1to2yeuv6ggwo0ggznutl7ispy8ryea339666zop3s3mqxf8x1feuh
+    headers:
+      Host: 18.171.108.153
+- name: 前置 | 🇺🇸 美国 (United States) 94 ⚡50.5M
+  server: 104.19.34.37
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇺🇸 美国 (United States) 95 ⚡48.3M
+  server: 104.16.117.219
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇸🇬 新加坡 (Singapore) 96 ⚡45.9M
+  server: 104.18.8.55
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇺🇸 美国 (United States) 97 ⚡40.6M
+  server: 104.18.125.141
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 前置 | 🇰🇷 韩国 (South Korea) 98 ⚡40.5M
+  server: 193.122.106.29
+  port: 20000
+  udp: true
+  type: hysteria2
+  password: C0DD7bgChaltqnh/T2az6ijM
+  sni: hy2-kr.whuiy.xyz
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: C0DD7bgChaltqnh/T2az6ijM
+- name: 前置 | 🇩🇪 德国 (Germany) 99 ⚡36.7M
+  server: aws37-7f78.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 7044c50d-2ff7-4f42-9351-1f7f99aaa886
+  tls: true
+  servername: aws37-7f78.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=93bwal29a9dj081wvyj2xozv67e61f35l7cnelgx38veetbizrlzowwy069i4xbg
+- name: 前置 | 🇺🇸 美国 (United States) 100 ⚡34.3M
+  server: 104.17.157.168
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
   network: ws
   ws-opts:
     path: /
@@ -1774,6 +1809,8 @@ proxy-groups:
   - 直连
   - 落地-日本
   - 落地-日本-智能
+  - 落地-韩国
+  - 落地-韩国-智能
   - 落地-台湾
   - 落地-台湾-智能
   - 落地-美国
@@ -1782,10 +1819,10 @@ proxy-groups:
   - 落地-德国-智能
   - 落地-其他
   - 落地-其他-智能
-  - 前置-香港
-  - 前置-香港-智能
   - 前置-日本
   - 前置-日本-智能
+  - 前置-韩国
+  - 前置-韩国-智能
   - 前置-新加坡
   - 前置-新加坡-智能
   - 前置-台湾
@@ -1810,14 +1847,15 @@ proxy-groups:
   proxies:
   - 家宽落地
   - 落地-日本
+  - 落地-韩国
   - 落地-台湾
   - 落地-美国
   - 落地-德国
   - 落地-其他
   - 前置
   - 前置-智能选择
-  - 前置-香港
   - 前置-日本
+  - 前置-韩国
   - 前置-新加坡
   - 前置-台湾
   - 前置-美国
@@ -1834,6 +1872,7 @@ proxy-groups:
   proxies:
   - 落地-智能选择
   - 落地-日本
+  - 落地-韩国
   - 落地-台湾
   - 落地-美国
   - 落地-德国
@@ -1850,41 +1889,42 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
   name: 落地-智能选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT⁺) ⚡299.1M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡97.2M
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT⁺) ⚡86.0M
-  - 🇸🇪 瑞典 (Sweden) 04 (家宽·原生·GPT⁺) ⚡53.2M
-  - 🇯🇵 日本 (Japan) 05 (家宽·原生·GPT⁺+Gemini) ⚡8.6M
-  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT⁺+Gemini) ⚡7.8M
-  - 🇩🇪 德国 (Germany) 07 (家宽·原生·GPT⁺+Gemini)
-  - 🇺🇸 美国 (United States) 08 (家宽·GPT⁺) ⚡661.8M
-  - 🇺🇸 美国 (United States) 09 (家宽·GPT⁺+Gemini) ⚡437.7M
-  - 🇺🇸 美国 (United States) 10 (家宽·GPT⁺+Gemini) ⚡415.4M
-  - 🇺🇸 美国 (United States) 11 (家宽·GPT⁺+Gemini) ⚡305.9M
-  - 🇺🇸 美国 (United States) 12 (家宽·GPT⁺) ⚡295.5M R52
-  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡290.6M
-  - 🇺🇸 美国 (United States) 14 (家宽·GPT⁺+Gemini) ⚡284.1M
-  - 🇳🇱 荷兰 (Netherlands) 15 (家宽·GPT⁺+Gemini+Claude) ⚡279.1M
-  - 🇺🇸 美国 (United States) 16 (家宽·GPT⁺+Gemini) ⚡274.4M
-  - 🇺🇸 美国 (United States) 17 (家宽·GPT⁺) ⚡269.5M
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT⁺) ⚡233.2M
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT⁺) ⚡230.8M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT⁺+Claude) ⚡216.0M
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT⁺+Gemini) ⚡153.7M
-  - 🇱🇻 拉脱维亚 (Latvia) 22 (家宽·GPT⁺+Gemini) ⚡145.8M
-  - 🇪🇸 西班牙 (Spain) 23 (家宽·GPT⁺) ⚡136.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 24 (家宽·GPT⁺+Gemini) ⚡123.7M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT⁺+Gemini) ⚡114.0M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT⁺+Gemini) ⚡108.6M
-  - 🇺🇸 美国 (United States) 27 (家宽) ⚡73.5M
-  - 🇬🇷 希腊 (Greece) 28 (家宽·GPT⁺) ⚡57.8M
-  - 🇪🇸 西班牙 (Spain) 29 (家宽·广播·GPT⁺+Gemini·机场) ⚡153.4M R62
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT⁺+Gemini) ⚡203.6M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡97.6M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT⁺) ⚡86.9M
+  - 🇸🇪 瑞典 (Sweden) 04 (家宽·原生·GPT⁺) ⚡69.4M
+  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT⁺+Gemini) ⚡52.2M
+  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT⁺+Gemini) ⚡20.2M
+  - 🇺🇸 美国 (United States) 07 (家宽·原生·GPT⁺) ⚡5.1M
+  - 🇯🇵 日本 (Japan) 08 (家宽·原生·GPT⁺+Gemini) ⚡2.5M
+  - 🇩🇪 德国 (Germany) 09 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 10 (家宽·原生·GPT⁺+Gemini)
+  - 🇺🇸 美国 (United States) 11 (家宽·GPT⁺+Gemini) ⚡577.1M
+  - 🇺🇸 美国 (United States) 12 (家宽·GPT⁺) ⚡395.7M R52
+  - 🇺🇸 美国 (United States) 13 (家宽·GPT⁺+Gemini) ⚡374.3M
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT⁺) ⚡366.3M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT⁺+Gemini) ⚡344.4M
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT⁺+Gemini) ⚡296.4M
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT⁺+Gemini) ⚡292.4M
+  - 🇺🇸 美国 (United States) 18 (家宽·Gemini) ⚡283.0M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT⁺) ⚡274.8M
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT⁺+Gemini) ⚡228.3M
+  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡206.6M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT⁺) ⚡193.9M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT⁺) ⚡171.5M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT⁺) ⚡132.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 25 (家宽·GPT⁺+Gemini) ⚡108.8M
+  - 🇪🇸 西班牙 (Spain) 26 (家宽·GPT⁺) ⚡73.0M
+  - 🇬🇷 希腊 (Greece) 27 (家宽·GPT⁺) ⚡59.3M
+  - 🇳🇱 荷兰 (Netherlands) 28 (家宽·GPT⁺) ⚡53.8M
+  - 🇪🇸 西班牙 (Spain) 29 (家宽·广播·GPT⁺+Gemini·机场) ⚡150.9M R62
   - 🇰🇿 哈萨克斯坦 (Kazakhstan) 30 (家宽·广播·GPT⁺+Gemini)
-  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT⁺) ⚡265.8M ⚠R
-  - 🇮🇩 印尼 (Indonesia) 32 (家宽·原生·GPT⁺+Gemini+Claude) ⚡86.3M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 33 (家宽·原生·GPT⁺+Gemini) ⚡44.0M ⚠TLS
-  - 🇮🇩 印尼 (Indonesia) 34 (家宽·原生·GPT⁺+Gemini) ⚡6.2M ⚠TLS
-  - 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT⁺+Gemini) ⚡52.4M R43 ⚠TLS
+  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT⁺) ⚡408.0M ⚠R
+  - 🇰🇷 韩国 (South Korea) 32 (家宽·原生·GPT⁺) ⚠R
+  - 🇮🇩 印尼 (Indonesia) 33 (家宽·原生·GPT⁺+Gemini) ⚡82.0M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 34 (家宽·原生·GPT⁺+Gemini) ⚡42.3M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 35 (家宽·原生·GPT⁺+Gemini) ⚡8.0M ⚠TLS
+  - 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT⁺+Gemini) ⚡78.5M R43 ⚠TLS
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -1895,8 +1935,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 前置-智能选择
-  - 前置-香港
   - 前置-日本
+  - 前置-韩国
   - 前置-新加坡
   - 前置-台湾
   - 前置-美国
@@ -1916,14 +1956,15 @@ proxy-groups:
   - 默认代理
   - 家宽落地
   - 落地-日本
+  - 落地-韩国
   - 落地-台湾
   - 落地-美国
   - 落地-德国
   - 落地-其他
   - 前置
   - 前置-智能选择
-  - 前置-香港
   - 前置-日本
+  - 前置-韩国
   - 前置-新加坡
   - 前置-台湾
   - 前置-美国
@@ -1958,14 +1999,15 @@ proxy-groups:
   - 默认代理
   - 家宽落地
   - 落地-日本
+  - 落地-韩国
   - 落地-台湾
   - 落地-美国
   - 落地-德国
   - 落地-其他
   - 前置
   - 前置-智能选择
-  - 前置-香港
   - 前置-日本
+  - 前置-韩国
   - 前置-新加坡
   - 前置-台湾
   - 前置-美国
@@ -1995,14 +2037,15 @@ proxy-groups:
   - 默认代理
   - 直连
   - 落地-日本
+  - 落地-韩国
   - 落地-台湾
   - 落地-美国
   - 落地-德国
   - 落地-其他
   - 前置
   - 前置-智能选择
-  - 前置-香港
   - 前置-日本
+  - 前置-韩国
   - 前置-新加坡
   - 前置-台湾
   - 前置-美国
@@ -2031,8 +2074,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 落地-日本-智能
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡97.2M
-  - 🇯🇵 日本 (Japan) 05 (家宽·原生·GPT⁺+Gemini) ⚡8.6M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡97.6M
+  - 🇯🇵 日本 (Japan) 08 (家宽·原生·GPT⁺+Gemini) ⚡2.5M
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2045,8 +2088,32 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
   name: 落地-日本-智能
   proxies:
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡97.2M
-  - 🇯🇵 日本 (Japan) 05 (家宽·原生·GPT⁺+Gemini) ⚡8.6M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡97.6M
+  - 🇯🇵 日本 (Japan) 08 (家宽·原生·GPT⁺+Gemini) ⚡2.5M
+  hidden: true
+- timeout: 5000
+  url: https://1.1.1.1/cdn-cgi/trace
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 落地-韩国
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 落地-韩国-智能
+  - 🇰🇷 韩国 (South Korea) 32 (家宽·原生·GPT⁺) ⚠R
+- timeout: 5000
+  url: https://1.1.1.1/cdn-cgi/trace
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: smart
+  interval: 180
+  lazy: false
+  tolerance: 80
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  name: 落地-韩国-智能
+  proxies:
+  - 🇰🇷 韩国 (South Korea) 32 (家宽·原生·GPT⁺) ⚠R
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2057,7 +2124,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 落地-台湾-智能
-  - 🇹🇼 中国台湾 (Taiwan) 33 (家宽·原生·GPT⁺+Gemini) ⚡44.0M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 34 (家宽·原生·GPT⁺+Gemini) ⚡42.3M ⚠TLS
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2070,7 +2137,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
   name: 落地-台湾-智能
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 33 (家宽·原生·GPT⁺+Gemini) ⚡44.0M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 34 (家宽·原生·GPT⁺+Gemini) ⚡42.3M ⚠TLS
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2081,26 +2148,26 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 落地-美国-智能
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT⁺) ⚡299.1M
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT⁺) ⚡86.0M
-  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT⁺+Gemini) ⚡7.8M
-  - 🇺🇸 美国 (United States) 08 (家宽·GPT⁺) ⚡661.8M
-  - 🇺🇸 美国 (United States) 09 (家宽·GPT⁺+Gemini) ⚡437.7M
-  - 🇺🇸 美国 (United States) 10 (家宽·GPT⁺+Gemini) ⚡415.4M
-  - 🇺🇸 美国 (United States) 11 (家宽·GPT⁺+Gemini) ⚡305.9M
-  - 🇺🇸 美国 (United States) 12 (家宽·GPT⁺) ⚡295.5M R52
-  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡290.6M
-  - 🇺🇸 美国 (United States) 14 (家宽·GPT⁺+Gemini) ⚡284.1M
-  - 🇺🇸 美国 (United States) 16 (家宽·GPT⁺+Gemini) ⚡274.4M
-  - 🇺🇸 美国 (United States) 17 (家宽·GPT⁺) ⚡269.5M
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT⁺) ⚡233.2M
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT⁺) ⚡230.8M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT⁺+Claude) ⚡216.0M
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT⁺+Gemini) ⚡153.7M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT⁺+Gemini) ⚡114.0M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT⁺+Gemini) ⚡108.6M
-  - 🇺🇸 美国 (United States) 27 (家宽) ⚡73.5M
-  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT⁺) ⚡265.8M ⚠R
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT⁺+Gemini) ⚡203.6M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT⁺) ⚡86.9M
+  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT⁺+Gemini) ⚡52.2M
+  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT⁺+Gemini) ⚡20.2M
+  - 🇺🇸 美国 (United States) 07 (家宽·原生·GPT⁺) ⚡5.1M
+  - 🇺🇸 美国 (United States) 11 (家宽·GPT⁺+Gemini) ⚡577.1M
+  - 🇺🇸 美国 (United States) 12 (家宽·GPT⁺) ⚡395.7M R52
+  - 🇺🇸 美国 (United States) 13 (家宽·GPT⁺+Gemini) ⚡374.3M
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT⁺) ⚡366.3M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT⁺+Gemini) ⚡344.4M
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT⁺+Gemini) ⚡296.4M
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT⁺+Gemini) ⚡292.4M
+  - 🇺🇸 美国 (United States) 18 (家宽·Gemini) ⚡283.0M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT⁺) ⚡274.8M
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT⁺+Gemini) ⚡228.3M
+  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡206.6M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT⁺) ⚡193.9M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT⁺) ⚡171.5M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT⁺) ⚡132.3M
+  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT⁺) ⚡408.0M ⚠R
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2113,26 +2180,26 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
   name: 落地-美国-智能
   proxies:
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT⁺) ⚡299.1M
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT⁺) ⚡86.0M
-  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT⁺+Gemini) ⚡7.8M
-  - 🇺🇸 美国 (United States) 08 (家宽·GPT⁺) ⚡661.8M
-  - 🇺🇸 美国 (United States) 09 (家宽·GPT⁺+Gemini) ⚡437.7M
-  - 🇺🇸 美国 (United States) 10 (家宽·GPT⁺+Gemini) ⚡415.4M
-  - 🇺🇸 美国 (United States) 11 (家宽·GPT⁺+Gemini) ⚡305.9M
-  - 🇺🇸 美国 (United States) 12 (家宽·GPT⁺) ⚡295.5M R52
-  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡290.6M
-  - 🇺🇸 美国 (United States) 14 (家宽·GPT⁺+Gemini) ⚡284.1M
-  - 🇺🇸 美国 (United States) 16 (家宽·GPT⁺+Gemini) ⚡274.4M
-  - 🇺🇸 美国 (United States) 17 (家宽·GPT⁺) ⚡269.5M
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT⁺) ⚡233.2M
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT⁺) ⚡230.8M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT⁺+Claude) ⚡216.0M
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT⁺+Gemini) ⚡153.7M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT⁺+Gemini) ⚡114.0M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT⁺+Gemini) ⚡108.6M
-  - 🇺🇸 美国 (United States) 27 (家宽) ⚡73.5M
-  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT⁺) ⚡265.8M ⚠R
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT⁺+Gemini) ⚡203.6M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT⁺) ⚡86.9M
+  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT⁺+Gemini) ⚡52.2M
+  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT⁺+Gemini) ⚡20.2M
+  - 🇺🇸 美国 (United States) 07 (家宽·原生·GPT⁺) ⚡5.1M
+  - 🇺🇸 美国 (United States) 11 (家宽·GPT⁺+Gemini) ⚡577.1M
+  - 🇺🇸 美国 (United States) 12 (家宽·GPT⁺) ⚡395.7M R52
+  - 🇺🇸 美国 (United States) 13 (家宽·GPT⁺+Gemini) ⚡374.3M
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT⁺) ⚡366.3M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT⁺+Gemini) ⚡344.4M
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT⁺+Gemini) ⚡296.4M
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT⁺+Gemini) ⚡292.4M
+  - 🇺🇸 美国 (United States) 18 (家宽·Gemini) ⚡283.0M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT⁺) ⚡274.8M
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT⁺+Gemini) ⚡228.3M
+  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡206.6M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT⁺) ⚡193.9M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT⁺) ⚡171.5M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT⁺) ⚡132.3M
+  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT⁺) ⚡408.0M ⚠R
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2143,7 +2210,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 落地-德国-智能
-  - 🇩🇪 德国 (Germany) 07 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 09 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 10 (家宽·原生·GPT⁺+Gemini)
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2156,7 +2224,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
   name: 落地-德国-智能
   proxies:
-  - 🇩🇪 德国 (Germany) 07 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 09 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 10 (家宽·原生·GPT⁺+Gemini)
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2167,17 +2236,16 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 落地-其他-智能
-  - 🇸🇪 瑞典 (Sweden) 04 (家宽·原生·GPT⁺) ⚡53.2M
-  - 🇳🇱 荷兰 (Netherlands) 15 (家宽·GPT⁺+Gemini+Claude) ⚡279.1M
-  - 🇱🇻 拉脱维亚 (Latvia) 22 (家宽·GPT⁺+Gemini) ⚡145.8M
-  - 🇪🇸 西班牙 (Spain) 23 (家宽·GPT⁺) ⚡136.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 24 (家宽·GPT⁺+Gemini) ⚡123.7M
-  - 🇬🇷 希腊 (Greece) 28 (家宽·GPT⁺) ⚡57.8M
-  - 🇪🇸 西班牙 (Spain) 29 (家宽·广播·GPT⁺+Gemini·机场) ⚡153.4M R62
+  - 🇸🇪 瑞典 (Sweden) 04 (家宽·原生·GPT⁺) ⚡69.4M
+  - 🇱🇻 拉脱维亚 (Latvia) 25 (家宽·GPT⁺+Gemini) ⚡108.8M
+  - 🇪🇸 西班牙 (Spain) 26 (家宽·GPT⁺) ⚡73.0M
+  - 🇬🇷 希腊 (Greece) 27 (家宽·GPT⁺) ⚡59.3M
+  - 🇳🇱 荷兰 (Netherlands) 28 (家宽·GPT⁺) ⚡53.8M
+  - 🇪🇸 西班牙 (Spain) 29 (家宽·广播·GPT⁺+Gemini·机场) ⚡150.9M R62
   - 🇰🇿 哈萨克斯坦 (Kazakhstan) 30 (家宽·广播·GPT⁺+Gemini)
-  - 🇮🇩 印尼 (Indonesia) 32 (家宽·原生·GPT⁺+Gemini+Claude) ⚡86.3M ⚠TLS
-  - 🇮🇩 印尼 (Indonesia) 34 (家宽·原生·GPT⁺+Gemini) ⚡6.2M ⚠TLS
-  - 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT⁺+Gemini) ⚡52.4M R43 ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 33 (家宽·原生·GPT⁺+Gemini) ⚡82.0M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 35 (家宽·原生·GPT⁺+Gemini) ⚡8.0M ⚠TLS
+  - 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT⁺+Gemini) ⚡78.5M R43 ⚠TLS
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2190,40 +2258,16 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
   name: 落地-其他-智能
   proxies:
-  - 🇸🇪 瑞典 (Sweden) 04 (家宽·原生·GPT⁺) ⚡53.2M
-  - 🇳🇱 荷兰 (Netherlands) 15 (家宽·GPT⁺+Gemini+Claude) ⚡279.1M
-  - 🇱🇻 拉脱维亚 (Latvia) 22 (家宽·GPT⁺+Gemini) ⚡145.8M
-  - 🇪🇸 西班牙 (Spain) 23 (家宽·GPT⁺) ⚡136.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 24 (家宽·GPT⁺+Gemini) ⚡123.7M
-  - 🇬🇷 希腊 (Greece) 28 (家宽·GPT⁺) ⚡57.8M
-  - 🇪🇸 西班牙 (Spain) 29 (家宽·广播·GPT⁺+Gemini·机场) ⚡153.4M R62
+  - 🇸🇪 瑞典 (Sweden) 04 (家宽·原生·GPT⁺) ⚡69.4M
+  - 🇱🇻 拉脱维亚 (Latvia) 25 (家宽·GPT⁺+Gemini) ⚡108.8M
+  - 🇪🇸 西班牙 (Spain) 26 (家宽·GPT⁺) ⚡73.0M
+  - 🇬🇷 希腊 (Greece) 27 (家宽·GPT⁺) ⚡59.3M
+  - 🇳🇱 荷兰 (Netherlands) 28 (家宽·GPT⁺) ⚡53.8M
+  - 🇪🇸 西班牙 (Spain) 29 (家宽·广播·GPT⁺+Gemini·机场) ⚡150.9M R62
   - 🇰🇿 哈萨克斯坦 (Kazakhstan) 30 (家宽·广播·GPT⁺+Gemini)
-  - 🇮🇩 印尼 (Indonesia) 32 (家宽·原生·GPT⁺+Gemini+Claude) ⚡86.3M ⚠TLS
-  - 🇮🇩 印尼 (Indonesia) 34 (家宽·原生·GPT⁺+Gemini) ⚡6.2M ⚠TLS
-  - 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT⁺+Gemini) ⚡52.4M R43 ⚠TLS
-  hidden: true
-- timeout: 5000
-  url: https://1.1.1.1/cdn-cgi/trace
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 前置-香港
-  proxies:
-  - 前置-香港-智能
-  - 前置 | 🇭🇰 中国香港 (Hong Kong) 22 (机场) ⚡133.7M
-- timeout: 5000
-  url: https://1.1.1.1/cdn-cgi/trace
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
-  type: smart
-  name: 前置-香港-智能
-  proxies:
-  - 前置 | 🇭🇰 中国香港 (Hong Kong) 22 (机场) ⚡133.7M
+  - 🇮🇩 印尼 (Indonesia) 33 (家宽·原生·GPT⁺+Gemini) ⚡82.0M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 35 (家宽·原生·GPT⁺+Gemini) ⚡8.0M ⚠TLS
+  - 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT⁺+Gemini) ⚡78.5M R43 ⚠TLS
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2233,9 +2277,8 @@ proxy-groups:
   name: 前置-日本
   proxies:
   - 前置-日本-智能
-  - 前置 | 🇯🇵 日本 (Japan) 20 ⚡151.2M
-  - 前置 | 🇯🇵 日本 (Japan) 77 ⚡134.9M
-  - 前置 | 🇯🇵 日本 (Japan) 78 ⚡124.8M
+  - 前置 | 🇯🇵 日本 (Japan) 10 ⚡179.8M
+  - 前置 | 🇯🇵 日本 (Japan) 61 ⚡191.3M
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2248,9 +2291,31 @@ proxy-groups:
   type: smart
   name: 前置-日本-智能
   proxies:
-  - 前置 | 🇯🇵 日本 (Japan) 20 ⚡151.2M
-  - 前置 | 🇯🇵 日本 (Japan) 77 ⚡134.9M
-  - 前置 | 🇯🇵 日本 (Japan) 78 ⚡124.8M
+  - 前置 | 🇯🇵 日本 (Japan) 10 ⚡179.8M
+  - 前置 | 🇯🇵 日本 (Japan) 61 ⚡191.3M
+  hidden: true
+- timeout: 5000
+  url: https://1.1.1.1/cdn-cgi/trace
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 前置-韩国
+  proxies:
+  - 前置-韩国-智能
+  - 前置 | 🇰🇷 韩国 (South Korea) 98 ⚡40.5M
+- timeout: 5000
+  url: https://1.1.1.1/cdn-cgi/trace
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  name: 前置-韩国-智能
+  proxies:
+  - 前置 | 🇰🇷 韩国 (South Korea) 98 ⚡40.5M
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2260,10 +2325,9 @@ proxy-groups:
   name: 前置-新加坡
   proxies:
   - 前置-新加坡-智能
-  - 前置 | 🇸🇬 新加坡 (Singapore) 62 ⚡239.1M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 83 ⚡98.8M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 89 ⚡85.8M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 100 ⚡41.9M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 36 ⚡107.9M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 76 ⚡109.2M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 96 ⚡45.9M
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2276,10 +2340,9 @@ proxy-groups:
   type: smart
   name: 前置-新加坡-智能
   proxies:
-  - 前置 | 🇸🇬 新加坡 (Singapore) 62 ⚡239.1M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 83 ⚡98.8M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 89 ⚡85.8M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 100 ⚡41.9M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 36 ⚡107.9M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 76 ⚡109.2M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 96 ⚡45.9M
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2289,7 +2352,9 @@ proxy-groups:
   name: 前置-台湾
   proxies:
   - 前置-台湾-智能
-  - 前置 | 🇹🇼 中国台湾 (Taiwan) 14 ⚡226.6M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 07 ⚡197.2M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 13 ⚡158.0M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 18 ⚡136.2M
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2302,7 +2367,9 @@ proxy-groups:
   type: smart
   name: 前置-台湾-智能
   proxies:
-  - 前置 | 🇹🇼 中国台湾 (Taiwan) 14 ⚡226.6M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 07 ⚡197.2M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 13 ⚡158.0M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 18 ⚡136.2M
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2312,40 +2379,41 @@ proxy-groups:
   name: 前置-美国
   proxies:
   - 前置-美国-智能
-  - 前置 | 🇺🇸 美国 (United States) 01 ⚡938.5M
-  - 前置 | 🇺🇸 美国 (United States) 02 ⚡583.0M
-  - 前置 | 🇺🇸 美国 (United States) 03 ⚡581.8M
-  - 前置 | 🇺🇸 美国 (United States) 04 ⚡435.8M
-  - 前置 | 🇺🇸 美国 (United States) 05 ⚡395.6M
-  - 前置 | 🇺🇸 美国 (United States) 06 ⚡395.5M
-  - 前置 | 🇺🇸 美国 (United States) 07 ⚡359.5M
-  - 前置 | 🇺🇸 美国 (United States) 08 (机场) ⚡327.6M
-  - 前置 | 🇺🇸 美国 (United States) 13 ⚡227.1M
-  - 前置 | 🇺🇸 美国 (United States) 25 ⚡123.5M
-  - 前置 | 🇺🇸 美国 (United States) 26 (机场) ⚡122.3M
-  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1920.8M
-  - 前置 | 🇺🇸 美国 (United States) 47 ⚡1918.0M
-  - 前置 | 🇺🇸 美国 (United States) 48 ⚡1749.4M
-  - 前置 | 🇺🇸 美国 (United States) 49 ⚡1614.9M
-  - 前置 | 🇺🇸 美国 (United States) 50 ⚡1588.0M
-  - 前置 | 🇺🇸 美国 (United States) 51 ⚡1453.1M
-  - 前置 | 🇺🇸 美国 (United States) 52 ⚡964.3M
-  - 前置 | 🇺🇸 美国 (United States) 53 ⚡736.8M
-  - 前置 | 🇺🇸 美国 (United States) 54 ⚡717.2M
-  - 前置 | 🇺🇸 美国 (United States) 55 ⚡692.1M
-  - 前置 | 🇺🇸 美国 (United States) 56 ⚡533.2M
-  - 前置 | 🇺🇸 美国 (United States) 58 ⚡320.1M
-  - 前置 | 🇺🇸 美国 (United States) 59 ⚡312.5M
-  - 前置 | 🇺🇸 美国 (United States) 60 ⚡274.4M
-  - 前置 | 🇺🇸 美国 (United States) 65 ⚡229.2M
-  - 前置 | 🇺🇸 美国 (United States) 66 ⚡220.7M
-  - 前置 | 🇺🇸 美国 (United States) 70 ⚡166.4M
-  - 前置 | 🇺🇸 美国 (United States) 74 ⚡143.8M
-  - 前置 | 🇺🇸 美国 (United States) 81 ⚡109.0M
-  - 前置 | 🇺🇸 美国 (United States) 82 ⚡100.5M
-  - 前置 | 🇺🇸 美国 (United States) 84 ⚡98.0M
-  - 前置 | 🇺🇸 美国 (United States) 98 ⚡47.9M
-  - 前置 | 🇺🇸 美国 (United States) 99 ⚡45.9M
+  - 前置 | 🇺🇸 美国 (United States) 02 (机场) ⚡615.9M
+  - 前置 | 🇺🇸 美国 (United States) 03 ⚡524.5M
+  - 前置 | 🇺🇸 美国 (United States) 04 ⚡348.0M
+  - 前置 | 🇺🇸 美国 (United States) 06 ⚡246.0M
+  - 前置 | 🇺🇸 美国 (United States) 11 ⚡174.0M
+  - 前置 | 🇺🇸 美国 (United States) 14 ⚡149.2M
+  - 前置 | 🇺🇸 美国 (United States) 19 (机场) ⚡118.9M
+  - 前置 | 🇺🇸 美国 (United States) 34 ⚡21.7M
+  - 前置 | 🇺🇸 美国 (United States) 45 ⚡1206.8M
+  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1062.4M
+  - 前置 | 🇺🇸 美国 (United States) 47 ⚡555.7M
+  - 前置 | 🇺🇸 美国 (United States) 48 ⚡520.7M
+  - 前置 | 🇺🇸 美国 (United States) 49 ⚡468.6M
+  - 前置 | 🇺🇸 美国 (United States) 50 ⚡405.2M
+  - 前置 | 🇺🇸 美国 (United States) 51 ⚡401.8M
+  - 前置 | 🇺🇸 美国 (United States) 52 ⚡374.4M
+  - 前置 | 🇺🇸 美国 (United States) 53 ⚡355.4M
+  - 前置 | 🇺🇸 美国 (United States) 54 ⚡290.0M
+  - 前置 | 🇺🇸 美国 (United States) 55 ⚡283.3M
+  - 前置 | 🇺🇸 美国 (United States) 56 ⚡248.2M
+  - 前置 | 🇺🇸 美国 (United States) 57 ⚡245.0M
+  - 前置 | 🇺🇸 美国 (United States) 58 ⚡222.4M
+  - 前置 | 🇺🇸 美国 (United States) 60 ⚡200.6M
+  - 前置 | 🇺🇸 美国 (United States) 62 ⚡182.3M
+  - 前置 | 🇺🇸 美国 (United States) 64 ⚡155.4M
+  - 前置 | 🇺🇸 美国 (United States) 67 ⚡145.8M
+  - 前置 | 🇺🇸 美国 (United States) 68 ⚡140.5M
+  - 前置 | 🇺🇸 美国 (United States) 75 ⚡109.6M
+  - 前置 | 🇺🇸 美国 (United States) 90 ⚡55.1M
+  - 前置 | 🇺🇸 美国 (United States) 91 ⚡52.2M
+  - 前置 | 🇺🇸 美国 (United States) 92 ⚡51.7M
+  - 前置 | 🇺🇸 美国 (United States) 94 ⚡50.5M
+  - 前置 | 🇺🇸 美国 (United States) 95 ⚡48.3M
+  - 前置 | 🇺🇸 美国 (United States) 97 ⚡40.6M
+  - 前置 | 🇺🇸 美国 (United States) 100 ⚡34.3M
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2358,40 +2426,41 @@ proxy-groups:
   type: smart
   name: 前置-美国-智能
   proxies:
-  - 前置 | 🇺🇸 美国 (United States) 01 ⚡938.5M
-  - 前置 | 🇺🇸 美国 (United States) 02 ⚡583.0M
-  - 前置 | 🇺🇸 美国 (United States) 03 ⚡581.8M
-  - 前置 | 🇺🇸 美国 (United States) 04 ⚡435.8M
-  - 前置 | 🇺🇸 美国 (United States) 05 ⚡395.6M
-  - 前置 | 🇺🇸 美国 (United States) 06 ⚡395.5M
-  - 前置 | 🇺🇸 美国 (United States) 07 ⚡359.5M
-  - 前置 | 🇺🇸 美国 (United States) 08 (机场) ⚡327.6M
-  - 前置 | 🇺🇸 美国 (United States) 13 ⚡227.1M
-  - 前置 | 🇺🇸 美国 (United States) 25 ⚡123.5M
-  - 前置 | 🇺🇸 美国 (United States) 26 (机场) ⚡122.3M
-  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1920.8M
-  - 前置 | 🇺🇸 美国 (United States) 47 ⚡1918.0M
-  - 前置 | 🇺🇸 美国 (United States) 48 ⚡1749.4M
-  - 前置 | 🇺🇸 美国 (United States) 49 ⚡1614.9M
-  - 前置 | 🇺🇸 美国 (United States) 50 ⚡1588.0M
-  - 前置 | 🇺🇸 美国 (United States) 51 ⚡1453.1M
-  - 前置 | 🇺🇸 美国 (United States) 52 ⚡964.3M
-  - 前置 | 🇺🇸 美国 (United States) 53 ⚡736.8M
-  - 前置 | 🇺🇸 美国 (United States) 54 ⚡717.2M
-  - 前置 | 🇺🇸 美国 (United States) 55 ⚡692.1M
-  - 前置 | 🇺🇸 美国 (United States) 56 ⚡533.2M
-  - 前置 | 🇺🇸 美国 (United States) 58 ⚡320.1M
-  - 前置 | 🇺🇸 美国 (United States) 59 ⚡312.5M
-  - 前置 | 🇺🇸 美国 (United States) 60 ⚡274.4M
-  - 前置 | 🇺🇸 美国 (United States) 65 ⚡229.2M
-  - 前置 | 🇺🇸 美国 (United States) 66 ⚡220.7M
-  - 前置 | 🇺🇸 美国 (United States) 70 ⚡166.4M
-  - 前置 | 🇺🇸 美国 (United States) 74 ⚡143.8M
-  - 前置 | 🇺🇸 美国 (United States) 81 ⚡109.0M
-  - 前置 | 🇺🇸 美国 (United States) 82 ⚡100.5M
-  - 前置 | 🇺🇸 美国 (United States) 84 ⚡98.0M
-  - 前置 | 🇺🇸 美国 (United States) 98 ⚡47.9M
-  - 前置 | 🇺🇸 美国 (United States) 99 ⚡45.9M
+  - 前置 | 🇺🇸 美国 (United States) 02 (机场) ⚡615.9M
+  - 前置 | 🇺🇸 美国 (United States) 03 ⚡524.5M
+  - 前置 | 🇺🇸 美国 (United States) 04 ⚡348.0M
+  - 前置 | 🇺🇸 美国 (United States) 06 ⚡246.0M
+  - 前置 | 🇺🇸 美国 (United States) 11 ⚡174.0M
+  - 前置 | 🇺🇸 美国 (United States) 14 ⚡149.2M
+  - 前置 | 🇺🇸 美国 (United States) 19 (机场) ⚡118.9M
+  - 前置 | 🇺🇸 美国 (United States) 34 ⚡21.7M
+  - 前置 | 🇺🇸 美国 (United States) 45 ⚡1206.8M
+  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1062.4M
+  - 前置 | 🇺🇸 美国 (United States) 47 ⚡555.7M
+  - 前置 | 🇺🇸 美国 (United States) 48 ⚡520.7M
+  - 前置 | 🇺🇸 美国 (United States) 49 ⚡468.6M
+  - 前置 | 🇺🇸 美国 (United States) 50 ⚡405.2M
+  - 前置 | 🇺🇸 美国 (United States) 51 ⚡401.8M
+  - 前置 | 🇺🇸 美国 (United States) 52 ⚡374.4M
+  - 前置 | 🇺🇸 美国 (United States) 53 ⚡355.4M
+  - 前置 | 🇺🇸 美国 (United States) 54 ⚡290.0M
+  - 前置 | 🇺🇸 美国 (United States) 55 ⚡283.3M
+  - 前置 | 🇺🇸 美国 (United States) 56 ⚡248.2M
+  - 前置 | 🇺🇸 美国 (United States) 57 ⚡245.0M
+  - 前置 | 🇺🇸 美国 (United States) 58 ⚡222.4M
+  - 前置 | 🇺🇸 美国 (United States) 60 ⚡200.6M
+  - 前置 | 🇺🇸 美国 (United States) 62 ⚡182.3M
+  - 前置 | 🇺🇸 美国 (United States) 64 ⚡155.4M
+  - 前置 | 🇺🇸 美国 (United States) 67 ⚡145.8M
+  - 前置 | 🇺🇸 美国 (United States) 68 ⚡140.5M
+  - 前置 | 🇺🇸 美国 (United States) 75 ⚡109.6M
+  - 前置 | 🇺🇸 美国 (United States) 90 ⚡55.1M
+  - 前置 | 🇺🇸 美国 (United States) 91 ⚡52.2M
+  - 前置 | 🇺🇸 美国 (United States) 92 ⚡51.7M
+  - 前置 | 🇺🇸 美国 (United States) 94 ⚡50.5M
+  - 前置 | 🇺🇸 美国 (United States) 95 ⚡48.3M
+  - 前置 | 🇺🇸 美国 (United States) 97 ⚡40.6M
+  - 前置 | 🇺🇸 美国 (United States) 100 ⚡34.3M
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2401,14 +2470,17 @@ proxy-groups:
   name: 前置-德国
   proxies:
   - 前置-德国-智能
-  - 前置 | 🇩🇪 德国 (Germany) 41 ⚡84.9M
-  - 前置 | 🇩🇪 德国 (Germany) 42 ⚡80.9M
-  - 前置 | 🇩🇪 德国 (Germany) 43 ⚡75.5M
-  - 前置 | 🇩🇪 德国 (Germany) 45 ⚡60.8M
-  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡87.9M
-  - 前置 | 🇩🇪 德国 (Germany) 93 ⚡73.5M
-  - 前置 | 🇩🇪 德国 (Germany) 96 ⚡62.5M
-  - 前置 | 🇩🇪 德国 (Germany) 97 ⚡61.9M
+  - 前置 | 🇩🇪 德国 (Germany) 08 ⚡191.8M
+  - 前置 | 🇩🇪 德国 (Germany) 35 ⚡110.7M
+  - 前置 | 🇩🇪 德国 (Germany) 37 ⚡105.2M
+  - 前置 | 🇩🇪 德国 (Germany) 38 ⚡82.8M
+  - 前置 | 🇩🇪 德国 (Germany) 39 ⚡79.8M
+  - 前置 | 🇩🇪 德国 (Germany) 79 ⚡99.7M
+  - 前置 | 🇩🇪 德国 (Germany) 82 ⚡91.7M
+  - 前置 | 🇩🇪 德国 (Germany) 83 ⚡85.0M
+  - 前置 | 🇩🇪 德国 (Germany) 87 ⚡68.3M
+  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡62.9M
+  - 前置 | 🇩🇪 德国 (Germany) 99 ⚡36.7M
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2421,14 +2493,17 @@ proxy-groups:
   type: smart
   name: 前置-德国-智能
   proxies:
-  - 前置 | 🇩🇪 德国 (Germany) 41 ⚡84.9M
-  - 前置 | 🇩🇪 德国 (Germany) 42 ⚡80.9M
-  - 前置 | 🇩🇪 德国 (Germany) 43 ⚡75.5M
-  - 前置 | 🇩🇪 德国 (Germany) 45 ⚡60.8M
-  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡87.9M
-  - 前置 | 🇩🇪 德国 (Germany) 93 ⚡73.5M
-  - 前置 | 🇩🇪 德国 (Germany) 96 ⚡62.5M
-  - 前置 | 🇩🇪 德国 (Germany) 97 ⚡61.9M
+  - 前置 | 🇩🇪 德国 (Germany) 08 ⚡191.8M
+  - 前置 | 🇩🇪 德国 (Germany) 35 ⚡110.7M
+  - 前置 | 🇩🇪 德国 (Germany) 37 ⚡105.2M
+  - 前置 | 🇩🇪 德国 (Germany) 38 ⚡82.8M
+  - 前置 | 🇩🇪 德国 (Germany) 39 ⚡79.8M
+  - 前置 | 🇩🇪 德国 (Germany) 79 ⚡99.7M
+  - 前置 | 🇩🇪 德国 (Germany) 82 ⚡91.7M
+  - 前置 | 🇩🇪 德国 (Germany) 83 ⚡85.0M
+  - 前置 | 🇩🇪 德国 (Germany) 87 ⚡68.3M
+  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡62.9M
+  - 前置 | 🇩🇪 德国 (Germany) 99 ⚡36.7M
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2438,55 +2513,51 @@ proxy-groups:
   name: 前置-其他
   proxies:
   - 前置-其他-智能
-  - 前置 | 🇨🇦 加拿大 (Canada) 09 (机场) ⚡322.3M
-  - 前置 | 🇫🇷 法国 (France) 10 ⚡283.6M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 11 ⚡263.2M
-  - 前置 | 🇵🇹 葡萄牙 (Portugal) 12 (机场) ⚡242.1M
-  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡185.0M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 16 ⚡182.4M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 17 ⚡177.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 18 ⚡152.8M
-  - 前置 | 🇧🇪 比利时 (Belgium) 19 ⚡152.5M
-  - 前置 | 🇧🇪 比利时 (Belgium) 21 (机场) ⚡141.0M
-  - 前置 | 🇵🇱 波兰 (Poland) 23 ⚡132.9M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 24 ⚡128.8M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 27 ⚡116.7M
-  - 前置 | 🇧🇪 比利时 (Belgium) 28 ⚡98.9M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡91.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 30 ⚡87.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 31 ⚡84.3M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡84.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 33 ⚡79.8M
-  - 前置 | 🇷🇴 罗马尼亚 (Romania) 34 ⚡73.6M
-  - 前置 | 🇮🇹 意大利 (Italy) 35 ⚡69.3M
-  - 前置 | 🇮🇹 意大利 (Italy) 36 ⚡27.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 37 ⚡160.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 38 ⚡145.3M
-  - 前置 | 🇮🇱 以色列 (Israel) 39 ⚡138.6M
-  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡133.9M
-  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡69.0M
-  - 前置 | 🇦🇺 澳大利亚 (Australia) 57 ⚡322.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 61 ⚡244.8M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡230.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 64 ⚡230.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 67 ⚡199.4M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 68 ⚡178.2M
-  - 前置 | 🇧🇷 巴西 (Brazil) 69 ⚡167.4M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 71 ⚡159.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 72 ⚡157.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 73 ⚡148.2M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 75 ⚡143.1M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 76 ⚡138.9M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 79 ⚡114.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡113.4M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 85 ⚡92.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡89.6M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 87 ⚡89.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 90 ⚡85.7M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 91 ⚡81.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 92 ⚡79.1M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 94 ⚡73.5M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 95 ⚡70.7M
+  - 前置 | 🇨🇦 加拿大 (Canada) 01 (机场) ⚡693.0M
+  - 前置 | 🇫🇷 法国 (France) 05 ⚡272.5M
+  - 前置 | 🇧🇪 比利时 (Belgium) 09 (机场) ⚡184.3M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 12 ⚡162.8M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡148.5M
+  - 前置 | 🇵🇹 葡萄牙 (Portugal) 16 (机场) ⚡141.6M
+  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 17 ⚡138.4M
+  - 前置 | 🇷🇴 罗马尼亚 (Romania) 20 ⚡111.6M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 21 (机场) ⚡91.6M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 22 ⚡91.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 23 ⚡89.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 24 ⚡84.3M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 25 ⚡84.0M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 26 ⚡82.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 27 ⚡81.3M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 28 ⚡77.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡76.6M
+  - 前置 | 🇮🇹 意大利 (Italy) 30 ⚡66.0M
+  - 前置 | 🇵🇱 波兰 (Poland) 31 ⚡65.1M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡64.3M
+  - 前置 | 🇧🇪 比利时 (Belgium) 33 ⚡62.9M
+  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡75.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 41 ⚡68.5M
+  - 前置 | 🇮🇱 以色列 (Israel) 42 ⚡66.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 43 ⚡65.7M
+  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡51.9M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 59 ⚡222.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡165.9M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 65 ⚡151.1M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 66 ⚡146.2M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 69 ⚡135.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 70 ⚡131.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 71 ⚡128.9M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 72 ⚡119.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 73 ⚡114.6M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 74 ⚡110.4M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 77 ⚡109.1M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 78 ⚡106.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡93.0M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 81 ⚡92.8M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 84 ⚡84.2M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 85 ⚡82.8M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡81.3M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 89 ⚡62.4M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 93 ⚡50.9M
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
   max-failed-times: 3
@@ -2499,55 +2570,51 @@ proxy-groups:
   type: smart
   name: 前置-其他-智能
   proxies:
-  - 前置 | 🇨🇦 加拿大 (Canada) 09 (机场) ⚡322.3M
-  - 前置 | 🇫🇷 法国 (France) 10 ⚡283.6M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 11 ⚡263.2M
-  - 前置 | 🇵🇹 葡萄牙 (Portugal) 12 (机场) ⚡242.1M
-  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡185.0M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 16 ⚡182.4M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 17 ⚡177.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 18 ⚡152.8M
-  - 前置 | 🇧🇪 比利时 (Belgium) 19 ⚡152.5M
-  - 前置 | 🇧🇪 比利时 (Belgium) 21 (机场) ⚡141.0M
-  - 前置 | 🇵🇱 波兰 (Poland) 23 ⚡132.9M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 24 ⚡128.8M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 27 ⚡116.7M
-  - 前置 | 🇧🇪 比利时 (Belgium) 28 ⚡98.9M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡91.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 30 ⚡87.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 31 ⚡84.3M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡84.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 33 ⚡79.8M
-  - 前置 | 🇷🇴 罗马尼亚 (Romania) 34 ⚡73.6M
-  - 前置 | 🇮🇹 意大利 (Italy) 35 ⚡69.3M
-  - 前置 | 🇮🇹 意大利 (Italy) 36 ⚡27.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 37 ⚡160.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 38 ⚡145.3M
-  - 前置 | 🇮🇱 以色列 (Israel) 39 ⚡138.6M
-  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡133.9M
-  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡69.0M
-  - 前置 | 🇦🇺 澳大利亚 (Australia) 57 ⚡322.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 61 ⚡244.8M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡230.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 64 ⚡230.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 67 ⚡199.4M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 68 ⚡178.2M
-  - 前置 | 🇧🇷 巴西 (Brazil) 69 ⚡167.4M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 71 ⚡159.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 72 ⚡157.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 73 ⚡148.2M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 75 ⚡143.1M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 76 ⚡138.9M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 79 ⚡114.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡113.4M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 85 ⚡92.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡89.6M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 87 ⚡89.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 90 ⚡85.7M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 91 ⚡81.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 92 ⚡79.1M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 94 ⚡73.5M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 95 ⚡70.7M
+  - 前置 | 🇨🇦 加拿大 (Canada) 01 (机场) ⚡693.0M
+  - 前置 | 🇫🇷 法国 (France) 05 ⚡272.5M
+  - 前置 | 🇧🇪 比利时 (Belgium) 09 (机场) ⚡184.3M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 12 ⚡162.8M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡148.5M
+  - 前置 | 🇵🇹 葡萄牙 (Portugal) 16 (机场) ⚡141.6M
+  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 17 ⚡138.4M
+  - 前置 | 🇷🇴 罗马尼亚 (Romania) 20 ⚡111.6M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 21 (机场) ⚡91.6M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 22 ⚡91.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 23 ⚡89.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 24 ⚡84.3M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 25 ⚡84.0M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 26 ⚡82.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 27 ⚡81.3M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 28 ⚡77.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡76.6M
+  - 前置 | 🇮🇹 意大利 (Italy) 30 ⚡66.0M
+  - 前置 | 🇵🇱 波兰 (Poland) 31 ⚡65.1M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡64.3M
+  - 前置 | 🇧🇪 比利时 (Belgium) 33 ⚡62.9M
+  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡75.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 41 ⚡68.5M
+  - 前置 | 🇮🇱 以色列 (Israel) 42 ⚡66.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 43 ⚡65.7M
+  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡51.9M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 59 ⚡222.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡165.9M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 65 ⚡151.1M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 66 ⚡146.2M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 69 ⚡135.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 70 ⚡131.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 71 ⚡128.9M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 72 ⚡119.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 73 ⚡114.6M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 74 ⚡110.4M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 77 ⚡109.1M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 78 ⚡106.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡93.0M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 81 ⚡92.8M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 84 ⚡84.2M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 85 ⚡82.8M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡81.3M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 89 ⚡62.4M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 93 ⚡50.9M
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2561,106 +2628,106 @@ proxy-groups:
   type: smart
   name: 前置-智能选择
   proxies: &id003
-  - 前置 | 🇺🇸 美国 (United States) 01 ⚡938.5M
-  - 前置 | 🇺🇸 美国 (United States) 02 ⚡583.0M
-  - 前置 | 🇺🇸 美国 (United States) 03 ⚡581.8M
-  - 前置 | 🇺🇸 美国 (United States) 04 ⚡435.8M
-  - 前置 | 🇺🇸 美国 (United States) 05 ⚡395.6M
-  - 前置 | 🇺🇸 美国 (United States) 06 ⚡395.5M
-  - 前置 | 🇺🇸 美国 (United States) 07 ⚡359.5M
-  - 前置 | 🇺🇸 美国 (United States) 08 (机场) ⚡327.6M
-  - 前置 | 🇨🇦 加拿大 (Canada) 09 (机场) ⚡322.3M
-  - 前置 | 🇫🇷 法国 (France) 10 ⚡283.6M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 11 ⚡263.2M
-  - 前置 | 🇵🇹 葡萄牙 (Portugal) 12 (机场) ⚡242.1M
-  - 前置 | 🇺🇸 美国 (United States) 13 ⚡227.1M
-  - 前置 | 🇹🇼 中国台湾 (Taiwan) 14 ⚡226.6M
-  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡185.0M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 16 ⚡182.4M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 17 ⚡177.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 18 ⚡152.8M
-  - 前置 | 🇧🇪 比利时 (Belgium) 19 ⚡152.5M
-  - 前置 | 🇯🇵 日本 (Japan) 20 ⚡151.2M
-  - 前置 | 🇧🇪 比利时 (Belgium) 21 (机场) ⚡141.0M
-  - 前置 | 🇭🇰 中国香港 (Hong Kong) 22 (机场) ⚡133.7M
-  - 前置 | 🇵🇱 波兰 (Poland) 23 ⚡132.9M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 24 ⚡128.8M
-  - 前置 | 🇺🇸 美国 (United States) 25 ⚡123.5M
-  - 前置 | 🇺🇸 美国 (United States) 26 (机场) ⚡122.3M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 27 ⚡116.7M
-  - 前置 | 🇧🇪 比利时 (Belgium) 28 ⚡98.9M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡91.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 30 ⚡87.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 31 ⚡84.3M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡84.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 33 ⚡79.8M
-  - 前置 | 🇷🇴 罗马尼亚 (Romania) 34 ⚡73.6M
-  - 前置 | 🇮🇹 意大利 (Italy) 35 ⚡69.3M
-  - 前置 | 🇮🇹 意大利 (Italy) 36 ⚡27.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 37 ⚡160.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 38 ⚡145.3M
-  - 前置 | 🇮🇱 以色列 (Israel) 39 ⚡138.6M
-  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡133.9M
-  - 前置 | 🇩🇪 德国 (Germany) 41 ⚡84.9M
-  - 前置 | 🇩🇪 德国 (Germany) 42 ⚡80.9M
-  - 前置 | 🇩🇪 德国 (Germany) 43 ⚡75.5M
-  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡69.0M
-  - 前置 | 🇩🇪 德国 (Germany) 45 ⚡60.8M
-  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1920.8M
-  - 前置 | 🇺🇸 美国 (United States) 47 ⚡1918.0M
-  - 前置 | 🇺🇸 美国 (United States) 48 ⚡1749.4M
-  - 前置 | 🇺🇸 美国 (United States) 49 ⚡1614.9M
-  - 前置 | 🇺🇸 美国 (United States) 50 ⚡1588.0M
-  - 前置 | 🇺🇸 美国 (United States) 51 ⚡1453.1M
-  - 前置 | 🇺🇸 美国 (United States) 52 ⚡964.3M
-  - 前置 | 🇺🇸 美国 (United States) 53 ⚡736.8M
-  - 前置 | 🇺🇸 美国 (United States) 54 ⚡717.2M
-  - 前置 | 🇺🇸 美国 (United States) 55 ⚡692.1M
-  - 前置 | 🇺🇸 美国 (United States) 56 ⚡533.2M
-  - 前置 | 🇦🇺 澳大利亚 (Australia) 57 ⚡322.3M
-  - 前置 | 🇺🇸 美国 (United States) 58 ⚡320.1M
-  - 前置 | 🇺🇸 美国 (United States) 59 ⚡312.5M
-  - 前置 | 🇺🇸 美国 (United States) 60 ⚡274.4M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 61 ⚡244.8M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 62 ⚡239.1M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡230.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 64 ⚡230.3M
-  - 前置 | 🇺🇸 美国 (United States) 65 ⚡229.2M
-  - 前置 | 🇺🇸 美国 (United States) 66 ⚡220.7M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 67 ⚡199.4M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 68 ⚡178.2M
-  - 前置 | 🇧🇷 巴西 (Brazil) 69 ⚡167.4M
-  - 前置 | 🇺🇸 美国 (United States) 70 ⚡166.4M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 71 ⚡159.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 72 ⚡157.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 73 ⚡148.2M
-  - 前置 | 🇺🇸 美国 (United States) 74 ⚡143.8M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 75 ⚡143.1M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 76 ⚡138.9M
-  - 前置 | 🇯🇵 日本 (Japan) 77 ⚡134.9M
-  - 前置 | 🇯🇵 日本 (Japan) 78 ⚡124.8M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 79 ⚡114.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡113.4M
-  - 前置 | 🇺🇸 美国 (United States) 81 ⚡109.0M
-  - 前置 | 🇺🇸 美国 (United States) 82 ⚡100.5M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 83 ⚡98.8M
-  - 前置 | 🇺🇸 美国 (United States) 84 ⚡98.0M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 85 ⚡92.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡89.6M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 87 ⚡89.3M
-  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡87.9M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 89 ⚡85.8M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 90 ⚡85.7M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 91 ⚡81.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 92 ⚡79.1M
-  - 前置 | 🇩🇪 德国 (Germany) 93 ⚡73.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 94 ⚡73.5M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 95 ⚡70.7M
-  - 前置 | 🇩🇪 德国 (Germany) 96 ⚡62.5M
-  - 前置 | 🇩🇪 德国 (Germany) 97 ⚡61.9M
-  - 前置 | 🇺🇸 美国 (United States) 98 ⚡47.9M
-  - 前置 | 🇺🇸 美国 (United States) 99 ⚡45.9M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 100 ⚡41.9M
+  - 前置 | 🇨🇦 加拿大 (Canada) 01 (机场) ⚡693.0M
+  - 前置 | 🇺🇸 美国 (United States) 02 (机场) ⚡615.9M
+  - 前置 | 🇺🇸 美国 (United States) 03 ⚡524.5M
+  - 前置 | 🇺🇸 美国 (United States) 04 ⚡348.0M
+  - 前置 | 🇫🇷 法国 (France) 05 ⚡272.5M
+  - 前置 | 🇺🇸 美国 (United States) 06 ⚡246.0M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 07 ⚡197.2M
+  - 前置 | 🇩🇪 德国 (Germany) 08 ⚡191.8M
+  - 前置 | 🇧🇪 比利时 (Belgium) 09 (机场) ⚡184.3M
+  - 前置 | 🇯🇵 日本 (Japan) 10 ⚡179.8M
+  - 前置 | 🇺🇸 美国 (United States) 11 ⚡174.0M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 12 ⚡162.8M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 13 ⚡158.0M
+  - 前置 | 🇺🇸 美国 (United States) 14 ⚡149.2M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡148.5M
+  - 前置 | 🇵🇹 葡萄牙 (Portugal) 16 (机场) ⚡141.6M
+  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 17 ⚡138.4M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 18 ⚡136.2M
+  - 前置 | 🇺🇸 美国 (United States) 19 (机场) ⚡118.9M
+  - 前置 | 🇷🇴 罗马尼亚 (Romania) 20 ⚡111.6M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 21 (机场) ⚡91.6M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 22 ⚡91.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 23 ⚡89.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 24 ⚡84.3M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 25 ⚡84.0M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 26 ⚡82.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 27 ⚡81.3M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 28 ⚡77.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡76.6M
+  - 前置 | 🇮🇹 意大利 (Italy) 30 ⚡66.0M
+  - 前置 | 🇵🇱 波兰 (Poland) 31 ⚡65.1M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡64.3M
+  - 前置 | 🇧🇪 比利时 (Belgium) 33 ⚡62.9M
+  - 前置 | 🇺🇸 美国 (United States) 34 ⚡21.7M
+  - 前置 | 🇩🇪 德国 (Germany) 35 ⚡110.7M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 36 ⚡107.9M
+  - 前置 | 🇩🇪 德国 (Germany) 37 ⚡105.2M
+  - 前置 | 🇩🇪 德国 (Germany) 38 ⚡82.8M
+  - 前置 | 🇩🇪 德国 (Germany) 39 ⚡79.8M
+  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡75.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 41 ⚡68.5M
+  - 前置 | 🇮🇱 以色列 (Israel) 42 ⚡66.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 43 ⚡65.7M
+  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡51.9M
+  - 前置 | 🇺🇸 美国 (United States) 45 ⚡1206.8M
+  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1062.4M
+  - 前置 | 🇺🇸 美国 (United States) 47 ⚡555.7M
+  - 前置 | 🇺🇸 美国 (United States) 48 ⚡520.7M
+  - 前置 | 🇺🇸 美国 (United States) 49 ⚡468.6M
+  - 前置 | 🇺🇸 美国 (United States) 50 ⚡405.2M
+  - 前置 | 🇺🇸 美国 (United States) 51 ⚡401.8M
+  - 前置 | 🇺🇸 美国 (United States) 52 ⚡374.4M
+  - 前置 | 🇺🇸 美国 (United States) 53 ⚡355.4M
+  - 前置 | 🇺🇸 美国 (United States) 54 ⚡290.0M
+  - 前置 | 🇺🇸 美国 (United States) 55 ⚡283.3M
+  - 前置 | 🇺🇸 美国 (United States) 56 ⚡248.2M
+  - 前置 | 🇺🇸 美国 (United States) 57 ⚡245.0M
+  - 前置 | 🇺🇸 美国 (United States) 58 ⚡222.4M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 59 ⚡222.2M
+  - 前置 | 🇺🇸 美国 (United States) 60 ⚡200.6M
+  - 前置 | 🇯🇵 日本 (Japan) 61 ⚡191.3M
+  - 前置 | 🇺🇸 美国 (United States) 62 ⚡182.3M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡165.9M
+  - 前置 | 🇺🇸 美国 (United States) 64 ⚡155.4M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 65 ⚡151.1M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 66 ⚡146.2M
+  - 前置 | 🇺🇸 美国 (United States) 67 ⚡145.8M
+  - 前置 | 🇺🇸 美国 (United States) 68 ⚡140.5M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 69 ⚡135.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 70 ⚡131.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 71 ⚡128.9M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 72 ⚡119.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 73 ⚡114.6M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 74 ⚡110.4M
+  - 前置 | 🇺🇸 美国 (United States) 75 ⚡109.6M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 76 ⚡109.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 77 ⚡109.1M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 78 ⚡106.5M
+  - 前置 | 🇩🇪 德国 (Germany) 79 ⚡99.7M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡93.0M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 81 ⚡92.8M
+  - 前置 | 🇩🇪 德国 (Germany) 82 ⚡91.7M
+  - 前置 | 🇩🇪 德国 (Germany) 83 ⚡85.0M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 84 ⚡84.2M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 85 ⚡82.8M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡81.3M
+  - 前置 | 🇩🇪 德国 (Germany) 87 ⚡68.3M
+  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡62.9M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 89 ⚡62.4M
+  - 前置 | 🇺🇸 美国 (United States) 90 ⚡55.1M
+  - 前置 | 🇺🇸 美国 (United States) 91 ⚡52.2M
+  - 前置 | 🇺🇸 美国 (United States) 92 ⚡51.7M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 93 ⚡50.9M
+  - 前置 | 🇺🇸 美国 (United States) 94 ⚡50.5M
+  - 前置 | 🇺🇸 美国 (United States) 95 ⚡48.3M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 96 ⚡45.9M
+  - 前置 | 🇺🇸 美国 (United States) 97 ⚡40.6M
+  - 前置 | 🇰🇷 韩国 (South Korea) 98 ⚡40.5M
+  - 前置 | 🇩🇪 德国 (Germany) 99 ⚡36.7M
+  - 前置 | 🇺🇸 美国 (United States) 100 ⚡34.3M
   hidden: true
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2677,99 +2744,97 @@ proxy-groups:
   name: 前置-UDP专线
   proxies:
   - 前置-UDP-智能
-  - 前置 | 🇺🇸 美国 (United States) 01 ⚡938.5M
-  - 前置 | 🇺🇸 美国 (United States) 02 ⚡583.0M
-  - 前置 | 🇺🇸 美国 (United States) 03 ⚡581.8M
-  - 前置 | 🇺🇸 美国 (United States) 04 ⚡435.8M
-  - 前置 | 🇺🇸 美国 (United States) 05 ⚡395.6M
-  - 前置 | 🇺🇸 美国 (United States) 06 ⚡395.5M
-  - 前置 | 🇺🇸 美国 (United States) 07 ⚡359.5M
-  - 前置 | 🇺🇸 美国 (United States) 08 (机场) ⚡327.6M
-  - 前置 | 🇨🇦 加拿大 (Canada) 09 (机场) ⚡322.3M
-  - 前置 | 🇫🇷 法国 (France) 10 ⚡283.6M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 11 ⚡263.2M
-  - 前置 | 🇵🇹 葡萄牙 (Portugal) 12 (机场) ⚡242.1M
-  - 前置 | 🇺🇸 美国 (United States) 13 ⚡227.1M
-  - 前置 | 🇹🇼 中国台湾 (Taiwan) 14 ⚡226.6M
-  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡185.0M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 16 ⚡182.4M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 17 ⚡177.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 18 ⚡152.8M
-  - 前置 | 🇧🇪 比利时 (Belgium) 19 ⚡152.5M
-  - 前置 | 🇯🇵 日本 (Japan) 20 ⚡151.2M
-  - 前置 | 🇧🇪 比利时 (Belgium) 21 (机场) ⚡141.0M
-  - 前置 | 🇭🇰 中国香港 (Hong Kong) 22 (机场) ⚡133.7M
-  - 前置 | 🇵🇱 波兰 (Poland) 23 ⚡132.9M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 24 ⚡128.8M
-  - 前置 | 🇺🇸 美国 (United States) 25 ⚡123.5M
-  - 前置 | 🇺🇸 美国 (United States) 26 (机场) ⚡122.3M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 27 ⚡116.7M
-  - 前置 | 🇧🇪 比利时 (Belgium) 28 ⚡98.9M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡91.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 30 ⚡87.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 31 ⚡84.3M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡84.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 33 ⚡79.8M
-  - 前置 | 🇷🇴 罗马尼亚 (Romania) 34 ⚡73.6M
-  - 前置 | 🇮🇹 意大利 (Italy) 35 ⚡69.3M
-  - 前置 | 🇮🇹 意大利 (Italy) 36 ⚡27.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 37 ⚡160.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 38 ⚡145.3M
-  - 前置 | 🇮🇱 以色列 (Israel) 39 ⚡138.6M
-  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡133.9M
-  - 前置 | 🇩🇪 德国 (Germany) 41 ⚡84.9M
-  - 前置 | 🇩🇪 德国 (Germany) 42 ⚡80.9M
-  - 前置 | 🇩🇪 德国 (Germany) 43 ⚡75.5M
-  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡69.0M
-  - 前置 | 🇩🇪 德国 (Germany) 45 ⚡60.8M
-  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1920.8M
-  - 前置 | 🇺🇸 美国 (United States) 47 ⚡1918.0M
-  - 前置 | 🇺🇸 美国 (United States) 48 ⚡1749.4M
-  - 前置 | 🇺🇸 美国 (United States) 49 ⚡1614.9M
-  - 前置 | 🇺🇸 美国 (United States) 50 ⚡1588.0M
-  - 前置 | 🇺🇸 美国 (United States) 51 ⚡1453.1M
-  - 前置 | 🇺🇸 美国 (United States) 52 ⚡964.3M
-  - 前置 | 🇺🇸 美国 (United States) 53 ⚡736.8M
-  - 前置 | 🇺🇸 美国 (United States) 54 ⚡717.2M
-  - 前置 | 🇺🇸 美国 (United States) 55 ⚡692.1M
-  - 前置 | 🇺🇸 美国 (United States) 56 ⚡533.2M
-  - 前置 | 🇦🇺 澳大利亚 (Australia) 57 ⚡322.3M
-  - 前置 | 🇺🇸 美国 (United States) 58 ⚡320.1M
-  - 前置 | 🇺🇸 美国 (United States) 59 ⚡312.5M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 61 ⚡244.8M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 62 ⚡239.1M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡230.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 64 ⚡230.3M
-  - 前置 | 🇺🇸 美国 (United States) 65 ⚡229.2M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 67 ⚡199.4M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 68 ⚡178.2M
-  - 前置 | 🇧🇷 巴西 (Brazil) 69 ⚡167.4M
-  - 前置 | 🇺🇸 美国 (United States) 70 ⚡166.4M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 71 ⚡159.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 72 ⚡157.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 73 ⚡148.2M
-  - 前置 | 🇺🇸 美国 (United States) 74 ⚡143.8M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 75 ⚡143.1M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 76 ⚡138.9M
-  - 前置 | 🇯🇵 日本 (Japan) 78 ⚡124.8M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 79 ⚡114.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡113.4M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 83 ⚡98.8M
-  - 前置 | 🇺🇸 美国 (United States) 84 ⚡98.0M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 85 ⚡92.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡89.6M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 87 ⚡89.3M
-  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡87.9M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 90 ⚡85.7M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 91 ⚡81.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 92 ⚡79.1M
-  - 前置 | 🇩🇪 德国 (Germany) 93 ⚡73.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 94 ⚡73.5M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 95 ⚡70.7M
-  - 前置 | 🇩🇪 德国 (Germany) 96 ⚡62.5M
-  - 前置 | 🇩🇪 德国 (Germany) 97 ⚡61.9M
-  - 前置 | 🇺🇸 美国 (United States) 99 ⚡45.9M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 100 ⚡41.9M
+  - 前置 | 🇨🇦 加拿大 (Canada) 01 (机场) ⚡693.0M
+  - 前置 | 🇺🇸 美国 (United States) 02 (机场) ⚡615.9M
+  - 前置 | 🇺🇸 美国 (United States) 03 ⚡524.5M
+  - 前置 | 🇺🇸 美国 (United States) 04 ⚡348.0M
+  - 前置 | 🇫🇷 法国 (France) 05 ⚡272.5M
+  - 前置 | 🇺🇸 美国 (United States) 06 ⚡246.0M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 07 ⚡197.2M
+  - 前置 | 🇧🇪 比利时 (Belgium) 09 (机场) ⚡184.3M
+  - 前置 | 🇯🇵 日本 (Japan) 10 ⚡179.8M
+  - 前置 | 🇺🇸 美国 (United States) 11 ⚡174.0M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 12 ⚡162.8M
+  - 前置 | 🇺🇸 美国 (United States) 14 ⚡149.2M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡148.5M
+  - 前置 | 🇵🇹 葡萄牙 (Portugal) 16 (机场) ⚡141.6M
+  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 17 ⚡138.4M
+  - 前置 | 🇺🇸 美国 (United States) 19 (机场) ⚡118.9M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 21 (机场) ⚡91.6M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 22 ⚡91.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 23 ⚡89.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 24 ⚡84.3M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 25 ⚡84.0M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 26 ⚡82.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 27 ⚡81.3M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 28 ⚡77.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡76.6M
+  - 前置 | 🇮🇹 意大利 (Italy) 30 ⚡66.0M
+  - 前置 | 🇵🇱 波兰 (Poland) 31 ⚡65.1M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡64.3M
+  - 前置 | 🇧🇪 比利时 (Belgium) 33 ⚡62.9M
+  - 前置 | 🇺🇸 美国 (United States) 34 ⚡21.7M
+  - 前置 | 🇩🇪 德国 (Germany) 35 ⚡110.7M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 36 ⚡107.9M
+  - 前置 | 🇩🇪 德国 (Germany) 37 ⚡105.2M
+  - 前置 | 🇩🇪 德国 (Germany) 38 ⚡82.8M
+  - 前置 | 🇩🇪 德国 (Germany) 39 ⚡79.8M
+  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡75.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 41 ⚡68.5M
+  - 前置 | 🇮🇱 以色列 (Israel) 42 ⚡66.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 43 ⚡65.7M
+  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡51.9M
+  - 前置 | 🇺🇸 美国 (United States) 45 ⚡1206.8M
+  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1062.4M
+  - 前置 | 🇺🇸 美国 (United States) 47 ⚡555.7M
+  - 前置 | 🇺🇸 美国 (United States) 48 ⚡520.7M
+  - 前置 | 🇺🇸 美国 (United States) 49 ⚡468.6M
+  - 前置 | 🇺🇸 美国 (United States) 50 ⚡405.2M
+  - 前置 | 🇺🇸 美国 (United States) 51 ⚡401.8M
+  - 前置 | 🇺🇸 美国 (United States) 52 ⚡374.4M
+  - 前置 | 🇺🇸 美国 (United States) 53 ⚡355.4M
+  - 前置 | 🇺🇸 美国 (United States) 54 ⚡290.0M
+  - 前置 | 🇺🇸 美国 (United States) 55 ⚡283.3M
+  - 前置 | 🇺🇸 美国 (United States) 56 ⚡248.2M
+  - 前置 | 🇺🇸 美国 (United States) 57 ⚡245.0M
+  - 前置 | 🇺🇸 美国 (United States) 58 ⚡222.4M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 59 ⚡222.2M
+  - 前置 | 🇺🇸 美国 (United States) 60 ⚡200.6M
+  - 前置 | 🇯🇵 日本 (Japan) 61 ⚡191.3M
+  - 前置 | 🇺🇸 美国 (United States) 62 ⚡182.3M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡165.9M
+  - 前置 | 🇺🇸 美国 (United States) 64 ⚡155.4M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 65 ⚡151.1M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 66 ⚡146.2M
+  - 前置 | 🇺🇸 美国 (United States) 67 ⚡145.8M
+  - 前置 | 🇺🇸 美国 (United States) 68 ⚡140.5M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 69 ⚡135.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 70 ⚡131.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 71 ⚡128.9M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 72 ⚡119.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 73 ⚡114.6M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 74 ⚡110.4M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 77 ⚡109.1M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 78 ⚡106.5M
+  - 前置 | 🇩🇪 德国 (Germany) 79 ⚡99.7M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡93.0M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 81 ⚡92.8M
+  - 前置 | 🇩🇪 德国 (Germany) 82 ⚡91.7M
+  - 前置 | 🇩🇪 德国 (Germany) 83 ⚡85.0M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 84 ⚡84.2M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 85 ⚡82.8M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡81.3M
+  - 前置 | 🇩🇪 德国 (Germany) 87 ⚡68.3M
+  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡62.9M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 89 ⚡62.4M
+  - 前置 | 🇺🇸 美国 (United States) 90 ⚡55.1M
+  - 前置 | 🇺🇸 美国 (United States) 91 ⚡52.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 93 ⚡50.9M
+  - 前置 | 🇺🇸 美国 (United States) 94 ⚡50.5M
+  - 前置 | 🇺🇸 美国 (United States) 95 ⚡48.3M
+  - 前置 | 🇰🇷 韩国 (South Korea) 98 ⚡40.5M
+  - 前置 | 🇩🇪 德国 (Germany) 99 ⚡36.7M
+  - 前置 | 🇺🇸 美国 (United States) 100 ⚡34.3M
   - DIRECT
 - timeout: 5000
   url: https://1.1.1.1/cdn-cgi/trace
@@ -2783,99 +2848,97 @@ proxy-groups:
   type: smart
   name: 前置-UDP-智能
   proxies:
-  - 前置 | 🇺🇸 美国 (United States) 01 ⚡938.5M
-  - 前置 | 🇺🇸 美国 (United States) 02 ⚡583.0M
-  - 前置 | 🇺🇸 美国 (United States) 03 ⚡581.8M
-  - 前置 | 🇺🇸 美国 (United States) 04 ⚡435.8M
-  - 前置 | 🇺🇸 美国 (United States) 05 ⚡395.6M
-  - 前置 | 🇺🇸 美国 (United States) 06 ⚡395.5M
-  - 前置 | 🇺🇸 美国 (United States) 07 ⚡359.5M
-  - 前置 | 🇺🇸 美国 (United States) 08 (机场) ⚡327.6M
-  - 前置 | 🇨🇦 加拿大 (Canada) 09 (机场) ⚡322.3M
-  - 前置 | 🇫🇷 法国 (France) 10 ⚡283.6M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 11 ⚡263.2M
-  - 前置 | 🇵🇹 葡萄牙 (Portugal) 12 (机场) ⚡242.1M
-  - 前置 | 🇺🇸 美国 (United States) 13 ⚡227.1M
-  - 前置 | 🇹🇼 中国台湾 (Taiwan) 14 ⚡226.6M
-  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡185.0M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 16 ⚡182.4M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 17 ⚡177.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 18 ⚡152.8M
-  - 前置 | 🇧🇪 比利时 (Belgium) 19 ⚡152.5M
-  - 前置 | 🇯🇵 日本 (Japan) 20 ⚡151.2M
-  - 前置 | 🇧🇪 比利时 (Belgium) 21 (机场) ⚡141.0M
-  - 前置 | 🇭🇰 中国香港 (Hong Kong) 22 (机场) ⚡133.7M
-  - 前置 | 🇵🇱 波兰 (Poland) 23 ⚡132.9M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 24 ⚡128.8M
-  - 前置 | 🇺🇸 美国 (United States) 25 ⚡123.5M
-  - 前置 | 🇺🇸 美国 (United States) 26 (机场) ⚡122.3M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 27 ⚡116.7M
-  - 前置 | 🇧🇪 比利时 (Belgium) 28 ⚡98.9M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡91.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 30 ⚡87.3M
-  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 31 ⚡84.3M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡84.2M
-  - 前置 | 🇳🇱 荷兰 (Netherlands) 33 ⚡79.8M
-  - 前置 | 🇷🇴 罗马尼亚 (Romania) 34 ⚡73.6M
-  - 前置 | 🇮🇹 意大利 (Italy) 35 ⚡69.3M
-  - 前置 | 🇮🇹 意大利 (Italy) 36 ⚡27.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 37 ⚡160.4M
-  - 前置 | 🇮🇱 以色列 (Israel) 38 ⚡145.3M
-  - 前置 | 🇮🇱 以色列 (Israel) 39 ⚡138.6M
-  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡133.9M
-  - 前置 | 🇩🇪 德国 (Germany) 41 ⚡84.9M
-  - 前置 | 🇩🇪 德国 (Germany) 42 ⚡80.9M
-  - 前置 | 🇩🇪 德国 (Germany) 43 ⚡75.5M
-  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡69.0M
-  - 前置 | 🇩🇪 德国 (Germany) 45 ⚡60.8M
-  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1920.8M
-  - 前置 | 🇺🇸 美国 (United States) 47 ⚡1918.0M
-  - 前置 | 🇺🇸 美国 (United States) 48 ⚡1749.4M
-  - 前置 | 🇺🇸 美国 (United States) 49 ⚡1614.9M
-  - 前置 | 🇺🇸 美国 (United States) 50 ⚡1588.0M
-  - 前置 | 🇺🇸 美国 (United States) 51 ⚡1453.1M
-  - 前置 | 🇺🇸 美国 (United States) 52 ⚡964.3M
-  - 前置 | 🇺🇸 美国 (United States) 53 ⚡736.8M
-  - 前置 | 🇺🇸 美国 (United States) 54 ⚡717.2M
-  - 前置 | 🇺🇸 美国 (United States) 55 ⚡692.1M
-  - 前置 | 🇺🇸 美国 (United States) 56 ⚡533.2M
-  - 前置 | 🇦🇺 澳大利亚 (Australia) 57 ⚡322.3M
-  - 前置 | 🇺🇸 美国 (United States) 58 ⚡320.1M
-  - 前置 | 🇺🇸 美国 (United States) 59 ⚡312.5M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 61 ⚡244.8M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 62 ⚡239.1M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡230.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 64 ⚡230.3M
-  - 前置 | 🇺🇸 美国 (United States) 65 ⚡229.2M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 67 ⚡199.4M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 68 ⚡178.2M
-  - 前置 | 🇧🇷 巴西 (Brazil) 69 ⚡167.4M
-  - 前置 | 🇺🇸 美国 (United States) 70 ⚡166.4M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 71 ⚡159.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 72 ⚡157.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 73 ⚡148.2M
-  - 前置 | 🇺🇸 美国 (United States) 74 ⚡143.8M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 75 ⚡143.1M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 76 ⚡138.9M
-  - 前置 | 🇯🇵 日本 (Japan) 78 ⚡124.8M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 79 ⚡114.3M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡113.4M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 83 ⚡98.8M
-  - 前置 | 🇺🇸 美国 (United States) 84 ⚡98.0M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 85 ⚡92.9M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡89.6M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 87 ⚡89.3M
-  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡87.9M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 90 ⚡85.7M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 91 ⚡81.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 92 ⚡79.1M
-  - 前置 | 🇩🇪 德国 (Germany) 93 ⚡73.5M
-  - 前置 | 🇸🇪 瑞典 (Sweden) 94 ⚡73.5M
-  - 前置 | 🇮🇪 爱尔兰 (Ireland) 95 ⚡70.7M
-  - 前置 | 🇩🇪 德国 (Germany) 96 ⚡62.5M
-  - 前置 | 🇩🇪 德国 (Germany) 97 ⚡61.9M
-  - 前置 | 🇺🇸 美国 (United States) 99 ⚡45.9M
-  - 前置 | 🇸🇬 新加坡 (Singapore) 100 ⚡41.9M
+  - 前置 | 🇨🇦 加拿大 (Canada) 01 (机场) ⚡693.0M
+  - 前置 | 🇺🇸 美国 (United States) 02 (机场) ⚡615.9M
+  - 前置 | 🇺🇸 美国 (United States) 03 ⚡524.5M
+  - 前置 | 🇺🇸 美国 (United States) 04 ⚡348.0M
+  - 前置 | 🇫🇷 法国 (France) 05 ⚡272.5M
+  - 前置 | 🇺🇸 美国 (United States) 06 ⚡246.0M
+  - 前置 | 🇹🇼 中国台湾 (Taiwan) 07 ⚡197.2M
+  - 前置 | 🇧🇪 比利时 (Belgium) 09 (机场) ⚡184.3M
+  - 前置 | 🇯🇵 日本 (Japan) 10 ⚡179.8M
+  - 前置 | 🇺🇸 美国 (United States) 11 ⚡174.0M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 12 ⚡162.8M
+  - 前置 | 🇺🇸 美国 (United States) 14 ⚡149.2M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 15 ⚡148.5M
+  - 前置 | 🇵🇹 葡萄牙 (Portugal) 16 (机场) ⚡141.6M
+  - 前置 | 🇪🇪 爱沙尼亚 (Estonia) 17 ⚡138.4M
+  - 前置 | 🇺🇸 美国 (United States) 19 (机场) ⚡118.9M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 21 (机场) ⚡91.6M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 22 ⚡91.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 23 ⚡89.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 24 ⚡84.3M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 25 ⚡84.0M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 26 ⚡82.5M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 27 ⚡81.3M
+  - 前置 | 🇧🇬 保加利亚 (Bulgaria) 28 ⚡77.0M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 29 ⚡76.6M
+  - 前置 | 🇮🇹 意大利 (Italy) 30 ⚡66.0M
+  - 前置 | 🇵🇱 波兰 (Poland) 31 ⚡65.1M
+  - 前置 | 🇳🇱 荷兰 (Netherlands) 32 ⚡64.3M
+  - 前置 | 🇧🇪 比利时 (Belgium) 33 ⚡62.9M
+  - 前置 | 🇺🇸 美国 (United States) 34 ⚡21.7M
+  - 前置 | 🇩🇪 德国 (Germany) 35 ⚡110.7M
+  - 前置 | 🇸🇬 新加坡 (Singapore) 36 ⚡107.9M
+  - 前置 | 🇩🇪 德国 (Germany) 37 ⚡105.2M
+  - 前置 | 🇩🇪 德国 (Germany) 38 ⚡82.8M
+  - 前置 | 🇩🇪 德国 (Germany) 39 ⚡79.8M
+  - 前置 | 🇮🇱 以色列 (Israel) 40 ⚡75.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 41 ⚡68.5M
+  - 前置 | 🇮🇱 以色列 (Israel) 42 ⚡66.4M
+  - 前置 | 🇮🇱 以色列 (Israel) 43 ⚡65.7M
+  - 前置 | 🇮🇱 以色列 (Israel) 44 ⚡51.9M
+  - 前置 | 🇺🇸 美国 (United States) 45 ⚡1206.8M
+  - 前置 | 🇺🇸 美国 (United States) 46 ⚡1062.4M
+  - 前置 | 🇺🇸 美国 (United States) 47 ⚡555.7M
+  - 前置 | 🇺🇸 美国 (United States) 48 ⚡520.7M
+  - 前置 | 🇺🇸 美国 (United States) 49 ⚡468.6M
+  - 前置 | 🇺🇸 美国 (United States) 50 ⚡405.2M
+  - 前置 | 🇺🇸 美国 (United States) 51 ⚡401.8M
+  - 前置 | 🇺🇸 美国 (United States) 52 ⚡374.4M
+  - 前置 | 🇺🇸 美国 (United States) 53 ⚡355.4M
+  - 前置 | 🇺🇸 美国 (United States) 54 ⚡290.0M
+  - 前置 | 🇺🇸 美国 (United States) 55 ⚡283.3M
+  - 前置 | 🇺🇸 美国 (United States) 56 ⚡248.2M
+  - 前置 | 🇺🇸 美国 (United States) 57 ⚡245.0M
+  - 前置 | 🇺🇸 美国 (United States) 58 ⚡222.4M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 59 ⚡222.2M
+  - 前置 | 🇺🇸 美国 (United States) 60 ⚡200.6M
+  - 前置 | 🇯🇵 日本 (Japan) 61 ⚡191.3M
+  - 前置 | 🇺🇸 美国 (United States) 62 ⚡182.3M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 63 ⚡165.9M
+  - 前置 | 🇺🇸 美国 (United States) 64 ⚡155.4M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 65 ⚡151.1M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 66 ⚡146.2M
+  - 前置 | 🇺🇸 美国 (United States) 67 ⚡145.8M
+  - 前置 | 🇺🇸 美国 (United States) 68 ⚡140.5M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 69 ⚡135.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 70 ⚡131.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 71 ⚡128.9M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 72 ⚡119.5M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 73 ⚡114.6M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 74 ⚡110.4M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 77 ⚡109.1M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 78 ⚡106.5M
+  - 前置 | 🇩🇪 德国 (Germany) 79 ⚡99.7M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 80 ⚡93.0M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 81 ⚡92.8M
+  - 前置 | 🇩🇪 德国 (Germany) 82 ⚡91.7M
+  - 前置 | 🇩🇪 德国 (Germany) 83 ⚡85.0M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 84 ⚡84.2M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 85 ⚡82.8M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 86 ⚡81.3M
+  - 前置 | 🇩🇪 德国 (Germany) 87 ⚡68.3M
+  - 前置 | 🇩🇪 德国 (Germany) 88 ⚡62.9M
+  - 前置 | 🇸🇪 瑞典 (Sweden) 89 ⚡62.4M
+  - 前置 | 🇺🇸 美国 (United States) 90 ⚡55.1M
+  - 前置 | 🇺🇸 美国 (United States) 91 ⚡52.2M
+  - 前置 | 🇮🇪 爱尔兰 (Ireland) 93 ⚡50.9M
+  - 前置 | 🇺🇸 美国 (United States) 94 ⚡50.5M
+  - 前置 | 🇺🇸 美国 (United States) 95 ⚡48.3M
+  - 前置 | 🇰🇷 韩国 (South Korea) 98 ⚡40.5M
+  - 前置 | 🇩🇪 德国 (Germany) 99 ⚡36.7M
+  - 前置 | 🇺🇸 美国 (United States) 100 ⚡34.3M
   hidden: true
 rule-providers:
   private:

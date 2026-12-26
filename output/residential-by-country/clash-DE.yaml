@@ -82,6 +82,18 @@ proxies:
   tls: true
   servername: de11.hagrid-connected.com
   skip-cert-verify: false
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT⁺+Gemini)
+  server: 194.77.69.247
+  port: 443
+  udp: true
+  type: vless
+  uuid: bf71cd88-704e-48d7-a914-5cd03bb2763e
+  flow: xtls-rprx-vision
+  tls: true
+  servername: de11.hagrid-connected.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -140,6 +152,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
   - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT⁺+Gemini)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -243,6 +256,7 @@ proxy-groups:
   proxies:
   - 家宽节点-自动选择
   - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT⁺+Gemini)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,6 +271,7 @@ proxy-groups:
   name: 家宽节点-自动选择
   proxies:
   - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT⁺+Gemini)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,6 +282,7 @@ proxy-groups:
   proxies:
   - 其他节点-自动选择
   - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT⁺+Gemini)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,6 +297,7 @@ proxy-groups:
   name: 其他节点-自动选择
   proxies:
   - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT⁺+Gemini)
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT⁺+Gemini)
 rule-providers:
   private:
     type: http
