@@ -72,18 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 ⚡145.8M
-  server: tr.webasterix.com
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡129.3M
+  server: 195.123.213.218
   port: 443
   udp: true
   type: vless
-  uuid: c5149fb1-c873-426a-86ba-3f1bea8fa06d
+  uuid: d59ebc9b-7dbb-4794-a033-c6688b986d70
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: VjlkrkeNT74SVwlIiCyubUzQYgrl0xXj7A07Mw2MoHc
-  servername: cdn745villo.rucdn.pro
-  client-fingerprint: firefox
+    public-key: yPYdZ8v0Sq9aIWHXPQHzmYPLCCJEc4AHFC5FJrNzKSw
+    short-id: 3893b2c91ed5b2e3
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -117,6 +118,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -128,6 +131,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -138,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡145.8M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡129.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -163,6 +167,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -192,6 +197,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -215,6 +221,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -234,11 +241,35 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡129.3M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡129.3M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡145.8M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡129.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,7 +283,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡145.8M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT⁺+Gemini) ⚡129.3M
 rule-providers:
   private:
     type: http

@@ -72,22 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡402.9M R58
-  server: 172.66.157.141
-  port: 2083
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡172.0M
+  server: 222.167.237.12
+  port: 443
   udp: true
   type: vless
-  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
+  uuid: e4fbe023-396f-4a12-aee7-7ebe84d7dac8
   tls: true
-  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+  servername: tansy-crest.cdn.cachefleet.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /c216a10ece89acba
-    headers:
-      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡178.1M R58
+  client-fingerprint: qq
+  network: grpc
+  grpc-opts:
+    grpc-service-name: 3fa1cdac1830d911
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡171.7M R58
   server: 188.114.98.0
   port: 443
   udp: true
@@ -98,95 +96,55 @@ proxies:
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /0df6c30383d404f8
+    path: /0df6c30383d404f8?ed=2560
     headers:
       Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡170.7M R58
-  server: 104.26.4.57
-  port: 443
-  udp: true
-  type: trojan
-  password: bpb-trojan
-  sni: kargar001.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /tr
-- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡160.1M R58
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡155.2M R58
   server: 188.114.98.0
   port: 443
   udp: true
   type: vless
-  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
+  uuid: 92720ee3-27b3-4204-ad2f-d5c8570a4404
   tls: true
-  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
+  servername: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /9ea36182644d0f1f?ed=2560
+    path: /0df6c30383d404f8
     headers:
-      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡153.7M R58
-  server: 104.21.3.133
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: FaNs.livErpoOl.qZZ.io
-  skip-cert-verify: false
-  client-fingerprint: edge
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: fans.liverpool.qzz.io
-- name: 🇷🇺 俄罗斯 (Russia) 06 ⚡146.9M R58
-  server: fans.liverpool.qzz.io
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: FaNs.livErpoOl.qZZ.io
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=?ed=2560
-    headers:
-      Host: fans.liverpool.qzz.io
-- name: 🇷🇺 俄罗斯 (Russia) 07 ⚡143.8M R58
+      Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡141.9M R58
   server: 188.114.97.6
   port: 443
   udp: true
   type: vless
-  uuid: b9ede7a5-5b4b-4aee-ac37-2c307e587e47
+  uuid: e56059f1-5a1a-4d0a-a2d0-58ecb4eb2f3f
   tls: true
-  servername: courses.mftplus.qzz.io
+  servername: ezaccess-project-f62c30.pages.dev
   skip-cert-verify: false
+  client-fingerprint: firefox
   network: ws
   ws-opts:
-    path: /eyJqdW5rIjoidVkzQm1ROUg4dyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
     headers:
-      Host: courses.mftplus.qzz.io
-- name: 🇷🇺 俄罗斯 (Russia) 08 ⚡142.8M R58
-  server: 104.21.77.142
-  port: 2096
+      Host: ezaccess-project-f62c30.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡139.8M R58
+  server: 104.16.32.142
+  port: 8443
   udp: true
   type: vless
-  uuid: b9ede7a5-5b4b-4aee-ac37-2c307e587e47
+  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
   tls: true
-  servername: courses.mftplus.qzz.io
+  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
   skip-cert-verify: false
-  client-fingerprint: chrome
+  client-fingerprint: randomized
   network: ws
   ws-opts:
-    path: /eyJqdW5rIjoidVkzQm1ROUg4dyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    path: /9BozNyvQ8VdRvsYX?ed=2560
     headers:
-      Host: courses.mftplus.qzz.io
-- name: 🇷🇺 俄罗斯 (Russia) 09 ⚡115.5M
+      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 06 ⚡119.1M
   server: 168.113.187.116
   port: 443
   udp: true
@@ -197,99 +155,175 @@ proxies:
   servername: files.vpvi.store
   skip-cert-verify: false
   client-fingerprint: firefox
-- name: 🇷🇺 俄罗斯 (Russia) 10 ⚡113.0M
-  server: 222.167.237.12
-  port: 443
-  udp: true
-  type: vless
-  uuid: e4fbe023-396f-4a12-aee7-7ebe84d7dac8
-  tls: true
-  servername: tansy-crest.cdn.cachefleet.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: 3fa1cdac1830d911
-- name: 🇷🇺 俄罗斯 (Russia) 11 ⚡111.8M R58
-  server: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  port: 443
-  udp: true
-  type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
-  tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-- name: 🇷🇺 俄罗斯 (Russia) 12 ⚡111.3M R58
-  server: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  port: 443
-  udp: true
-  type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
-  tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-- name: 🇷🇺 俄罗斯 (Russia) 13 ⚡101.9M
-  server: 222.167.237.26
-  port: 8443
-  udp: true
-  type: vless
-  uuid: f92e4251-e9c1-4ea3-a95d-7f233c5b296b
-  tls: true
-  servername: myrtle-sound.cdn.cachefleet.com
-  skip-cert-verify: false
-  client-fingerprint: qq
-  network: grpc
-  grpc-opts:
-    grpc-service-name: 86851c9f1da3ba07
-- name: 🇷🇺 俄罗斯 (Russia) 14 ⚡60.3M
-  server: 92.243.66.100
-  port: 443
-  udp: true
-  type: vless
-  uuid: 45e66283-51ea-4184-8104-bef27b73b989
-  tls: true
-  reality-opts:
-    public-key: 4nhF89BIEKCqs1qhHMVjYYh-cxtyd1_OlSQ43szlLn0
-    short-id: 36042356472229fd
-  servername: 3ac64dg.msk5.hopnode.icu
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: df15f9ab7ee1
-- name: 🇷🇺 俄罗斯 (Russia) 15 ⚡42.4M R58
-  server: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 07 ⚡117.8M R58
+  server: 172.67.178.143
   port: 443
   udp: true
   type: vless
   uuid: ccaa9413-2163-466e-a915-29c215b0be0a
   tls: true
-  servername: nEtRa-28e601.rUZgArSiS053GmAIlCoMsaccOunT.WORKERs.DEV
+  servername: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /vl/D1utewa490l8iCymueVABy77F5t
-- name: 🇷🇺 俄罗斯 (Russia) 16 ⚡40.8M R58
-  server: 104.27.127.133
-  port: 2083
+    headers:
+      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 08 ⚡114.3M R58
+  server: 188.114.98.0
+  port: 443
   udp: true
   type: vless
   uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
   tls: true
   servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
   skip-cert-verify: false
-  client-fingerprint: chrome
+  client-fingerprint: unsafe
   network: ws
   ws-opts:
     path: /c216a10ece89acba
     headers:
       Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 09 (机场) ⚡111.7M
+  server: 201.10.76.172
+  port: 443
+  udp: true
+  type: vless
+  uuid: 645710cd-317d-420b-bb07-db6620cc65d0
+  tls: true
+  servername: 7sc8q8kwlv0z9d5h.cdn.cachefleet.com
+  skip-cert-verify: false
+  client-fingerprint: edge
+  network: grpc
+  grpc-opts:
+    grpc-service-name: 67h2o3erm0t9imsj
+- name: 🇷🇺 俄罗斯 (Russia) 10 ⚡102.5M
+  server: video.vkimages.io
+  port: 443
+  udp: true
+  type: vless
+  uuid: c9a0a299-74fe-4c48-ac70-5e8395ada0b2
+  tls: true
+  reality-opts:
+    public-key: 8h8t5eBWL9oERK7xWHQLFJE5j6sZdgNDQAs3EGnNbho
+    short-id: b76dcf9e1183fe1b
+  servername: video.vkimages.io
+  client-fingerprint: qq
+  network: grpc
+  grpc-opts:
+    grpc-service-name: grpc-yandex
+- name: 🇷🇺 俄罗斯 (Russia) 11 ⚡102.2M R58
+  server: singapore.com
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr
+- name: 🇷🇺 俄罗斯 (Russia) 12 ⚡93.1M R58
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccf77c73-e06f-4bca-8fa7-08806ada8360
+  tls: true
+  servername: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ef76a487a3a6a1fb
+    headers:
+      Host: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 13 ⚡82.5M R58
+  server: 104.18.41.145
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin
+    headers:
+      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+- name: 🇷🇺 俄罗斯 (Russia) 14 ⚡69.7M R58
+  server: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+  port: 443
+  udp: true
+  type: vless
+  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  tls: true
+  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /fp=chrome
+- name: 🇷🇺 俄罗斯 (Russia) 15 ⚡50.5M
+  server: 31.76.65.253
+  port: 41697
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: wVLeGJNfDXwqQflLCSryq2
+- name: 🇷🇺 俄罗斯 (Russia) 16 ⚡43.4M R58
+  server: 172.66.44.124
+  port: 2096
+  udp: true
+  type: vless
+  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  tls: true
+  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: randomized
+  network: ws
+  ws-opts:
+    path: /9BozNyvQ8VdRvsYX?ed=2560
+    headers:
+      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 17 ⚡39.3M R58
+  server: k9-85j.pages.dev
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  tls: true
+  servername: k9-85j.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: randomized
+  network: ws
+  ws-opts:
+    path: /1WWzkWgNslKTcceU?ed=2560
+    headers:
+      Host: k9-85j.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 18 (机场) ⚡33.1M
+  server: 31.77.143.194
+  port: 41697
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: wVLeGJNfDXwqQflLCSryq2
+- name: 🇷🇺 俄罗斯 (Russia) 19 ⚡29.0M R58
+  server: 172.64.146.111
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhox6xz96zge3qv5hisufj9b.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin
+    headers:
+      Host: mhox6xz96zge3qv5hisufj9b.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -344,22 +378,25 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡402.9M R58
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡178.1M R58
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡170.7M R58
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡160.1M R58
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡153.7M R58
-  - 🇷🇺 俄罗斯 (Russia) 06 ⚡146.9M R58
-  - 🇷🇺 俄罗斯 (Russia) 07 ⚡143.8M R58
-  - 🇷🇺 俄罗斯 (Russia) 08 ⚡142.8M R58
-  - 🇷🇺 俄罗斯 (Russia) 09 ⚡115.5M
-  - 🇷🇺 俄罗斯 (Russia) 10 ⚡113.0M
-  - 🇷🇺 俄罗斯 (Russia) 11 ⚡111.8M R58
-  - 🇷🇺 俄罗斯 (Russia) 12 ⚡111.3M R58
-  - 🇷🇺 俄罗斯 (Russia) 13 ⚡101.9M
-  - 🇷🇺 俄罗斯 (Russia) 14 ⚡60.3M
-  - 🇷🇺 俄罗斯 (Russia) 15 ⚡42.4M R58
-  - 🇷🇺 俄罗斯 (Russia) 16 ⚡40.8M R58
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡172.0M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡171.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡155.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡141.9M R58
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡139.8M R58
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡119.1M
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡117.8M R58
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡114.3M R58
+  - 🇷🇺 俄罗斯 (Russia) 09 (机场) ⚡111.7M
+  - 🇷🇺 俄罗斯 (Russia) 10 ⚡102.5M
+  - 🇷🇺 俄罗斯 (Russia) 11 ⚡102.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 12 ⚡93.1M R58
+  - 🇷🇺 俄罗斯 (Russia) 13 ⚡82.5M R58
+  - 🇷🇺 俄罗斯 (Russia) 14 ⚡69.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 15 ⚡50.5M
+  - 🇷🇺 俄罗斯 (Russia) 16 ⚡43.4M R58
+  - 🇷🇺 俄罗斯 (Russia) 17 ⚡39.3M R58
+  - 🇷🇺 俄罗斯 (Russia) 18 (机场) ⚡33.1M
+  - 🇷🇺 俄罗斯 (Russia) 19 ⚡29.0M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -459,22 +496,25 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡402.9M R58
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡178.1M R58
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡170.7M R58
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡160.1M R58
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡153.7M R58
-  - 🇷🇺 俄罗斯 (Russia) 06 ⚡146.9M R58
-  - 🇷🇺 俄罗斯 (Russia) 07 ⚡143.8M R58
-  - 🇷🇺 俄罗斯 (Russia) 08 ⚡142.8M R58
-  - 🇷🇺 俄罗斯 (Russia) 09 ⚡115.5M
-  - 🇷🇺 俄罗斯 (Russia) 10 ⚡113.0M
-  - 🇷🇺 俄罗斯 (Russia) 11 ⚡111.8M R58
-  - 🇷🇺 俄罗斯 (Russia) 12 ⚡111.3M R58
-  - 🇷🇺 俄罗斯 (Russia) 13 ⚡101.9M
-  - 🇷🇺 俄罗斯 (Russia) 14 ⚡60.3M
-  - 🇷🇺 俄罗斯 (Russia) 15 ⚡42.4M R58
-  - 🇷🇺 俄罗斯 (Russia) 16 ⚡40.8M R58
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡172.0M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡171.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡155.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡141.9M R58
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡139.8M R58
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡119.1M
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡117.8M R58
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡114.3M R58
+  - 🇷🇺 俄罗斯 (Russia) 09 (机场) ⚡111.7M
+  - 🇷🇺 俄罗斯 (Russia) 10 ⚡102.5M
+  - 🇷🇺 俄罗斯 (Russia) 11 ⚡102.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 12 ⚡93.1M R58
+  - 🇷🇺 俄罗斯 (Russia) 13 ⚡82.5M R58
+  - 🇷🇺 俄罗斯 (Russia) 14 ⚡69.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 15 ⚡50.5M
+  - 🇷🇺 俄罗斯 (Russia) 16 ⚡43.4M R58
+  - 🇷🇺 俄罗斯 (Russia) 17 ⚡39.3M R58
+  - 🇷🇺 俄罗斯 (Russia) 18 (机场) ⚡33.1M
+  - 🇷🇺 俄罗斯 (Russia) 19 ⚡29.0M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -488,22 +528,25 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡402.9M R58
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡178.1M R58
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡170.7M R58
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡160.1M R58
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡153.7M R58
-  - 🇷🇺 俄罗斯 (Russia) 06 ⚡146.9M R58
-  - 🇷🇺 俄罗斯 (Russia) 07 ⚡143.8M R58
-  - 🇷🇺 俄罗斯 (Russia) 08 ⚡142.8M R58
-  - 🇷🇺 俄罗斯 (Russia) 09 ⚡115.5M
-  - 🇷🇺 俄罗斯 (Russia) 10 ⚡113.0M
-  - 🇷🇺 俄罗斯 (Russia) 11 ⚡111.8M R58
-  - 🇷🇺 俄罗斯 (Russia) 12 ⚡111.3M R58
-  - 🇷🇺 俄罗斯 (Russia) 13 ⚡101.9M
-  - 🇷🇺 俄罗斯 (Russia) 14 ⚡60.3M
-  - 🇷🇺 俄罗斯 (Russia) 15 ⚡42.4M R58
-  - 🇷🇺 俄罗斯 (Russia) 16 ⚡40.8M R58
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡172.0M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡171.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡155.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡141.9M R58
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡139.8M R58
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡119.1M
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡117.8M R58
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡114.3M R58
+  - 🇷🇺 俄罗斯 (Russia) 09 (机场) ⚡111.7M
+  - 🇷🇺 俄罗斯 (Russia) 10 ⚡102.5M
+  - 🇷🇺 俄罗斯 (Russia) 11 ⚡102.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 12 ⚡93.1M R58
+  - 🇷🇺 俄罗斯 (Russia) 13 ⚡82.5M R58
+  - 🇷🇺 俄罗斯 (Russia) 14 ⚡69.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 15 ⚡50.5M
+  - 🇷🇺 俄罗斯 (Russia) 16 ⚡43.4M R58
+  - 🇷🇺 俄罗斯 (Russia) 17 ⚡39.3M R58
+  - 🇷🇺 俄罗斯 (Russia) 18 (机场) ⚡33.1M
+  - 🇷🇺 俄罗斯 (Russia) 19 ⚡29.0M R58
 rule-providers:
   private:
     type: http

@@ -72,19 +72,34 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡67.2M R63
-  server: 144.31.174.188
-  port: 2053
+- name: 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
+  server: k9-85j.pages.dev
+  port: 443
   udp: true
   type: vless
-  uuid: cbc642b4-1b87-4eab-aa3b-79ac296483ff
-  flow: xtls-rprx-vision
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
   tls: true
-  reality-opts:
-    public-key: qlEfCPyaZAb_DqUZbd9Rv1jjxeaVKxqWGJkXJ_Gw2WA
-    short-id: 82c22bbb2ceda071
-  servername: www.samsung.com
-  client-fingerprint: firefox
+  servername: K9-85J.paGEs.Dev
+  skip-cert-verify: false
+  client-fingerprint: randomized
+  network: ws
+  ws-opts:
+    path: /1WWzkWgNslKTcceU?ed=2560
+- name: 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  tls: true
+  servername: k9-85j.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: k9-85j.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -118,6 +133,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -129,6 +146,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -139,7 +157,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡67.2M R63
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -164,6 +183,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -193,6 +213,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -216,6 +237,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -235,11 +257,38 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡67.2M R63
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +302,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡67.2M R63
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
 rule-providers:
   private:
     type: http

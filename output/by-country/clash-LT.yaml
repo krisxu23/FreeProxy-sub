@@ -72,7 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇹 立陶宛 (Lithuania) 01 ⚡115.8M
+- name: 🇱🇹 立陶宛 (Lithuania) 01 ⚡230.6M R45
+  server: 87.86.208.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇱🇹 立陶宛 (Lithuania) 02 ⚡117.8M
   server: 157.22.192.234
   port: 443
   udp: true
@@ -84,7 +97,7 @@ proxies:
     public-key: 0QKHNeUlTml7kO4c7nGYQTs8za2_lG1S4m3aRcR0yWg
     short-id: 14b06766e0c1d3b2
   servername: www.lamoda.ru
-  client-fingerprint: firefox
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +152,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡115.8M
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡230.6M R45
+  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡117.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +253,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡115.8M
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡230.6M R45
+  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡117.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +268,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡115.8M
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡230.6M R45
+  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡117.8M
 rule-providers:
   private:
     type: http

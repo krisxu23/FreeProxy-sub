@@ -72,46 +72,17 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇨 塞舌尔 (Seychelles) 01 ⚡148.1M
-  server: 172.67.71.122
-  port: 443
+- name: 🇳🇿 新西兰 (New Zealand) 01 ⚡122.6M
+  server: 62.93.164.113
+  port: 1270
   udp: true
-  type: trojan
-  password: bpb-trojan
-  sni: kargar001.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /tr
-- name: 🇸🇨 塞舌尔 (Seychelles) 02 ⚡113.6M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /?ed=2560
-    headers:
-      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
-- name: 🇸🇨 塞舌尔 (Seychelles) 03 ⚡47.8M
-  server: 172.66.44.124
-  port: 2096
-  udp: true
-  type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
-  tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: edge
-  network: ws
-  ws-opts:
-    path: /9BozNyvQ8VdRvsYX
-    headers:
-      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -166,9 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡148.1M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡113.6M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡47.8M
+  - 🇳🇿 新西兰 (New Zealand) 01 ⚡122.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,9 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡148.1M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡113.6M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡47.8M
+  - 🇳🇿 新西兰 (New Zealand) 01 ⚡122.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,9 +251,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡148.1M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡113.6M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡47.8M
+  - 🇳🇿 新西兰 (New Zealand) 01 ⚡122.6M
 rule-providers:
   private:
     type: http
