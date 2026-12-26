@@ -651,7 +651,12 @@ def run_test():
             with _patch.object(mv, "setup_environment", return_value=None), \
                  _patch.object(mv, "chain_retest", side_effect=lambda r: r), \
                  _patch.object(mv, "classify_and_export", side_effect=_fake_cls):
-                mv.run_stage_merge(sh_dir, rs_dir)
+                aborted = False
+                try:
+                    mv.run_stage_merge(sh_dir, rs_dir)
+                except RuntimeError as _re_msg:
+                    aborted = "无存活节点" in str(_re_msg)
+                assert aborted is True, "empty classify must abort loudly"
             assert seen_merged["n"] == 3, f"expected 2 alive + 1 backfilled dup = 3, got {seen_merged['n']}"
 
         # classify_and_export reuses shard-computed IPPure & speed results without re-probing
@@ -879,18 +884,30 @@ def run_test():
                 assert _sc12.generate_conf(ini, "art", "https://example.com/sub", "../evil.yaml", "clash") is False
                 assert _sc12.generate_conf(ini, "art", "https://example.com/sub", "out.yaml", "clash") is True
 
-        # 4) utils.hide 正则语义核对 (不泄露长 token)
+        # 4) utils.hide 正则语义核对 + airport urlvalidator DNS SSRF
         utils_txt = open(os.path.join(repo_root, "airport/subscribe/utils.py"), encoding="utf-8").read()
-        assert 'url[:-7] + "*" * 7' not in utils_txt
+        assert 'url[:-7] + "*" * 7' not in utils_txt and "_SafeRedirectHandler" in utils_txt and "len(seg) >= 6" in utils_txt
+        uv_dir = os.path.join(repo_root, "airport", "subscribe")
+        if uv_dir not in sys.path:
+            sys.path.insert(0, uv_dir)
+        import urlvalidator as _uv12
+        for bad_au in ("http://127.0.0.1/sub", "http://169.254.169.254/sub", "https://[::ffff:127.0.0.1]/sub", "https://localhost/sub", "https://user:pw@example.com/sub"):
+            assert _uv12.is_safe_public_url(bad_au) is False, f"urlvalidator must block {bad_au}"
 
-        # 5) sync-myclash.yml 引用正确的 scripts/requirements.txt
+        # 5) sync-myclash.yml & update.yml 健壮性 (scripts/requirements.txt + rebase --abort + push 重试)
         sm_txt = open(os.path.join(repo_root, ".github/workflows/sync-myclash.yml"), encoding="utf-8").read()
-        assert "scripts/requirements.txt" in sm_txt and "-r requirements.txt" not in sm_txt
+        assert "scripts/requirements.txt" in sm_txt and "-r requirements.txt" not in sm_txt and "rebase --abort" in sm_txt
+        up_txt = open(os.path.join(repo_root, ".github/workflows/update.yml"), encoding="utf-8").read()
+        assert "rebase --abort" in up_txt and "git merge --no-edit" not in up_txt and "PUSHED=1" in up_txt
 
-        # 6) airport.yml 不再含死 schedule 条件也不再提交 output/airport-pool
+        # 6) airport.yml + GitHubService.cs 镜像收敛 + main_v2 重定向与真取消预算
         ay_txt = open(os.path.join(repo_root, ".github/workflows/airport.yml"), encoding="utf-8").read()
         assert "github.event.schedule" not in ay_txt and "git add output/airport-pool/" not in ay_txt
         assert "gh release upload airport-pool" in ay_txt
+        gh_cs = open(os.path.join(repo_root, "collector/core/GitHubService.cs"), encoding="utf-8").read()
+        assert "ghfast.top" not in gh_cs and "gh-proxy.com" not in gh_cs and "cdn.jsdelivr.net" in gh_cs
+        mv_txt = open(os.path.join(repo_root, "scripts/main_v2.py"), encoding="utf-8").read()
+        assert "cancel_futures=True" in mv_txt and "corrupt_shards" in mv_txt and "last_run_status.json" in mv_txt
 
         print("  ✅ 阶段12 全部断言通过 (SSRF / VLESS明文 / 无CERT_NONE / 无FullLoader / CRLF拦截 / 脱敏 / CI门禁)")
     except AssertionError as e:

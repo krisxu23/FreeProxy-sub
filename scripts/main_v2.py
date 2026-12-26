@@ -629,23 +629,36 @@ def download_file(url: str, dest: str, timeout: int = 300, retries: int = 3,
     for mirror in mirrors:
         for attempt in range(retries):
             try:
-                if not _is_safe_public_url(mirror):
-                    raise ValueError(f"SSRF blocked download URL: {mirror[:80]}")
-                with DIRECT_SESSION.get(mirror, timeout=timeout, stream=True,
-                                        headers={"Accept": "*/*"}) as r:
-                    r.raise_for_status()
-                    cl = r.headers.get("Content-Length")
-                    if cl and cl.isdigit() and int(cl) > max_bytes:
-                        raise RuntimeError(f"下载体积超限: {cl} > {max_bytes}")
-                    written = 0
-                    with open(tmp, "wb") as f:
-                        for chunk in r.iter_content(chunk_size=1 << 20):
-                            if not chunk:
-                                continue
-                            written += len(chunk)
-                            if written > max_bytes:
-                                raise RuntimeError(f"下载体积超限: >{max_bytes} bytes")
-                            f.write(chunk)
+                cur_dl = mirror
+                for _hop in range(4):
+                    if not _is_safe_public_url(cur_dl):
+                        raise ValueError(f"SSRF blocked download URL: {cur_dl[:80]}")
+                    r = DIRECT_SESSION.get(cur_dl, timeout=timeout, stream=True,
+                                           allow_redirects=False, headers={"Accept": "*/*"})
+                    if r.status_code in (301, 302, 303, 307, 308):
+                        loc = r.headers.get("Location") or ""
+                        r.close()
+                        if not loc:
+                            raise ValueError(f"Redirect missing Location from {cur_dl[:80]}")
+                        cur_dl = urllib.parse.urljoin(cur_dl, loc)
+                        continue
+                    with r:
+                        r.raise_for_status()
+                        cl = r.headers.get("Content-Length")
+                        if cl and cl.isdigit() and int(cl) > max_bytes:
+                            raise RuntimeError(f"下载体积超限: {cl} > {max_bytes}")
+                        written = 0
+                        with open(tmp, "wb") as f:
+                            for chunk in r.iter_content(chunk_size=1 << 20):
+                                if not chunk:
+                                    continue
+                                written += len(chunk)
+                                if written > max_bytes:
+                                    raise RuntimeError(f"下载体积超限: >{max_bytes} bytes")
+                                f.write(chunk)
+                    break
+                else:
+                    raise ValueError(f"Too many redirects downloading {mirror[:80]}")
                 if os.path.getsize(tmp) < 1024:
                     raise RuntimeError(f"下载不完整: {os.path.getsize(tmp)} bytes")
                 if expected_sha256:
@@ -1595,62 +1608,42 @@ def fetch_raw_nodes() -> list:
             "elapsed_ms": 0,
         })
 
-    with ThreadPoolExecutor(MAX_WORKERS_FETCH) as ex:
-        futs = [ex.submit(_fetch, j) for j in fetch_jobs]
-        for f in as_completed(futs):
-            if fetch_deadline and time.time() > fetch_deadline:
-                print(f"[!] prepare 拉取阶段达到时间预算 ({PREPARE_FETCH_BUDGET_SEC}s)，提前进入去重分片")
+    ex = ThreadPoolExecutor(MAX_WORKERS_FETCH)
+    try:
+        futs = {ex.submit(_fetch, j) for j in fetch_jobs}
+        pending = set(futs)
+        while pending:
+            rem = (fetch_deadline - time.time()) if fetch_deadline else None
+            if rem is not None and rem <= 0:
+                print(f"[!] prepare 主拉取阶段达到时间预算 ({PREPARE_FETCH_BUDGET_SEC}s)，取消剩余 {len(pending)} 个任务并提前进入分片")
                 break
-            url, resolved_url, got, err, status_code, elapsed_ms, is_airport, idx, sub_urls = f.result()
-            display_url = _mask_source_url(url, is_airport=is_airport, idx=idx)
-            display_resolved = _mask_source_url(resolved_url, is_airport=is_airport, idx=idx)
-            if sub_urls:
-                print(f"[*] {display_url} [机场清单] → 展开 {len(sub_urls)} 条二级订阅")
-                for sub_idx, s_url in enumerate(sub_urls, start=1):
-                    _add_secondary(s_url, idx, sub_idx)
+            done, pending = wait(pending, timeout=rem, return_when=FIRST_COMPLETED)
+            if not done:
+                print(f"[!] prepare 主拉取阶段超时 ({PREPARE_FETCH_BUDGET_SEC}s)，取消剩余 {len(pending)} 个任务")
+                break
+            for f in done:
+                url, resolved_url, got, err, status_code, elapsed_ms, is_airport, idx, sub_urls = f.result()
+                display_url = _mask_source_url(url, is_airport=is_airport, idx=idx)
+                display_resolved = _mask_source_url(resolved_url, is_airport=is_airport, idx=idx)
+                if sub_urls:
+                    print(f"[*] {display_url} [机场清单] → 展开 {len(sub_urls)} 条二级订阅")
+                    for sub_idx, s_url in enumerate(sub_urls, start=1):
+                        _add_secondary(s_url, idx, sub_idx)
+                    health_records.append({
+                        "url": display_url,
+                        "resolved_url": display_resolved,
+                        "source_type": "airport_list",
+                        "ok": True,
+                        "status_code": status_code,
+                        "raw_count": len(sub_urls),
+                        "error": None,
+                        "elapsed_ms": elapsed_ms,
+                    })
+                    continue
                 health_records.append({
                     "url": display_url,
                     "resolved_url": display_resolved,
-                    "source_type": "airport_list",
-                    "ok": True,
-                    "status_code": status_code,
-                    "raw_count": len(sub_urls),
-                    "error": None,
-                    "elapsed_ms": elapsed_ms,
-                })
-                continue
-            health_records.append({
-                "url": display_url,
-                "resolved_url": display_resolved,
-                "source_type": "airport" if is_airport else "public",
-                "ok": err is None,
-                "status_code": status_code,
-                "raw_count": len(got),
-                "error": err,
-                "elapsed_ms": elapsed_ms,
-            })
-            if err:
-                print(f"[!] 拉取失败 {display_url} → {err}")
-            else:
-                tag = " [机场]" if is_airport else ""
-                print(f"[+] {display_url}{tag} → {len(got)} 节点")
-            if is_airport or url in airport_url_set:
-                AIRPORT_RAW_URIS.update(got)
-            if url.endswith("/collector-state/tg-fresh.txt.gz"):
-                TG_FRESH_RAW_URIS.update(got)
-            for u_raw in got:
-                RAW_SOURCE_MAP.setdefault(u_raw, display_url)
-            nodes.update(got)
-
-    if secondary_jobs:
-        with ThreadPoolExecutor(MAX_WORKERS_FETCH) as ex:
-            sfuts = [ex.submit(_fetch_secondary_airport, su, pi, si) for su, pi, si in secondary_jobs]
-            for f in as_completed(sfuts):
-                label, got, err, status_code, elapsed_ms = f.result()
-                health_records.append({
-                    "url": label,
-                    "resolved_url": label,
-                    "source_type": "airport",
+                    "source_type": "airport" if is_airport else "public",
                     "ok": err is None,
                     "status_code": status_code,
                     "raw_count": len(got),
@@ -1658,13 +1651,57 @@ def fetch_raw_nodes() -> list:
                     "elapsed_ms": elapsed_ms,
                 })
                 if err:
-                    print(f"[!] 拉取失败 {label} [机场] → {err}")
+                    print(f"[!] 拉取失败 {display_url} → {err}")
                 else:
-                    print(f"[+] {label} [机场] → {len(got)} 节点")
-                AIRPORT_RAW_URIS.update(got)
+                    tag = " [机场]" if is_airport else ""
+                    print(f"[+] {display_url}{tag} → {len(got)} 节点")
+                if is_airport or url in airport_url_set:
+                    AIRPORT_RAW_URIS.update(got)
+                if url.endswith("/collector-state/tg-fresh.txt.gz"):
+                    TG_FRESH_RAW_URIS.update(got)
                 for u_raw in got:
-                    RAW_SOURCE_MAP.setdefault(u_raw, label)
+                    RAW_SOURCE_MAP.setdefault(u_raw, display_url)
                 nodes.update(got)
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+
+    if secondary_jobs and (not fetch_deadline or time.time() < fetch_deadline):
+        ex2 = ThreadPoolExecutor(MAX_WORKERS_FETCH)
+        try:
+            pending2 = {ex2.submit(_fetch_secondary_airport, su, pi, si) for su, pi, si in secondary_jobs}
+            while pending2:
+                rem2 = (fetch_deadline - time.time()) if fetch_deadline else None
+                if rem2 is not None and rem2 <= 0:
+                    print(f"[!] prepare 二级机场拉取达到时间预算，取消剩余 {len(pending2)} 个任务")
+                    break
+                done2, pending2 = wait(pending2, timeout=rem2, return_when=FIRST_COMPLETED)
+                if not done2:
+                    print(f"[!] prepare 二级机场拉取超时，取消剩余 {len(pending2)} 个任务")
+                    break
+                for f in done2:
+                    label, got, err, status_code, elapsed_ms = f.result()
+                    health_records.append({
+                        "url": label,
+                        "resolved_url": label,
+                        "source_type": "airport",
+                        "ok": err is None,
+                        "status_code": status_code,
+                        "raw_count": len(got),
+                        "error": err,
+                        "elapsed_ms": elapsed_ms,
+                    })
+                    if err:
+                        print(f"[!] 拉取失败 {label} [机场] → {err}")
+                    else:
+                        print(f"[+] {label} [机场] → {len(got)} 节点")
+                    AIRPORT_RAW_URIS.update(got)
+                    for u_raw in got:
+                        RAW_SOURCE_MAP.setdefault(u_raw, label)
+                    nodes.update(got)
+        finally:
+            ex2.shutdown(wait=False, cancel_futures=True)
+    elif secondary_jobs:
+        print(f"[!] prepare 已达总拉取预算 ({PREPARE_FETCH_BUDGET_SEC}s)，跳过 {len(secondary_jobs)} 条二级机场订阅")
 
     if AIRPORT_RAW_URIS:
         print(f"[*] 机场源去重原始节点: {len(AIRPORT_RAW_URIS)}")
@@ -6320,10 +6357,12 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     FUNNEL_STATS["shards_merged"] = len(res_files)
     FUNNEL_STATS["shards_expected"] = int(meta.get("shard_count") or 0)
 
+    corrupt_shards = 0
     for rf in res_files:
         try:
             items = _read_json_gz(rf)
         except Exception as e:
+            corrupt_shards += 1
             print(f"[!] 读取分片失败 {rf}: {e}")
             continue
         for r in items:
@@ -6339,6 +6378,12 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             if r.get("is_res_hint"):
                 RES_HINT_RAWS.add(uri)
             test_results.append(r)
+    valid_shards = len(res_files) - corrupt_shards
+    partial_shards = partial_shards or corrupt_shards > 0
+    FUNNEL_STATS["shards_merged"] = valid_shards
+    FUNNEL_STATS["corrupt_shards"] = corrupt_shards
+    if corrupt_shards and expected_shards > 0 and valid_shards < max(1, int(expected_shards * MIN_SHARD_SUCCESS_RATIO)):
+        raise RuntimeError(f"有效分片不足 ({valid_shards}/{expected_shards}, 损坏 {corrupt_shards}) — 中止合并并保留上次 output")
 
     print(f"[+] 分片汇总真活节点: {len(test_results)} (机场标记 {len(AIRPORT_RAW_URIS)} | 历史/ASN家宽预标 {len(RES_HINT_RAWS)} | 断流淘汰 {shard_stalled} | MITM {shard_mitm} | 二分回退 {agg_prefilter['batch_bisect_fallbacks']})")
 
@@ -6365,9 +6410,25 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             print(f"[+] 重复节点回填: +{backfilled} (精确指纹继承)")
         test_results = expanded
 
+    def _write_run_status(status: str, reason: str = "", exported: int = 0, residential: int = 0):
+        try:
+            os.makedirs(OUTPUT_DIR, exist_ok=True)
+            with open(os.path.join(OUTPUT_DIR, "last_run_status.json"), "w", encoding="utf-8") as sf:
+                json.dump({
+                    "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                    "status": status,
+                    "reason": reason,
+                    "exported": exported,
+                    "residential": residential,
+                    "partial_shards": partial_shards,
+                    "corrupt_shards": corrupt_shards,
+                }, sf, ensure_ascii=False, indent=2)
+        except OSError:
+            pass
+
     if not test_results:
-        print("[!] 全部节点测活失败 — 保留上次 output")
-        return
+        _write_run_status("aborted_all_failed", "全部节点测活失败")
+        raise RuntimeError("全部节点测活失败 — 保留上次 output")
 
     test_results = chain_retest(test_results)
     prev_export_count = load_previous_export_count(OUTPUT_DIR)
@@ -6375,8 +6436,8 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     policy_changed = prev_policy.get("policy_version") != FILTER_POLICY_VERSION
     unique_nodes, residential, non_residential = classify_and_export(test_results)
     if not unique_nodes:
-        print("[!] 分类后无存活节点 — 保留上次 output")
-        return
+        _write_run_status("aborted_no_alive", "分类后无存活节点")
+        raise RuntimeError("分类后无存活节点 — 保留上次 output")
     if policy_changed and prev_export_count >= MIN_SHRINK_FLOOR and len(unique_nodes) < prev_export_count * MIN_SHRINK_RATIO:
         print(f"[*] 筛选策略版本变更 ({prev_policy.get('policy_version') or 'legacy'} → {FILTER_POLICY_VERSION})，首轮放行收缩保护 ({prev_export_count} → {len(unique_nodes)})")
     shrink_ratio = round(len(unique_nodes) / prev_export_count, 3) if prev_export_count > 0 else 1.0
@@ -6384,9 +6445,10 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     FUNNEL_STATS["partial_shards"] = partial_shards
     shrink_hit, shrink_msg = check_shrink_guard(len(unique_nodes), prev_export_count, policy_changed=policy_changed)
     if shrink_hit:
-        print(f"[!] 反雪崩保护触发: {shrink_msg}")
-        return
+        _write_run_status("aborted_shrink_guard", shrink_msg, len(unique_nodes), len(residential))
+        raise RuntimeError(f"反雪崩保护触发: {shrink_msg}")
     total, res, airport_cnt = export_all(unique_nodes, residential, non_residential)
+    _write_run_status("ok", "", total, res)
     save_filter_policy(OUTPUT_DIR, exported_count=total)
     FUNNEL_STATS["res_state_pool_size"] = update_residential_state(RESIDENTIAL_STATE_PATH, residential)
 

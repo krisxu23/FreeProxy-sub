@@ -287,12 +287,24 @@ jobs:
             echo "没有节点变动与内容更新。"
           else
             git commit -m "Auto Update: $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
-            git fetch origin main
-            if ! git rebase origin/main; then
-              git rebase --abort || true
-              git merge --no-edit origin/main
+            PUSHED=0
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                sleep $((attempt * 5))
+                continue
+              fi
+              if git push origin main; then
+                PUSHED=1
+                break
+              fi
+              sleep $((attempt * 5))
+            done
+            if [ "$PUSHED" != "1" ]; then
+              echo "[!] Failed to push after 3 attempts."
+              exit 1
             fi
-            git push origin main
           fi
 
       - name: Purge jsDelivr CDN (post-push)

@@ -269,7 +269,17 @@ export default function App() {
                   onOpenPreview={openPreview}
                 />
               )}
-              {view === 'sources' && <SourcesView data={data} />}
+              {view === 'sources' && (
+                <SourcesView
+                  data={data}
+                  subKey={subKey}
+                  onSubKeyChange={(next) => {
+                    setStoredSubKey(next)
+                    setSubKey(next)
+                    setKeyDraft(next)
+                  }}
+                />
+              )}
               {view === 'guide' && <GuideView />}
             </>
           ) : null}

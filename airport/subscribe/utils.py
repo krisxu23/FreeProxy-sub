@@ -28,9 +28,27 @@ from http.client import HTTPMessage, HTTPResponse
 
 from logger import logger
 from tqdm import tqdm
-from urlvalidator import isurl
+from urlvalidator import is_safe_public_url, isurl
 
 CTX = ssl.create_default_context()
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_safe_public_url(newurl):
+            raise urllib.error.URLError(f"SSRF blocked redirect target: {hide(newurl)}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _build_safe_opener(proxy: str = "") -> urllib.request.OpenerDirector:
+    handlers: list[urllib.request.BaseHandler] = [
+        urllib.request.HTTPSHandler(context=CTX),
+        _SafeRedirectHandler(),
+    ]
+    if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
+        ptype = "https" if proxy.startswith("https://") else "http"
+        handlers.append(urllib.request.ProxyHandler({ptype: proxy}))
+    return urllib.request.build_opener(*handlers)
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
@@ -84,8 +102,8 @@ def http_get(
     trace: bool = False,
     max_size: int | None = None,
 ) -> str:
-    if not isurl(url=url):
-        logger.error(f"invalid url: {url}")
+    if not is_safe_public_url(url=url):
+        logger.error(f"blocked unsafe url: {hide(url)}")
         return ""
 
     if retry <= 0:
@@ -103,18 +121,11 @@ def http_get(
         data = urllib.parse.urlencode(params)
         url = f"{url}&{data}" if "?" in url else f"{url}?{data}"
 
+    opener = _build_safe_opener(proxy)
     for attempt in range(retry):
         try:
             request = urllib.request.Request(url=url, headers=headers)
-            if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
-                host, protocal = "", ""
-                if proxy.startswith("https://"):
-                    host, protocal = proxy[8:], "https"
-                else:
-                    host, protocal = proxy[7:], "http"
-                request.set_proxy(host=host, type=protocal)
-
-            response = urllib.request.urlopen(request, timeout=timeout, context=CTX)
+            response = opener.open(request, timeout=timeout)
             content = response.read(length)
             status_code = response.getcode()
             try:
@@ -358,7 +369,7 @@ def hide(url: str) -> str:
             return url[:8] + "***" if len(url) > 8 else "***"
         segs = p.path.split("/")
         masked_segs = [
-            f"{seg[:4]}***" if len(seg) >= 12 else seg
+            f"{seg[:3]}***" if len(seg) >= 6 else seg
             for seg in segs
         ]
         query = "?***" if p.query else ""

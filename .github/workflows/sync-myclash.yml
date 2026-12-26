@@ -132,7 +132,11 @@ jobs:
           git commit -m "chore(myclash): sync Lite templates to ${SHORT_SHA}"
           for attempt in 1 2 3; do
             git fetch origin main
-            git rebase origin/main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              sleep $((attempt * 5))
+              continue
+            fi
             if git push origin main; then
               exit 0
             fi

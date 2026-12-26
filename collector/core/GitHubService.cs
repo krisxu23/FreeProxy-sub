@@ -46,20 +46,10 @@ public class GitHubService : IDisposable
     // 当前选中的代理 (null = 直连)
     public ProxyMirror? CurrentProxy { get; set; }
 
-    // 所有可用代理列表
+    // 仅保留直连与官方 jsDelivr CDN，移除第三方代理镜像降低投毒风险
     public static readonly List<ProxyMirror> AllProxies = new()
     {
         new ProxyMirror { Name = "直连 (无代理)", Prefix = "", Type = "直连", IsDefault = true },
-        new ProxyMirror { Name = "ghfast.top", Prefix = "https://ghfast.top/", Type = "代理" },
-        new ProxyMirror { Name = "gh-proxy.com", Prefix = "https://gh-proxy.com/", Type = "代理" },
-        new ProxyMirror { Name = "ghproxy.net", Prefix = "https://ghproxy.net/", Type = "代理" },
-        new ProxyMirror { Name = "git.yylx.win", Prefix = "https://git.yylx.win/", Type = "代理" },
-        new ProxyMirror { Name = "cdn.akaere.online", Prefix = "https://cdn.akaere.online/", Type = "CDN" },
-        new ProxyMirror { Name = "gh.jasonzeng.dev", Prefix = "https://gh.jasonzeng.dev/", Type = "代理" },
-        new ProxyMirror { Name = "down.mxw.xx.kg", Prefix = "https://down.mxw.xx.kg/", Type = "代理" },
-        new ProxyMirror { Name = "github.tbap.top", Prefix = "https://github.tbap.top/", Type = "代理" },
-        new ProxyMirror { Name = "ghm.078465.xyz", Prefix = "https://ghm.078465.xyz/", Type = "代理" },
-        new ProxyMirror { Name = "gh.monlor.com", Prefix = "https://gh.monlor.com/", Type = "代理" },
         new ProxyMirror { Name = "jsDelivr (cdn)", Prefix = "https://cdn.jsdelivr.net/", Type = "CDN", IsJsDelivr = true },
         new ProxyMirror { Name = "jsDelivr (fastly)", Prefix = "https://fastly.jsdelivr.net/", Type = "CDN", IsJsDelivr = true },
         new ProxyMirror { Name = "jsDelivr (testing)", Prefix = "https://testingcf.jsdelivr.net/", Type = "CDN", IsJsDelivr = true },

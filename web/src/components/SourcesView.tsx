@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpDown, Loader2, Lock, Search, Unlock } from 'lucide-react'
 import { fetchPool } from '../lib/api'
-import { getStoredSubKey, setStoredSubKey } from '../lib/constants'
 import type { PoolResponse, PoolTab, SummaryData } from '../types'
 import { SpotlightCard } from './SpotlightCard'
 
 interface SourcesViewProps {
   data: SummaryData
+  subKey: string
+  onSubKeyChange: (next: string) => void
 }
 
 const POOL_TABS: Array<{ id: PoolTab; label: string; countKey: keyof SummaryData['aggregator']; color: string }> = [
@@ -16,22 +17,25 @@ const POOL_TABS: Array<{ id: PoolTab; label: string; countKey: keyof SummaryData
   { id: 'subscribes', label: '健康订阅 (脱敏)', countKey: 'subscribes', color: 'var(--violet)' },
 ]
 
-export function SourcesView({ data }: SourcesViewProps) {
+export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: SourcesViewProps) {
   const [section, setSection] = useState<'aggregator' | 'health'>('aggregator')
   const [poolTab, setPoolTab] = useState<PoolTab>('valid')
   const [poolData, setPoolData] = useState<PoolResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [query, setQuery] = useState('')
-  const [subKey, setSubKey] = useState(() => getStoredSubKey())
-  const [appliedKey, setAppliedKey] = useState(() => getStoredSubKey())
+  const [subKey, setSubKey] = useState(globalSubKey)
   const [sortBy, setSortBy] = useState<'count' | 'elapsed' | 'status'>('count')
   const [onlyFailed, setOnlyFailed] = useState(false)
+
+  useEffect(() => {
+    setSubKey(globalSubKey)
+  }, [globalSubKey])
 
   useEffect(() => {
     if (section !== 'aggregator') return
     let alive = true
     setLoading(true)
-    fetchPool(poolTab, poolTab === 'subscribes' ? appliedKey : '')
+    fetchPool(poolTab, poolTab === 'subscribes' ? globalSubKey : '')
       .then((res) => {
         if (alive) setPoolData(res)
       })
@@ -44,7 +48,7 @@ export function SourcesView({ data }: SourcesViewProps) {
     return () => {
       alive = false
     }
-  }, [poolTab, section, appliedKey])
+  }, [poolTab, section, globalSubKey])
 
   const filteredPool = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -168,15 +172,13 @@ export function SourcesView({ data }: SourcesViewProps) {
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
-                  const v = subKey.trim()
-                  setStoredSubKey(v)
-                  setAppliedKey(v)
+                  onSubKeyChange(subKey.trim())
                 }}
                 className="flex flex-wrap items-center gap-2 text-[11px]"
               >
-                <span className={`inline-flex items-center gap-1 ${poolData?.keyProtected === false && appliedKey ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}>
-                  {poolData?.keyProtected === false && appliedKey ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-                  {poolData?.keyProtected === false && appliedKey ? '已解锁 (经网关校验)' : '默认脱敏，输入 SUB_KEY 解锁网关视图'}
+                <span className={`inline-flex items-center gap-1 ${poolData?.keyProtected === false && globalSubKey ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}>
+                  {poolData?.keyProtected === false && globalSubKey ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                  {poolData?.keyProtected === false && globalSubKey ? '已解锁 (经网关校验)' : '默认脱敏，输入 SUB_KEY 解锁网关视图'}
                 </span>
                 <input
                   type="password"

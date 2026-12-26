@@ -1,5 +1,7 @@
 import ipaddress
+import os
 import re
+import socket
 import urllib.parse
 
 IP_MIDDLE_OCTET = r"(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5]))"
@@ -95,20 +97,9 @@ def isurl(url: str) -> bool:
     return PATTERN.match(url) is not None
 
 
-def is_safe_public_url(url: str) -> bool:
-    """Syntax check plus SSRF guard rejecting loopback/private/link-local/reserved hosts."""
-    if not isurl(url):
-        return False
-    parsed = urllib.parse.urlparse(url)
-    if parsed.scheme.lower() not in ("http", "https"):
-        return False
-    host = (parsed.hostname or "").strip().lower()
-    if not host or host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
-        return False
-    try:
-        ip = ipaddress.ip_address(host)
-    except ValueError:
-        return True
+def _is_public_ip_obj(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
     return not (
         ip.is_private
         or ip.is_loopback
@@ -117,3 +108,39 @@ def is_safe_public_url(url: str) -> bool:
         or ip.is_reserved
         or ip.is_unspecified
     )
+
+
+def is_safe_public_url(url: str) -> bool:
+    """Syntax check plus SSRF guard (literal IPs + DNS resolution check)."""
+    if not isurl(url):
+        return False
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() not in ("http", "https") or parsed.username or parsed.password:
+        return False
+    host = (parsed.hostname or "").strip().lower().strip(".")
+    if not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+        return _is_public_ip_obj(ip)
+    except ValueError:
+        pass
+    has_proxy = bool(
+        os.environ.get("HTTP_PROXY")
+        or os.environ.get("HTTPS_PROXY")
+        or os.environ.get("http_proxy")
+        or os.environ.get("https_proxy")
+    )
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme.lower() == "https" else 80), type=socket.SOCK_STREAM)
+    except OSError:
+        return has_proxy
+    if not infos:
+        return has_proxy
+    for info in infos:
+        try:
+            if not _is_public_ip_obj(ipaddress.ip_address(info[4][0])):
+                return False
+        except ValueError:
+            return False
+    return True
