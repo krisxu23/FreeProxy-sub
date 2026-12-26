@@ -72,7 +72,35 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡21.7M R58
+- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡145.7M
+  server: 172.67.74.177
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇹🇼 中国台湾 (Taiwan) 02 ⚡118.9M
+  server: 172.64.145.110
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇹🇼 中国台湾 (Taiwan) 03 ⚡23.1M R58
   server: 151.242.189.247
   port: 2443
   udp: true
@@ -134,7 +162,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡21.7M R58
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡145.7M
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡118.9M
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡23.1M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +264,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
   - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡21.7M R58
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡145.7M
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡118.9M
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡23.1M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +280,9 @@ proxy-groups:
   hidden: true
   name: 台湾-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡21.7M R58
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡145.7M
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡118.9M
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡23.1M R58
 rule-providers:
   private:
     type: http

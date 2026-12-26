@@ -72,7 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡261.4M
+- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡136.1M
+  server: 77.247.111.25
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡116.2M
   server: germanyhetz.onlineblog.ir
   port: 443
   udp: true
@@ -81,19 +88,13 @@ proxies:
   tls: true
   servername: germanyhetz.onlineblog.ir
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: httpupgrade
   httpupgrade-opts:
     path: /
     headers:
-      Host: ''
-- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡124.1M
-  server: 77.247.111.25
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡96.5M
+      Host: germanyhetz.onlineblog.ir
+- name: 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡111.3M
   server: leviko-nl8616.shopingggg.ir
   port: 443
   udp: true
@@ -108,7 +109,7 @@ proxies:
     path: /
     headers:
       Host: germanyhetz.onlineblog.ir
-- name: 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡72.1M
+- name: 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡108.6M
   server: 2.27.243.120
   port: 443
   udp: true
@@ -117,14 +118,14 @@ proxies:
   tls: true
   servername: germanyhetz.onlineblog.ir
   skip-cert-verify: false
-  client-fingerprint: chrome
+  client-fingerprint: firefox
   network: httpupgrade
   httpupgrade-opts:
     path: /
     headers:
       Host: germanyhetz.onlineblog.ir
-- name: 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡39.4M R46
-  server: 84.75.64.193
+- name: 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡30.4M R46
+  server: 84.75.64.121
   port: 443
   udp: true
   type: vless
@@ -190,11 +191,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡261.4M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡124.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡96.5M
-  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡72.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡39.4M R46
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡136.1M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡116.2M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡111.3M
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡108.6M
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡30.4M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -294,11 +295,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡261.4M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡124.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡96.5M
-  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡72.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡39.4M R46
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡136.1M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡116.2M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡111.3M
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡108.6M
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡30.4M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -312,11 +313,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡261.4M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡124.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡96.5M
-  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡72.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡39.4M R46
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡136.1M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡116.2M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡111.3M
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡108.6M
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡30.4M R46
 rule-providers:
   private:
     type: http

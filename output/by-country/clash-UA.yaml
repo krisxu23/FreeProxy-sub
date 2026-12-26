@@ -72,20 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇦 乌克兰 (Ukraine) 01 ⚡133.1M
-  server: 217.12.210.29
-  port: 443
+- name: 🇺🇦 乌克兰 (Ukraine) 01 ⚡188.6M
+  server: 178.94.237.8
+  port: 1270
   udp: true
-  type: vless
-  uuid: ea536de8-b654-44f4-b5f4-64f21d4c74a4
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: J9jGr8C3jYAzAhv1gdV_W5TVwgSKvIJxJYhzNqG4c0I
-    short-id: 7c6ddbd9d5a814ad
-  servername: www.cloudflare.com
-  client-fingerprint: random
-- name: 🇺🇦 乌克兰 (Ukraine) 02 ⚡80.5M
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇦 乌克兰 (Ukraine) 02 ⚡183.7M
   server: 178.94.237.7
   port: 52014
   udp: true
@@ -98,14 +96,36 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇺🇦 乌克兰 (Ukraine) 03 ⚡76.9M
+- name: 🇺🇦 乌克兰 (Ukraine) 03 ⚡160.8M
+  server: 178.94.237.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇦 乌克兰 (Ukraine) 04 ⚡125.3M
   server: 178.94.237.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇦 乌克兰 (Ukraine) 04 ⚡75.8M
+- name: 🇺🇦 乌克兰 (Ukraine) 05 ⚡81.3M
+  server: 178.94.237.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇦 乌克兰 (Ukraine) 06 ⚡79.5M
   server: 178.94.237.16
   port: 52014
   udp: true
@@ -118,35 +138,13 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇺🇦 乌克兰 (Ukraine) 05 ⚡69.4M
-  server: 178.94.237.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇦 乌克兰 (Ukraine) 06 ⚡64.5M
+- name: 🇺🇦 乌克兰 (Ukraine) 07 ⚡69.6M
   server: 178.94.237.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇦 乌克兰 (Ukraine) 07 ⚡58.4M
-  server: 178.94.237.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -201,13 +199,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡133.1M
-  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡80.5M
-  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡76.9M
-  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡75.8M
-  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡69.4M
-  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡64.5M
-  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡58.4M
+  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡188.6M
+  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡183.7M
+  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡160.8M
+  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡125.3M
+  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡81.3M
+  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡79.5M
+  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡69.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -307,13 +305,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡133.1M
-  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡80.5M
-  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡76.9M
-  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡75.8M
-  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡69.4M
-  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡64.5M
-  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡58.4M
+  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡188.6M
+  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡183.7M
+  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡160.8M
+  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡125.3M
+  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡81.3M
+  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡79.5M
+  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡69.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -327,13 +325,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡133.1M
-  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡80.5M
-  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡76.9M
-  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡75.8M
-  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡69.4M
-  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡64.5M
-  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡58.4M
+  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡188.6M
+  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡183.7M
+  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡160.8M
+  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡125.3M
+  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡81.3M
+  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡79.5M
+  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡69.6M
 rule-providers:
   private:
     type: http
