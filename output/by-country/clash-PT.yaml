@@ -72,38 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡141.4M R45
-  server: 87.229.48.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇩 印尼 (Indonesia) 02 ⚡111.0M R45
-  server: 87.229.48.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇩 印尼 (Indonesia) 03 ⚡80.6M
-  server: 23.27.98.35
+- name: 🇵🇹 葡萄牙 (Portugal) 01 ⚡251.0M
+  server: 188.241.16.211
   port: 443
   udp: true
   type: vless
-  uuid: d50a4001-5263-4e79-be17-9a8e39aa2bcc
+  uuid: 9e5ca10a-8a82-4479-80de-c4f6045ff888
   flow: xtls-rprx-vision
   tls: true
-  servername: ins.burmy.xyz
-  skip-cert-verify: false
+  reality-opts:
+    public-key: LlFiL8hk33yWWUgW_mTrTizRE4VD4TQV8sKuRXiIYB4
+    short-id: 737ab3e088bc33c4
+  servername: www.ubuntu.com
   client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -159,9 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡141.4M R45
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡111.0M R45
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡80.6M
+  - 🇵🇹 葡萄牙 (Portugal) 01 ⚡251.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,9 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡141.4M R45
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡111.0M R45
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡80.6M
+  - 🇵🇹 葡萄牙 (Portugal) 01 ⚡251.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,9 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡141.4M R45
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡111.0M R45
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡80.6M
+  - 🇵🇹 葡萄牙 (Portugal) 01 ⚡251.0M
 rule-providers:
   private:
     type: http
