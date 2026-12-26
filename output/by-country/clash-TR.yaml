@@ -72,21 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 ⚡70.6M
-  server: 104.17.148.22
-  port: 8443
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡127.6M
+  server: 206.1.96.242
+  port: 4050
   udp: true
-  type: vless
-  uuid: 06f8e342-d637-490e-9cb4-f47e2a53563e
-  tls: true
-  servername: tr63.msi-tech.ir
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2084
-    headers:
-      Host: tr63.msi-tech.ir
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: H9vW7oL8UTevqoEvAZDf_iMhDY9QsleA
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡70.6M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡127.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -241,7 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡70.6M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡127.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,7 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡70.6M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡127.6M
 rule-providers:
   private:
     type: http

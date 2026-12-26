@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场) ⚡2271.2M
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡338.6M
   server: 157.254.25.6
   port: 11371
   udp: true
@@ -83,12 +83,12 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 02 (机场) ⚡662.6M R41
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡327.5M R41
   server: 107.172.5.109
   port: 37898
   udp: true
   type: vless
-  uuid: f51a3dac-64d6-4056-90a7-d71b78ac43ce
+  uuid: d3a90f71-baff-4f4e-91e2-847ee184448b
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
@@ -96,7 +96,7 @@ proxies:
     short-id: 4774952613d17244
   servername: docs.github.com
   client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 03 (机场) ⚡360.0M
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡311.7M
   server: 195.123.240.202
   port: 443
   udp: true
@@ -109,7 +109,7 @@ proxies:
     short-id: b62a206e928f79e5
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 04 (机场) ⚡311.0M
+- name: 🇺🇸 美国 (United States) 04 (机场) ⚡290.8M
   server: 157.254.25.8
   port: 1270
   udp: true
@@ -120,31 +120,14 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 05 (机场) ⚡301.4M R49
-  server: 38.91.101.196
-  port: 52014
+- name: 🇺🇸 美国 (United States) 05 (机场) ⚡136.1M R41
+  server: 38.91.100.240
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇺🇸 美国 (United States) 06 (机场) ⚡286.0M
-  server: 157.254.25.26
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 07 (机场) ⚡189.4M
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 06 (机场) ⚡134.7M
   server: 195.123.217.226
   port: 443
   udp: true
@@ -157,6 +140,17 @@ proxies:
     short-id: fbdbf5ffcf9db4f5
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 07 (机场) ⚡129.3M
+  server: 157.254.25.26
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -211,13 +205,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡2271.2M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡662.6M R41
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡360.0M
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡311.0M
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡301.4M R49
-  - 🇺🇸 美国 (United States) 06 (机场) ⚡286.0M
-  - 🇺🇸 美国 (United States) 07 (机场) ⚡189.4M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡338.6M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡327.5M R41
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡311.7M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡290.8M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡136.1M R41
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡134.7M
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡129.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -317,13 +311,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡2271.2M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡662.6M R41
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡360.0M
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡311.0M
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡301.4M R49
-  - 🇺🇸 美国 (United States) 06 (机场) ⚡286.0M
-  - 🇺🇸 美国 (United States) 07 (机场) ⚡189.4M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡338.6M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡327.5M R41
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡311.7M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡290.8M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡136.1M R41
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡134.7M
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡129.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -337,13 +331,13 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡2271.2M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡662.6M R41
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡360.0M
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡311.0M
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡301.4M R49
-  - 🇺🇸 美国 (United States) 06 (机场) ⚡286.0M
-  - 🇺🇸 美国 (United States) 07 (机场) ⚡189.4M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡338.6M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡327.5M R41
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡311.7M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡290.8M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡136.1M R41
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡134.7M
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡129.3M
 rule-providers:
   private:
     type: http
