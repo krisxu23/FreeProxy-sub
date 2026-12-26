@@ -6312,8 +6312,30 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     ensure_directories()
     setup_environment()
 
+    partial_shards = False
+    corrupt_shards = 0
+
+    def _write_run_status(status: str, reason: str = "", exported: int = 0, residential: int = 0):
+        try:
+            os.makedirs(OUTPUT_DIR, exist_ok=True)
+            with open(os.path.join(OUTPUT_DIR, "last_run_status.json"), "w", encoding="utf-8") as sf:
+                json.dump({
+                    "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                    "status": status,
+                    "reason": reason,
+                    "exported": exported,
+                    "residential": residential,
+                    "partial_shards": partial_shards,
+                    "corrupt_shards": corrupt_shards,
+                }, sf, ensure_ascii=False, indent=2)
+        except OSError:
+            pass
+
+    _write_run_status("running", "merge started")
+
     meta_path = os.path.join(shard_dir, "meta.json.gz")
     if not os.path.isfile(meta_path):
+        _write_run_status("aborted_missing_meta", f"缺少 prepare 元数据: {meta_path}")
         raise FileNotFoundError(f"缺少 prepare 元数据: {meta_path}")
     meta = _read_json_gz(meta_path)
     src_list = meta.get("sources") or []
@@ -6329,9 +6351,11 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     expected_shards = int(meta.get("shard_count") or 0)
     print(f"[*] 发现 {len(res_files)} 个分片结果文件 (期望 {expected_shards})")
     if not res_files:
+        _write_run_status("aborted_no_shards", "未发现任何分片结果文件")
         raise RuntimeError("未发现任何分片结果文件 — 中止合并并保留上次 output")
     partial_shards = expected_shards > 0 and len(res_files) < expected_shards
     if partial_shards and len(res_files) < max(1, int(expected_shards * MIN_SHARD_SUCCESS_RATIO)):
+        _write_run_status("aborted_missing_shards", f"分片严重残缺 ({len(res_files)}/{expected_shards})")
         raise RuntimeError(f"分片严重残缺 ({len(res_files)}/{expected_shards} < {MIN_SHARD_SUCCESS_RATIO:.0%}) — 中止合并并保留上次 output")
     if partial_shards:
         print(f"[!] 告警: 部分分片缺失 ({len(res_files)}/{expected_shards})，继续汇总并在报告中标注 partial_shards=true")
@@ -6383,6 +6407,7 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     FUNNEL_STATS["shards_merged"] = valid_shards
     FUNNEL_STATS["corrupt_shards"] = corrupt_shards
     if corrupt_shards and expected_shards > 0 and valid_shards < max(1, int(expected_shards * MIN_SHARD_SUCCESS_RATIO)):
+        _write_run_status("aborted_corrupt_shards", f"有效分片不足 ({valid_shards}/{expected_shards}, 损坏 {corrupt_shards})")
         raise RuntimeError(f"有效分片不足 ({valid_shards}/{expected_shards}, 损坏 {corrupt_shards}) — 中止合并并保留上次 output")
 
     print(f"[+] 分片汇总真活节点: {len(test_results)} (机场标记 {len(AIRPORT_RAW_URIS)} | 历史/ASN家宽预标 {len(RES_HINT_RAWS)} | 断流淘汰 {shard_stalled} | MITM {shard_mitm} | 二分回退 {agg_prefilter['batch_bisect_fallbacks']})")
@@ -6410,22 +6435,6 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             print(f"[+] 重复节点回填: +{backfilled} (精确指纹继承)")
         test_results = expanded
 
-    def _write_run_status(status: str, reason: str = "", exported: int = 0, residential: int = 0):
-        try:
-            os.makedirs(OUTPUT_DIR, exist_ok=True)
-            with open(os.path.join(OUTPUT_DIR, "last_run_status.json"), "w", encoding="utf-8") as sf:
-                json.dump({
-                    "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-                    "status": status,
-                    "reason": reason,
-                    "exported": exported,
-                    "residential": residential,
-                    "partial_shards": partial_shards,
-                    "corrupt_shards": corrupt_shards,
-                }, sf, ensure_ascii=False, indent=2)
-        except OSError:
-            pass
-
     if not test_results:
         _write_run_status("aborted_all_failed", "全部节点测活失败")
         raise RuntimeError("全部节点测活失败 — 保留上次 output")
@@ -6448,7 +6457,6 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
         _write_run_status("aborted_shrink_guard", shrink_msg, len(unique_nodes), len(residential))
         raise RuntimeError(f"反雪崩保护触发: {shrink_msg}")
     total, res, airport_cnt = export_all(unique_nodes, residential, non_residential)
-    _write_run_status("ok", "", total, res)
     save_filter_policy(OUTPUT_DIR, exported_count=total)
     FUNNEL_STATS["res_state_pool_size"] = update_residential_state(RESIDENTIAL_STATE_PATH, residential)
 
@@ -6475,9 +6483,11 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
 
     verify_errs = verify_output_artifacts(OUTPUT_DIR)
     if verify_errs:
+        _write_run_status("aborted_verify_failed", "; ".join(verify_errs[:3]), total, res)
         raise RuntimeError(f"产物一致性门禁失败 ({len(verify_errs)} 项): {verify_errs[:3]}")
     print("[+] 产物一致性门禁通过 ✅")
     update_readme(total, res, airport_cnt)
+    _write_run_status("ok", "", total, res)
 
     elapsed = time.time() - t_start
     by_type, by_proto, by_country = {}, {}, {}

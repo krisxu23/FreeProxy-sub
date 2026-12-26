@@ -252,7 +252,7 @@ def probe_direct_sub_url(url: str) -> bool:
         headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=12, context=utils.CTX) as resp:
+        with utils.safe_urlopen(req, timeout=12, context=utils.CTX) as resp:
             if resp.status != 200:
                 return False
             ui = (resp.headers.get("subscription-userinfo") or "").strip()
@@ -321,7 +321,7 @@ def follow_redirect(url: str, retry: int = 3) -> str:
 
     try:
         request = urllib.request.Request(url=url, headers=headers, method="GET")
-        response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
         return response.geturl()
     except Exception:
         time.sleep(random.randint(1, 3))
@@ -657,7 +657,7 @@ class BackendResolver:
             count += 1
             try:
                 request = urllib.request.Request(url=url, headers=utils.DEFAULT_HTTP_HEADERS, method="GET")
-                response = urllib.request.urlopen(request, timeout=6, context=utils.CTX)
+                response = utils.safe_urlopen(request, timeout=6, context=utils.CTX)
 
                 word = "" if not suffix else (suffix if suffix.startswith("/") else "/" + suffix)
                 if word and not utils.trim(response.geturl()).endswith(word):

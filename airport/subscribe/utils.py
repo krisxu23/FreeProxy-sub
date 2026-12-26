@@ -40,15 +40,27 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _build_safe_opener(proxy: str = "") -> urllib.request.OpenerDirector:
+def _build_safe_opener(proxy: str = "", context: ssl.SSLContext | None = None) -> urllib.request.OpenerDirector:
     handlers: list[urllib.request.BaseHandler] = [
-        urllib.request.HTTPSHandler(context=CTX),
+        urllib.request.HTTPSHandler(context=context or CTX),
         _SafeRedirectHandler(),
     ]
     if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
         ptype = "https" if proxy.startswith("https://") else "http"
         handlers.append(urllib.request.ProxyHandler({ptype: proxy}))
     return urllib.request.build_opener(*handlers)
+
+
+def safe_urlopen(
+    request_or_url: urllib.request.Request | str,
+    timeout: float = 10,
+    proxy: str = "",
+    context: ssl.SSLContext | None = None,
+):
+    target_url = request_or_url.full_url if isinstance(request_or_url, urllib.request.Request) else str(request_or_url)
+    if not is_safe_public_url(target_url):
+        raise urllib.error.URLError(f"SSRF blocked unsafe URL: {hide(target_url)}")
+    return _build_safe_opener(proxy=proxy, context=context).open(request_or_url, timeout=timeout)
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
@@ -445,10 +457,12 @@ def http_post(
     try:
         data = json.dumps(params).encode(encoding="UTF8")
         request = urllib.request.Request(url=url, data=data, headers=headers, method="POST")
+        if not is_safe_public_url(url=url):
+            raise urllib.error.URLError(f"SSRF blocked unsafe URL: {hide(url)}")
         if allow_redirects:
-            return urllib.request.urlopen(request, timeout=timeout, context=CTX)
+            return safe_urlopen(request, timeout=timeout, context=CTX)
 
-        opener = urllib.request.build_opener(NoRedirect)
+        opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=CTX), NoRedirect)
         return opener.open(request, timeout=timeout)
     except Exception:
         time.sleep(random.random())

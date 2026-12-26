@@ -117,7 +117,7 @@ def check_sub_health(url: str) -> tuple[bool, str]:
         headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=12, context=utils.CTX) as resp:
+        with utils.safe_urlopen(req, timeout=12, context=utils.CTX) as resp:
             if resp.status != 200:
                 return False, f"HTTP {resp.status}"
             ui = (resp.headers.get("subscription-userinfo") or "").strip()

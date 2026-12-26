@@ -128,7 +128,7 @@ def is_reachable(url: str, timeout: float = 5, retry: int = 2) -> bool:
     for attempt in range(retry):
         try:
             request = urllib.request.Request(url=url, headers=headers)
-            response = urllib.request.urlopen(request, timeout=timeout, context=utils.CTX)
+            response = utils.safe_urlopen(request, timeout=timeout, context=utils.CTX)
             try:
                 response.close()
             except Exception:
@@ -233,7 +233,7 @@ def check_status(
         headers = {"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"}
         request = urllib.request.Request(url=url, headers=headers)
         timeout = max(1.0, min(_VALIDATE_CONNECT_TIMEOUT, remaining))
-        response = urllib.request.urlopen(request, timeout=timeout, context=utils.CTX)
+        response = utils.safe_urlopen(request, timeout=timeout, context=utils.CTX)
         if response.getcode() != 200:
             return False, connectable
 

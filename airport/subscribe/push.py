@@ -80,7 +80,7 @@ class PushTo(object):
         try:
             request = urllib.request.Request(url=url, data=data, headers=headers, method=self.method)
             ssl_ctx = ssl.create_default_context()
-            response = urllib.request.urlopen(request, timeout=60, context=ssl_ctx)
+            response = utils.safe_urlopen(request, timeout=60, context=ssl_ctx)
             if self._is_success(response):
                 logger.info(f"[PushSuccess] push subscribes information to {self.name} successed, group=[{group}]")
                 return True

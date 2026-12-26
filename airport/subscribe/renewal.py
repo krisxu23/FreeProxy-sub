@@ -118,7 +118,7 @@ def login(
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
 
         cookies, authorization = "", ""
         if response.getcode() == 200:
@@ -151,7 +151,7 @@ def order(url: str, params: dict[str, object], headers: dict[str, str], retry: i
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
 
         trade_no = None
         if response.getcode() == 200:
@@ -173,7 +173,7 @@ def order(url: str, params: dict[str, object], headers: dict[str, str], retry: i
 def fetch(url: str, headers: dict[str, str], retry: int = 3) -> str:
     try:
         request = urllib.request.Request(url, headers=headers, method="GET")
-        response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
         if response.getcode() != 200:
             logger.info(response.read().decode("UTF8"))
             return None
@@ -205,7 +205,7 @@ def payment(
             data = json.dumps(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
 
         success = False
         if response.getcode() == 200:
@@ -252,7 +252,7 @@ def checkout(
             payload = urllib.parse.urlencode(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=payload, headers=headers, method="POST")
-        response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
 
         data = {}
         if response.getcode() == 200:
@@ -343,7 +343,7 @@ def close_ticket(
             data = json.dumps(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
 
         if response.getcode() == 200:
             content = response.read().decode("UTF8")
@@ -429,7 +429,7 @@ def submit_ticket(
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
 
         if response.getcode() == 200:
             content = response.read().decode("UTF8")

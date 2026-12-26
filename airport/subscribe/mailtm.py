@@ -137,7 +137,7 @@ class RootSh(TemporaryMail):
             count += 1
             try:
                 request = urllib.request.Request(url=self.api_address, headers=self.headers)
-                response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+                response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
                 content = response.read()
                 self.headers["Cookie"] = response.getheader("Set-Cookie")
                 try:
@@ -172,7 +172,7 @@ class RootSh(TemporaryMail):
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
 
-            response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+            response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             if response.getcode() == 200:
                 success = json.loads(response.read()).get("success", "false")
                 if success == "true":
@@ -206,7 +206,7 @@ class RootSh(TemporaryMail):
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
 
-            response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+            response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             if response.getcode() == 200:
                 data = json.loads(response.read())
                 success = data.get("success", "false")
@@ -255,7 +255,7 @@ class RootSh(TemporaryMail):
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
 
-            response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+            response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             if response.getcode() == 200:
                 success = json.loads(response.read()).get("success", "false")
                 return success == "true"
@@ -343,7 +343,7 @@ class SnapMail(TemporaryMail):
 
         # try:
         #     request = urllib.request.Request(url=url, headers=headers, method="DELETE")
-        #     response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+        #     response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
         #     status_code = response.getcode()
         #     return status_code == 204
         # except Exception:
@@ -460,7 +460,7 @@ class MailTM(TemporaryMail):
                         headers=headers,
                         method="POST",
                     )
-                    response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+                    response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             else:
                 request = urllib.request.Request(
                     url=f"{self.api_address}/{endpoint}",
@@ -468,7 +468,7 @@ class MailTM(TemporaryMail):
                     headers=headers,
                     method="POST",
                 )
-                response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+                response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             if not response or response.getcode() not in [200, 201]:
                 return {}
 
@@ -565,7 +565,7 @@ class MailTM(TemporaryMail):
                 headers=self.auth_headers,
                 method="DELETE",
             )
-            response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+            response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             status_code = response.getcode()
             return status_code == 204
         except Exception:
@@ -697,7 +697,7 @@ class Emailnator(TemporaryMail):
             count += 1
             try:
                 request = urllib.request.Request(url=self.api_address, headers=self.headers)
-                response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+                response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
 
                 cookies = response.getheader("Set-Cookie")
                 groups = re.findall("XSRF-TOKEN=(.+?);", cookies)
@@ -728,7 +728,7 @@ class Emailnator(TemporaryMail):
         try:
             data = bytes(json.dumps({"email": params}), "UTF8")
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
-            response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+            response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             if response.getcode() == 200:
                 content = response.read()
                 try:
@@ -792,7 +792,7 @@ class Emailnator(TemporaryMail):
         try:
             data = data = bytes(json.dumps(params), "UTF8")
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
-            response = urllib.request.urlopen(request, timeout=10, context=utils.CTX)
+            response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             content = ""
             if response.getcode() == 200:
                 content = response.read()
@@ -875,7 +875,7 @@ class MailDrop(TemporaryMail):
         payload = json.dumps({"query": query}).encode("utf8")
         headers = {"Content-Type": "application/json", "User-Agent": utils.USER_AGENT}
         req = urllib.request.Request(self.api_address, data=payload, headers=headers, method="POST")
-        with urllib.request.urlopen(req, timeout=10, context=utils.CTX) as resp:
+        with utils.safe_urlopen(req, timeout=10, context=utils.CTX) as resp:
             return json.loads(resp.read().decode("utf8", errors="ignore"))
 
     def get_account(self) -> Account:

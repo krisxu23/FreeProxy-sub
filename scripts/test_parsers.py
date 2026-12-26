@@ -649,6 +649,8 @@ def run_test():
                 seen_merged["n"] = len(results)
                 return [], [], []
             with _patch.object(mv, "setup_environment", return_value=None), \
+                 _patch.object(mv, "OUTPUT_DIR", os.path.join(td, "out")), \
+                 _patch.object(mv, "RESIDENTIAL_STATE_PATH", os.path.join(td, "out", "residential_state.json")), \
                  _patch.object(mv, "chain_retest", side_effect=lambda r: r), \
                  _patch.object(mv, "classify_and_export", side_effect=_fake_cls):
                 aborted = False
@@ -657,6 +659,8 @@ def run_test():
                 except RuntimeError as _re_msg:
                     aborted = "无存活节点" in str(_re_msg)
                 assert aborted is True, "empty classify must abort loudly"
+            st_p = os.path.join(td, "out", "last_run_status.json")
+            assert os.path.isfile(st_p) and _json.load(open(st_p, encoding="utf-8"))["status"] == "aborted_no_alive"
             assert seen_merged["n"] == 3, f"expected 2 alive + 1 backfilled dup = 3, got {seen_merged['n']}"
 
         # classify_and_export reuses shard-computed IPPure & speed results without re-probing
@@ -899,6 +903,16 @@ def run_test():
         assert "scripts/requirements.txt" in sm_txt and "-r requirements.txt" not in sm_txt and "rebase --abort" in sm_txt
         up_txt = open(os.path.join(repo_root, ".github/workflows/update.yml"), encoding="utf-8").read()
         assert "rebase --abort" in up_txt and "git merge --no-edit" not in up_txt and "PUSHED=1" in up_txt
+        assert "':!output/last_run_status.json'" in up_txt and "output/last_run_status.json" in up_txt
+        for dirpath, _, fnames in os.walk(os.path.join(repo_root, "airport", "subscribe")):
+            for fn in fnames:
+                if not fn.endswith(".py"):
+                    continue
+                for line in open(os.path.join(dirpath, fn), encoding="utf-8"):
+                    stripped = line.lstrip()
+                    if stripped.startswith("#"):
+                        continue
+                    assert "urllib.request.urlopen(" not in line, f"raw urlopen left in {fn}: {stripped[:80]}"
 
         # 6) airport.yml + GitHubService.cs 镜像收敛 + main_v2 重定向与真取消预算
         ay_txt = open(os.path.join(repo_root, ".github/workflows/airport.yml"), encoding="utf-8").read()
