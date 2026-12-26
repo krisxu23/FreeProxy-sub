@@ -72,56 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡197.3M
-  server: 77.247.111.25
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡190.8M R40
-  server: 158.173.197.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡111.5M
-  server: 2.27.243.120
-  port: 443
-  udp: true
-  type: vless
-  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
-  tls: true
-  servername: germanyhetz.onlineblog.ir
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: httpupgrade
-  httpupgrade-opts:
-    path: /
-    headers:
-      Host: ''
-- name: 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡107.1M
-  server: germanyhetz.onlineblog.ir
-  port: 443
-  udp: true
-  type: vless
-  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
-  tls: true
-  servername: germanyhetz.onlineblog.ir
-  skip-cert-verify: false
-  network: httpupgrade
-  httpupgrade-opts:
-    path: /
-    headers:
-      Host: ''
-- name: 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡88.9M
+- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡266.4M
   server: leviko-nl8616.shopingggg.ir
   port: 443
   udp: true
@@ -136,32 +87,56 @@ proxies:
     path: /
     headers:
       Host: ''
-- name: 🇪🇪 爱沙尼亚 (Estonia) 06 ⚡51.8M R46
-  server: 84.75.64.193
+- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡264.9M
+  server: germanyhetz.onlineblog.ir
   port: 443
   udp: true
   type: vless
-  uuid: 2fdf0aa3-2133-471b-a20e-c1abcf3fee74
-  flow: xtls-rprx-vision
+  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
   tls: true
-  reality-opts:
-    public-key: O8AF53e8IMV5TKnIzohgInkW5CD0bRCQnyXhmZUiJyk
-    short-id: 4d74686c4207cc92
-  servername: 652d3et.ee5.h1clayd.shop
-  client-fingerprint: random
-- name: 🇪🇪 爱沙尼亚 (Estonia) 07 ⚡21.5M R46
-  server: 652d3et.ee5.h1clayd.shop
-  port: 443
-  udp: true
-  type: vless
-  uuid: 2fdf0aa3-2133-471b-a20e-c1abcf3fee74
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: O8AF53e8IMV5TKnIzohgInkW5CD0bRCQnyXhmZUiJyk
-    short-id: 4d74686c4207cc92
-  servername: 652d3et.ee5.h1clayd.shop
+  servername: germanyhetz.onlineblog.ir
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: httpupgrade
+  httpupgrade-opts:
+    path: /
+    headers:
+      Host: ''
+- name: 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡261.6M
+  server: 2.27.243.120
+  port: 443
+  udp: true
+  type: vless
+  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
+  tls: true
+  servername: germanyhetz.onlineblog.ir
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: httpupgrade
+  httpupgrade-opts:
+    path: /
+    headers:
+      Host: germanyhetz.onlineblog.ir
+- name: 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡155.8M
+  server: 77.247.111.25
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡55.5M R46
+  server: 84.75.64.121
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2fdf0aa3-2133-471b-a20e-c1abcf3fee74
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: O8AF53e8IMV5TKnIzohgInkW5CD0bRCQnyXhmZUiJyk
+    short-id: 4d74686c4207cc92
+  servername: 652d3et.ee5.h1clayd.shop
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -216,13 +191,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡197.3M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡190.8M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡111.5M
-  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡107.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡88.9M
-  - 🇪🇪 爱沙尼亚 (Estonia) 06 ⚡51.8M R46
-  - 🇪🇪 爱沙尼亚 (Estonia) 07 ⚡21.5M R46
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡266.4M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡264.9M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡261.6M
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡155.8M
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡55.5M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -322,13 +295,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡197.3M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡190.8M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡111.5M
-  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡107.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡88.9M
-  - 🇪🇪 爱沙尼亚 (Estonia) 06 ⚡51.8M R46
-  - 🇪🇪 爱沙尼亚 (Estonia) 07 ⚡21.5M R46
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡266.4M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡264.9M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡261.6M
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡155.8M
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡55.5M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -342,13 +313,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡197.3M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡190.8M R40
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡111.5M
-  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡107.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡88.9M
-  - 🇪🇪 爱沙尼亚 (Estonia) 06 ⚡51.8M R46
-  - 🇪🇪 爱沙尼亚 (Estonia) 07 ⚡21.5M R46
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡266.4M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡264.9M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡261.6M
+  - 🇪🇪 爱沙尼亚 (Estonia) 04 ⚡155.8M
+  - 🇪🇪 爱沙尼亚 (Estonia) 05 ⚡55.5M R46
 rule-providers:
   private:
     type: http
