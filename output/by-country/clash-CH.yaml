@@ -72,14 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡194.5M R53
-  server: 23.166.88.35
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡92.5M
+  server: 149.50.214.4
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡194.4M R42
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡72.5M R47
+  server: 149.50.214.2
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡70.6M R42
   server: 149.50.214.5
   port: 52014
   udp: true
@@ -91,43 +98,26 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡189.9M R42
+  client-fingerprint: firefox
+- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡52.4M R42
   server: 149.50.214.5
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡178.8M
-  server: 188.164.248.143
+- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡40.6M R44
+  server: 79.182.72.14
   port: 443
   udp: true
   type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  uuid: 891f0db1-7a8c-40b5-9c47-39f540e12c64
   tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡140.4M
-  server: 149.50.214.4
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡118.3M R47
-  server: 149.50.214.2
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  reality-opts:
+    public-key: ndzG-2RYd6SzaNQwok_pua1ZRvHooxdrXXF7x2cEoWs
+    short-id: ae8143e4b336a2cf
+  servername: db55a1t.ch3.dunmore.icu
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -182,12 +172,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡194.5M R53
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡194.4M R42
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡189.9M R42
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡178.8M
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡140.4M
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡118.3M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡92.5M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡72.5M R47
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡70.6M R42
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡52.4M R42
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡40.6M R44
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -287,12 +276,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡194.5M R53
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡194.4M R42
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡189.9M R42
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡178.8M
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡140.4M
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡118.3M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡92.5M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡72.5M R47
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡70.6M R42
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡52.4M R42
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡40.6M R44
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -306,12 +294,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡194.5M R53
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡194.4M R42
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡189.9M R42
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡178.8M
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡140.4M
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡118.3M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡92.5M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡72.5M R47
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡70.6M R42
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡52.4M R42
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡40.6M R44
 rule-providers:
   private:
     type: http

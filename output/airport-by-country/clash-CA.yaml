@@ -72,51 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡292.4M R64
-  server: 178.93.212.150
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡172.6M R62
-  server: 178.93.212.141
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡163.6M R66
-  server: 178.93.212.98
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 04 (机场) ⚡162.4M R64
-  server: 178.93.212.152
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 05 (机场) ⚡159.2M R59
+- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡487.2M R59
   server: 178.93.212.224
   port: 1270
   udp: true
@@ -127,6 +83,65 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡387.5M R62
+  server: 178.93.212.141
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡270.5M R64
+  server: 178.93.212.152
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 04 (机场) ⚡242.5M R66
+  server: 178.93.212.98
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 05 (机场) ⚡155.1M R64
+  server: 178.93.212.150
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 06 (机场) ⚡118.1M R49
+  server: 188.164.248.18
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -181,11 +196,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡292.4M R64
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡172.6M R62
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡163.6M R66
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡162.4M R64
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡159.2M R59
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡487.2M R59
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡387.5M R62
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡270.5M R64
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡242.5M R66
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡155.1M R64
+  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡118.1M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -285,11 +301,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡292.4M R64
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡172.6M R62
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡163.6M R66
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡162.4M R64
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡159.2M R59
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡487.2M R59
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡387.5M R62
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡270.5M R64
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡242.5M R66
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡155.1M R64
+  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡118.1M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -303,11 +320,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡292.4M R64
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡172.6M R62
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡163.6M R66
-  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡162.4M R64
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡159.2M R59
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡487.2M R59
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡387.5M R62
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡270.5M R64
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡242.5M R66
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡155.1M R64
+  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡118.1M R49
 rule-providers:
   private:
     type: http

@@ -72,21 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇮 芬兰 (Finland) 01 (机场) ⚡74.0M
-  server: 82.41.162.246
-  port: 443
+- name: 🇿🇦 南非 (South Africa) 01 ⚡94.5M
+  server: 102.209.116.7
+  port: 19999
   udp: true
-  type: vless
-  uuid: 6ef0be70-f97a-449e-8172-3e7b81b65747
-  tls: true
-  reality-opts:
-    public-key: McJlRg7CqztfclP5SO-VabRSImxBhLl7SqY6IBmlIHk
-    short-id: 0962c67e1369530c
-  servername: de09b2g.fi-p2.safetunn.shop
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: f2f5fad2c5c2
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡74.0M
+  - 🇿🇦 南非 (South Africa) 01 ⚡94.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -241,7 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡74.0M
+  - 🇿🇦 南非 (South Africa) 01 ⚡94.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,7 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡74.0M
+  - 🇿🇦 南非 (South Africa) 01 ⚡94.5M
 rule-providers:
   private:
     type: http

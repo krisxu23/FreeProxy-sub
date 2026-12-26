@@ -72,32 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇹 立陶宛 (Lithuania) 01 ⚡230.6M R45
-  server: 87.86.208.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇱🇹 立陶宛 (Lithuania) 02 ⚡117.8M
-  server: 157.22.192.234
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡178.1M R40
+  server: trn33.mobileemdad.top
   port: 443
   udp: true
   type: vless
-  uuid: d96d4e3a-a2ff-4f63-979e-632b79d16fcb
+  uuid: fe876520-8b52-4e60-b7be-3b41fb2e4c9f
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 0QKHNeUlTml7kO4c7nGYQTs8za2_lG1S4m3aRcR0yWg
-    short-id: 14b06766e0c1d3b2
-  servername: www.lamoda.ru
-  client-fingerprint: chrome
+    public-key: PjR-SM4fOm2fY4mTqWoqZDRyxontvpailM0gBqUxlUQ
+    short-id: 9ed2fa
+  servername: delivery.mp.microsoft.com
+  client-fingerprint: ios
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -152,8 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡230.6M R45
-  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡117.8M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡178.1M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,8 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡230.6M R45
-  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡117.8M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡178.1M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,8 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡230.6M R45
-  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡117.8M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡178.1M R40
 rule-providers:
   private:
     type: http

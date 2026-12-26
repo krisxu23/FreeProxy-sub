@@ -72,34 +72,17 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
-  server: k9-85j.pages.dev
-  port: 443
+- name: 🇮🇱 以色列 (Israel) 01 (家宽·GPT⁺) ⚡30.6M
+  server: 178.83.114.24
+  port: 11371
   udp: true
-  type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: K9-85J.paGEs.Dev
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: randomized
-  network: ws
-  ws-opts:
-    path: /1WWzkWgNslKTcceU?ed=2560
-- name: 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
-  tls: true
-  servername: k9-85j.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: k9-85j.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -157,8 +140,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
-  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT⁺) ⚡30.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,8 +243,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
-  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT⁺) ⚡30.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -276,8 +257,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
-  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT⁺) ⚡30.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -287,8 +267,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
-  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT⁺) ⚡30.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -302,8 +281,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡133.2M
-  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT⁺+Gemini) ⚡82.5M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT⁺) ⚡30.6M
 rule-providers:
   private:
     type: http
