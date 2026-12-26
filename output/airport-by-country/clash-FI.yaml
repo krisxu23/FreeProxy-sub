@@ -72,19 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇹 立陶宛 (Lithuania) 01 ⚡115.9M
-  server: 157.22.192.234
+- name: 🇫🇮 芬兰 (Finland) 01 (机场) ⚡76.8M
+  server: 82.41.162.246
   port: 443
   udp: true
   type: vless
-  uuid: d96d4e3a-a2ff-4f63-979e-632b79d16fcb
-  flow: xtls-rprx-vision
+  uuid: 6ef0be70-f97a-449e-8172-3e7b81b65747
   tls: true
   reality-opts:
-    public-key: 0QKHNeUlTml7kO4c7nGYQTs8za2_lG1S4m3aRcR0yWg
-    short-id: 14b06766e0c1d3b2
-  servername: www.lamoda.ru
-  client-fingerprint: edge
+    public-key: McJlRg7CqztfclP5SO-VabRSImxBhLl7SqY6IBmlIHk
+    short-id: 0962c67e1369530c
+  servername: de09b2g.fi-p2.safetunn.shop
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: f2f5fad2c5c2
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡115.9M
+  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡76.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +241,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡115.9M
+  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡76.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +255,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡115.9M
+  - 🇫🇮 芬兰 (Finland) 01 (机场) ⚡76.8M
 rule-providers:
   private:
     type: http

@@ -72,18 +72,15 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡96.6M
-  server: se-video.lalibobi.online
+- name: 🇸🇨 塞舌尔 (Seychelles) 01 ⚡182.5M
+  server: n778.webasterix.com
   port: 443
   udp: true
   type: vless
-  uuid: 7e0bf8a1-f160-419a-bdb9-a6d3fd6431fa
-  flow: xtls-rprx-vision
+  uuid: c5149fb1-c873-426a-86ba-3f1bea8fa06d
   tls: true
-  reality-opts:
-    public-key: W8IUMiPdyrKVUcz4GPA6FHCOpZvYKcosQEC43nOXAic
-    short-id: 6cd06c49787c4a35
-  servername: se-video.lalibobi.online
+  servername: game778.nitecore-apps.com
+  skip-cert-verify: false
   client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -118,8 +115,6 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -131,7 +126,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -142,7 +136,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡96.6M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡182.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -167,7 +161,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -197,7 +190,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -221,7 +213,6 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -241,35 +232,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡96.6M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡96.6M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡96.6M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡182.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +250,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇪 瑞典 (Sweden) 01 (家宽·原生·GPT⁺+Gemini) ⚡96.6M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡182.5M
 rule-providers:
   private:
     type: http

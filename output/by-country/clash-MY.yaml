@@ -72,7 +72,52 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡31.5M R54
+- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡439.7M
+  server: 188.114.97.3
+  port: 2083
+  udp: true
+  type: vless
+  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
+  tls: true
+  servername: newwk1.f1w.de5.net
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /?ed=2560
+    headers:
+      Host: newwk1.f1w.de5.net
+- name: 🇲🇾 马来西亚 (Malaysia) 02 ⚡155.4M
+  server: 104.26.12.31
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  tls: true
+  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2560
+    headers:
+      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
+- name: 🇲🇾 马来西亚 (Malaysia) 03 ⚡130.7M
+  server: 172.64.154.211
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  tls: true
+  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: ?ed=2560
+    headers:
+      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
+- name: 🇲🇾 马来西亚 (Malaysia) 04 ⚡30.5M R54
   server: 152.233.3.33
   port: 19999
   udp: true
@@ -133,7 +178,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡31.5M R54
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡439.7M
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡155.4M
+  - 🇲🇾 马来西亚 (Malaysia) 03 ⚡130.7M
+  - 🇲🇾 马来西亚 (Malaysia) 04 ⚡30.5M R54
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +281,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡31.5M R54
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡439.7M
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡155.4M
+  - 🇲🇾 马来西亚 (Malaysia) 03 ⚡130.7M
+  - 🇲🇾 马来西亚 (Malaysia) 04 ⚡30.5M R54
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +298,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡31.5M R54
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡439.7M
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡155.4M
+  - 🇲🇾 马来西亚 (Malaysia) 03 ⚡130.7M
+  - 🇲🇾 马来西亚 (Malaysia) 04 ⚡30.5M R54
 rule-providers:
   private:
     type: http

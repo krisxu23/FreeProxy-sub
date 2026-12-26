@@ -72,21 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡65.5M
-  server: 162.159.152.81
-  port: 443
+- name: 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡305.7M
+  server: dry-snow-82af.xncncnxnnsnz.workers.dev
+  port: 8443
   udp: true
   type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
   tls: true
-  servername: xx.jimobenpao.com
+  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /
+    path: /?ed=2560
     headers:
-      Host: xx.jimobenpao.com
+      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -120,8 +119,10 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 新加坡
-  - 新加坡-自动选择
+  - 家宽节点
+  - 家宽节点-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -131,7 +132,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 新加坡
+  - 家宽节点
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -141,7 +143,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡65.5M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡305.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -166,7 +168,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 新加坡
+  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -195,7 +198,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 新加坡
+  - 家宽节点
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -218,7 +222,8 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 新加坡
+  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,11 +242,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 新加坡
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
-  - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡65.5M
+  - 家宽节点-自动选择
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡305.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,9 +258,33 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 新加坡-自动选择
+  name: 家宽节点-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡65.5M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡305.7M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  proxies:
+  - 其他节点-自动选择
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡305.7M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 其他节点-自动选择
+  proxies:
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡305.7M
 rule-providers:
   private:
     type: http
