@@ -72,14 +72,31 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇽 墨西哥 (Mexico) 01 ⚡463.5M
-  server: 178.93.231.18
-  port: 19999
+- name: 🇲🇽 墨西哥 (Mexico) 01 ⚡467.8M
+  server: 178.93.231.6
+  port: 11371
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇲🇽 墨西哥 (Mexico) 02 ⚡458.0M R47
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 02 ⚡458.7M
+  server: 178.93.231.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇲🇽 墨西哥 (Mexico) 03 ⚡456.5M R47
   server: 151.242.20.7
   port: 52014
   udp: true
@@ -92,14 +109,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇲🇽 墨西哥 (Mexico) 03 ⚡386.5M R47
-  server: 151.242.20.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇲🇽 墨西哥 (Mexico) 04 ⚡352.3M
+- name: 🇲🇽 墨西哥 (Mexico) 04 ⚡448.5M
   server: 178.93.231.16
   port: 52014
   udp: true
@@ -112,95 +122,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇲🇽 墨西哥 (Mexico) 05 ⚡312.0M R47
-  server: 151.242.20.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 06 ⚡283.5M R47
-  server: 151.242.20.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 07 ⚡240.1M
-  server: 178.93.231.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 08 ⚡192.0M R52
-  server: 151.242.20.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 09 ⚡191.6M R52
-  server: 151.242.20.24
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 10 ⚡174.5M
-  server: 178.93.231.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 11 ⚡173.6M
-  server: 178.93.231.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 12 (机场) ⚡164.2M R52
-  server: 151.242.20.26
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 13 ⚡161.6M R52
+- name: 🇲🇽 墨西哥 (Mexico) 05 ⚡422.9M R52
   server: 151.242.20.16
   port: 52014
   udp: true
@@ -213,27 +135,119 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇲🇽 墨西哥 (Mexico) 14 ⚡160.3M
-  server: 178.93.231.7
-  port: 52014
+- name: 🇲🇽 墨西哥 (Mexico) 06 ⚡404.1M
+  server: 178.93.231.9
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇲🇽 墨西哥 (Mexico) 07 ⚡373.0M
+  server: 178.93.231.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇲🇽 墨西哥 (Mexico) 15 ⚡158.6M R52
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 08 ⚡362.5M R52
   server: 151.242.20.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇲🇽 墨西哥 (Mexico) 16 ⚡156.3M R52
+- name: 🇲🇽 墨西哥 (Mexico) 09 ⚡355.9M
+  server: 178.93.231.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇲🇽 墨西哥 (Mexico) 10 ⚡349.0M R47
+  server: 151.242.20.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇲🇽 墨西哥 (Mexico) 11 ⚡346.4M R52
+  server: 151.242.20.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 12 ⚡287.3M
+  server: 178.93.231.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 13 ⚡283.8M R52
+  server: 151.242.20.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 14 ⚡216.6M R47
+  server: 151.242.20.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 15 ⚡213.6M R52
+  server: 151.242.20.27
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇲🇽 墨西哥 (Mexico) 16 ⚡210.2M R52
+  server: 151.242.20.24
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 17 (机场) ⚡207.4M R52
+  server: 151.242.20.26
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 18 ⚡157.2M R52
   server: 151.242.20.25
   port: 52014
   udp: true
@@ -245,32 +259,7 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇲🇽 墨西哥 (Mexico) 17 ⚡148.7M
-  server: 178.93.231.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇲🇽 墨西哥 (Mexico) 18 ⚡116.4M R52
-  server: 151.242.20.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 19 ⚡110.2M R52
-  server: 151.242.20.27
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -325,25 +314,24 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇽 墨西哥 (Mexico) 01 ⚡463.5M
-  - 🇲🇽 墨西哥 (Mexico) 02 ⚡458.0M R47
-  - 🇲🇽 墨西哥 (Mexico) 03 ⚡386.5M R47
-  - 🇲🇽 墨西哥 (Mexico) 04 ⚡352.3M
-  - 🇲🇽 墨西哥 (Mexico) 05 ⚡312.0M R47
-  - 🇲🇽 墨西哥 (Mexico) 06 ⚡283.5M R47
-  - 🇲🇽 墨西哥 (Mexico) 07 ⚡240.1M
-  - 🇲🇽 墨西哥 (Mexico) 08 ⚡192.0M R52
-  - 🇲🇽 墨西哥 (Mexico) 09 ⚡191.6M R52
-  - 🇲🇽 墨西哥 (Mexico) 10 ⚡174.5M
-  - 🇲🇽 墨西哥 (Mexico) 11 ⚡173.6M
-  - 🇲🇽 墨西哥 (Mexico) 12 (机场) ⚡164.2M R52
-  - 🇲🇽 墨西哥 (Mexico) 13 ⚡161.6M R52
-  - 🇲🇽 墨西哥 (Mexico) 14 ⚡160.3M
-  - 🇲🇽 墨西哥 (Mexico) 15 ⚡158.6M R52
-  - 🇲🇽 墨西哥 (Mexico) 16 ⚡156.3M R52
-  - 🇲🇽 墨西哥 (Mexico) 17 ⚡148.7M
-  - 🇲🇽 墨西哥 (Mexico) 18 ⚡116.4M R52
-  - 🇲🇽 墨西哥 (Mexico) 19 ⚡110.2M R52
+  - 🇲🇽 墨西哥 (Mexico) 01 ⚡467.8M
+  - 🇲🇽 墨西哥 (Mexico) 02 ⚡458.7M
+  - 🇲🇽 墨西哥 (Mexico) 03 ⚡456.5M R47
+  - 🇲🇽 墨西哥 (Mexico) 04 ⚡448.5M
+  - 🇲🇽 墨西哥 (Mexico) 05 ⚡422.9M R52
+  - 🇲🇽 墨西哥 (Mexico) 06 ⚡404.1M
+  - 🇲🇽 墨西哥 (Mexico) 07 ⚡373.0M
+  - 🇲🇽 墨西哥 (Mexico) 08 ⚡362.5M R52
+  - 🇲🇽 墨西哥 (Mexico) 09 ⚡355.9M
+  - 🇲🇽 墨西哥 (Mexico) 10 ⚡349.0M R47
+  - 🇲🇽 墨西哥 (Mexico) 11 ⚡346.4M R52
+  - 🇲🇽 墨西哥 (Mexico) 12 ⚡287.3M
+  - 🇲🇽 墨西哥 (Mexico) 13 ⚡283.8M R52
+  - 🇲🇽 墨西哥 (Mexico) 14 ⚡216.6M R47
+  - 🇲🇽 墨西哥 (Mexico) 15 ⚡213.6M R52
+  - 🇲🇽 墨西哥 (Mexico) 16 ⚡210.2M R52
+  - 🇲🇽 墨西哥 (Mexico) 17 (机场) ⚡207.4M R52
+  - 🇲🇽 墨西哥 (Mexico) 18 ⚡157.2M R52
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -443,25 +431,24 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇽 墨西哥 (Mexico) 01 ⚡463.5M
-  - 🇲🇽 墨西哥 (Mexico) 02 ⚡458.0M R47
-  - 🇲🇽 墨西哥 (Mexico) 03 ⚡386.5M R47
-  - 🇲🇽 墨西哥 (Mexico) 04 ⚡352.3M
-  - 🇲🇽 墨西哥 (Mexico) 05 ⚡312.0M R47
-  - 🇲🇽 墨西哥 (Mexico) 06 ⚡283.5M R47
-  - 🇲🇽 墨西哥 (Mexico) 07 ⚡240.1M
-  - 🇲🇽 墨西哥 (Mexico) 08 ⚡192.0M R52
-  - 🇲🇽 墨西哥 (Mexico) 09 ⚡191.6M R52
-  - 🇲🇽 墨西哥 (Mexico) 10 ⚡174.5M
-  - 🇲🇽 墨西哥 (Mexico) 11 ⚡173.6M
-  - 🇲🇽 墨西哥 (Mexico) 12 (机场) ⚡164.2M R52
-  - 🇲🇽 墨西哥 (Mexico) 13 ⚡161.6M R52
-  - 🇲🇽 墨西哥 (Mexico) 14 ⚡160.3M
-  - 🇲🇽 墨西哥 (Mexico) 15 ⚡158.6M R52
-  - 🇲🇽 墨西哥 (Mexico) 16 ⚡156.3M R52
-  - 🇲🇽 墨西哥 (Mexico) 17 ⚡148.7M
-  - 🇲🇽 墨西哥 (Mexico) 18 ⚡116.4M R52
-  - 🇲🇽 墨西哥 (Mexico) 19 ⚡110.2M R52
+  - 🇲🇽 墨西哥 (Mexico) 01 ⚡467.8M
+  - 🇲🇽 墨西哥 (Mexico) 02 ⚡458.7M
+  - 🇲🇽 墨西哥 (Mexico) 03 ⚡456.5M R47
+  - 🇲🇽 墨西哥 (Mexico) 04 ⚡448.5M
+  - 🇲🇽 墨西哥 (Mexico) 05 ⚡422.9M R52
+  - 🇲🇽 墨西哥 (Mexico) 06 ⚡404.1M
+  - 🇲🇽 墨西哥 (Mexico) 07 ⚡373.0M
+  - 🇲🇽 墨西哥 (Mexico) 08 ⚡362.5M R52
+  - 🇲🇽 墨西哥 (Mexico) 09 ⚡355.9M
+  - 🇲🇽 墨西哥 (Mexico) 10 ⚡349.0M R47
+  - 🇲🇽 墨西哥 (Mexico) 11 ⚡346.4M R52
+  - 🇲🇽 墨西哥 (Mexico) 12 ⚡287.3M
+  - 🇲🇽 墨西哥 (Mexico) 13 ⚡283.8M R52
+  - 🇲🇽 墨西哥 (Mexico) 14 ⚡216.6M R47
+  - 🇲🇽 墨西哥 (Mexico) 15 ⚡213.6M R52
+  - 🇲🇽 墨西哥 (Mexico) 16 ⚡210.2M R52
+  - 🇲🇽 墨西哥 (Mexico) 17 (机场) ⚡207.4M R52
+  - 🇲🇽 墨西哥 (Mexico) 18 ⚡157.2M R52
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -475,25 +462,24 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇽 墨西哥 (Mexico) 01 ⚡463.5M
-  - 🇲🇽 墨西哥 (Mexico) 02 ⚡458.0M R47
-  - 🇲🇽 墨西哥 (Mexico) 03 ⚡386.5M R47
-  - 🇲🇽 墨西哥 (Mexico) 04 ⚡352.3M
-  - 🇲🇽 墨西哥 (Mexico) 05 ⚡312.0M R47
-  - 🇲🇽 墨西哥 (Mexico) 06 ⚡283.5M R47
-  - 🇲🇽 墨西哥 (Mexico) 07 ⚡240.1M
-  - 🇲🇽 墨西哥 (Mexico) 08 ⚡192.0M R52
-  - 🇲🇽 墨西哥 (Mexico) 09 ⚡191.6M R52
-  - 🇲🇽 墨西哥 (Mexico) 10 ⚡174.5M
-  - 🇲🇽 墨西哥 (Mexico) 11 ⚡173.6M
-  - 🇲🇽 墨西哥 (Mexico) 12 (机场) ⚡164.2M R52
-  - 🇲🇽 墨西哥 (Mexico) 13 ⚡161.6M R52
-  - 🇲🇽 墨西哥 (Mexico) 14 ⚡160.3M
-  - 🇲🇽 墨西哥 (Mexico) 15 ⚡158.6M R52
-  - 🇲🇽 墨西哥 (Mexico) 16 ⚡156.3M R52
-  - 🇲🇽 墨西哥 (Mexico) 17 ⚡148.7M
-  - 🇲🇽 墨西哥 (Mexico) 18 ⚡116.4M R52
-  - 🇲🇽 墨西哥 (Mexico) 19 ⚡110.2M R52
+  - 🇲🇽 墨西哥 (Mexico) 01 ⚡467.8M
+  - 🇲🇽 墨西哥 (Mexico) 02 ⚡458.7M
+  - 🇲🇽 墨西哥 (Mexico) 03 ⚡456.5M R47
+  - 🇲🇽 墨西哥 (Mexico) 04 ⚡448.5M
+  - 🇲🇽 墨西哥 (Mexico) 05 ⚡422.9M R52
+  - 🇲🇽 墨西哥 (Mexico) 06 ⚡404.1M
+  - 🇲🇽 墨西哥 (Mexico) 07 ⚡373.0M
+  - 🇲🇽 墨西哥 (Mexico) 08 ⚡362.5M R52
+  - 🇲🇽 墨西哥 (Mexico) 09 ⚡355.9M
+  - 🇲🇽 墨西哥 (Mexico) 10 ⚡349.0M R47
+  - 🇲🇽 墨西哥 (Mexico) 11 ⚡346.4M R52
+  - 🇲🇽 墨西哥 (Mexico) 12 ⚡287.3M
+  - 🇲🇽 墨西哥 (Mexico) 13 ⚡283.8M R52
+  - 🇲🇽 墨西哥 (Mexico) 14 ⚡216.6M R47
+  - 🇲🇽 墨西哥 (Mexico) 15 ⚡213.6M R52
+  - 🇲🇽 墨西哥 (Mexico) 16 ⚡210.2M R52
+  - 🇲🇽 墨西哥 (Mexico) 17 (机场) ⚡207.4M R52
+  - 🇲🇽 墨西哥 (Mexico) 18 ⚡157.2M R52
 rule-providers:
   private:
     type: http
