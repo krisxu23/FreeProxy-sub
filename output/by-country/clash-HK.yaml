@@ -72,18 +72,46 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡136.4M
-  server: 185.95.231.156
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡251.8M R46
+  server: 104.18.196.199
   port: 443
   udp: true
   type: vless
-  uuid: 1f8cf47a-b66a-4916-979f-26edfcf44eea
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡54.5M R46
+  server: 104.25.126.144
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡29.3M
+  server: 154.64.249.76
+  port: 443
+  udp: true
+  type: vless
+  uuid: 906814df-0fa2-4c20-b061-d5c1a2131bdb
   flow: xtls-rprx-vision
   tls: true
-  reality-opts:
-    public-key: 8eXftARun6KH38UZhuqIfPR1VF2DLS9RMBZEnF5k6To
-    short-id: a3a578ab
-  servername: www.apple.com
+  servername: liangyan.top
+  skip-cert-verify: false
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -139,7 +167,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡136.4M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡251.8M R46
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡54.5M R46
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡29.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +269,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡136.4M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡251.8M R46
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡54.5M R46
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡29.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +285,9 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡136.4M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡251.8M R46
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡54.5M R46
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡29.3M
 rule-providers:
   private:
     type: http

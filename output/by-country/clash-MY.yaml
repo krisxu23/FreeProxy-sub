@@ -72,13 +72,77 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡32.6M R58
-  server: 152.233.3.33
-  port: 19999
+- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡434.1M
+  server: 162.159.241.11
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇲🇾 马来西亚 (Malaysia) 02 ⚡369.9M
+  server: 104.16.234.241
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇲🇾 马来西亚 (Malaysia) 03 ⚡305.2M
+  server: 104.27.207.36
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇲🇾 马来西亚 (Malaysia) 04 ⚡143.4M
+  server: 104.24.46.107
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇲🇾 马来西亚 (Malaysia) 05 ⚡30.8M R58
+  server: 152.233.3.33
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +197,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡32.6M R58
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡434.1M
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡369.9M
+  - 🇲🇾 马来西亚 (Malaysia) 03 ⚡305.2M
+  - 🇲🇾 马来西亚 (Malaysia) 04 ⚡143.4M
+  - 🇲🇾 马来西亚 (Malaysia) 05 ⚡30.8M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +301,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡32.6M R58
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡434.1M
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡369.9M
+  - 🇲🇾 马来西亚 (Malaysia) 03 ⚡305.2M
+  - 🇲🇾 马来西亚 (Malaysia) 04 ⚡143.4M
+  - 🇲🇾 马来西亚 (Malaysia) 05 ⚡30.8M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +319,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡32.6M R58
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡434.1M
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡369.9M
+  - 🇲🇾 马来西亚 (Malaysia) 03 ⚡305.2M
+  - 🇲🇾 马来西亚 (Malaysia) 04 ⚡143.4M
+  - 🇲🇾 马来西亚 (Malaysia) 05 ⚡30.8M R58
 rule-providers:
   private:
     type: http

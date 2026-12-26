@@ -72,36 +72,30 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡178.0M R58
-  server: 188.114.98.5
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡121.9M
+  server: 168.113.187.116
   port: 443
   udp: true
   type: vless
-  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
+  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
+  flow: xtls-rprx-vision
   tls: true
-  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
+  servername: files.vpvi.store
   skip-cert-verify: false
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /9ea36182644d0f1f
-    headers:
-      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡39.7M
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡71.2M
   server: 92.243.66.100
   port: 443
   udp: true
   type: vless
   uuid: 45e66283-51ea-4184-8104-bef27b73b989
+  flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 4nhF89BIEKCqs1qhHMVjYYh-cxtyd1_OlSQ43szlLn0
-    short-id: 36042356472229fd
-  servername: 3ac64dg.msk5.hopnode.icu
+    public-key: lVM40OLZvRWajtVCTFyPY7fZpy0xtAO_w39kNS52Wj4
+    short-id: 2c88f347d4db6b6c
+  servername: 9a7c6ct.msk5.hopnode.icu
   client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: df15f9ab7ee1
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -156,8 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡178.0M R58
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡39.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡121.9M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡71.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,8 +251,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡178.0M R58
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡39.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡121.9M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡71.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -272,8 +266,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡178.0M R58
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡39.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡121.9M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡71.2M
 rule-providers:
   private:
     type: http

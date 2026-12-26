@@ -72,20 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT⁺+Gemini) ⚡372.1M
-  server: 188.114.98.0
+- name: 🇸🇦 沙特 (Saudi Arabia) 01 ⚡98.0M
+  server: 185.253.118.245
   port: 443
   udp: true
   type: vless
-  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
+  uuid: a08a6704-b6c0-4893-bdf2-da13f935e58f
+  flow: xtls-rprx-vision
   tls: true
-  servername: flow-vault-hiizyn.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /ws?ip=159.60.146.82:443
-    headers:
-      Host: flow-vault-hiizyn.pages.dev
+  reality-opts:
+    public-key: kZW07oEpyKVyNC17AFRYRxpBNMIl4dvg0cke2jWVdmw
+    short-id: cd62f7ddf72a2dcc
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -119,8 +118,6 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -132,7 +129,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -143,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT⁺+Gemini) ⚡372.1M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡98.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -168,7 +164,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -198,7 +193,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -222,7 +216,6 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -242,35 +235,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT⁺+Gemini) ⚡372.1M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT⁺+Gemini) ⚡372.1M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT⁺+Gemini) ⚡372.1M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡98.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT⁺+Gemini) ⚡372.1M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡98.0M
 rule-providers:
   private:
     type: http

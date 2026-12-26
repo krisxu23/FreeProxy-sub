@@ -72,21 +72,17 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡139.5M ⚠TLS
-  server: 104.25.140.242
+- name: 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M
+  server: 5.180.52.135
   port: 443
   udp: true
   type: vless
-  uuid: ccf77c73-e06f-4bca-8fa7-08806ada8360
+  uuid: b7ee2aa5-f439-4de9-8cda-17bf5c01155d
+  flow: xtls-rprx-vision
   tls: true
-  servername: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
-  skip-cert-verify: true
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /ef76a487a3a6a1fb?ed=2560
-    headers:
-      Host: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+  servername: kz1.yndx-game.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,7 +140,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡139.5M ⚠TLS
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +243,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡139.5M ⚠TLS
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,7 +257,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡139.5M ⚠TLS
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,7 +267,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡139.5M ⚠TLS
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -285,7 +281,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT⁺+Gemini) ⚡139.5M ⚠TLS
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 01 (家宽·广播·GPT⁺+Gemini) ⚡1.4M
 rule-providers:
   private:
     type: http
