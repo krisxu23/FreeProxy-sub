@@ -72,15 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡125.5M
-  server: 81.163.22.114
+- name: 🇨🇿 捷克 (Czech) 01 ⚡61.2M
+  server: 46.28.70.173
   port: 443
   udp: true
   type: vless
-  uuid: 00000000-0000-0001-0000-000000000000
+  uuid: 2a32bb23-ba3c-4c61-a6ae-0a13bea2e347
+  flow: xtls-rprx-vision
   tls: true
-  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
-  skip-cert-verify: false
+  reality-opts:
+    public-key: AYWmPXv5wk39DJWgeWDYrgcDRahsirUaLmyVYGS_qTY
+    short-id: 2c15383bd35ced09
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -135,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡125.5M
+  - 🇨🇿 捷克 (Czech) 01 ⚡61.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -235,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡125.5M
+  - 🇨🇿 捷克 (Czech) 01 ⚡61.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -249,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡125.5M
+  - 🇨🇿 捷克 (Czech) 01 ⚡61.2M
 rule-providers:
   private:
     type: http

@@ -72,17 +72,44 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡98.7M
-  server: 168.113.187.116
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡75.6M
+  server: 79.137.199.78
+  port: 443
+  udp: true
+  type: hysteria2
+  password: cdd21509-9f2a-4835-a40f-448d2b4f1db7
+  sni: nl-266-272a.tunel-to-russia.site
+  skip-cert-verify: false
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡75.0M
+  server: video.vkimages.io
   port: 443
   udp: true
   type: vless
-  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
-  flow: xtls-rprx-vision
+  uuid: c9a0a299-74fe-4c48-ac70-5e8395ada0b2
   tls: true
-  servername: files.vpvi.store
-  skip-cert-verify: false
-  client-fingerprint: edge
+  reality-opts:
+    public-key: 8h8t5eBWL9oERK7xWHQLFJE5j6sZdgNDQAs3EGnNbho
+    short-id: b76dcf9e1183fe1b
+  servername: video.vkimages.io
+  client-fingerprint: qq
+  network: grpc
+  grpc-opts:
+    grpc-service-name: grpc-yandex
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡69.6M
+  server: 92.243.66.100
+  port: 443
+  udp: true
+  type: vless
+  uuid: 45e66283-51ea-4184-8104-bef27b73b989
+  tls: true
+  reality-opts:
+    public-key: 4nhF89BIEKCqs1qhHMVjYYh-cxtyd1_OlSQ43szlLn0
+    short-id: 36042356472229fd
+  servername: 3ac64dg.msk5.hopnode.icu
+  client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: df15f9ab7ee1
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +164,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡98.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡75.6M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡75.0M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡69.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +266,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡98.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡75.6M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡75.0M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡69.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +282,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡98.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡75.6M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡75.0M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡69.6M
 rule-providers:
   private:
     type: http

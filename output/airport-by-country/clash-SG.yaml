@@ -72,19 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.5M
-  server: 91.124.168.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.1M
-  server: 91.124.168.8
+- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡145.2M
+  server: 91.124.168.17
   port: 1270
   udp: true
   type: vmess
@@ -94,8 +83,21 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡123.4M
-  server: 91.124.168.9
+- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡137.5M
+  server: 217.119.143.9
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡112.0M
+  server: 91.124.168.18
   port: 19999
   udp: true
   type: ss
@@ -155,9 +157,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.5M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.1M
-  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡123.4M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡145.2M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡137.5M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡112.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,9 +259,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
   - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.5M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.1M
-  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡123.4M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡145.2M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡137.5M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡112.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -273,9 +275,9 @@ proxy-groups:
   hidden: true
   name: 新加坡-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.5M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.1M
-  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡123.4M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡145.2M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡137.5M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡112.0M
 rule-providers:
   private:
     type: http
