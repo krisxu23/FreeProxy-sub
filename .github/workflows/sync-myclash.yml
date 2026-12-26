@@ -27,7 +27,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        run: pip install --no-cache-dir -r requirements.txt
+        run: pip install --no-cache-dir -r scripts/requirements.txt
 
       - name: Check upstream AIsouler/MyClash commit
         id: check
@@ -130,5 +130,12 @@ jobs:
             exit 0
           fi
           git commit -m "chore(myclash): sync Lite templates to ${SHORT_SHA}"
-          git pull --rebase origin main
-          git push origin main
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin main; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          exit 1

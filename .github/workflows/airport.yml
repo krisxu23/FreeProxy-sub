@@ -30,7 +30,7 @@ env:
 
 jobs:
   discover:
-    if: github.event.schedule == '0 16 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.discover != false)
+    if: inputs.discover != false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -161,19 +161,33 @@ jobs:
         run: |
           python -u airport/subscribe/merge_shards.py --shards-dir shards --no-push
 
-      - name: Commit and push output/airport-pool/ to repository
+      - name: Publish airport-pool to GitHub Release (airport-pool)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output/airport-pool/
-          if git diff --cached --quiet; then
-            echo "No changes in output/airport-pool/."
-            exit 0
+          set -euo pipefail
+          FILES=()
+          for f in subscribes.txt valid-domains.txt domains.txt blocked-domains.txt; do
+            [ -f "output/airport-pool/$f" ] && FILES+=("output/airport-pool/$f")
+          done
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No airport-pool files to publish."
+            exit 1
           fi
-          git commit -m "chore(airport): update airport-pool $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
-          git fetch origin main
-          if ! git rebase origin/main; then
-            git rebase --abort || true
-            git merge --no-edit origin/main
+          TITLE="机场池订阅与域名列表（不入主分支 Git）"
+          NOTES_FILE="$(mktemp)"
+          printf '%s\n' \
+            '本 Release 存放 `airport/` 任务合并产出的公开免费机场订阅池与域名状态表，避免主分支 `.git` 膨胀。' \
+            '' \
+            '- `subscribes.txt`：合并后的二级订阅链接列表' \
+            '- `valid-domains.txt`：健康产出域名' \
+            '- `domains.txt`：待检候选域名' \
+            '- `blocked-domains.txt`：14 天冷却域名' \
+            > "$NOTES_FILE"
+          if gh release view airport-pool >/dev/null 2>&1; then
+            gh release upload airport-pool "${FILES[@]}" --clobber
+            gh release edit airport-pool --title "$TITLE" --notes-file "$NOTES_FILE"
+          else
+            gh release create airport-pool "${FILES[@]}" --title "$TITLE" --notes-file "$NOTES_FILE" --latest=false
           fi
-          git push origin main
+          rm -f "$NOTES_FILE"

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Moon, RefreshCw, Search, Sun } from 'lucide-react'
-import { Toaster } from 'sonner'
+import { Lock, Loader2, Moon, RefreshCw, Search, Sun, Unlock } from 'lucide-react'
+import { Toaster, toast } from 'sonner'
 import { CommandPalette } from './components/CommandPalette'
 import { GuideView } from './components/GuideView'
 import { OverviewView } from './components/OverviewView'
@@ -10,7 +10,7 @@ import { Sidebar } from './components/Sidebar'
 import { SourcesView } from './components/SourcesView'
 import { SubscriptionsView } from './components/SubscriptionsView'
 import { fetchPreview, fetchSummary } from './lib/api'
-import { formatRelativeTime } from './lib/constants'
+import { formatRelativeTime, getStoredSubKey, setStoredSubKey } from './lib/constants'
 import type { LinkMode, SummaryData, ViewId } from './types'
 
 const VIEW_TITLES: Record<ViewId, { title: string; subtitle: string }> = {
@@ -29,6 +29,9 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [cmdOpen, setCmdOpen] = useState(false)
+  const [subKey, setSubKey] = useState(() => getStoredSubKey())
+  const [keyDraft, setKeyDraft] = useState(() => getStoredSubKey())
+  const [keyPromptOpen, setKeyPromptOpen] = useState(false)
   const [qrState, setQrState] = useState<{ title: string; url: string } | null>(null)
   const [previewState, setPreviewState] = useState<{
     title: string
@@ -134,6 +137,64 @@ export default function App() {
                   ⌘K
                 </kbd>
               </button>
+            )}
+            {data?.keyProtected && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setKeyPromptOpen((v) => !v)}
+                  className={`control-btn inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
+                    subKey
+                      ? 'border-[var(--ok)]/40 bg-[var(--ok)]/10 text-[var(--ok)]'
+                      : 'border-[var(--warn)]/40 bg-[var(--warn)]/10 text-[var(--warn)]'
+                  }`}
+                >
+                  {subKey ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+                  <span className="hidden sm:inline">{subKey ? '已填口令' : 'SUB_KEY'}</span>
+                </button>
+                {keyPromptOpen && (
+                  <div className="absolute right-0 top-10 z-50 w-64 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 shadow-xl backdrop-blur-xl space-y-2">
+                    <div className="text-[11px] text-[var(--fg-muted)]">输入后将自动附加到网关链接与二维码（仅存当前会话，不影响 CDN/Raw）。</div>
+                    <input
+                      type="password"
+                      value={keyDraft}
+                      onChange={(e) => setKeyDraft(e.target.value)}
+                      placeholder="输入 SUB_KEY"
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-mono outline-none"
+                    />
+                    <div className="flex items-center justify-end gap-2">
+                      {subKey && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStoredSubKey('')
+                            setSubKey('')
+                            setKeyDraft('')
+                            setKeyPromptOpen(false)
+                            toast.success('已清除会话 SUB_KEY')
+                          }}
+                          className="control-btn px-2 py-1 text-[11px] text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer"
+                        >
+                          清除
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const v = keyDraft.trim()
+                          setStoredSubKey(v)
+                          setSubKey(v)
+                          setKeyPromptOpen(false)
+                          toast.success(v ? '已应用 SUB_KEY 到网关链接' : '已清除会话 SUB_KEY')
+                        }}
+                        className="control-btn rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[11px] font-medium text-white cursor-pointer"
+                      >
+                        应用
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
             {data?.mode === 'local-preview' && (
               <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--cyan)]/30 bg-[var(--cyan-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--cyan)]">

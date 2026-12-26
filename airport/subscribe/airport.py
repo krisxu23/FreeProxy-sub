@@ -135,13 +135,17 @@ class Category(Enum):
     LINK = 3
 
 
-# deal with !<str>
+class _AirportSafeLoader(yaml.SafeLoader):
+    pass
+
+
+# deal with !<str> without mutating global yaml.SafeLoader / yaml.FullLoader
 def str_constructor(loader: yaml.Loader, node: yaml.Node) -> str:
     return str(loader.construct_scalar(node))
 
 
-yaml.SafeLoader.add_constructor("str", str_constructor)
-yaml.FullLoader.add_constructor("str", str_constructor)
+_AirportSafeLoader.add_constructor("str", str_constructor)
+_AirportSafeLoader.add_multi_constructor("str", lambda loader, suffix, node: str(node.value))
 
 _UNQUOTED_IPV6 = re.compile(
     r"(?im)(?P<pre>(?:^|[\s,{])(?:server|ip|ipv6)\s*:\s*)" r'(?P<val>(?![\'"])\S*:\S*)' r"(?P<post>\s*(?:,|\}|$|\n|#))"
@@ -891,20 +895,12 @@ class AirPort:
 
             loaded = None
             try:
-                loaded = yaml.load(document, Loader=yaml.SafeLoader)
-            except yaml.YAMLError:
-                try:
-                    yaml.add_multi_constructor(
-                        "str",
-                        lambda loader, suffix, node: str(node.value),
-                        Loader=yaml.SafeLoader,
-                    )
-                    loaded = yaml.load(document, Loader=yaml.FullLoader)
-                except yaml.YAMLError as e:
-                    if throw:
-                        raise e
-                    logger.error(f"cannot load yaml file, artifact: {artifact}, message:\n{traceback.format_exc()}")
-                    return []
+                loaded = yaml.load(document, Loader=_AirportSafeLoader)
+            except yaml.YAMLError as e:
+                if throw:
+                    raise e
+                logger.error(f"cannot load yaml file, artifact: {artifact}, message:\n{traceback.format_exc()}")
+                return []
             except Exception as e:
                 if throw:
                     raise e

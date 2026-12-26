@@ -494,8 +494,9 @@ def run_test():
         with _tempfile.TemporaryDirectory() as td_col:
             with _gz.open(os.path.join(td_col, "clean-high-signal.txt.gz"), "wt", encoding="utf-8") as cf:
                 cf.write("vless://44444444-4444-4444-4444-444444444444@198.51.100.9:443?security=tls&sni=local.example.com#local\n")
-            with _patch.dict(os.environ, {"FREESUB_COLLECTOR_DIR": td_col, "FREESUB_ENABLE_VPNGATE": "0"}), \
+            with _patch.dict(os.environ, {"FREESUB_COLLECTOR_DIR": td_col, "FREESUB_ENABLE_VPNGATE": "0", "FREESUB_AIRPORT_POOL_RELEASE": "0"}), \
                  _patch.object(mv, "BASEDIR", td_col), \
+                 _patch.object(mv, "OUTPUT_DIR", td_col), \
                  _patch.object(mv, "SOURCE_URLS", ["https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz"]), \
                  _patch.object(mv, "SOURCE_DIRECTORY_URLS", []), \
                  _patch.object(mv, "_get_airport_source_urls", return_value=[]), \
@@ -619,6 +620,8 @@ def run_test():
                 "vless://11111111-1111-1111-1111-111111111111@1.1.1.1:443?security=tls&sni=a.example.com#dup-n1",
             ]
             with _patch.object(mv, "fetch_raw_nodes", return_value=fake_uris), \
+                 _patch.object(mv, "OUTPUT_DIR", os.path.join(td, "out")), \
+                 _patch.object(mv, "RESIDENTIAL_STATE_PATH", os.path.join(td, "out", "residential_state.json")), \
                  _patch.object(mv, "load_residential_state", return_value={}):
                 mv.RAW_SOURCE_MAP = {u: "https://example.com/sub.txt" for u in fake_uris}
                 mv.run_stage_prepare(shard_count=2, shard_dir=sh_dir)
@@ -636,7 +639,8 @@ def run_test():
                 out_p = os.path.join(rs_dir, f"probe-result-{si}", f"result-{si}.json.gz")
                 with _patch.object(mv, "setup_environment", return_value=None), \
                      _patch.object(mv, "prefilter_candidates", side_effect=lambda c, **kw: c), \
-                     _patch.object(mv, "run_liveness_test", side_effect=_fake_live):
+                     _patch.object(mv, "run_liveness_test", side_effect=_fake_live), \
+                     _patch.object(mv, "_enrich_shard_alive", return_value={"shard_ippure_targets": 0, "shard_speed_targets": 0, "shard_speed_ok": 0}):
                     mv.run_stage_probe(si, sh_dir, out_p)
                 assert os.path.isfile(out_p) and os.path.isfile(out_p + ".meta.json")
 
@@ -785,8 +789,9 @@ def run_test():
                 gf.write(u_tg1 + "\n" + u_tg2 + "\n")
             with _gz11.open(os.path.join(td11, "clean-high-signal.txt.gz"), "wt", encoding="utf-8") as gf:
                 gf.write(u_tg1 + "\n" + u_hot + "\n" + u_rest + "\n")
-            with _patch.dict(os.environ, {"FREESUB_COLLECTOR_DIR": td11, "FREESUB_ENABLE_VPNGATE": "0"}), \
+            with _patch.dict(os.environ, {"FREESUB_COLLECTOR_DIR": td11, "FREESUB_ENABLE_VPNGATE": "0", "FREESUB_AIRPORT_POOL_RELEASE": "0"}), \
                  _patch.object(mv, "BASEDIR", td11), \
+                 _patch.object(mv, "OUTPUT_DIR", td11), \
                  _patch.object(mv, "SOURCE_URLS", [
                      "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/tg-fresh.txt.gz",
                      "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz",
@@ -822,6 +827,74 @@ def run_test():
         print("  ✅ 阶段11 全部断言通过 (tg-fresh 溯源 / 协议交错优先队列 / FREESUB_TG_EXPAND=0 回滚)")
     except AssertionError as e:
         FAIL.append(f"[PHASE11] {e}")
+
+    print()
+    print("=" * 70)
+    print("阶段12: 审计修复回归 (SSRF / TLS / FullLoader / CRLF 注入 / VLESS 明文 / 脱敏 / CI 路径)")
+    print("=" * 70)
+    try:
+        # 1) main_v2 SSRF 防护 + VLESS 明文拦截
+        for bad_u in ("file:///etc/passwd", "http://127.0.0.1/sub", "http://169.254.169.254/latest/meta-data/", "https://localhost/sub", "https://user:pw@example.com/sub"):
+            assert mv._is_safe_public_url(bad_u) is False, f"SSRF must block {bad_u}"
+        ok_vless, _, rsn_vless = mv.assess_node_security({"type": "vless", "tls": {"enabled": False}}, "vless")
+        assert ok_vless is False and "plaintext" in rsn_vless, (ok_vless, rsn_vless)
+        ok_vless_tls, _, _ = mv.assess_node_security({"type": "vless", "tls": {"enabled": True}}, "vless")
+        assert ok_vless_tls is True
+
+        # 1b) _enrich_shard_alive 缺内核必须硬失败 (P0-4)
+        raised_missing_kernel = False
+        with _patch.object(mv, "_mihomo_exe", return_value=os.path.join(os.path.dirname(__file__), "__missing_kernel__")):
+            try:
+                mv._enrich_shard_alive([{"raw": "vless://x"}], 0)
+            except RuntimeError:
+                raised_missing_kernel = True
+        assert raised_missing_kernel is True, "missing kernel must raise RuntimeError"
+
+        # 2) airport 静态安全检查 (无 CERT_NONE / 无 FullLoader)
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for rel in ("airport/subscribe/utils.py", "airport/subscribe/clash.py"):
+            txt = open(os.path.join(repo_root, rel), encoding="utf-8").read()
+            assert "CERT_NONE" not in txt, f"CERT_NONE left in {rel}"
+        ap_txt = open(os.path.join(repo_root, "airport/subscribe/airport.py"), encoding="utf-8").read()
+        assert "Loader=yaml.FullLoader" not in ap_txt and "yaml.SafeLoader.add_constructor" not in ap_txt and "yaml.FullLoader.add_constructor" not in ap_txt
+
+        # 3) subconverter CRLF 注入拦截 + utils.hide 脱敏 (轻量加载，无第三方依赖)
+        import types as _types12
+        _sub12 = os.path.join(repo_root, "airport", "subscribe")
+        _fu = _types12.ModuleType("utils")
+        _fu.is_number = lambda s: s.isdigit()
+        _fu.chmod = lambda p: None
+        _fu.cmd = lambda args: (True, "")
+        _fl = _types12.ModuleType("logger")
+        _fl.logger = _types12.SimpleNamespace(error=lambda *a, **kw: None, info=lambda *a, **kw: None)
+        with _patch.dict(sys.modules, {"utils": _fu, "logger": _fl}):
+            if _sub12 not in sys.path:
+                sys.path.insert(0, _sub12)
+            import subconverter as _sc12
+            with _tempfile.TemporaryDirectory() as td12:
+                ini = os.path.join(td12, "generate.ini")
+                assert _sc12.generate_conf(ini, "art", "https://example.com/sub\r\npath=/etc/passwd", "out.yaml", "clash") is False
+                assert _sc12.generate_conf(ini, "bad[name]", "https://example.com/sub", "out.yaml", "clash") is False
+                assert _sc12.generate_conf(ini, "art", "file:///etc/passwd", "out.yaml", "clash") is False
+                assert _sc12.generate_conf(ini, "art", "https://example.com/sub", "../evil.yaml", "clash") is False
+                assert _sc12.generate_conf(ini, "art", "https://example.com/sub", "out.yaml", "clash") is True
+
+        # 4) utils.hide 正则语义核对 (不泄露长 token)
+        utils_txt = open(os.path.join(repo_root, "airport/subscribe/utils.py"), encoding="utf-8").read()
+        assert 'url[:-7] + "*" * 7' not in utils_txt
+
+        # 5) sync-myclash.yml 引用正确的 scripts/requirements.txt
+        sm_txt = open(os.path.join(repo_root, ".github/workflows/sync-myclash.yml"), encoding="utf-8").read()
+        assert "scripts/requirements.txt" in sm_txt and "-r requirements.txt" not in sm_txt
+
+        # 6) airport.yml 不再含死 schedule 条件也不再提交 output/airport-pool
+        ay_txt = open(os.path.join(repo_root, ".github/workflows/airport.yml"), encoding="utf-8").read()
+        assert "github.event.schedule" not in ay_txt and "git add output/airport-pool/" not in ay_txt
+        assert "gh release upload airport-pool" in ay_txt
+
+        print("  ✅ 阶段12 全部断言通过 (SSRF / VLESS明文 / 无CERT_NONE / 无FullLoader / CRLF拦截 / 脱敏 / CI门禁)")
+    except AssertionError as e:
+        FAIL.append(f"[PHASE12] {e}")
 
     print()
     print("=" * 70)

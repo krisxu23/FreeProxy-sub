@@ -50,15 +50,36 @@ def generate_conf(
         return False
 
     try:
-        name = f"[{name.strip()}]"
-        path = f"path={dest.strip()}"
-        url = f"url={source.strip()}"
+        raw_name = name.strip()
+        raw_dest = dest.strip()
+        raw_source = source.strip()
+        raw_target = target.strip()
+        for fld_val in (raw_name, raw_dest, raw_source, raw_target):
+            if any(ch in fld_val for ch in ("\r", "\n", "\x00")):
+                logger.error("rejected subconverter config value containing control characters")
+                return False
+        if "[" in raw_name or "]" in raw_name:
+            logger.error("rejected subconverter section name containing brackets")
+            return False
+        if ".." in raw_dest or raw_dest.startswith(("/", "\\")):
+            logger.error("rejected unsafe subconverter dest path")
+            return False
+        if "://" in raw_source and not raw_source.lower().startswith(("http://", "https://")):
+            logger.error("rejected unsafe subconverter source scheme")
+            return False
+        if "://" not in raw_source and (".." in raw_source or raw_source.startswith(("/", "\\"))):
+            logger.error("rejected unsafe subconverter relative source path")
+            return False
+
+        name = f"[{raw_name}]"
+        path = f"path={raw_dest}"
+        url = f"url={raw_source}"
         goal, version = "", None
 
-        if "&" not in target:
-            goal = target.strip()
+        if "&" not in raw_target:
+            goal = raw_target
         else:
-            words = target.split("&", maxsplit=1)
+            words = raw_target.split("&", maxsplit=1)
             goal = words[0].strip()
 
             array = words[1].strip().split("=", maxsplit=1)

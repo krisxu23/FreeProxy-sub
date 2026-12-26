@@ -1,21 +1,21 @@
-import { fetchUpstreamText, getOwner, isAuthorized, jsonResponse, maskUrl, rawGitHubUrl, readNonEmptyLines } from '../_shared.js'
+import { fetchAirportPoolText, getOwner, isAuthorized, jsonResponse, maskUrl, readNonEmptyLines } from '../_shared.js'
 
 const FILE_MAP = {
-  valid: 'output/airport-pool/valid-domains.txt',
-  domains: 'output/airport-pool/domains.txt',
-  blocked: 'output/airport-pool/blocked-domains.txt',
-  subscribes: 'output/airport-pool/subscribes.txt',
+  valid: 'valid-domains.txt',
+  domains: 'domains.txt',
+  blocked: 'blocked-domains.txt',
+  subscribes: 'subscribes.txt',
 }
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url)
   const tab = url.searchParams.get('tab') || 'valid'
-  const filePath = FILE_MAP[tab]
-  if (!filePath) return jsonResponse({ error: 'Invalid tab' }, 400, 10)
+  const fileName = FILE_MAP[tab]
+  if (!fileName) return jsonResponse({ error: 'Invalid tab' }, 400, 10)
 
   const owner = getOwner(env)
   try {
-    const raw = await fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', filePath), env, 300)
+    const raw = await fetchAirportPoolText(owner, fileName, env, 300)
     const lines = readNonEmptyLines(raw)
     const unlocked = tab === 'subscribes' && isAuthorized(request, env, true)
 

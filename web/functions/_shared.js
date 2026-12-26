@@ -8,13 +8,25 @@ export function rawGitHubUrl(owner, repo, filePath, branch = 'main') {
   return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`
 }
 
+export function releaseAssetUrl(owner, repo, tag, fileName) {
+  return `https://github.com/${owner}/${repo}/releases/download/${tag}/${fileName}`
+}
+
+export async function fetchAirportPoolText(owner, fileName, env, ttlSeconds = 300) {
+  try {
+    return await fetchUpstreamText(releaseAssetUrl(owner, 'FreeProxy-sub', 'airport-pool', fileName), env, ttlSeconds)
+  } catch {
+    return await fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', `output/airport-pool/${fileName}`), env, ttlSeconds)
+  }
+}
+
 function timingSafeEqualStr(a, b) {
   const enc = new TextEncoder()
   const ab = enc.encode(String(a))
   const bb = enc.encode(String(b))
-  const len = Math.max(ab.length, bb.length)
+  const fixedLen = Math.max(64, ab.length, bb.length)
   let diff = ab.length ^ bb.length
-  for (let i = 0; i < len; i += 1) {
+  for (let i = 0; i < fixedLen; i += 1) {
     diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0)
   }
   return diff === 0
@@ -26,7 +38,7 @@ export function isAuthorized(request, env, alwaysRequire = false) {
     return !alwaysRequire
   }
   const url = new URL(request.url)
-  const supplied = url.searchParams.get('key') || request.headers.get('X-Sub-Key') || ''
+  const supplied = request.headers.get('X-Sub-Key') || url.searchParams.get('key') || ''
   return timingSafeEqualStr(supplied, configured)
 }
 
@@ -52,7 +64,9 @@ export async function fetchUpstreamText(url, env, ttlSeconds = 120) {
 
   const res = await fetch(url, { headers })
   if (!res.ok) {
-    throw new Error(`Upstream HTTP ${res.status}`)
+    const err = new Error(`Upstream HTTP ${res.status}`)
+    err.status = res.status
+    throw err
   }
   const text = await res.text()
 

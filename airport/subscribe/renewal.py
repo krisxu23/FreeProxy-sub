@@ -184,14 +184,15 @@ def fetch(url: str, headers: dict[str, str], retry: int = 3) -> str:
             if item["status"] == 0:
                 return item["trade_no"]
 
-        return None
+        return ""
 
-    except:
+    except Exception:
         retry -= 1
         if retry > 0:
             return fetch(url, headers, retry)
 
         logger.error("[FetchError] URL: {}".format(utils.extract_domain(url)))
+        return None
 
 
 def payment(
@@ -657,6 +658,9 @@ def flow(
 
     headers = generate_headers(domain=domain, cookies=cookies, authorization=authorization, headers=headers)
     trade_no = fetch(fetch_url, headers, retry)
+    if trade_no is None:
+        logger.error("failed to fetch pending orders, abort renewal to avoid duplicate order")
+        return False
 
     if trade_no:
         payload = {"trade_no": trade_no, "method": method}
@@ -690,7 +694,7 @@ def flow(
             jsonify=jsonify,
         )
         if not result:
-            logger.info("failed to renewal because coupon is valid")
+            logger.info("failed to renewal because coupon is invalid")
             return False
 
         payload["coupon_code"] = coupon

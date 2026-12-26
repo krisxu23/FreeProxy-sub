@@ -375,8 +375,13 @@ def aggregate(args: argparse.Namespace) -> None:
         # 关闭clash
         try:
             process.terminate()
-        except:
-            logger.error(f"terminate clash process error")
+            process.wait(timeout=5)
+        except Exception:
+            try:
+                process.kill()
+                process.wait(timeout=3)
+            except Exception:
+                logger.error("terminate clash process error")
 
         nodes = [proxies[i] for i in range(len(proxies)) if masks[i]]
         if len(nodes) <= 0:

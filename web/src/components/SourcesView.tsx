@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpDown, Loader2, Lock, Search, Unlock } from 'lucide-react'
 import { fetchPool } from '../lib/api'
+import { getStoredSubKey, setStoredSubKey } from '../lib/constants'
 import type { PoolResponse, PoolTab, SummaryData } from '../types'
 import { SpotlightCard } from './SpotlightCard'
 
@@ -21,8 +22,8 @@ export function SourcesView({ data }: SourcesViewProps) {
   const [poolData, setPoolData] = useState<PoolResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [query, setQuery] = useState('')
-  const [subKey, setSubKey] = useState('')
-  const [appliedKey, setAppliedKey] = useState('')
+  const [subKey, setSubKey] = useState(() => getStoredSubKey())
+  const [appliedKey, setAppliedKey] = useState(() => getStoredSubKey())
   const [sortBy, setSortBy] = useState<'count' | 'elapsed' | 'status'>('count')
   const [onlyFailed, setOnlyFailed] = useState(false)
 
@@ -167,7 +168,9 @@ export function SourcesView({ data }: SourcesViewProps) {
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
-                  setAppliedKey(subKey.trim())
+                  const v = subKey.trim()
+                  setStoredSubKey(v)
+                  setAppliedKey(v)
                 }}
                 className="flex flex-wrap items-center gap-2 text-[11px]"
               >

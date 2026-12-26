@@ -31,8 +31,6 @@ from tqdm import tqdm
 from urlvalidator import isurl
 
 CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode = ssl.CERT_NONE
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
@@ -100,77 +98,54 @@ def http_get(
     timeout = max(1, timeout)
     length = None if max_size is None or max_size <= 0 else max_size
 
-    try:
-        url = encoding_url(url=url)
-        if params and isinstance(params, dict):
-            data = urllib.parse.urlencode(params)
-            if "?" in url:
-                url += f"&{data}"
-            else:
-                url += f"?{data}"
+    url = encoding_url(url=url)
+    if params and isinstance(params, dict):
+        data = urllib.parse.urlencode(params)
+        url = f"{url}&{data}" if "?" in url else f"{url}?{data}"
 
-        request = urllib.request.Request(url=url, headers=headers)
-        if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
-            host, protocal = "", ""
-            if proxy.startswith("https://"):
-                host, protocal = proxy[8:], "https"
-            else:
-                host, protocal = proxy[7:], "http"
-            request.set_proxy(host=host, type=protocal)
-
-        response = urllib.request.urlopen(request, timeout=timeout, context=CTX)
-        content = response.read(length)
-        status_code = response.getcode()
+    for attempt in range(retry):
         try:
-            content = str(content, encoding="utf8")
-        except:
-            content = gzip.decompress(content).decode("utf8")
-        if status_code != 200:
+            request = urllib.request.Request(url=url, headers=headers)
+            if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
+                host, protocal = "", ""
+                if proxy.startswith("https://"):
+                    host, protocal = proxy[8:], "https"
+                else:
+                    host, protocal = proxy[7:], "http"
+                request.set_proxy(host=host, type=protocal)
+
+            response = urllib.request.urlopen(request, timeout=timeout, context=CTX)
+            content = response.read(length)
+            status_code = response.getcode()
+            try:
+                content = str(content, encoding="utf8")
+            except Exception:
+                content = gzip.decompress(content).decode("utf8")
+            if status_code != 200:
+                if trace:
+                    logger.error(f"request failed, url: {hide(url)}, code: {status_code}, message: {content}")
+                return ""
+            return content
+        except urllib.error.HTTPError as e:
             if trace:
-                logger.error(f"request failed, url: {hide(url)}, code: {status_code}, message: {content}")
-
-            return ""
-
-        return content
-    except urllib.error.URLError as e:
-        if isinstance(e.reason, (socket.timeout, ssl.SSLError)):
-            time.sleep(interval)
-            return http_get(
-                url=url,
-                headers=headers,
-                params=params,
-                retry=retry - 1,
-                proxy=proxy,
-                interval=interval,
-                timeout=timeout,
-                max_size=length,
-            )
-        else:
-            return ""
-    except Exception as e:
-        if trace:
-            logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
-
-        if isinstance(e, urllib.error.HTTPError):
+                logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
             try:
                 message = str(e.read(), encoding="utf8")
-            except:
+            except Exception:
                 message = "unknown error"
-
             if e.code != 503 or "token" in message:
                 return ""
+        except urllib.error.URLError as e:
+            if not isinstance(e.reason, (socket.timeout, ssl.SSLError)):
+                return ""
+        except Exception:
+            if trace:
+                logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
+        if attempt + 1 < retry and interval > 0:
+            time.sleep(interval)
 
-        time.sleep(interval)
-        return http_get(
-            url=url,
-            headers=headers,
-            params=params,
-            retry=retry - 1,
-            proxy=proxy,
-            interval=interval,
-            timeout=timeout,
-            max_size=length,
-        )
+    logger.debug(f"achieves max retry, url={hide(url=url)}")
+    return ""
 
 
 def extract_domain(url: str, include_protocal: bool = False) -> str:
@@ -211,15 +186,14 @@ def cmd(command: list[str], output: bool = False) -> tuple[bool, str]:
         if output
         else subprocess.Popen(command)
     )
-    p.wait()
-
-    success, content = p.returncode == 0, ""
-    if output:
-        try:
-            content = p.stdout.read().decode("utf8")
-        except:
-            content = ""
-    return success, content
+    stdout_bytes, _ = p.communicate()
+    success = p.returncode == 0
+    if not output or not stdout_bytes:
+        return success, ""
+    try:
+        return success, stdout_bytes.decode("utf8", errors="replace")
+    except Exception:
+        return success, ""
 
 
 def chmod(binfile: str) -> None:
@@ -376,11 +350,21 @@ def env_bool(name: str, default: bool = False) -> bool:
 
 
 def hide(url: str) -> str:
-    # len('http://') equals 7
-    if isblank(url) or len(url) < 7:
+    if isblank(url):
         return url
-
-    return url[:-7] + "*" * 7
+    try:
+        p = urllib.parse.urlparse(url.strip())
+        if not p.scheme or not p.netloc:
+            return url[:8] + "***" if len(url) > 8 else "***"
+        segs = p.path.split("/")
+        masked_segs = [
+            f"{seg[:4]}***" if len(seg) >= 12 else seg
+            for seg in segs
+        ]
+        query = "?***" if p.query else ""
+        return f"{p.scheme}://{p.netloc}{'/'.join(masked_segs)}{query}"
+    except Exception:
+        return url[:8] + "***" if len(url) > 8 else "***"
 
 
 def parse_token(url: str) -> str:

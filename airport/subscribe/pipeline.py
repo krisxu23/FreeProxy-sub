@@ -197,8 +197,13 @@ def check_alive_proxies(
     masks = utils.multi_thread_run(func=clash.check, tasks=params, num_threads=num_threads, show_progress=display)
     try:
         process.terminate()
+        process.wait(timeout=5)
     except Exception:
-        logger.error(f"terminate clash process error, group: {group}")
+        try:
+            process.kill()
+            process.wait(timeout=3)
+        except Exception:
+            logger.error(f"terminate clash process error, group: {group}")
 
     availables = [checks[i] for i in range(len(checks)) if masks[i]]
     nochecks.extend(availables)

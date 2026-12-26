@@ -1,6 +1,26 @@
 import type { LinkMode, RegionRow, SubFormat } from '../types'
 
-export const REPO_OWNER = 'krisxu23'
+export const REPO_OWNER = ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_GH_OWNER) || 'krisxu23'
+
+const SUB_KEY_STORAGE = 'subhub-sub-key'
+
+export function getStoredSubKey(): string {
+  try {
+    return sessionStorage.getItem(SUB_KEY_STORAGE) || ''
+  } catch {
+    return ''
+  }
+}
+
+export function setStoredSubKey(value: string): void {
+  try {
+    const v = value.trim()
+    if (v) sessionStorage.setItem(SUB_KEY_STORAGE, v)
+    else sessionStorage.removeItem(SUB_KEY_STORAGE)
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export const REPO_LINKS = {
   freesub: `https://github.com/${REPO_OWNER}/FreeProxy-sub`,
@@ -13,6 +33,7 @@ export function buildSubUrl(
   row: RegionRow | null,
   format: SubFormat,
   mode: LinkMode,
+  subKey?: string,
 ): string {
   let outputFile = ''
   let gatewayPath = ''
@@ -41,7 +62,9 @@ export function buildSubUrl(
   }
 
   if (mode === 'gateway') {
-    return `${window.location.origin}${gatewayPath}`
+    const k = (subKey !== undefined ? subKey : getStoredSubKey()).trim()
+    const qs = k ? `?key=${encodeURIComponent(k)}` : ''
+    return `${window.location.origin}${gatewayPath}${qs}`
   }
   if (mode === 'cdn') {
     return `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/FreeProxy-sub@main/output/${outputFile}`

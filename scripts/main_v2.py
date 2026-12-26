@@ -486,11 +486,89 @@ PROBE_SESSION.trust_env = False
 PROBE_SESSION.headers.update({"User-Agent": USER_AGENT})
 
 
-def http_get(url: str, timeout: int = 15, headers: dict = None) -> requests.Response:
+MAX_FETCH_RESPONSE_BYTES = 32 * 1024 * 1024  # 32 MiB 单订阅响应硬上限
+MAX_DOWNLOAD_FILE_BYTES = 200 * 1024 * 1024  # 200 MiB 外部数据库/内核硬上限
+MAX_SECONDARY_AIRPORT_SUBS = 200
+PREPARE_FETCH_BUDGET_SEC = int(os.environ.get("FREESUB_PREPARE_BUDGET_SEC", str(10 * 60)))
+MIN_SHARD_SUCCESS_RATIO = 0.7
+
+
+def _is_public_ip(ip_obj) -> bool:
+    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+        ip_obj = ip_obj.ipv4_mapped
+    return not (
+        ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_multicast
+        or ip_obj.is_reserved
+        or ip_obj.is_unspecified
+    )
+
+
+def _is_safe_public_url(url: str) -> bool:
+    try:
+        parsed = urllib.parse.urlparse((url or "").strip())
+    except Exception:
+        return False
+    if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
+        return False
+    host = parsed.hostname.lower().strip(".")
+    if not host or host == "localhost" or host.endswith((".local", ".internal")):
+        return False
+    if is_ip_literal(host):
+        return _is_public_ip(ipaddress.ip_address(host))
+    has_proxy = bool(os.environ.get("HTTP_PROXY") or os.environ.get("HTTPS_PROXY") or os.environ.get("http_proxy") or os.environ.get("https_proxy"))
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+    except OSError:
+        return has_proxy
+    if not infos:
+        return has_proxy
+    for info in infos:
+        addr_str = info[4][0]
+        try:
+            if not _is_public_ip(ipaddress.ip_address(addr_str)):
+                return False
+        except ValueError:
+            return False
+    return True
+
+
+def http_get(url: str, timeout: int = 15, headers: dict = None, max_bytes: int = MAX_FETCH_RESPONSE_BYTES) -> requests.Response:
     h = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     if headers:
         h.update(headers)
-    return get_direct_session().get(url, timeout=timeout, headers=h)
+    sess = get_direct_session()
+    cur_url = url
+    for _ in range(4):
+        if not _is_safe_public_url(cur_url):
+            raise ValueError(f"SSRF blocked unsafe URL: {cur_url[:80]}")
+        r = sess.get(cur_url, timeout=timeout, headers=h, stream=True, allow_redirects=False)
+        if r.status_code in (301, 302, 303, 307, 308):
+            loc = r.headers.get("Location") or ""
+            r.close()
+            if not loc:
+                raise ValueError(f"Redirect missing Location from {cur_url[:80]}")
+            cur_url = urllib.parse.urljoin(cur_url, loc)
+            continue
+        cl = r.headers.get("Content-Length")
+        if cl and cl.isdigit() and int(cl) > max_bytes:
+            r.close()
+            raise ValueError(f"Response too large ({cl} bytes > {max_bytes})")
+        buf = bytearray()
+        try:
+            for chunk in r.iter_content(chunk_size=65536):
+                if not chunk:
+                    continue
+                buf.extend(chunk)
+                if len(buf) > max_bytes:
+                    raise ValueError(f"Response exceeded {max_bytes} bytes")
+        finally:
+            r.close()
+        r._content = bytes(buf)
+        return r
+    raise ValueError(f"Too many redirects fetching {url[:80]}")
 
 
 def ensure_directories():
@@ -532,11 +610,13 @@ def parse_host_port(hostinfo: str):
 # 环境准备 (sing-box / GeoLite)
 # ══════════════════════════════════════════════════════════════════
 
-def download_file(url: str, dest: str, timeout: int = 300, retries: int = 3):
-    """下载文件到本地; 分块流式 + 原子替换 + 重试 + 镜像切换
-    (GitHub 直连失败自动尝试 jsdelivr 镜像 — 本地大陆网络/CI 偶发限流都更稳)"""
+def download_file(url: str, dest: str, timeout: int = 300, retries: int = 3,
+                  max_bytes: int = MAX_DOWNLOAD_FILE_BYTES, expected_sha256: str = ""):
+    """下载文件到本地; 分块流式 + 大小硬上限 + 可选 SHA256 + 原子替换 + 重试 + 镜像切换"""
     if os.path.exists(dest) and os.path.getsize(dest) > 1024:
-        return
+        if not expected_sha256 or _sha256_file(dest) == expected_sha256.lower():
+            return
+        print(f"[!] 本地文件 SHA256 不匹配，重新下载: {dest}")
     # 镜像: github.com/OWNER/REPO/... → cdn.jsdelivr.net/gh/OWNER/REPO@...
     mirrors = [url]
     m = re.match(r"^https://(?:github\.com|raw\.githubusercontent\.com)/([^/]+)/([^/]+)/(?:raw|releases/download)/(.+)$", url)
@@ -549,15 +629,29 @@ def download_file(url: str, dest: str, timeout: int = 300, retries: int = 3):
     for mirror in mirrors:
         for attempt in range(retries):
             try:
+                if not _is_safe_public_url(mirror):
+                    raise ValueError(f"SSRF blocked download URL: {mirror[:80]}")
                 with DIRECT_SESSION.get(mirror, timeout=timeout, stream=True,
                                         headers={"Accept": "*/*"}) as r:
                     r.raise_for_status()
+                    cl = r.headers.get("Content-Length")
+                    if cl and cl.isdigit() and int(cl) > max_bytes:
+                        raise RuntimeError(f"下载体积超限: {cl} > {max_bytes}")
+                    written = 0
                     with open(tmp, "wb") as f:
                         for chunk in r.iter_content(chunk_size=1 << 20):
-                            if chunk:
-                                f.write(chunk)
+                            if not chunk:
+                                continue
+                            written += len(chunk)
+                            if written > max_bytes:
+                                raise RuntimeError(f"下载体积超限: >{max_bytes} bytes")
+                            f.write(chunk)
                 if os.path.getsize(tmp) < 1024:
                     raise RuntimeError(f"下载不完整: {os.path.getsize(tmp)} bytes")
+                if expected_sha256:
+                    actual = _sha256_file(tmp)
+                    if actual != expected_sha256.lower():
+                        raise RuntimeError(f"SHA256 校验失败: 期望 {expected_sha256[:12]}... 实际 {actual[:12]}...")
                 os.replace(tmp, dest)
                 return
             except Exception as e:
@@ -1459,38 +1553,61 @@ def fetch_raw_nodes() -> list:
         return url, candidates[-1], set(), last_err, last_status, round((time.time() - t0) * 1000), is_airport, idx, []
 
     secondary_jobs = []
+    secondary_seen = set()
+    fetch_deadline = time.time() + PREPARE_FETCH_BUDGET_SEC if PREPARE_FETCH_BUDGET_SEC > 0 else None
+
+    def _add_secondary(s_url: str, parent_idx: int, sub_idx: int):
+        if s_url in secondary_seen or len(secondary_jobs) >= MAX_SECONDARY_AIRPORT_SUBS:
+            return
+        secondary_seen.add(s_url)
+        secondary_jobs.append((s_url, parent_idx, sub_idx))
+
     local_pool_path = os.path.join(BASEDIR, "output", "airport-pool", "subscribes.txt")
+    local_subs = []
     if os.path.isfile(local_pool_path):
         try:
             with open(local_pool_path, "r", encoding="utf-8") as lf:
                 local_subs = _extract_sub_url_list(lf.read(), strict=False)
-            if local_subs:
-                print(f"[*] 本地机场池 output/airport-pool/subscribes.txt → 展开 {len(local_subs)} 条二级订阅")
-                for sub_idx, s_url in enumerate(local_subs, start=1):
-                    secondary_jobs.append((s_url, 0, sub_idx))
-                health_records.append({
-                    "url": "airport-local://output/airport-pool/subscribes.txt",
-                    "resolved_url": "airport-local://output/airport-pool/subscribes.txt",
-                    "source_type": "airport_list",
-                    "ok": True,
-                    "status_code": 200,
-                    "raw_count": len(local_subs),
-                    "error": None,
-                    "elapsed_ms": 0,
-                })
         except Exception as e:
             print(f"[!] 读取本地机场池失败: {e}")
+    if not local_subs and os.environ.get("FREESUB_AIRPORT_POOL_RELEASE", "1") != "0":
+        pool_rel_url = "https://github.com/krisxu23/FreeProxy-sub/releases/download/airport-pool/subscribes.txt"
+        try:
+            pr = http_get(pool_rel_url, timeout=20)
+            if pr.status_code == 200:
+                local_subs = _extract_sub_url_list(pr.text, strict=False)
+                if local_subs:
+                    print(f"[+] 从 Release airport-pool 读取二级机场订阅: {len(local_subs)} 条")
+        except Exception as e:
+            print(f"[!] 拉取 Release airport-pool 失败: {str(e)[:80]}")
+    if local_subs:
+        print(f"[*] 机场池 subscribes.txt → 展开 {len(local_subs)} 条二级订阅 (上限 {MAX_SECONDARY_AIRPORT_SUBS})")
+        for sub_idx, s_url in enumerate(local_subs, start=1):
+            _add_secondary(s_url, 0, sub_idx)
+        health_records.append({
+            "url": "airport-local://airport-pool/subscribes.txt",
+            "resolved_url": "airport-local://airport-pool/subscribes.txt",
+            "source_type": "airport_list",
+            "ok": True,
+            "status_code": 200,
+            "raw_count": len(local_subs),
+            "error": None,
+            "elapsed_ms": 0,
+        })
 
     with ThreadPoolExecutor(MAX_WORKERS_FETCH) as ex:
         futs = [ex.submit(_fetch, j) for j in fetch_jobs]
         for f in as_completed(futs):
+            if fetch_deadline and time.time() > fetch_deadline:
+                print(f"[!] prepare 拉取阶段达到时间预算 ({PREPARE_FETCH_BUDGET_SEC}s)，提前进入去重分片")
+                break
             url, resolved_url, got, err, status_code, elapsed_ms, is_airport, idx, sub_urls = f.result()
             display_url = _mask_source_url(url, is_airport=is_airport, idx=idx)
             display_resolved = _mask_source_url(resolved_url, is_airport=is_airport, idx=idx)
             if sub_urls:
                 print(f"[*] {display_url} [机场清单] → 展开 {len(sub_urls)} 条二级订阅")
                 for sub_idx, s_url in enumerate(sub_urls, start=1):
-                    secondary_jobs.append((s_url, idx, sub_idx))
+                    _add_secondary(s_url, idx, sub_idx)
                 health_records.append({
                     "url": display_url,
                     "resolved_url": display_resolved,
@@ -3570,6 +3687,9 @@ def assess_node_security(outbound: dict, proto: str) -> tuple[bool, bool, str]:
         sec = str(outbound.get("security") or "auto").lower().strip()
         if sec == "none" and not tls_cfg.get("enabled"):
             return False, insecure_tls, "vmess plaintext without TLS"
+    elif kind == "vless":
+        if not tls_cfg.get("enabled"):
+            return False, insecure_tls, "vless plaintext without TLS"
     return True, insecure_tls, ("insecure TLS" if insecure_tls else "")
 
 
@@ -3859,10 +3979,13 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                     elif info.get("isBroadcast") is True:
                         broadcast_cnt += 1
                     expected_ip = key[3:] if key.startswith("ip:") else ""
+                    prev_res_ids = {id(m) for m in groups[key] if m.get("net_type") == "residential"}
                     if apply_ippure_info(groups[key], info, expected_ip=expected_ip):
                         rescued_cnt += sum(
                             1 for m in groups[key]
-                            if m.get("net_type") == "residential" and m.get("ippure_is_residential") is True
+                            if id(m) not in prev_res_ids
+                            and m.get("net_type") == "residential"
+                            and m.get("ippure_is_residential") is True
                         )
         except Exception:
             pass
@@ -5735,9 +5858,8 @@ def main():
     FUNNEL_STATS["res_state_pool_size"] = res_pool_size
     verify_errs = verify_output_artifacts(OUTPUT_DIR)
     if verify_errs:
-        print(f"[!] 产物一致性门禁告警 ({len(verify_errs)} 项): {verify_errs[:3]}")
-    else:
-        print("[+] 产物一致性门禁通过 ✅")
+        raise RuntimeError(f"产物一致性门禁失败 ({len(verify_errs)} 项): {verify_errs[:3]}")
+    print("[+] 产物一致性门禁通过 ✅")
     update_readme(total, res, airport_cnt)
 
 
@@ -5955,7 +6077,7 @@ def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
     if not alive_out:
         return {"shard_ippure_targets": 0, "shard_speed_targets": 0, "shard_speed_ok": 0}
     if not os.path.exists(_mihomo_exe()):
-        return {"shard_ippure_targets": 0, "shard_speed_targets": 0, "shard_speed_ok": 0}
+        raise RuntimeError(f"测活内核缺失，拒绝静默跳过 IPPure 与测速复核: {_mihomo_exe()}")
 
     country_reader = asn_reader = None
     openasn_reader = _open_openasn_db()
@@ -6167,10 +6289,15 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     import glob as _glob
     res_files = sorted(_glob.glob(os.path.join(results_dir, "**", "result-*.json.gz"), recursive=True))
     meta_files = sorted(_glob.glob(os.path.join(results_dir, "**", "result-*.json.gz.meta.json"), recursive=True))
-    print(f"[*] 发现 {len(res_files)} 个分片结果文件 (期望 {meta.get('shard_count')})")
+    expected_shards = int(meta.get("shard_count") or 0)
+    print(f"[*] 发现 {len(res_files)} 个分片结果文件 (期望 {expected_shards})")
     if not res_files:
-        print("[!] 未发现任何分片结果文件 — 保留上次 output")
-        return
+        raise RuntimeError("未发现任何分片结果文件 — 中止合并并保留上次 output")
+    partial_shards = expected_shards > 0 and len(res_files) < expected_shards
+    if partial_shards and len(res_files) < max(1, int(expected_shards * MIN_SHARD_SUCCESS_RATIO)):
+        raise RuntimeError(f"分片严重残缺 ({len(res_files)}/{expected_shards} < {MIN_SHARD_SUCCESS_RATIO:.0%}) — 中止合并并保留上次 output")
+    if partial_shards:
+        print(f"[!] 告警: 部分分片缺失 ({len(res_files)}/{expected_shards})，继续汇总并在报告中标注 partial_shards=true")
 
     test_results = []
     agg_prefilter = {"prefilter_total": 0, "prefilter_passed": 0, "prefilter_dropped": 0,
@@ -6252,6 +6379,9 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
         return
     if policy_changed and prev_export_count >= MIN_SHRINK_FLOOR and len(unique_nodes) < prev_export_count * MIN_SHRINK_RATIO:
         print(f"[*] 筛选策略版本变更 ({prev_policy.get('policy_version') or 'legacy'} → {FILTER_POLICY_VERSION})，首轮放行收缩保护 ({prev_export_count} → {len(unique_nodes)})")
+    shrink_ratio = round(len(unique_nodes) / prev_export_count, 3) if prev_export_count > 0 else 1.0
+    FUNNEL_STATS["shrink_ratio"] = shrink_ratio
+    FUNNEL_STATS["partial_shards"] = partial_shards
     shrink_hit, shrink_msg = check_shrink_guard(len(unique_nodes), prev_export_count, policy_changed=policy_changed)
     if shrink_hit:
         print(f"[!] 反雪崩保护触发: {shrink_msg}")
@@ -6283,9 +6413,8 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
 
     verify_errs = verify_output_artifacts(OUTPUT_DIR)
     if verify_errs:
-        print(f"[!] 产物一致性门禁告警 ({len(verify_errs)} 项): {verify_errs[:3]}")
-    else:
-        print("[+] 产物一致性门禁通过 ✅")
+        raise RuntimeError(f"产物一致性门禁失败 ({len(verify_errs)} 项): {verify_errs[:3]}")
+    print("[+] 产物一致性门禁通过 ✅")
     update_readme(total, res, airport_cnt)
 
     elapsed = time.time() - t_start
