@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.3M
+- name: 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.2M
   server: 126.25.69.241
   port: 2082
   udp: true
@@ -83,37 +83,34 @@ proxies:
   network: ws
   ws-opts:
     path: /3b819471-cb38-41a8-ad11-81325bc16ee3-vm
-- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡40.4M
+- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡15.6M
   server: 142.91.101.39
   port: 627
   udp: true
   type: vless
-  uuid: 3f87daa8-3af8-40a0-b655-127911e008dc
+  uuid: aff1ffd0-594c-44c9-9f79-4096fde005ea
   tls: true
-  servername: 7nnoiou0z.3xn99hzq2sh7iekktpkeq7rofs3qc8iohrqs4pb9p.workers.dev
+  servername: 9qohadlkywguh.hlf9x1796lkopyju2kplt9c9smz1vyuv0u8azzk.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /@Marisa_kristi
     headers:
-      Host: 7nnoiou0z.3xn99hzq2sh7iekktpkeq7rofs3qc8iohrqs4pb9p.workers.dev
-- name: 🇯🇵 日本 (Japan) 03 (家宽·GPT⁺+Gemini) ⚡127.2M
-  server: 185.222.43.204
-  port: 443
+      Host: 9qohadlkywguh.hlf9x1796lkopyju2kplt9c9smz1vyuv0u8azzk.workers.dev
+- name: 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini+Claude) ⚡5.1M
+  server: 216.144.233.50
+  port: 23103
   udp: true
-  type: vmess
-  uuid: a7e26545-0fb8-4d50-94bc-3740d57a33e8
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 1b777abb-e104-408e-b2a0-db3a38f433e4
+  flow: xtls-rprx-vision
   tls: true
-  servername: jp02n.anyco.vip
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /viedios/diiOnesif.mp4
-    headers:
-      Host: www.apple.com
+  reality-opts:
+    public-key: 8DXCULqdASe-VnpQUvrlqiHUg6O272H0Xj3NUxmk1Qw
+    short-id: 68fe8b46be07cec2
+  servername: www.bing.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -171,9 +168,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.3M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡40.4M
-  - 🇯🇵 日本 (Japan) 03 (家宽·GPT⁺+Gemini) ⚡127.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡15.6M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini+Claude) ⚡5.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -276,9 +273,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.3M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡40.4M
-  - 🇯🇵 日本 (Japan) 03 (家宽·GPT⁺+Gemini) ⚡127.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡15.6M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini+Claude) ⚡5.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -292,9 +289,9 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.3M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡40.4M
-  - 🇯🇵 日本 (Japan) 03 (家宽·GPT⁺+Gemini) ⚡127.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡15.6M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini+Claude) ⚡5.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -304,9 +301,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.3M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡40.4M
-  - 🇯🇵 日本 (Japan) 03 (家宽·GPT⁺+Gemini) ⚡127.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡15.6M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini+Claude) ⚡5.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -320,9 +317,9 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.3M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡40.4M
-  - 🇯🇵 日本 (Japan) 03 (家宽·GPT⁺+Gemini) ⚡127.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺+Gemini) ⚡88.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡15.6M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini+Claude) ⚡5.1M
 rule-providers:
   private:
     type: http
