@@ -72,17 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡83.7M R50
-  server: 23.27.98.35
-  port: 443
+- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡23.4M R41
+  server: 151.242.189.247
+  port: 2443
   udp: true
-  type: vless
-  uuid: d50a4001-5263-4e79-be17-9a8e39aa2bcc
-  flow: xtls-rprx-vision
-  tls: true
-  servername: ins.burmy.xyz
+  type: hysteria2
+  password: b652305a-0c63-4527-8cb3-0ea582076124
+  sni: tw2.freeguard.org
   skip-cert-verify: false
-  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -116,8 +113,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 台湾
+  - 台湾-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -127,7 +124,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 台湾
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -137,7 +134,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡83.7M R50
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡23.4M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -162,7 +159,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -191,7 +188,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 台湾
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -214,7 +211,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,11 +230,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 台湾
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡83.7M R50
+  - 台湾-自动选择
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡23.4M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -249,9 +246,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 其他节点-自动选择
+  name: 台湾-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡83.7M R50
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡23.4M R41
 rule-providers:
   private:
     type: http

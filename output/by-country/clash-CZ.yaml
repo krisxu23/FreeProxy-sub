@@ -72,18 +72,15 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡117.8M
-  server: 5.8.34.15
-  port: 443
+- name: 🇨🇿 捷克 (Czech) 01 ⚡67.1M
+  server: arubcheck2.footballfantasyforum.com
+  port: 8443
   udp: true
   type: vless
-  uuid: 196beede-f025-40e9-9843-94837d021dcd
-  flow: xtls-rprx-vision
+  uuid: 01446051-b2fc-4f3d-a85c-7c211e6d5da9
   tls: true
-  reality-opts:
-    public-key: U98P9CypcbX3kw7CtFwn_comcSe4Pxz6XDXep6WIzj0
-    short-id: fdf99e88129d7503
-  servername: www.ubuntu.com
+  servername: arubcheck2.footballfantasyforum.com
+  skip-cert-verify: false
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -139,7 +136,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡117.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡67.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +236,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡117.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡67.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +250,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡117.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡67.1M
 rule-providers:
   private:
     type: http

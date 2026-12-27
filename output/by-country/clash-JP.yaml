@@ -72,17 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 ⚡208.0M
-  server: 156.231.116.252
-  port: 10646
-  udp: true
-  type: hysteria2
-  password: vn6ur865fuguzrhm
-  sni: 156.231.116.252
-  skip-cert-verify: false
-  obfs: salamander
-  obfs-password: bstvav34c52yyiry
-- name: 🇯🇵 日本 (Japan) 02 ⚡149.2M
+- name: 🇯🇵 日本 (Japan) 01 ⚡199.2M
   server: 103.204.174.80
   port: 443
   udp: true
@@ -95,21 +85,24 @@ proxies:
     short-id: 9b1813e63f474741
   servername: gateway.icloud.com
   client-fingerprint: firefox
-- name: 🇯🇵 日本 (Japan) 03 ⚡37.6M
-  server: www.shopify.com
-  port: 443
+- name: 🇯🇵 日本 (Japan) 02 ⚡153.4M R47
+  server: 156.231.116.252
+  port: 10646
   udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
+  type: hysteria2
+  password: vn6ur865fuguzrhm
+  sni: 156.231.116.252
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
+  obfs: salamander
+  obfs-password: bstvav34c52yyiry
+- name: 🇯🇵 日本 (Japan) 03 ⚡48.9M R50
+  server: hy2.kipfel.dev
+  port: 33000
+  udp: true
+  type: hysteria2
+  password: 21a94b87-449a-4542-8537-af5f97599d5b
+  sni: hy2.kipfel.dev
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -164,9 +157,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 ⚡208.0M
-  - 🇯🇵 日本 (Japan) 02 ⚡149.2M
-  - 🇯🇵 日本 (Japan) 03 ⚡37.6M
+  - 🇯🇵 日本 (Japan) 01 ⚡199.2M
+  - 🇯🇵 日本 (Japan) 02 ⚡153.4M R47
+  - 🇯🇵 日本 (Japan) 03 ⚡48.9M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,9 +259,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 ⚡208.0M
-  - 🇯🇵 日本 (Japan) 02 ⚡149.2M
-  - 🇯🇵 日本 (Japan) 03 ⚡37.6M
+  - 🇯🇵 日本 (Japan) 01 ⚡199.2M
+  - 🇯🇵 日本 (Japan) 02 ⚡153.4M R47
+  - 🇯🇵 日本 (Japan) 03 ⚡48.9M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -282,9 +275,9 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 ⚡208.0M
-  - 🇯🇵 日本 (Japan) 02 ⚡149.2M
-  - 🇯🇵 日本 (Japan) 03 ⚡37.6M
+  - 🇯🇵 日本 (Japan) 01 ⚡199.2M
+  - 🇯🇵 日本 (Japan) 02 ⚡153.4M R47
+  - 🇯🇵 日本 (Japan) 03 ⚡48.9M R50
 rule-providers:
   private:
     type: http
