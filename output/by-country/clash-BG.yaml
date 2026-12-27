@@ -72,36 +72,15 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡153.4M
-  server: k9-85j.pages.dev
+- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡170.3M R42
+  server: 187.54.4.240
   port: 443
   udp: true
-  type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
-  tls: true
-  servername: K9-85J.paGEs.Dev
+  type: hysteria2
+  password: 8045f409-8bee-4719-9ca0-724d851628a3
+  sni: bg-hy2.static-s3.org
   skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /1WWzkWgNslKTcceU
-    headers:
-      Host: k9-85j.pages.dev
-- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡137.8M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
-  tls: true
-  servername: k9-85j.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: k9-85j.pages.dev
-- name: 🇧🇬 保加利亚 (Bulgaria) 03 ⚡84.3M
+- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡99.6M
   server: 195.123.226.21
   port: 443
   udp: true
@@ -112,19 +91,7 @@ proxies:
   reality-opts:
     public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
   servername: gateway.icloud.com
-  client-fingerprint: random
-- name: 🇧🇬 保加利亚 (Bulgaria) 04 ⚡65.6M
-  server: 195.123.226.21
-  port: 443
-  udp: true
-  type: vless
-  uuid: 6589c320-db68-43cd-a273-b46299bab355
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
-  servername: gateway.icloud.com
-  client-fingerprint: chrome
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -179,10 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡153.4M
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡137.8M
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡84.3M
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡65.6M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡170.3M R42
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡99.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -282,10 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡153.4M
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡137.8M
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡84.3M
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡65.6M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡170.3M R42
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡99.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -299,10 +262,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡153.4M
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡137.8M
-  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡84.3M
-  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡65.6M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡170.3M R42
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡99.6M
 rule-providers:
   private:
     type: http
