@@ -72,21 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺) ⚡98.7M
-  server: 142.91.101.39
-  port: 627
-  udp: true
-  type: vless
-  uuid: 2949e720-4588-4edc-8642-ff2b7b368c78
-  tls: true
-  servername: jr61rsc8fog5f.l6yr5b4ialxnf2ll2zcsgmlqf3u.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: jr61rsc8fog5f.l6yr5b4ialxnf2ll2zcsgmlqf3u.workers.dev
-- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡91.9M
+- name: 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡85.7M
   server: 126.25.69.241
   port: 2082
   udp: true
@@ -97,21 +83,51 @@ proxies:
   network: ws
   ws-opts:
     path: /3b819471-cb38-41a8-ad11-81325bc16ee3-vm
-- name: 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini) ⚡25.7M
-  server: 57.129.130.34
-  port: 52014
+    headers:
+      Host: www.bing.com
+- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡19.2M
+  server: 142.91.101.39
+  port: 627
   udp: true
   type: vless
-  uuid: bfbfeb23-2f8f-4ca2-9891-c1d708cffce2
+  uuid: 7ceadcf6-4376-4a2e-8e3b-bf57512bd9f8
   tls: true
-  servername: 2-gys60wmzb6bqzd.qpsjn114hh3vlph9z60sesz0agjawpwroneg.workers.dev
+  servername: jr61rsc8fog5f.l6yr5b4ialxnf2ll2zcsgmlqf3u.workers.dev
   skip-cert-verify: false
-  client-fingerprint: chrome
+  client-fingerprint: ios
   network: ws
   ws-opts:
-    path: /@Marisa_kristifp=chrome
+    path: /@Marisa_kristi
     headers:
-      Host: 2-gys60wmzb6bqzd.qpsjn114hh3vlph9z60sesz0agjawpwroneg.workers.dev
+      Host: jr61rsc8fog5f.l6yr5b4ialxnf2ll2zcsgmlqf3u.workers.dev
+- name: 🇯🇵 日本 (Japan) 03 (家宽·原生) ⚡15.8M
+  server: jp10.mtf.llc
+  port: 443
+  udp: true
+  type: vless
+  uuid: 8d351be1-e2af-4d0d-84d2-0238b5c3382b
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: xQ7dFzeZdkQcWLK9OOB-ukBxAyC188NknK2-V2aM0Ag
+    short-id: 0d05a12379880183
+  servername: www.softbank.jp
+  client-fingerprint: firefox
+- name: 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini) ⚡13.3M
+  server: 142.91.101.39
+  port: 627
+  udp: true
+  type: vless
+  uuid: 8199228b-e84b-42a2-9268-e400391e483a
+  tls: true
+  servername: 9qohadlkywguh.hlf9x1796lkopyju2kplt9c9smz1vyuv0u8azzk.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: edge
+  network: ws
+  ws-opts:
+    path: /@Marisa_kristi
+    headers:
+      Host: 9qohadlkywguh.hlf9x1796lkopyju2kplt9c9smz1vyuv0u8azzk.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -169,9 +185,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺) ⚡98.7M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡91.9M
-  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini) ⚡25.7M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡85.7M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡19.2M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生) ⚡15.8M
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini) ⚡13.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -274,9 +291,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺) ⚡98.7M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡91.9M
-  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini) ⚡25.7M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡85.7M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡19.2M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生) ⚡15.8M
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini) ⚡13.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -290,9 +308,10 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺) ⚡98.7M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡91.9M
-  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini) ⚡25.7M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡85.7M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡19.2M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生) ⚡15.8M
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini) ⚡13.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -302,9 +321,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺) ⚡98.7M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡91.9M
-  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini) ⚡25.7M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡85.7M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡19.2M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生) ⚡15.8M
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini) ⚡13.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -318,9 +338,10 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT⁺) ⚡98.7M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT⁺+Gemini) ⚡91.9M
-  - 🇯🇵 日本 (Japan) 03 (家宽·原生·GPT⁺+Gemini) ⚡25.7M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡85.7M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡19.2M
+  - 🇯🇵 日本 (Japan) 03 (家宽·原生) ⚡15.8M
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini) ⚡13.3M
 rule-providers:
   private:
     type: http

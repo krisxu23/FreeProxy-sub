@@ -72,27 +72,25 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡213.0M
-  server: 84.20.4.84
+- name: 🇵🇱 波兰 (Poland) 01 ⚡221.1M R69
+  server: 178.95.224.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇵🇱 波兰 (Poland) 02 ⚡195.3M R69
+  server: 178.95.224.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 02 ⚡149.1M R53
-  server: 191.217.244.170
-  port: 443
-  udp: true
-  type: vless
-  uuid: 0ddc8954-b7ea-4f61-8a4e-56d6341fcd41
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: x56un-2RMDIwXT8_D2qiMCyV-IZ7s-nFAf7sinOL2ko
-    short-id: 49ba45948553221f
-  servername: m.lyard.ru
-  client-fingerprint: firefox
-- name: 🇵🇱 波兰 (Poland) 03 ⚡147.5M R69
+- name: 🇵🇱 波兰 (Poland) 03 ⚡175.0M R69
   server: 178.95.224.16
   port: 52014
   udp: true
@@ -105,7 +103,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 04 ⚡136.6M R69
+- name: 🇵🇱 波兰 (Poland) 04 ⚡167.9M R69
   server: 178.95.224.17
   port: 1270
   udp: true
@@ -116,35 +114,19 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 05 ⚡128.1M R69
-  server: 178.95.224.18
-  port: 19999
+- name: 🇵🇱 波兰 (Poland) 05 ⚡101.4M R53
+  server: 191.217.244.170
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 06 ⚡125.3M
-  server: 84.20.4.84
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 0ddc8954-b7ea-4f61-8a4e-56d6341fcd41
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 07 ⚡124.0M R69
-  server: 178.95.224.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  reality-opts:
+    public-key: x56un-2RMDIwXT8_D2qiMCyV-IZ7s-nFAf7sinOL2ko
+    short-id: 49ba45948553221f
+  servername: m.lyard.ru
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -199,13 +181,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡213.0M
-  - 🇵🇱 波兰 (Poland) 02 ⚡149.1M R53
-  - 🇵🇱 波兰 (Poland) 03 ⚡147.5M R69
-  - 🇵🇱 波兰 (Poland) 04 ⚡136.6M R69
-  - 🇵🇱 波兰 (Poland) 05 ⚡128.1M R69
-  - 🇵🇱 波兰 (Poland) 06 ⚡125.3M
-  - 🇵🇱 波兰 (Poland) 07 ⚡124.0M R69
+  - 🇵🇱 波兰 (Poland) 01 ⚡221.1M R69
+  - 🇵🇱 波兰 (Poland) 02 ⚡195.3M R69
+  - 🇵🇱 波兰 (Poland) 03 ⚡175.0M R69
+  - 🇵🇱 波兰 (Poland) 04 ⚡167.9M R69
+  - 🇵🇱 波兰 (Poland) 05 ⚡101.4M R53
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -305,13 +285,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡213.0M
-  - 🇵🇱 波兰 (Poland) 02 ⚡149.1M R53
-  - 🇵🇱 波兰 (Poland) 03 ⚡147.5M R69
-  - 🇵🇱 波兰 (Poland) 04 ⚡136.6M R69
-  - 🇵🇱 波兰 (Poland) 05 ⚡128.1M R69
-  - 🇵🇱 波兰 (Poland) 06 ⚡125.3M
-  - 🇵🇱 波兰 (Poland) 07 ⚡124.0M R69
+  - 🇵🇱 波兰 (Poland) 01 ⚡221.1M R69
+  - 🇵🇱 波兰 (Poland) 02 ⚡195.3M R69
+  - 🇵🇱 波兰 (Poland) 03 ⚡175.0M R69
+  - 🇵🇱 波兰 (Poland) 04 ⚡167.9M R69
+  - 🇵🇱 波兰 (Poland) 05 ⚡101.4M R53
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -325,13 +303,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡213.0M
-  - 🇵🇱 波兰 (Poland) 02 ⚡149.1M R53
-  - 🇵🇱 波兰 (Poland) 03 ⚡147.5M R69
-  - 🇵🇱 波兰 (Poland) 04 ⚡136.6M R69
-  - 🇵🇱 波兰 (Poland) 05 ⚡128.1M R69
-  - 🇵🇱 波兰 (Poland) 06 ⚡125.3M
-  - 🇵🇱 波兰 (Poland) 07 ⚡124.0M R69
+  - 🇵🇱 波兰 (Poland) 01 ⚡221.1M R69
+  - 🇵🇱 波兰 (Poland) 02 ⚡195.3M R69
+  - 🇵🇱 波兰 (Poland) 03 ⚡175.0M R69
+  - 🇵🇱 波兰 (Poland) 04 ⚡167.9M R69
+  - 🇵🇱 波兰 (Poland) 05 ⚡101.4M R53
 rule-providers:
   private:
     type: http

@@ -72,13 +72,29 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇭 泰国 (Thailand) 01 ⚡69.7M R41
-  server: 117.18.125.227
-  port: 33000
+- name: 🇱🇹 立陶宛 (Lithuania) 01 ⚡156.2M R45
+  server: 149.40.57.135
+  port: 52014
   udp: true
-  type: hysteria2
-  password: 21a94b87-449a-4542-8537-af5f97599d5b
-  sni: hy0.kipfel.dev
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇱🇹 立陶宛 (Lithuania) 02 ⚡76.4M R45
+  server: 87.86.208.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -134,7 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇭 泰国 (Thailand) 01 ⚡69.7M R41
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡156.2M R45
+  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡76.4M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +251,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇭 泰国 (Thailand) 01 ⚡69.7M R41
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡156.2M R45
+  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡76.4M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +266,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇭 泰国 (Thailand) 01 ⚡69.7M R41
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡156.2M R45
+  - 🇱🇹 立陶宛 (Lithuania) 02 ⚡76.4M R45
 rule-providers:
   private:
     type: http

@@ -72,19 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇭 菲律宾 (Philippines) 01 ⚡141.2M
-  server: aws51-d795.ir-learn.com
+- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡147.7M
+  server: 5.8.34.15
   port: 443
   udp: true
   type: vless
-  uuid: e4a56071-6cb0-4d14-9d51-81bfcc2e9f8d
+  uuid: 196beede-f025-40e9-9843-94837d021dcd
+  flow: xtls-rprx-vision
   tls: true
-  servername: aws51-d795.ir-learn.com
-  skip-cert-verify: false
+  reality-opts:
+    public-key: U98P9CypcbX3kw7CtFwn_comcSe4Pxz6XDXep6WIzj0
+    short-id: fdf99e88129d7503
+  servername: www.ubuntu.com
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=kqlld4ubec991hfqpsyt0ydqjjwcp76eg3wlz1h37ly54mr8glywp9ps5xb4cuta
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇭 菲律宾 (Philippines) 01 ⚡141.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡147.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇭 菲律宾 (Philippines) 01 ⚡141.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡147.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇭 菲律宾 (Philippines) 01 ⚡141.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡147.7M
 rule-providers:
   private:
     type: http

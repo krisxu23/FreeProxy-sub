@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT⁺) ⚡74.6M R57
+- name: 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡55.1M R57
   server: 195.133.135.238
   port: 10086
   udp: true
@@ -80,6 +80,20 @@ proxies:
   uuid: b831381d-6324-4d53-ad4f-8cda48b30811
   alterId: 0
   cipher: auto
+- name: 🇸🇬 新加坡 (Singapore) 02 (家宽·GPT+Gemini) ⚡45.0M ⚠TLS
+  server: 104.18.1.196
+  port: 443
+  udp: true
+  type: vless
+  uuid: dd996c73-b77d-4a86-b147-7decf16a4be5
+  tls: true
+  servername: vpn.ex-vpn.my.id
+  skip-cert-verify: true
+  network: ws
+  ws-opts:
+    path: /95.134.244.40-8443
+    headers:
+      Host: vpn.ex-vpn.my.id
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +151,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT⁺) ⚡74.6M R57
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡55.1M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·GPT+Gemini) ⚡45.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +255,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
   - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT⁺) ⚡74.6M R57
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡55.1M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·GPT+Gemini) ⚡45.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +270,8 @@ proxy-groups:
   hidden: true
   name: 新加坡-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT⁺) ⚡74.6M R57
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡55.1M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·GPT+Gemini) ⚡45.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -264,7 +281,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT⁺) ⚡74.6M R57
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡55.1M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·GPT+Gemini) ⚡45.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -278,7 +296,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT⁺) ⚡74.6M R57
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡55.1M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·GPT+Gemini) ⚡45.0M ⚠TLS
 rule-providers:
   private:
     type: http
