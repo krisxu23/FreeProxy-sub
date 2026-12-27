@@ -72,18 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡420.3M R62
-  server: 178.93.212.141
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡342.7M
+- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡980.8M
   server: 185.206.170.102
   port: 443
   udp: true
@@ -96,6 +85,28 @@ proxies:
     short-id: bf073f62c1c2f9d3
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡381.1M R60
+  server: 178.93.212.224
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡206.4M R62
+  server: 178.93.212.141
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -150,8 +161,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡420.3M R62
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡342.7M
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡980.8M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡381.1M R60
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡206.4M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,8 +263,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡420.3M R62
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡342.7M
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡980.8M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡381.1M R60
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡206.4M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,8 +279,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡420.3M R62
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡342.7M
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡980.8M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡381.1M R60
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡206.4M R62
 rule-providers:
   private:
     type: http

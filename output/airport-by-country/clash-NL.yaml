@@ -72,7 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡125.2M
+- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡190.9M
+  server: 94.126.225.119
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3e5a3850-35d1-4e6d-9028-33a65af4903b
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 0UU8Ko7mNFGspv-PWgpn5I4NUmKP81TJLJJDcUn_iCY
+    short-id: 0158b5b2be800c56
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡132.2M
   server: 5.8.34.15
   port: 443
   udp: true
@@ -139,7 +152,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡125.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡190.9M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡132.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +253,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡125.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡190.9M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡132.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +268,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡125.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡190.9M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡132.2M
 rule-providers:
   private:
     type: http
