@@ -72,20 +72,33 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇭 泰国 (Thailand) 01 (家宽·GPT+Gemini) ⚡96.2M
-  server: 172.67.159.162
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡108.9M
+  server: lit.subnexus.top
   port: 443
   udp: true
   type: vless
-  uuid: 538193f3-8f09-483f-9a0c-4ee2b2af9d0e
+  uuid: a19f042a-2749-4fee-a7d6-78e1c49e18b4
+  flow: xtls-rprx-vision
   tls: true
-  servername: abibas.nl.eu.org
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /l33tLhx0SFASG4l9FERJ1g
-    headers:
-      Host: abibas.nl.eu.org
+  reality-opts:
+    public-key: BCT9lRPyKMKCzRlNi9Kr56TFetpXkh5cfp7AQL7u8gI
+    short-id: cffdc8f42e1f181e
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡51.7M
+  server: 188.130.154.46.nip.io
+  port: 7341
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: lDN3-HvU52AWpjQj0Di21PUQO2CA5C2_
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡48.2M
+  server: 188.130.154.46
+  port: 7341
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: lDN3-HvU52AWpjQj0Di21PUQO2CA5C2_
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -119,8 +132,6 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -132,7 +143,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -143,7 +153,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT+Gemini) ⚡96.2M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡108.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡51.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡48.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -168,7 +180,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -198,7 +209,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -222,7 +232,6 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -242,35 +251,13 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT+Gemini) ⚡96.2M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT+Gemini) ⚡96.2M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT+Gemini) ⚡96.2M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡108.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡51.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡48.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,7 +271,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇭 泰国 (Thailand) 01 (家宽·GPT+Gemini) ⚡96.2M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡108.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡51.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡48.2M
 rule-providers:
   private:
     type: http
