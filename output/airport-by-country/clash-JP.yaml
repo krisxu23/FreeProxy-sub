@@ -72,13 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇱 AL 01 ⚡68.1M R46
-  server: 130.49.189.158
-  port: 43558
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡60.8M R56
+  server: 96.62.214.20
+  port: 443
   udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: HQW9+LRPACRMivwHJBH1voKp59L5IyIHjY7tKvupBYQ=
+  type: vless
+  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
+    short-id: 4c9c63a5f4c30175
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -112,8 +118,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 日本
+  - 日本-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -123,7 +129,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 日本
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -133,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇱 AL 01 ⚡68.1M R46
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡60.8M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -158,7 +164,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 日本
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -187,7 +193,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 日本
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -210,7 +216,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 日本
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -229,11 +235,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 日本
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇦🇱 AL 01 ⚡68.1M R46
+  - 日本-自动选择
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡60.8M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,9 +251,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 其他节点-自动选择
+  name: 日本-自动选择
   proxies:
-  - 🇦🇱 AL 01 ⚡68.1M R46
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡60.8M R56
 rule-providers:
   private:
     type: http

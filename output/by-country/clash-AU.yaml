@@ -72,22 +72,48 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡113.6M
-  server: 158.173.18.9
+- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡158.1M
+  server: 158.173.18.209
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇺 澳大利亚 (Australia) 02 ⚡99.7M
+- name: 🇦🇺 澳大利亚 (Australia) 02 ⚡136.7M R53
+  server: 82.110.49.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇦🇺 澳大利亚 (Australia) 03 ⚡134.5M
   server: 155.117.215.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇺 澳大利亚 (Australia) 03 ⚡66.5M
-  server: 158.173.18.208
+- name: 🇦🇺 澳大利亚 (Australia) 04 ⚡130.1M R50
+  server: 82.110.49.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇦🇺 澳大利亚 (Australia) 05 ⚡127.0M
+  server: 158.173.18.8
   port: 1270
   udp: true
   type: vmess
@@ -97,8 +123,22 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇦🇺 澳大利亚 (Australia) 04 ⚡55.2M
-  server: 158.173.18.209
+- name: 🇦🇺 澳大利亚 (Australia) 06 ⚡125.5M R53
+  server: 82.110.49.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇺 澳大利亚 (Australia) 07 ⚡107.2M
+  server: 158.173.18.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇺 澳大利亚 (Australia) 08 ⚡95.2M
+  server: 155.117.215.18
   port: 19999
   udp: true
   type: ss
@@ -158,10 +198,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡113.6M
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡99.7M
-  - 🇦🇺 澳大利亚 (Australia) 03 ⚡66.5M
-  - 🇦🇺 澳大利亚 (Australia) 04 ⚡55.2M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡158.1M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡136.7M R53
+  - 🇦🇺 澳大利亚 (Australia) 03 ⚡134.5M
+  - 🇦🇺 澳大利亚 (Australia) 04 ⚡130.1M R50
+  - 🇦🇺 澳大利亚 (Australia) 05 ⚡127.0M
+  - 🇦🇺 澳大利亚 (Australia) 06 ⚡125.5M R53
+  - 🇦🇺 澳大利亚 (Australia) 07 ⚡107.2M
+  - 🇦🇺 澳大利亚 (Australia) 08 ⚡95.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,10 +305,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡113.6M
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡99.7M
-  - 🇦🇺 澳大利亚 (Australia) 03 ⚡66.5M
-  - 🇦🇺 澳大利亚 (Australia) 04 ⚡55.2M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡158.1M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡136.7M R53
+  - 🇦🇺 澳大利亚 (Australia) 03 ⚡134.5M
+  - 🇦🇺 澳大利亚 (Australia) 04 ⚡130.1M R50
+  - 🇦🇺 澳大利亚 (Australia) 05 ⚡127.0M
+  - 🇦🇺 澳大利亚 (Australia) 06 ⚡125.5M R53
+  - 🇦🇺 澳大利亚 (Australia) 07 ⚡107.2M
+  - 🇦🇺 澳大利亚 (Australia) 08 ⚡95.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -278,10 +326,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡113.6M
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡99.7M
-  - 🇦🇺 澳大利亚 (Australia) 03 ⚡66.5M
-  - 🇦🇺 澳大利亚 (Australia) 04 ⚡55.2M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡158.1M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡136.7M R53
+  - 🇦🇺 澳大利亚 (Australia) 03 ⚡134.5M
+  - 🇦🇺 澳大利亚 (Australia) 04 ⚡130.1M R50
+  - 🇦🇺 澳大利亚 (Australia) 05 ⚡127.0M
+  - 🇦🇺 澳大利亚 (Australia) 06 ⚡125.5M R53
+  - 🇦🇺 澳大利亚 (Australia) 07 ⚡107.2M
+  - 🇦🇺 澳大利亚 (Australia) 08 ⚡95.2M
 rule-providers:
   private:
     type: http
