@@ -866,7 +866,9 @@ def run_test():
         assert "scripts/requirements.txt" in sm_txt and "-r requirements.txt" not in sm_txt and "rebase --abort" in sm_txt
         up_txt = open(os.path.join(repo_root, ".github/workflows/update.yml"), encoding="utf-8").read()
         assert "rebase --abort" in up_txt and "git merge --no-edit" not in up_txt and "PUSHED=1" in up_txt
-        assert "':!output/last_run_status.json'" in up_txt and "output/last_run_status.json" in up_txt
+        gi_txt = open(os.path.join(repo_root, ".gitignore"), encoding="utf-8").read()
+        assert "output/last_run_status.json" in gi_txt.splitlines()
+        assert "':!output/last_run_status.json'" not in up_txt and "output/last_run_status.json" in up_txt
         for dirpath, _, fnames in os.walk(os.path.join(repo_root, "airport", "subscribe")):
             for fn in fnames:
                 if not fn.endswith(".py"):
