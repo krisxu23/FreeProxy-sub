@@ -72,45 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 ⚡160.8M R66
-  server: 80.174.120.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 02 ⚡158.0M R66
-  server: 80.174.120.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇪🇸 西班牙 (Spain) 03 ⚡139.5M R66
-  server: 80.174.120.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 04 ⚡105.2M R63
-  server: 93.177.115.99
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 05 ⚡85.6M R63
+- name: 🇪🇸 西班牙 (Spain) 01 ⚡251.5M R63
   server: 93.177.115.97
   port: 52014
   udp: true
@@ -122,8 +84,15 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 06 ⚡81.1M R63
+  client-fingerprint: firefox
+- name: 🇪🇸 西班牙 (Spain) 02 ⚡228.1M R63
+  server: 93.177.115.99
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇸 西班牙 (Spain) 03 ⚡148.8M R63
   server: 93.177.115.96
   port: 11371
   udp: true
@@ -134,8 +103,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 07 ⚡66.9M R58
-  server: 93.177.115.61
+- name: 🇪🇸 西班牙 (Spain) 04 ⚡97.7M R66
+  server: 80.174.120.7
   port: 52014
   udp: true
   type: vless
@@ -146,20 +115,9 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇪🇸 西班牙 (Spain) 08 ⚡60.7M R58
-  server: 93.177.115.60
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 09 ⚡56.7M R58
-  server: 93.177.115.63
+  client-fingerprint: random
+- name: 🇪🇸 西班牙 (Spain) 05 ⚡95.5M R66
+  server: 80.174.120.9
   port: 19999
   udp: true
   type: ss
@@ -219,15 +177,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 ⚡160.8M R66
-  - 🇪🇸 西班牙 (Spain) 02 ⚡158.0M R66
-  - 🇪🇸 西班牙 (Spain) 03 ⚡139.5M R66
-  - 🇪🇸 西班牙 (Spain) 04 ⚡105.2M R63
-  - 🇪🇸 西班牙 (Spain) 05 ⚡85.6M R63
-  - 🇪🇸 西班牙 (Spain) 06 ⚡81.1M R63
-  - 🇪🇸 西班牙 (Spain) 07 ⚡66.9M R58
-  - 🇪🇸 西班牙 (Spain) 08 ⚡60.7M R58
-  - 🇪🇸 西班牙 (Spain) 09 ⚡56.7M R58
+  - 🇪🇸 西班牙 (Spain) 01 ⚡251.5M R63
+  - 🇪🇸 西班牙 (Spain) 02 ⚡228.1M R63
+  - 🇪🇸 西班牙 (Spain) 03 ⚡148.8M R63
+  - 🇪🇸 西班牙 (Spain) 04 ⚡97.7M R66
+  - 🇪🇸 西班牙 (Spain) 05 ⚡95.5M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -327,15 +281,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 ⚡160.8M R66
-  - 🇪🇸 西班牙 (Spain) 02 ⚡158.0M R66
-  - 🇪🇸 西班牙 (Spain) 03 ⚡139.5M R66
-  - 🇪🇸 西班牙 (Spain) 04 ⚡105.2M R63
-  - 🇪🇸 西班牙 (Spain) 05 ⚡85.6M R63
-  - 🇪🇸 西班牙 (Spain) 06 ⚡81.1M R63
-  - 🇪🇸 西班牙 (Spain) 07 ⚡66.9M R58
-  - 🇪🇸 西班牙 (Spain) 08 ⚡60.7M R58
-  - 🇪🇸 西班牙 (Spain) 09 ⚡56.7M R58
+  - 🇪🇸 西班牙 (Spain) 01 ⚡251.5M R63
+  - 🇪🇸 西班牙 (Spain) 02 ⚡228.1M R63
+  - 🇪🇸 西班牙 (Spain) 03 ⚡148.8M R63
+  - 🇪🇸 西班牙 (Spain) 04 ⚡97.7M R66
+  - 🇪🇸 西班牙 (Spain) 05 ⚡95.5M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -349,15 +299,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 ⚡160.8M R66
-  - 🇪🇸 西班牙 (Spain) 02 ⚡158.0M R66
-  - 🇪🇸 西班牙 (Spain) 03 ⚡139.5M R66
-  - 🇪🇸 西班牙 (Spain) 04 ⚡105.2M R63
-  - 🇪🇸 西班牙 (Spain) 05 ⚡85.6M R63
-  - 🇪🇸 西班牙 (Spain) 06 ⚡81.1M R63
-  - 🇪🇸 西班牙 (Spain) 07 ⚡66.9M R58
-  - 🇪🇸 西班牙 (Spain) 08 ⚡60.7M R58
-  - 🇪🇸 西班牙 (Spain) 09 ⚡56.7M R58
+  - 🇪🇸 西班牙 (Spain) 01 ⚡251.5M R63
+  - 🇪🇸 西班牙 (Spain) 02 ⚡228.1M R63
+  - 🇪🇸 西班牙 (Spain) 03 ⚡148.8M R63
+  - 🇪🇸 西班牙 (Spain) 04 ⚡97.7M R66
+  - 🇪🇸 西班牙 (Spain) 05 ⚡95.5M R66
 rule-providers:
   private:
     type: http
