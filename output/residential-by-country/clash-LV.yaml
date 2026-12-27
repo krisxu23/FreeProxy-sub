@@ -72,16 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡2.0M ⚠TLS
-  server: 194.77.69.247
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡58.2M
+  server: 46.28.64.160
   port: 443
   udp: true
   type: vless
-  uuid: d3ef4b75-1bd6-4e0f-9c85-f30acd846006
+  uuid: 351955cd-fcd8-437a-85fa-1e8f223aa662
   flow: xtls-rprx-vision
   tls: true
-  servername: de11.hagrid-connected.com
-  skip-cert-verify: true
+  reality-opts:
+    public-key: UdORWupnFMb9iXNe961xx4QrCuVwuEg9XCkLOE5eRSg
+    short-id: 532e18d89700dc9b
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡2.0M ⚠TLS
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡58.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -242,7 +245,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡2.0M ⚠TLS
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡58.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -256,7 +259,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡2.0M ⚠TLS
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡58.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,7 +269,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡2.0M ⚠TLS
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡58.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -280,7 +283,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡2.0M ⚠TLS
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡58.2M
 rule-providers:
   private:
     type: http

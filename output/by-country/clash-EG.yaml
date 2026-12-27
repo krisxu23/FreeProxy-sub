@@ -72,19 +72,24 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡79.7M
-  server: 178.83.226.244
-  port: 443
+- name: 🇪🇬 埃及 (Egypt) 01 ⚡83.4M R45
+  server: 82.38.31.181
+  port: 8080
   udp: true
-  type: vless
-  uuid: d4094257-3d0f-4fe1-a23d-a96113cfa96b
-  flow: xtls-rprx-vision
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+- name: 🇪🇬 埃及 (Egypt) 02 ⚡79.2M R45
+  server: 87.83.235.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: CajLL200YlPsWdKaBGavBf1ZEP57B8DtUxawQ5xMhl0
-    short-id: 076f4dae5c6b5a15
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡79.7M
+  - 🇪🇬 埃及 (Egypt) 01 ⚡83.4M R45
+  - 🇪🇬 埃及 (Egypt) 02 ⚡79.2M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡79.7M
+  - 🇪🇬 埃及 (Egypt) 01 ⚡83.4M R45
+  - 🇪🇬 埃及 (Egypt) 02 ⚡79.2M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡79.7M
+  - 🇪🇬 埃及 (Egypt) 01 ⚡83.4M R45
+  - 🇪🇬 埃及 (Egypt) 02 ⚡79.2M R45
 rule-providers:
   private:
     type: http
