@@ -72,7 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡209.4M R42
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡142.9M
+  server: 149.50.214.4
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡137.6M R53
+  server: 23.166.88.35
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡95.7M R42
   server: 149.50.214.5
   port: 52014
   udp: true
@@ -84,109 +98,27 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡175.8M R61
-  server: 188.114.99.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 538193f3-8f09-483f-9a0c-4ee2b2af9d0e
-  tls: true
-  servername: abibas.nl.eu.org
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /l33tLhx0SFASG4l9FERJ1g
-    headers:
-      Host: abibas.nl.eu.org
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡163.4M
-  server: 149.50.214.4
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡156.1M R53
-  server: 23.166.88.35
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡148.3M R42
-  server: 149.50.214.5
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡143.7M R52
-  server: 45.90.59.15
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3950b45e-740d-4dca-ac95-505ec8534592
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: P7S4UPFlQbmiBr4txyy8NZIMTrmO3UdxyH16WBU-YzY
-    short-id: 19253fae84102271
-  servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 🇨🇭 瑞士 (Switzerland) 07 ⚡135.4M R61
-  server: 172.67.159.162
-  port: 443
-  udp: true
-  type: vless
-  uuid: 538193f3-8f09-483f-9a0c-4ee2b2af9d0e
-  tls: true
-  servername: abibas.nl.eu.org
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /l33tLhx0SFASG4l9FERJ1g#TELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI?ed=2560
-    headers:
-      Host: abibas.nl.eu.org
-- name: 🇨🇭 瑞士 (Switzerland) 08 ⚡129.3M R61
-  server: 188.114.99.137
-  port: 443
-  udp: true
-  type: vless
-  uuid: 538193f3-8f09-483f-9a0c-4ee2b2af9d0e
-  tls: true
-  servername: abibas.nl.eu.org
-  skip-cert-verify: false
   client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /l33tLhx0SFASG4l9FERJ1g
-    headers:
-      Host: abibas.nl.eu.org
-- name: 🇨🇭 瑞士 (Switzerland) 09 ⚡121.8M R61
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 538193f3-8f09-483f-9a0c-4ee2b2af9d0e
-  tls: true
-  servername: abibas.nl.eu.org
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /l33tLhx0SFASG4l9FERJ1g
-    headers:
-      Host: abibas.nl.eu.org
-- name: 🇨🇭 瑞士 (Switzerland) 10 ⚡78.5M R47
+- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡93.8M R47
   server: 149.50.214.2
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 11 (机场) ⚡69.1M
+- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡73.0M R44
+  server: 79.182.72.14
+  port: 443
+  udp: true
+  type: vless
+  uuid: 891f0db1-7a8c-40b5-9c47-39f540e12c64
+  tls: true
+  reality-opts:
+    public-key: ndzG-2RYd6SzaNQwok_pua1ZRvHooxdrXXF7x2cEoWs
+    short-id: ae8143e4b336a2cf
+  servername: db55a1t.ch3.dunmore.icu
+  client-fingerprint: chrome
+- name: 🇨🇭 瑞士 (Switzerland) 06 (机场) ⚡68.8M
   server: 178.83.226.244
   port: 443
   udp: true
@@ -253,17 +185,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡209.4M R42
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡175.8M R61
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡163.4M
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡156.1M R53
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡148.3M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡143.7M R52
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡135.4M R61
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡129.3M R61
-  - 🇨🇭 瑞士 (Switzerland) 09 ⚡121.8M R61
-  - 🇨🇭 瑞士 (Switzerland) 10 ⚡78.5M R47
-  - 🇨🇭 瑞士 (Switzerland) 11 (机场) ⚡69.1M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡142.9M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡137.6M R53
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡95.7M R42
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡93.8M R47
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡73.0M R44
+  - 🇨🇭 瑞士 (Switzerland) 06 (机场) ⚡68.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -363,17 +290,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡209.4M R42
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡175.8M R61
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡163.4M
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡156.1M R53
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡148.3M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡143.7M R52
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡135.4M R61
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡129.3M R61
-  - 🇨🇭 瑞士 (Switzerland) 09 ⚡121.8M R61
-  - 🇨🇭 瑞士 (Switzerland) 10 ⚡78.5M R47
-  - 🇨🇭 瑞士 (Switzerland) 11 (机场) ⚡69.1M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡142.9M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡137.6M R53
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡95.7M R42
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡93.8M R47
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡73.0M R44
+  - 🇨🇭 瑞士 (Switzerland) 06 (机场) ⚡68.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -387,17 +309,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡209.4M R42
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡175.8M R61
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡163.4M
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡156.1M R53
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡148.3M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡143.7M R52
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡135.4M R61
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡129.3M R61
-  - 🇨🇭 瑞士 (Switzerland) 09 ⚡121.8M R61
-  - 🇨🇭 瑞士 (Switzerland) 10 ⚡78.5M R47
-  - 🇨🇭 瑞士 (Switzerland) 11 (机场) ⚡69.1M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡142.9M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡137.6M R53
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡95.7M R42
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡93.8M R47
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡73.0M R44
+  - 🇨🇭 瑞士 (Switzerland) 06 (机场) ⚡68.8M
 rule-providers:
   private:
     type: http

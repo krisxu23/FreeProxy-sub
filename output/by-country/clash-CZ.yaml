@@ -72,21 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇿 捷克 (Czech) 01 ⚡154.6M
-  server: 188.114.98.0
-  port: 443
+- name: 🇨🇿 捷克 (Czech) 01 ⚡173.3M
+  server: 91.146.124.16
+  port: 52014
   udp: true
   type: vless
-  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /9ea36182644d0f1f
-    headers:
-      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
-- name: 🇨🇿 捷克 (Czech) 02 ⚡73.8M
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇨🇿 捷克 (Czech) 02 ⚡128.7M
   server: arubcheck2.footballfantasyforum.com
   port: 8443
   udp: true
@@ -150,8 +149,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇿 捷克 (Czech) 01 ⚡154.6M
-  - 🇨🇿 捷克 (Czech) 02 ⚡73.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡173.3M
+  - 🇨🇿 捷克 (Czech) 02 ⚡128.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,8 +250,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇿 捷克 (Czech) 01 ⚡154.6M
-  - 🇨🇿 捷克 (Czech) 02 ⚡73.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡173.3M
+  - 🇨🇿 捷克 (Czech) 02 ⚡128.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,8 +265,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇿 捷克 (Czech) 01 ⚡154.6M
-  - 🇨🇿 捷克 (Czech) 02 ⚡73.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡173.3M
+  - 🇨🇿 捷克 (Czech) 02 ⚡128.7M
 rule-providers:
   private:
     type: http
