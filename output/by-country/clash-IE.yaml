@@ -72,8 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇪 爱尔兰 (Ireland) 01 ⚡223.4M
-  server: aws23-5f99.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 01 ⚡172.0M
+  server: 149.34.243.244
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇮🇪 爱尔兰 (Ireland) 02 ⚡125.9M
+  server: 34.255.236.200
   port: 443
   udp: true
   type: vless
@@ -85,30 +96,21 @@ proxies:
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
-- name: 🇮🇪 爱尔兰 (Ireland) 02 ⚡211.6M
-  server: 34.255.236.200
+- name: 🇮🇪 爱尔兰 (Ireland) 03 ⚡81.1M
+  server: 51.24.252.205
   port: 443
   udp: true
   type: vless
-  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
+  uuid: 1d00151e-a3c7-479a-877a-0aac4011c6cb
   tls: true
-  servername: aws23-5f99.ir-learn.com
+  servername: aws94-bffb.ir-learn.com
   skip-cert-verify: false
-  client-fingerprint: firefox
+  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
-- name: 🇮🇪 爱尔兰 (Ireland) 03 ⚡145.3M
-  server: 149.34.243.244
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+    path: /Cpanel/Api/Logs/key=sizj2d94osy1kus5vapiph9bfy63clwxsri3zj23dsowmruep9scpmv2qeuofikw
+    headers:
+      Host: 51.24.252.205
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -163,9 +165,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡223.4M
-  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡211.6M
-  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡145.3M
+  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡172.0M
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡125.9M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡81.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -265,9 +267,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡223.4M
-  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡211.6M
-  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡145.3M
+  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡172.0M
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡125.9M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡81.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,9 +283,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡223.4M
-  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡211.6M
-  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡145.3M
+  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡172.0M
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡125.9M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡81.1M
 rule-providers:
   private:
     type: http

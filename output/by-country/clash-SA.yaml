@@ -72,13 +72,32 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇸 冰岛 (Iceland) 01 ⚡149.1M
-  server: 45.133.192.254
-  port: 19999
+- name: 🇸🇦 沙特 (Saudi Arabia) 01 ⚡184.6M
+  server: 185.253.118.245
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: a08a6704-b6c0-4893-bdf2-da13f935e58f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: kZW07oEpyKVyNC17AFRYRxpBNMIl4dvg0cke2jWVdmw
+    short-id: cd62f7ddf72a2dcc
+  servername: www.ubuntu.com
+  client-fingerprint: firefox
+- name: 🇸🇦 沙特 (Saudi Arabia) 02 (机场) ⚡28.6M R43
+  server: 130.94.57.31
+  port: 443
+  udp: true
+  type: vless
+  uuid: 418e46e0-288d-46d2-9d81-fcc8474ab52c
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: c3LqBd6Y42puabvL9Q3IPxGSwhxUke-Mmn9VqlN3ZSc
+    short-id: e268aaad66c7383e
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +152,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇸 冰岛 (Iceland) 01 ⚡149.1M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡184.6M
+  - 🇸🇦 沙特 (Saudi Arabia) 02 (机场) ⚡28.6M R43
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +253,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇸 冰岛 (Iceland) 01 ⚡149.1M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡184.6M
+  - 🇸🇦 沙特 (Saudi Arabia) 02 (机场) ⚡28.6M R43
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +268,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇸 冰岛 (Iceland) 01 ⚡149.1M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡184.6M
+  - 🇸🇦 沙特 (Saudi Arabia) 02 (机场) ⚡28.6M R43
 rule-providers:
   private:
     type: http
