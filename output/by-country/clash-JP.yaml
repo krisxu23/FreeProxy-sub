@@ -72,8 +72,23 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 ⚡355.0M
-  server: 104.17.72.165
+- name: 🇯🇵 日本 (Japan) 01 ⚡367.2M
+  server: 188.114.99.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: unsafe
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 02 ⚡223.2M R56
+  server: 162.159.237.72
   port: 443
   udp: true
   type: vless
@@ -87,8 +102,19 @@ proxies:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 02 ⚡252.0M
-  server: 104.18.99.69
+- name: 🇯🇵 日本 (Japan) 03 ⚡211.8M
+  server: 136.176.200.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 04 ⚡192.1M
+  server: www.hltv.org
   port: 443
   udp: true
   type: vless
@@ -96,12 +122,30 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 03 ⚡234.0M R65
+- name: 🇯🇵 日本 (Japan) 05 ⚡169.3M R47
+  server: 156.231.116.252
+  port: 10646
+  udp: true
+  type: hysteria2
+  password: vn6ur865fuguzrhm
+  sni: 156.231.116.252
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: bstvav34c52yyiry
+- name: 🇯🇵 日本 (Japan) 06 ⚡166.9M R54
+  server: jp.sth-outline.giize.com
+  port: 1081
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: rTAXUE1Txj2TDUAV6OCwWw
+- name: 🇯🇵 日本 (Japan) 07 ⚡163.4M R44
   server: 154.31.112.237
   port: 26418
   udp: true
@@ -115,23 +159,8 @@ proxies:
     path: /@Marisa_kristifp=chrome
     headers:
       Host: o-85ley6knn8ut.6nvkygqh144t7xtdyvh0y3o4gzo3ujhnk8n.workers.dev
-- name: 🇯🇵 日本 (Japan) 04 ⚡224.7M R45
-  server: 154.31.112.237
-  port: 26418
-  udp: true
-  type: vless
-  uuid: 83014e72-2c02-4885-bf36-d3cae810135b
-  tls: true
-  servername: sxyyvihkektlx4rjxsdj.pkc73phpweu4rbxbatm444.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: sxyyvihkektlx4rjxsdj.pkc73phpweu4rbxbatm444.workers.dev
-- name: 🇯🇵 日本 (Japan) 05 ⚡213.2M
-  server: 188.114.99.0
+- name: 🇯🇵 日本 (Japan) 08 ⚡158.1M
+  server: 104.25.240.209
   port: 443
   udp: true
   type: vless
@@ -139,64 +168,84 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 06 ⚡196.6M
-  server: 172.64.152.138
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 07 ⚡172.7M R54
-  server: jp.sth-outline.giize.com
-  port: 1081
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: rTAXUE1Txj2TDUAV6OCwWw
-- name: 🇯🇵 日本 (Japan) 08 ⚡162.7M
+- name: 🇯🇵 日本 (Japan) 09 ⚡154.9M R44
   server: 154.31.112.237
   port: 26418
   udp: true
   type: vless
-  uuid: eaa44973-2bea-4d5c-af84-aba00add40c8
+  uuid: 1e61d1c5-383d-406f-9230-1edd3e9449c5
   tls: true
-  servername: c6dbx99g6stb418qeo.t3jmlj0r152zji4htdkm9.workers.dev
+  servername: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
   skip-cert-verify: false
   network: ws
   ws-opts:
     path: /@Marisa_kristifp=chrome
     headers:
-      Host: c6dbx99g6stb418qeo.t3jmlj0r152zji4htdkm9.workers.dev
-- name: 🇯🇵 日本 (Japan) 09 ⚡162.4M R41
-  server: 154.31.112.237
-  port: 26418
+      Host: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
+- name: 🇯🇵 日本 (Japan) 10 ⚡149.8M R41
+  server: 107.191.53.86
+  port: 4798
   udp: true
   type: vless
-  uuid: 77ac90fe-09fb-4b43-a177-d4309355351a
+  uuid: 16a5e4f6-246f-406d-9787-1b5686a97cbc
   tls: true
-  servername: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
+  servername: jln31qtswdkut5.60kohcognywybguuq3ouc818oofnxfvn35daott.workers.dev
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /@Marisa_kristi
     headers:
-      Host: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-- name: 🇯🇵 日本 (Japan) 10 ⚡159.8M R48
+      Host: jln31qtswdkut5.60kohcognywybguuq3ouc818oofnxfvn35daott.workers.dev
+- name: 🇯🇵 日本 (Japan) 11 ⚡148.3M
+  server: 136.176.200.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 12 ⚡146.2M
+  server: 136.176.200.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇯🇵 日本 (Japan) 13 ⚡145.9M
+  server: xx.jimobenpao.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+- name: 🇯🇵 日本 (Japan) 14 ⚡133.1M R45
+  server: 203.137.165.164
+  port: 57554
+  udp: true
+  type: vless
+  uuid: 0985e268-5c1c-4141-9d96-139f8046c47c
+  tls: true
+  servername: kqjifhg9rw.tradsc8p9xp7wxyqmc1wy0ah.workers.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /@Marisa_kristifp=chrome
+    headers:
+      Host: kqjifhg9rw.tradsc8p9xp7wxyqmc1wy0ah.workers.dev
+- name: 🇯🇵 日本 (Japan) 15 ⚡93.5M R60
   server: 154.31.112.237
   port: 26418
   udp: true
@@ -211,33 +260,44 @@ proxies:
     path: /@Marisa_kristi
     headers:
       Host: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-- name: 🇯🇵 日本 (Japan) 11 ⚡158.3M R41
-  server: 154.31.112.237
-  port: 26418
+- name: 🇯🇵 日本 (Japan) 16 ⚡93.2M
+  server: 203.137.165.164
+  port: 57554
   udp: true
   type: vless
-  uuid: 9e53ce49-fb61-45c3-a3c1-bd8df1f9749f
+  uuid: e113a561-c9bc-43c6-92da-fd9513f06a00
   tls: true
-  servername: 5iv93opy8jus9z.bjo5si35c9i9ud4242fado49188obkoiermjuxj7zgxu.workers.dev
+  servername: 2-gys60wmzb6bqzd.qpsjn114hh3vlph9z60sesz0agjawpwroneg.workers.dev
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /@Marisa_kristifp=chrome
+    path: /@Marisa_kristi
     headers:
-      Host: 5iv93opy8jus9z.bjo5si35c9i9ud4242fado49188obkoiermjuxj7zgxu.workers.dev
-- name: 🇯🇵 日本 (Japan) 12 ⚡151.4M
-  server: 136.176.200.15
-  port: 11371
+      Host: 2-gys60wmzb6bqzd.qpsjn114hh3vlph9z60sesz0agjawpwroneg.workers.dev
+- name: 🇯🇵 日本 (Japan) 17 ⚡89.4M R62
+  server: 8.209.253.213
+  port: 5555
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇯🇵 日本 (Japan) 13 ⚡149.1M R56
-  server: 172.67.74.177
+  type: ss
+  cipher: aes-256-gcm
+  password: '123456'
+- name: 🇯🇵 日本 (Japan) 18 ⚡88.6M R65
+  server: 8.216.1.127
+  port: 5555
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: '123456'
+- name: 🇯🇵 日本 (Japan) 19 ⚡61.8M R54
+  server: 104.105.137.70
+  port: 1081
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: rTAXUE1Txj2TDUAV6OCwWw
+- name: 🇯🇵 日本 (Japan) 20 ⚡61.4M
+  server: www.upwork.com
   port: 443
   udp: true
   type: vless
@@ -245,26 +305,65 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 14 ⚡144.9M
-  server: 136.176.200.18
-  port: 19999
+- name: 🇯🇵 日本 (Japan) 21 ⚡59.5M R40
+  server: 107.191.53.86
+  port: 4798
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇯🇵 日本 (Japan) 15 ⚡142.3M R54
-  server: 104.105.137.70
-  port: 1081
+  type: vless
+  uuid: 51dfdf6f-4e83-4502-8cfb-29f4ae60f191
+  tls: true
+  servername: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /@Marisa_kristifp=chrome
+    headers:
+      Host: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
+- name: 🇯🇵 日本 (Japan) 22 ⚡57.3M
+  server: hy2.kipfel.dev
+  port: 33000
   udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: rTAXUE1Txj2TDUAV6OCwWw
-- name: 🇯🇵 日本 (Japan) 16 ⚡134.1M
+  type: hysteria2
+  password: 21a94b87-449a-4542-8537-af5f97599d5b
+  sni: hy2.kipfel.dev
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 23 ⚡53.4M
+  server: 107.191.53.86
+  port: 4798
+  udp: true
+  type: vless
+  uuid: 882b73fd-53fd-4956-a28b-2cb3ece9dc7c
+  tls: true
+  servername: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /@Marisa_kristi
+    headers:
+      Host: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
+- name: 🇯🇵 日本 (Japan) 24 ⚡51.0M R40
+  server: 203.137.165.164
+  port: 57554
+  udp: true
+  type: vless
+  uuid: 8e6709d7-5e17-4f9c-87db-afa184f513cf
+  tls: true
+  servername: woc0zvrf11w2endu.dphdlc1u77bs3y4kvussbuap4p576f1ws7igthq8zbf3.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /@Marisa_kristi
+    headers:
+      Host: woc0zvrf11w2endu.dphdlc1u77bs3y4kvussbuap4p576f1ws7igthq8zbf3.workers.dev
+- name: 🇯🇵 日本 (Japan) 25 ⚡49.6M R45
   server: 203.137.165.164
   port: 57554
   udp: true
@@ -275,201 +374,30 @@ proxies:
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /@Marisa_kristi
+    path: /@Marisa_kristifp=chrome
     headers:
       Host: mw5qisav.wjwqvie0wb1eqhb8e83clqdoq3m5p9a4on.workers.dev
-- name: 🇯🇵 日本 (Japan) 17 ⚡134.0M
+- name: 🇯🇵 日本 (Japan) 26 ⚡48.0M
   server: 203.137.165.164
   port: 57554
   udp: true
   type: vless
-  uuid: 91cf01c5-62c1-44cd-80e0-df6310025dab
+  uuid: 9c7501fb-4e23-44d8-9a9e-973807ae4f35
   tls: true
-  servername: c6dbx99g6stb418qeo.t3jmlj0r152zji4htdkm9.workers.dev
+  servername: wkytah9k8oggj60.qzfi0skkopy875xhtc0l9pwds.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /@Marisa_kristi
     headers:
-      Host: c6dbx99g6stb418qeo.t3jmlj0r152zji4htdkm9.workers.dev
-- name: 🇯🇵 日本 (Japan) 18 ⚡133.8M
-  server: 203.137.165.164
-  port: 57554
+      Host: wkytah9k8oggj60.qzfi0skkopy875xhtc0l9pwds.workers.dev
+- name: 🇯🇵 日本 (Japan) 27 ⚡46.8M R51
+  server: 129.153.71.28
+  port: 28863
   udp: true
   type: vless
-  uuid: d52e6720-3eb3-44c3-a476-c780e3137599
-  tls: true
-  servername: mw5qisav.wjwqvie0wb1eqhb8e83clqdoq3m5p9a4on.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: mw5qisav.wjwqvie0wb1eqhb8e83clqdoq3m5p9a4on.workers.dev
-- name: 🇯🇵 日本 (Japan) 19 ⚡122.1M
-  server: 203.137.165.164
-  port: 57554
-  udp: true
-  type: vless
-  uuid: 980df025-74b9-4853-93e8-fb813006d7e5
-  tls: true
-  servername: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-- name: 🇯🇵 日本 (Japan) 20 ⚡118.4M
-  server: icook.hk
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 21 ⚡116.5M R44
-  server: 47.91.31.150
-  port: 5555
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: '123456'
-- name: 🇯🇵 日本 (Japan) 22 ⚡105.2M
-  server: 162.159.228.255
-  port: 443
-  udp: true
-  type: vless
-  uuid: b135a1e0-ebdb-4d46-b3fa-bd1e78580244
-  tls: true
-  servername: wjwkhoaftdgrt8qus.mp8pmwdgwf3sdapasouszjobjr57nrxxgtx9n.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: wjwkhoaftdgrt8qus.mp8pmwdgwf3sdapasouszjobjr57nrxxgtx9n.workers.dev
-- name: 🇯🇵 日本 (Japan) 23 ⚡93.9M R54
-  server: 82.41.50.104
-  port: 20057
-  udp: true
-  type: vless
-  uuid: c597ad5d-e376-4681-9d5e-8210cdd0f59e
-  tls: true
-  reality-opts:
-    public-key: iirhrR9kcHOJ8sr0G51Aqk7xgVYJwl2aQMOnxqJI2F4
-    short-id: 46e3b75cd192562a
-  servername: aws.amazon.com
-  client-fingerprint: random
-- name: 🇯🇵 日本 (Japan) 24 ⚡83.9M
-  server: 104.21.89.251
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 25 ⚡82.6M
-  server: 104.18.114.47
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 26 ⚡81.8M
-  server: 107.191.53.86
-  port: 4798
-  udp: true
-  type: vless
-  uuid: 1fa79462-3a93-43f6-86b5-82c1536203df
-  tls: true
-  servername: 3t1yvbyla-rj740g.28m7r63dttya6gazmhoo.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: 3t1yvbyla-rj740g.28m7r63dttya6gazmhoo.workers.dev
-- name: 🇯🇵 日本 (Japan) 27 (机场) ⚡59.8M R56
-  server: 96.62.214.20
-  port: 443
-  udp: true
-  type: vless
-  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
-    short-id: 4c9c63a5f4c30175
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 28 (机场) ⚡58.1M
-  server: hy2.kipfel.dev
-  port: 33000
-  udp: true
-  type: hysteria2
-  password: 21a94b87-449a-4542-8537-af5f97599d5b
-  sni: hy2.kipfel.dev
-  skip-cert-verify: false
-  ports: 33000-39000
-- name: 🇯🇵 日本 (Japan) 29 ⚡55.5M
-  server: 203.137.165.164
-  port: 57554
-  udp: true
-  type: vless
-  uuid: 26545758-8050-4ca4-be26-54b38338983c
-  tls: true
-  servername: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-- name: 🇯🇵 日本 (Japan) 30 ⚡53.9M
-  server: 154.31.112.237
-  port: 26418
-  udp: true
-  type: vless
-  uuid: 77ac90fe-09fb-4b43-a177-d4309355351a
-  tls: true
-  servername: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: d-l28t5-65-b.pbe40wmcujaw726h7cpqernzmawz4stwtrnqve0n1s5reht.workers.dev
-- name: 🇯🇵 日本 (Japan) 31 ⚡51.2M R65
-  server: 107.191.53.86
-  port: 4798
-  udp: true
-  type: vless
-  uuid: 1e723891-c0a7-46f3-8f69-24d5f994c816
+  uuid: 12ad647b-fa22-4bad-b27f-f54cb92f962b
   tls: true
   servername: sxyyvihkektlx4rjxsdj.pkc73phpweu4rbxbatm444.workers.dev
   skip-cert-verify: false
@@ -479,12 +407,12 @@ proxies:
     path: /@Marisa_kristi
     headers:
       Host: sxyyvihkektlx4rjxsdj.pkc73phpweu4rbxbatm444.workers.dev
-- name: 🇯🇵 日本 (Japan) 32 ⚡51.1M R40
-  server: 203.137.165.164
-  port: 57554
+- name: 🇯🇵 日本 (Japan) 28 ⚡45.1M
+  server: 129.153.71.28
+  port: 28863
   udp: true
   type: vless
-  uuid: 62f887dd-cc4d-4a16-a21b-605b026f3a8d
+  uuid: 02073765-76e0-46d0-9109-82ccb48d3c6f
   tls: true
   servername: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
   skip-cert-verify: false
@@ -493,93 +421,37 @@ proxies:
     path: /@Marisa_kristifp=chrome
     headers:
       Host: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-- name: 🇯🇵 日本 (Japan) 33 ⚡50.0M R48
-  server: 203.137.165.164
-  port: 57554
+- name: 🇯🇵 日本 (Japan) 29 ⚡44.8M
+  server: 129.153.71.28
+  port: 28863
   udp: true
   type: vless
-  uuid: fb4c1c39-2204-43bb-853c-f8579a77feb4
+  uuid: 4f1f5604-a256-4432-a477-52c3dce7dded
   tls: true
-  servername: mw5qisav.wjwqvie0wb1eqhb8e83clqdoq3m5p9a4on.workers.dev
+  servername: wkytah9k8oggj60.qzfi0skkopy875xhtc0l9pwds.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /@Marisa_kristi
     headers:
-      Host: mw5qisav.wjwqvie0wb1eqhb8e83clqdoq3m5p9a4on.workers.dev
-- name: 🇯🇵 日本 (Japan) 34 ⚡49.1M R44
-  server: 107.191.53.86
-  port: 4798
+      Host: wkytah9k8oggj60.qzfi0skkopy875xhtc0l9pwds.workers.dev
+- name: 🇯🇵 日本 (Japan) 30 ⚡44.6M
+  server: 129.153.71.28
+  port: 28863
   udp: true
   type: vless
-  uuid: f4053878-7905-4a41-9efa-3c55b954e569
+  uuid: 0129590c-9020-472a-8483-7747bf53ffaf
   tls: true
-  servername: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristifp=chrome
-    headers:
-      Host: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-- name: 🇯🇵 日本 (Japan) 35 ⚡48.5M R42
-  server: 203.137.165.164
-  port: 57554
-  udp: true
-  type: vless
-  uuid: a2336cca-3fd0-45cb-8ac5-1de6d17692b2
-  tls: true
-  servername: woc0zvrf11w2endu.dphdlc1u77bs3y4kvussbuap4p576f1ws7igthq8zbf3.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: woc0zvrf11w2endu.dphdlc1u77bs3y4kvussbuap4p576f1ws7igthq8zbf3.workers.dev
-- name: 🇯🇵 日本 (Japan) 36 ⚡48.2M
-  server: 203.137.165.164
-  port: 57554
-  udp: true
-  type: vless
-  uuid: b80ea549-156d-4cc1-8683-3f53d5b335cb
-  tls: true
-  servername: 2-gys60wmzb6bqzd.qpsjn114hh3vlph9z60sesz0agjawpwroneg.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: 2-gys60wmzb6bqzd.qpsjn114hh3vlph9z60sesz0agjawpwroneg.workers.dev
-- name: 🇯🇵 日本 (Japan) 37 ⚡45.5M
-  server: 107.191.53.86
-  port: 4798
-  udp: true
-  type: vless
-  uuid: a70381e7-f6e2-4f69-a390-eb313dc8d037
-  tls: true
-  servername: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
+  servername: jln31qtswdkut5.60kohcognywybguuq3ouc818oofnxfvn35daott.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /@Marisa_kristi
     headers:
-      Host: ruu2rx-oycdrnsrzc.9uokolpk04vmg2ecqb8oys7.workers.dev
-- name: 🇯🇵 日本 (Japan) 38 ⚡44.5M
-  server: 203.137.165.164
-  port: 57554
-  udp: true
-  type: vless
-  uuid: e113a561-c9bc-43c6-92da-fd9513f06a00
-  tls: true
-  servername: 2-gys60wmzb6bqzd.qpsjn114hh3vlph9z60sesz0agjawpwroneg.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: 2-gys60wmzb6bqzd.qpsjn114hh3vlph9z60sesz0agjawpwroneg.workers.dev
-- name: 🇯🇵 日本 (Japan) 39 ⚡37.3M R60
+      Host: jln31qtswdkut5.60kohcognywybguuq3ouc818oofnxfvn35daott.workers.dev
+- name: 🇯🇵 日本 (Japan) 31 ⚡41.4M R45
   server: 188.114.98.0
   port: 443
   udp: true
@@ -588,39 +460,27 @@ proxies:
   tls: true
   servername: wjwkhoaftdgrt8qus.mp8pmwdgwf3sdapasouszjobjr57nrxxgtx9n.workers.dev
   skip-cert-verify: false
+  client-fingerprint: unsafe
   network: ws
   ws-opts:
     path: /@Marisa_kristi
     headers:
       Host: wjwkhoaftdgrt8qus.mp8pmwdgwf3sdapasouszjobjr57nrxxgtx9n.workers.dev
-- name: 🇯🇵 日本 (Japan) 40 ⚡37.1M
-  server: 129.153.71.28
-  port: 28863
+- name: 🇯🇵 日本 (Japan) 32 ⚡35.0M
+  server: 188.114.99.137
+  port: 443
   udp: true
   type: vless
-  uuid: 572b2f63-62b5-4e79-a6c8-d2211bf33576
+  uuid: b135a1e0-ebdb-4d46-b3fa-bd1e78580244
   tls: true
   servername: wjwkhoaftdgrt8qus.mp8pmwdgwf3sdapasouszjobjr57nrxxgtx9n.workers.dev
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /@Marisa_kristi
     headers:
       Host: wjwkhoaftdgrt8qus.mp8pmwdgwf3sdapasouszjobjr57nrxxgtx9n.workers.dev
-- name: 🇯🇵 日本 (Japan) 41 ⚡26.1M R45
-  server: 129.153.71.28
-  port: 28863
-  udp: true
-  type: vless
-  uuid: 3e956106-7f92-4cbf-bf77-715d3890fa84
-  tls: true
-  servername: mw5qisav.wjwqvie0wb1eqhb8e83clqdoq3m5p9a4on.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /@Marisa_kristi
-    headers:
-      Host: mw5qisav.wjwqvie0wb1eqhb8e83clqdoq3m5p9a4on.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -675,47 +535,38 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 ⚡355.0M
-  - 🇯🇵 日本 (Japan) 02 ⚡252.0M
-  - 🇯🇵 日本 (Japan) 03 ⚡234.0M R65
-  - 🇯🇵 日本 (Japan) 04 ⚡224.7M R45
-  - 🇯🇵 日本 (Japan) 05 ⚡213.2M
-  - 🇯🇵 日本 (Japan) 06 ⚡196.6M
-  - 🇯🇵 日本 (Japan) 07 ⚡172.7M R54
-  - 🇯🇵 日本 (Japan) 08 ⚡162.7M
-  - 🇯🇵 日本 (Japan) 09 ⚡162.4M R41
-  - 🇯🇵 日本 (Japan) 10 ⚡159.8M R48
-  - 🇯🇵 日本 (Japan) 11 ⚡158.3M R41
-  - 🇯🇵 日本 (Japan) 12 ⚡151.4M
-  - 🇯🇵 日本 (Japan) 13 ⚡149.1M R56
-  - 🇯🇵 日本 (Japan) 14 ⚡144.9M
-  - 🇯🇵 日本 (Japan) 15 ⚡142.3M R54
-  - 🇯🇵 日本 (Japan) 16 ⚡134.1M
-  - 🇯🇵 日本 (Japan) 17 ⚡134.0M
-  - 🇯🇵 日本 (Japan) 18 ⚡133.8M
-  - 🇯🇵 日本 (Japan) 19 ⚡122.1M
-  - 🇯🇵 日本 (Japan) 20 ⚡118.4M
-  - 🇯🇵 日本 (Japan) 21 ⚡116.5M R44
-  - 🇯🇵 日本 (Japan) 22 ⚡105.2M
-  - 🇯🇵 日本 (Japan) 23 ⚡93.9M R54
-  - 🇯🇵 日本 (Japan) 24 ⚡83.9M
-  - 🇯🇵 日本 (Japan) 25 ⚡82.6M
-  - 🇯🇵 日本 (Japan) 26 ⚡81.8M
-  - 🇯🇵 日本 (Japan) 27 (机场) ⚡59.8M R56
-  - 🇯🇵 日本 (Japan) 28 (机场) ⚡58.1M
-  - 🇯🇵 日本 (Japan) 29 ⚡55.5M
-  - 🇯🇵 日本 (Japan) 30 ⚡53.9M
-  - 🇯🇵 日本 (Japan) 31 ⚡51.2M R65
-  - 🇯🇵 日本 (Japan) 32 ⚡51.1M R40
-  - 🇯🇵 日本 (Japan) 33 ⚡50.0M R48
-  - 🇯🇵 日本 (Japan) 34 ⚡49.1M R44
-  - 🇯🇵 日本 (Japan) 35 ⚡48.5M R42
-  - 🇯🇵 日本 (Japan) 36 ⚡48.2M
-  - 🇯🇵 日本 (Japan) 37 ⚡45.5M
-  - 🇯🇵 日本 (Japan) 38 ⚡44.5M
-  - 🇯🇵 日本 (Japan) 39 ⚡37.3M R60
-  - 🇯🇵 日本 (Japan) 40 ⚡37.1M
-  - 🇯🇵 日本 (Japan) 41 ⚡26.1M R45
+  - 🇯🇵 日本 (Japan) 01 ⚡367.2M
+  - 🇯🇵 日本 (Japan) 02 ⚡223.2M R56
+  - 🇯🇵 日本 (Japan) 03 ⚡211.8M
+  - 🇯🇵 日本 (Japan) 04 ⚡192.1M
+  - 🇯🇵 日本 (Japan) 05 ⚡169.3M R47
+  - 🇯🇵 日本 (Japan) 06 ⚡166.9M R54
+  - 🇯🇵 日本 (Japan) 07 ⚡163.4M R44
+  - 🇯🇵 日本 (Japan) 08 ⚡158.1M
+  - 🇯🇵 日本 (Japan) 09 ⚡154.9M R44
+  - 🇯🇵 日本 (Japan) 10 ⚡149.8M R41
+  - 🇯🇵 日本 (Japan) 11 ⚡148.3M
+  - 🇯🇵 日本 (Japan) 12 ⚡146.2M
+  - 🇯🇵 日本 (Japan) 13 ⚡145.9M
+  - 🇯🇵 日本 (Japan) 14 ⚡133.1M R45
+  - 🇯🇵 日本 (Japan) 15 ⚡93.5M R60
+  - 🇯🇵 日本 (Japan) 16 ⚡93.2M
+  - 🇯🇵 日本 (Japan) 17 ⚡89.4M R62
+  - 🇯🇵 日本 (Japan) 18 ⚡88.6M R65
+  - 🇯🇵 日本 (Japan) 19 ⚡61.8M R54
+  - 🇯🇵 日本 (Japan) 20 ⚡61.4M
+  - 🇯🇵 日本 (Japan) 21 ⚡59.5M R40
+  - 🇯🇵 日本 (Japan) 22 ⚡57.3M
+  - 🇯🇵 日本 (Japan) 23 ⚡53.4M
+  - 🇯🇵 日本 (Japan) 24 ⚡51.0M R40
+  - 🇯🇵 日本 (Japan) 25 ⚡49.6M R45
+  - 🇯🇵 日本 (Japan) 26 ⚡48.0M
+  - 🇯🇵 日本 (Japan) 27 ⚡46.8M R51
+  - 🇯🇵 日本 (Japan) 28 ⚡45.1M
+  - 🇯🇵 日本 (Japan) 29 ⚡44.8M
+  - 🇯🇵 日本 (Japan) 30 ⚡44.6M
+  - 🇯🇵 日本 (Japan) 31 ⚡41.4M R45
+  - 🇯🇵 日本 (Japan) 32 ⚡35.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -815,47 +666,38 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 ⚡355.0M
-  - 🇯🇵 日本 (Japan) 02 ⚡252.0M
-  - 🇯🇵 日本 (Japan) 03 ⚡234.0M R65
-  - 🇯🇵 日本 (Japan) 04 ⚡224.7M R45
-  - 🇯🇵 日本 (Japan) 05 ⚡213.2M
-  - 🇯🇵 日本 (Japan) 06 ⚡196.6M
-  - 🇯🇵 日本 (Japan) 07 ⚡172.7M R54
-  - 🇯🇵 日本 (Japan) 08 ⚡162.7M
-  - 🇯🇵 日本 (Japan) 09 ⚡162.4M R41
-  - 🇯🇵 日本 (Japan) 10 ⚡159.8M R48
-  - 🇯🇵 日本 (Japan) 11 ⚡158.3M R41
-  - 🇯🇵 日本 (Japan) 12 ⚡151.4M
-  - 🇯🇵 日本 (Japan) 13 ⚡149.1M R56
-  - 🇯🇵 日本 (Japan) 14 ⚡144.9M
-  - 🇯🇵 日本 (Japan) 15 ⚡142.3M R54
-  - 🇯🇵 日本 (Japan) 16 ⚡134.1M
-  - 🇯🇵 日本 (Japan) 17 ⚡134.0M
-  - 🇯🇵 日本 (Japan) 18 ⚡133.8M
-  - 🇯🇵 日本 (Japan) 19 ⚡122.1M
-  - 🇯🇵 日本 (Japan) 20 ⚡118.4M
-  - 🇯🇵 日本 (Japan) 21 ⚡116.5M R44
-  - 🇯🇵 日本 (Japan) 22 ⚡105.2M
-  - 🇯🇵 日本 (Japan) 23 ⚡93.9M R54
-  - 🇯🇵 日本 (Japan) 24 ⚡83.9M
-  - 🇯🇵 日本 (Japan) 25 ⚡82.6M
-  - 🇯🇵 日本 (Japan) 26 ⚡81.8M
-  - 🇯🇵 日本 (Japan) 27 (机场) ⚡59.8M R56
-  - 🇯🇵 日本 (Japan) 28 (机场) ⚡58.1M
-  - 🇯🇵 日本 (Japan) 29 ⚡55.5M
-  - 🇯🇵 日本 (Japan) 30 ⚡53.9M
-  - 🇯🇵 日本 (Japan) 31 ⚡51.2M R65
-  - 🇯🇵 日本 (Japan) 32 ⚡51.1M R40
-  - 🇯🇵 日本 (Japan) 33 ⚡50.0M R48
-  - 🇯🇵 日本 (Japan) 34 ⚡49.1M R44
-  - 🇯🇵 日本 (Japan) 35 ⚡48.5M R42
-  - 🇯🇵 日本 (Japan) 36 ⚡48.2M
-  - 🇯🇵 日本 (Japan) 37 ⚡45.5M
-  - 🇯🇵 日本 (Japan) 38 ⚡44.5M
-  - 🇯🇵 日本 (Japan) 39 ⚡37.3M R60
-  - 🇯🇵 日本 (Japan) 40 ⚡37.1M
-  - 🇯🇵 日本 (Japan) 41 ⚡26.1M R45
+  - 🇯🇵 日本 (Japan) 01 ⚡367.2M
+  - 🇯🇵 日本 (Japan) 02 ⚡223.2M R56
+  - 🇯🇵 日本 (Japan) 03 ⚡211.8M
+  - 🇯🇵 日本 (Japan) 04 ⚡192.1M
+  - 🇯🇵 日本 (Japan) 05 ⚡169.3M R47
+  - 🇯🇵 日本 (Japan) 06 ⚡166.9M R54
+  - 🇯🇵 日本 (Japan) 07 ⚡163.4M R44
+  - 🇯🇵 日本 (Japan) 08 ⚡158.1M
+  - 🇯🇵 日本 (Japan) 09 ⚡154.9M R44
+  - 🇯🇵 日本 (Japan) 10 ⚡149.8M R41
+  - 🇯🇵 日本 (Japan) 11 ⚡148.3M
+  - 🇯🇵 日本 (Japan) 12 ⚡146.2M
+  - 🇯🇵 日本 (Japan) 13 ⚡145.9M
+  - 🇯🇵 日本 (Japan) 14 ⚡133.1M R45
+  - 🇯🇵 日本 (Japan) 15 ⚡93.5M R60
+  - 🇯🇵 日本 (Japan) 16 ⚡93.2M
+  - 🇯🇵 日本 (Japan) 17 ⚡89.4M R62
+  - 🇯🇵 日本 (Japan) 18 ⚡88.6M R65
+  - 🇯🇵 日本 (Japan) 19 ⚡61.8M R54
+  - 🇯🇵 日本 (Japan) 20 ⚡61.4M
+  - 🇯🇵 日本 (Japan) 21 ⚡59.5M R40
+  - 🇯🇵 日本 (Japan) 22 ⚡57.3M
+  - 🇯🇵 日本 (Japan) 23 ⚡53.4M
+  - 🇯🇵 日本 (Japan) 24 ⚡51.0M R40
+  - 🇯🇵 日本 (Japan) 25 ⚡49.6M R45
+  - 🇯🇵 日本 (Japan) 26 ⚡48.0M
+  - 🇯🇵 日本 (Japan) 27 ⚡46.8M R51
+  - 🇯🇵 日本 (Japan) 28 ⚡45.1M
+  - 🇯🇵 日本 (Japan) 29 ⚡44.8M
+  - 🇯🇵 日本 (Japan) 30 ⚡44.6M
+  - 🇯🇵 日本 (Japan) 31 ⚡41.4M R45
+  - 🇯🇵 日本 (Japan) 32 ⚡35.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -869,47 +711,38 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 ⚡355.0M
-  - 🇯🇵 日本 (Japan) 02 ⚡252.0M
-  - 🇯🇵 日本 (Japan) 03 ⚡234.0M R65
-  - 🇯🇵 日本 (Japan) 04 ⚡224.7M R45
-  - 🇯🇵 日本 (Japan) 05 ⚡213.2M
-  - 🇯🇵 日本 (Japan) 06 ⚡196.6M
-  - 🇯🇵 日本 (Japan) 07 ⚡172.7M R54
-  - 🇯🇵 日本 (Japan) 08 ⚡162.7M
-  - 🇯🇵 日本 (Japan) 09 ⚡162.4M R41
-  - 🇯🇵 日本 (Japan) 10 ⚡159.8M R48
-  - 🇯🇵 日本 (Japan) 11 ⚡158.3M R41
-  - 🇯🇵 日本 (Japan) 12 ⚡151.4M
-  - 🇯🇵 日本 (Japan) 13 ⚡149.1M R56
-  - 🇯🇵 日本 (Japan) 14 ⚡144.9M
-  - 🇯🇵 日本 (Japan) 15 ⚡142.3M R54
-  - 🇯🇵 日本 (Japan) 16 ⚡134.1M
-  - 🇯🇵 日本 (Japan) 17 ⚡134.0M
-  - 🇯🇵 日本 (Japan) 18 ⚡133.8M
-  - 🇯🇵 日本 (Japan) 19 ⚡122.1M
-  - 🇯🇵 日本 (Japan) 20 ⚡118.4M
-  - 🇯🇵 日本 (Japan) 21 ⚡116.5M R44
-  - 🇯🇵 日本 (Japan) 22 ⚡105.2M
-  - 🇯🇵 日本 (Japan) 23 ⚡93.9M R54
-  - 🇯🇵 日本 (Japan) 24 ⚡83.9M
-  - 🇯🇵 日本 (Japan) 25 ⚡82.6M
-  - 🇯🇵 日本 (Japan) 26 ⚡81.8M
-  - 🇯🇵 日本 (Japan) 27 (机场) ⚡59.8M R56
-  - 🇯🇵 日本 (Japan) 28 (机场) ⚡58.1M
-  - 🇯🇵 日本 (Japan) 29 ⚡55.5M
-  - 🇯🇵 日本 (Japan) 30 ⚡53.9M
-  - 🇯🇵 日本 (Japan) 31 ⚡51.2M R65
-  - 🇯🇵 日本 (Japan) 32 ⚡51.1M R40
-  - 🇯🇵 日本 (Japan) 33 ⚡50.0M R48
-  - 🇯🇵 日本 (Japan) 34 ⚡49.1M R44
-  - 🇯🇵 日本 (Japan) 35 ⚡48.5M R42
-  - 🇯🇵 日本 (Japan) 36 ⚡48.2M
-  - 🇯🇵 日本 (Japan) 37 ⚡45.5M
-  - 🇯🇵 日本 (Japan) 38 ⚡44.5M
-  - 🇯🇵 日本 (Japan) 39 ⚡37.3M R60
-  - 🇯🇵 日本 (Japan) 40 ⚡37.1M
-  - 🇯🇵 日本 (Japan) 41 ⚡26.1M R45
+  - 🇯🇵 日本 (Japan) 01 ⚡367.2M
+  - 🇯🇵 日本 (Japan) 02 ⚡223.2M R56
+  - 🇯🇵 日本 (Japan) 03 ⚡211.8M
+  - 🇯🇵 日本 (Japan) 04 ⚡192.1M
+  - 🇯🇵 日本 (Japan) 05 ⚡169.3M R47
+  - 🇯🇵 日本 (Japan) 06 ⚡166.9M R54
+  - 🇯🇵 日本 (Japan) 07 ⚡163.4M R44
+  - 🇯🇵 日本 (Japan) 08 ⚡158.1M
+  - 🇯🇵 日本 (Japan) 09 ⚡154.9M R44
+  - 🇯🇵 日本 (Japan) 10 ⚡149.8M R41
+  - 🇯🇵 日本 (Japan) 11 ⚡148.3M
+  - 🇯🇵 日本 (Japan) 12 ⚡146.2M
+  - 🇯🇵 日本 (Japan) 13 ⚡145.9M
+  - 🇯🇵 日本 (Japan) 14 ⚡133.1M R45
+  - 🇯🇵 日本 (Japan) 15 ⚡93.5M R60
+  - 🇯🇵 日本 (Japan) 16 ⚡93.2M
+  - 🇯🇵 日本 (Japan) 17 ⚡89.4M R62
+  - 🇯🇵 日本 (Japan) 18 ⚡88.6M R65
+  - 🇯🇵 日本 (Japan) 19 ⚡61.8M R54
+  - 🇯🇵 日本 (Japan) 20 ⚡61.4M
+  - 🇯🇵 日本 (Japan) 21 ⚡59.5M R40
+  - 🇯🇵 日本 (Japan) 22 ⚡57.3M
+  - 🇯🇵 日本 (Japan) 23 ⚡53.4M
+  - 🇯🇵 日本 (Japan) 24 ⚡51.0M R40
+  - 🇯🇵 日本 (Japan) 25 ⚡49.6M R45
+  - 🇯🇵 日本 (Japan) 26 ⚡48.0M
+  - 🇯🇵 日本 (Japan) 27 ⚡46.8M R51
+  - 🇯🇵 日本 (Japan) 28 ⚡45.1M
+  - 🇯🇵 日本 (Japan) 29 ⚡44.8M
+  - 🇯🇵 日本 (Japan) 30 ⚡44.6M
+  - 🇯🇵 日本 (Japan) 31 ⚡41.4M R45
+  - 🇯🇵 日本 (Japan) 32 ⚡35.0M
 rule-providers:
   private:
     type: http

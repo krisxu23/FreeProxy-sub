@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡72.9M R48
+- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡256.8M R48
   server: 82.153.62.44
   port: 1270
   udp: true
@@ -83,6 +83,17 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡86.3M
+  server: 185.158.133.107
+  port: 443
+  udp: true
+  type: trojan
+  password: pH[]S[Bh:_:D6T4k
+  sni: AZaDneT-692.PagEs.DEv
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /trsVu9Ualb1DOfGjpw
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +148,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡72.9M R48
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡256.8M R48
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡86.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +249,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡72.9M R48
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡256.8M R48
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡86.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +264,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡72.9M R48
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡256.8M R48
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡86.3M
 rule-providers:
   private:
     type: http

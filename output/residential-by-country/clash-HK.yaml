@@ -72,8 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡187.9M R42
-  server: 172.67.189.246
+- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡230.4M
+  server: 104.20.17.160
   port: 443
   udp: true
   type: vless
@@ -87,8 +87,8 @@ proxies:
     path: /?ed=2048
     headers:
       Host: cfapex-tvbs747.pages.dev
-- name: 🇭🇰 中国香港 (Hong Kong) 02 (家宽·GPT⁺+Gemini) ⚡133.8M
-  server: 104.24.84.86
+- name: 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡226.0M R42
+  server: 104.17.151.244
   port: 443
   udp: true
   type: vless
@@ -102,7 +102,52 @@ proxies:
     path: /?ed=2048
     headers:
       Host: cfapex-tvbs747.pages.dev
-- name: 🇭🇰 中国香港 (Hong Kong) 03 (家宽·GPT⁺+Gemini) ⚡138.9M ⚠TLS
+- name: 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡106.1M
+  server: 162.159.136.73
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT⁺+Gemini) ⚡63.3M R42
+  server: 104.17.25.173
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺) ⚡455.7M
+  server: 188.114.96.116
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Gemini) ⚡147.5M ⚠R
   server: 172.67.232.109
   port: 443
   udp: true
@@ -110,11 +155,26 @@ proxies:
   uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
   tls: true
   servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: true
+  skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /?ed=2560
+    path: /
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·GPT⁺+Gemini) ⚡76.8M ⚠R
+  server: 104.25.245.147
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
     headers:
       Host: cfapex-tvbs747.pages.dev
 - name: 🇨🇳 直连 | 双栈
@@ -174,9 +234,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡187.9M R42
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·GPT⁺+Gemini) ⚡133.8M
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·GPT⁺+Gemini) ⚡138.9M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡230.4M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡226.0M R42
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡106.1M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT⁺+Gemini) ⚡63.3M R42
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺) ⚡455.7M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Gemini) ⚡147.5M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·GPT⁺+Gemini) ⚡76.8M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -279,9 +343,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡187.9M R42
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·GPT⁺+Gemini) ⚡133.8M
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·GPT⁺+Gemini) ⚡138.9M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡230.4M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡226.0M R42
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡106.1M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT⁺+Gemini) ⚡63.3M R42
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺) ⚡455.7M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Gemini) ⚡147.5M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·GPT⁺+Gemini) ⚡76.8M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -295,9 +363,13 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡187.9M R42
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·GPT⁺+Gemini) ⚡133.8M
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·GPT⁺+Gemini) ⚡138.9M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡230.4M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡226.0M R42
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡106.1M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT⁺+Gemini) ⚡63.3M R42
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺) ⚡455.7M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Gemini) ⚡147.5M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·GPT⁺+Gemini) ⚡76.8M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -307,9 +379,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡187.9M R42
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·GPT⁺+Gemini) ⚡133.8M
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·GPT⁺+Gemini) ⚡138.9M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡230.4M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡226.0M R42
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡106.1M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT⁺+Gemini) ⚡63.3M R42
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺) ⚡455.7M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Gemini) ⚡147.5M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·GPT⁺+Gemini) ⚡76.8M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -323,9 +399,13 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡187.9M R42
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·GPT⁺+Gemini) ⚡133.8M
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·GPT⁺+Gemini) ⚡138.9M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT+Gemini) ⚡230.4M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡226.0M R42
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡106.1M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT⁺+Gemini) ⚡63.3M R42
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺) ⚡455.7M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Gemini) ⚡147.5M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·GPT⁺+Gemini) ⚡76.8M ⚠R
 rule-providers:
   private:
     type: http
