@@ -72,19 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇹 奥地利 (Austria) 01 (机场) ⚡63.8M R53
-  server: 82.110.60.16
-  port: 52014
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡101.6M
+  server: russia-tcp.h1.vpnprime.ru
+  port: 443
   udp: true
   type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
   tls: true
   reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
+    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
+    short-id: ec25ece1e3a2ca63
+  servername: 90ac46t.msk1.safetunn.shop
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +138,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇹 奥地利 (Austria) 01 (机场) ⚡63.8M R53
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡101.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +238,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇹 奥地利 (Austria) 01 (机场) ⚡63.8M R53
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡101.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +252,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇹 奥地利 (Austria) 01 (机场) ⚡63.8M R53
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡101.6M
 rule-providers:
   private:
     type: http

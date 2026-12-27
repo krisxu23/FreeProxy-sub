@@ -72,19 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡152.2M R51
-  server: 151.247.44.17
-  port: 1270
+- name: 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡141.1M
+  server: 85.155.149.171
+  port: 443
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 9285b55d-ad50-4908-a1ad-9be28427c462
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡93.7M R51
-  server: 151.247.44.18
+  reality-opts:
+    public-key: TA40HnnTC91oXccGREVMJzWD_eOUbD2ZNeCowk6oOh0
+    short-id: 131762b75bb6de0e
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡102.3M R62
+  server: 151.247.44.9
   port: 19999
   udp: true
   type: ss
@@ -144,8 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡152.2M R51
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡93.7M R51
+  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡141.1M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡102.3M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,8 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡152.2M R51
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡93.7M R51
+  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡141.1M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡102.3M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -260,8 +262,8 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡152.2M R51
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡93.7M R51
+  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡141.1M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡102.3M R62
 rule-providers:
   private:
     type: http
