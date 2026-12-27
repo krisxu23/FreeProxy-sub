@@ -291,44 +291,22 @@ def run_test():
             FAIL.append("[DNS-CACHE] 失败负缓存或 PORT_KNOCK_TIMEOUT=1.8 校验失败")
         vg_uri = vgs.make_vpngate_uri(parsed_ovpn, country_hint="JP")
         vg_ob = mv.parse_node_uri(vg_uri)[0]
-        vg_ob_export = dict(vg_ob, dialer_proxy="前置-UDP专线")
-        vg_clash = mv.outbound_to_clash(vg_ob_export, "🇯🇵 日本 01 (家宽)")
+        vg_clash = mv.outbound_to_clash(vg_ob, "🇯🇵 日本 01 (家宽)")
         vg_v2 = mv.outbound_to_v2ray_link(vg_ob, "🇯🇵 日本 01 (家宽)")
-        if vg_v2 != "" or not vg_clash or vg_clash.get("dialer-proxy") != "前置-UDP专线" or vg_clash.get("data-ciphers") != ["AES-128-CBC"]:
+        if vg_v2 != "" or not vg_clash or vg_clash.get("dialer-proxy") or vg_clash.get("data-ciphers") != ["AES-128-CBC"]:
             FAIL.append(f"[VPNGATE-EXPORT] OpenVPN 转换异常: v2={vg_v2!r}, clash={vg_clash}")
         else:
-            front_list = [
-                {"name": "前置 | 🇭🇰 中国香港 01", "type": "ss", "server": "1.1.1.1", "port": 443, "cipher": "aes-256-gcm", "password": "pw", "udp": True},
-                {"name": "前置 | 🇯🇵 日本 01", "type": "trojan", "server": "2.2.2.2", "port": 443, "password": "pw", "sni": "2.2.2.2", "udp": True},
-            ]
-            mh_cfg = mv.build_residential_mihomo_config(
-                front_list, [vg_clash], udp_front_names=["前置 | 🇭🇰 中国香港 01"]
-            )
+            mh_cfg = mv.build_clash_config([vg_clash], concord=False)
             mh_groups = {g["name"]: g for g in mh_cfg.get("proxy-groups", [])}
-            front_members = mh_groups.get("前置", {}).get("proxies", [])
-            default_members = mh_groups.get("默认代理", {}).get("proxies", [])
-            ai_members = mh_groups.get("AI", {}).get("proxies", [])
-            dns_ns = mh_cfg.get("dns", {}).get("nameserver", [])
             if (
-                front_members[:2] != ["前置-自动优选", "前置-负载均衡"]
-                or "前置-香港" not in front_members
-                or "前置-日本" not in front_members
-                or "前置-UDP专线" not in front_members
-                or mh_groups.get("前置-日本", {}).get("proxies", [])[:2] != ["前置-日本-自动", "前置-日本-均衡"]
-                or mh_groups.get("前置-UDP专线", {}).get("proxies", [])[:2] != ["前置-UDP-自动", "前置-UDP-均衡"]
-                or mh_groups.get("前置-负载均衡", {}).get("type") != "load-balance"
-                or mh_groups.get("家宽落地", {}).get("proxies", [None])[0] != "落地-自动换班"
-                or mh_groups.get("落地-日本", {}).get("proxies", [None])[0] != "落地-日本-自动"
+                "前置" in mh_groups
+                or any(p.get("dialer-proxy") for p in mh_cfg.get("proxies", []))
+                or "家宽节点" not in mh_groups
                 or clash_groups.get("香港", {}).get("proxies", [None])[0] != "香港-自动选择"
-                or "前置-负载均衡" not in default_members
-                or "前置-日本" not in default_members
-                or "前置-香港" not in ai_members
-                or "落地-日本" not in default_members
-                or not any("#家宽落地" in ns for ns in dns_ns)
             ):
-                FAIL.append(f"[RES-MIHOMO] 链式家宽分组或 DNS 异常: front={front_members}, default={default_members}, dns={dns_ns}")
+                FAIL.append(f"[RES-PURE] 纯净家宽导出异常: groups={list(mh_groups.keys())}")
             else:
-                print(f"  ✅ VPN Gate 消毒 + UDP 预检放行 + 链式家宽与默认/业务分组正常 (front={front_members})")
+                print(f"  ✅ VPN Gate 消毒 + UDP 预检放行 + 纯净家宽 YAML 正常 (无 dialer-proxy / 前置组)")
 
     # P0/P1/P2 回归: 反雪崩收缩保护 + 日期URL + Gemini正则 + 安全策略 + 综合评分 + 命名标签
     from datetime import datetime as _dt, timezone as _tz
@@ -700,32 +678,16 @@ def run_test():
         c_groups = {g["name"]: g for g in c_cfg["proxy-groups"]}
         assert c_groups["智能选择"]["type"] == "smart" and c_groups["香港-智能选择"]["type"] == "smart"
 
-        # 2) Top 100 前置精选: 排除家宽/MITM/断流，按可信 TLS > 低风控 > 高吞吐 > 低延迟 排序并截断至 100
-        synth_non = [
-            {"outbound": {"type": "vless"}, "net_type": "datacenter", "insecure_tls": False, "is_warp": False, "fraud_score": 10, "speed_mbps": 50 + i, "latency_ms": 80}
-            for i in range(120)
-        ] + [
-            {"outbound": {"type": "vless"}, "net_type": "residential", "insecure_tls": False, "fraud_score": 0, "speed_mbps": 999, "latency_ms": 10},
-            {"outbound": {"type": "vless"}, "net_type": "datacenter", "mitm_risk": True, "speed_mbps": 999, "latency_ms": 10},
-            {"outbound": {"type": "vless"}, "net_type": "datacenter", "insecure_tls": True, "fraud_score": 0, "speed_mbps": 999, "latency_ms": 10},
-        ]
-        top_front = mv._select_top_front_candidates(synth_non, limit=mv.CHAIN_FRONT_TOP_N)
-        assert len(top_front) == 100 and mv.CHAIN_FRONT_TOP_N == 100
-        assert all(x["net_type"] == "datacenter" and not x.get("mitm_risk") and not x.get("insecure_tls") for x in top_front)
-        assert top_front[0]["speed_mbps"] == 169.0
-
-        # 3) 链式家宽 Mihomo & Concord: 前置含 DIRECT 兜底，默认首项分别为自动优选/智能选择
-        front_p = [{"name": "前置 | 🇭🇰 中国香港 01", "type": "ss", "server": "1.1.1.1", "port": 443}]
-        land_p = [{"name": "🇺🇸 美国 01 (家宽·GPT)", "type": "vless", "server": "3.3.3.3", "port": 443, "dialer-proxy": "前置"}]
-        rm_cfg = mv.build_residential_mihomo_config(front_p, land_p, concord=False)
-        rc_cfg = mv.build_residential_mihomo_config(front_p, land_p, concord=True)
-        rm_front = {g["name"]: g for g in rm_cfg["proxy-groups"]}["前置"]["proxies"]
-        rc_front = {g["name"]: g for g in rc_cfg["proxy-groups"]}["前置"]["proxies"]
-        assert rm_front[0] == "前置-自动优选" and "DIRECT" in rm_front
-        assert rc_front[0] == "前置-智能选择" and "DIRECT" in rc_front
-        assert {g["name"]: g for g in rc_cfg["proxy-groups"]}["前置-智能选择"]["type"] == "smart"
+        # 2) 纯净家宽导出: Mihomo & Concord 均不含 dialer-proxy、前置组或普通前置节点
+        res_sample = [{"name": "🇺🇸 美国 01 (家宽·GPT)", "type": "vless", "server": "3.3.3.3", "port": 443}]
+        rm_cfg = mv.build_clash_config(res_sample, concord=False)
+        rc_cfg = mv.build_clash_config(res_sample, concord=True)
+        for cfg_chk in (rm_cfg, rc_cfg):
+            g_names = {g["name"] for g in cfg_chk["proxy-groups"]}
+            assert "前置" not in g_names and "家宽落地" not in g_names and "家宽节点" in g_names
+            assert all("dialer-proxy" not in p for p in cfg_chk["proxies"])
         assert "external-controller" not in rc_cfg and "auto-redirect" not in rc_cfg["tun"]
-        print("  ✅ 阶段9 全部断言通过 (Concord 零告警 smart / Top 100 前置精选 / 链式家宽 DIRECT 兜底)")
+        print("  ✅ 阶段9 全部断言通过 (Concord 零告警 smart / 纯净家宽无链式前置)")
     except AssertionError as e:
         FAIL.append(f"[PHASE9] {e}")
 
@@ -759,13 +721,8 @@ def run_test():
         assert "stack" not in c_cfg10["tun"] and "auto-redirect" not in c_cfg10["tun"]
         assert "external-controller" not in c_cfg10 and "proxy-providers" not in c_cfg10
 
-        rm10 = mv.build_residential_mihomo_config(
-            [{"name": "前置 | 🇭🇰 中国香港 01", "type": "ss", "server": "1.1.1.1", "port": 443}],
-            [{"name": "🇺🇸 美国 01 (家宽)", "type": "vless", "server": "3.3.3.3", "port": 443, "dialer-proxy": "前置"}],
-            concord=False,
-        )
-        assert all("#家宽落地" in ns for ns in rm10["dns"]["nameserver"])
-        assert {g["name"]: g for g in rm10["proxy-groups"]}["前置-自动优选"]["tolerance"] == 30
+        dns_rewritten = mv._rewrite_dns_exit_group({"nameserver": ["1.1.1.1#默认代理", "https://dns.google/dns-query#默认代理"]}, "家宽落地")
+        assert all("#家宽落地" in ns for ns in dns_rewritten["nameserver"])
 
         # 规则目标门禁: 非法目标必须被拦截
         import base64 as _b64_10, yaml as _yaml_10
