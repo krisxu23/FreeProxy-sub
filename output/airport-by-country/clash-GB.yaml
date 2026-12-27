@@ -72,81 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡242.9M R46
-  server: 104.24.46.127
+- name: 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡190.3M R62
+  server: 45.43.75.165
   port: 443
   udp: true
   type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  uuid: cc86a20a-0eb2-433c-bb2c-a4bf0bf4b2d8
+  flow: xtls-rprx-vision
   tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
+  reality-opts:
+    public-key: H3p7T8-YsWTBLOHSgMEnvA9kJeJb4lPJA552ATNcuig
+    short-id: f5bb54654868998e
+  servername: www.ubuntu.com
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2048
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-- name: 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡162.4M R42
-  server: 104.25.245.147
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2048
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-- name: 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Gemini) ⚡76.6M R44
-  server: 104.24.25.178
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2048
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-- name: 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡6.8M
-  server: 104.24.178.200
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2048
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-- name: 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺+Gemini) ⚡6.9M
-  server: 104.21.114.216
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2048
-    headers:
-      Host: cfapex-tvbs747.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -180,10 +118,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 香港
-  - 香港-自动选择
-  - 家宽节点
-  - 家宽节点-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -193,8 +129,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 香港
-  - 家宽节点
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -204,11 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡242.9M R46
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡162.4M R42
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Gemini) ⚡76.6M R44
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡6.8M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺+Gemini) ⚡6.9M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡190.3M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,8 +164,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 香港
-  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -263,8 +193,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 香港
-  - 家宽节点
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -287,8 +216,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 香港
-  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -307,15 +235,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 香港
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
-  - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡242.9M R46
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡162.4M R42
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Gemini) ⚡76.6M R44
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡6.8M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺+Gemini) ⚡6.9M
+  - 其他节点-自动选择
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡190.3M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -327,45 +251,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 香港-自动选择
+  name: 其他节点-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡242.9M R46
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡162.4M R42
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Gemini) ⚡76.6M R44
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡6.8M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺+Gemini) ⚡6.9M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡242.9M R46
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡162.4M R42
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Gemini) ⚡76.6M R44
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡6.8M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺+Gemini) ⚡6.9M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡242.9M R46
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡162.4M R42
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Gemini) ⚡76.6M R44
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡6.8M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·GPT⁺+Gemini) ⚡6.9M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡190.3M R62
 rule-providers:
   private:
     type: http
