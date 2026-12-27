@@ -72,7 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇷 巴西 (Brazil) 01 ⚡171.4M R62
+- name: 🇧🇷 巴西 (Brazil) 01 ⚡146.3M R62
+  server: 151.245.115.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇷 巴西 (Brazil) 02 ⚡133.4M R62
   server: 151.245.115.16
   port: 52014
   udp: true
@@ -85,15 +92,26 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇧🇷 巴西 (Brazil) 02 ⚡147.0M R47
-  server: 103.14.27.239
+- name: 🇧🇷 巴西 (Brazil) 03 ⚡109.0M R45
+  server: 103.14.27.77
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 03 ⚡143.6M R45
-  server: 103.14.27.77
+- name: 🇧🇷 巴西 (Brazil) 04 ⚡105.7M R62
+  server: 151.245.115.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 05 ⚡91.0M R62
+  server: 151.245.115.17
   port: 1270
   udp: true
   type: vmess
@@ -103,21 +121,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 04 ⚡137.0M R45
-  server: 103.14.27.77
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 05 ⚡133.6M R62
-  server: 151.245.115.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 06 (机场) ⚡77.9M
+- name: 🇧🇷 巴西 (Brazil) 06 ⚡49.5M
   server: 151.244.213.42
   port: 11371
   udp: true
@@ -128,15 +132,6 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 07 (机场) ⚡34.7M
-  server: hy1.kipfel.dev
-  port: 33000
-  udp: true
-  type: hysteria2
-  password: 21a94b87-449a-4542-8537-af5f97599d5b
-  sni: hy1.kipfel.dev
-  skip-cert-verify: false
-  ports: 33000-39000
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -191,13 +186,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇷 巴西 (Brazil) 01 ⚡171.4M R62
-  - 🇧🇷 巴西 (Brazil) 02 ⚡147.0M R47
-  - 🇧🇷 巴西 (Brazil) 03 ⚡143.6M R45
-  - 🇧🇷 巴西 (Brazil) 04 ⚡137.0M R45
-  - 🇧🇷 巴西 (Brazil) 05 ⚡133.6M R62
-  - 🇧🇷 巴西 (Brazil) 06 (机场) ⚡77.9M
-  - 🇧🇷 巴西 (Brazil) 07 (机场) ⚡34.7M
+  - 🇧🇷 巴西 (Brazil) 01 ⚡146.3M R62
+  - 🇧🇷 巴西 (Brazil) 02 ⚡133.4M R62
+  - 🇧🇷 巴西 (Brazil) 03 ⚡109.0M R45
+  - 🇧🇷 巴西 (Brazil) 04 ⚡105.7M R62
+  - 🇧🇷 巴西 (Brazil) 05 ⚡91.0M R62
+  - 🇧🇷 巴西 (Brazil) 06 ⚡49.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -297,13 +291,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇷 巴西 (Brazil) 01 ⚡171.4M R62
-  - 🇧🇷 巴西 (Brazil) 02 ⚡147.0M R47
-  - 🇧🇷 巴西 (Brazil) 03 ⚡143.6M R45
-  - 🇧🇷 巴西 (Brazil) 04 ⚡137.0M R45
-  - 🇧🇷 巴西 (Brazil) 05 ⚡133.6M R62
-  - 🇧🇷 巴西 (Brazil) 06 (机场) ⚡77.9M
-  - 🇧🇷 巴西 (Brazil) 07 (机场) ⚡34.7M
+  - 🇧🇷 巴西 (Brazil) 01 ⚡146.3M R62
+  - 🇧🇷 巴西 (Brazil) 02 ⚡133.4M R62
+  - 🇧🇷 巴西 (Brazil) 03 ⚡109.0M R45
+  - 🇧🇷 巴西 (Brazil) 04 ⚡105.7M R62
+  - 🇧🇷 巴西 (Brazil) 05 ⚡91.0M R62
+  - 🇧🇷 巴西 (Brazil) 06 ⚡49.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -317,13 +310,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇷 巴西 (Brazil) 01 ⚡171.4M R62
-  - 🇧🇷 巴西 (Brazil) 02 ⚡147.0M R47
-  - 🇧🇷 巴西 (Brazil) 03 ⚡143.6M R45
-  - 🇧🇷 巴西 (Brazil) 04 ⚡137.0M R45
-  - 🇧🇷 巴西 (Brazil) 05 ⚡133.6M R62
-  - 🇧🇷 巴西 (Brazil) 06 (机场) ⚡77.9M
-  - 🇧🇷 巴西 (Brazil) 07 (机场) ⚡34.7M
+  - 🇧🇷 巴西 (Brazil) 01 ⚡146.3M R62
+  - 🇧🇷 巴西 (Brazil) 02 ⚡133.4M R62
+  - 🇧🇷 巴西 (Brazil) 03 ⚡109.0M R45
+  - 🇧🇷 巴西 (Brazil) 04 ⚡105.7M R62
+  - 🇧🇷 巴西 (Brazil) 05 ⚡91.0M R62
+  - 🇧🇷 巴西 (Brazil) 06 ⚡49.5M
 rule-providers:
   private:
     type: http

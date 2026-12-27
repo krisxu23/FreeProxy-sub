@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 ⚡199.2M
+- name: 🇯🇵 日本 (Japan) 01 ⚡158.4M
   server: 103.204.174.80
   port: 443
   udp: true
@@ -85,7 +85,7 @@ proxies:
     short-id: 9b1813e63f474741
   servername: gateway.icloud.com
   client-fingerprint: firefox
-- name: 🇯🇵 日本 (Japan) 02 ⚡153.4M R47
+- name: 🇯🇵 日本 (Japan) 02 ⚡149.6M R47
   server: 156.231.116.252
   port: 10646
   udp: true
@@ -95,14 +95,91 @@ proxies:
   skip-cert-verify: false
   obfs: salamander
   obfs-password: bstvav34c52yyiry
-- name: 🇯🇵 日本 (Japan) 03 ⚡48.9M R50
-  server: hy2.kipfel.dev
-  port: 33000
+- name: 🇯🇵 日本 (Japan) 03 ⚡116.3M R49
+  server: 104.17.139.169
+  port: 443
   udp: true
-  type: hysteria2
-  password: 21a94b87-449a-4542-8537-af5f97599d5b
-  sni: hy2.kipfel.dev
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
   skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 04 ⚡114.5M R51
+  server: 8.216.1.127
+  port: 5555
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: '123456'
+- name: 🇯🇵 日本 (Japan) 05 ⚡97.7M R62
+  server: 8.209.253.213
+  port: 5555
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: '123456'
+- name: 🇯🇵 日本 (Japan) 06 ⚡48.8M
+  server: 104.18.94.238
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 07 (机场) ⚡42.6M R52
+  server: 96.62.214.20
+  port: 443
+  udp: true
+  type: vless
+  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
+    short-id: 4c9c63a5f4c30175
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 08 ⚡24.1M
+  server: 104.17.145.43
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🇯🇵 日本 (Japan) 09 ⚡22.2M R49
+  server: 162.159.152.53
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -157,9 +234,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 ⚡199.2M
-  - 🇯🇵 日本 (Japan) 02 ⚡153.4M R47
-  - 🇯🇵 日本 (Japan) 03 ⚡48.9M R50
+  - 🇯🇵 日本 (Japan) 01 ⚡158.4M
+  - 🇯🇵 日本 (Japan) 02 ⚡149.6M R47
+  - 🇯🇵 日本 (Japan) 03 ⚡116.3M R49
+  - 🇯🇵 日本 (Japan) 04 ⚡114.5M R51
+  - 🇯🇵 日本 (Japan) 05 ⚡97.7M R62
+  - 🇯🇵 日本 (Japan) 06 ⚡48.8M
+  - 🇯🇵 日本 (Japan) 07 (机场) ⚡42.6M R52
+  - 🇯🇵 日本 (Japan) 08 ⚡24.1M
+  - 🇯🇵 日本 (Japan) 09 ⚡22.2M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,9 +342,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 ⚡199.2M
-  - 🇯🇵 日本 (Japan) 02 ⚡153.4M R47
-  - 🇯🇵 日本 (Japan) 03 ⚡48.9M R50
+  - 🇯🇵 日本 (Japan) 01 ⚡158.4M
+  - 🇯🇵 日本 (Japan) 02 ⚡149.6M R47
+  - 🇯🇵 日本 (Japan) 03 ⚡116.3M R49
+  - 🇯🇵 日本 (Japan) 04 ⚡114.5M R51
+  - 🇯🇵 日本 (Japan) 05 ⚡97.7M R62
+  - 🇯🇵 日本 (Japan) 06 ⚡48.8M
+  - 🇯🇵 日本 (Japan) 07 (机场) ⚡42.6M R52
+  - 🇯🇵 日本 (Japan) 08 ⚡24.1M
+  - 🇯🇵 日本 (Japan) 09 ⚡22.2M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -275,9 +364,15 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 ⚡199.2M
-  - 🇯🇵 日本 (Japan) 02 ⚡153.4M R47
-  - 🇯🇵 日本 (Japan) 03 ⚡48.9M R50
+  - 🇯🇵 日本 (Japan) 01 ⚡158.4M
+  - 🇯🇵 日本 (Japan) 02 ⚡149.6M R47
+  - 🇯🇵 日本 (Japan) 03 ⚡116.3M R49
+  - 🇯🇵 日本 (Japan) 04 ⚡114.5M R51
+  - 🇯🇵 日本 (Japan) 05 ⚡97.7M R62
+  - 🇯🇵 日本 (Japan) 06 ⚡48.8M
+  - 🇯🇵 日本 (Japan) 07 (机场) ⚡42.6M R52
+  - 🇯🇵 日本 (Japan) 08 ⚡24.1M
+  - 🇯🇵 日本 (Japan) 09 ⚡22.2M R49
 rule-providers:
   private:
     type: http

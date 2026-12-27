@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场) ⚡313.2M
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡1264.7M
   server: 185.155.103.206
   port: 11371
   udp: true
@@ -83,8 +83,21 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 02 (机场) ⚡79.7M R49
-  server: 38.91.101.196
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡333.8M
+  server: 193.42.38.158
+  port: 443
+  udp: true
+  type: vless
+  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
+    short-id: 2bbf564be527e2ca
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡76.2M R48
+  server: 151.244.213.25
   port: 52014
   udp: true
   type: vless
@@ -95,7 +108,7 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -150,8 +163,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡313.2M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡79.7M R49
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1264.7M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡333.8M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡76.2M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,8 +265,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡313.2M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡79.7M R49
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1264.7M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡333.8M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡76.2M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,8 +281,9 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡313.2M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡79.7M R49
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1264.7M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡333.8M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡76.2M R48
 rule-providers:
   private:
     type: http

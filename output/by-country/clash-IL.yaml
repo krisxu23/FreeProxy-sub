@@ -72,9 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇱 以色列 (Israel) 01 ⚡179.5M
-  server: 79.176.255.8
-  port: 1270
+- name: 🇮🇱 以色列 (Israel) 01 ⚡180.4M
+  server: 79.176.255.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇮🇱 以色列 (Israel) 02 ⚡166.4M
+  server: 79.176.255.6
+  port: 11371
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -83,18 +90,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 02 ⚡148.8M
-  server: 79.176.255.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 03 ⚡147.2M
+- name: 🇮🇱 以色列 (Israel) 03 ⚡162.1M
   server: 79.176.255.15
   port: 11371
   udp: true
@@ -105,21 +101,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 04 ⚡126.2M
-  server: 79.176.255.9
-  port: 19999
+- name: 🇮🇱 以色列 (Israel) 04 ⚡158.1M
+  server: 79.176.255.8
+  port: 1270
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇮🇱 以色列 (Israel) 05 ⚡125.9M
-  server: 79.176.255.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇮🇱 以色列 (Israel) 06 ⚡80.8M
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇮🇱 以色列 (Israel) 05 ⚡78.5M
   server: 79.176.255.7
   port: 52014
   udp: true
@@ -132,19 +125,15 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇮🇱 以色列 (Israel) 07 ⚡79.5M
-  server: 79.176.255.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 08 ⚡59.9M
+- name: 🇮🇱 以色列 (Israel) 06 ⚡51.9M
   server: leviko-il7549.shopingggg.ir
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇮🇱 以色列 (Israel) 07 ⚡41.3M
+  server: 79.176.255.9
   port: 19999
   udp: true
   type: ss
@@ -204,14 +193,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇱 以色列 (Israel) 01 ⚡179.5M
-  - 🇮🇱 以色列 (Israel) 02 ⚡148.8M
-  - 🇮🇱 以色列 (Israel) 03 ⚡147.2M
-  - 🇮🇱 以色列 (Israel) 04 ⚡126.2M
-  - 🇮🇱 以色列 (Israel) 05 ⚡125.9M
-  - 🇮🇱 以色列 (Israel) 06 ⚡80.8M
-  - 🇮🇱 以色列 (Israel) 07 ⚡79.5M
-  - 🇮🇱 以色列 (Israel) 08 ⚡59.9M
+  - 🇮🇱 以色列 (Israel) 01 ⚡180.4M
+  - 🇮🇱 以色列 (Israel) 02 ⚡166.4M
+  - 🇮🇱 以色列 (Israel) 03 ⚡162.1M
+  - 🇮🇱 以色列 (Israel) 04 ⚡158.1M
+  - 🇮🇱 以色列 (Israel) 05 ⚡78.5M
+  - 🇮🇱 以色列 (Israel) 06 ⚡51.9M
+  - 🇮🇱 以色列 (Israel) 07 ⚡41.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -311,14 +299,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇱 以色列 (Israel) 01 ⚡179.5M
-  - 🇮🇱 以色列 (Israel) 02 ⚡148.8M
-  - 🇮🇱 以色列 (Israel) 03 ⚡147.2M
-  - 🇮🇱 以色列 (Israel) 04 ⚡126.2M
-  - 🇮🇱 以色列 (Israel) 05 ⚡125.9M
-  - 🇮🇱 以色列 (Israel) 06 ⚡80.8M
-  - 🇮🇱 以色列 (Israel) 07 ⚡79.5M
-  - 🇮🇱 以色列 (Israel) 08 ⚡59.9M
+  - 🇮🇱 以色列 (Israel) 01 ⚡180.4M
+  - 🇮🇱 以色列 (Israel) 02 ⚡166.4M
+  - 🇮🇱 以色列 (Israel) 03 ⚡162.1M
+  - 🇮🇱 以色列 (Israel) 04 ⚡158.1M
+  - 🇮🇱 以色列 (Israel) 05 ⚡78.5M
+  - 🇮🇱 以色列 (Israel) 06 ⚡51.9M
+  - 🇮🇱 以色列 (Israel) 07 ⚡41.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -332,14 +319,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇱 以色列 (Israel) 01 ⚡179.5M
-  - 🇮🇱 以色列 (Israel) 02 ⚡148.8M
-  - 🇮🇱 以色列 (Israel) 03 ⚡147.2M
-  - 🇮🇱 以色列 (Israel) 04 ⚡126.2M
-  - 🇮🇱 以色列 (Israel) 05 ⚡125.9M
-  - 🇮🇱 以色列 (Israel) 06 ⚡80.8M
-  - 🇮🇱 以色列 (Israel) 07 ⚡79.5M
-  - 🇮🇱 以色列 (Israel) 08 ⚡59.9M
+  - 🇮🇱 以色列 (Israel) 01 ⚡180.4M
+  - 🇮🇱 以色列 (Israel) 02 ⚡166.4M
+  - 🇮🇱 以色列 (Israel) 03 ⚡162.1M
+  - 🇮🇱 以色列 (Israel) 04 ⚡158.1M
+  - 🇮🇱 以色列 (Israel) 05 ⚡78.5M
+  - 🇮🇱 以色列 (Israel) 06 ⚡51.9M
+  - 🇮🇱 以色列 (Israel) 07 ⚡41.3M
 rule-providers:
   private:
     type: http
