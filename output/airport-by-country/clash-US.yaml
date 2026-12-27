@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场) ⚡176.8M
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡1053.9M
   server: 185.155.103.206
   port: 11371
   udp: true
@@ -83,9 +83,9 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 02 (机场) ⚡136.5M
-  server: 157.254.25.26
-  port: 1270
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡58.9M R50
+  server: 151.244.213.42
+  port: 11371
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -94,6 +94,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡43.7M
+  server: 108.165.122.252
+  port: 8881
+  udp: true
+  type: vless
+  uuid: e6b39bae-ee37-4565-b8af-8bb35189013b
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: tTHRd5LsG-0NkQFnAhzW9Y9bJZmQ78te-N0go0NEPW4
+  servername: addons.mozilla.org
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -148,8 +160,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡176.8M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡136.5M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1053.9M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡58.9M R50
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡43.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -249,8 +262,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡176.8M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡136.5M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1053.9M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡58.9M R50
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡43.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -264,8 +278,9 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡176.8M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡136.5M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1053.9M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡58.9M R50
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡43.7M
 rule-providers:
   private:
     type: http

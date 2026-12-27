@@ -72,18 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇮 芬兰 (Finland) 01 ⚡200.6M
-  server: 107.149.35.6
-  port: 11371
+- name: 🇫🇮 芬兰 (Finland) 01 ⚡134.9M
+  server: 107.149.35.9
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 02 ⚡185.8M
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇮 芬兰 (Finland) 02 ⚡117.5M
   server: 107.149.35.7
   port: 52014
   udp: true
@@ -95,28 +91,8 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇫🇮 芬兰 (Finland) 03 (机场) ⚡182.5M
-  server: 65.109.219.49
-  port: 443
-  udp: true
-  type: vless
-  uuid: fc27b8cf-e2d4-4e72-a6bb-b87c73476257
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 5jZHFhjZlqvsukF_WDvL5JRukrPOyqQb144NbPJdjV4
-    short-id: e0a9a29791b649a4
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 04 ⚡133.8M R60
-  server: 107.149.35.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇮 芬兰 (Finland) 05 ⚡89.9M
+  client-fingerprint: random
+- name: 🇫🇮 芬兰 (Finland) 03 ⚡85.0M
   server: 107.149.35.16
   port: 52014
   udp: true
@@ -129,13 +105,35 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇫🇮 芬兰 (Finland) 06 ⚡56.5M
+- name: 🇫🇮 芬兰 (Finland) 04 ⚡72.3M
+  server: 107.149.35.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇮 芬兰 (Finland) 05 ⚡55.7M
   server: 107.149.35.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇮 芬兰 (Finland) 06 ⚡53.4M
+  server: 107.149.35.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -190,12 +188,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇮 芬兰 (Finland) 01 ⚡200.6M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡185.8M
-  - 🇫🇮 芬兰 (Finland) 03 (机场) ⚡182.5M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡133.8M R60
-  - 🇫🇮 芬兰 (Finland) 05 ⚡89.9M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡56.5M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡134.9M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡117.5M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡85.0M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡72.3M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡55.7M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡53.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -295,12 +293,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇮 芬兰 (Finland) 01 ⚡200.6M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡185.8M
-  - 🇫🇮 芬兰 (Finland) 03 (机场) ⚡182.5M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡133.8M R60
-  - 🇫🇮 芬兰 (Finland) 05 ⚡89.9M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡56.5M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡134.9M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡117.5M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡85.0M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡72.3M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡55.7M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡53.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -314,12 +312,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇮 芬兰 (Finland) 01 ⚡200.6M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡185.8M
-  - 🇫🇮 芬兰 (Finland) 03 (机场) ⚡182.5M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡133.8M R60
-  - 🇫🇮 芬兰 (Finland) 05 ⚡89.9M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡56.5M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡134.9M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡117.5M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡85.0M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡72.3M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡55.7M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡53.4M
 rule-providers:
   private:
     type: http

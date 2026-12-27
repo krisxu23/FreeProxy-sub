@@ -72,7 +72,22 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡122.1M
+- name: 🌐 其他地区 (Other) 01 ⚡107.2M
+  server: 162.159.152.69
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🌐 其他地区 (Other) 02 ⚡106.4M
   server: 81.163.22.114
   port: 443
   udp: true
@@ -82,139 +97,6 @@ proxies:
   servername: oecxdhvdfbmwptoldi.fcloudservices.lat
   skip-cert-verify: false
   client-fingerprint: chrome
-- name: 🌐 其他地区 (Other) 02 ⚡115.9M
-  server: 104.21.90.210
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 03 ⚡115.9M
-  server: 104.21.90.210
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 04 ⚡115.9M
-  server: 104.21.90.210
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 05 ⚡115.9M
-  server: 104.21.90.210
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 06 ⚡80.7M
-  server: 104.17.72.165
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 07 ⚡80.7M
-  server: 104.17.72.165
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 08 ⚡43.5M
-  server: 104.17.31.117
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 09 ⚡43.5M
-  server: 104.17.31.117
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 10 ⚡35.1M
-  server: 216.167.119.178
-  port: 40410
-  udp: true
-  type: vless
-  uuid: 0ef50eb6-5115-4809-8092-ae42e254aa83
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: wjtEpjV0phpqGgcRiq6B4ReVdJfCxaVW-SHCQVBi4mw
-    short-id: d24288ca
-  servername: explore.amd.com
-  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -269,16 +151,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡122.1M
-  - 🌐 其他地区 (Other) 02 ⚡115.9M
-  - 🌐 其他地区 (Other) 03 ⚡115.9M
-  - 🌐 其他地区 (Other) 04 ⚡115.9M
-  - 🌐 其他地区 (Other) 05 ⚡115.9M
-  - 🌐 其他地区 (Other) 06 ⚡80.7M
-  - 🌐 其他地区 (Other) 07 ⚡80.7M
-  - 🌐 其他地区 (Other) 08 ⚡43.5M
-  - 🌐 其他地区 (Other) 09 ⚡43.5M
-  - 🌐 其他地区 (Other) 10 ⚡35.1M
+  - 🌐 其他地区 (Other) 01 ⚡107.2M
+  - 🌐 其他地区 (Other) 02 ⚡106.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -378,16 +252,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡122.1M
-  - 🌐 其他地区 (Other) 02 ⚡115.9M
-  - 🌐 其他地区 (Other) 03 ⚡115.9M
-  - 🌐 其他地区 (Other) 04 ⚡115.9M
-  - 🌐 其他地区 (Other) 05 ⚡115.9M
-  - 🌐 其他地区 (Other) 06 ⚡80.7M
-  - 🌐 其他地区 (Other) 07 ⚡80.7M
-  - 🌐 其他地区 (Other) 08 ⚡43.5M
-  - 🌐 其他地区 (Other) 09 ⚡43.5M
-  - 🌐 其他地区 (Other) 10 ⚡35.1M
+  - 🌐 其他地区 (Other) 01 ⚡107.2M
+  - 🌐 其他地区 (Other) 02 ⚡106.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -401,16 +267,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡122.1M
-  - 🌐 其他地区 (Other) 02 ⚡115.9M
-  - 🌐 其他地区 (Other) 03 ⚡115.9M
-  - 🌐 其他地区 (Other) 04 ⚡115.9M
-  - 🌐 其他地区 (Other) 05 ⚡115.9M
-  - 🌐 其他地区 (Other) 06 ⚡80.7M
-  - 🌐 其他地区 (Other) 07 ⚡80.7M
-  - 🌐 其他地区 (Other) 08 ⚡43.5M
-  - 🌐 其他地区 (Other) 09 ⚡43.5M
-  - 🌐 其他地区 (Other) 10 ⚡35.1M
+  - 🌐 其他地区 (Other) 01 ⚡107.2M
+  - 🌐 其他地区 (Other) 02 ⚡106.4M
 rule-providers:
   private:
     type: http
