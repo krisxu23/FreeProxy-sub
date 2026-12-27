@@ -72,61 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇮 芬兰 (Finland) 01 ⚡173.5M
-  server: 107.149.35.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 02 ⚡169.5M
-  server: 107.149.35.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇫🇮 芬兰 (Finland) 03 ⚡158.9M
-  server: 107.149.35.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇮 芬兰 (Finland) 04 ⚡117.3M
-  server: 107.149.35.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 05 ⚡105.5M R43
-  server: 66.151.34.234
-  port: 443
-  udp: true
-  type: vless
-  uuid: c5499b59-f1f5-4245-83b7-dcc057ca4971
-  tls: true
-  reality-opts:
-    public-key: 4eQItUpygXb5-K6w56pQXpYshFZs8TPSsSZhT_AA3VY
-    short-id: '92'
-  servername: 5post-gate.x5.ru
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 06 ⚡70.9M
+- name: 🇫🇮 芬兰 (Finland) 01 ⚡194.0M
   server: 107.149.35.15
   port: 11371
   udp: true
@@ -137,7 +83,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 07 ⚡70.5M
+- name: 🇫🇮 芬兰 (Finland) 02 ⚡148.4M
+  server: 107.149.35.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇮 芬兰 (Finland) 03 ⚡137.5M R60
   server: 107.149.35.16
   port: 52014
   udp: true
@@ -149,9 +106,29 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 08 ⚡66.9M
+  client-fingerprint: firefox
+- name: 🇫🇮 芬兰 (Finland) 04 ⚡75.4M
   server: 107.149.35.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇮 芬兰 (Finland) 05 ⚡73.3M
+  server: 107.149.35.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇫🇮 芬兰 (Finland) 06 ⚡55.2M
+  server: 107.149.35.9
   port: 19999
   udp: true
   type: ss
@@ -211,14 +188,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇮 芬兰 (Finland) 01 ⚡173.5M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡169.5M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡158.9M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡117.3M
-  - 🇫🇮 芬兰 (Finland) 05 ⚡105.5M R43
-  - 🇫🇮 芬兰 (Finland) 06 ⚡70.9M
-  - 🇫🇮 芬兰 (Finland) 07 ⚡70.5M
-  - 🇫🇮 芬兰 (Finland) 08 ⚡66.9M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡194.0M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡148.4M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡137.5M R60
+  - 🇫🇮 芬兰 (Finland) 04 ⚡75.4M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡73.3M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡55.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -318,14 +293,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇮 芬兰 (Finland) 01 ⚡173.5M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡169.5M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡158.9M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡117.3M
-  - 🇫🇮 芬兰 (Finland) 05 ⚡105.5M R43
-  - 🇫🇮 芬兰 (Finland) 06 ⚡70.9M
-  - 🇫🇮 芬兰 (Finland) 07 ⚡70.5M
-  - 🇫🇮 芬兰 (Finland) 08 ⚡66.9M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡194.0M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡148.4M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡137.5M R60
+  - 🇫🇮 芬兰 (Finland) 04 ⚡75.4M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡73.3M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡55.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -339,14 +312,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇮 芬兰 (Finland) 01 ⚡173.5M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡169.5M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡158.9M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡117.3M
-  - 🇫🇮 芬兰 (Finland) 05 ⚡105.5M R43
-  - 🇫🇮 芬兰 (Finland) 06 ⚡70.9M
-  - 🇫🇮 芬兰 (Finland) 07 ⚡70.5M
-  - 🇫🇮 芬兰 (Finland) 08 ⚡66.9M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡194.0M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡148.4M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡137.5M R60
+  - 🇫🇮 芬兰 (Finland) 04 ⚡75.4M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡73.3M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡55.2M
 rule-providers:
   private:
     type: http

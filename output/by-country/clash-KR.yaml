@@ -72,21 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 ⚡188.4M
-  server: 158.247.197.93
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇰🇷 韩国 (South Korea) 02 ⚡149.1M
-  server: 158.247.197.93
+- name: 🇰🇷 韩国 (South Korea) 01 ⚡360.4M
+  server: 45.43.206.134
   port: 1270
   udp: true
   type: vmess
@@ -96,7 +83,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇰🇷 韩国 (South Korea) 03 ⚡146.0M
+- name: 🇰🇷 韩国 (South Korea) 02 ⚡188.6M
   server: 158.247.218.240
   port: 1270
   udp: true
@@ -107,19 +94,28 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇰🇷 韩国 (South Korea) 04 ⚡130.5M
-  server: 141.164.34.105
-  port: 52014
+- name: 🇰🇷 韩国 (South Korea) 03 ⚡148.4M
+  server: 158.247.197.93
+  port: 1270
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇰🇷 韩国 (South Korea) 04 ⚡140.7M
+  server: 158.247.225.206
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -174,10 +170,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 ⚡188.4M
-  - 🇰🇷 韩国 (South Korea) 02 ⚡149.1M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡146.0M
-  - 🇰🇷 韩国 (South Korea) 04 ⚡130.5M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡360.4M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡188.6M
+  - 🇰🇷 韩国 (South Korea) 03 ⚡148.4M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡140.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,10 +273,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 ⚡188.4M
-  - 🇰🇷 韩国 (South Korea) 02 ⚡149.1M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡146.0M
-  - 🇰🇷 韩国 (South Korea) 04 ⚡130.5M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡360.4M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡188.6M
+  - 🇰🇷 韩国 (South Korea) 03 ⚡148.4M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡140.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -294,10 +290,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 ⚡188.4M
-  - 🇰🇷 韩国 (South Korea) 02 ⚡149.1M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡146.0M
-  - 🇰🇷 韩国 (South Korea) 04 ⚡130.5M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡360.4M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡188.6M
+  - 🇰🇷 韩国 (South Korea) 03 ⚡148.4M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡140.7M
 rule-providers:
   private:
     type: http

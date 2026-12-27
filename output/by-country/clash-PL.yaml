@@ -72,7 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡211.5M R69
+- name: 🇵🇱 波兰 (Poland) 01 ⚡206.5M R69
+  server: 178.95.224.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇵🇱 波兰 (Poland) 02 ⚡173.2M R69
   server: 178.95.224.16
   port: 52014
   udp: true
@@ -84,19 +95,8 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 02 ⚡208.7M R69
-  server: 178.95.224.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 03 ⚡170.7M R69
+  client-fingerprint: random
+- name: 🇵🇱 波兰 (Poland) 03 ⚡166.9M R69
   server: 178.95.224.15
   port: 11371
   udp: true
@@ -107,13 +107,38 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 04 ⚡142.6M R69
+- name: 🇵🇱 波兰 (Poland) 04 ⚡163.1M R69
   server: 178.95.224.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 05 ⚡95.0M R69
+  server: b555a3t.de17.dunmore.icu
+  port: 443
+  udp: true
+  type: vless
+  uuid: 891f0db1-7a8c-40b5-9c47-39f540e12c64
+  tls: true
+  reality-opts:
+    public-key: IVZ-JmJkXnYqO7wRyaQC-fia2pP0Y9gwVbcuuEc7tnA
+    short-id: d27691e9594ce748
+  servername: b555a3t.de17.dunmore.icu
+  client-fingerprint: safari
+- name: 🇵🇱 波兰 (Poland) 06 ⚡56.8M
+  server: 82.118.22.161
+  port: 443
+  udp: true
+  type: vless
+  uuid: 05488656-d4bf-4634-8b2e-e4ff5a56c7e2
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: xY1KpNxaIGmi6jfeudYQ_aaLGQqWK_uHStnwUFd2_2E
+    short-id: fa3ea655619a3e78
+  servername: www.cloudflare.com
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -168,10 +193,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡211.5M R69
-  - 🇵🇱 波兰 (Poland) 02 ⚡208.7M R69
-  - 🇵🇱 波兰 (Poland) 03 ⚡170.7M R69
-  - 🇵🇱 波兰 (Poland) 04 ⚡142.6M R69
+  - 🇵🇱 波兰 (Poland) 01 ⚡206.5M R69
+  - 🇵🇱 波兰 (Poland) 02 ⚡173.2M R69
+  - 🇵🇱 波兰 (Poland) 03 ⚡166.9M R69
+  - 🇵🇱 波兰 (Poland) 04 ⚡163.1M R69
+  - 🇵🇱 波兰 (Poland) 05 ⚡95.0M R69
+  - 🇵🇱 波兰 (Poland) 06 ⚡56.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,10 +298,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡211.5M R69
-  - 🇵🇱 波兰 (Poland) 02 ⚡208.7M R69
-  - 🇵🇱 波兰 (Poland) 03 ⚡170.7M R69
-  - 🇵🇱 波兰 (Poland) 04 ⚡142.6M R69
+  - 🇵🇱 波兰 (Poland) 01 ⚡206.5M R69
+  - 🇵🇱 波兰 (Poland) 02 ⚡173.2M R69
+  - 🇵🇱 波兰 (Poland) 03 ⚡166.9M R69
+  - 🇵🇱 波兰 (Poland) 04 ⚡163.1M R69
+  - 🇵🇱 波兰 (Poland) 05 ⚡95.0M R69
+  - 🇵🇱 波兰 (Poland) 06 ⚡56.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -288,10 +317,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡211.5M R69
-  - 🇵🇱 波兰 (Poland) 02 ⚡208.7M R69
-  - 🇵🇱 波兰 (Poland) 03 ⚡170.7M R69
-  - 🇵🇱 波兰 (Poland) 04 ⚡142.6M R69
+  - 🇵🇱 波兰 (Poland) 01 ⚡206.5M R69
+  - 🇵🇱 波兰 (Poland) 02 ⚡173.2M R69
+  - 🇵🇱 波兰 (Poland) 03 ⚡166.9M R69
+  - 🇵🇱 波兰 (Poland) 04 ⚡163.1M R69
+  - 🇵🇱 波兰 (Poland) 05 ⚡95.0M R69
+  - 🇵🇱 波兰 (Poland) 06 ⚡56.8M
 rule-providers:
   private:
     type: http
