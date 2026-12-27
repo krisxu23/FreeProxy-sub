@@ -72,22 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡170.8M R56
-  server: 172.66.193.56
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡58.4M R56
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡72.2M R56
   server: 96.62.214.20
   port: 443
   udp: true
@@ -154,8 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡170.8M R56
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡58.4M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡72.2M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,8 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡170.8M R56
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡58.4M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡72.2M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -270,8 +253,7 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡170.8M R56
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡58.4M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡72.2M R56
 rule-providers:
   private:
     type: http

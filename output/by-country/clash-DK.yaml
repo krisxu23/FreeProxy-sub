@@ -72,8 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇰 丹麦 (Denmark) 01 ⚡95.7M R40
-  server: 149.88.109.2
+- name: 🇩🇰 丹麦 (Denmark) 01 ⚡254.9M R64
+  server: 31.77.118.17
   port: 1270
   udp: true
   type: vmess
@@ -83,7 +83,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇰 丹麦 (Denmark) 02 ⚡87.3M R64
+- name: 🇩🇰 丹麦 (Denmark) 02 ⚡253.7M R64
   server: 31.77.118.15
   port: 11371
   udp: true
@@ -94,7 +94,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇰 丹麦 (Denmark) 03 ⚡82.5M R64
+- name: 🇩🇰 丹麦 (Denmark) 03 ⚡253.1M R64
   server: 31.77.118.16
   port: 52014
   udp: true
@@ -106,22 +106,9 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇰 丹麦 (Denmark) 04 ⚡82.2M R64
-  server: 151.245.149.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇩🇰 丹麦 (Denmark) 05 ⚡65.0M R64
-  server: 31.77.118.17
+  client-fingerprint: chrome
+- name: 🇩🇰 丹麦 (Denmark) 04 ⚡166.2M R40
+  server: 149.88.109.2
   port: 1270
   udp: true
   type: vmess
@@ -131,6 +118,19 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇩🇰 丹麦 (Denmark) 05 ⚡144.7M R64
+  server: 180.131.145.30
+  port: 443
+  udp: true
+  type: vless
+  uuid: 53bda1a6-82d2-44e1-a1fe-47b9065e96bc
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Pq9IZOCAjF_TuwdqVoGTr0pbZkCsMdhLoFb7P0PtjS4
+    short-id: 1357c0a9ac12743a
+  servername: www.cloudflare.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -185,11 +185,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇰 丹麦 (Denmark) 01 ⚡95.7M R40
-  - 🇩🇰 丹麦 (Denmark) 02 ⚡87.3M R64
-  - 🇩🇰 丹麦 (Denmark) 03 ⚡82.5M R64
-  - 🇩🇰 丹麦 (Denmark) 04 ⚡82.2M R64
-  - 🇩🇰 丹麦 (Denmark) 05 ⚡65.0M R64
+  - 🇩🇰 丹麦 (Denmark) 01 ⚡254.9M R64
+  - 🇩🇰 丹麦 (Denmark) 02 ⚡253.7M R64
+  - 🇩🇰 丹麦 (Denmark) 03 ⚡253.1M R64
+  - 🇩🇰 丹麦 (Denmark) 04 ⚡166.2M R40
+  - 🇩🇰 丹麦 (Denmark) 05 ⚡144.7M R64
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -289,11 +289,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇰 丹麦 (Denmark) 01 ⚡95.7M R40
-  - 🇩🇰 丹麦 (Denmark) 02 ⚡87.3M R64
-  - 🇩🇰 丹麦 (Denmark) 03 ⚡82.5M R64
-  - 🇩🇰 丹麦 (Denmark) 04 ⚡82.2M R64
-  - 🇩🇰 丹麦 (Denmark) 05 ⚡65.0M R64
+  - 🇩🇰 丹麦 (Denmark) 01 ⚡254.9M R64
+  - 🇩🇰 丹麦 (Denmark) 02 ⚡253.7M R64
+  - 🇩🇰 丹麦 (Denmark) 03 ⚡253.1M R64
+  - 🇩🇰 丹麦 (Denmark) 04 ⚡166.2M R40
+  - 🇩🇰 丹麦 (Denmark) 05 ⚡144.7M R64
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -307,11 +307,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇰 丹麦 (Denmark) 01 ⚡95.7M R40
-  - 🇩🇰 丹麦 (Denmark) 02 ⚡87.3M R64
-  - 🇩🇰 丹麦 (Denmark) 03 ⚡82.5M R64
-  - 🇩🇰 丹麦 (Denmark) 04 ⚡82.2M R64
-  - 🇩🇰 丹麦 (Denmark) 05 ⚡65.0M R64
+  - 🇩🇰 丹麦 (Denmark) 01 ⚡254.9M R64
+  - 🇩🇰 丹麦 (Denmark) 02 ⚡253.7M R64
+  - 🇩🇰 丹麦 (Denmark) 03 ⚡253.1M R64
+  - 🇩🇰 丹麦 (Denmark) 04 ⚡166.2M R40
+  - 🇩🇰 丹麦 (Denmark) 05 ⚡144.7M R64
 rule-providers:
   private:
     type: http
