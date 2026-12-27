@@ -72,28 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇽 墨西哥 (Mexico) 01 (机场) ⚡183.4M R52
-  server: 151.242.20.26
-  port: 1270
+- name: 🇵🇭 菲律宾 (Philippines) 01 ⚡141.2M
+  server: aws51-d795.ir-learn.com
+  port: 443
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: e4a56071-6cb0-4d14-9d51-81bfcc2e9f8d
   tls: true
-  servername: xmfhlpy.com
+  servername: aws51-d795.ir-learn.com
   skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 02 (机场) ⚡78.5M R52
-  server: 151.244.213.42
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=kqlld4ubec991hfqpsyt0ydqjjwcp76eg3wlz1h37ly54mr8glywp9ps5xb4cuta
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -148,8 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇽 墨西哥 (Mexico) 01 (机场) ⚡183.4M R52
-  - 🇲🇽 墨西哥 (Mexico) 02 (机场) ⚡78.5M R52
+  - 🇵🇭 菲律宾 (Philippines) 01 ⚡141.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -249,8 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇽 墨西哥 (Mexico) 01 (机场) ⚡183.4M R52
-  - 🇲🇽 墨西哥 (Mexico) 02 (机场) ⚡78.5M R52
+  - 🇵🇭 菲律宾 (Philippines) 01 ⚡141.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -264,8 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇽 墨西哥 (Mexico) 01 (机场) ⚡183.4M R52
-  - 🇲🇽 墨西哥 (Mexico) 02 (机场) ⚡78.5M R52
+  - 🇵🇭 菲律宾 (Philippines) 01 ⚡141.2M
 rule-providers:
   private:
     type: http
