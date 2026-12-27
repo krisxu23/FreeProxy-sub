@@ -72,13 +72,42 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡157.8M
-  server: 794d4001-tpneo0-tqc4dn-2rrb.hk3.hyhuawei.com
+- name: 🇧🇪 比利时 (Belgium) 01 (机场) ⚡265.9M
+  server: 82.152.192.168
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇧🇪 比利时 (Belgium) 02 (机场) ⚡170.1M
+  server: 94.126.225.119
   port: 443
   udp: true
-  type: hysteria2
-  password: ba64cdc5-c79a-326d-8e63-6903be8183a1
-  sni: 794d4001-tpneo0-tqc4dn-2rrb.hk3.hyhuawei.com
+  type: vless
+  uuid: 3e5a3850-35d1-4e6d-9028-33a65af4903b
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 0UU8Ko7mNFGspv-PWgpn5I4NUmKP81TJLJJDcUn_iCY
+    short-id: 0158b5b2be800c56
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇧🇪 比利时 (Belgium) 03 (机场) ⚡160.5M R46
+  server: 82.152.192.66
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
   skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -113,10 +142,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 香港
-  - 香港-自动选择
-  - 家宽节点
-  - 家宽节点-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -126,8 +153,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 香港
-  - 家宽节点
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -137,7 +163,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡157.8M
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡265.9M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡170.1M
+  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡160.5M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -162,8 +190,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 香港
-  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -192,8 +219,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 香港
-  - 家宽节点
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -216,8 +242,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 香港
-  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -236,11 +261,13 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 香港
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
-  - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡157.8M
+  - 其他节点-自动选择
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡265.9M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡170.1M
+  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡160.5M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,33 +279,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 香港-自动选择
+  name: 其他节点-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡157.8M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡157.8M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡157.8M
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡265.9M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡170.1M
+  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡160.5M R46
 rule-providers:
   private:
     type: http

@@ -72,14 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇭 泰国 (Thailand) 01 ⚡83.3M R41
-  server: 117.18.125.227
-  port: 33000
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡133.0M
+  server: lit.subnexus.top
+  port: 443
   udp: true
-  type: hysteria2
-  password: 21a94b87-449a-4542-8537-af5f97599d5b
-  sni: hy0.kipfel.dev
-  skip-cert-verify: false
+  type: vless
+  uuid: a19f042a-2749-4fee-a7d6-78e1c49e18b4
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: BCT9lRPyKMKCzRlNi9Kr56TFetpXkh5cfp7AQL7u8gI
+    short-id: cffdc8f42e1f181e
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -134,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇭 泰国 (Thailand) 01 ⚡83.3M R41
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡133.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇭 泰国 (Thailand) 01 ⚡83.3M R41
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡133.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇭 泰国 (Thailand) 01 ⚡83.3M R41
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡133.0M
 rule-providers:
   private:
     type: http
