@@ -72,7 +72,51 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡31.3M R58
+- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡361.8M
+  server: 188.114.96.64
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+- name: 🇲🇾 马来西亚 (Malaysia) 02 ⚡227.3M
+  server: 104.18.42.54
+  port: 2083
+  udp: true
+  type: vless
+  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
+  tls: true
+  servername: newwk1.f1w.de5.net
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /?ed=2560
+    headers:
+      Host: newwk1.f1w.de5.net
+- name: 🇲🇾 马来西亚 (Malaysia) 03 ⚡139.2M
+  server: 172.67.221.2
+  port: 443
+  udp: true
+  type: vless
+  uuid: 507753ba-d5f4-4f42-94f1-050b3400410f
+  tls: true
+  servername: god.god-3490e3.workers.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: god.god-3490e3.workers.dev
+- name: 🇲🇾 马来西亚 (Malaysia) 04 ⚡32.1M R58
   server: 152.233.3.33
   port: 19999
   udp: true
@@ -133,7 +177,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡31.3M R58
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡361.8M
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡227.3M
+  - 🇲🇾 马来西亚 (Malaysia) 03 ⚡139.2M
+  - 🇲🇾 马来西亚 (Malaysia) 04 ⚡32.1M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +280,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡31.3M R58
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡361.8M
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡227.3M
+  - 🇲🇾 马来西亚 (Malaysia) 03 ⚡139.2M
+  - 🇲🇾 马来西亚 (Malaysia) 04 ⚡32.1M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +297,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡31.3M R58
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡361.8M
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡227.3M
+  - 🇲🇾 马来西亚 (Malaysia) 03 ⚡139.2M
+  - 🇲🇾 马来西亚 (Malaysia) 04 ⚡32.1M R58
 rule-providers:
   private:
     type: http

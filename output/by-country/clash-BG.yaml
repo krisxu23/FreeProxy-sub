@@ -72,14 +72,104 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡127.7M R42
-  server: 187.54.4.240
+- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡173.6M
+  server: 195.123.226.21
   port: 443
   udp: true
-  type: hysteria2
-  password: 8045f409-8bee-4719-9ca0-724d851628a3
-  sni: bg-hy2.static-s3.org
+  type: vless
+  uuid: 6589c320-db68-43cd-a273-b46299bab355
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
+  servername: gateway.icloud.com
+  client-fingerprint: firefox
+- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡147.8M
+  server: 188.114.96.9
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2e305ebe-f6e6-4689-b32f-cd04ab5ff541
+  tls: true
+  servername: IdB8ONMVbntuYT5t7t6cEJfw8vLrb.paGEs.DeV
   skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj
+    headers:
+      Host: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
+- name: 🇧🇬 保加利亚 (Bulgaria) 03 ⚡114.3M
+  server: 104.26.4.57
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr?ed=2560
+- name: 🇧🇬 保加利亚 (Bulgaria) 04 ⚡102.1M
+  server: 188.114.98.5
+  port: 443
+  udp: true
+  type: vless
+  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
+  tls: true
+  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /9ea36182644d0f1f?ed=2560
+    headers:
+      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
+- name: 🇧🇬 保加利亚 (Bulgaria) 05 ⚡98.5M
+  server: 172.66.47.45
+  port: 443
+  udp: true
+  type: vless
+  uuid: e56059f1-5a1a-4d0a-a2d0-58ecb4eb2f3f
+  tls: true
+  servername: ezaccess-project-f62c30.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: ezaccess-project-f62c30.pages.dev
+- name: 🇧🇬 保加利亚 (Bulgaria) 06 ⚡41.7M
+  server: 172.66.44.200
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  tls: true
+  servername: K9-85J.paGEs.Dev
+  skip-cert-verify: false
+  client-fingerprint: randomized
+  network: ws
+  ws-opts:
+    path: /1WWzkWgNslKTcceU
+    headers:
+      Host: k9-85j.pages.dev
+- name: 🇧🇬 保加利亚 (Bulgaria) 07 ⚡35.9M
+  server: 104.27.115.85
+  port: 8443
+  udp: true
+  type: vless
+  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  tls: true
+  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /9BozNyvQ8VdRvsYX?ed=2560fp=randomized
+    headers:
+      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -134,7 +224,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡127.7M R42
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡173.6M
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡147.8M
+  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡114.3M
+  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡102.1M
+  - 🇧🇬 保加利亚 (Bulgaria) 05 ⚡98.5M
+  - 🇧🇬 保加利亚 (Bulgaria) 06 ⚡41.7M
+  - 🇧🇬 保加利亚 (Bulgaria) 07 ⚡35.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +330,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡127.7M R42
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡173.6M
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡147.8M
+  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡114.3M
+  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡102.1M
+  - 🇧🇬 保加利亚 (Bulgaria) 05 ⚡98.5M
+  - 🇧🇬 保加利亚 (Bulgaria) 06 ⚡41.7M
+  - 🇧🇬 保加利亚 (Bulgaria) 07 ⚡35.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +350,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡127.7M R42
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡173.6M
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡147.8M
+  - 🇧🇬 保加利亚 (Bulgaria) 03 ⚡114.3M
+  - 🇧🇬 保加利亚 (Bulgaria) 04 ⚡102.1M
+  - 🇧🇬 保加利亚 (Bulgaria) 05 ⚡98.5M
+  - 🇧🇬 保加利亚 (Bulgaria) 06 ⚡41.7M
+  - 🇧🇬 保加利亚 (Bulgaria) 07 ⚡35.9M
 rule-providers:
   private:
     type: http
