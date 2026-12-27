@@ -19,6 +19,16 @@ from urlvalidator import isurl
 LOCAL_STORAGE = "local"
 
 
+def _json_flag(data: object, key: str = "success") -> bool:
+    """B10: 把响应 JSON 中的标志位转成严格的布尔值 (缺失/非真值一律 False, 字符串 "false"/"0" 不当作真)。"""
+    if not isinstance(data, dict):
+        return False
+    value = data.get(key, False)
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "1", "yes")
+    return value is True or (isinstance(value, (int, float)) and value == 1)
+
+
 class PushTo(object):
     def __init__(self, token: str = "", base: str = "", domain: str = "") -> None:
         base, domain = utils.trim(base), utils.trim(domain)
@@ -84,13 +94,19 @@ class PushTo(object):
             if self._is_success(response):
                 logger.info(f"[PushSuccess] push subscribes information to {self.name} successed, group=[{group}]")
                 return True
-            else:
-                logger.info(
-                    "[PushError]: group=[{}], name: {}, error message: \n{}".format(
-                        group, self.name, response.read().decode("unicode_escape")
-                    )
-                )
-                return False
+
+            # B10: 非成功响应同样进入重试路径; 响应体用 UTF-8 replace 解码 (unicode_escape 对非 ASCII 会抛错)
+            try:
+                message = response.read().decode("utf-8", errors="replace")
+            except Exception:
+                message = "cannot read error message from response"
+            code = getattr(response, "getcode", lambda: None)()
+            logger.info(f"[PushError]: group=[{group}], name: {self.name}, code: {code}, message: \n{message[:500]}")
+            self._error_handler(group=group)
+            retry -= 1
+            if retry > 0:
+                return self.push_to(content, item, group, retry, **kwargs)
+            return False
 
         except Exception as e:
             try:
@@ -290,8 +306,8 @@ class PushToPastefy(PushToDevbin):
             return False
 
         try:
-            return json.loads(response.read()).get("success", "false")
-        except:
+            return _json_flag(json.loads(response.read()))  # B10: 缺字段/字符串 "false" 不再误判成功
+        except Exception:
             return False
 
     def _error_handler(self, group: str = "") -> None:
@@ -367,8 +383,8 @@ class PushToImperial(PushToPasteGG):
             return False
 
         try:
-            return json.loads(response.read()).get("success", "false")
-        except:
+            return _json_flag(json.loads(response.read()))  # B10: 缺字段/字符串 "false" 不再误判成功
+        except Exception:
             return False
 
 

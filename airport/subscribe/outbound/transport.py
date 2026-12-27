@@ -52,7 +52,8 @@ def parse_xhttp_range_bound(text: str) -> int | None:
     return value
 
 
-def normalize_xhttp_range(value: object, allow_negative: bool = False) -> int | None:
+def normalize_xhttp_range(value: object, allow_negative: bool = False) -> str | None:
+    """A21: 返回规范化后的字符串 ("25" / "1-3" / "") 或 None (非法); 原注解误写为 int | None。"""
     if isinstance(value, bool) or value is None:
         return None
     if isinstance(value, int):

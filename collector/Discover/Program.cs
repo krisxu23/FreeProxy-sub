@@ -945,16 +945,17 @@ internal static class Program
                 tgFreshList.Add(u);
         }
 
-        SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
-        SaveSourceCache(sourceCacheGzPath, nextSourceCache);
-
         var allEntries = new List<UniqueEntry>((int)Math.Min(totalUnique + 16, MemoryHardCap));
         foreach (var shard in shards)
         {
             lock (shard.Gate) allEntries.AddRange(shard.Map.Values);
         }
+        // C3: 空轮直接抛异常, 不再先把 registry / source_cache 用空结果覆盖掉 (旧文件保持上一轮内容)
         if (allEntries.Count == 0)
             throw new InvalidDataException("所有订阅下载与频道抓取均未产出可用节点，未覆盖结果。");
+
+        SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
+        SaveSourceCache(sourceCacheGzPath, nextSourceCache);
 
         // 确定性排序：多源共振频次降序 → 16B NodeKey 升序
         var ordered = allEntries

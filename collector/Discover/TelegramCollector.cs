@@ -760,8 +760,15 @@ internal static class TelegramCollector
             var useHalf = Volatile.Read(ref backedOff) == 1;
             var gate = useHalf ? halfLimitGate : limit;
             await gate.WaitAsync(ct);
+            // C4: 等待期间可能已触发 429 退避 — 拿到闸后重新评估, 占着全量闸的再补拿半量闸, 真正把并发压半
+            SemaphoreSlim? extraGate = null;
             try
             {
+                if (!useHalf && Volatile.Read(ref backedOff) == 1)
+                {
+                    await halfLimitGate.WaitAsync(ct);
+                    extraGate = halfLimitGate; // 仅在成功拿到后记录, 等待被取消时 finally 不会误 Release
+                }
                 if (Volatile.Read(ref stopAll) == 1) return;
                 TgChannelRecord rec;
                 lock (channels)
@@ -1037,7 +1044,11 @@ internal static class TelegramCollector
                 }
                 RecordFailure(ch, ex.GetType().Name);
             }
-            finally { gate.Release(); }
+            finally
+            {
+                extraGate?.Release();
+                gate.Release();
+            }
         }));
 
         // 把 BFS 新发现写入 candidate 池

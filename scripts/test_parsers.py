@@ -75,7 +75,7 @@ FAIL = []
 
 def run_test():
     print("=" * 70)
-    print("阶段1: 协议解析器单元测试 (17 个样本)")
+    print(f"阶段1: 协议解析器单元测试 ({len(SAMPLES)} 个样本)")
     print("=" * 70)
     outbounds = {}
     for name, uri in SAMPLES.items():
@@ -281,12 +281,12 @@ def run_test():
         FAIL.append(f"[VPNGATE-PARSE] parse_ovpn_safe 失败: {parsed_ovpn}")
     elif "up" in parsed_ovpn or "script-security" in str(parsed_ovpn):
         FAIL.append("[VPNGATE-SEC] 危险 OpenVPN 指令未被剥离")
-    elif not mv.knock_port("203.0.113.50", 1194, "openvpn", transport_proto="udp"):
-        FAIL.append("[VPNGATE-KNOCK] UDP OpenVPN 预检未放行")
+    elif mv.resolve_hosts("203.0.113.50") != ["203.0.113.50"] or mv.resolve_hosts("") != []:
+        FAIL.append(f"[VPNGATE-KNOCK] 字面量 IP/空主机解析异常: {mv.resolve_hosts('203.0.113.50')}")
     else:
         # 校验 DNS 失败负缓存与 1.8s 预检超时设置
         with mv._DNS_LOCK:
-            mv._DNS_CACHE["nonexistent.invalid.test"] = ""
+            mv._DNS_CACHE["nonexistent.invalid.test"] = []
         if mv.resolve_host("nonexistent.invalid.test") != "" or mv.PORT_KNOCK_TIMEOUT != 1.8:
             FAIL.append("[DNS-CACHE] 失败负缓存或 PORT_KNOCK_TIMEOUT=1.8 校验失败")
         vg_uri = vgs.make_vpngate_uri(parsed_ovpn, country_hint="JP")
@@ -338,7 +338,10 @@ def run_test():
         import tempfile, base64 as _b64, yaml as _yaml
         with tempfile.TemporaryDirectory() as td:
             with open(os.path.join(td, "v2ray.txt"), "w", encoding="utf-8") as vf:
-                vf.write(_b64.b64encode(b"ss://YWVzLTI1Ni1nY206cHc=@1.1.1.1:443#TW").decode())
+                _n_prox = len(clash_cfg.get("proxies", []))
+                vf.write(_b64.b64encode("\n".join(
+                    f"ss://YWVzLTI1Ni1nY206cHc=@1.1.1.{i}:443#TW{i}" for i in range(_n_prox)
+                ).encode()).decode())
             with open(os.path.join(td, "clash.yaml"), "w", encoding="utf-8") as cf:
                 _yaml.safe_dump(clash_cfg, cf, allow_unicode=True)
             with open(os.path.join(td, "residential-mihomo.yaml"), "w", encoding="utf-8") as mf:
@@ -418,7 +421,6 @@ def run_test():
              _patch.object(mv, "_mihomo_exe", return_value=__file__), \
              _patch.object(mv, "build_batch_test_config", return_value={"listeners": [{"port": 51234}]}), \
              _patch.object(mv, "_alloc_socks_port", return_value=51234), \
-             _patch.object(mv, "_check_mihomo_cfg", return_value=True), \
              _patch.object(mv, "_start_mihomo", return_value=object()), \
              _patch.object(mv, "_wait_ready_ports", side_effect=lambda proc, ports, **kw: list(ports)), \
              _patch.object(mv, "_stop_mihomo", return_value=None), \
@@ -446,7 +448,11 @@ def run_test():
         # Policy-versioned shrink guard
         with _tempfile.TemporaryDirectory() as td:
             assert mv.check_shrink_guard(10, 100, policy_changed=False)[0] is True
-            assert mv.check_shrink_guard(10, 100, policy_changed=True)[0] is False
+            # 策略版本变更不再无条件放行: 仅把阈值放宽到 20%, 10/100 仍被拦截, 30/100 放行
+            assert mv.check_shrink_guard(10, 100, policy_changed=True)[0] is True
+            assert mv.check_shrink_guard(30, 100, policy_changed=True)[0] is False
+            with _patch.dict(os.environ, {"FREESUB_ALLOW_SHRINK": "1"}):
+                assert mv.check_shrink_guard(10, 100, policy_changed=True)[0] is False
             mv.save_filter_policy(td, exported_count=42)
             loaded = mv.load_filter_policy(td)
             assert loaded["policy_version"] == mv.FILTER_POLICY_VERSION and loaded["policy_res_max_fraud_score"] == 90
@@ -542,7 +548,7 @@ def run_test():
                 assert mv.update_residential_state(sp, []) == 1
             assert mv.update_residential_state(sp, []) == 0  # 6th consecutive miss evicts
 
-        # test_batch_nodes bisection fallback when batch size > 8 fails
+        # test_batch_nodes bisection fallback when batch size > BISECT_SPLIT_THRESHOLD (4) fails
         called_sizes = []
         items_10 = [(f"vless://u{i}@1.1.1.{i}:443", {"type": "vless"}, f"1.1.1.{i}", 443, "vless") for i in range(10)]
         def _fake_start(*args, **kwargs):
@@ -554,7 +560,7 @@ def run_test():
              _patch.object(mv, "_stop_mihomo", return_value=None), \
              _patch.object(mv, "test_single_node", return_value=None):
             assert mv.test_batch_nodes(items_10) == []
-        assert len(called_sizes) == 3, f"expected 1 root + 2 bisected batches, got {len(called_sizes)}"
+        assert len(called_sizes) == 7, f"expected 1 root + 2 halves + 4 quarter batches (bisect down to <=4), got {len(called_sizes)}"
 
         # airport HTML OTP extraction (stub airport-only utils/logger so test_parsers stays dependency-free)
         import types as _types
@@ -623,7 +629,7 @@ def run_test():
                 assert os.path.isfile(out_p) and os.path.isfile(out_p + ".meta.json")
 
             seen_merged = {"n": 0}
-            def _fake_cls(results):
+            def _fake_cls(results, deadline_ts=None):
                 seen_merged["n"] = len(results)
                 return [], [], []
             with _patch.object(mv, "setup_environment", return_value=None), \

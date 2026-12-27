@@ -99,23 +99,38 @@ def load_blocked_map(path: str, ttl_days: int = DEFAULT_BLOCK_TTL_DAYS) -> dict[
             if not dom:
                 continue
             date_s = parts[1].strip()[:10] if len(parts) > 1 and parts[1].strip() else ""
-            if date_s:
-                try:
-                    d = datetime.date.fromisoformat(date_s)
-                    if (today - d).days >= ttl_days:
-                        continue  # 冷却期已过，自动放回重检
-                except ValueError:
-                    date_s = today.isoformat()
-            else:
-                date_s = today.isoformat()
+            if not date_s:
+                # B11: 缺少日期无法确定冷却起点 — 视为冷却已过, 不再每次加载都重置为今天 (否则永不过期)
+                continue
+            try:
+                d = datetime.date.fromisoformat(date_s)
+            except ValueError:
+                continue  # B11: 非法日期同样视为已过期, 放回重检
+            if (today - d).days >= ttl_days:
+                continue  # 冷却期已过，自动放回重检
             prev = result.get(dom)
             if not prev or date_s > prev:
                 result[dom] = date_s
     return result
 
 
-def save_blocked_map(path: str, blocked: dict[str, str]) -> None:
+def atomic_write_text(path: str, text: str) -> None:
+    """B11: 同目录临时文件 + os.replace 原子写入, 避免中途失败留下半截文件。"""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    tmp = f"{path}.tmp.{os.getpid()}"
+    try:
+        with open(tmp, "w", encoding="utf8", newline="\n") as f:
+            f.write(text)
+            f.flush()
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+
+def save_blocked_map(path: str, blocked: dict[str, str]) -> None:
     lines = [f"{dom}\t{blocked[dom]}" for dom in sorted(blocked.keys())]
-    with open(path, "w", encoding="utf8") as f:
-        f.write("\n".join(lines) + ("\n" if lines else ""))
+    atomic_write_text(path, "\n".join(lines) + ("\n" if lines else ""))

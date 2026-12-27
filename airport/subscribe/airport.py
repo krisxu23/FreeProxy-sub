@@ -391,7 +391,7 @@ class AirPort:
             self.username = email
             self.password = password
 
-            cookies = utils.extract_cookie(response.getheader("Set-Cookie"))
+            cookies = utils.extract_cookie(utils.set_cookie_headers(response))  # B8: 全部 Set-Cookie 头
             body_raw = response.read()
             data = json.loads(body_raw).get("data", {})
             token, authorization = "", ""
@@ -726,16 +726,18 @@ class AirPort:
             ):
                 logger.error(f"[ParseError] cannot found any proxies, subscribe: {utils.mask(url=url)}")
                 continue
-            collected.extend(
-                self.decode(
-                    text=text,
-                    artifact=f"{artifact}-sub",
-                    program=bin_name,
-                    ignore=ignore_exclude,
-                    special=special_protocols,
-                    do_verify=False,  # decode-only; network probing is handled downstream by Mihomo
-                )
-            )
+            # B13: 记录每个节点实际来自哪个订阅 URL, 多订阅来源时 item["sub"] 不再全部指向第一个
+            for _it in self.decode(
+                text=text,
+                artifact=f"{artifact}-sub",
+                program=bin_name,
+                ignore=ignore_exclude,
+                special=special_protocols,
+                do_verify=False,  # decode-only; network probing is handled downstream by Mihomo
+            ):
+                if isinstance(_it, dict):
+                    _it["_source_sub"] = url
+                collected.append(_it)
 
         if source.uris:
             collected.extend(
@@ -836,7 +838,7 @@ class AirPort:
 
             name = re.sub(r"\s+(\d+)[\s_\-\|]+([A-Za-z])\b", r"-\1\2", name)
             item["name"] = re.sub(r"(-\d+[A-Za-z])+$", "", name).upper()
-            item["sub"] = subscribe_url
+            item["sub"] = item.pop("_source_sub", "") or subscribe_url
             item["liveness"] = self.check_alive
 
             if require_tls:
@@ -845,8 +847,17 @@ class AirPort:
                 if "tls" in item:
                     item["tls"] = True
 
-            if udp and "udp" not in item and (item.get("type", "") != "snell" or int(item.get("version", 1)) == 3):
-                item["udp"] = True
+            if udp and "udp" not in item:
+                if item.get("type", "") != "snell":
+                    item["udp"] = True
+                else:
+                    # B13: version 为非数字字符串时按 1 处理, 不再抛 ValueError 冒泡出 parse
+                    try:
+                        _snell_ver = int(item.get("version", 1))
+                    except (TypeError, ValueError):
+                        _snell_ver = 1
+                    if _snell_ver == 3:
+                        item["udp"] = True
 
             proxies.append(item)
 
@@ -912,6 +923,14 @@ class AirPort:
             proxies = loaded.get("proxies", [])
             return proxies if isinstance(proxies, list) else []
 
+        def safe_remove(path: str) -> None:
+            # B13: 删除失败/文件已被清理时不再抛 FileNotFoundError
+            try:
+                if path and os.path.exists(path):
+                    os.remove(path)
+            except OSError:
+                pass
+
         text, nodes = utils.trim(text=text), []
         if not text:
             return []
@@ -945,8 +964,7 @@ class AirPort:
                     f.write(text)
                     f.flush()
             except:
-                if os.path.exists(v2ray_file):
-                    os.remove(v2ray_file)
+                safe_remove(v2ray_file)
 
                 logger.error(f"save file failed, artifact: {artifact}")
                 traceback.print_exc()
@@ -965,14 +983,14 @@ class AirPort:
             )
             if not success:
                 logger.error("cannot generate subconverter config file")
-                os.remove(v2ray_file)
+                safe_remove(v2ray_file)  # B13: 文件不存在时不再抛异常
                 return []
 
             time.sleep(random.random())
             success = subconverter.convert(binname=program, artifact=artifact)
             logger.info(f"subconverter completed, artifact: [{artifact}]\tsuccess=[{success}]")
 
-            os.remove(v2ray_file)
+            safe_remove(v2ray_file)
             if not success:
                 return []
 
@@ -980,9 +998,12 @@ class AirPort:
             try:
                 with open(clash_file, "r", encoding="utf8", errors="ignore") as reader:
                     document = reader.read()
+            except OSError as e:
+                # B13: subconverter 未产出文件时按空结果处理, 不再抛 FileNotFoundError
+                logger.error(f"cannot read converted file, artifact: {artifact}, message: {e}")
+                document = ""
             finally:
-                if os.path.exists(clash_file):
-                    os.remove(clash_file)
+                safe_remove(clash_file)
             nodes = load_nodes(document)
         else:
             nodes = load_nodes(text)

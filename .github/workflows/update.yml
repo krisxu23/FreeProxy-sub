@@ -4,8 +4,9 @@ on:
   # 由 Cloudflare Worker (gh-cron-hub) 准点通过 workflow_dispatch 触发，避免 GitHub 原生 schedule 延迟双跑撞车
   workflow_dispatch:
 
+# D2: 顶层只读, 仅需要写入的 job 单独授予 contents: write
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.repository }}-update
@@ -13,14 +14,16 @@ concurrency:
 
 jobs:
   discover:
+    permissions:
+      contents: write  # 下载/上传 collector-state Release 需要写权限
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
 
@@ -129,7 +132,7 @@ jobs:
           rm -f "$NOTES_FILE"
 
       - name: Upload Collector Pools Artifact (Direct to prepare)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: collector-pools
           path: runtime/collector/
@@ -143,10 +146,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -156,7 +159,7 @@ jobs:
         run: pip install -r scripts/requirements.txt
 
       - name: Download Collector Pools Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: collector-pools
           path: runtime/collector
@@ -172,7 +175,7 @@ jobs:
           FREESUB_AIRPORT_SOURCE_URLS: ${{ secrets.FREESUB_AIRPORT_SOURCE_URLS }}
 
       - name: Upload Prepared Shards
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: prepare-shards
           path: |
@@ -190,10 +193,10 @@ jobs:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -203,7 +206,7 @@ jobs:
         run: pip install -r scripts/requirements.txt
 
       - name: Download Prepared Shards
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: prepare-shards
           path: .
@@ -214,10 +217,12 @@ jobs:
           PYTHONUNBUFFERED: '1'
           FREESUB_ENABLE_VPNGATE: '0'
           FREESUB_SHARD_BUDGET_SEC: '1500'
+          # A1: job 总预算 32 分钟 (含 IPPure/测速/enrich), 低于 job timeout 35m, 避免收尾阶段被杀丢产物
+          FREESUB_SHARD_JOB_BUDGET_SEC: '1920'
 
       - name: Upload Shard Result
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: probe-result-${{ matrix.shard }}
           path: |
@@ -228,15 +233,18 @@ jobs:
 
   merge-export:
     needs: [prepare, probe-shard]
-    if: always() && needs.prepare.result == 'success' && (needs.probe-shard.result == 'success' || needs.probe-shard.result == 'failure')
+    # D4: 取消时不再继续合并提交 (避免半截产物入库)
+    if: always() && !cancelled() && needs.prepare.result == 'success' && (needs.probe-shard.result == 'success' || needs.probe-shard.result == 'failure')
+    permissions:
+      contents: write  # D2: 仅此 job 推送产物提交
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -246,13 +254,13 @@ jobs:
         run: pip install -r scripts/requirements.txt
 
       - name: Download Prepared Metadata
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: prepare-shards
           path: .
 
       - name: Download All Shard Results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: probe-result-*
           path: runtime/results
@@ -263,12 +271,15 @@ jobs:
         env:
           PYTHONUNBUFFERED: '1'
           FREESUB_ENABLE_VPNGATE: '0'
+          # A1: merge job 总预算 26 分钟 + 测活/解锁阶段 25 分钟软预算, 均低于 job timeout 30m
+          FREESUB_MERGE_JOB_BUDGET_SEC: '1560'
+          FREESUB_TIME_BUDGET_SEC: '1500'
 
       - name: Verify Generated Subscription Outputs
         run: python scripts/main_v2.py --verify-output
 
       - name: Upload test artifacts (调试用, 7天保留)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: run-report
@@ -280,46 +291,79 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit and Push Results
+        id: commit
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- output/ ':!output/airport-pool/' ':!output/last_run_status.json' README.md assets/stats.svg assets/subscribe.svg
           if git diff --staged --quiet; then
             echo "没有节点变动与内容更新。"
-          else
-            git commit -m "Auto Update: $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
-            PUSHED=0
-            for attempt in 1 2 3; do
-              git fetch origin main
-              if ! git rebase origin/main; then
-                git rebase --abort || true
-                sleep $((attempt * 5))
-                continue
-              fi
-              if git push origin main; then
-                PUSHED=1
-                break
-              fi
-              sleep $((attempt * 5))
-            done
-            if [ "$PUSHED" != "1" ]; then
-              echo "[!] Failed to push after 3 attempts."
-              exit 1
-            fi
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          git commit -m "Auto Update: $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
+          PUSHED=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              sleep $((attempt * 5))
+              continue
+            fi
+            if git push origin main; then
+              PUSHED=1
+              break
+            fi
+            sleep $((attempt * 5))
+          done
+          if [ "$PUSHED" != "1" ]; then
+            echo "[!] Failed to push after 3 attempts."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          # D3: 只把本轮真正推送的变更文件交给 jsDelivr purge (不再全量刷新上百个文件)
+          mkdir -p runtime
+          git diff --name-only HEAD~1 HEAD > runtime/changed-files.txt
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          echo "[+] pushed, changed files: $(wc -l < runtime/changed-files.txt)"
 
       - name: Purge jsDelivr CDN (post-push)
-        if: success()
+        if: success() && steps.commit.outputs.pushed == 'true'
         run: |
+          set -uo pipefail
           REPO="${GITHUB_REPOSITORY}"
-          p() { curl -s -o /dev/null "https://purge.jsdelivr.net/gh/${REPO}@main/$1" || true; }
-          p README.md
-          p assets/stats.svg
-          p assets/subscribe.svg
-          for f in v2ray.txt clash.yaml concord.yaml residential.txt residential-clash.yaml residential-mihomo.yaml residential-concord.yaml airport.txt airport-clash.yaml airport-concord.yaml; do
-            p "output/$f"
-          done
-          find output/residential-by-country output/airport-by-country output/by-country -type f 2>/dev/null | while read -r f; do
-            p "$f"; sleep 0.2
-          done
-          echo "[+] jsDelivr CDN purge done (after push)"
+          # D3: 仅刷新本轮变更且被 CDN 缓存的产物, 校验 HTTP 状态与响应体, 失败重试并汇总
+          purged=0; failed=0; skipped=0
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in
+              README.md|assets/stats.svg|assets/subscribe.svg|output/v2ray.txt|output/clash.yaml|output/concord.yaml|output/residential.txt|output/residential-clash.yaml|output/residential-mihomo.yaml|output/residential-concord.yaml|output/airport.txt|output/airport-clash.yaml|output/airport-concord.yaml|output/residential-by-country/*|output/airport-by-country/*|output/by-country/*) ;;
+              *) skipped=$((skipped + 1)); continue ;;
+            esac
+            ok=0; code=""; status=""
+            for attempt in 1 2 3; do
+              resp="$(curl -sS --max-time 20 -w '\n%{http_code}' "https://purge.jsdelivr.net/gh/${REPO}@main/${f}" 2>/dev/null || true)"
+              code="${resp##*$'\n'}"
+              body="${resp%$'\n'*}"
+              status=""
+              if [[ "$body" =~ \"status\"[[:space:]]*:[[:space:]]*\"([a-z]+)\" ]]; then
+                status="${BASH_REMATCH[1]}"
+              fi
+              if { [ "$code" = "200" ] || [ "$code" = "202" ]; } && { [ "$status" = "finished" ] || [ "$status" = "pending" ]; }; then
+                ok=1; break
+              fi
+              sleep $((attempt * 2))
+            done
+            if [ "$ok" = "1" ]; then
+              purged=$((purged + 1))
+              sleep 0.2
+            else
+              failed=$((failed + 1))
+              echo "::warning::jsDelivr purge failed after 3 attempts: ${f} (http=${code:-none}, status=${status:-none})"
+            fi
+          done < runtime/changed-files.txt
+          echo "[+] jsDelivr purge summary: ok=${purged} failed=${failed} skipped=${skipped}"
+          if [ "$failed" -gt 0 ]; then
+            echo "[!] ${failed} file(s) failed to purge (already retried 3 times)" >&2
+            exit 1
+          fi

@@ -42,6 +42,8 @@ export function isAuthorized(request, env, alwaysRequire = false) {
   return timingSafeEqualStr(supplied, configured)
 }
 
+export const UPSTREAM_TIMEOUT_MS = 8000
+
 export async function fetchUpstreamText(url, env, ttlSeconds = 120) {
   const cache = caches?.default
   const cacheKey = new Request(url, { method: 'GET' })
@@ -62,7 +64,8 @@ export async function fetchUpstreamText(url, env, ttlSeconds = 120) {
   const headers = { 'User-Agent': 'SubHub-Cloudflare-Pages/1.0' }
   if (token) headers.Authorization = `token ${token}`
 
-  const res = await fetch(url, { headers })
+  // B3: 上游挂起时 8s 内中止, 避免 Pages Function 整体超时返回 52x/1102 而不是单源降级
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) })
   if (!res.ok) {
     const err = new Error(`Upstream HTTP ${res.status}`)
     err.status = res.status

@@ -25,7 +25,8 @@ export interface SourceHealthItem {
 
 export interface SummaryData {
   mode: string
-  updatedAt: string
+  degraded?: boolean
+  updatedAt: string | null
   totals: {
     nodes: number
     residential: number
@@ -58,6 +59,8 @@ export interface SummaryData {
 export interface PoolResponse {
   tab: PoolTab
   total: number
+  shown?: number
+  truncated?: boolean
   items: Array<{ value: string; meta?: string; masked?: boolean }>
   keyProtected: boolean
 }

@@ -91,6 +91,8 @@ function extractNodeNamesFromYaml(text: string, limit = 5): string[] {
   return names
 }
 
+// B5: 本地 dev 插件在响应形状与文案上镜像 web/functions/api/*（summary/pool/preview）;
+// 生产环境不经过这里, 改动其中任一字段时请同步修改 functions 侧。
 function localDataPlugin(): Plugin {
   return {
     name: 'local-subhub-api',
@@ -125,7 +127,8 @@ function localDataPlugin(): Plugin {
             res.end(
               JSON.stringify({
                 mode: 'local-preview',
-                updatedAt: health.timestamp_utc || new Date().toISOString(),
+                degraded: false,
+                updatedAt: health.timestamp_utc || null,
                 totals: {
                   nodes: totalNodes,
                   residential: resTotal,
@@ -169,17 +172,26 @@ function localDataPlugin(): Plugin {
           } else if (tab === 'blocked') {
             items = readLines(path.join(aggDir, 'blocked-domains.txt')).map((line) => {
               const [dom, dt] = line.split('\t')
-              return { value: dom.trim(), meta: dt ? `冷却至 ${dt.trim()} +14d` : '14d 冷却中' }
+              return { value: dom.trim(), meta: dt ? `冷却自 ${dt.trim()} (14d)` : '14d 冷却中' }
             })
           } else if (tab === 'subscribes') {
             items = readLines(path.join(aggDir, 'subscribes.txt')).map((u) => ({
               value: maskUrl(u),
-              meta: '已脱敏 (Token 需口令)',
+              meta: '已脱敏 (需 SUB_KEY)',
               masked: true,
             }))
           }
+          const MAX_ITEMS = 650
+          const shownItems = items.slice(0, MAX_ITEMS)
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
-          res.end(JSON.stringify({ tab, total: items.length, items: items.slice(0, 650), keyProtected: tab === 'subscribes' }))
+          res.end(JSON.stringify({
+            tab,
+            total: items.length,
+            shown: shownItems.length,
+            truncated: items.length > shownItems.length,
+            items: shownItems,
+            keyProtected: tab === 'subscribes',
+          }))
           return
         }
 

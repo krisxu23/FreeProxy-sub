@@ -273,6 +273,7 @@ flowchart LR
 | `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ 14 分片 Concord 测活/IPPure/实测速 → 严筛导出并更新 README |
 | `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
 | `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
+| `sync-myclash.yml` | 每日 03:17 UTC（北京时间 11:17） | 检查 `AIsouler/MyClash` 上游更新，校验后同步 `config/myclash/*Lite.yaml` 快照并提交 |
 
 ### 🔑 必配 GitHub Actions Secret（`PROXYNODEHUB_PAT`）
 

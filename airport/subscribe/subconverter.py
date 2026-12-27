@@ -4,6 +4,8 @@
 # @Time    : 2022-07-15
 
 import os
+import re
+from pathlib import PurePosixPath
 from threading import Lock
 
 import utils
@@ -14,6 +16,20 @@ PATH = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 
 FILE_LOCK = Lock()
 CONVERT_LOCK = Lock()
+
+
+def _is_safe_relative_path(value: str) -> bool:
+    """B12: 仅接受纯相对路径 (POSIX 语义): 拒绝 ..、绝对路径、反斜杠、Windows 盘符 (C:foo) 与冒号。"""
+    if not value or "\\" in value or ":" in value or value.startswith("/"):
+        return False
+    try:
+        p = PurePosixPath(value)
+    except (TypeError, ValueError):
+        return False
+    if p.is_absolute():
+        return False
+    parts = [part for part in p.parts if part not in ("", ".")]
+    return bool(parts) and all(part != ".." for part in parts)
 
 
 def get_filename(target: str) -> str:
@@ -61,13 +77,13 @@ def generate_conf(
         if "[" in raw_name or "]" in raw_name:
             logger.error("rejected subconverter section name containing brackets")
             return False
-        if ".." in raw_dest or raw_dest.startswith(("/", "\\")):
+        if not _is_safe_relative_path(raw_dest):
             logger.error("rejected unsafe subconverter dest path")
             return False
         if "://" in raw_source and not raw_source.lower().startswith(("http://", "https://")):
             logger.error("rejected unsafe subconverter source scheme")
             return False
-        if "://" not in raw_source and (".." in raw_source or raw_source.startswith(("/", "\\"))):
+        if "://" not in raw_source and not _is_safe_relative_path(raw_source):
             logger.error("rejected unsafe subconverter relative source path")
             return False
 
@@ -128,7 +144,15 @@ def generate_conf(
 
 
 def convert(binname: str, artifact: str = "") -> bool:
-    binpath = os.path.join(PATH, "subconverter", binname)
+    # B12: 只接受 subconverter 目录下的纯文件名, 拒绝路径分隔符/.. (os.path.join 可被绝对路径或 .. 逃逸)
+    if not binname or not isinstance(binname, str) or os.path.basename(binname) != binname or binname in (".", ".."):
+        logger.error(f"rejected unsafe subconverter binary name: {binname!r}")
+        return False
+    base_dir = os.path.abspath(os.path.join(PATH, "subconverter"))
+    binpath = os.path.abspath(os.path.join(base_dir, binname))
+    if os.path.dirname(binpath) != base_dir:
+        logger.error(f"rejected subconverter binary outside base dir: {binname!r}")
+        return False
     utils.chmod(binpath)
     args = [binpath, "-g"]
     if artifact is not None and "" != artifact:

@@ -12,6 +12,7 @@ permissions:
 jobs:
   cleanup:
     runs-on: ubuntu-latest
+    timeout-minutes: 15  # D7: 补 job 超时, 避免 gh api 分页/删除卡死
     steps:
       - name: Keep only the latest 3 completed workflow runs
         env:

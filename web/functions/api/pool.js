@@ -19,7 +19,8 @@ export async function onRequestGet({ request, env }) {
     const lines = readNonEmptyLines(raw)
     const unlocked = tab === 'subscribes' && isAuthorized(request, env, true)
 
-    const items = lines.slice(0, 650).map((line) => {
+    const MAX_ITEMS = 650
+    const items = lines.slice(0, MAX_ITEMS).map((line) => {
       if (tab === 'valid') return { value: line, meta: '健康产出' }
       if (tab === 'domains') return { value: line.split('\t')[0].trim(), meta: '待检候选' }
       if (tab === 'blocked') {
@@ -32,7 +33,14 @@ export async function onRequestGet({ request, env }) {
     })
 
     return jsonResponse(
-      { tab, total: lines.length, items, keyProtected: tab === 'subscribes' && !unlocked },
+      {
+        tab,
+        total: lines.length,
+        shown: items.length,
+        truncated: lines.length > items.length,
+        items,
+        keyProtected: tab === 'subscribes' && !unlocked,
+      },
       200,
       unlocked ? 0 : 300,
       unlocked,

@@ -122,7 +122,7 @@ def login(
 
         cookies, authorization = "", ""
         if response.getcode() == 200:
-            cookies = response.getheader("Set-Cookie")
+            cookies = utils.set_cookie_headers(response)  # B8: 全部 Set-Cookie 头, 不再只取第一条
             try:
                 data = json.loads(response.read().decode("UTF8")).get("data", {})
                 authorization = data.get("auth_data", "")
@@ -536,13 +536,17 @@ def isfree(planid: str, package: str, price: float, discount: dict[str, object])
     if not discount and price > 0:
         return False
 
-    # 限定套餐范围
+    # 限定套餐范围 (C6: 面板返回的 limit_plan_ids 通常是整数列表, 统一转成字符串再与 planid 比较)
     planids = discount.get("limit_plan_ids", None)
+    if planids and not isinstance(planids, (list, tuple, set)):
+        planids = [planids]
+    if planids:
+        planids = [str(x) for x in planids]
     # 限定周期
     packages = discount.get("limit_period", None)
 
     # 不在优惠范围内
-    if (planids and planid not in planids) or (packages and package not in packages):
+    if (planids and str(planid) not in planids) or (packages and package not in packages):
         return False
 
     # 优惠类型 1代表实际金额，2代表比例

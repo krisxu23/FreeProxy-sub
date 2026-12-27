@@ -542,6 +542,19 @@ public static class NodeParser
                 if (root.ValueKind != JsonValueKind.Object) return false;
                 if (!root.TryGetProperty("add", out var addEl) || addEl.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(addEl.GetString()))
                     return false;
+                // C5: vmess 必须带合法 UUID 的 id (非空且为 8-4-4-4-12 十六进制格式), 否则是无效节点
+                if (!root.TryGetProperty("id", out var idEl) || idEl.ValueKind != JsonValueKind.String) return false;
+                var vmessId = (idEl.GetString() ?? "").Trim();
+                if (vmessId.Length != 36) return false;
+                for (var i = 0; i < vmessId.Length; i++)
+                {
+                    var ch = vmessId[i];
+                    if (i is 8 or 13 or 18 or 23)
+                    {
+                        if (ch != '-') return false;
+                    }
+                    else if (!Uri.IsHexDigit(ch)) return false;
+                }
                 if (!root.TryGetProperty("port", out var portEl)) return false;
                 var portOk = portEl.ValueKind switch
                 {

@@ -37,7 +37,7 @@ export async function onRequestGet({ env }) {
     {
       mode: 'cloudflare-pages',
       degraded,
-      updatedAt: health.timestamp_utc || new Date().toISOString(),
+      updatedAt: health.timestamp_utc || null,
       totals: {
         nodes: totalMatch ? Number(totalMatch[1]) : 0,
         residential: tables.residential.find((r) => r.code === 'ALL')?.count ?? 0,

@@ -189,15 +189,45 @@ def extract_domain(url: str, include_protocal: bool = False) -> str:
     return url[start + 2 : end]
 
 
+_COOKIE_SPLIT_RE = re.compile(r",(?=\s*[A-Za-z0-9_\-.]+=)")
+_COOKIE_NAME_RE = re.compile(r"^[A-Za-z0-9_\-.]+$")
+
+
 def extract_cookie(text: str) -> str:
-    # ?: 标识后面的内容不是一个group
-    regex = "((?:v2board)?_session)=((?:.+?);|.*)"
+    """B8: 解析 Set-Cookie 响应头文本, 提取全部 name=value 对。
+
+    不再限定 _session / v2board_session; 兼容多条 Set-Cookie 以换行或 ", " 拼接;
+    每条只取第一个分号前的 name=value, 自动丢弃 Path/Expires/HttpOnly/SameSite 等属性。
+    """
     if not text:
         return ""
 
-    content = re.findall(regex, text)
-    cookie = ";".join(["=".join(x) for x in content]).strip()
-    return cookie
+    pairs, seen = [], set()
+    for line in str(text).splitlines():
+        for segment in _COOKIE_SPLIT_RE.split(line):
+            first = segment.split(";", 1)[0].strip()
+            if "=" not in first:
+                continue
+            name, value = first.split("=", 1)
+            name, value = name.strip(), value.strip()
+            if not name or not value or not _COOKIE_NAME_RE.match(name) or name in seen:
+                continue
+            seen.add(name)
+            pairs.append(f"{name}={value}")
+    return "; ".join(pairs)
+
+
+def set_cookie_headers(response) -> str:
+    """B8: 取出响应中的全部 Set-Cookie 头 (多条以换行拼接), 供 extract_cookie 解析。"""
+    headers = getattr(response, "headers", None)
+    if headers is not None and hasattr(headers, "get_all"):
+        values = headers.get_all("Set-Cookie") or []
+        if values:
+            return "\n".join(str(v) for v in values)
+    try:
+        return response.getheader("Set-Cookie") or ""
+    except Exception:
+        return ""
 
 
 def cmd(command: list[str], output: bool = False) -> tuple[bool, str]:

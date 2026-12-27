@@ -20,7 +20,8 @@ permissions:
 
 concurrency:
   group: ${{ github.repository }}-airport
-  cancel-in-progress: true
+  # D6: 与 update.yml 一致不取消在跑任务 — merge 会 --clobber 发布 Release, 中途取消可能留下半截产物
+  cancel-in-progress: false
 
 env:
   TZ: Asia/Shanghai
@@ -34,11 +35,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
           cache: "pip"
@@ -49,18 +50,19 @@ jobs:
 
       - name: Discover airports & validate TG direct subscriptions
         env:
-          INPUT_PAGES: ${{ inputs.pages || '3' }}
+          # D6: 回退默认值与 inputs.pages.default 保持一致 (6)
+          INPUT_PAGES: ${{ inputs.pages || '6' }}
         run: |
           PAGES="$INPUT_PAGES"
           if ! [[ "$PAGES" =~ ^[0-9]+$ ]] || [ "$PAGES" -lt 1 ]; then
-            echo "Invalid pages input, falling back to 3"
-            PAGES=3
+            echo "Invalid pages input, falling back to 6"
+            PAGES=6
           fi
           python -u airport/subscribe/collect.py --discover-only --overwrite --skip --skip-captcha --no-push --pages "$PAGES" -n 128
 
       - name: Upload discovered artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: discovered-domains
           path: |
@@ -71,7 +73,7 @@ jobs:
 
   collect-shard:
     needs: [discover]
-    if: always() && (needs.discover.result == 'success' || needs.discover.result == 'skipped')
+    if: always() && !cancelled() && (needs.discover.result == 'success' || needs.discover.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -79,11 +81,11 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
           cache: "pip"
@@ -94,7 +96,7 @@ jobs:
 
       - name: Download discovered domains (if discover ran)
         if: needs.discover.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: discovered-domains
           path: airport/data
@@ -111,7 +113,7 @@ jobs:
 
       - name: Upload shard artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: shard-${{ matrix.shard }}
           path: |
@@ -124,17 +126,17 @@ jobs:
 
   merge:
     needs: [discover, collect-shard]
-    if: always() && needs.collect-shard.result == 'success'
+    if: always() && !cancelled() && needs.collect-shard.result == 'success'
     permissions:
       contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
           cache: "pip"
@@ -145,17 +147,26 @@ jobs:
 
       - name: Download discovered artifact (if discover ran)
         if: needs.discover.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: discovered-domains
           path: shards/discovered
 
       - name: Download all shards
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: shard-*
           path: shards
           merge-multiple: false
+
+      - name: Restore transient failure state from Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          mkdir -p output/airport-pool
+          # B9: 连续失败计数跨轮持久化在 Release 的 transient-failures.json, 缺失时从空状态开始
+          gh release download airport-pool -p transient-failures.json -D output/airport-pool --clobber 2>/dev/null || echo "skip missing transient-failures.json"
 
       - name: Merge subscription links into output/airport-pool/
         run: |
@@ -167,7 +178,7 @@ jobs:
         run: |
           set -euo pipefail
           FILES=()
-          for f in subscribes.txt valid-domains.txt domains.txt blocked-domains.txt; do
+          for f in subscribes.txt valid-domains.txt domains.txt blocked-domains.txt transient-failures.json; do
             [ -f "output/airport-pool/$f" ] && FILES+=("output/airport-pool/$f")
           done
           if [ "${#FILES[@]}" -eq 0 ]; then
@@ -183,6 +194,7 @@ jobs:
             '- `valid-domains.txt`：健康产出域名' \
             '- `domains.txt`：待检候选域名' \
             '- `blocked-domains.txt`：14 天冷却域名' \
+            '- `transient-failures.json`：临时失败（5xx/429/网络错误）订阅的连续失败计数，连续 5 轮即剪除' \
             > "$NOTES_FILE"
           if gh release view airport-pool >/dev/null 2>&1; then
             gh release upload airport-pool "${FILES[@]}" --clobber

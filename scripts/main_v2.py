@@ -23,6 +23,7 @@
 import os
 import re
 import sys
+import atexit
 import copy
 import gzip
 import json
@@ -125,7 +126,7 @@ SPEED_MIN_BYTES_PER_S  = 70_000      # 吞吐 < 70KB/s 判定断流/不可用 (�
 IP_ECHO_URLS = [                    # 经代理获取出口 IP (多路冗余)
     "https://api.ip.sb/geoip",                         # JSON: country_code/asn/isp
     "https://ipinfo.io/json",                          # JSON: country/org
-    "http://ip-api.com/json/?fields=status,query,countryCode,isp,org,as",  # HTTP free
+    "https://ipwho.is/",                               # HTTPS: ip/country_code/connection.asn/org/isp
 ]
 LIVENESS_URLS = [                    # 活性探测 URL (全部强制 HTTPS，防止明文 HTTP 绕过 TLS/MITM 校验)
     "https://www.gstatic.com/generate_204",       # 实测 204 OK
@@ -162,7 +163,11 @@ IPPURE_INFO_URL       = "https://my.ippure.com/v1/info"
 IPPURE_TIMEOUT        = 5.0
 IPPURE_MAX_ATTEMPTS   = 3
 IPPURE_WORKERS        = 16
-IPPURE_BUDGET_SEC     = int(os.environ.get("FREESUB_IPPURE_BUDGET_SEC", "0"))  # 0 = 不限时，跑完为止
+IPPURE_BUDGET_SEC     = int(os.environ.get("FREESUB_IPPURE_BUDGET_SEC", "0"))  # 0 = 不限时，但受 job 级总预算约束
+SHARD_JOB_BUDGET_SEC  = int(os.environ.get("FREESUB_SHARD_JOB_BUDGET_SEC", str(32 * 60)))  # probe-shard job 总上限 (job timeout 35m, 留 3m 缓冲)
+MERGE_JOB_BUDGET_SEC  = int(os.environ.get("FREESUB_MERGE_JOB_BUDGET_SEC", str(26 * 60)))  # merge-export job 总上限 (job timeout 30m, 留 4m 缓冲)
+PROBE_MAX_THREADS     = 128         # 单批并发探测线程上限 (防 2 批 × 256 线程叠加)
+BISECT_SPLIT_THRESHOLD = 4          # 二分回退: 超过该数量继续对半拆分, 否则单节点并行
 FREESUB_ENABLE_IPPURE = os.environ.get("FREESUB_ENABLE_IPPURE", "1") != "0"
 FILTER_POLICY_VERSION = f"v2-spd{MIN_SPEED_MBPS:g}-res{RES_MIN_SPEED_MBPS:g}-lat{MAX_LATENCY_MS}-frd{MAX_FRAUD_SCORE}-rfrd{RES_MAX_FRAUD_SCORE}-ippure3"
 
@@ -172,6 +177,32 @@ def _budget_deadline(budget_sec: int, base_ts: float = None):
     if budget_sec <= 0:
         return None
     return (time.time() if base_ts is None else base_ts) + budget_sec
+
+
+def _cap_deadline(deadline_ts, overall_deadline_ts, share: float = 1.0):
+    """把一个阶段截止时间同时约束在 job 级总截止时间以内 (share = 最多可用的剩余时间比例)。"""
+    if overall_deadline_ts is None:
+        return deadline_ts
+    rem = max(0.0, overall_deadline_ts - time.time())
+    cap_ts = time.time() + rem * share
+    if deadline_ts is None:
+        return cap_ts
+    return min(deadline_ts, cap_ts)
+
+
+def _write_atomic_json(path: str, payload, indent: int = 2) -> None:
+    """原子写 JSON (同目录临时文件 + os.replace), 避免中途被杀留下半截文件。"""
+    tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=indent)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 
@@ -619,10 +650,15 @@ def download_file(url: str, dest: str, timeout: int = 300, retries: int = 3,
         print(f"[!] 本地文件 SHA256 不匹配，重新下载: {dest}")
     # 镜像: github.com/OWNER/REPO/... → cdn.jsdelivr.net/gh/OWNER/REPO@...
     mirrors = [url]
-    m = re.match(r"^https://(?:github\.com|raw\.githubusercontent\.com)/([^/]+)/([^/]+)/(?:raw|releases/download)/(.+)$", url)
+    m = re.match(r"^https://github\.com/([^/]+)/([^/]+)/(?:raw|releases/download)/(.+)$", url)
     if m and "releases/download" not in url:
         owner, repo, path = m.groups()
         mirrors.append(f"https://cdn.jsdelivr.net/gh/{owner}/{repo.replace('.git','')}@{path}")
+    else:
+        m_raw = re.match(r"^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)$", url)
+        if m_raw:
+            owner, repo, _branch, path = m_raw.groups()
+            mirrors.append(f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{_branch}/{path}")
     print(f"[*] 下载: {url}")
     tmp = f"{dest}.{os.getpid()}.{threading.get_ident()}.part"
     last_err = None
@@ -785,7 +821,19 @@ def setup_environment():
 # ═══════════════════════════════════════════N═══════════════════════
 
 def _query_dict(query: str) -> dict:
+    """parse_qs 已做一次 percent 解码（含 '+' → 空格）；调用方不要再 unquote 第二次。"""
     return {k: v[0] for k, v in urllib.parse.parse_qs(query, keep_blank_values=True).items()}
+
+
+def _norm_host(host: str) -> str:
+    """去掉 IPv6 字面量两侧方括号 (URI 中保留, outbound/Clash 中不带)。"""
+    h = (host or "").strip()
+    if h.startswith("[") and h.endswith("]"):
+        h = h[1:-1]
+    return h
+
+
+_UNSUPPORTED_TRANSPORT = object()
 
 
 def _parse_tls_params(params: dict, host: str) -> dict:
@@ -806,8 +854,8 @@ def _parse_tls_params(params: dict, host: str) -> dict:
         tls = {
             "enabled": True,
             "server_name": params.get("sni", params.get("peer", host)),
-            "insecure": params.get("allowInsecure", "0") in ("1", "true"),
-            "alpn": params.get("alpn", "").split(",") if params.get("alpn") else None,
+            "insecure": str(params.get("allowInsecure", "0")).strip().lower() in ("1", "true"),
+            "alpn": [a for a in str(params.get("alpn", "")).split(",") if a] or None,
         }
         if params.get("fp"):
             tls["utls"] = {"enabled": True, "fingerprint": params["fp"]}
@@ -824,18 +872,20 @@ def _parse_transport(params: dict) -> dict:
     if network == "ws":
         t = {"type": "ws"}
         if params.get("path"):
-            t["path"] = urllib.parse.unquote(params["path"])
+            t["path"] = params["path"]  # parse_qs 已解码一次, 不再二次 unquote
         if params.get("host"):
             t["headers"] = {"Host": params["host"]}
-        # 0-RTT early data (v2ray ws 0-RTT: path 含 ?ed=2560 时由 max-early-data 指定)
+        # 0-RTT early data (v2ray ws 0-RTT: path 含 ?ed=2560 时由 max-early-data 指定, 以实际 ed 参数为准)
         if params.get("ed"):
-            t["max_early_data"] = 2560
+            ed_raw = str(params["ed"]).strip()
+            ed_val = int(ed_raw) if ed_raw.isdigit() and int(ed_raw) > 0 else 2560
+            t["max_early_data"] = ed_val
             t["early_data_header_name"] = "Sec-WebSocket-Protocol"
         return t
     if network in ("grpc", "gun"):
         t = {"type": "grpc"}
         if params.get("serviceName"):
-            t["service_name"] = urllib.parse.unquote(params["serviceName"])
+            t["service_name"] = params["serviceName"]
         return t
     if network in ("h2", "http"):   # v2ray 生态两种写法都有: type=h2 / type=http (导出用 http, 兼容两者)
         t = {"type": "http"}
@@ -843,16 +893,17 @@ def _parse_transport(params: dict) -> dict:
         if host:
             t["host"] = [h for h in host.split(",") if h]
         if params.get("path"):
-            t["path"] = urllib.parse.unquote(params["path"])
+            t["path"] = params["path"]
         return t
     if network == "httpupgrade":
         t = {"type": "httpupgrade"}
         if params.get("path"):
-            t["path"] = urllib.parse.unquote(params["path"])
+            t["path"] = params["path"]
         if params.get("host"):
             t["host"] = params["host"]
         return t
-    return None
+    # 未知/内核不支持的传输层 (xhttp/splithttp/kcp/quic 等): 不可静默当 tcp 构造, 交给调用方丢弃
+    return _UNSUPPORTED_TRANSPORT
 
 
 def parse_vless(uri: str):
@@ -861,10 +912,14 @@ def parse_vless(uri: str):
     if not m:
         return None
     user, host, port, query, _name = m.groups()
+    host = _norm_host(host)  # A3: IPv6 字面量去方括号 (URI 写法保留在 raw 中)
     params = _query_dict(query or "")
     tls = _parse_tls_params(params, host)
     if params.get("security", "").lower() == "reality" and tls is None:
         return None  # reality 缺 pbk 无法测
+    transport = _parse_transport(params)
+    if transport is _UNSUPPORTED_TRANSPORT:
+        return None  # 不支持的传输层 (xhttp 等)
     outbound = {
         "type": "vless",
         "tag": "node",
@@ -877,7 +932,6 @@ def parse_vless(uri: str):
         outbound["flow"] = flow
     if tls:
         outbound["tls"] = tls
-    transport = _parse_transport(params)
     if transport:
         outbound["transport"] = transport
     return outbound
@@ -891,7 +945,7 @@ def parse_vmess(uri: str):
         return None
     if not isinstance(data, dict) or not data:
         return None
-    server = str(data.get("add", "")).strip()
+    server = _norm_host(str(data.get("add", "")))
     port = int(data.get("port", 0) or 0)
     if not server or port <= 0:
         return None
@@ -906,13 +960,20 @@ def parse_vmess(uri: str):
     aid = int(data.get("aid", 0) or 0)
     if aid > 0:
         outbound["alter_id"] = aid
-    net = str(data.get("net", "tcp")).lower()
+    net = str(data.get("net", "tcp") or "tcp").lower()
+    if net not in ("tcp", "none", "raw", "ws", "grpc", "gun", "h2", "http", "httpupgrade"):
+        return None  # 未知传输层不按 tcp 误测
     if data.get("tls") in ("tls", "1", 1, True):
         outbound["tls"] = {
             "enabled": True,
             "server_name": str(data.get("sni") or data.get("host") or server).strip(),
             "insecure": str(data.get("verify_cert", "false")).lower() in ("true", "1"),
         }
+        _alpn = [a.strip() for a in str(data.get("alpn") or "").split(",") if a.strip()]
+        if _alpn:
+            outbound["tls"]["alpn"] = _alpn
+        if data.get("fp"):
+            outbound["tls"]["utls"] = {"enabled": True, "fingerprint": str(data["fp"]).strip()}
     transport = None
     if net in ("ws",):
         transport = {"type": "ws"}
@@ -947,7 +1008,11 @@ def parse_trojan(uri: str):
     if not m:
         return None
     password, host, port, query, _ = m.groups()
+    host = _norm_host(host)
     params = _query_dict(query or "")
+    transport = _parse_transport(params)
+    if transport is _UNSUPPORTED_TRANSPORT:
+        return None
     outbound = {
         "type": "trojan",
         "tag": "node",
@@ -957,14 +1022,13 @@ def parse_trojan(uri: str):
         "tls": {
             "enabled": True,
             "server_name": params.get("sni", params.get("peer", host)),
-            "insecure": params.get("allowInsecure", "0") in ("1", "true"),
+            "insecure": str(params.get("allowInsecure", "0")).strip().lower() in ("1", "true"),
         },
     }
     if params.get("alpn"):
-        outbound["tls"]["alpn"] = params["alpn"].split(",")
+        outbound["tls"]["alpn"] = [a for a in params["alpn"].split(",") if a]
     if params.get("fp"):
         outbound["tls"]["utls"] = {"enabled": True, "fingerprint": params["fp"]}
-    transport = _parse_transport(params)
     if transport:
         outbound["transport"] = transport
     return outbound
@@ -1029,6 +1093,7 @@ def parse_hysteria2(uri: str):
     if not m:
         return None
     host, port, query = m.groups()
+    host = _norm_host(host)
     params = _query_dict(query or "")
     outbound = {
         "type": "hysteria2",
@@ -1039,7 +1104,7 @@ def parse_hysteria2(uri: str):
         "tls": {
             "enabled": True,
             "server_name": params.get("sni", params.get("peer", host)),
-            "insecure": params.get("allowInsecure", "0") in ("1", "true") or params.get("insecure", "0") in ("1", "true"),
+            "insecure": str(params.get("allowInsecure", "0")).strip().lower() in ("1", "true") or str(params.get("insecure", "0")).strip().lower() in ("1", "true"),
         },
     }
     if params.get("alpn"):
@@ -1096,6 +1161,7 @@ def parse_tuic(uri: str):
     if ":" not in userinfo:
         return None
     uuid_, _, password = userinfo.partition(":")
+    host = _norm_host(host)
     params = _query_dict(query or "")
     outbound = {
         "type": "tuic",
@@ -1109,7 +1175,7 @@ def parse_tuic(uri: str):
         "tls": {
             "enabled": True,
             "server_name": params.get("sni", host),
-            "insecure": params.get("allow_insecure", "0") in ("1", "true"),
+            "insecure": str(params.get("allow_insecure", "0")).strip().lower() in ("1", "true"),
             "alpn": [a for a in params.get("alpn", "h3").split(",") if a],
         },
     }
@@ -1122,6 +1188,7 @@ def parse_anytls(uri: str):
     if not m:
         return None
     password, host, port, query = m.groups()
+    host = _norm_host(host)
     params = _query_dict(query or "")
     outbound = {
         "type": "anytls",
@@ -1132,7 +1199,7 @@ def parse_anytls(uri: str):
         "tls": {
             "enabled": True,
             "server_name": params.get("sni", host),
-            "insecure": params.get("insecure", "0") in ("1", "true") or params.get("allowInsecure", "0") in ("1", "true"),
+            "insecure": str(params.get("insecure", "0")).strip().lower() in ("1", "true") or str(params.get("allowInsecure", "0")).strip().lower() in ("1", "true"),
         },
     }
     if params.get("alpn"):
@@ -1146,6 +1213,7 @@ def parse_ssh(uri: str):
     if not m:
         return None
     userinfo, host, port = m.groups()
+    host = _norm_host(host)
     outbound = {
         "type": "ssh",
         "tag": "node",
@@ -1663,7 +1731,7 @@ def fetch_raw_nodes() -> list:
                     RAW_SOURCE_MAP.setdefault(u_raw, display_url)
                 nodes.update(got)
     finally:
-        ex.shutdown(wait=False, cancel_futures=True)
+        ex.shutdown(wait=True, cancel_futures=True)
 
     if secondary_jobs and (not fetch_deadline or time.time() < fetch_deadline):
         ex2 = ThreadPoolExecutor(MAX_WORKERS_FETCH)
@@ -1699,7 +1767,7 @@ def fetch_raw_nodes() -> list:
                         RAW_SOURCE_MAP.setdefault(u_raw, label)
                     nodes.update(got)
         finally:
-            ex2.shutdown(wait=False, cancel_futures=True)
+            ex2.shutdown(wait=True, cancel_futures=True)
     elif secondary_jobs:
         print(f"[!] prepare 已达总拉取预算 ({PREPARE_FETCH_BUDGET_SEC}s)，跳过 {len(secondary_jobs)} 条二级机场订阅")
 
@@ -1746,8 +1814,7 @@ def fetch_raw_nodes() -> list:
             "total_raw_unique": len(nodes),
             "sources": sorted(health_records, key=lambda x: (not x["ok"], -x["raw_count"], x["url"])),
         }
-        with open(os.path.join(OUTPUT_DIR, "sources_health.json"), "w", encoding="utf-8") as f:
-            json.dump(health_payload, f, ensure_ascii=False, indent=2)
+        _write_atomic_json(os.path.join(OUTPUT_DIR, "sources_health.json"), health_payload)
     except Exception as e:
         print(f"[!] 写入 sources_health.json 失败: {e}")
 
@@ -1767,75 +1834,79 @@ _DNS_LOCK = threading.Lock()
 _DNS_HOST_LOCKS = {}
 
 
-def resolve_host(host: str) -> str:
-    """线程安全的 DoH 解析 (支持 A/AAAA、单飞去重与短 TTL 负缓存); 失败退回系统 DNS"""
+def resolve_hosts(host: str) -> list:
+    """线程安全的 DoH 多记录解析 (返回全部 A 记录, 无 A 时返回 AAAA; 失败退回系统 DNS)。
+    缓存值统一为 IP 列表; 负缓存仅在非 CI 环境生效 (CI 下一次 DNS 抖动不能直接判死节点)。"""
     if not host or is_ip_literal(host):
-        return host or ""
+        return [host] if host else []
+    in_ci = os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
     now = time.monotonic()
     with _DNS_LOCK:
         if host in _DNS_CACHE:
-            return _DNS_CACHE[host]
+            return list(_DNS_CACHE[host])
         neg_exp = _DNS_NEG_CACHE.get(host, 0.0)
         if neg_exp > now:
-            return ""
+            return []
         host_lock = _DNS_HOST_LOCKS.setdefault(host, threading.Lock())
 
     with host_lock:
         now = time.monotonic()
         with _DNS_LOCK:
             if host in _DNS_CACHE:
-                return _DNS_CACHE[host]
+                return list(_DNS_CACHE[host])
             if _DNS_NEG_CACHE.get(host, 0.0) > now:
-                return ""
+                return []
 
-        doh_timeout = 2.5 if os.environ.get("GITHUB_ACTIONS", "").lower() == "true" else 5.0
+        doh_timeout = 2.5 if in_ci else 5.0
+        ips = []
         # 1) DoH (Cloudflare 1.1.1.1, 走线程隔离 DIRECT_SESSION 可过墙)
         sess = get_direct_session()
         for qtype, rtype in (("A", 1), ("AAAA", 28)):
+            got = []
             try:
                 r = sess.get(
                     f"https://cloudflare-dns.com/dns-query?name={urllib.parse.quote(host)}&type={qtype}",
                     headers={"Accept": "application/dns-json"}, timeout=doh_timeout)
                 if r.status_code == 200:
-                    answers = r.json().get("Answer") or []
-                    for a in answers:
+                    for a in (r.json().get("Answer") or []):
                         if a.get("type") == rtype and a.get("data"):
-                            ip = a["data"].strip()
-                            with _DNS_LOCK:
-                                _DNS_CACHE[host] = ip
-                                _DNS_NEG_CACHE.pop(host, None)
-                            return ip
+                            v = a["data"].strip()
+                            if v and v not in got:
+                                got.append(v)
             except Exception:
                 pass
-        # 2) 系统 DNS 兜底 (同时支持 IPv4 / IPv6)
-        try:
-            ip = socket.getaddrinfo(host, None, socket.AF_UNSPEC, socket.SOCK_STREAM)[0][4][0]
+            if got:
+                ips = got
+                break  # 有 A 记录即用 A; 无 A 再查 AAAA
+        # 2) 系统 DNS 兜底 (同时支持 IPv4 / IPv6, 收集全部地址)
+        if not ips:
+            try:
+                seen = []
+                for info in socket.getaddrinfo(host, None, socket.AF_UNSPEC, socket.SOCK_STREAM):
+                    addr = info[4][0]
+                    if addr and addr not in seen:
+                        seen.append(addr)
+                ips = seen
+            except Exception:
+                ips = []
+        if ips:
             with _DNS_LOCK:
-                _DNS_CACHE[host] = ip
+                _DNS_CACHE[host] = list(ips)
                 _DNS_NEG_CACHE.pop(host, None)
-            return ip
-        except Exception:
-            with _DNS_LOCK:
+            return list(ips)
+        with _DNS_LOCK:
+            if in_ci:
+                # CI: 仅做极短防抖 (5s), 不把瞬时 DNS 失败扩大成整轮判死
+                _DNS_NEG_CACHE[host] = time.monotonic() + 5.0
+            else:
                 _DNS_NEG_CACHE[host] = time.monotonic() + _DNS_NEG_TTL
-            return ""
+        return []
 
 
-def knock_port(server: str, port: int, protocol_type: str, transport_proto: str = "", timeout: float = None) -> bool:
-    """TCP 直连预检 (DoH 解析防本地 DNS 污染); QUIC 与 UDP OpenVPN 直接放行阶段B
-    注: 预检失败不淘汰 (本地大陆视角的假死 ≠ 节点死亡), 只影响排序;
-        生死由阶段B Mihomo 全流程测活裁决 (Actions 海外视角)"""
-    if protocol_type in ("hysteria2", "tuic") or (protocol_type == "openvpn" and transport_proto == "udp"):
-        # QUIC / UDP OpenVPN 无法轻量预检 UDP 端口连通性, 且本地 UDP 常被 QoS → 放行交阶段B
-        return True
-    try:
-        ip = resolve_host(server)
-        if not ip:
-            return False
-        eff_timeout = PORT_KNOCK_TIMEOUT if timeout is None else timeout
-        with socket.create_connection((ip, port), timeout=eff_timeout):
-            return True
-    except Exception:
-        return False
+def resolve_host(host: str) -> str:
+    """取首个解析结果 (兼容旧调用方)。"""
+    ips = resolve_hosts(host)
+    return ips[0] if ips else ""
 
 
 _EXTRA_RES_ASNS_CACHE = None
@@ -1849,6 +1920,7 @@ def _load_extra_residential_asns(path: str = None, force_reload: bool = False) -
         return _EXTRA_RES_ASNS_CACHE
     target = path or os.path.join(RUNTIME_DIR, "residential-asns.json")
     loaded = set()
+    ok = True
     try:
         if os.path.isfile(target):
             with open(target, "r", encoding="utf-8-sig") as f:
@@ -1860,10 +1932,12 @@ def _load_extra_residential_asns(path: str = None, force_reload: bool = False) -
                     asn_val = item.get("asn") if isinstance(item, dict) else None
                     if isinstance(asn_val, int) and asn_val > 0 and asn_val not in DATACENTER_ASNS:
                         loaded.add(asn_val)
-    except Exception:
+    except Exception as e:
+        ok = False
         loaded = set()
+        print(f"[!] residential-asn-dataset 读取失败 (不写入空缓存): {str(e)[:80]}")
     result = frozenset(loaded)
-    if use_default or target == os.path.join(RUNTIME_DIR, "residential-asns.json"):
+    if ok and (use_default or target == os.path.join(RUNTIME_DIR, "residential-asns.json")):
         _EXTRA_RES_ASNS_CACHE = result
     return result
 
@@ -1878,6 +1952,7 @@ def _open_openasn_db(path: str = None):
     target = path or os.path.join(RUNTIME_DIR, "openasn.mmdb")
     if not os.path.isfile(target):
         return None
+    reader = None
     try:
         reader = maxminddb.open_database(target)
         meta = reader.metadata()
@@ -1886,6 +1961,11 @@ def _open_openasn_db(path: str = None):
             return None
         return reader
     except Exception:
+        if reader is not None:
+            try:
+                reader.close()
+            except Exception:
+                pass
         return None
 
 
@@ -1975,18 +2055,21 @@ def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
         raw, outbound, server, port, proto = item
         t_proto = str((outbound or {}).get("proto") or "").lower()
         is_udp = proto in ("hysteria2", "tuic") or (proto == "openvpn" and t_proto == "udp")
-        ip = resolve_host(server)
-        is_res_hint = (raw in RES_HINT_RAWS) or _is_residential_asn_ip(ip, asn_reader, openasn_reader)
+        ips = resolve_hosts(server)
+        is_res_hint = (raw in RES_HINT_RAWS) or any(_is_residential_asn_ip(ip, asn_reader, openasn_reader) for ip in ips[:4])
         if is_udp:
             return True, is_res_hint
-        if not ip:
-            return False, is_res_hint
+        if not ips:
+            # A7: DNS 失败不等于端口死亡 (CI 一次抖动不应整批淘汰) — 放行交给真实测活裁决
+            return True, is_res_hint
         eff_timeout = PORT_KNOCK_RES_TIMEOUT if is_res_hint else PORT_KNOCK_TIMEOUT
-        try:
-            with socket.create_connection((ip, port), timeout=eff_timeout):
-                return True, is_res_hint
-        except Exception:
-            return False, is_res_hint
+        for ip in ips:
+            try:
+                with socket.create_connection((ip, port), timeout=eff_timeout):
+                    return True, is_res_hint
+            except Exception:
+                continue
+        return False, is_res_hint
 
     try:
         with ThreadPoolExecutor(max_workers=512) as ex:
@@ -2282,11 +2365,19 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
                         if mm:
                             e_asn, e_org = int(mm.group(1)), mm.group(2)
                     e_isp = e_isp or org
-                elif "ip-api.com" in url:
-                    e_cc = e_cc or (j.get("countryCode") or "").upper()
-                    e_asn = e_asn or j.get("as")
-                    e_org = e_org or j.get("asname") or j.get("org") or ""
-                    e_isp = e_isp or j.get("isp") or j.get("org") or ""
+                elif "ipwho.is" in url:
+                    if j.get("success") is False:
+                        continue
+                    e_cc = e_cc or (j.get("country_code") or "").upper()
+                    conn = j.get("connection") or {}
+                    _asn = conn.get("asn")
+                    if _asn is not None and not e_asn:
+                        try:
+                            e_asn = int(_asn)
+                        except (TypeError, ValueError):
+                            e_asn = None
+                    e_org = e_org or conn.get("org") or ""
+                    e_isp = e_isp or conn.get("isp") or conn.get("org") or ""
                 break
             except Exception:
                 continue
@@ -2407,17 +2498,26 @@ def _wait_ready_ports(proc, ports: list, timeout: float = 6.0, settle_sec: float
     pending = list(ports)
     ready = []
     last_ready_change = None
+
+    def _try_port(p: int) -> bool:
+        try:
+            with socket.create_connection(("127.0.0.1", p), timeout=0.35):
+                return True
+        except Exception:
+            return False
+
     while time.time() < deadline and pending:
         if proc.poll() is not None:
             return ready
+        with ThreadPoolExecutor(max_workers=min(64, len(pending))) as p_ex:
+            flags = list(p_ex.map(_try_port, pending))
         next_pending = []
         newly_ready = 0
-        for p in pending:
-            try:
-                with socket.create_connection(("127.0.0.1", p), timeout=0.35):
-                    ready.append(p)
-                    newly_ready += 1
-            except Exception:
+        for p, ok in zip(pending, flags):
+            if ok:
+                ready.append(p)
+                newly_ready += 1
+            else:
                 next_pending.append(p)
         if newly_ready:
             last_ready_change = time.time()
@@ -2436,19 +2536,6 @@ def _wait_ports_ready(proc, ports: list, timeout: float = 6.0) -> bool:
 
 def _mihomo_exe() -> str:
     return CONCORD_BIN + (".exe" if os.name == "nt" else "")
-
-
-def _check_mihomo_cfg(exe: str, cfg_path: str, home_dir: str, timeout: int = 15) -> bool:
-    try:
-        chk = subprocess.run(
-            [exe, "-t", "-c", cfg_path],
-            capture_output=True, text=True, timeout=timeout,
-            cwd=home_dir,
-            creationflags=(subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0),
-        )
-        return chk.returncode == 0
-    except Exception:
-        return False
 
 
 def _start_mihomo(exe: str, cfg_path: str, home_dir: str):
@@ -2508,14 +2595,14 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
 
     def _fallback_split():
         FUNNEL_STATS["batch_bisect_fallbacks"] = FUNNEL_STATS.get("batch_bisect_fallbacks", 0) + 1
-        if len(items) > 8:
+        if len(items) > BISECT_SPLIT_THRESHOLD:
             mid = len(items) // 2
             return (
                 test_batch_nodes(items[:mid], chain_relay=chain_relay, fast_liveness=fast_liveness)
                 + test_batch_nodes(items[mid:], chain_relay=chain_relay, fast_liveness=fast_liveness)
             )
         results_fb = []
-        with ThreadPoolExecutor(max_workers=min(8, len(items))) as sub_ex:
+        with ThreadPoolExecutor(max_workers=min(4, len(items))) as sub_ex:
             for r in sub_ex.map(lambda it: test_single_node(it, chain_relay=chain_relay, fast_liveness=fast_liveness), items):
                 if r:
                     results_fb.append(r)
@@ -2549,11 +2636,14 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
         ready_ports = _wait_ready_ports(proc, active_ports, timeout=wait_sec)
         if not ready_ports:
             raise RuntimeError("batch concord ports not ready")
+        # A2: 进程在就绪阶段中途死亡时不得带"部分 ready"继续 — 否则未就绪节点既不测也不进入二分回退, 整批静默丢失
+        if proc.poll() is not None and len(ready_ports) < len(active_ports):
+            raise RuntimeError(f"batch concord exited early (rc={proc.returncode}) with {len(ready_ports)}/{len(active_ports)} ports ready")
         if len(ready_ports) < len(active_ports):
             FUNNEL_STATS["concord_skipped_ports"] = FUNNEL_STATS.get("concord_skipped_ports", 0) + (len(active_ports) - len(ready_ports))
         results = []
         pairs = [(port_to_item[p], p) for p in ready_ports if p in port_to_item]
-        with ThreadPoolExecutor(max_workers=len(pairs)) as sub_ex:
+        with ThreadPoolExecutor(max_workers=min(PROBE_MAX_THREADS, len(pairs))) as sub_ex:
             for r in sub_ex.map(lambda pair: _probe_via_socks(pair[0], pair[1], fast_liveness=fast_liveness), pairs):
                 if r:
                     results.append(r)
@@ -2663,7 +2753,10 @@ def chain_retest(test_results: list) -> list:
                 if eip:
                     ip_type_cache[eip] = (t, c)
             if t in ("residential", "mobile") and c >= 60:
-                res_candidates[(r["server"].lower(), r["port"], r["proto"])] = r
+                # A6: key 必须带凭据/传输指纹 — 同入口同端口不同 UUID/密码的节点不能互相覆盖
+                _ob = r.get("outbound") if isinstance(r.get("outbound"), dict) else (parse_node_uri(r.get("raw") or "") or [None])[0]
+                _fp = cred_fingerprint(_ob or {}, r.get("proto", ""))
+                res_candidates[((r.get("server") or "").lower(), r.get("port"), r.get("proto"), _fp)] = r
     finally:
         if country_reader:
             country_reader.close()
@@ -2687,8 +2780,6 @@ def chain_retest(test_results: list) -> list:
     for r in alive_sorted:
         if r.get("proto") == "openvpn":
             continue
-        if (r["server"].lower(), r["port"], r["proto"]) in res_candidates:
-            continue
         relay_asn = r.get("exit_asn_online") or r["proto"]
         if relay_asn in seen_relay_asn and len(alive_sorted) > 5:
             continue
@@ -2699,9 +2790,13 @@ def chain_retest(test_results: list) -> list:
                 relay_out = p[0]
         if not relay_out or not outbound_to_clash(relay_out, "relay-check"):
             continue
+        # 同一凭据指纹的节点已是家宽候选时, 不能再拿它当普通 relay
+        _rk = ((r.get("server") or "").lower(), r.get("port"), r.get("proto"), cred_fingerprint(relay_out, r.get("proto", "")))
+        if _rk in res_candidates:
+            continue
         relay_out = dict(relay_out)
         relay_out.pop("detour", None)
-        relay_out.pop("dialer-proxy", None)
+        relay_out.pop("dialer_proxy", None)  # A16: outbound 内部键名是下划线 dialer_proxy
         relays.append((r, relay_out))
         seen_relay_asn.add(relay_asn)
         if len(relays) >= 3:
@@ -2759,6 +2854,16 @@ def chain_retest(test_results: list) -> list:
 
 _IP_CACHE_LOCK = threading.Lock()
 _IP_CACHE_MEM = None
+MAX_IP_CACHE_ENTRIES = 50_000
+
+
+def _trim_ip_cache(cache: dict) -> None:
+    """A21: 内存/磁盘缓存条目上限 — 超限时按 ts 淘汰最旧的 20%。"""
+    if len(cache) <= MAX_IP_CACHE_ENTRIES:
+        return
+    overflow = len(cache) - int(MAX_IP_CACHE_ENTRIES * 0.8)
+    for k, _v in sorted(cache.items(), key=lambda kv: (kv[1].get("ts", 0) if isinstance(kv[1], dict) else 0))[:overflow]:
+        cache.pop(k, None)
 
 
 def _ip_cache_path() -> str:
@@ -2782,6 +2887,7 @@ def _load_ip_cache() -> dict:
                             if isinstance(v, dict) and (now - v.get("ts", 0) < IP_INTEL_CACHE_TTL)}
             except Exception:
                 data = {}
+        _trim_ip_cache(data)
         _IP_CACHE_MEM = data
         return _IP_CACHE_MEM
 
@@ -2790,14 +2896,18 @@ def _save_ip_cache():
     with _IP_CACHE_LOCK:
         if _IP_CACHE_MEM is None:
             return
+        _trim_ip_cache(_IP_CACHE_MEM)
         try:
             os.makedirs(RUNTIME_DIR, exist_ok=True)
-            tmp = _ip_cache_path() + ".part"
+            tmp = f"{_ip_cache_path()}.{os.getpid()}.part"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(_IP_CACHE_MEM, f)
             os.replace(tmp, _ip_cache_path())
         except Exception:
             pass
+
+
+atexit.register(_save_ip_cache)
 
 
 def offline_ip_lookup(ip: str, country_reader, asn_reader) -> tuple:
@@ -2859,11 +2969,13 @@ def _match_name_pattern(text: str, patterns: list, word_boundary_short: bool = T
     """对民用短词 (<=4 字符纯字母数字) 使用边界正则，避免如 cust->custom / ais->maison 误命中"""
     if not text:
         return False
+    tl = str(text).lower()
     for kw in patterns:
-        if word_boundary_short and len(kw) <= 4 and kw.isalnum():
-            if re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", text):
+        kw_l = str(kw).lower()
+        if word_boundary_short and len(kw_l) <= 4 and kw_l.isalnum():
+            if re.search(rf"(?<![a-z0-9]){re.escape(kw_l)}(?![a-z0-9])", tl):
                 return True
-        elif kw in text:
+        elif kw_l in tl:
             return True
     return False
 
@@ -3150,6 +3262,8 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
     else:
         return ""
     server = node["server"]
+    # A3: URI 中 IPv6 字面量必须带方括号; outbound 内部始终保存裸地址
+    server_uri = f"[{server}]" if ":" in server and not server.startswith("[") else server
     tls = node.get("tls") or {}
     transport = node.get("transport") or {}
 
@@ -3230,7 +3344,7 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
         if node.get("flow"):
             q["flow"] = node["flow"]
         query = urllib.parse.urlencode(q)
-        return f"vless://{node['uuid']}@{server}:{port}?{query}#{urllib.parse.quote(name)}"
+        return f"vless://{node['uuid']}@{server_uri}:{port}?{query}#{urllib.parse.quote(name)}"
     if t == "trojan":
         q = {"security": "tls"}
         if tls.get("server_name"):
@@ -3260,14 +3374,14 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
                 if transport.get("host"):
                     q["host"] = transport["host"]
         query = urllib.parse.urlencode(q)
-        return f"trojan://{urllib.parse.quote(node['password'])}@{server}:{port}?{query}#{urllib.parse.quote(name)}"
+        return f"trojan://{urllib.parse.quote(node['password'])}@{server_uri}:{port}?{query}#{urllib.parse.quote(name)}"
     if t == "shadowsocks":
         # SIP002: userinfo = urlsafe-base64(method:password), ★ 必须保留 padding ("=")
         # 实测: rstrip("=") 砍 padding 后 v2rayN 解析失败 (无 padding 的畸形 base64)
         # urlsafe 字母表 (A-Za-z0-9-_) + "=" 均为 URI 合法字符, 不需再 quote (quote 反而破坏 "=")
         userinfo = base64.urlsafe_b64encode(
             f"{node['method']}:{node['password']}".encode()).decode()
-        return f"ss://{userinfo}@{server}:{port}#{urllib.parse.quote(name)}"
+        return f"ss://{userinfo}@{server_uri}:{port}#{urllib.parse.quote(name)}"
     if t == "hysteria2":
         q = {}
         if tls.get("server_name"):
@@ -3280,7 +3394,7 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
         if node.get("server_ports"):
             q["mport"] = ",".join(p.replace(":", "-") for p in node["server_ports"])
         query = urllib.parse.urlencode(q)
-        return f"hysteria2://{urllib.parse.quote(node['password'])}@{server}:{port}?{query}#{urllib.parse.quote(name)}"
+        return f"hysteria2://{urllib.parse.quote(node['password'])}@{server_uri}:{port}?{query}#{urllib.parse.quote(name)}"
     if t == "tuic":
         q = {
             "congestion_control": node.get("congestion_control", "bbr"),
@@ -3292,7 +3406,7 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
         if tls.get("insecure"):
             q["allow_insecure"] = "1"
         query = urllib.parse.urlencode(q)
-        return f"tuic://{urllib.parse.quote(node['uuid'])}:{urllib.parse.quote(node['password'])}@{server}:{port}?{query}#{urllib.parse.quote(name)}"
+        return f"tuic://{urllib.parse.quote(node['uuid'])}:{urllib.parse.quote(node['password'])}@{server_uri}:{port}?{query}#{urllib.parse.quote(name)}"
     if t == "anytls":
         q = {}
         if tls.get("server_name"):
@@ -3300,7 +3414,7 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
         if tls.get("insecure"):
             q["insecure"] = "1"
         query = urllib.parse.urlencode(q)
-        return f"anytls://{urllib.parse.quote(node['password'])}@{server}:{port}?{query}#{urllib.parse.quote(name)}"
+        return f"anytls://{urllib.parse.quote(node['password'])}@{server_uri}:{port}?{query}#{urllib.parse.quote(name)}"
     return ""
 
 
@@ -3311,6 +3425,10 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
 def scamalytics_fraud_score(ip: str) -> int:
     """Scamalytics 免费风控评分 (带 24h 本地缓存)
     返回 0-100: 越高越危险; 失败返回 -1 (不参与判定)"""
+    try:
+        ip = str(ipaddress.ip_address(str(ip or "").strip()))
+    except ValueError:
+        return -1
     cache = _load_ip_cache()
     with _IP_CACHE_LOCK:
         ent = cache.get(f"scam:{ip}")
@@ -3331,7 +3449,8 @@ def scamalytics_fraud_score(ip: str) -> int:
         return -1
 
 
-def classify_and_export(test_results: list):
+def classify_and_export(test_results: list, deadline_ts: float = None):
+    """deadline_ts: job 级总截止时间 (A1), 各外部复核阶段都不得越过它。"""
     print("[*] 出口 IP 离线初标 (MaxMind GeoLite2；在线权威统一走 IPPure) ...")
     country_reader = asn_reader = None
     openasn_reader = _open_openasn_db()
@@ -3484,7 +3603,7 @@ def classify_and_export(test_results: list):
         probe_nodes_ippure(
             ippure_stage1_targets,
             label="IPPure 一段(家宽+unknown)",
-            deadline_ts=_budget_deadline(IPPURE_BUDGET_SEC),
+            deadline_ts=_cap_deadline(_budget_deadline(IPPURE_BUDGET_SEC), deadline_ts, 0.6),
         )
         prev_res_cnt = len(residential)
         residential = [
@@ -3570,7 +3689,7 @@ def classify_and_export(test_results: list):
     need_spd_res = [n for n in residential if not n.get("speed_probed") and not n.get("speed_probe_failed")]
     need_spd_non = [n for n in non_residential if not n.get("speed_probed") and not n.get("speed_probe_failed")]
     if need_spd_res or need_spd_non:
-        speed_deadline_ts = _budget_deadline(SPEED_PROBE_BUDGET_SEC)
+        speed_deadline_ts = _cap_deadline(_budget_deadline(SPEED_PROBE_BUDGET_SEC), deadline_ts, 0.75)
         probe_top_nodes_speed(need_spd_res, need_spd_non, deadline_ts=speed_deadline_ts)
 
     # 严格真实吞吐硬门槛 (普通/机场 ≥ MIN_SPEED_MBPS，家宽 ≥ RES_MIN_SPEED_MBPS)
@@ -3597,7 +3716,7 @@ def classify_and_export(test_results: list):
         probe_nodes_ippure(
             ippure_stage2_targets,
             label="IPPure 二段(高速终筛)",
-            deadline_ts=_budget_deadline(IPPURE_BUDGET_SEC),
+            deadline_ts=_cap_deadline(_budget_deadline(IPPURE_BUDGET_SEC), deadline_ts, 0.35),
         )
         res_set_cur = {id(n) for n in residential}
         new_non = []
@@ -3636,7 +3755,7 @@ def classify_and_export(test_results: list):
                     n["fraud_score"] = scam_fallback[n["exit_ip"]]
                     n["scamalytics_score"] = scam_fallback[n["exit_ip"]]
         print(f"[+] Scamalytics 兜底完成: {len(scam_fallback)}/{len(fallback_scam_ips)}")
-        _save_ip_cache()
+    _save_ip_cache()  # A4: 无论是否走 scam 兜底都把本轮 rDNS/Scamalytics 缓存落盘
 
     before_final_fraud = len(unique_nodes)
     residential = [n for n in residential if not (0 <= n.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE)]
@@ -3658,7 +3777,7 @@ def classify_and_export(test_results: list):
     )
     sort_key_res = lambda x: (
         1 if x.get("insecure_tls") else 0,
-        1 if (0 <= x.get("fraud_score", -1) >= MAX_FRAUD_SCORE) else 0,
+        1 if (0 <= x.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE) else 0,
         0 if x.get("is_native") is True else (1 if x.get("is_native") is None else 2),
         -float(x.get("speed_mbps") or 0.0),
         _lat_val(x),
@@ -3682,7 +3801,7 @@ def classify_and_export(test_results: list):
     residential = res_dedup
 
     # P1 对精选家宽节点执行 AI 解锁探测 (OpenAI GPT⁺/GPT · Gemini · Claude)
-    probe_residential_ai_unlock(residential)
+    probe_residential_ai_unlock(residential, deadline_ts=deadline_ts)
 
     # AI 探测完成后重算家宽评分并保持最终排序一致
     for n in residential:
@@ -3815,6 +3934,9 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
 
             def _speed_one(pair):
                 node, sport = pair
+                if deadline_ts and time.time() >= deadline_ts:
+                    node["speed_probe_failed"] = True
+                    return
                 is_res_cand = (id(node) in res_id_set)
                 win_sec = RES_SPEED_PROBE_TIMEOUT if is_res_cand else SPEED_PROBE_TIMEOUT
                 conn_sec = 6.0 if is_res_cand else 4.0
@@ -3824,6 +3946,8 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                 best_dt = 0.0
                 best_mbps = 0.0
                 for url in probe_urls:
+                    if deadline_ts and time.time() >= deadline_ts:
+                        break  # A21: 批内也检查 deadline, 到点立即放弃该节点
                     t_transfer = None
                     cur_bytes = 0
                     try:
@@ -3992,17 +4116,23 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                 sess = get_probe_session()
                 proxies = {"http": f"socks5h://127.0.0.1:{sport}", "https": f"socks5h://127.0.0.1:{sport}"}
                 for attempt in range(IPPURE_MAX_ATTEMPTS):
+                    if deadline_ts and time.time() >= deadline_ts:
+                        break  # A21: 批内 deadline 检查
                     timeout = IPPURE_TIMEOUT + attempt * 1.0
                     try:
                         r = sess.get(IPPURE_INFO_URL, proxies=proxies, timeout=timeout, verify=True)
                         if r.status_code == 200:
                             j = r.json()
                             if isinstance(j, dict) and ("isResidential" in j or "isBroadcast" in j):
+                                for _m in groups.get(key, []):
+                                    _m["ippure_attempted"] = True  # A12: 真正发出过请求才标记
                                 return key, j
                     except Exception:
                         pass
                     if attempt + 1 < IPPURE_MAX_ATTEMPTS:
                         time.sleep(0.4)
+                for _m in groups.get(key, []):
+                    _m["ippure_attempted"] = True  # 已实际尝试(失败), 预算 break 之前就退出循环的不会走到这里
                 return key, None
 
             items = [(k, n, p) for (k, n), p in zip(batch, ports) if p in ready_set]
@@ -4034,7 +4164,7 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
     return rescued_cnt
 
 
-def probe_residential_ai_unlock(residential_nodes: list):
+def probe_residential_ai_unlock(residential_nodes: list, deadline_ts: float = None):
     """对全部家宽节点分批探测 ChatGPT (Web+App -> GPT⁺/GPT) / Gemini / Claude 可达性"""
     all_targets = [n for n in residential_nodes if n.get("outbound")]
     if not all_targets:
@@ -4044,6 +4174,9 @@ def probe_residential_ai_unlock(residential_nodes: list):
         return
     print(f"[*] 精选家宽 AI 解锁探测 (ChatGPT / Gemini / Claude): {len(all_targets)} 个节点 ...")
     for b_idx in range(0, len(all_targets), 16):
+        if deadline_ts and time.time() >= deadline_ts:
+            print(f"[!] AI 解锁探测达到时间预算 ({b_idx}/{len(all_targets)})，其余节点跳过")
+            break
         targets = all_targets[b_idx:b_idx + 16]
         ports = [_alloc_socks_port() for _ in targets]
         cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(targets, ports)])
@@ -4074,7 +4207,8 @@ def probe_residential_ai_unlock(residential_nodes: list):
                 client_ok = False
                 try:
                     r = sess.get("https://api.openai.com/compliance/cookie_requirements", proxies=proxies, timeout=5)
-                    if r.status_code < 500 and "unsupported_country" not in (r.text or "").lower():
+                    # 仅 2xx 且无地区封锁文案才算可达 (4xx 错误页不再误判为支持)
+                    if 200 <= r.status_code < 300 and "unsupported_country" not in (r.text or "").lower():
                         cookies_ok = True
                 except Exception:
                     pass
@@ -4090,7 +4224,7 @@ def probe_residential_ai_unlock(residential_nodes: list):
                         },
                     )
                     low = (r.text or "").lower()
-                    if r.status_code < 500 and "unsupported_country" not in low and "vpn" not in low:
+                    if 200 <= r.status_code < 300 and "unsupported_country" not in low and "vpn" not in low:
                         client_ok = True
                 except Exception:
                     pass
@@ -4114,7 +4248,11 @@ def probe_residential_ai_unlock(residential_nodes: list):
                 try:
                     r = sess.get("https://claude.ai/", proxies=proxies, timeout=5, allow_redirects=False)
                     cf_mitigated = (r.headers.get("cf-mitigated") or "").lower()
-                    if r.status_code in (200, 301, 302, 307, 308) and "challenge" not in cf_mitigated:
+                    loc_l = (r.headers.get("Location") or "").lower()
+                    blocked_loc = any(w in loc_l for w in ("challenge", "blocked", "denied", "login"))
+                    if r.status_code == 200 and "challenge" not in cf_mitigated:
+                        tags.append("Claude")
+                    elif r.status_code in (301, 302, 307, 308) and "challenge" not in cf_mitigated and not blocked_loc:
                         tags.append("Claude")
                 except Exception:
                     pass
@@ -4158,6 +4296,35 @@ def make_node_name(item, idx, force_residential=False, force_airport=False):
     return f"{flag} {cname} {idx:02d}{tag}{spd_tag}{risk_tag}{tls_tag}"
 
 
+def _atomic_write_text(path: str, text: str) -> None:
+    tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+
+def _swap_directory(new_dir: str, final_dir: str) -> None:
+    """目录级原子替换: 新目录全部写完后与旧目录交换; 交换失败则恢复旧目录。"""
+    old_dir = final_dir + ".old"
+    shutil.rmtree(old_dir, ignore_errors=True)
+    if os.path.isdir(final_dir):
+        os.replace(final_dir, old_dir)
+    try:
+        os.replace(new_dir, final_dir)
+    except Exception:
+        if os.path.isdir(old_dir) and not os.path.isdir(final_dir):
+            os.replace(old_dir, final_dir)
+        raise
+    shutil.rmtree(old_dir, ignore_errors=True)
+
+
 def export_all(unique_nodes, residential, non_residential):
     ensure_directories()
 
@@ -4186,15 +4353,13 @@ def export_all(unique_nodes, residential, non_residential):
 
     # 1) 全量 (常规协议，兼容普通 Clash 与 Base64 客户端)
     all_links, all_proxies = build_group(unique_nodes, include_openvpn=False)
-    with open(os.path.join(OUTPUT_DIR, "v2ray.txt"), "w", encoding="utf-8") as f:
-        f.write(base64.b64encode("\n".join(all_links).encode()).decode())
+    _atomic_write_text(os.path.join(OUTPUT_DIR, "v2ray.txt"), base64.b64encode("\n".join(all_links).encode()).decode())
     export_clash_yaml(all_proxies, os.path.join(OUTPUT_DIR, "clash.yaml"), concord=False)
     export_clash_yaml(all_proxies, os.path.join(OUTPUT_DIR, "concord.yaml"), concord=True)
 
     # 2) 家宽总订阅 (纯粹家宽节点，无链式代理前置；可在客户端内自行配置链式代理)
     res_links, res_proxies = build_group(residential, force_res=True, include_openvpn=False)
-    with open(os.path.join(OUTPUT_DIR, "residential.txt"), "w", encoding="utf-8") as f:
-        f.write(base64.b64encode("\n".join(res_links).encode()).decode())
+    _atomic_write_text(os.path.join(OUTPUT_DIR, "residential.txt"), base64.b64encode("\n".join(res_links).encode()).decode())
 
     # 2.2) 机场总订阅 (独立提取，总合计仍保留在上方 v2ray.txt / clash.yaml / concord.yaml 中)
     airport_nodes = [
@@ -4202,8 +4367,7 @@ def export_all(unique_nodes, residential, non_residential):
         if n.get("is_airport") and (n.get("outbound") or {}).get("type") != "openvpn"
     ]
     air_links, air_proxies = build_group(airport_nodes, force_air=True, include_openvpn=False)
-    with open(os.path.join(OUTPUT_DIR, "airport.txt"), "w", encoding="utf-8") as f:
-        f.write(base64.b64encode("\n".join(air_links).encode()).decode())
+    _atomic_write_text(os.path.join(OUTPUT_DIR, "airport.txt"), base64.b64encode("\n".join(air_links).encode()).decode())
     if air_proxies:
         export_clash_yaml(air_proxies, os.path.join(OUTPUT_DIR, "airport-clash.yaml"), concord=False)
         export_clash_yaml(air_proxies, os.path.join(OUTPUT_DIR, "airport-concord.yaml"), concord=True)
@@ -4247,21 +4411,23 @@ def export_all(unique_nodes, residential, non_residential):
         elif os.path.exists(res_path):
             os.remove(res_path)
 
-    # 3) 按国家 - 普通区
-    shutil.rmtree(COUNTRY_DIR, ignore_errors=True)
-    os.makedirs(COUNTRY_DIR, exist_ok=True)
+    # 3) 按国家 - 普通区 (A13: 先写临时目录, 全部成功后再整目录替换, 中途失败保留上一版)
+    tmp_country = COUNTRY_DIR + ".tmp"
+    shutil.rmtree(tmp_country, ignore_errors=True)
+    os.makedirs(tmp_country, exist_ok=True)
     by_cc = {}
     for n in non_residential:
         by_cc.setdefault(n["country"], []).append(n)
     for cc, lst in by_cc.items():
         l, p = build_group(lst, include_openvpn=False)
-        with open(os.path.join(COUNTRY_DIR, f"{cc}.txt"), "w", encoding="utf-8") as f:
-            f.write(base64.b64encode("\n".join(l).encode()).decode())
-        export_clash_yaml(p, os.path.join(COUNTRY_DIR, f"clash-{cc}.yaml"))
+        _atomic_write_text(os.path.join(tmp_country, f"{cc}.txt"), base64.b64encode("\n".join(l).encode()).decode())
+        export_clash_yaml(p, os.path.join(tmp_country, f"clash-{cc}.yaml"))
+    _swap_directory(tmp_country, COUNTRY_DIR)
 
     # 4) 按国家 - 家宽区 (常规协议; VPN Gate OpenVPN 已收录于 residential-mihomo.yaml)
-    shutil.rmtree(RESIDENTIAL_COUNTRY_DIR, ignore_errors=True)
-    os.makedirs(RESIDENTIAL_COUNTRY_DIR, exist_ok=True)
+    tmp_res_country = RESIDENTIAL_COUNTRY_DIR + ".tmp"
+    shutil.rmtree(tmp_res_country, ignore_errors=True)
+    os.makedirs(tmp_res_country, exist_ok=True)
     res_by_cc = {}
     for n in residential:
         if (n.get("outbound") or {}).get("type") == "openvpn":
@@ -4269,21 +4435,22 @@ def export_all(unique_nodes, residential, non_residential):
         res_by_cc.setdefault(n["country"], []).append(n)
     for cc, lst in res_by_cc.items():
         l, p = build_group(lst, force_res=True, include_openvpn=False)
-        with open(os.path.join(RESIDENTIAL_COUNTRY_DIR, f"{cc}.txt"), "w", encoding="utf-8") as f:
-            f.write(base64.b64encode("\n".join(l).encode()).decode())
-        export_clash_yaml(p, os.path.join(RESIDENTIAL_COUNTRY_DIR, f"clash-{cc}.yaml"))
+        _atomic_write_text(os.path.join(tmp_res_country, f"{cc}.txt"), base64.b64encode("\n".join(l).encode()).decode())
+        export_clash_yaml(p, os.path.join(tmp_res_country, f"clash-{cc}.yaml"))
+    _swap_directory(tmp_res_country, RESIDENTIAL_COUNTRY_DIR)
 
     # 5) 按国家 - 机场区 (独立提取，总合计仍保留在上方全量与普通区中)
-    shutil.rmtree(AIRPORT_COUNTRY_DIR, ignore_errors=True)
-    os.makedirs(AIRPORT_COUNTRY_DIR, exist_ok=True)
+    tmp_air_country = AIRPORT_COUNTRY_DIR + ".tmp"
+    shutil.rmtree(tmp_air_country, ignore_errors=True)
+    os.makedirs(tmp_air_country, exist_ok=True)
     air_by_cc = {}
     for n in airport_nodes:
         air_by_cc.setdefault(n["country"], []).append(n)
     for cc, lst in air_by_cc.items():
         l, p = build_group(lst, force_air=True, include_openvpn=False)
-        with open(os.path.join(AIRPORT_COUNTRY_DIR, f"{cc}.txt"), "w", encoding="utf-8") as f:
-            f.write(base64.b64encode("\n".join(l).encode()).decode())
-        export_clash_yaml(p, os.path.join(AIRPORT_COUNTRY_DIR, f"clash-{cc}.yaml"))
+        _atomic_write_text(os.path.join(tmp_air_country, f"{cc}.txt"), base64.b64encode("\n".join(l).encode()).decode())
+        export_clash_yaml(p, os.path.join(tmp_air_country, f"clash-{cc}.yaml"))
+    _swap_directory(tmp_air_country, AIRPORT_COUNTRY_DIR)
 
     if skipped:
         uniq_skip = sorted(set(skipped))
@@ -4589,8 +4756,17 @@ def build_clash_config(clash_proxies: list, concord: bool = False) -> dict:
 
 def export_clash_yaml(clash_proxies, filepath, concord: bool = False):
     config = build_clash_config(clash_proxies, concord=concord)
-    with open(filepath, "w", encoding="utf-8") as f:
-        yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
+    tmp = f"{filepath}.tmp.{os.getpid()}.{threading.get_ident()}"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
+        os.replace(tmp, filepath)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -5236,15 +5412,24 @@ def save_filter_policy(output_dir: str = OUTPUT_DIR, exported_count: int = 0) ->
     }
     try:
         os.makedirs(output_dir, exist_ok=True)
-        with open(os.path.join(output_dir, "filter_policy.json"), "w", encoding="utf-8") as f:
-            json.dump(payload, f, ensure_ascii=False, indent=2)
+        _write_atomic_json(os.path.join(output_dir, "filter_policy.json"), payload)
     except Exception as e:
         print(f"[!] 写入 filter_policy.json 失败: {e}")
 
 
 def check_shrink_guard(new_count: int, prev_count: int, policy_changed: bool = False) -> tuple[bool, str]:
-    """若本轮存活较上轮暴跌超过阈值 (默认 <40% 且上轮 >=30), 返回 (True, reason)；策略版本切换首轮放行一次"""
-    if os.environ.get("FREESUB_ALLOW_SHRINK") == "1" or policy_changed:
+    """若本轮存活较上轮暴跌超过阈值 (默认 <40% 且上轮 >=30), 返回 (True, reason)。
+    A15: 策略版本切换不再无条件放行, 只把比例阈值放宽一半 (20%), 绝对下限守卫始终生效;
+    确需放行时显式设置 FREESUB_ALLOW_SHRINK=1。"""
+    if os.environ.get("FREESUB_ALLOW_SHRINK") == "1":
+        return False, ""
+    if policy_changed:
+        ratio = MIN_SHRINK_RATIO * 0.5
+        if prev_count >= MIN_SHRINK_FLOOR and new_count < prev_count * ratio:
+            return True, (
+                f"策略版本变更且本轮存活 {new_count} < 上轮 {prev_count} × {int(ratio * 100)}% "
+                f"(最低阈值 {MIN_SHRINK_FLOOR})，拒绝覆盖以防雪崩；确需放行请设 FREESUB_ALLOW_SHRINK=1"
+            )
         return False, ""
     if prev_count >= MIN_SHRINK_FLOOR and new_count < prev_count * MIN_SHRINK_RATIO:
         return True, (
@@ -5255,9 +5440,11 @@ def check_shrink_guard(new_count: int, prev_count: int, policy_changed: bool = F
 
 
 def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
-    """发布前产物一致性门禁 (借鉴 free-vpn-anti-rkn verify_configs.py)"""
+    """发布前产物一致性门禁 (借鉴 free-vpn-anti-rkn verify_configs.py)
+    A14: 覆盖 by-country / residential-by-country / airport-by-country 三个子目录, 并校验 v2ray.txt 与 clash.yaml 节点数一致。"""
     errs = []
     v2_path = os.path.join(output_dir, "v2ray.txt")
+    v2_uri_count = None
     if not os.path.isfile(v2_path):
         errs.append("missing output/v2ray.txt")
     else:
@@ -5267,20 +5454,21 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
         lines = [ln.strip() for ln in (dec or "").splitlines() if "://" in ln]
         if not lines:
             errs.append("output/v2ray.txt decodes to 0 valid URIs")
+        v2_uri_count = len(lines)
 
     def _check_clash_file(path: str):
         if not os.path.isfile(path):
             errs.append(f"missing {path}")
-            return
+            return None
         try:
             with open(path, "r", encoding="utf-8") as f:
                 cfg = yaml.safe_load(f)
         except Exception as e:
             errs.append(f"invalid YAML {path}: {e}")
-            return
+            return None
         if not isinstance(cfg, dict) or not cfg.get("proxies") or not cfg.get("proxy-groups"):
             errs.append(f"empty proxies or proxy-groups in {path}")
-            return
+            return None
         names = {p.get("name") for p in cfg["proxies"] if p.get("name")} | {
             g.get("name") for g in cfg["proxy-groups"] if g.get("name")
         } | {"DIRECT", "REJECT", "REJECT-DROP", "PASS"}
@@ -5302,8 +5490,15 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
                 target = parts[-1]
                 if target and target not in names:
                     errs.append(f"dangling rule target in {path}: {rule} -> {target}")
+        return len(cfg["proxies"])
 
-    _check_clash_file(os.path.join(output_dir, "clash.yaml"))
+    clash_proxy_count = _check_clash_file(os.path.join(output_dir, "clash.yaml"))
+    if isinstance(clash_proxy_count, int) and v2_uri_count is not None:
+        # v2ray.txt 与 clash.yaml 同源导出; 部分协议没有分享链接形式(如 openvpn/ssh/snell), 只进 Clash 不进 v2ray.txt,
+        # 所以 clash 代理数允许略多于 URI 数; 但反过来(clash 少于 URI)或差距超过 max(10, 1%) 视为产物不一致。
+        slack = max(10, int(v2_uri_count * 0.01))
+        if clash_proxy_count < v2_uri_count or clash_proxy_count > v2_uri_count + slack:
+            errs.append(f"count mismatch: v2ray.txt has {v2_uri_count} URIs but clash.yaml has {clash_proxy_count} proxies")
     for opt_name in ("concord.yaml", "residential-clash.yaml", "residential-mihomo.yaml", "residential-concord.yaml", "airport-clash.yaml", "airport-concord.yaml"):
         opt_path = os.path.join(output_dir, opt_name)
         if os.path.isfile(opt_path):
@@ -5311,6 +5506,7 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
             if opt_name.endswith("concord.yaml"):
                 with open(opt_path, "r", encoding="utf-8") as cf:
                     ccfg = yaml.safe_load(cf)
+                ccfg = ccfg if isinstance(ccfg, dict) else {}
                 for bad_k in ("external-controller", "external-ui", "external-ui-url"):
                     if bad_k in ccfg:
                         errs.append(f"unsupported Concord key {bad_k} in {opt_path}")
@@ -5321,6 +5517,26 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
                 for rp_name, rp_val in (ccfg.get("rule-providers") or {}).items():
                     if isinstance(rp_val, dict) and "path-in-bundle" in rp_val:
                         errs.append(f"unsupported Concord path-in-bundle in {opt_path}: {rp_name}")
+    # 三个按国家子目录逐文件校验 (YAML 结构与悬空引用; TXT 必须能解码出至少 1 条 URI)
+    for sub_name in ("by-country", "residential-by-country", "airport-by-country"):
+        sub_dir = os.path.join(output_dir, sub_name)
+        if not os.path.isdir(sub_dir):
+            continue
+        for fn in sorted(os.listdir(sub_dir)):
+            fp = os.path.join(sub_dir, fn)
+            if not os.path.isfile(fp):
+                continue
+            if fn.endswith(".yaml"):
+                _check_clash_file(fp)
+            elif fn.endswith(".txt"):
+                try:
+                    with open(fp, "r", encoding="utf-8") as f:
+                        dec = b64_decode(f.read().strip())
+                except Exception as e:
+                    errs.append(f"unreadable URI list {fp}: {e}")
+                    continue
+                if "://" not in (dec or ""):
+                    errs.append(f"empty or undecodable URI list in {fp}")
     return errs
 
 
@@ -5601,8 +5817,8 @@ def main():
     if not unique_nodes:
         print("[!] 分类后无存活节点 — 保留上次 output")
         return
-    if policy_changed and prev_export_count >= MIN_SHRINK_FLOOR and len(unique_nodes) < prev_export_count * MIN_SHRINK_RATIO:
-        print(f"[*] 筛选策略版本变更 ({prev_policy.get('policy_version') or 'legacy'} → {FILTER_POLICY_VERSION})，首轮放行收缩保护 ({prev_export_count} → {len(unique_nodes)})")
+    if policy_changed:
+        print(f"[*] 筛选策略版本变更 ({prev_policy.get('policy_version') or 'legacy'} → {FILTER_POLICY_VERSION})，缩水守卫阈值放宽至 {int(MIN_SHRINK_RATIO * 50)}% ({prev_export_count} → {len(unique_nodes)})")
     shrink_hit, shrink_msg = check_shrink_guard(len(unique_nodes), prev_export_count, policy_changed=policy_changed)
     if shrink_hit:
         print(f"[!] 反雪崩保护触发: {shrink_msg}")
@@ -5658,8 +5874,7 @@ def main():
         "source_yield": source_yield[:40],
     }
     try:
-        with open(os.path.join(OUTPUT_DIR, "e2e_test_report.json"), "w", encoding="utf-8") as f:
-            json.dump(report, f, ensure_ascii=False, indent=2)
+        _write_atomic_json(os.path.join(OUTPUT_DIR, "e2e_test_report.json"), report)
     except Exception as e:
         print(f"[!] 写入 e2e_test_report.json 失败: {e}")
 
@@ -5757,6 +5972,31 @@ def _read_json_gz(path: str):
         return json.load(f)
 
 
+def _write_run_status_file(status: str, reason: str = "", exported: int = 0, residential: int = 0,
+                           phase: str = "", extra: dict = None) -> None:
+    """原子写入 output/last_run_status.json (prepare/probe/merge 各阶段都会调用, 不再只有 merge 写)。"""
+    try:
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
+        payload = {
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "status": status,
+            "reason": reason,
+            "exported": exported,
+            "residential": residential,
+        }
+        if phase:
+            payload["phase"] = phase
+        if extra:
+            payload.update(extra)
+        path = os.path.join(OUTPUT_DIR, "last_run_status.json")
+        tmp = f"{path}.tmp.{os.getpid()}"
+        with open(tmp, "w", encoding="utf-8") as sf:
+            json.dump(payload, sf, ensure_ascii=False, indent=2)
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
 def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
     """阶段1 (CI prepare): 统一抓取、严格去重、分层编排并轮询切分为 N 片 gzip 分片。"""
     global RES_HINT_RAWS, FUNNEL_STATS
@@ -5767,6 +6007,7 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
     print(f"==== 分片准备阶段 prepare · {shard_count} 片 · {datetime.now(timezone.utc).isoformat()} ====")
     ensure_directories()
     os.makedirs(shard_dir, exist_ok=True)
+    _write_run_status_file("running", "prepare started", phase="prepare")
 
     raw_nodes, candidates, seen_keys, key_by_raw, priority_raws, parse_fail = _prepare_candidates_pipeline()
     if not candidates:
@@ -5824,12 +6065,13 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
         "prepare_elapsed_sec": round(time.time() - t_start, 2),
     }
     _write_json_gz(os.path.join(shard_dir, "meta.json.gz"), meta)
+    _write_run_status_file("prepare_done", phase="prepare")
     print(f"[+] prepare 完成 ({meta['prepare_elapsed_sec']}s): {len(candidates)} 唯一节点已均分至 {shard_count} 片 ({len(shards[0])} 条/片)")
 
 
-def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
-    """在 probe-shard 内就地完成全量 IPPure 复核（零漏检）+ 独占网卡 30MB 实测速，
-    让 merge-export 从 40m 压缩至 ~1.5-2m。"""
+def _enrich_shard_alive(alive_out: list, shard_index: int, deadline_ts: float = None) -> dict:
+    """在 probe-shard 内就地完成全量 IPPure 复核（零漏检）+ 独占网卡 30MB 实测速。
+    deadline_ts: 分片 job 级总截止时间 (A1) — IPPure 与测速都受它约束, 防止在 enrich 阶段被 GitHub 强杀。"""
     if not alive_out:
         return {"shard_ippure_targets": 0, "shard_speed_targets": 0, "shard_speed_ok": 0}
     if not os.path.exists(_mihomo_exe()):
@@ -5916,10 +6158,10 @@ def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
         probe_nodes_ippure(
             ippure_targets,
             label=f"shard-{shard_index} IPPure(全量无盲区)",
-            deadline_ts=_budget_deadline(IPPURE_BUDGET_SEC),
+            deadline_ts=_cap_deadline(_budget_deadline(IPPURE_BUDGET_SEC), deadline_ts, 0.5),
         )
-        for _ir in ippure_targets:
-            _ir["ippure_attempted"] = True
+        # A12: 不再无条件批量标 ippure_attempted — 由 probe_nodes_ippure 对实际发起过请求的组标记,
+        # 预算耗尽被跳过的节点留给 merge 二段复核
 
     # 2) 按 IPPure 最新结论划分家宽/普通，剔除明显不达标节点后在本分片独占带宽实测速
     res_cands, non_res_cands = [], []
@@ -5942,7 +6184,9 @@ def _enrich_shard_alive(alive_out: list, shard_index: int) -> dict:
         probe_top_nodes_speed(
             res_cands,
             non_res_cands,
-            deadline_ts=_budget_deadline(SPEED_PROBE_BUDGET_SEC),
+            deadline_ts=_budget_deadline(SPEED_PROBE_BUDGET_SEC) if not deadline_ts else (
+                min(_budget_deadline(SPEED_PROBE_BUDGET_SEC), deadline_ts) if SPEED_PROBE_BUDGET_SEC > 0 else deadline_ts
+            ),
         )
 
     spd_ok = sum(1 for r in (res_cands + non_res_cands) if r.get("speed_probed") and not r.get("speed_probe_failed"))
@@ -5980,8 +6224,10 @@ def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
         meta_by_raw[uri] = (bool(is_air), int(src_id))
 
     candidates = prefilter_candidates(candidates, priority_raws=priority_raws)
+    _write_run_status_file("running", f"probe shard {shard_index} started", phase="probe")
     shard_budget_sec = int(os.environ.get("FREESUB_SHARD_BUDGET_SEC", str(25 * 60)))
-    deadline_ts = _budget_deadline(shard_budget_sec, t_start)
+    deadline_ts = _budget_deadline(shard_budget_sec, t_start)  # 测活阶段预算
+    job_deadline_ts = _budget_deadline(SHARD_JOB_BUDGET_SEC, t_start)  # job 级总预算 (含 enrich)
     results = run_liveness_test(candidates, deadline_ts=deadline_ts, priority_raws=priority_raws)
 
     alive_out = []
@@ -5996,7 +6242,7 @@ def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
         rec["is_res_hint"] = (uri in RES_HINT_RAWS)
         alive_out.append(rec)
 
-    enrich_stats = _enrich_shard_alive(alive_out, shard_index)
+    enrich_stats = _enrich_shard_alive(alive_out, shard_index, deadline_ts=job_deadline_ts)
     FUNNEL_STATS.update(enrich_stats)
 
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
@@ -6015,6 +6261,7 @@ def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
     }
     with open(meta_out, "w", encoding="utf-8") as f:
         json.dump(shard_meta, f, ensure_ascii=False, indent=2)
+    _write_run_status_file("probe_done", f"shard {shard_index}", phase="probe")
     print(f"[+] shard {shard_index} 完成 ({shard_meta['elapsed_sec']}s): 输入 {len(raw_items)} → 预检 {len(candidates)} → 真活 {len(alive_out)} (bisect={FUNNEL_STATS.get('batch_bisect_fallbacks', 0)})")
 
 
@@ -6035,20 +6282,10 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     corrupt_shards = 0
 
     def _write_run_status(status: str, reason: str = "", exported: int = 0, residential: int = 0):
-        try:
-            os.makedirs(OUTPUT_DIR, exist_ok=True)
-            with open(os.path.join(OUTPUT_DIR, "last_run_status.json"), "w", encoding="utf-8") as sf:
-                json.dump({
-                    "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-                    "status": status,
-                    "reason": reason,
-                    "exported": exported,
-                    "residential": residential,
-                    "partial_shards": partial_shards,
-                    "corrupt_shards": corrupt_shards,
-                }, sf, ensure_ascii=False, indent=2)
-        except OSError:
-            pass
+        _write_run_status_file(
+            status, reason, exported, residential, phase="merge",
+            extra={"partial_shards": partial_shards, "corrupt_shards": corrupt_shards},
+        )
 
     _write_run_status("running", "merge started")
 
@@ -6065,8 +6302,13 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     deduped_count = int(meta.get("deduped_count") or 0)
 
     import glob as _glob
-    res_files = sorted(_glob.glob(os.path.join(results_dir, "**", "result-*.json.gz"), recursive=True))
-    meta_files = sorted(_glob.glob(os.path.join(results_dir, "**", "result-*.json.gz.meta.json"), recursive=True))
+
+    def _shard_sort_key(path: str) -> int:
+        m_num = re.search(r"result-(\d+)\.json\.gz(?:\.meta\.json)?$", path.replace("\\", "/"))
+        return int(m_num.group(1)) if m_num else 0
+
+    res_files = sorted(_glob.glob(os.path.join(results_dir, "**", "result-*.json.gz"), recursive=True), key=_shard_sort_key)
+    meta_files = sorted(_glob.glob(os.path.join(results_dir, "**", "result-*.json.gz.meta.json"), recursive=True), key=_shard_sort_key)
     expected_shards = int(meta.get("shard_count") or 0)
     print(f"[*] 发现 {len(res_files)} 个分片结果文件 (期望 {expected_shards})")
     if not res_files:
@@ -6088,7 +6330,8 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     shard_stalled = 0
     for mp in meta_files:
         try:
-            sm = json.load(open(mp, "r", encoding="utf-8"))
+            with open(mp, "r", encoding="utf-8") as mf:
+                sm = json.load(mf)
             shard_mitm += int(sm.get("mitm_dropped") or 0)
             shard_stalled += int(sm.get("stalled_dropped") or 0)
             fs = sm.get("funnel_stats") or {}
@@ -6162,12 +6405,13 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     prev_export_count = load_previous_export_count(OUTPUT_DIR)
     prev_policy = load_filter_policy(OUTPUT_DIR)
     policy_changed = prev_policy.get("policy_version") != FILTER_POLICY_VERSION
-    unique_nodes, residential, non_residential = classify_and_export(test_results)
+    merge_deadline_ts = _budget_deadline(MERGE_JOB_BUDGET_SEC, t_start)  # A1: 不超过 merge job 超时
+    unique_nodes, residential, non_residential = classify_and_export(test_results, deadline_ts=merge_deadline_ts)
     if not unique_nodes:
         _write_run_status("aborted_no_alive", "分类后无存活节点")
         raise RuntimeError("分类后无存活节点 — 保留上次 output")
-    if policy_changed and prev_export_count >= MIN_SHRINK_FLOOR and len(unique_nodes) < prev_export_count * MIN_SHRINK_RATIO:
-        print(f"[*] 筛选策略版本变更 ({prev_policy.get('policy_version') or 'legacy'} → {FILTER_POLICY_VERSION})，首轮放行收缩保护 ({prev_export_count} → {len(unique_nodes)})")
+    if policy_changed:
+        print(f"[*] 筛选策略版本变更 ({prev_policy.get('policy_version') or 'legacy'} → {FILTER_POLICY_VERSION})，缩水守卫阈值放宽至 {int(MIN_SHRINK_RATIO * 50)}% ({prev_export_count} → {len(unique_nodes)})")
     shrink_ratio = round(len(unique_nodes) / prev_export_count, 3) if prev_export_count > 0 else 1.0
     FUNNEL_STATS["shrink_ratio"] = shrink_ratio
     FUNNEL_STATS["partial_shards"] = partial_shards
@@ -6244,8 +6488,7 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
         "source_yield": source_yield[:40],
     }
     try:
-        with open(os.path.join(OUTPUT_DIR, "e2e_test_report.json"), "w", encoding="utf-8") as f:
-            json.dump(report, f, ensure_ascii=False, indent=2)
+        _write_atomic_json(os.path.join(OUTPUT_DIR, "e2e_test_report.json"), report)
     except Exception as e:
         print(f"[!] 写入 e2e_test_report.json 失败: {e}")
 

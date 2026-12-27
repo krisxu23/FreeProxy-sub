@@ -14,7 +14,16 @@ from origin import Origin
 
 SUB_REGEX = r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+(?::\d+)?(?:(?:(?:/index.php)?/api/v1/client/subscribe\?token=[a-zA-Z0-9]{16,32})|(?:/link/[a-zA-Z0-9]+\?(?:sub|mu|clash)=\d)|(?:/(?:s|sub)/[a-zA-Z0-9]{32}))|https://jmssub\.net/members/getsub\.php\?service=\d+&id=[a-zA-Z0-9\-]{36}(?:\S+)?"
 EXTRA_REGEX = r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+/sub\?(?:\S+)?target=\S+"
-PROTOCOL_REGEX = r"(?:vmess|trojan|ss|ssr|snell|hysteria2|vless|hysteria|tuic|anytls)://[a-zA-Z0-9:.?+=@%&#_\-/]{10,}"
+PROTOCOL_REGEX = r"(?:vmess|trojan|ss|ssr|snell|hysteria2|hy2|vless|hysteria|tuic|anytls)://[a-zA-Z0-9:.?+=@%&#_\-/]{10,}"
+
+
+def _normalize_uri_scheme(uri: str) -> str:
+    """C1: 只把 URI 的 scheme 转小写, 保留节点名/凭据/path 的原始大小写 (原实现 x.lower() 会破坏大小写敏感字段)。"""
+    s = (uri or "").strip()
+    m = re.match(r"^([A-Za-z][A-Za-z0-9+.\-]*)://", s)
+    if not m:
+        return s
+    return m.group(1).lower() + s[m.end(1):]
 
 
 def extract_subscribes(
@@ -120,7 +129,7 @@ def extract_subscribes(
             try:
                 groups = re.findall(PROTOCOL_REGEX, content, flags=re.I)
                 if groups:
-                    uris.extend([x.lower().strip() for x in groups if x])
+                    uris.extend([_normalize_uri_scheme(x) for x in groups if x])
             except Exception:
                 logger.error("[ExtractError] failed to extract single proxy")
 

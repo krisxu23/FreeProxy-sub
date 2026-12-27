@@ -58,12 +58,18 @@ def check_ports(port: object, ranges: object, protocol: str) -> bool:
 
     try:
         flag = 0 < int(port) <= 65535
-        if not flag or protocol not in ["hysteria", "hysteria2"] or not ranges:
-            return flag
     except Exception:
-        return False
+        flag = False
 
-    return parse_port_ranges(ranges)
+    if protocol not in ("hysteria", "hysteria2") or not ranges:
+        return flag
+
+    # C2: hysteria/hysteria2 端口跳跃 (ports) — 校验端口段; 仅写 ports 未写 port 时视为通过
+    if not parse_port_ranges(ranges):
+        return False
+    if flag:
+        return True
+    return port is None or utils.isblank(port)
 
 
 def parse_port_ranges(ranges: object) -> bool:

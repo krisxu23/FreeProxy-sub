@@ -72,7 +72,8 @@ export function buildSubUrl(
   return `https://raw.githubusercontent.com/${REPO_OWNER}/FreeProxy-sub/main/output/${outputFile}`
 }
 
-export function formatRelativeTime(iso: string): string {
+export function formatRelativeTime(iso: string | null | undefined): string {
+  if (!iso) return '未知'
   const ts = Date.parse(iso)
   if (Number.isNaN(ts)) return iso
   const diffMin = Math.floor((Date.now() - ts) / 60000)

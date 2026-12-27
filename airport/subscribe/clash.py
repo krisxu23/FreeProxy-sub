@@ -68,6 +68,8 @@ def filter_proxies(proxies: list[dict[str, object]]) -> dict[str, object]:
         "rules": ["MATCH,🌐 Proxy"],
     }
 
+    # B6: 在浅拷贝上排序/去重/改名, 不修改调用方传入的列表与节点字典
+    proxies = [dict(p) for p in proxies if isinstance(p, dict)]
     # 按名字排序方便在节点相同时优先保留名字靠前的
     proxies.sort(key=lambda p: str(p.get("name", "")))
     unique_proxies, hosts = [], defaultdict(list)

@@ -13,10 +13,23 @@ class SnellVerifier(OutboundVerifier):
     type_name = "snell"
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
-        if "version" in item and not utils.is_number(item["version"]):
+        # A21: version 可能是 "3.5" 之类非整数字符串, 先严格转 int, 失败按不合法处理 (原 int() 会抛 ValueError)
+        raw_version = item.get("version", 1)
+        if isinstance(raw_version, bool):
             return False
-
-        version = int(item.get("version", 1))
+        try:
+            if isinstance(raw_version, int):
+                version = raw_version
+            elif isinstance(raw_version, float):
+                if raw_version != raw_version or raw_version in (float("inf"), float("-inf")):
+                    return False
+                if raw_version != int(raw_version):
+                    return False
+                version = int(raw_version)
+            else:
+                version = int(wrap(raw_version))
+        except (TypeError, ValueError, OverflowError):
+            return False
         if version < 1 or version > 5:
             return False
 

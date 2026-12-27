@@ -110,8 +110,16 @@ def _is_public_ip_obj(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool
     )
 
 
+# B7: 允许的目标端口 — Web 默认端口与常见订阅/面板端口, 其余一律拒绝
+SAFE_PORTS = frozenset({80, 443, 2052, 2053, 2082, 2083, 2086, 2087, 2095, 2096, 8000, 8080, 8443, 8880})
+
+
 def is_safe_public_url(url: str) -> bool:
-    """Syntax check plus SSRF guard (literal IPs + DNS resolution check)."""
+    """Syntax check plus SSRF guard (literal IPs + DNS resolution check + port allowlist).
+
+    B7: DNS 解析失败一律按不安全处理 (不再因存在 HTTP(S)_PROXY 环境变量而放行);
+    解析到的全部地址必须是公网地址。注意: 实际请求仍由 urllib 重新解析, 未做 IP 固定。
+    """
     if not isurl(url):
         return False
     parsed = urllib.parse.urlparse(url)
@@ -121,22 +129,24 @@ def is_safe_public_url(url: str) -> bool:
     if not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
         return False
     try:
+        port = parsed.port
+    except ValueError:
+        return False
+    if port is None:
+        port = 443 if parsed.scheme.lower() == "https" else 80
+    if port not in SAFE_PORTS:
+        return False
+    try:
         ip = ipaddress.ip_address(host)
         return _is_public_ip_obj(ip)
     except ValueError:
         pass
-    has_proxy = bool(
-        os.environ.get("HTTP_PROXY")
-        or os.environ.get("HTTPS_PROXY")
-        or os.environ.get("http_proxy")
-        or os.environ.get("https_proxy")
-    )
     try:
-        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme.lower() == "https" else 80), type=socket.SOCK_STREAM)
-    except OSError:
-        return has_proxy
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError):
+        return False
     if not infos:
-        return has_proxy
+        return False
     for info in infos:
         try:
             if not _is_public_ip_obj(ipaddress.ip_address(info[4][0])):

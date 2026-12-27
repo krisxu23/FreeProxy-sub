@@ -4,6 +4,7 @@
 import argparse
 import base64
 import glob
+import json
 import os
 import re
 import sys
@@ -107,6 +108,33 @@ def cap_subs_per_domain(subs: list[str], max_per_domain: int) -> tuple[list[str]
     return kept, dropped
 
 
+def _load_transient_state(path: str) -> dict:
+    """B9: 读取跨轮持久化的临时失败计数 {url: {"count": n, "reason": ..., "last": "YYYY-MM-DD"}}。"""
+    if not path or not os.path.exists(path) or not os.path.isfile(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_transient_state(path: str, state: dict) -> None:
+    tmp = f"{path}.tmp.{os.getpid()}"
+    try:
+        with open(tmp, "w", encoding="utf8", newline="\n") as f:
+            json.dump(state, f, ensure_ascii=False, indent=2, sort_keys=True)
+            f.flush()
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+
 def check_sub_health(url: str) -> tuple[bool, str]:
     """Check HTTP status, Subscription-Userinfo expiry/quota, non-empty body, and non-stub nodes."""
     from urlvalidator import is_safe_public_url
@@ -156,6 +184,12 @@ def main() -> None:
     parser.add_argument("--skip-health-check", action="store_true", default=False)
     parser.add_argument("--block-ttl-days", type=int, default=pool_helpers.DEFAULT_BLOCK_TTL_DAYS)
     parser.add_argument("--max-subs-per-domain", type=int, default=8)
+    parser.add_argument(
+        "--transient-max-fails",
+        type=int,
+        default=int(os.environ.get("TRANSIENT_PRUNE_THRESHOLD", "5")),
+        help="连续 N 轮 5xx/429/网络错误后剪除订阅 (跨轮计数持久化到 transient-failures.json)",
+    )
     args = parser.parse_args()
 
     os.makedirs(DATA_BASE, exist_ok=True)
@@ -192,6 +226,7 @@ def main() -> None:
 
     # Prune dead / expired / quota-exhausted subscriptions
     sorted_subs = sorted(merged_subs)
+    transient_path = os.path.join(repo_output, "transient-failures.json")
     if sorted_subs and not args.skip_health_check:
         results = utils.multi_thread_run(
             func=check_sub_health,
@@ -200,15 +235,34 @@ def main() -> None:
             show_progress=True,
             description="Check sub health",
         )
+        # B9: transient (5xx/429/网络错误) 不再无限期保留: 跨轮累计连续失败次数, 达到阈值后剪除;
+        # 任一轮健康即清零, 确定死亡(4xx/过期/空体)的照旧立即剪除且不计数。
+        prev_transient = _load_transient_state(transient_path)
+        new_transient: dict[str, dict] = {}
+        max_fails = max(1, args.transient_max_fails)
         kept, dropped_reasons = [], {}
         for u, res in zip(sorted_subs, results):
             ok, reason = res if isinstance(res, tuple) else (True, "unknown")
-            if ok:
+            reason = str(reason or "")
+            if ok and reason.startswith("transient"):
+                prev = prev_transient.get(u)
+                count = int(prev.get("count", 0)) + 1 if isinstance(prev, dict) else 1
+                if count >= max_fails:
+                    dropped_reasons[f"{reason}_consecutive_{count}"] = (
+                        dropped_reasons.get(f"{reason}_consecutive_{count}", 0) + 1
+                    )
+                    continue
+                new_transient[u] = {"count": count, "reason": reason, "last": time.strftime("%Y-%m-%d", time.gmtime())}
+                kept.append(u)
+            elif ok:
                 kept.append(u)
             else:
                 dropped_reasons[reason] = dropped_reasons.get(reason, 0) + 1
         if dropped_reasons:
             logger.info(f"pruned {len(sorted_subs) - len(kept)} unhealthy subscribes: {dropped_reasons}")
+        if new_transient:
+            logger.info(f"transient subscribes kept with failure counts (prune at {max_fails}): {len(new_transient)}")
+        _save_transient_state(transient_path, new_transient)
         sorted_subs = kept
 
     # Cap duplicate subscriptions per domain to prevent single dead airports from bloating the pool
@@ -275,7 +329,8 @@ def main() -> None:
     utils.write_file(os.path.join(DATA_BASE, "valid-domains.txt"), sorted_domains)
     utils.write_file(os.path.join(repo_output, "subscribes.txt"), sorted_subs)
     utils.write_file(os.path.join(repo_output, "valid-domains.txt"), sorted_domains)
-    utils.write_file(dom_out, kept_domains)
+    if kept_domains:  # 与 utils.write_file 一致: 空列表不覆盖已有文件, 只是改为原子写
+        pool_helpers.atomic_write_text(dom_out, "\n".join(kept_domains) + "\n")
     pool_helpers.save_blocked_map(os.path.join(repo_output, "blocked-domains.txt"), merged_blocked)
 
     for legacy in ("clash.yaml", "singbox.json", "v2ray.txt"):
