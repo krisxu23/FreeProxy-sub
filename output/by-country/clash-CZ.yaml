@@ -72,7 +72,65 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇿 捷克 (Czech) 01 ⚡48.0M
+- name: 🇨🇿 捷克 (Czech) 01 ⚡144.9M
+  server: 66.81.247.6
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 79e9e299-2111-41ee-bb0f-89ca828d702b
+  tls: true
+  servername: 75TfgW6TkQ.wvSmRjYWB5.wOrKERS.DEV
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: 75TfgW6TkQ.wvSmRjYWB5.wOrKERS.DEV
+- name: 🇨🇿 捷克 (Czech) 02 ⚡94.5M
+  server: 104.21.3.133
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
+  tls: true
+  servername: FaNs.livErpoOl.qZZ.io
+  skip-cert-verify: false
+  client-fingerprint: safari
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: fans.liverpool.qzz.io
+- name: 🇨🇿 捷克 (Czech) 03 ⚡92.3M
+  server: 104.16.82.253
+  port: 2087
+  udp: true
+  type: vless
+  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
+  tls: true
+  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /c216a10ece89acba
+    headers:
+      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+- name: 🇨🇿 捷克 (Czech) 04 ⚡91.7M
+  server: 104.21.3.133
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
+  tls: true
+  servername: fans.liverpool.qzz.io
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: fans.liverpool.qzz.io
+- name: 🇨🇿 捷克 (Czech) 05 ⚡89.4M
   server: 46.28.70.173
   port: 443
   udp: true
@@ -139,7 +197,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇿 捷克 (Czech) 01 ⚡48.0M
+  - 🇨🇿 捷克 (Czech) 01 ⚡144.9M
+  - 🇨🇿 捷克 (Czech) 02 ⚡94.5M
+  - 🇨🇿 捷克 (Czech) 03 ⚡92.3M
+  - 🇨🇿 捷克 (Czech) 04 ⚡91.7M
+  - 🇨🇿 捷克 (Czech) 05 ⚡89.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +301,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇿 捷克 (Czech) 01 ⚡48.0M
+  - 🇨🇿 捷克 (Czech) 01 ⚡144.9M
+  - 🇨🇿 捷克 (Czech) 02 ⚡94.5M
+  - 🇨🇿 捷克 (Czech) 03 ⚡92.3M
+  - 🇨🇿 捷克 (Czech) 04 ⚡91.7M
+  - 🇨🇿 捷克 (Czech) 05 ⚡89.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +319,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇿 捷克 (Czech) 01 ⚡48.0M
+  - 🇨🇿 捷克 (Czech) 01 ⚡144.9M
+  - 🇨🇿 捷克 (Czech) 02 ⚡94.5M
+  - 🇨🇿 捷克 (Czech) 03 ⚡92.3M
+  - 🇨🇿 捷克 (Czech) 04 ⚡91.7M
+  - 🇨🇿 捷克 (Czech) 05 ⚡89.4M
 rule-providers:
   private:
     type: http

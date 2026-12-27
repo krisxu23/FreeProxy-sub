@@ -72,58 +72,32 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡160.3M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: bb2a729c-6185-4170-8769-6f5b9f64d5b8
-  tls: true
-  servername: cloud-sync-3d1512-gw.maziarkish.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /11290579a72cdb4e?ed=2560
-    headers:
-      Host: cloud-sync-3d1512-gw.maziarkish.workers.dev
-- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡140.3M
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡224.2M
   server: 149.50.214.4
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡131.7M
-  server: 104.27.127.133
-  port: 2083
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡204.7M R60
+  server: 82.153.233.6
+  port: 11371
   udp: true
-  type: vless
-  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /c216a10ece89acba
-    headers:
-      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
-- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡130.2M R53
-  server: 23.166.88.35
+- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡200.2M R60
+  server: 82.153.233.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡103.7M R42
-  server: 149.50.214.5
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡100.8M R42
+- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡199.0M R42
   server: 149.50.214.5
   port: 52014
   udp: true
@@ -136,34 +110,36 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇨🇭 瑞士 (Switzerland) 07 ⚡98.3M R44
-  server: 79.182.72.14
-  port: 443
+- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡198.8M R42
+  server: 149.50.214.5
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 06 ⚡149.9M R53
+  server: 23.166.88.35
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 07 ⚡137.8M R60
+  server: 104.26.12.54
+  port: 8443
   udp: true
   type: vless
-  uuid: 891f0db1-7a8c-40b5-9c47-39f540e12c64
+  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
   tls: true
-  reality-opts:
-    public-key: ndzG-2RYd6SzaNQwok_pua1ZRvHooxdrXXF7x2cEoWs
-    short-id: ae8143e4b336a2cf
-  servername: db55a1t.ch3.dunmore.icu
-  client-fingerprint: random
-- name: 🇨🇭 瑞士 (Switzerland) 08 ⚡81.2M
-  server: fans.liverpool.qzz.io
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: FaNs.livErpoOl.qZZ.io
+  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
   skip-cert-verify: false
-  client-fingerprint: ios
+  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    path: /
     headers:
-      Host: fans.liverpool.qzz.io
-- name: 🇨🇭 瑞士 (Switzerland) 09 ⚡37.9M R47
+      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
+- name: 🇨🇭 瑞士 (Switzerland) 08 ⚡44.7M R47
   server: 149.50.214.2
   port: 19999
   udp: true
@@ -224,15 +200,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡160.3M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡140.3M
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡131.7M
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡130.2M R53
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡103.7M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡100.8M R42
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡98.3M R44
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡81.2M
-  - 🇨🇭 瑞士 (Switzerland) 09 ⚡37.9M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡224.2M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡204.7M R60
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡200.2M R60
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡199.0M R42
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡198.8M R42
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡149.9M R53
+  - 🇨🇭 瑞士 (Switzerland) 07 ⚡137.8M R60
+  - 🇨🇭 瑞士 (Switzerland) 08 ⚡44.7M R47
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -332,15 +307,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡160.3M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡140.3M
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡131.7M
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡130.2M R53
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡103.7M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡100.8M R42
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡98.3M R44
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡81.2M
-  - 🇨🇭 瑞士 (Switzerland) 09 ⚡37.9M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡224.2M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡204.7M R60
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡200.2M R60
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡199.0M R42
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡198.8M R42
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡149.9M R53
+  - 🇨🇭 瑞士 (Switzerland) 07 ⚡137.8M R60
+  - 🇨🇭 瑞士 (Switzerland) 08 ⚡44.7M R47
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -354,15 +328,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡160.3M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡140.3M
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡131.7M
-  - 🇨🇭 瑞士 (Switzerland) 04 ⚡130.2M R53
-  - 🇨🇭 瑞士 (Switzerland) 05 ⚡103.7M R42
-  - 🇨🇭 瑞士 (Switzerland) 06 ⚡100.8M R42
-  - 🇨🇭 瑞士 (Switzerland) 07 ⚡98.3M R44
-  - 🇨🇭 瑞士 (Switzerland) 08 ⚡81.2M
-  - 🇨🇭 瑞士 (Switzerland) 09 ⚡37.9M R47
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡224.2M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡204.7M R60
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡200.2M R60
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡199.0M R42
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡198.8M R42
+  - 🇨🇭 瑞士 (Switzerland) 06 ⚡149.9M R53
+  - 🇨🇭 瑞士 (Switzerland) 07 ⚡137.8M R60
+  - 🇨🇭 瑞士 (Switzerland) 08 ⚡44.7M R47
 rule-providers:
   private:
     type: http
