@@ -72,66 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡474.4M
-  server: 188.114.96.141
+- name: 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡51.6M R63
+  server: 181.215.18.22
   port: 443
   udp: true
   type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  uuid: b0f584cf-d5a1-41db-92a5-aa5b22b24bed
+  flow: xtls-rprx-vision
   tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
+  reality-opts:
+    public-key: nN-dapb9wZH7U5qxQ4PyJUnftMJO1KQK6pUqA_1feHE
+    short-id: fac2b6838ebd77f9
+  servername: www.ubuntu.com
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2048
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-- name: 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT⁺+Gemini) ⚡53.5M R44
-  server: 188.114.96.89
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2048
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-- name: 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡49.5M
-  server: 104.17.100.40
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2048
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-- name: 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini) ⚡1.4M ⚠R
-  server: 162.159.237.243
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /?ed=2048
-    headers:
-      Host: cfapex-tvbs747.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -167,8 +120,6 @@ proxy-groups:
   - 直连
   - 香港
   - 香港-自动选择
-  - 家宽节点
-  - 家宽节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -179,7 +130,6 @@ proxy-groups:
   proxies:
   - 自动选择
   - 香港
-  - 家宽节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -189,10 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡474.4M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT⁺+Gemini) ⚡53.5M R44
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡49.5M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini) ⚡1.4M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡51.6M R63
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -218,7 +165,6 @@ proxy-groups:
   - 自动选择
   - 手动选择
   - 香港
-  - 家宽节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +194,6 @@ proxy-groups:
   - 自动选择
   - 手动选择
   - 香港
-  - 家宽节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -272,7 +217,6 @@ proxy-groups:
   - 默认代理
   - 直连
   - 香港
-  - 家宽节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -295,10 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡474.4M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT⁺+Gemini) ⚡53.5M R44
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡49.5M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini) ⚡1.4M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡51.6M R63
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -312,40 +253,7 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡474.4M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT⁺+Gemini) ⚡53.5M R44
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡49.5M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini) ⚡1.4M ⚠R
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡474.4M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT⁺+Gemini) ⚡53.5M R44
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡49.5M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini) ⚡1.4M ⚠R
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·GPT⁺+Gemini+Claude) ⚡474.4M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT⁺+Gemini) ⚡53.5M R44
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT⁺+Gemini) ⚡49.5M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini) ⚡1.4M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡51.6M R63
 rule-providers:
   private:
     type: http

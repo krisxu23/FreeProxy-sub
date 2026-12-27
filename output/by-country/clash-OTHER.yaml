@@ -72,21 +72,46 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡166.9M
-  server: 104.16.231.132
+- name: 🌐 其他地区 (Other) 01 ⚡318.7M
+  server: 195.211.98.43
   port: 443
   udp: true
   type: vless
-  uuid: 73cb2e66-0fe3-463d-96b5-ddc2ffbb7050
+  uuid: 1b4b11d5-4c2d-4533-9a55-636757cdee94
+  flow: xtls-rprx-vision
   tls: true
-  servername: lay-prairie-corporation-lines.trycloudflare.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /AXiiovrXQp
-    headers:
-      Host: lay-prairie-corporation-lines.trycloudflare.com
-- name: 🌐 其他地区 (Other) 02 ⚡95.8M
+  reality-opts:
+    public-key: xPnpkXu5qfwIArlHKvJsqKJnGdGbJK1tT2GzWMyLohA
+    short-id: 9c56fddf237e8eaf
+  servername: www.cloudflare.com
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 02 ⚡318.7M
+  server: 195.211.98.43
+  port: 443
+  udp: true
+  type: vless
+  uuid: 1b4b11d5-4c2d-4533-9a55-636757cdee94
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: xPnpkXu5qfwIArlHKvJsqKJnGdGbJK1tT2GzWMyLohA
+    short-id: 9c56fddf237e8eaf
+  servername: www.cloudflare.com
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 03 ⚡318.7M
+  server: 195.211.98.43
+  port: 443
+  udp: true
+  type: vless
+  uuid: 1b4b11d5-4c2d-4533-9a55-636757cdee94
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: xPnpkXu5qfwIArlHKvJsqKJnGdGbJK1tT2GzWMyLohA
+    short-id: 9c56fddf237e8eaf
+  servername: www.cloudflare.com
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 04 ⚡124.9M
   server: 81.163.22.114
   port: 443
   udp: true
@@ -95,36 +120,67 @@ proxies:
   tls: true
   servername: oecxdhvdfbmwptoldi.fcloudservices.lat
   skip-cert-verify: false
-- name: 🌐 其他地区 (Other) 03 ⚡53.6M
-  server: 104.17.185.207
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 05 ⚡124.9M
+  server: 81.163.22.114
   port: 443
   udp: true
   type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  uuid: 00000000-0000-0001-0000-000000000000
   tls: true
-  servername: cfapex-tvbs747.pages.dev
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 06 ⚡124.9M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 07 ⚡124.9M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 08 ⚡113.0M
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /?ed=2048
+    path: /
     headers:
-      Host: cfapex-tvbs747.pages.dev
-- name: 🌐 其他地区 (Other) 04 ⚡47.9M
-  server: 104.24.155.234
+      Host: xx.jimobenpao.com
+- name: 🌐 其他地区 (Other) 09 ⚡113.0M
+  server: 188.114.98.0
   port: 443
   udp: true
   type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  servername: cfapex-tvbs747.pages.dev
+  servername: xx.jimobenpao.com
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /?ed=2048
+    path: /
     headers:
-      Host: cfapex-tvbs747.pages.dev
+      Host: xx.jimobenpao.com
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -179,10 +235,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡166.9M
-  - 🌐 其他地区 (Other) 02 ⚡95.8M
-  - 🌐 其他地区 (Other) 03 ⚡53.6M
-  - 🌐 其他地区 (Other) 04 ⚡47.9M
+  - 🌐 其他地区 (Other) 01 ⚡318.7M
+  - 🌐 其他地区 (Other) 02 ⚡318.7M
+  - 🌐 其他地区 (Other) 03 ⚡318.7M
+  - 🌐 其他地区 (Other) 04 ⚡124.9M
+  - 🌐 其他地区 (Other) 05 ⚡124.9M
+  - 🌐 其他地区 (Other) 06 ⚡124.9M
+  - 🌐 其他地区 (Other) 07 ⚡124.9M
+  - 🌐 其他地区 (Other) 08 ⚡113.0M
+  - 🌐 其他地区 (Other) 09 ⚡113.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -282,10 +343,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡166.9M
-  - 🌐 其他地区 (Other) 02 ⚡95.8M
-  - 🌐 其他地区 (Other) 03 ⚡53.6M
-  - 🌐 其他地区 (Other) 04 ⚡47.9M
+  - 🌐 其他地区 (Other) 01 ⚡318.7M
+  - 🌐 其他地区 (Other) 02 ⚡318.7M
+  - 🌐 其他地区 (Other) 03 ⚡318.7M
+  - 🌐 其他地区 (Other) 04 ⚡124.9M
+  - 🌐 其他地区 (Other) 05 ⚡124.9M
+  - 🌐 其他地区 (Other) 06 ⚡124.9M
+  - 🌐 其他地区 (Other) 07 ⚡124.9M
+  - 🌐 其他地区 (Other) 08 ⚡113.0M
+  - 🌐 其他地区 (Other) 09 ⚡113.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -299,10 +365,15 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡166.9M
-  - 🌐 其他地区 (Other) 02 ⚡95.8M
-  - 🌐 其他地区 (Other) 03 ⚡53.6M
-  - 🌐 其他地区 (Other) 04 ⚡47.9M
+  - 🌐 其他地区 (Other) 01 ⚡318.7M
+  - 🌐 其他地区 (Other) 02 ⚡318.7M
+  - 🌐 其他地区 (Other) 03 ⚡318.7M
+  - 🌐 其他地区 (Other) 04 ⚡124.9M
+  - 🌐 其他地区 (Other) 05 ⚡124.9M
+  - 🌐 其他地区 (Other) 06 ⚡124.9M
+  - 🌐 其他地区 (Other) 07 ⚡124.9M
+  - 🌐 其他地区 (Other) 08 ⚡113.0M
+  - 🌐 其他地区 (Other) 09 ⚡113.0M
 rule-providers:
   private:
     type: http
