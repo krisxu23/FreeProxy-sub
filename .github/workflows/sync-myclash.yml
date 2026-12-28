@@ -79,7 +79,6 @@ jobs:
       - name: Download Lite templates
         if: steps.check.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
           NEW_SHA: ${{ steps.check.outputs.new_sha }}
           COMMIT_DATE: ${{ steps.check.outputs.commit_date }}
         run: |
@@ -97,9 +96,6 @@ jobs:
           for remote_path, local_path in files.items():
               url = f"https://raw.githubusercontent.com/AIsouler/MyClash/{sha}/{remote_path}"
               dl_headers = {"User-Agent": "FreeProxy-sub-sync"}
-              _token = os.environ.get("GH_TOKEN", "").strip()
-              if _token:
-                  dl_headers["Authorization"] = f"Bearer {_token}"
               req = urllib.request.Request(url, headers=dl_headers)
               with urllib.request.urlopen(req, timeout=30) as resp:
                   content = resp.read()
@@ -142,7 +138,11 @@ jobs:
           fi
           git commit -m "chore(myclash): sync Lite templates to ${SHORT_SHA}"
           for attempt in 1 2 3; do
-            git fetch origin main
+            if ! git fetch origin main; then
+              echo "[!] git fetch failed (attempt ${attempt}/3)"
+              sleep $((attempt * 5))
+              continue
+            fi
             if ! git rebase origin/main; then
               git rebase --abort || true
               sleep $((attempt * 5))
