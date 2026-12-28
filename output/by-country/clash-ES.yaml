@@ -72,8 +72,28 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 ⚡182.7M R66
-  server: 80.174.120.6
+- name: 🇪🇸 西班牙 (Spain) 01 ⚡230.6M R69
+  server: 93.177.115.79
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇪🇸 西班牙 (Spain) 02 (机场) ⚡196.8M R64
+  server: 93.177.115.99
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇸 西班牙 (Spain) 03 ⚡182.4M R63
+  server: 93.177.115.60
   port: 11371
   udp: true
   type: vmess
@@ -83,14 +103,32 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 02 ⚡178.0M R66
+- name: 🇪🇸 西班牙 (Spain) 04 ⚡181.8M R66
   server: 80.174.120.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 03 ⚡120.7M R66
+- name: 🇪🇸 西班牙 (Spain) 05 ⚡181.3M R69
+  server: 93.177.115.78
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇸 西班牙 (Spain) 06 (机场) ⚡145.3M R69
+  server: 93.177.115.81
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇸 西班牙 (Spain) 07 ⚡123.5M R66
   server: 80.174.120.7
   port: 52014
   udp: true
@@ -102,15 +140,19 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇪🇸 西班牙 (Spain) 04 (机场) ⚡99.8M R64
-  server: 93.177.115.99
-  port: 19999
+  client-fingerprint: chrome
+- name: 🇪🇸 西班牙 (Spain) 08 ⚡103.5M R66
+  server: 80.174.120.6
+  port: 11371
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 05 ⚡91.2M R64
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇪🇸 西班牙 (Spain) 09 ⚡76.0M R64
   server: 93.177.115.96
   port: 11371
   udp: true
@@ -121,58 +163,15 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 06 (机场) ⚡70.0M R69
-  server: 154.62.226.179
-  port: 443
+- name: 🇪🇸 西班牙 (Spain) 10 (机场) ⚡72.8M R63
+  server: 93.177.115.63
+  port: 19999
   udp: true
-  type: vless
-  uuid: f357b6d2-3b94-4f7e-9427-e17738544c7c
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SXEvAlWSpx8VROCOaaExX_U8UIvs7yzGVgJ1yssN9lA
-    short-id: e2632df1b15fa649
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 07 ⚡66.2M R57
-  server: 93.177.115.51
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 08 ⚡63.7M R57
-  server: 93.177.115.52
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇪🇸 西班牙 (Spain) 09 ⚡62.1M R64
-  server: 93.177.115.97
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 10 ⚡58.8M R56
-  server: ec5a2bg.es2.hopnode.icu
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇸 西班牙 (Spain) 11 ⚡39.0M R56
+  server: 196.196.149.4
   port: 443
   udp: true
   type: vless
@@ -182,7 +181,7 @@ proxies:
     public-key: 1NW9DQLSRIp0w5yRRxl6MIBwfG9N_qFC_wmOeLxZRy8
     short-id: 5bdc33e6167b1475
   servername: ec5a2bg.es2.hopnode.icu
-  client-fingerprint: chrome
+  client-fingerprint: firefox
   network: grpc
   grpc-opts:
     grpc-service-name: fbff9296e4c2
@@ -240,16 +239,17 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 ⚡182.7M R66
-  - 🇪🇸 西班牙 (Spain) 02 ⚡178.0M R66
-  - 🇪🇸 西班牙 (Spain) 03 ⚡120.7M R66
-  - 🇪🇸 西班牙 (Spain) 04 (机场) ⚡99.8M R64
-  - 🇪🇸 西班牙 (Spain) 05 ⚡91.2M R64
-  - 🇪🇸 西班牙 (Spain) 06 (机场) ⚡70.0M R69
-  - 🇪🇸 西班牙 (Spain) 07 ⚡66.2M R57
-  - 🇪🇸 西班牙 (Spain) 08 ⚡63.7M R57
-  - 🇪🇸 西班牙 (Spain) 09 ⚡62.1M R64
-  - 🇪🇸 西班牙 (Spain) 10 ⚡58.8M R56
+  - 🇪🇸 西班牙 (Spain) 01 ⚡230.6M R69
+  - 🇪🇸 西班牙 (Spain) 02 (机场) ⚡196.8M R64
+  - 🇪🇸 西班牙 (Spain) 03 ⚡182.4M R63
+  - 🇪🇸 西班牙 (Spain) 04 ⚡181.8M R66
+  - 🇪🇸 西班牙 (Spain) 05 ⚡181.3M R69
+  - 🇪🇸 西班牙 (Spain) 06 (机场) ⚡145.3M R69
+  - 🇪🇸 西班牙 (Spain) 07 ⚡123.5M R66
+  - 🇪🇸 西班牙 (Spain) 08 ⚡103.5M R66
+  - 🇪🇸 西班牙 (Spain) 09 ⚡76.0M R64
+  - 🇪🇸 西班牙 (Spain) 10 (机场) ⚡72.8M R63
+  - 🇪🇸 西班牙 (Spain) 11 ⚡39.0M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -349,16 +349,17 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 ⚡182.7M R66
-  - 🇪🇸 西班牙 (Spain) 02 ⚡178.0M R66
-  - 🇪🇸 西班牙 (Spain) 03 ⚡120.7M R66
-  - 🇪🇸 西班牙 (Spain) 04 (机场) ⚡99.8M R64
-  - 🇪🇸 西班牙 (Spain) 05 ⚡91.2M R64
-  - 🇪🇸 西班牙 (Spain) 06 (机场) ⚡70.0M R69
-  - 🇪🇸 西班牙 (Spain) 07 ⚡66.2M R57
-  - 🇪🇸 西班牙 (Spain) 08 ⚡63.7M R57
-  - 🇪🇸 西班牙 (Spain) 09 ⚡62.1M R64
-  - 🇪🇸 西班牙 (Spain) 10 ⚡58.8M R56
+  - 🇪🇸 西班牙 (Spain) 01 ⚡230.6M R69
+  - 🇪🇸 西班牙 (Spain) 02 (机场) ⚡196.8M R64
+  - 🇪🇸 西班牙 (Spain) 03 ⚡182.4M R63
+  - 🇪🇸 西班牙 (Spain) 04 ⚡181.8M R66
+  - 🇪🇸 西班牙 (Spain) 05 ⚡181.3M R69
+  - 🇪🇸 西班牙 (Spain) 06 (机场) ⚡145.3M R69
+  - 🇪🇸 西班牙 (Spain) 07 ⚡123.5M R66
+  - 🇪🇸 西班牙 (Spain) 08 ⚡103.5M R66
+  - 🇪🇸 西班牙 (Spain) 09 ⚡76.0M R64
+  - 🇪🇸 西班牙 (Spain) 10 (机场) ⚡72.8M R63
+  - 🇪🇸 西班牙 (Spain) 11 ⚡39.0M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -372,16 +373,17 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 ⚡182.7M R66
-  - 🇪🇸 西班牙 (Spain) 02 ⚡178.0M R66
-  - 🇪🇸 西班牙 (Spain) 03 ⚡120.7M R66
-  - 🇪🇸 西班牙 (Spain) 04 (机场) ⚡99.8M R64
-  - 🇪🇸 西班牙 (Spain) 05 ⚡91.2M R64
-  - 🇪🇸 西班牙 (Spain) 06 (机场) ⚡70.0M R69
-  - 🇪🇸 西班牙 (Spain) 07 ⚡66.2M R57
-  - 🇪🇸 西班牙 (Spain) 08 ⚡63.7M R57
-  - 🇪🇸 西班牙 (Spain) 09 ⚡62.1M R64
-  - 🇪🇸 西班牙 (Spain) 10 ⚡58.8M R56
+  - 🇪🇸 西班牙 (Spain) 01 ⚡230.6M R69
+  - 🇪🇸 西班牙 (Spain) 02 (机场) ⚡196.8M R64
+  - 🇪🇸 西班牙 (Spain) 03 ⚡182.4M R63
+  - 🇪🇸 西班牙 (Spain) 04 ⚡181.8M R66
+  - 🇪🇸 西班牙 (Spain) 05 ⚡181.3M R69
+  - 🇪🇸 西班牙 (Spain) 06 (机场) ⚡145.3M R69
+  - 🇪🇸 西班牙 (Spain) 07 ⚡123.5M R66
+  - 🇪🇸 西班牙 (Spain) 08 ⚡103.5M R66
+  - 🇪🇸 西班牙 (Spain) 09 ⚡76.0M R64
+  - 🇪🇸 西班牙 (Spain) 10 (机场) ⚡72.8M R63
+  - 🇪🇸 西班牙 (Spain) 11 ⚡39.0M R56
 rule-providers:
   private:
     type: http
