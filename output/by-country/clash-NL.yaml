@@ -72,31 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 ⚡250.1M
-  server: 188.221.171.7
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇳🇱 荷兰 (Netherlands) 02 ⚡244.1M
-  server: 188.221.171.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇳🇱 荷兰 (Netherlands) 03 ⚡199.3M
+- name: 🇳🇱 荷兰 (Netherlands) 01 ⚡241.7M
   server: 198.105.112.30
   port: 443
   udp: true
@@ -109,31 +85,7 @@ proxies:
     short-id: f40f9a1f47ea4429
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 04 ⚡192.7M
-  server: 188.221.171.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡191.8M
-  server: 188.221.171.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇳🇱 荷兰 (Netherlands) 06 ⚡191.4M
+- name: 🇳🇱 荷兰 (Netherlands) 02 ⚡206.2M
   server: 31.59.169.9
   port: 8443
   udp: true
@@ -146,7 +98,7 @@ proxies:
     short-id: 7f3a9c1e5b8d2460
   servername: de1.seliora.ru
   client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡157.2M
+- name: 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡204.6M
   server: 188.221.171.17
   port: 1270
   udp: true
@@ -157,7 +109,53 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡152.7M
+- name: 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡186.4M
+  server: 98.142.252.155
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2418be7f-eba6-4816-af52-91d6dd12fa97
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: vft_AQI7N5nuEmVTQOCTdvBptu8IJhUFxti34pMIr3I
+    short-id: 4798be7de4e76503
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡180.7M
+  server: 188.221.171.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡145.1M
+  server: 188.221.171.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 07 ⚡138.4M
+  server: xinnusvpn.duckdns.org
+  port: 8443
+  udp: true
+  type: vless
+  uuid: c90395e6-2140-47ad-a54d-9b166729d3ef
+  tls: true
+  servername: xinnusvpn.duckdns.org
+  skip-cert-verify: false
+  client-fingerprint: ios
+  network: ws
+  ws-opts:
+    path: /wsnl
+    headers:
+      Host: xinnusvpn.duckdns.org
+- name: 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡132.5M
   server: 5.8.34.15
   port: 443
   udp: true
@@ -170,20 +168,7 @@ proxies:
     short-id: fdf99e88129d7503
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 09 ⚡151.5M
-  server: 98.142.252.155
-  port: 443
-  udp: true
-  type: vless
-  uuid: 2418be7f-eba6-4816-af52-91d6dd12fa97
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: vft_AQI7N5nuEmVTQOCTdvBptu8IJhUFxti34pMIr3I
-    short-id: 4798be7de4e76503
-  servername: www.ubuntu.com
-  client-fingerprint: firefox
-- name: 🇳🇱 荷兰 (Netherlands) 10 ⚡146.2M
+- name: 🇳🇱 荷兰 (Netherlands) 09 ⚡91.6M
   server: 188.221.171.6
   port: 11371
   udp: true
@@ -194,85 +179,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇳🇱 荷兰 (Netherlands) 11 (机场) ⚡136.3M R65
-  server: 89.222.112.204
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇱 荷兰 (Netherlands) 12 (机场) ⚡135.7M
-  server: 188.221.171.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇱 荷兰 (Netherlands) 13 ⚡133.1M R52
-  server: 66.248.205.34
-  port: 443
-  udp: true
-  type: vless
-  uuid: 97e864de-1ea1-4b12-8196-f9c98c56d2b2
-  tls: true
-  reality-opts:
-    public-key: ubwwgSSyLXMbD4Qq9EVDcekBJTa4FjqNWEaBbZ4M23o
-    short-id: bd35a069790bc427
-  servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 14 ⚡113.3M
-  server: xinnusvpn.duckdns.org
-  port: 8443
-  udp: true
-  type: vless
-  uuid: c90395e6-2140-47ad-a54d-9b166729d3ef
-  tls: true
-  servername: xinnusvpn.duckdns.org
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /wsnl
-- name: 🇳🇱 荷兰 (Netherlands) 15 ⚡108.7M R54
-  server: 217.60.32.26
-  port: 443
-  udp: true
-  type: vless
-  uuid: 96d5b5b4-31c1-40ab-b9c8-ce1a8c7f2c0f
-  tls: true
-  servername: api.weatherdesk.online
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: api.ve348
-- name: 🇳🇱 荷兰 (Netherlands) 16 ⚡96.2M R67
-  server: 11a3aet.al1.safetunn.shop
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3bdb9b1b-7d0f-4ec0-a9b5-e141ea66ce2d
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 7hfcirs6-nnlG8lUlMjxMjAkDYYqcTQ68QtZXFy6SWI
-    short-id: 8a554f2a5bffb13f
-  servername: 11a3aet.al1.safetunn.shop
-  client-fingerprint: firefox
-- name: 🇳🇱 荷兰 (Netherlands) 17 ⚡66.1M
-  server: 154.86.119.208
-  port: 443
-  udp: true
-  type: vless
-  uuid: b3c836d3-f77a-4157-9cc7-4712117d0a19
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: PbchU045AYV05ivwtRNlEyQdZFCiefusQImubvBS_0E
-    short-id: b39a5a4ac413d9c0
-  servername: nodenew1.brutalnode.site
-  client-fingerprint: firefox
-- name: 🇳🇱 荷兰 (Netherlands) 18 ⚡64.2M R58
+- name: 🇳🇱 荷兰 (Netherlands) 10 ⚡66.2M R58
   server: 84.75.64.78
   port: 443
   udp: true
@@ -285,7 +192,7 @@ proxies:
     short-id: ba451acdec853fb8
   servername: 3635cct.nl20.h1clayd.shop
   client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 19 ⚡53.0M R58
+- name: 🇳🇱 荷兰 (Netherlands) 11 ⚡66.0M R58
   server: 3635cct.nl20.h1clayd.shop
   port: 443
   udp: true
@@ -298,7 +205,18 @@ proxies:
     short-id: ba451acdec853fb8
   servername: 3635cct.nl20.h1clayd.shop
   client-fingerprint: firefox
-- name: 🇳🇱 荷兰 (Netherlands) 20 ⚡28.6M R58
+- name: 🇳🇱 荷兰 (Netherlands) 12 ⚡58.5M
+  server: 188.221.171.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 13 ⚡57.4M R58
   server: 109.66.98.77
   port: 443
   udp: true
@@ -310,6 +228,19 @@ proxies:
     public-key: 3NaCOBUb50z09hFJyI2X3RyW-FNEiC2PDxP8BssY-2c
     short-id: ba451acdec853fb8
   servername: 3635cct.nl20.h1clayd.shop
+  client-fingerprint: firefox
+- name: 🇳🇱 荷兰 (Netherlands) 14 ⚡53.6M
+  server: 188.221.171.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
   client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -365,26 +296,20 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 ⚡250.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 ⚡244.1M
-  - 🇳🇱 荷兰 (Netherlands) 03 ⚡199.3M
-  - 🇳🇱 荷兰 (Netherlands) 04 ⚡192.7M
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡191.8M
-  - 🇳🇱 荷兰 (Netherlands) 06 ⚡191.4M
-  - 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡157.2M
-  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡152.7M
-  - 🇳🇱 荷兰 (Netherlands) 09 ⚡151.5M
-  - 🇳🇱 荷兰 (Netherlands) 10 ⚡146.2M
-  - 🇳🇱 荷兰 (Netherlands) 11 (机场) ⚡136.3M R65
-  - 🇳🇱 荷兰 (Netherlands) 12 (机场) ⚡135.7M
-  - 🇳🇱 荷兰 (Netherlands) 13 ⚡133.1M R52
-  - 🇳🇱 荷兰 (Netherlands) 14 ⚡113.3M
-  - 🇳🇱 荷兰 (Netherlands) 15 ⚡108.7M R54
-  - 🇳🇱 荷兰 (Netherlands) 16 ⚡96.2M R67
-  - 🇳🇱 荷兰 (Netherlands) 17 ⚡66.1M
-  - 🇳🇱 荷兰 (Netherlands) 18 ⚡64.2M R58
-  - 🇳🇱 荷兰 (Netherlands) 19 ⚡53.0M R58
-  - 🇳🇱 荷兰 (Netherlands) 20 ⚡28.6M R58
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡241.7M
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡206.2M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡204.6M
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡186.4M
+  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡180.7M
+  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡145.1M
+  - 🇳🇱 荷兰 (Netherlands) 07 ⚡138.4M
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡132.5M
+  - 🇳🇱 荷兰 (Netherlands) 09 ⚡91.6M
+  - 🇳🇱 荷兰 (Netherlands) 10 ⚡66.2M R58
+  - 🇳🇱 荷兰 (Netherlands) 11 ⚡66.0M R58
+  - 🇳🇱 荷兰 (Netherlands) 12 ⚡58.5M
+  - 🇳🇱 荷兰 (Netherlands) 13 ⚡57.4M R58
+  - 🇳🇱 荷兰 (Netherlands) 14 ⚡53.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -484,26 +409,20 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 ⚡250.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 ⚡244.1M
-  - 🇳🇱 荷兰 (Netherlands) 03 ⚡199.3M
-  - 🇳🇱 荷兰 (Netherlands) 04 ⚡192.7M
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡191.8M
-  - 🇳🇱 荷兰 (Netherlands) 06 ⚡191.4M
-  - 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡157.2M
-  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡152.7M
-  - 🇳🇱 荷兰 (Netherlands) 09 ⚡151.5M
-  - 🇳🇱 荷兰 (Netherlands) 10 ⚡146.2M
-  - 🇳🇱 荷兰 (Netherlands) 11 (机场) ⚡136.3M R65
-  - 🇳🇱 荷兰 (Netherlands) 12 (机场) ⚡135.7M
-  - 🇳🇱 荷兰 (Netherlands) 13 ⚡133.1M R52
-  - 🇳🇱 荷兰 (Netherlands) 14 ⚡113.3M
-  - 🇳🇱 荷兰 (Netherlands) 15 ⚡108.7M R54
-  - 🇳🇱 荷兰 (Netherlands) 16 ⚡96.2M R67
-  - 🇳🇱 荷兰 (Netherlands) 17 ⚡66.1M
-  - 🇳🇱 荷兰 (Netherlands) 18 ⚡64.2M R58
-  - 🇳🇱 荷兰 (Netherlands) 19 ⚡53.0M R58
-  - 🇳🇱 荷兰 (Netherlands) 20 ⚡28.6M R58
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡241.7M
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡206.2M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡204.6M
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡186.4M
+  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡180.7M
+  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡145.1M
+  - 🇳🇱 荷兰 (Netherlands) 07 ⚡138.4M
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡132.5M
+  - 🇳🇱 荷兰 (Netherlands) 09 ⚡91.6M
+  - 🇳🇱 荷兰 (Netherlands) 10 ⚡66.2M R58
+  - 🇳🇱 荷兰 (Netherlands) 11 ⚡66.0M R58
+  - 🇳🇱 荷兰 (Netherlands) 12 ⚡58.5M
+  - 🇳🇱 荷兰 (Netherlands) 13 ⚡57.4M R58
+  - 🇳🇱 荷兰 (Netherlands) 14 ⚡53.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -517,26 +436,20 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 ⚡250.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 ⚡244.1M
-  - 🇳🇱 荷兰 (Netherlands) 03 ⚡199.3M
-  - 🇳🇱 荷兰 (Netherlands) 04 ⚡192.7M
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡191.8M
-  - 🇳🇱 荷兰 (Netherlands) 06 ⚡191.4M
-  - 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡157.2M
-  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡152.7M
-  - 🇳🇱 荷兰 (Netherlands) 09 ⚡151.5M
-  - 🇳🇱 荷兰 (Netherlands) 10 ⚡146.2M
-  - 🇳🇱 荷兰 (Netherlands) 11 (机场) ⚡136.3M R65
-  - 🇳🇱 荷兰 (Netherlands) 12 (机场) ⚡135.7M
-  - 🇳🇱 荷兰 (Netherlands) 13 ⚡133.1M R52
-  - 🇳🇱 荷兰 (Netherlands) 14 ⚡113.3M
-  - 🇳🇱 荷兰 (Netherlands) 15 ⚡108.7M R54
-  - 🇳🇱 荷兰 (Netherlands) 16 ⚡96.2M R67
-  - 🇳🇱 荷兰 (Netherlands) 17 ⚡66.1M
-  - 🇳🇱 荷兰 (Netherlands) 18 ⚡64.2M R58
-  - 🇳🇱 荷兰 (Netherlands) 19 ⚡53.0M R58
-  - 🇳🇱 荷兰 (Netherlands) 20 ⚡28.6M R58
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡241.7M
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡206.2M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡204.6M
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡186.4M
+  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡180.7M
+  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡145.1M
+  - 🇳🇱 荷兰 (Netherlands) 07 ⚡138.4M
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡132.5M
+  - 🇳🇱 荷兰 (Netherlands) 09 ⚡91.6M
+  - 🇳🇱 荷兰 (Netherlands) 10 ⚡66.2M R58
+  - 🇳🇱 荷兰 (Netherlands) 11 ⚡66.0M R58
+  - 🇳🇱 荷兰 (Netherlands) 12 ⚡58.5M
+  - 🇳🇱 荷兰 (Netherlands) 13 ⚡57.4M R58
+  - 🇳🇱 荷兰 (Netherlands) 14 ⚡53.6M
 rule-providers:
   private:
     type: http
