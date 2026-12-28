@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from sys import maxsize
 
 
-@dataclass
+@dataclass(frozen=True)
 class ExpireInfo(object):
     name: str
     expire: int
@@ -33,7 +33,7 @@ class Origin(enum.Enum):
         try:
             name = name.upper()
             source = Origin.__getitem__(name)
-        except:
+        except (AttributeError, KeyError, TypeError):
             source = Origin.OWNED
 
         return source.value.expire

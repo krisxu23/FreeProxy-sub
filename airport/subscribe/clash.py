@@ -8,10 +8,12 @@ import json
 import os
 import random
 import re
+import socket
 import ssl
 import string
 import urllib
 import urllib.parse
+import uuid
 from collections import defaultdict
 
 import executable
@@ -25,29 +27,57 @@ CTX = ssl.create_default_context()
 DOWNLOAD_URL = [
     "https://github.com/2dust/v2rayN/releases/latest/download/v2rayN.zip",
     "https://cachefly.cachefly.net/10mb.test",
-    "http://speedtest-sgp1.digitalocean.com/10mb.test",
+    "https://speedtest-sgp1.digitalocean.com/10mb.test",
 ]
 
 EXTERNAL_CONTROLLER = "127.0.0.1:9090"
 
 
-def generate_config(path: str, proxies: list[dict[str, object]], filename: str) -> list[dict[str, object]]:
+def allocate_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def generate_config(
+    path: str,
+    proxies: list[dict[str, object]],
+    filename: str,
+    controller: str = "",
+    mixed_port: int = 0,
+) -> list[dict[str, object]]:
     os.makedirs(path, exist_ok=True)
     external_config = filter_proxies(proxies)
     config = {
-        "mixed-port": 7890,
-        "external-controller": EXTERNAL_CONTROLLER,
+        "mixed-port": mixed_port if mixed_port > 0 else 7890,
+        "external-controller": controller or EXTERNAL_CONTROLLER,
         "mode": "Rule",
         "log-level": "silent",
     }
 
     config.update(external_config)
-    with open(os.path.join(path, filename), "w+", encoding="utf8") as f:
-        # avoid mihomo error: invalid REALITY short ID see: https://github.com/MetaCubeX/mihomo/blob/Meta/adapter/outbound/reality.go#L35
-        yaml.add_representer(QuotedStr, quoted_scalar)
+    dump_config = dict(config)
+    dump_config["proxies"] = [
+        {k: v for k, v in item.items() if k not in ("sub", "liveness", "_source_sub")}
+        for item in config.get("proxies", [])
+        if isinstance(item, dict)
+    ]
+    target = os.path.join(path, filename)
+    tmp = f"{target}.tmp.{os.getpid()}.{uuid.uuid4().hex[:8]}"
+    try:
+        with open(tmp, "w", encoding="utf8") as f:
+            # avoid mihomo error: invalid REALITY short ID see: https://github.com/MetaCubeX/mihomo/blob/Meta/adapter/outbound/reality.go#L35
+            yaml.add_representer(QuotedStr, quoted_scalar)
 
-        # write to file
-        yaml.dump(config, f, allow_unicode=True)
+            # write to file
+            yaml.dump(dump_config, f, allow_unicode=True)
+        os.replace(tmp, target)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
 
     return config.get("proxies", [])
 
@@ -69,7 +99,11 @@ def filter_proxies(proxies: list[dict[str, object]]) -> dict[str, object]:
     }
 
     # B6: 在浅拷贝上排序/去重/改名, 不修改调用方传入的列表与节点字典
-    proxies = [dict(p) for p in proxies if isinstance(p, dict)]
+    proxies = [
+        dict(p)
+        for p in proxies
+        if isinstance(p, dict) and isinstance(p.get("name"), str) and p.get("name", "").strip()
+    ]
     # 按名字排序方便在节点相同时优先保留名字靠前的
     proxies.sort(key=lambda p: str(p.get("name", "")))
     unique_proxies, hosts = [], defaultdict(list)
@@ -81,7 +115,7 @@ def filter_proxies(proxies: list[dict[str, object]]) -> dict[str, object]:
             hosts[key].append(item)
 
     # 防止多个代理节点名字相同导致clash配置错误
-    groups, unique_names = {}, set()
+    groups, unique_names, seen_names = {}, [], set()
     for key, group in itertools.groupby(unique_proxies, key=lambda p: p.get("name", "")):
         items = groups.get(key, [])
         items.extend(list(group))
@@ -94,7 +128,10 @@ def filter_proxies(proxies: list[dict[str, object]]) -> dict[str, object]:
         size = len(items)
         if size <= 1:
             proxies.extend(items)
-            unique_names.add(items[0].get("name"))
+            name = items[0].get("name")
+            if isinstance(name, str) and name and name not in seen_names:
+                seen_names.add(name)
+                unique_names.append(name)
             continue
         for i in range(size):
             item = items[i]
@@ -102,7 +139,7 @@ def filter_proxies(proxies: list[dict[str, object]]) -> dict[str, object]:
             factor = i // 26 + 1
             letter = string.ascii_uppercase[mode]
             name = "{}-{}{}".format(item.get("name"), factor, letter)
-            while name in unique_names:
+            while name in seen_names:
                 mode += 1
                 factor = factor + mode // 26
                 mode = mode % 26
@@ -111,7 +148,8 @@ def filter_proxies(proxies: list[dict[str, object]]) -> dict[str, object]:
 
             item["name"] = name
             proxies.append(item)
-            unique_names.add(name)
+            seen_names.add(name)
+            unique_names.append(name)
 
     # shuffle
     for _ in range(3):
@@ -145,7 +183,7 @@ def check(
     if strict:
         targets.append(random.choice(DOWNLOAD_URL))
     try:
-        alive, allowed = True, False
+        alive = True
         trace = os.getenv("FOOL_PROOF", "").lower() in ["true", "1"]
 
         if trace:
@@ -155,7 +193,13 @@ def check(
         for target in targets:
             target = urllib.parse.quote(target)
             url = f"{base_url}{target}"
-            content = utils.http_get(url=url, retry=2, interval=interval, trace=trace)
+            content = utils.http_get(
+                url=url,
+                retry=2,
+                interval=interval,
+                trace=trace,
+                allow_local_controller=True,
+            )
             try:
                 data = json.loads(content)
             except:
@@ -173,12 +217,11 @@ def check(
 
 def is_mihomo() -> bool:
     base = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
-    clash_bin, _ = executable.which_bin()
-    binpath = os.path.join(base, "clash", clash_bin)
-
     try:
+        clash_bin, _ = executable.which_bin()
+        binpath = os.path.join(base, "clash", clash_bin)
         utils.chmod(binpath)
-        _, output = utils.cmd([binpath, "-v"], True)
+        _, output = utils.cmd([binpath, "-v"], True, timeout=10)
         return re.search("Mihomo Meta", output, flags=re.I) is not None
-    except:
+    except Exception:
         return False

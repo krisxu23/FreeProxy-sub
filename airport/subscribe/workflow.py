@@ -8,6 +8,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
+import pool_helpers
 import renewal
 import utils
 from airport import ANOTHER_API_PREFIX, AirPort
@@ -104,7 +105,14 @@ def executewrapper(task_conf: TaskConfig) -> tuple[int, list[dict[str, object]]]
         return (-1, [])
 
     taskid = task_conf.taskid
-    proxies = execute(task_conf=task_conf)
+    try:
+        proxies = execute(task_conf=task_conf)
+    except Exception as e:
+        logger.error(
+            f"execute task failed: id=[{taskid}] name=[{getattr(task_conf, 'name', '')}] "
+            f"domain=[{getattr(task_conf, 'domain', '')}] error=[{e}]"
+        )
+        return (taskid, [])
     return (taskid, proxies)
 
 
@@ -117,24 +125,33 @@ def liveness_fillter(proxies: list[dict[str, object]]) -> tuple[list[dict[str, o
         if not isinstance(p, dict):
             continue
 
-        liveness = p.pop("liveness", True)
+        item = dict(p)
+        liveness = item.pop("liveness", True)
+        item.pop("sub", "")
         if liveness:
-            checks.append(p)
+            checks.append(item)
         else:
-            p.pop("sub", "")
-            nochecks.append(p)
+            nochecks.append(item)
 
     return checks, nochecks
 
 
+DEFAULT_CLEANUP_FILES = ("config.yaml", "raw-proxies.yaml", "generate.ini")
+
+
 def cleanup(filepath: str = "", filenames: list[str] | None = None) -> None:
-    if not filepath or not filenames:
+    if not filepath:
         return
 
-    for name in filenames:
+    names = filenames or list(DEFAULT_CLEANUP_FILES)
+    for name in names:
         filename = os.path.join(filepath, name)
-        if os.path.exists(filename):
+        if not os.path.exists(filename) or os.path.isdir(filename):
+            continue
+        try:
             os.remove(filename)
+        except OSError as e:
+            logger.warning(f"cleanup failed, file: {filename}, error: {e}")
 
 
 def dedup_task(tasks: list[TaskConfig]) -> list[TaskConfig]:
@@ -148,34 +165,39 @@ def dedup_task(tasks: list[TaskConfig]) -> list[TaskConfig]:
     return items
 
 
-def exists(tasks: list[TaskConfig], task: TaskConfig) -> bool:
+def find_existing(tasks: list[TaskConfig], task: TaskConfig) -> TaskConfig | None:
     if not isinstance(task, TaskConfig):
         logger.error(f"[DedupError] need type 'TaskConfig' but got type '{type(task)}'")
-        return True
+        return None
     if not tasks:
-        return False
+        return None
 
-    found = False
+    left = sorted(task.nodes.subscribe_list())
     for item in tasks:
-        left = task.nodes.subscribe_list()
-        right = item.nodes.subscribe_list()
+        right = sorted(item.nodes.subscribe_list())
         if left:
             if left == right:
-                found = True
-        else:
-            if task.domain == item.domain and task.index == item.index:
-                found = True
+                return item
+        elif task.domain == item.domain and task.index == item.index:
+            return item
+    return None
 
-        if found:
-            if not item.rename:
-                item.rename = task.rename
-            if task.exclude:
-                item.exclude = "|".join([item.exclude, task.exclude]).removeprefix("|")
-            if task.include:
-                item.include = "|".join([item.include, task.include]).removeprefix("|")
-            break
 
-    return found
+def _merge_task(item: TaskConfig, task: TaskConfig) -> None:
+    if not item.rename:
+        item.rename = task.rename
+    if task.exclude:
+        item.exclude = "|".join([item.exclude, task.exclude]).removeprefix("|")
+    if task.include:
+        item.include = "|".join([item.include, task.include]).removeprefix("|")
+
+
+def exists(tasks: list[TaskConfig], task: TaskConfig) -> bool:
+    item = find_existing(tasks=tasks, task=task)
+    if item is None:
+        return False
+    _merge_task(item=item, task=task)
+    return True
 
 
 def _subscribe_key(site: SiteConfig) -> str | list[str]:
@@ -187,6 +209,14 @@ def _subscribe_key(site: SiteConfig) -> str | list[str]:
 
 def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
     def judge_exists(raw: SiteConfig, target: SiteConfig) -> bool:
+        if raw.renew or target.renew:
+            if utils.trim(raw.domain) != utils.trim(target.domain):
+                return False
+            ra = {a.email for a in (raw.renew.accounts if raw.renew else []) if a.email}
+            ta = {a.email for a in (target.renew.accounts if target.renew else []) if a.email}
+            if ra and ta:
+                return bool(ra & ta)
+            return not ra and not ta
         rsubs = raw.nodes.subscribe_list()
         tsubs = target.nodes.subscribe_list()
         rsub = rsubs[0] if rsubs else ""
@@ -208,7 +238,7 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
         if isinstance(sub, str):
             site.nodes.subscribe = sub
 
-        if isinstance(sub, list) or site.renew:
+        if isinstance(sub, list):
             items.append(site)
             continue
 
@@ -248,19 +278,27 @@ def refresh(
             url = push.raw_url(item=pushconf)
             content = utils.http_get(url=url)
             try:
-                data, count = json.loads(content), 0
+                data = json.loads(content)
+                if not isinstance(data, dict):
+                    raise ValueError("crawled remark content is not a JSON object")
+                count = 0
                 for sub in invalidsubs:
                     record = data.pop(sub, None)
-                    if not record:
+                    if not isinstance(record, dict):
                         continue
-                    errors = record.get("errors", 0) + 1
+                    try:
+                        errors = int(record.get("errors", 0)) + 1
+                    except (TypeError, ValueError):
+                        errors = 1
                     count += 1
                     if errors <= threshold and standard_sub(url=sub):
                         record["errors"] = errors
                         data[sub] = record
                 if count > 0:
                     content = json.dumps(data)
-                    push.push_to(content=content, item=pushconf, group="crawled-remark")
+                    ok = push.push_to(content=content, item=pushconf, group="crawled-remark")
+                    if not ok:
+                        logger.error("[UpdateError] push crawled remark failed")
                     logger.info(f"[UpdateInfo] found {count} invalid crawled subscriptions")
             except Exception:
                 logger.error("[UpdateError] remark invalid crawled subscriptions failed")
@@ -304,15 +342,13 @@ def refresh(
 
     content = json.dumps(config.to_dict())
     if filepath:
-        directory = os.path.abspath(os.path.dirname(filepath))
-        os.makedirs(directory, exist_ok=True)
-        with open(filepath, "w+", encoding="UTF8") as f:
-            f.write(content)
-            f.flush()
+        pool_helpers.atomic_write_text(filepath, content)
 
-    push.push_to(content=content, item=config.update.item, group="update")
+    ok = push.push_to(content=content, item=config.update.item, group="update")
+    if not ok:
+        logger.error("[UpdateError] push updated config failed")
 
 
 def standard_sub(url: str) -> bool:
-    regex = r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+(?:(?:(?:/index.php)?/api/v1/client/subscribe\?token=[a-zA-Z0-9]{16,32})|(?:/link/[a-zA-Z0-9]+\?(?:sub|mu|clash)=\d)|(?:/(?:s|sub)/[a-zA-Z0-9]{32}))"
+    regex = r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+(?:(?:(?:/index.php)?/api/v1/client/subscribe\?token=[a-zA-Z0-9_-]{8,128})|(?:/link/[a-zA-Z0-9]+\?(?:sub|mu|clash)=\d)|(?:/(?:s|sub)/[a-zA-Z0-9_-]{8,128}))"
     return re.match(regex, url, flags=re.I) is not None

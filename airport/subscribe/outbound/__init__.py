@@ -1,23 +1,23 @@
 # -*- coding: utf-8 -*-
 
-from outbound.anytls import AnyTLSVerifier
-from outbound.base import proxy_exists, register, verify
-from outbound.builtin import DirectVerifier, DnsVerifier, RejectVerifier, RematchVerifier
-from outbound.common import QuotedStr, endpoint_key, quoted_scalar
-from outbound.hysteria import Hysteria2Verifier, HysteriaVerifier
-from outbound.http import HttpVerifier, Socks5Verifier
-from outbound.mieru import MieruVerifier
-from outbound.overlay import EasyTierVerifier, TailscaleVerifier, ZeroTierVerifier
-from outbound.quic import ShadowQuicVerifier, TuicVerifier
-from outbound.shadowsocks import ShadowsocksRVerifier, ShadowsocksVerifier
-from outbound.snell import SnellVerifier
-from outbound.ssh import SshVerifier
-from outbound.sudoku import SudokuVerifier
-from outbound.trojan import TrojanVerifier
-from outbound.tunnel import GostRelayVerifier, TrustTunnelVerifier
-from outbound.vless import VlessVerifier
-from outbound.vmess import VmessVerifier
-from outbound.vpn import MasqueVerifier, OpenVPNVerifier, WireGuardVerifier
+from .anytls import AnyTLSVerifier
+from .base import proxy_exists, register, verify
+from .builtin import DirectVerifier, DnsVerifier, RejectVerifier, RematchVerifier
+from .common import QuotedStr, endpoint_key, quoted_scalar
+from .hysteria import Hysteria2Verifier, HysteriaVerifier
+from .http import HttpVerifier, Socks5Verifier
+from .mieru import MieruVerifier
+from .overlay import EasyTierVerifier, TailscaleVerifier, ZeroTierVerifier
+from .quic import ShadowQuicVerifier, TuicVerifier
+from .shadowsocks import ShadowsocksRVerifier, ShadowsocksVerifier
+from .snell import SnellVerifier
+from .ssh import SshVerifier
+from .sudoku import SudokuVerifier
+from .trojan import TrojanVerifier
+from .tunnel import GostRelayVerifier, TrustTunnelVerifier
+from .vless import VlessVerifier
+from .vmess import VmessVerifier
+from .vpn import MasqueVerifier, OpenVPNVerifier, WireGuardVerifier
 
 register(
     ShadowsocksVerifier(),

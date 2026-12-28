@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import (
+from .base import OutboundVerifier, VerifyContext
+from .common import (
     ensure_bool,
-    ensure_number,
+    ensure_integer,
     ensure_str,
     parse_port_ranges,
     verify_bbr_profile,
@@ -36,12 +36,12 @@ class HysteriaVerifier(OutboundVerifier):
         if "ports" in item and not parse_port_ranges(item.get("ports")):
             return False
         for field in ("recv_window_conn", "recv-window-conn", "recv_window", "recv-window"):
-            if not ensure_number(item, field):
+            if not ensure_integer(item, field):
                 return False
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:
-        return "auth-str" if "auth-str" in item else "auth_str"
+        return "auth-str" if wrap(item.get("auth-str", "")) else "auth_str"
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
         field = self.auth_field(item)

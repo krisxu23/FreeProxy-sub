@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 import os
-import random
 import subprocess
 import time
+import uuid
 
 import utils
 import workflow
@@ -16,6 +16,22 @@ from workflow import TaskConfig, exists
 
 import clash
 import subconverter
+
+
+def _register_push_targets(
+    grouped: dict[str, list[int]],
+    groups: dict[str, GroupConfig],
+    push_names: list[str],
+    taskid: int,
+    site_name: str,
+) -> None:
+    for push_name in push_names or []:
+        if push_name not in groups:
+            logger.error(f"cannot found push config, name=[{push_name}]\tsite=[{site_name}]")
+            continue
+        targets = grouped.setdefault(push_name, [])
+        if taskid not in targets:
+            targets.append(taskid)
 
 
 def assign_sites(
@@ -50,8 +66,6 @@ def assign_sites(
         if not source:
             source = Origin.TEMPORARY.name if not domain else Origin.OWNED.name
         site.origin = source
-        if source != Origin.TEMPORARY.name:
-            site.errors = max(site.errors, 0) + 1
         if name:
             site.name = name.rsplit("-", maxsplit=1)[0]
 
@@ -59,10 +73,9 @@ def assign_sites(
             continue
 
         if site.nodes.uris or site.nodes.proxies:
-            globalid += 1
             task = TaskConfig(
                 name=name,
-                taskid=globalid,
+                taskid=0,
                 domain=domain,
                 nodes=NodeInput(
                     subscribe=list(subscribe),
@@ -91,23 +104,24 @@ def assign_sites(
                 invite_code=site.invite_code,
                 api_prefix=site.api_prefix,
             )
-            if not exists(tasks=tasks, task=task):
-                tasks.append(task)
-                for push_name in site.push_to:
-                    grouped.setdefault(push_name, []).append(globalid)
+            existing = workflow.find_existing(tasks=tasks, task=task)
+            if existing is not None:
+                workflow.exists(tasks=tasks, task=task)
+                _register_push_targets(grouped, groups, site.push_to, existing.taskid, name)
+                continue
+            globalid += 1
+            task.taskid = globalid
+            tasks.append(task)
+            _register_push_targets(grouped, groups, site.push_to, globalid, name)
             continue
 
+        jobs = site.renew.jobs(coupon=site.coupon, api_prefix=site.api_prefix) if site.renew else []
         for index in range(count):
-            globalid += 1
             sub = subscribe[index] if index < len(subscribe) else ""
-            renew = None
-            if site.renew:
-                jobs = site.renew.jobs(coupon=site.coupon, api_prefix=site.api_prefix)
-                if index < len(jobs):
-                    renew = jobs[index]
+            renew = jobs[index] if index < len(jobs) else None
             task = TaskConfig(
                 name=name,
-                taskid=globalid,
+                taskid=0,
                 domain=domain,
                 nodes=NodeInput(subscribe=sub),
                 index=-1 if count == 1 else index + 1,
@@ -128,14 +142,15 @@ def assign_sites(
                 invite_code=site.invite_code,
                 api_prefix=site.api_prefix,
             )
-            if exists(tasks=tasks, task=task):
+            existing = workflow.find_existing(tasks=tasks, task=task)
+            if existing is not None:
+                workflow.exists(tasks=tasks, task=task)
+                _register_push_targets(grouped, groups, site.push_to, existing.taskid, name)
                 continue
+            globalid += 1
+            task.taskid = globalid
             tasks.append(task)
-            for push_name in site.push_to:
-                if push_name not in groups:
-                    logger.error(f"cannot found push config, name=[{push_name}]\tsite=[{name}]")
-                    continue
-                grouped.setdefault(push_name, []).append(globalid)
+            _register_push_targets(grouped, groups, site.push_to, globalid, name)
 
     return tasks, grouped
 
@@ -158,6 +173,7 @@ def execute_tasks(
         num_threads=num_threads,
         show_progress=True,
         description="Register/Fetch",
+        default=(-1, []),
     )
 
 
@@ -177,40 +193,82 @@ def check_alive_proxies(
     if not proxies:
         return []
 
-    proxies = clash.generate_config(workspace, proxies, filename)
+    controller_port = clash.allocate_port()
+    mixed_port = clash.allocate_port()
+    while mixed_port == controller_port:
+        mixed_port = clash.allocate_port()
+    controller = f"127.0.0.1:{controller_port}"
+    proxies = clash.generate_config(workspace, proxies, filename, controller=controller, mixed_port=mixed_port)
     if skip:
-        return proxies
+        return [
+            {k: v for k, v in item.items() if k not in ("sub", "liveness", "_source_sub")}
+            for item in proxies
+            if isinstance(item, dict)
+        ]
 
     checks, nochecks = workflow.liveness_fillter(proxies=proxies)
     if not checks:
         return nochecks
 
     binpath = os.path.join(workspace, clash_bin)
-    utils.chmod(binpath)
-    logger.info(f"startup clash now, workspace: {workspace}, config: {filename}")
-    process = subprocess.Popen([binpath, "-d", workspace, "-f", os.path.join(workspace, filename)])
-    logger.info(f"clash start success, begin check proxies, group: {group}\tcount: {len(checks)}")
-    time.sleep(random.randint(5, 8))
-    params = [
-        [item, clash.EXTERNAL_CONTROLLER, timeout, test_url, delay, False] for item in checks if isinstance(item, dict)
-    ]
-    masks = utils.multi_thread_run(func=clash.check, tasks=params, num_threads=num_threads, show_progress=display)
     try:
-        process.terminate()
-        process.wait(timeout=5)
-    except Exception:
-        try:
-            process.kill()
-            process.wait(timeout=3)
-        except Exception:
-            logger.error(f"terminate clash process error, group: {group}")
+        utils.chmod(binpath)
+    except Exception as e:
+        logger.error(f"cannot prepare clash binary, workspace: {workspace}, error: {e}")
+        return nochecks
 
-    availables = [checks[i] for i in range(len(checks)) if masks[i]]
-    nochecks.extend(availables)
-    logger.info(
-        f"proxies check finished, total: {len(checks)}, alive: {len(availables)}, dead: {len(checks) - len(availables)}"
+    logger.info(f"startup clash now, workspace: {workspace}, config: {filename}, controller: {controller}")
+    process = subprocess.Popen(
+        [binpath, "-d", workspace, "-f", os.path.join(workspace, filename)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
-    return nochecks
+    try:
+        ready = False
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            if process.poll() is not None:
+                break
+            if utils.http_get(
+                url=f"http://{controller}/version",
+                retry=1,
+                timeout=1,
+                allow_local_controller=True,
+            ):
+                ready = True
+                break
+            time.sleep(0.5)
+        if not ready:
+            logger.error(f"clash controller not ready, workspace: {workspace}, controller: {controller}")
+            return nochecks
+
+        logger.info(f"clash start success, begin check proxies, group: {group}\tcount: {len(checks)}")
+        params = [
+            [item, controller, timeout, test_url, delay, False] for item in checks if isinstance(item, dict)
+        ]
+        masks = utils.multi_thread_run(
+            func=clash.check,
+            tasks=params,
+            num_threads=num_threads,
+            show_progress=display,
+            default=False,
+        )
+        availables = [checks[i] for i in range(len(checks)) if masks[i]]
+        nochecks.extend(availables)
+        logger.info(
+            f"proxies check finished, total: {len(checks)}, alive: {len(availables)}, dead: {len(checks) - len(availables)}"
+        )
+        return nochecks
+    finally:
+        try:
+            process.terminate()
+            process.wait(timeout=5)
+        except Exception:
+            try:
+                process.kill()
+                process.wait(timeout=3)
+            except Exception:
+                logger.error(f"terminate clash process error, group: {group}")
 
 
 def convert_proxies(
@@ -225,32 +283,62 @@ def convert_proxies(
     list_only: bool = True,
     ignore_exclude: bool = False,
 ) -> str:
-    filepath = os.path.join(workspace, source_file)
-    with open(filepath, "w+", encoding="utf8") as handle:
-        yaml.add_representer(clash.QuotedStr, clash.quoted_scalar)
-        yaml.dump({"proxies": proxies}, handle, allow_unicode=True)
-
-    generate_conf = os.path.join(workspace, "generate.ini")
-    if os.path.exists(generate_conf) and os.path.isfile(generate_conf):
-        os.remove(generate_conf)
-
-    success = subconverter.generate_conf(
-        filepath=generate_conf,
-        name=artifact,
-        source=source_file,
-        dest=dest_file,
-        target=target,
-        emoji=emoji,
-        list_only=list_only,
-        ignore_exclude=ignore_exclude,
-    )
-    if not success:
+    if not subconverter._is_safe_relative_path(source_file) or not subconverter._is_safe_relative_path(dest_file):
+        logger.error(f"rejected unsafe convert path, source: {source_file!r}, dest: {dest_file!r}")
         return ""
-    if not subconverter.convert(binname=subconverter_bin, artifact=artifact):
-        return ""
+    workspace_root = os.path.realpath(workspace)
+    filepath = os.path.realpath(os.path.join(workspace_root, source_file))
+    generate_conf = os.path.realpath(os.path.join(workspace_root, "generate.ini"))
+    converted = os.path.realpath(os.path.join(workspace_root, dest_file))
+    try:
+        for path in (filepath, generate_conf, converted):
+            if os.path.commonpath([workspace_root, path]) != workspace_root:
+                logger.error(f"rejected convert path escaping workspace: {path}")
+                return ""
+        os.makedirs(workspace_root, exist_ok=True)
+        tmp = f"{filepath}.tmp.{os.getpid()}.{uuid.uuid4().hex[:8]}"
+        try:
+            with open(tmp, "w", encoding="utf8") as handle:
+                yaml.add_representer(clash.QuotedStr, clash.quoted_scalar)
+                yaml.dump({"proxies": proxies}, handle, allow_unicode=True)
+            os.replace(tmp, filepath)
+        finally:
+            if os.path.exists(tmp):
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
 
-    converted = os.path.join(workspace, dest_file)
-    if not os.path.exists(converted) or not os.path.isfile(converted):
-        return ""
-    with open(converted, "r", encoding="utf8") as handle:
-        return handle.read()
+        if os.path.exists(generate_conf) and os.path.isfile(generate_conf):
+            os.remove(generate_conf)
+
+        success = subconverter.generate_conf(
+            filepath=generate_conf,
+            name=artifact,
+            source=source_file,
+            dest=dest_file,
+            target=target,
+            emoji=emoji,
+            list_only=list_only,
+            ignore_exclude=ignore_exclude,
+        )
+        if not success:
+            return ""
+        if not subconverter.convert(binname=subconverter_bin, artifact=artifact):
+            return ""
+
+        if not os.path.exists(converted) or not os.path.isfile(converted):
+            return ""
+        try:
+            with open(converted, "r", encoding="utf8") as handle:
+                return handle.read()
+        except OSError as e:
+            logger.error(f"cannot read converted file, artifact: {artifact}, error: {e}")
+            return ""
+    finally:
+        for path in (filepath, generate_conf, converted):
+            if os.path.exists(path) and os.path.isfile(path):
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass

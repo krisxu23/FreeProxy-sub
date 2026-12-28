@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import wrap
+from .base import OutboundVerifier, VerifyContext
+from .common import wrap
 
 OPENVPN_PROTOS = ("", "udp", "tcp")
 OPENVPN_CIPHERS = (
@@ -44,7 +44,10 @@ class WireGuardVerifier(OutboundVerifier):
                     return False
                 if not wrap(peer.get("public-key", "")):
                     return False
-                if "allowed-ips" not in peer:
+                allowed_ips = peer.get("allowed-ips")
+                if not isinstance(allowed_ips, list) or not allowed_ips:
+                    return False
+                if not all(isinstance(ip, str) and ip.strip() for ip in allowed_ips):
                     return False
             return True
         return bool(wrap(item.get("public-key", "")))
@@ -53,7 +56,18 @@ class WireGuardVerifier(OutboundVerifier):
         return None
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
-        return (self.type_name, item.get("private-key", ""), item.get("public-key", ""))
+        peers = item.get("peers")
+        peer_key: tuple[object, ...] = ()
+        if isinstance(peers, list):
+            normalized = []
+            for peer in peers:
+                if not isinstance(peer, dict):
+                    continue
+                allowed = peer.get("allowed-ips")
+                allowed_key = tuple(str(ip) for ip in allowed) if isinstance(allowed, list) else str(allowed or "")
+                normalized.append((str(peer.get("public-key", "")), allowed_key))
+            peer_key = tuple(sorted(normalized))
+        return (self.type_name, item.get("private-key", ""), item.get("public-key", ""), peer_key)
 
 
 class OpenVPNVerifier(OutboundVerifier):
@@ -63,14 +77,26 @@ class OpenVPNVerifier(OutboundVerifier):
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
         if not wrap(item.get("ca", "")):
             return False
-        if "proto" in item and wrap(item.get("proto", "")).lower() not in OPENVPN_PROTOS:
-            return False
-        if "cipher" in item and wrap(item.get("cipher", "")).upper() not in OPENVPN_CIPHERS_UPPER:
-            return False
-        if "auth" in item and wrap(item.get("auth", "")).upper() not in OPENVPN_AUTH:
-            return False
-        if "comp-lzo" in item and wrap(item.get("comp-lzo", "")) not in OPENVPN_COMP:
-            return False
+        if "proto" in item:
+            proto = wrap(item.get("proto", "")).lower()
+            if proto not in OPENVPN_PROTOS:
+                return False
+            item["proto"] = proto
+        if "cipher" in item:
+            cipher = wrap(item.get("cipher", "")).upper()
+            if cipher not in OPENVPN_CIPHERS_UPPER:
+                return False
+            item["cipher"] = cipher
+        if "auth" in item:
+            auth = wrap(item.get("auth", "")).upper()
+            if auth not in OPENVPN_AUTH:
+                return False
+            item["auth"] = auth
+        if "comp-lzo" in item:
+            comp_lzo = wrap(item.get("comp-lzo", "")).lower()
+            if comp_lzo not in OPENVPN_COMP:
+                return False
+            item["comp-lzo"] = comp_lzo
 
         has_user = bool(wrap(item.get("username", "")) and wrap(item.get("password", "")))
         has_cert = bool(wrap(item.get("cert", "")) and wrap(item.get("key", "")))
@@ -107,4 +133,15 @@ class MasqueVerifier(OutboundVerifier):
         return None
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
-        return (self.type_name, item.get("private-key", ""), item.get("public-key", ""))
+        peers = item.get("peers")
+        peer_key: tuple[object, ...] = ()
+        if isinstance(peers, list):
+            normalized = []
+            for peer in peers:
+                if not isinstance(peer, dict):
+                    continue
+                allowed = peer.get("allowed-ips")
+                allowed_key = tuple(str(ip) for ip in allowed) if isinstance(allowed, list) else str(allowed or "")
+                normalized.append((str(peer.get("public-key", "")), allowed_key))
+            peer_key = tuple(sorted(normalized))
+        return (self.type_name, item.get("private-key", ""), item.get("public-key", ""), peer_key)

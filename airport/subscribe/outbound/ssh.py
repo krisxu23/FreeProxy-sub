@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import quote_numeric_fields, wrap
+from .base import OutboundVerifier, VerifyContext
+from .common import quote_numeric_fields, wrap
 
 
 class SshVerifier(OutboundVerifier):

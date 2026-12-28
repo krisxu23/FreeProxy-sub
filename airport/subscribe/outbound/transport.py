@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import utils
-from outbound.common import wrap
+from .common import wrap
 
 # mihomo ParseRange uses strconv.Atoi
 XHTTP_RANGE_MAX = 2**63 - 1
@@ -154,12 +154,17 @@ def verify_ws_opts(item: dict[str, object], network: str) -> bool:
         return False
 
     ws_opts = item.get("ws-opts", {})
-    if not ws_opts or type(ws_opts) != dict:
+    if type(ws_opts) != dict:
         return False
     if "path" in ws_opts and type(ws_opts["path"]) != str:
         return False
-    if "headers" in ws_opts and type(ws_opts["headers"]) != dict:
-        return False
+    if "headers" in ws_opts:
+        headers = ws_opts.get("headers")
+        if type(headers) != dict:
+            return False
+        for key, value in headers.items():
+            if not isinstance(key, str) or not isinstance(value, str):
+                return False
     return True
 
 
@@ -170,7 +175,7 @@ def verify_grpc_opts(item: dict[str, object], network: str) -> bool:
         return False
 
     grpc_opts = item.get("grpc-opts", {})
-    if not grpc_opts or type(grpc_opts) != dict:
+    if type(grpc_opts) != dict:
         return False
     if "grpc-service-name" in grpc_opts and type(grpc_opts["grpc-service-name"]) != str:
         return False
@@ -184,10 +189,12 @@ def verify_http_opts(item: dict[str, object], network: str) -> bool:
         return False
 
     http_opts = item.get("http-opts", {})
-    if not http_opts or type(http_opts) != dict:
+    if type(http_opts) != dict:
         return False
-    if "path" in http_opts and type(http_opts["path"]) != list:
-        return False
+    if "path" in http_opts:
+        path = http_opts.get("path")
+        if type(path) != list or not all(isinstance(part, str) for part in path):
+            return False
     if "headers" in http_opts:
         headers = http_opts.get("headers", {})
         if not isinstance(headers, dict):
@@ -195,7 +202,7 @@ def verify_http_opts(item: dict[str, object], network: str) -> bool:
         for key, value in headers.items():
             if not isinstance(key, str):
                 return False
-            if key.lower() == "host" and not isinstance(value, list):
+            if not isinstance(value, list) or not all(isinstance(part, str) for part in value):
                 return False
     return True
 
@@ -207,9 +214,13 @@ def verify_h2_opts(item: dict[str, object], network: str) -> bool:
         return False
 
     h2_opts = item.get("h2-opts", {})
-    if not h2_opts or type(h2_opts) != dict:
+    if type(h2_opts) != dict:
         return False
-    if "host" in h2_opts and type(h2_opts["host"]) != list:
+    if "host" in h2_opts:
+        host = h2_opts.get("host")
+        if type(host) != list or not all(isinstance(part, str) for part in host):
+            return False
+    if "path" in h2_opts and type(h2_opts["path"]) != str:
         return False
     return True
 
@@ -224,9 +235,13 @@ def verify_mkcp_opts(item: dict[str, object], network: str) -> bool:
     if type(mkcp_opts) != dict:
         return False
     if "header" in mkcp_opts:
-        header = wrap(mkcp_opts.get("header", ""))
-        if header not in MKCP_HEADERS:
-            return False
+        if mkcp_opts.get("header") is None:
+            mkcp_opts.pop("header", None)
+        else:
+            header = wrap(mkcp_opts.get("header", ""))
+            if header not in MKCP_HEADERS:
+                return False
+            mkcp_opts["header"] = header
     return True
 
 
@@ -237,7 +252,7 @@ def verify_mekya_opts(item: dict[str, object], network: str) -> bool:
         return False
 
     mekya_opts = item.get("mekya-opts", {})
-    if not mekya_opts or type(mekya_opts) != dict:
+    if type(mekya_opts) != dict:
         return False
     if "url" in mekya_opts and type(mekya_opts["url"]) != str:
         return False
@@ -253,7 +268,7 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
         return False
 
     xhttp_opts = item.get("xhttp-opts", {})
-    if not xhttp_opts or type(xhttp_opts) != dict:
+    if type(xhttp_opts) != dict:
         return False
     if "path" in xhttp_opts and type(xhttp_opts["path"]) != str:
         return False
@@ -262,10 +277,24 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
 
     if "mode" in xhttp_opts:
         xhttp_mode = wrap(xhttp_opts.get("mode", ""))
-        if xhttp_mode and xhttp_mode not in XHTTP_MODES:
+        if not xhttp_mode:
+            xhttp_opts.pop("mode", None)
+        elif xhttp_mode not in XHTTP_MODES:
             return False
-    if "headers" in xhttp_opts and type(xhttp_opts["headers"]) != dict:
-        return False
+        else:
+            xhttp_opts["mode"] = xhttp_mode
+    if "headers" in xhttp_opts:
+        headers = xhttp_opts.get("headers")
+        if type(headers) != dict:
+            return False
+        for key, value in headers.items():
+            if not isinstance(key, str):
+                return False
+            if isinstance(value, str):
+                continue
+            if isinstance(value, list) and all(isinstance(part, str) for part in value):
+                continue
+            return False
 
     for key in XHTTP_RANGE_FIELDS:
         min_positive = key == "session-length"

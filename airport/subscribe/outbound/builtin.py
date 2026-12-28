@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import ensure_str
+from .base import OutboundVerifier, VerifyContext
+from .common import wrap
 
 
 class _BuiltinVerifier(OutboundVerifier):
@@ -37,4 +37,7 @@ class RematchVerifier(_BuiltinVerifier):
     type_name = "rematch"
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
-        return ensure_str(item, "target-rematch-name") and ensure_str(item, "target-sub-rule")
+        for key in ("target-rematch-name", "target-sub-rule"):
+            if key in item and not isinstance(item.get(key), str):
+                return False
+        return bool(wrap(item.get("target-rematch-name", "")) or wrap(item.get("target-sub-rule", "")))

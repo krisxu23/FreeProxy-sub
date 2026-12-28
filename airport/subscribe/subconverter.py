@@ -16,6 +16,7 @@ PATH = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 
 FILE_LOCK = Lock()
 CONVERT_LOCK = Lock()
+CONVERT_TARGET_SET = frozenset(CONVERT_TARGETS)
 
 
 def _is_safe_relative_path(value: str) -> bool:
@@ -35,7 +36,7 @@ def _is_safe_relative_path(value: str) -> bool:
 def get_filename(target: str) -> str:
     target = utils.trim(target).lower()
 
-    if target not in set(CONVERT_TARGETS):
+    if target not in CONVERT_TARGET_SET:
         return ""
 
     if "clash" in target:
@@ -60,7 +61,7 @@ def generate_conf(
     emoji: bool = True,
     list_only: bool = True,
     ignore_exclude: bool = True,
-) -> None:
+) -> bool:
     if not filepath or not name or not source or not dest or not target:
         logger.error("invalidate arguments, so cannot execute subconverter")
         return False
@@ -100,7 +101,7 @@ def generate_conf(
 
             array = words[1].strip().split("=", maxsplit=1)
             if len(array) == 2 and utils.is_number(array[1]):
-                version = int(array[1])
+                version = int(float(array[1]))
 
         if goal == "surge":
             version = max(4, version or 5)
@@ -139,7 +140,8 @@ def generate_conf(
             FILE_LOCK.release()
 
         return True
-    except:
+    except Exception as e:
+        logger.error(f"generate subconverter config failed: {e}")
         return False
 
 
@@ -153,15 +155,22 @@ def convert(binname: str, artifact: str = "") -> bool:
     if os.path.dirname(binpath) != base_dir:
         logger.error(f"rejected subconverter binary outside base dir: {binname!r}")
         return False
-    utils.chmod(binpath)
-    args = [binpath, "-g"]
-    if artifact is not None and "" != artifact:
-        args.append("--artifact")
-        args.append(artifact)
+    if not os.path.isfile(binpath):
+        logger.error(f"subconverter binary not found: {binpath}")
+        return False
+    try:
+        utils.chmod(binpath)
+        args = [binpath, "-g"]
+        if artifact is not None and "" != artifact:
+            args.append("--artifact")
+            args.append(artifact)
 
-    with CONVERT_LOCK:
-        success, _ = utils.cmd(args)
-    return success
+        with CONVERT_LOCK:
+            success, _ = utils.cmd(args, timeout=60)
+        return success
+    except Exception as e:
+        logger.error(f"subconverter execution failed, binary: {binpath}, error: {e}")
+        return False
 
 
 def getpath() -> str:

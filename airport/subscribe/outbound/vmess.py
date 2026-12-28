@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import utils
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.tls import verify_reality_opts
-from outbound.transport import (
+from .base import OutboundVerifier, VerifyContext
+from .tls import verify_reality_opts
+from .transport import (
     normalize_httpupgrade,
     verify_grpc_opts,
     verify_h2_opts,
@@ -37,17 +37,37 @@ class VmessVerifier(OutboundVerifier):
                     network = value
                     break
             else:
-                network = "tcp" if ctx.is_mihomo else "ws"
+                network = "tcp"
+            item["network"] = network
 
-        allowed = VMESS_NETWORKS if ctx.is_mihomo else ("ws", "h2", "http", "grpc")
+        allowed = VMESS_NETWORKS if ctx.is_mihomo else ("tcp", "ws", "h2", "http", "grpc")
         if network not in allowed:
             return False
 
         ciphers = VMESS_CIPHERS + ["zero"] if ctx.is_mihomo else VMESS_CIPHERS
         if item.get("cipher") not in ciphers:
             return False
-        if "alterId" not in item or not utils.is_number(item["alterId"]):
+        if "alterId" not in item:
             return False
+        alter_id = item.get("alterId")
+        if isinstance(alter_id, bool):
+            return False
+        if isinstance(alter_id, int):
+            value = alter_id
+        elif isinstance(alter_id, float):
+            if not alter_id.is_integer():
+                return False
+            value = int(alter_id)
+        elif isinstance(alter_id, str):
+            text = alter_id.strip()
+            if not text or not text.isdigit():
+                return False
+            value = int(text)
+        else:
+            return False
+        if value < 0:
+            return False
+        item["alterId"] = value
 
         if not verify_h2_opts(item, network):
             return False
@@ -56,8 +76,6 @@ class VmessVerifier(OutboundVerifier):
         if not verify_ws_opts(item, network):
             return False
         if "grpc-opts" in item:
-            if not ctx.is_mihomo:
-                return False
             if not verify_grpc_opts(item, network):
                 return False
         if ctx.is_mihomo:
@@ -67,6 +85,10 @@ class VmessVerifier(OutboundVerifier):
                 return False
             if not verify_reality_opts(item):
                 return False
+        else:
+            item.pop("reality-opts", None)
+            item.pop("mkcp-opts", None)
+            item.pop("mekya-opts", None)
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:

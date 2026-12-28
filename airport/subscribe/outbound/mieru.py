@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import parse_port_ranges, quote_numeric_fields, wrap
+from .base import OutboundVerifier, VerifyContext
+from .common import parse_port_ranges, quote_numeric_fields, wrap
 
 MIERU_TRANSPORTS = ("TCP", "UDP")
 MIERU_MULTIPLEXING = (
@@ -35,6 +35,8 @@ class MieruVerifier(OutboundVerifier):
         transport = wrap(item.get("transport", "TCP")).upper() or "TCP"
         if transport not in MIERU_TRANSPORTS:
             return False
+        if "transport" in item:
+            item["transport"] = transport
         if "multiplexing" in item and wrap(item.get("multiplexing", "")) not in MIERU_MULTIPLEXING:
             return False
         if "handshake-mode" in item and wrap(item.get("handshake-mode", "")) not in MIERU_HANDSHAKE:
