@@ -72,30 +72,24 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 ⚡167.3M
-  server: 141.164.34.105
-  port: 19999
+- name: 🇰🇷 韩国 (South Korea) 01 ⚡191.7M
+  server: 158.247.225.206
+  port: 1270
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇰🇷 韩国 (South Korea) 02 ⚡138.6M
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇰🇷 韩国 (South Korea) 02 ⚡125.6M
   server: 158.247.197.93
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇰🇷 韩国 (South Korea) 03 ⚡42.0M
-  server: 193.122.106.29
-  port: 20000
-  udp: true
-  type: hysteria2
-  password: C0DD7bgChaltqnh/T2az6ijM
-  sni: hy2-kr.whuiy.xyz
-  skip-cert-verify: false
-  obfs: salamander
-  obfs-password: C0DD7bgChaltqnh/T2az6ijM
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -150,9 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 ⚡167.3M
-  - 🇰🇷 韩国 (South Korea) 02 ⚡138.6M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡42.0M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡191.7M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡125.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,9 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 ⚡167.3M
-  - 🇰🇷 韩国 (South Korea) 02 ⚡138.6M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡42.0M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡191.7M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡125.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,9 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 ⚡167.3M
-  - 🇰🇷 韩国 (South Korea) 02 ⚡138.6M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡42.0M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡191.7M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡125.6M
 rule-providers:
   private:
     type: http

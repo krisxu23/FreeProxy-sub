@@ -72,35 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇷 法国 (France) 01 (机场) ⚡245.3M
-  server: 46.105.222.156
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 02 (机场) ⚡241.1M
-  server: 46.105.222.154
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 03 (机场) ⚡232.7M
-  server: 57.128.126.34
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 04 (机场) ⚡195.9M R45
-  server: 79.127.134.247
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 05 (机场) ⚡156.3M
+- name: 🇫🇷 法国 (France) 01 (机场) ⚡273.2M
   server: 46.105.222.157
   port: 1270
   udp: true
@@ -111,21 +83,42 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 06 (机场) ⚡151.7M
-  server: 46.105.222.157
+- name: 🇫🇷 法国 (France) 02 (机场) ⚡245.7M
+  server: 46.105.222.154
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 07 (机场) ⚡106.8M
+- name: 🇫🇷 法国 (France) 03 (机场) ⚡186.9M R45
+  server: 79.127.134.247
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 04 (机场) ⚡156.1M
   server: 162.19.82.57
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 08 (机场) ⚡106.1M
+- name: 🇫🇷 法国 (France) 05 (机场) ⚡146.6M
+  server: 46.105.222.156
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 06 (机场) ⚡145.2M
+  server: 46.105.222.157
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 07 (机场) ⚡108.7M
   server: 185.194.217.195
   port: 443
   udp: true
@@ -138,6 +131,31 @@ proxies:
     short-id: 3d22da55714fbd22
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇫🇷 法国 (France) 08 (机场) ⚡64.6M
+  server: 46.105.222.155
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 09 (机场) ⚡62.9M
+  server: 79.137.99.183
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 10 (机场) ⚡32.4M
+  server: 57.128.126.34
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -192,14 +210,16 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇷 法国 (France) 01 (机场) ⚡245.3M
-  - 🇫🇷 法国 (France) 02 (机场) ⚡241.1M
-  - 🇫🇷 法国 (France) 03 (机场) ⚡232.7M
-  - 🇫🇷 法国 (France) 04 (机场) ⚡195.9M R45
-  - 🇫🇷 法国 (France) 05 (机场) ⚡156.3M
-  - 🇫🇷 法国 (France) 06 (机场) ⚡151.7M
-  - 🇫🇷 法国 (France) 07 (机场) ⚡106.8M
-  - 🇫🇷 法国 (France) 08 (机场) ⚡106.1M
+  - 🇫🇷 法国 (France) 01 (机场) ⚡273.2M
+  - 🇫🇷 法国 (France) 02 (机场) ⚡245.7M
+  - 🇫🇷 法国 (France) 03 (机场) ⚡186.9M R45
+  - 🇫🇷 法国 (France) 04 (机场) ⚡156.1M
+  - 🇫🇷 法国 (France) 05 (机场) ⚡146.6M
+  - 🇫🇷 法国 (France) 06 (机场) ⚡145.2M
+  - 🇫🇷 法国 (France) 07 (机场) ⚡108.7M
+  - 🇫🇷 法国 (France) 08 (机场) ⚡64.6M
+  - 🇫🇷 法国 (France) 09 (机场) ⚡62.9M
+  - 🇫🇷 法国 (France) 10 (机场) ⚡32.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -299,14 +319,16 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇷 法国 (France) 01 (机场) ⚡245.3M
-  - 🇫🇷 法国 (France) 02 (机场) ⚡241.1M
-  - 🇫🇷 法国 (France) 03 (机场) ⚡232.7M
-  - 🇫🇷 法国 (France) 04 (机场) ⚡195.9M R45
-  - 🇫🇷 法国 (France) 05 (机场) ⚡156.3M
-  - 🇫🇷 法国 (France) 06 (机场) ⚡151.7M
-  - 🇫🇷 法国 (France) 07 (机场) ⚡106.8M
-  - 🇫🇷 法国 (France) 08 (机场) ⚡106.1M
+  - 🇫🇷 法国 (France) 01 (机场) ⚡273.2M
+  - 🇫🇷 法国 (France) 02 (机场) ⚡245.7M
+  - 🇫🇷 法国 (France) 03 (机场) ⚡186.9M R45
+  - 🇫🇷 法国 (France) 04 (机场) ⚡156.1M
+  - 🇫🇷 法国 (France) 05 (机场) ⚡146.6M
+  - 🇫🇷 法国 (France) 06 (机场) ⚡145.2M
+  - 🇫🇷 法国 (France) 07 (机场) ⚡108.7M
+  - 🇫🇷 法国 (France) 08 (机场) ⚡64.6M
+  - 🇫🇷 法国 (France) 09 (机场) ⚡62.9M
+  - 🇫🇷 法国 (France) 10 (机场) ⚡32.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -320,14 +342,16 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇷 法国 (France) 01 (机场) ⚡245.3M
-  - 🇫🇷 法国 (France) 02 (机场) ⚡241.1M
-  - 🇫🇷 法国 (France) 03 (机场) ⚡232.7M
-  - 🇫🇷 法国 (France) 04 (机场) ⚡195.9M R45
-  - 🇫🇷 法国 (France) 05 (机场) ⚡156.3M
-  - 🇫🇷 法国 (France) 06 (机场) ⚡151.7M
-  - 🇫🇷 法国 (France) 07 (机场) ⚡106.8M
-  - 🇫🇷 法国 (France) 08 (机场) ⚡106.1M
+  - 🇫🇷 法国 (France) 01 (机场) ⚡273.2M
+  - 🇫🇷 法国 (France) 02 (机场) ⚡245.7M
+  - 🇫🇷 法国 (France) 03 (机场) ⚡186.9M R45
+  - 🇫🇷 法国 (France) 04 (机场) ⚡156.1M
+  - 🇫🇷 法国 (France) 05 (机场) ⚡146.6M
+  - 🇫🇷 法国 (France) 06 (机场) ⚡145.2M
+  - 🇫🇷 法国 (France) 07 (机场) ⚡108.7M
+  - 🇫🇷 法国 (France) 08 (机场) ⚡64.6M
+  - 🇫🇷 法国 (France) 09 (机场) ⚡62.9M
+  - 🇫🇷 法国 (France) 10 (机场) ⚡32.4M
 rule-providers:
   private:
     type: http

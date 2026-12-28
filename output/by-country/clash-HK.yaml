@@ -72,27 +72,27 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡146.0M R62
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡165.9M R62
   server: 160.236.111.82
   port: 18881
   udp: true
   type: ss
   cipher: 2022-blake3-aes-128-gcm
   password: cOfZJhrUmu+llrZ4wweX6g==
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡87.5M
-  server: 156.226.169.36
-  port: 12753
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡96.1M R48
+  server: freea.glyphara.com
+  port: 30101
   udp: true
-  type: vmess
-  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /adfavvawd
-    headers:
-      Host: hk2.kkgezi.cloudns.be
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡78.3M
+  type: vless
+  uuid: 4244b98b-6a29-4f62-b09e-1ade4d1e1f5d
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: egnl0iFXY3IZYfvHwoNd72sCaULkoFRoL78wQiFwcDU
+    short-id: 176d4445
+  servername: itunes.apple.com
+  client-fingerprint: firefox
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡85.3M
   server: hkat.85s.me
   port: 443
   udp: true
@@ -154,9 +154,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡146.0M R62
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡87.5M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡78.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡165.9M R62
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡96.1M R48
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡85.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -256,9 +256,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡146.0M R62
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡87.5M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡78.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡165.9M R62
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡96.1M R48
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡85.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -272,9 +272,9 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡146.0M R62
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡87.5M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡78.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡165.9M R62
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡96.1M R48
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡85.3M
 rule-providers:
   private:
     type: http

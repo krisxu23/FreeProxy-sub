@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡129.3M
+- name: 🌐 其他地区 (Other) 01 ⚡134.1M
   server: 81.163.22.114
   port: 443
   udp: true
@@ -81,27 +81,63 @@ proxies:
   tls: true
   servername: oecxdhvdfbmwptoldi.fcloudservices.lat
   skip-cert-verify: false
-  client-fingerprint: ios
-- name: 🌐 其他地区 (Other) 02 ⚡129.3M
-  server: 81.163.22.114
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 02 ⚡59.7M
+  server: 48.102.35.157
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 1d1eda2e-0bd7-4478-877b-1c5425c6c4dd
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: yr_opKG6DGTppNDXkk-DhGSYJZXbb9o-caexk2FZO38
+    short-id: 8f3c6e2a1b5d4f09
+  servername: tradingview.com
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 03 ⚡47.1M
+  server: www.hltv.org
   port: 443
   udp: true
   type: vless
-  uuid: 00000000-0000-0001-0000-000000000000
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: ios
-- name: 🌐 其他地区 (Other) 03 ⚡129.3M
-  server: 81.163.22.114
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🌐 其他地区 (Other) 04 ⚡47.1M
+  server: www.hltv.org
   port: 443
   udp: true
   type: vless
-  uuid: 00000000-0000-0001-0000-000000000000
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
   tls: true
-  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  servername: xx.jimobenpao.com
   skip-cert-verify: false
-  client-fingerprint: ios
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: 🌐 其他地区 (Other) 05 ⚡21.1M
+  server: 104.19.34.37
+  port: 443
+  udp: true
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  tls: true
+  servername: xx.jimobenpao.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -156,9 +192,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡129.3M
-  - 🌐 其他地区 (Other) 02 ⚡129.3M
-  - 🌐 其他地区 (Other) 03 ⚡129.3M
+  - 🌐 其他地区 (Other) 01 ⚡134.1M
+  - 🌐 其他地区 (Other) 02 ⚡59.7M
+  - 🌐 其他地区 (Other) 03 ⚡47.1M
+  - 🌐 其他地区 (Other) 04 ⚡47.1M
+  - 🌐 其他地区 (Other) 05 ⚡21.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -258,9 +296,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡129.3M
-  - 🌐 其他地区 (Other) 02 ⚡129.3M
-  - 🌐 其他地区 (Other) 03 ⚡129.3M
+  - 🌐 其他地区 (Other) 01 ⚡134.1M
+  - 🌐 其他地区 (Other) 02 ⚡59.7M
+  - 🌐 其他地区 (Other) 03 ⚡47.1M
+  - 🌐 其他地区 (Other) 04 ⚡47.1M
+  - 🌐 其他地区 (Other) 05 ⚡21.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -274,9 +314,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡129.3M
-  - 🌐 其他地区 (Other) 02 ⚡129.3M
-  - 🌐 其他地区 (Other) 03 ⚡129.3M
+  - 🌐 其他地区 (Other) 01 ⚡134.1M
+  - 🌐 其他地区 (Other) 02 ⚡59.7M
+  - 🌐 其他地区 (Other) 03 ⚡47.1M
+  - 🌐 其他地区 (Other) 04 ⚡47.1M
+  - 🌐 其他地区 (Other) 05 ⚡21.1M
 rule-providers:
   private:
     type: http
