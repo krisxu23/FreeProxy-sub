@@ -72,19 +72,24 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇺 匈牙利 (Hungary) 01 ⚡86.9M R60
-  server: 87.229.35.7
-  port: 52014
+- name: 🇵🇱 波兰 (Poland) 01 ⚡128.9M
+  server: 84.20.4.84
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 02 ⚡85.3M
+  server: 84.20.4.84
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇺 匈牙利 (Hungary) 01 ⚡86.9M R60
+  - 🇵🇱 波兰 (Poland) 01 ⚡128.9M
+  - 🇵🇱 波兰 (Poland) 02 ⚡85.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇭🇺 匈牙利 (Hungary) 01 ⚡86.9M R60
+  - 🇵🇱 波兰 (Poland) 01 ⚡128.9M
+  - 🇵🇱 波兰 (Poland) 02 ⚡85.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇭🇺 匈牙利 (Hungary) 01 ⚡86.9M R60
+  - 🇵🇱 波兰 (Poland) 01 ⚡128.9M
+  - 🇵🇱 波兰 (Poland) 02 ⚡85.3M
 rule-providers:
   private:
     type: http
