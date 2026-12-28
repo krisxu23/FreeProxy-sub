@@ -72,32 +72,26 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡30.0M
-  server: 132.145.80.230
-  port: 80
-  udp: true
-  type: vmess
-  uuid: 5155860e-d07d-46c3-9128-3afbd84626c7
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /cctv13.m3u8
-    headers:
-      Host: k
-- name: 🌐 其他地区 (Other) 02 ⚡29.9M
-  server: 216.167.119.178
-  port: 40410
+- name: 🌐 其他地区 (Other) 01 ⚡124.8M
+  server: 81.163.22.114
+  port: 443
   udp: true
   type: vless
-  uuid: 0ef50eb6-5115-4809-8092-ae42e254aa83
-  flow: xtls-rprx-vision
+  uuid: 00000000-0000-0001-0000-000000000000
   tls: true
-  reality-opts:
-    public-key: wjtEpjV0phpqGgcRiq6B4ReVdJfCxaVW-SHCQVBi4mw
-    short-id: d24288ca
-  servername: explore.amd.com
-  client-fingerprint: firefox
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 02 ⚡124.8M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -152,8 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡30.0M
-  - 🌐 其他地区 (Other) 02 ⚡29.9M
+  - 🌐 其他地区 (Other) 01 ⚡124.8M
+  - 🌐 其他地区 (Other) 02 ⚡124.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,8 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡30.0M
-  - 🌐 其他地区 (Other) 02 ⚡29.9M
+  - 🌐 其他地区 (Other) 01 ⚡124.8M
+  - 🌐 其他地区 (Other) 02 ⚡124.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,8 +262,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡30.0M
-  - 🌐 其他地区 (Other) 02 ⚡29.9M
+  - 🌐 其他地区 (Other) 01 ⚡124.8M
+  - 🌐 其他地区 (Other) 02 ⚡124.8M
 rule-providers:
   private:
     type: http

@@ -72,19 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡70.3M
-  server: 103.225.22.54
-  port: 56780
+- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡3.2M
+  server: 103.41.7.33
+  port: 2298
   udp: true
-  type: vmess
-  uuid: 17e42a50-debe-461d-91ea-0fca3b99fb9f
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /17e42a50-debe-461d-91ea-0fca3b99fb9f-vm
-    headers:
-      Host: www.bing.com
+  type: vless
+  uuid: 47e5a966-f2a3-4dd2-a335-77e581bb3bfe
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: vg3cqgYLLla-tIFMqeLoGn5p4b5POmS4x5sPSBToHE8
+    short-id: ded48887dd6ed070
+  servername: www.apple.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡70.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡3.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +245,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡70.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡3.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +259,7 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡70.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡3.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +269,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡70.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡3.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +283,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡70.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡3.2M
 rule-providers:
   private:
     type: http
