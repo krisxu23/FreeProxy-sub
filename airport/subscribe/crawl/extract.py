@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import re
 import sys
 import urllib.parse
@@ -12,9 +13,18 @@ from crawl.models import ChannelResult, SubItem
 from logger import logger
 from origin import Origin
 
-SUB_REGEX = r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+(?::\d+)?(?:(?:(?:/index.php)?/api/v1/client/subscribe\?token=[a-zA-Z0-9]{16,32})|(?:/link/[a-zA-Z0-9]+\?(?:sub|mu|clash)=\d)|(?:/(?:s|sub)/[a-zA-Z0-9]{32}))|https://jmssub\.net/members/getsub\.php\?service=\d+&id=[a-zA-Z0-9\-]{36}(?:\S+)?"
-EXTRA_REGEX = r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+/sub\?(?:\S+)?target=\S+"
-PROTOCOL_REGEX = r"(?:vmess|trojan|ss|ssr|snell|hysteria2|hy2|vless|hysteria|tuic|anytls)://[a-zA-Z0-9:.?+=@%&#_\-/]{10,}"
+SUB_REGEX = (
+    r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+(?::\d+)?"
+    r"(?:(?:(?:/index.php)?/api/v1/client/subscribe\?token=[A-Za-z0-9]{16,64}(?:[&?#][^\s\"'<>]*)?)"
+    r"|(?:/link/[a-zA-Z0-9]+\?(?:sub|mu|clash)=\d+(?:[&?#][^\s\"'<>]*)?)"
+    r"|(?:/(?:s|sub)/[a-zA-Z0-9]{32}(?:[?#][^\s\"'<>]*)?))"
+    r"|https://jmssub\.net/members/getsub\.php\?service=\d+&id=[a-zA-Z0-9\-]{36}(?:[&?#][^\s\"'<>]*)?"
+)
+EXTRA_REGEX = (
+    r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+"
+    r"/sub\?(?:[^\s\"'<>]*&)?target=[^\s\"'<>]+"
+)
+PROTOCOL_REGEX = r"(?:vmess|trojan|ss|ssr|snell|hysteria2|hy2|vless|hysteria|tuic|anytls)://[^\s\"'<>]{10,}"
 
 
 def _normalize_uri_scheme(uri: str) -> str:
@@ -24,6 +34,18 @@ def _normalize_uri_scheme(uri: str) -> str:
     if not m:
         return s
     return m.group(1).lower() + s[m.end(1):]
+
+
+def _extract_query_urls(url: str) -> list[str]:
+    parsed = urllib.parse.urlparse(url.replace("&amp;", "&"))
+    urls: list[str] = []
+    for part in parsed.query.split("&"):
+        if "=" not in part:
+            continue
+        key, value = part.split("=", 1)
+        if urllib.parse.unquote(key) == "url":
+            urls.append(urllib.parse.unquote(value))
+    return urls
 
 
 def extract_subscribes(
@@ -47,18 +69,11 @@ def extract_subscribes(
     if task.push_to is None:
         task.push_to = push_to
 
+    uris: list[str] = []
     try:
         limits = max(1, limits)
         pattern = f"{SUB_REGEX}|{EXTRA_REGEX}"
-        if include:
-            try:
-                pattern = f"{SUB_REGEX}|{EXTRA_REGEX}{include}" if include.startswith("|") else f"{SUB_REGEX}|{EXTRA_REGEX}|{include}"
-                found = re.findall(pattern, content, flags=re.I)
-            except Exception:
-                logger.error(f"[ExtractError] maybe pattern include exists some problems, include: {include}")
-                found = re.findall(f"{SUB_REGEX}|{EXTRA_REGEX}", content)
-        else:
-            found = re.findall(f"{SUB_REGEX}|{EXTRA_REGEX}", content, flags=re.I)
+        found = re.findall(pattern, content, flags=re.I)
 
         try:
             parts = re.findall(
@@ -75,36 +90,30 @@ def extract_subscribes(
             found.reverse()
 
         seen = []
-        uris = []
         for sub in found:
             items = [sub]
-            if "url=" in sub:
-                query = urllib.parse.urlparse(sub.replace("&amp;", "&")).query
+            urls = _extract_query_urls(sub)
+            if urls:
                 items = []
-                urls = urllib.parse.parse_qs(query).get("url", [])
-                if not urls:
-                    continue
                 for url in urls:
-                    if not utils.isurl(url):
-                        if include_nodes:
-                            uris.extend([x for x in url.split("|") if re.match(PROTOCOL_REGEX, x, flags=re.I)])
-                        continue
-                    items.extend([x for x in url.split("|") if not re.match(EXTRA_REGEX, x, flags=re.I)])
+                    for x in url.split("|"):
+                        if not utils.isurl(x):
+                            if include_nodes and re.match(PROTOCOL_REGEX, x, flags=re.I):
+                                uris.append(_normalize_uri_scheme(x.rstrip(".,;)]}")))
+                            continue
+                        items.append(x)
 
             for link in items:
-                link = re.sub(r"\\/|\/", "/", link, flags=re.I)
+                link = html.unescape(link)
+                link = re.sub(r"\\/|\/", "/", link, flags=re.I).strip().rstrip(".,;)]}")
                 try:
-                    if include and not re.match(
-                        r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+.*",
-                        link,
-                        flags=re.I,
-                    ):
+                    if include and not re.search(include, link, flags=re.I):
                         continue
-                    if exclude and re.search(exclude, link):
+                    if exclude and re.search(exclude, link, flags=re.I):
                         continue
-                except Exception:
+                except Exception as e:
                     logger.error(
-                        f"[ExtractError] maybe pattern include or exclude exists some problems, include: {include}\texclude: {exclude}"
+                        f"[ExtractError] maybe pattern include or exclude exists some problems, include: {include}\texclude: {exclude}, error: {e}"
                     )
 
                 if utils.is_suspicious_url(link):
@@ -129,12 +138,16 @@ def extract_subscribes(
             try:
                 groups = re.findall(PROTOCOL_REGEX, content, flags=re.I)
                 if groups:
-                    uris.extend([_normalize_uri_scheme(x) for x in groups if x])
-            except Exception:
-                logger.error("[ExtractError] failed to extract single proxy")
+                    uris.extend([_normalize_uri_scheme(x.rstrip(".,;)]}")) for x in groups if x])
+            except Exception as e:
+                logger.error(f"[ExtractError] failed to extract single proxy: {e}")
 
         result.nodes = NodeInput(subscribe=seen, uris=list(dict.fromkeys(uris)))
         return result
-    except Exception:
-        logger.error("[ExtractError] extract subscribe error")
-        return ChannelResult()
+    except Exception as e:
+        logger.error(f"[ExtractError] extract subscribe error: {e}")
+        if not result.nodes.subscribe:
+            result.nodes.subscribe = [item.url for item in result.items]
+        if uris and not result.nodes.uris:
+            result.nodes.uris = list(dict.fromkeys(uris))
+        return result

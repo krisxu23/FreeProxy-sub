@@ -35,7 +35,11 @@ class ChannelResult:
         self.nodes.subscribe = list(dict.fromkeys(subs))
         self.nodes.uris = list(dict.fromkeys(self.nodes.uris + other.nodes.uris))
         self.nodes.proxies.extend(other.nodes.proxies)
-        self.items.extend(other.items)
+        existing = {item.url for item in self.items}
+        for item in other.items:
+            if item.url not in existing:
+                self.items.append(item)
+                existing.add(item.url)
         return self
 
     def add_subscribe(
@@ -56,21 +60,22 @@ class ChannelResult:
         if not url:
             return
         task = task or TaskParams()
-        self.items.append(
-            SubItem(
-                url=url,
-                origin=origin,
-                task=task,
-                name=name,
-                ready=ready,
-                persist_only=persist_only,
-                skip_cache=skip_cache,
-                allow_nonstandard=allow_nonstandard,
-                errors=errors,
-                discovered=discovered,
-                debut=debut,
+        if not any(item.url == url for item in self.items):
+            self.items.append(
+                SubItem(
+                    url=url,
+                    origin=origin,
+                    task=task,
+                    name=name,
+                    ready=ready,
+                    persist_only=persist_only,
+                    skip_cache=skip_cache,
+                    allow_nonstandard=allow_nonstandard,
+                    errors=errors,
+                    discovered=discovered,
+                    debut=debut,
+                )
             )
-        )
         current = self.nodes.subscribe_list()
         if url not in current:
             current.append(url)

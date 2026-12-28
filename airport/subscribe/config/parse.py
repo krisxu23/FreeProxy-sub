@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Iterator
 
@@ -110,6 +111,8 @@ class ObjectNode:
         if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
             node.fail("must be a number")
         value = float(node.value)
+        if not math.isfinite(value):
+            node.fail("must be a finite number")
         if minimum is not None and value < minimum:
             node.fail(f"must be >= {minimum}")
         return value
@@ -120,6 +123,7 @@ class ObjectNode:
         default: str | None = None,
         required: bool = False,
         allow_empty: bool = True,
+        trim: bool = True,
     ) -> str | None:
         node = self.field(key)
         if node.absent:
@@ -128,7 +132,7 @@ class ObjectNode:
             return default
         if not isinstance(node.value, str):
             node.fail("must be a string")
-        value = utils.trim(node.value)
+        value = utils.trim(node.value) if trim else node.value
         if not allow_empty and not value:
             node.fail("must not be empty")
         return value

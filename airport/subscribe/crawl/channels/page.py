@@ -42,7 +42,10 @@ class PageChannel(Channel[list[PageJob]]):
 
         jobs = []
         for job in config:
-            if not job.enable or not job.push_to:
+            if not job.enable:
+                continue
+            push_to = job.push_to or (job.task.push_to if job.task and job.task.push_to else [])
+            if not push_to:
                 continue
             for url in job.expand_urls():
                 jobs.append(
@@ -50,7 +53,7 @@ class PageChannel(Channel[list[PageJob]]):
                         url=url,
                         include=job.include,
                         exclude=job.exclude,
-                        push_to=job.push_to,
+                        push_to=push_to,
                         task=job.task,
                         headers=job.headers,
                         origin=job.origin,
@@ -64,7 +67,9 @@ class PageChannel(Channel[list[PageJob]]):
         if not target or not isurl(target):
             logger.error(f"[PageCrawl] cannot crawl from page: {target}")
             return ChannelResult()
-        headers = deepcopy(self.headers) if self.headers else None
+        headers = dict(utils.DEFAULT_HTTP_HEADERS)
+        if self.headers:
+            headers.update(deepcopy(self.headers))
         content = utils.http_get(url=target, headers=headers)
         if not content:
             return ChannelResult()
@@ -82,6 +87,8 @@ class PageChannel(Channel[list[PageJob]]):
     def fetch_many(self, ctx: CrawlContext, urls: list[str] | None = None) -> ChannelResult:
         from crawl.helpers import merge_results
 
+        if isinstance(urls, str):
+            urls = [urls]
         targets = urls if urls is not None else ([self.url] if self.url else [])
         targets = [utils.trim(item) for item in targets if utils.trim(item)]
         if not targets:

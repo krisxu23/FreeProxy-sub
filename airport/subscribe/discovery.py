@@ -207,9 +207,14 @@ def count_telegram_pages(channel: str) -> int:
     content = utils.http_get(url=url)
     cursor = 0
     try:
-        pattern = rf'<link\s+rel="canonical"\s+href="/s/{channel}\?before=(\d+)">'
-        groups = re.findall(pattern, content)
-        cursor = int(groups[0]) if groups else cursor
+        escaped = re.escape(channel)
+        for tag in re.findall(r"<link\b[^>]*>", content, flags=re.I):
+            if not re.search(r'\brel=["\']canonical["\']', tag, flags=re.I):
+                continue
+            match = re.search(rf'\bhref=["\'][^"\']*?/s/{escaped}\?before=(\d+)["\']', tag, flags=re.I)
+            if match:
+                cursor = int(match.group(1))
+                break
     except Exception:
         logger.error(f"[CrawlError] cannot count page num, channel: {channel}")
 
@@ -486,12 +491,12 @@ class TelegramSource(AirportSource):
 
         cursor = count_telegram_pages(self.channel)
         if cursor == 0:
-            return []
+            return [url]
 
-        pages = range(cursor, -1, -20)
-        page_num = min(page_num, len(pages))
+        pages = list(range(cursor, -1, -20))
+        page_num = min(page_num, len(pages) + 1)
         logger.info(f"[TelegramCrawl] starting crawl from telegram, channel: {self.channel}, pages: {page_num}")
-        return [f"{url}?before={item}" for item in pages[:page_num]]
+        return [url] + [f"{url}?before={item}" for item in pages[: page_num - 1]]
 
 
 class HwanzSource(AirportSource):
@@ -739,7 +744,7 @@ class DomainValidator:
             if not url:
                 return False, ""
 
-            requirement = AirPort.get_register_require(domain=url)
+            requirement = AirPort.get_register_require(domain=url, default=False)
             blocked = (
                 requirement.invite
                 or (skip_captcha and requirement.recaptcha)
@@ -856,7 +861,8 @@ class AirportCollector:
 
         available: dict[str, AirportRecord] = {}
         for index, record in enumerate(records):
-            accepted, api_prefix = results[index]
+            result = results[index] if results and index < len(results) else None
+            accepted, api_prefix = result or (False, "")
             if not accepted:
                 continue
             record.api_prefix = api_prefix or ""
