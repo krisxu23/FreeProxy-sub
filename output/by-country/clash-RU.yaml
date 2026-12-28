@@ -72,49 +72,51 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡156.0M R58
-  server: 188.114.96.9
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡152.7M R58
+  server: 188.114.98.5
   port: 443
   udp: true
   type: vless
-  uuid: 2e305ebe-f6e6-4689-b32f-cd04ab5ff541
+  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
   tls: true
-  servername: IdB8ONMVbntuYT5t7t6cEJfw8vLrb.paGEs.DeV
+  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj
+    path: /9ea36182644d0f1f
     headers:
-      Host: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡118.1M R54
-  server: 213.171.26.222
+      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡93.2M R58
+  server: 172.67.71.122
   port: 443
   udp: true
-  type: vless
-  uuid: 09f73cae-b3e5-17f3-8c18-e97e12de5ef0
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: CL-wWKkyNovU5MEYj2PMqeBL1FwVt9K0nNwKRoc9w30
-    short-id: ce4cd8d433634055
-  servername: user-ru24.nfnpx.online
-  client-fingerprint: qq
-- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡88.4M R58
-  server: 172.67.235.78
-  port: 443
-  udp: true
-  type: vless
-  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
-  tls: true
-  servername: web-flow-263808-gw.poryya22o.workers.dev
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /1e0b190b5bbf9d36
+    path: /tr
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡84.6M R58
+  server: russia.com
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr
     headers:
-      Host: web-flow-263808-gw.poryya22o.workers.dev
+      Host: kargar001.pages.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -169,9 +171,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡156.0M R58
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡118.1M R54
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡88.4M R58
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡152.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡93.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡84.6M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,9 +273,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡156.0M R58
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡118.1M R54
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡88.4M R58
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡152.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡93.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡84.6M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -287,9 +289,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡156.0M R58
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡118.1M R54
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡88.4M R58
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡152.7M R58
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡93.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡84.6M R58
 rule-providers:
   private:
     type: http

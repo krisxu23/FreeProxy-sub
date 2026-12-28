@@ -72,33 +72,36 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡206.7M
+- name: 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡212.2M
   server: 149.50.214.4
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 02 (机场) ⚡132.4M R47
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡130.0M R61
+  server: 188.114.99.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 538193f3-8f09-483f-9a0c-4ee2b2af9d0e
+  tls: true
+  servername: abibas.nl.eu.org
+  skip-cert-verify: false
+  client-fingerprint: unsafe
+  network: ws
+  ws-opts:
+    path: /l33tLhx0SFASG4l9FERJ1g
+    headers:
+      Host: abibas.nl.eu.org
+- name: 🇨🇭 瑞士 (Switzerland) 03 (机场) ⚡83.5M R47
   server: 149.50.214.2
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡89.1M R44
-  server: 79.182.72.14
-  port: 443
-  udp: true
-  type: vless
-  uuid: 891f0db1-7a8c-40b5-9c47-39f540e12c64
-  tls: true
-  reality-opts:
-    public-key: ndzG-2RYd6SzaNQwok_pua1ZRvHooxdrXXF7x2cEoWs
-    short-id: ae8143e4b336a2cf
-  servername: db55a1t.ch3.dunmore.icu
-  client-fingerprint: firefox
-- name: 🇨🇭 瑞士 (Switzerland) 04 (机场) ⚡79.3M
+- name: 🇨🇭 瑞士 (Switzerland) 04 (机场) ⚡76.7M
   server: 178.83.226.244
   port: 443
   udp: true
@@ -165,10 +168,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡206.7M
-  - 🇨🇭 瑞士 (Switzerland) 02 (机场) ⚡132.4M R47
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡89.1M R44
-  - 🇨🇭 瑞士 (Switzerland) 04 (机场) ⚡79.3M
+  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡212.2M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡130.0M R61
+  - 🇨🇭 瑞士 (Switzerland) 03 (机场) ⚡83.5M R47
+  - 🇨🇭 瑞士 (Switzerland) 04 (机场) ⚡76.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,10 +271,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡206.7M
-  - 🇨🇭 瑞士 (Switzerland) 02 (机场) ⚡132.4M R47
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡89.1M R44
-  - 🇨🇭 瑞士 (Switzerland) 04 (机场) ⚡79.3M
+  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡212.2M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡130.0M R61
+  - 🇨🇭 瑞士 (Switzerland) 03 (机场) ⚡83.5M R47
+  - 🇨🇭 瑞士 (Switzerland) 04 (机场) ⚡76.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -285,10 +288,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡206.7M
-  - 🇨🇭 瑞士 (Switzerland) 02 (机场) ⚡132.4M R47
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡89.1M R44
-  - 🇨🇭 瑞士 (Switzerland) 04 (机场) ⚡79.3M
+  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡212.2M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡130.0M R61
+  - 🇨🇭 瑞士 (Switzerland) 03 (机场) ⚡83.5M R47
+  - 🇨🇭 瑞士 (Switzerland) 04 (机场) ⚡76.7M
 rule-providers:
   private:
     type: http
