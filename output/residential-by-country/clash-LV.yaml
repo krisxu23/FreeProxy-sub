@@ -72,29 +72,32 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡106.5M
-  server: 168.113.187.116
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡116.5M
+  server: 195.123.213.218
   port: 443
   udp: true
   type: vless
-  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
+  uuid: d59ebc9b-7dbb-4794-a033-c6688b986d70
   flow: xtls-rprx-vision
   tls: true
-  servername: files.vpvi.store
-  skip-cert-verify: false
-  client-fingerprint: firefox
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡93.8M
-  server: 94.228.173.228
+  reality-opts:
+    public-key: yPYdZ8v0Sq9aIWHXPQHzmYPLCCJEc4AHFC5FJrNzKSw
+    short-id: 3893b2c91ed5b2e3
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡66.5M
+  server: 46.28.64.160
   port: 443
   udp: true
   type: vless
-  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
+  uuid: 351955cd-fcd8-437a-85fa-1e8f223aa662
+  flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
-    short-id: ec25ece1e3a2ca63
-  servername: 90ac46t.msk1.safetunn.shop
-  client-fingerprint: firefox
+    public-key: UdORWupnFMb9iXNe961xx4QrCuVwuEg9XCkLOE5eRSg
+    short-id: 532e18d89700dc9b
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -128,6 +131,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -139,6 +144,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -149,8 +155,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡106.5M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡93.8M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡116.5M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡66.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -175,6 +181,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -204,6 +211,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -227,6 +235,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -246,12 +255,38 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡116.5M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡66.5M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡116.5M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡66.5M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡106.5M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡93.8M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡116.5M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡66.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -265,8 +300,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡106.5M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡93.8M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT) ⚡116.5M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡66.5M
 rule-providers:
   private:
     type: http

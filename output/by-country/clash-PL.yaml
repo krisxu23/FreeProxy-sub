@@ -72,13 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡58.9M
-  server: 84.20.4.84
-  port: 19999
+- name: 🇵🇱 波兰 (Poland) 01 ⚡109.0M R68
+  server: 144.31.0.155
+  port: 8443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: 9a4a0918-b2e3-4c95-9b9c-8eae0c518dce
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: i3F_hP7yc9VpcUC2Vn1oAqLyW3hZayGdTybl-VnWdz0
+    short-id: 02827ef87f4a23c0
+  servername: de-edge.global-media-cache.com
+  client-fingerprint: qq
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡58.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡109.0M R68
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡58.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡109.0M R68
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡58.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡109.0M R68
 rule-providers:
   private:
     type: http

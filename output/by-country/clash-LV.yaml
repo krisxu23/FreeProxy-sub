@@ -72,19 +72,29 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡84.9M
-  server: 178.83.226.244
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡123.4M R59
+  server: lv.bloody-vpn.fun
   port: 443
   udp: true
   type: vless
-  uuid: d4094257-3d0f-4fe1-a23d-a96113cfa96b
-  flow: xtls-rprx-vision
+  uuid: 2ac8e704-85c5-4253-9a49-669fa5a102f7
   tls: true
-  reality-opts:
-    public-key: CajLL200YlPsWdKaBGavBf1ZEP57B8DtUxawQ5xMhl0
-    short-id: 076f4dae5c6b5a15
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  servername: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /vpn
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡118.3M R59
+  server: lv.bloody-vpn.fun
+  port: 443
+  udp: true
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  network: grpc
+  grpc-opts:
+    grpc-service-name: reserve
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +149,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡84.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡123.4M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡118.3M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +250,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡84.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡123.4M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡118.3M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +265,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡84.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡123.4M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡118.3M R59
 rule-providers:
   private:
     type: http
