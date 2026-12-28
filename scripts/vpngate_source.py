@@ -112,7 +112,10 @@ def _as_str(val) -> str:
 def _pick(row: dict, *keys):
     for k in keys:
         if k in row and row[k] is not None:
-            return row[k]
+            v = row[k]
+            if isinstance(v, str) and not v.strip():
+                continue
+            return v
     return None
 
 
@@ -173,15 +176,28 @@ def _to_int(val, default: int) -> int:
         return default
 
 
-def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 20) -> tuple[list[dict], str]:
-    """优先拉取 VPN Gate 官方 API，失败时回退 GitHub 镜像。"""
+def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 20,
+                       deadline: float | None = None) -> tuple[list[dict], str]:
+    """优先拉取 VPN Gate 官方 API，失败时回退 GitHub 镜像；deadline 为绝对截止时间戳。"""
     own_session = session is None
     sess = session or requests.Session()
     headers = {"User-Agent": "Mozilla/5.0"}
+
+    def _req_timeout() -> float | None:
+        if deadline is None:
+            return float(timeout)
+        rem = deadline - time.time()
+        if rem <= 0:
+            return None
+        return max(0.5, min(float(timeout), rem))
+
     try:
         for url in VPNGATE_API_URLS:
+            rt = _req_timeout()
+            if rt is None:
+                return [], "none"
             try:
-                r = sess.get(url, headers=headers, timeout=timeout)
+                r = sess.get(url, headers=headers, timeout=rt)
                 if r.status_code == 200 and "OpenVPN_ConfigData_Base64" in r.text:
                     rows = _parse_csv_rows(r.text)
                     if rows:
@@ -189,8 +205,11 @@ def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 2
             except Exception:
                 continue
 
+        rt = _req_timeout()
+        if rt is None:
+            return [], "none"
         try:
-            r = sess.get(VPNGATE_MIRROR_URL, headers=headers, timeout=timeout)
+            r = sess.get(VPNGATE_MIRROR_URL, headers=headers, timeout=rt)
             if r.status_code == 200:
                 rows = _parse_mirror_json(r.json())
                 if rows:
@@ -319,9 +338,10 @@ def fetch_vpngate_uris(
     target_countries: tuple[str, ...] = DEFAULT_TARGET_COUNTRIES,
     max_candidates: int = DEFAULT_MAX_CANDIDATES,
     timeout: int = 20,
+    deadline: float | None = None,
 ) -> tuple[list[str], str]:
     """拉取并筛选 VPN Gate 非共享志愿节点，返回 (vpngate:// URI 列表, 数据源 URL)。"""
-    rows, source_url = fetch_vpngate_rows(session=session, timeout=timeout)
+    rows, source_url = fetch_vpngate_rows(session=session, timeout=timeout, deadline=deadline)
     if not rows:
         return [], source_url
 
