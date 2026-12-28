@@ -2235,11 +2235,35 @@ def run_test():
             assert _hlp15.is_expired("") == (True, False)
             assert _hlp15._looks_like_subscription(b"vless://u@a.com:443#x") == "yes"
             assert _hlp15._looks_like_subscription(b"<!DOCTYPE html><html></html>") == "no"
-            assert _hlp15.check_status("", retry=1) == (False, True)
+            assert _hlp15.check_status("", retry=1) == (False, False)
+            assert _hlp15.check_status("", retry=1, connectable=True) == (False, True)
 
         print("  ✅ 阶段15 全部断言通过 (FREE-24/25/26/30 + 部分修复补完)")
     except Exception as e:
         FAIL.append(f"[PHASE15] {type(e).__name__}: {e}")
+
+    print()
+    print("=" * 70)
+    print("阶段16: Concord 版本校验回归 (FREE-18-r3)")
+    print("=" * 70)
+    try:
+        from unittest.mock import patch as _patch16
+        import types as _types16
+        def _fake_run16(stdout):
+            return lambda *a, **k: _types16.SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+        for _out16 in ("0.1.1", "v0.1.1+3", "concord 0.1.1", "concord version 0.1.1+3"):
+            with _patch16.object(mv.subprocess, "run", side_effect=_fake_run16(_out16)):
+                assert mv._verify_concord_exe("concord") == _out16
+        for _out16 in ("0.1.2", "0.1.10", "concord 0.1.10"):
+            with _patch16.object(mv.subprocess, "run", side_effect=_fake_run16(_out16)):
+                try:
+                    mv._verify_concord_exe("concord")
+                    raise AssertionError(f"version {_out16} should fail")
+                except RuntimeError:
+                    pass
+        print("  ✅ 阶段16 全部断言通过 (Concord 版本归一化与边界匹配)")
+    except Exception as e:
+        FAIL.append(f"[PHASE16] {type(e).__name__}: {e}")
 
     print()
     print("=" * 70)

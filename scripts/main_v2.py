@@ -972,14 +972,21 @@ def _install_concord_exe(exe: str) -> None:
             pass
 
 
+def _concord_version_core(text: str) -> str:
+    """提取版本号主体: 去掉前导 v 与 + 构建元数据, 仅匹配完整版本号边界。"""
+    m = re.search(r"(?<![0-9A-Za-z.])v?(\d+(?:\.\d+)+)(?:\+[0-9A-Za-z.-]+)?(?![0-9A-Za-z.])", str(text or ""))
+    return m.group(1) if m else ""
+
+
 def _verify_concord_exe(exe: str) -> str:
     ver = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=20)
     if ver.returncode != 0:
         raise RuntimeError(f"concord --version 退出码异常: {ver.returncode}")
     lines = (ver.stdout or ver.stderr or "").splitlines()
     first = lines[0].strip() if lines else "?"
-    expected_token = CONCORD_VERSION.lstrip("v")
-    if expected_token and expected_token not in first:
+    expected_core = _concord_version_core(CONCORD_VERSION)
+    actual_core = _concord_version_core(first)
+    if expected_core and actual_core != expected_core:
         raise RuntimeError(f"concord 版本不匹配: 期望 {CONCORD_VERSION}, 实际 {first}")
     return first or "?"
 
