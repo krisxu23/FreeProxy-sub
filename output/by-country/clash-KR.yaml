@@ -72,7 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 ⚡173.1M R58
+- name: 🇰🇷 韩国 (South Korea) 01 ⚡191.8M
+  server: 158.247.225.206
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇰🇷 韩国 (South Korea) 02 ⚡186.3M R58
   server: 141.164.37.134
   port: 52014
   udp: true
@@ -85,25 +96,7 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇰🇷 韩国 (South Korea) 02 ⚡161.4M
-  server: 158.247.225.206
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇰🇷 韩国 (South Korea) 03 ⚡158.2M R48
-  server: 158.247.216.148
-  port: 50066
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: pYZ0ZzFviAsg4Yq2aRuN
-- name: 🇰🇷 韩国 (South Korea) 04 ⚡131.8M
+- name: 🇰🇷 韩国 (South Korea) 03 ⚡166.7M
   server: 158.247.197.93
   port: 52014
   udp: true
@@ -115,14 +108,51 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇰🇷 韩国 (South Korea) 05 ⚡115.1M
+  client-fingerprint: random
+- name: 🇰🇷 韩国 (South Korea) 04 ⚡164.4M R58
+  server: 141.164.37.134
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇰🇷 韩国 (South Korea) 05 ⚡139.1M
   server: 158.247.197.93
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇰🇷 韩国 (South Korea) 06 ⚡134.8M R48
+  server: 158.247.216.148
+  port: 50066
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: pYZ0ZzFviAsg4Yq2aRuN
+- name: 🇰🇷 韩国 (South Korea) 07 ⚡81.5M
+  server: kr1.629630.xyz
+  port: 443
+  udp: true
+  type: tuic
+  uuid: 41b5e789-fd65-48ab-b877-37e665f62a2a
+  password: 41b5e789-fd65-48ab-b877-37e665f62a2a
+  sni: kr1.629630.xyz
+  skip-cert-verify: false
+  congestion-controller: bbr
+  udp-relay-mode: native
+  alpn:
+  - h3
+- name: 🇰🇷 韩国 (South Korea) 08 ⚡39.7M
+  server: 193.122.106.29
+  port: 20000
+  udp: true
+  type: hysteria2
+  password: C0DD7bgChaltqnh/T2az6ijM
+  sni: hy2-kr.whuiy.xyz
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: C0DD7bgChaltqnh/T2az6ijM
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -177,11 +207,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 ⚡173.1M R58
-  - 🇰🇷 韩国 (South Korea) 02 ⚡161.4M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡158.2M R48
-  - 🇰🇷 韩国 (South Korea) 04 ⚡131.8M
-  - 🇰🇷 韩国 (South Korea) 05 ⚡115.1M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡191.8M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡186.3M R58
+  - 🇰🇷 韩国 (South Korea) 03 ⚡166.7M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡164.4M R58
+  - 🇰🇷 韩国 (South Korea) 05 ⚡139.1M
+  - 🇰🇷 韩国 (South Korea) 06 ⚡134.8M R48
+  - 🇰🇷 韩国 (South Korea) 07 ⚡81.5M
+  - 🇰🇷 韩国 (South Korea) 08 ⚡39.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,11 +314,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 ⚡173.1M R58
-  - 🇰🇷 韩国 (South Korea) 02 ⚡161.4M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡158.2M R48
-  - 🇰🇷 韩国 (South Korea) 04 ⚡131.8M
-  - 🇰🇷 韩国 (South Korea) 05 ⚡115.1M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡191.8M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡186.3M R58
+  - 🇰🇷 韩国 (South Korea) 03 ⚡166.7M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡164.4M R58
+  - 🇰🇷 韩国 (South Korea) 05 ⚡139.1M
+  - 🇰🇷 韩国 (South Korea) 06 ⚡134.8M R48
+  - 🇰🇷 韩国 (South Korea) 07 ⚡81.5M
+  - 🇰🇷 韩国 (South Korea) 08 ⚡39.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -299,11 +335,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 ⚡173.1M R58
-  - 🇰🇷 韩国 (South Korea) 02 ⚡161.4M
-  - 🇰🇷 韩国 (South Korea) 03 ⚡158.2M R48
-  - 🇰🇷 韩国 (South Korea) 04 ⚡131.8M
-  - 🇰🇷 韩国 (South Korea) 05 ⚡115.1M
+  - 🇰🇷 韩国 (South Korea) 01 ⚡191.8M
+  - 🇰🇷 韩国 (South Korea) 02 ⚡186.3M R58
+  - 🇰🇷 韩国 (South Korea) 03 ⚡166.7M
+  - 🇰🇷 韩国 (South Korea) 04 ⚡164.4M R58
+  - 🇰🇷 韩国 (South Korea) 05 ⚡139.1M
+  - 🇰🇷 韩国 (South Korea) 06 ⚡134.8M R48
+  - 🇰🇷 韩国 (South Korea) 07 ⚡81.5M
+  - 🇰🇷 韩国 (South Korea) 08 ⚡39.7M
 rule-providers:
   private:
     type: http
