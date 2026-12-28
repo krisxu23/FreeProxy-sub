@@ -72,13 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇱 AL 01 ⚡68.2M R46
-  server: 130.49.189.158
-  port: 43558
+- name: 🇵🇹 葡萄牙 (Portugal) 01 ⚡76.5M
+  server: 188.241.16.211
+  port: 443
   udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: eGKDQxf3TC9eZlex7uLlh834sJ/00ZuBQml3SLT7M+o=
+  type: vless
+  uuid: 9e5ca10a-8a82-4479-80de-c4f6045ff888
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: LlFiL8hk33yWWUgW_mTrTizRE4VD4TQV8sKuRXiIYB4
+    short-id: 737ab3e088bc33c4
+  servername: www.ubuntu.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇱 AL 01 ⚡68.2M R46
+  - 🇵🇹 葡萄牙 (Portugal) 01 ⚡76.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇱 AL 01 ⚡68.2M R46
+  - 🇵🇹 葡萄牙 (Portugal) 01 ⚡76.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇱 AL 01 ⚡68.2M R46
+  - 🇵🇹 葡萄牙 (Portugal) 01 ⚡76.5M
 rule-providers:
   private:
     type: http
@@ -441,5 +447,5 @@ rules:
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
-- MATCH,漏网之鱼
 - NETWORK,UDP,REJECT
+- MATCH,漏网之鱼

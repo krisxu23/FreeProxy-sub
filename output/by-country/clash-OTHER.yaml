@@ -72,8 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡238.6M
-  server: www.digitalocean.com
+- name: 🌐 其他地区 (Other) 01 ⚡180.8M
+  server: 163.245.42.56
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 02 ⚡93.5M
+  server: 104.18.4.231
   port: 443
   udp: true
   type: vless
@@ -81,6 +93,7 @@ proxies:
   tls: true
   servername: xx.jimobenpao.com
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
@@ -140,7 +153,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡238.6M
+  - 🌐 其他地区 (Other) 01 ⚡180.8M
+  - 🌐 其他地区 (Other) 02 ⚡93.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +254,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡238.6M
+  - 🌐 其他地区 (Other) 01 ⚡180.8M
+  - 🌐 其他地区 (Other) 02 ⚡93.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +269,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡238.6M
+  - 🌐 其他地区 (Other) 01 ⚡180.8M
+  - 🌐 其他地区 (Other) 02 ⚡93.5M
 rule-providers:
   private:
     type: http
@@ -448,5 +464,5 @@ rules:
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
-- MATCH,漏网之鱼
 - NETWORK,UDP,REJECT
+- MATCH,漏网之鱼

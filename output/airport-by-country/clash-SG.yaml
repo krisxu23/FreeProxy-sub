@@ -72,30 +72,41 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇺 匈牙利 (Hungary) 01 ⚡91.3M R60
-  server: 87.229.35.8
-  port: 1270
+- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡133.8M
+  server: 164.37.216.18
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇭🇺 匈牙利 (Hungary) 02 ⚡72.5M R60
-  server: 87.229.35.7
-  port: 52014
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡131.3M
+  server: 87.229.48.9
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡110.1M R50
+  server: 158.173.142.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡107.2M
+  server: 147.136.86.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡86.5M
+  server: 217.119.143.11
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -129,8 +140,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 新加坡
+  - 新加坡-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -140,7 +151,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 新加坡
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -150,8 +161,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇺 匈牙利 (Hungary) 01 ⚡91.3M R60
-  - 🇭🇺 匈牙利 (Hungary) 02 ⚡72.5M R60
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡133.8M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡131.3M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡110.1M R50
+  - 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡107.2M
+  - 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡86.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -176,7 +190,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -205,7 +219,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 新加坡
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -228,7 +242,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,12 +261,15 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 新加坡
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇭🇺 匈牙利 (Hungary) 01 ⚡91.3M R60
-  - 🇭🇺 匈牙利 (Hungary) 02 ⚡72.5M R60
+  - 新加坡-自动选择
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡133.8M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡131.3M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡110.1M R50
+  - 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡107.2M
+  - 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡86.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -264,10 +281,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 其他节点-自动选择
+  name: 新加坡-自动选择
   proxies:
-  - 🇭🇺 匈牙利 (Hungary) 01 ⚡91.3M R60
-  - 🇭🇺 匈牙利 (Hungary) 02 ⚡72.5M R60
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡133.8M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡131.3M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡110.1M R50
+  - 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡107.2M
+  - 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡86.5M
 rule-providers:
   private:
     type: http
@@ -461,5 +481,5 @@ rules:
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
-- MATCH,漏网之鱼
 - NETWORK,UDP,REJECT
+- MATCH,漏网之鱼

@@ -72,24 +72,33 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡203.9M
-  server: 84.20.4.84
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 02 ⚡161.6M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡179.2M
   server: 84.20.4.84
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 02 ⚡90.4M R48
+  server: eu.cosmograff.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2863984f-8c52-4ed9-a9a0-e718386b2047
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: x56un-2RMDIwXT8_D2qiMCyV-IZ7s-nFAf7sinOL2ko
+    short-id: 49ba45948553221f
+  servername: m.lyard.ru
+  client-fingerprint: firefox
+- name: 🇵🇱 波兰 (Poland) 03 ⚡21.4M R57
+  server: vip.zetru.nl
+  port: 2016
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: MtD2CUQXaBo7MG8kHJPMMErQhd0obwOgCJmw4nAMuEE=:3wk/zMUfx+zUWME1Uyy3fDCzikwmjxWceUFbyR1SgpI=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,8 +153,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡203.9M
-  - 🇵🇱 波兰 (Poland) 02 ⚡161.6M
+  - 🇵🇱 波兰 (Poland) 01 ⚡179.2M
+  - 🇵🇱 波兰 (Poland) 02 ⚡90.4M R48
+  - 🇵🇱 波兰 (Poland) 03 ⚡21.4M R57
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,8 +255,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡203.9M
-  - 🇵🇱 波兰 (Poland) 02 ⚡161.6M
+  - 🇵🇱 波兰 (Poland) 01 ⚡179.2M
+  - 🇵🇱 波兰 (Poland) 02 ⚡90.4M R48
+  - 🇵🇱 波兰 (Poland) 03 ⚡21.4M R57
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -260,8 +271,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡203.9M
-  - 🇵🇱 波兰 (Poland) 02 ⚡161.6M
+  - 🇵🇱 波兰 (Poland) 01 ⚡179.2M
+  - 🇵🇱 波兰 (Poland) 02 ⚡90.4M R48
+  - 🇵🇱 波兰 (Poland) 03 ⚡21.4M R57
 rule-providers:
   private:
     type: http
@@ -455,5 +467,5 @@ rules:
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
-- MATCH,漏网之鱼
 - NETWORK,UDP,REJECT
+- MATCH,漏网之鱼

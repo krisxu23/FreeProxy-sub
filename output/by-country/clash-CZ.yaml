@@ -72,19 +72,37 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇿 捷克 (Czech) 01 (机场) ⚡96.8M
-  server: 46.28.70.173
+- name: 🇨🇿 捷克 (Czech) 01 ⚡110.2M
+  server: 179.253.172.120
   port: 443
   udp: true
   type: vless
-  uuid: 2a32bb23-ba3c-4c61-a6ae-0a13bea2e347
+  uuid: d7c136ef-5c41-4a81-81d6-4eec91e1f4ab
   flow: xtls-rprx-vision
   tls: true
-  reality-opts:
-    public-key: AYWmPXv5wk39DJWgeWDYrgcDRahsirUaLmyVYGS_qTY
-    short-id: 2c15383bd35ced09
-  servername: www.ubuntu.com
+  servername: refbpn.2bd.net
+  skip-cert-verify: false
   client-fingerprint: chrome
+- name: 🇨🇿 捷克 (Czech) 02 ⚡89.8M
+  server: arubcheck2.footballfantasyforum.com
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 01446051-b2fc-4f3d-a85c-7c211e6d5da9
+  tls: true
+  servername: arubcheck2.footballfantasyforum.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🇨🇿 捷克 (Czech) 03 ⚡22.6M
+  server: 81.2.237.88
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 01446051-b2fc-4f3d-a85c-7c211e6d5da9
+  tls: true
+  servername: arubcheck2.footballfantasyforum.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +157,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇿 捷克 (Czech) 01 (机场) ⚡96.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡110.2M
+  - 🇨🇿 捷克 (Czech) 02 ⚡89.8M
+  - 🇨🇿 捷克 (Czech) 03 ⚡22.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +259,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇿 捷克 (Czech) 01 (机场) ⚡96.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡110.2M
+  - 🇨🇿 捷克 (Czech) 02 ⚡89.8M
+  - 🇨🇿 捷克 (Czech) 03 ⚡22.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +275,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇿 捷克 (Czech) 01 (机场) ⚡96.8M
+  - 🇨🇿 捷克 (Czech) 01 ⚡110.2M
+  - 🇨🇿 捷克 (Czech) 02 ⚡89.8M
+  - 🇨🇿 捷克 (Czech) 03 ⚡22.6M
 rule-providers:
   private:
     type: http
@@ -447,5 +471,5 @@ rules:
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
-- MATCH,漏网之鱼
 - NETWORK,UDP,REJECT
+- MATCH,漏网之鱼

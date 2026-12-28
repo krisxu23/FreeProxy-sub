@@ -72,78 +72,38 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡177.3M
-  server: 104.18.33.45
-  port: 8443
+- name: 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡102.8M
+  server: 172.66.157.141
+  port: 2083
   udp: true
   type: vless
-  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
   tls: true
-  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /?ed=2560
+    path: /c216a10ece89acba
     headers:
-      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
-- name: 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡159.1M
-  server: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡47.8M ⚠TLS
+  server: 94.247.142.1
   port: 443
   udp: true
   type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  uuid: bfbcca95-0a46-458b-8544-278c14f28cfc
   tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
+  servername: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
+  skip-cert-verify: true
   client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
-      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-- name: 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡114.2M
-  server: www.buydomains.com
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
-  tls: true
-  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /vl/SaXqikbSPA3ImtmZKAFin?ed=2560fp=chrome
-    headers:
-      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
-- name: 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡106.6M
-  server: 172.64.80.1
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: fans.liverpool.qzz.io
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: fans.liverpool.qzz.io
-- name: 🇩🇪 德国 (Germany) 05 (家宽·GPT+Gemini) ⚡162.3M ⚠TLS
-  server: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  port: 443
-  udp: true
-  type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
-  tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: true
-  network: ws
-  ws-opts:
-    path: /fp=chrome
+      Host: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -201,11 +161,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡177.3M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡159.1M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡114.2M
-  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡106.6M
-  - 🇩🇪 德国 (Germany) 05 (家宽·GPT+Gemini) ⚡162.3M ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡102.8M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡47.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -308,11 +265,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡177.3M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡159.1M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡114.2M
-  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡106.6M
-  - 🇩🇪 德国 (Germany) 05 (家宽·GPT+Gemini) ⚡162.3M ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡102.8M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡47.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -326,11 +280,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡177.3M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡159.1M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡114.2M
-  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡106.6M
-  - 🇩🇪 德国 (Germany) 05 (家宽·GPT+Gemini) ⚡162.3M ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡102.8M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡47.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -340,11 +291,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡177.3M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡159.1M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡114.2M
-  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡106.6M
-  - 🇩🇪 德国 (Germany) 05 (家宽·GPT+Gemini) ⚡162.3M ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡102.8M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡47.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -358,11 +306,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡177.3M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡159.1M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡114.2M
-  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡106.6M
-  - 🇩🇪 德国 (Germany) 05 (家宽·GPT+Gemini) ⚡162.3M ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·GPT+Gemini) ⚡102.8M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡47.8M ⚠TLS
 rule-providers:
   private:
     type: http
@@ -556,5 +501,5 @@ rules:
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
-- MATCH,漏网之鱼
 - NETWORK,UDP,REJECT
+- MATCH,漏网之鱼

@@ -72,17 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡80.6M
-  server: 23.27.98.35
-  port: 443
+- name: 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.5M R60
+  server: 103.97.91.17
+  port: 2443
   udp: true
-  type: vless
-  uuid: d50a4001-5263-4e79-be17-9a8e39aa2bcc
-  flow: xtls-rprx-vision
-  tls: true
-  servername: ins.burmy.xyz
+  type: hysteria2
+  password: b652305a-0c63-4527-8cb3-0ea582076124
+  sni: la.freeguard.org
   skip-cert-verify: false
-  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +134,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡80.6M
+  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.5M R60
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +234,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡80.6M
+  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.5M R60
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +248,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡80.6M
+  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.5M R60
 rule-providers:
   private:
     type: http
@@ -445,5 +442,5 @@ rules:
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
-- MATCH,漏网之鱼
 - NETWORK,UDP,REJECT
+- MATCH,漏网之鱼
