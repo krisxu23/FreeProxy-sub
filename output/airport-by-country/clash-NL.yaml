@@ -72,14 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡80.1M
-  server: 188.221.171.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡62.2M
+- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡203.5M
   server: 188.221.171.15
   port: 11371
   udp: true
@@ -90,7 +83,14 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡60.0M
+- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡186.6M
+  server: 188.221.171.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡142.9M
   server: 188.221.171.17
   port: 1270
   udp: true
@@ -101,19 +101,13 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡57.9M
-  server: 98.142.252.155
-  port: 443
+- name: 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡117.1M R65
+  server: 89.222.112.204
+  port: 19999
   udp: true
-  type: vless
-  uuid: 2418be7f-eba6-4816-af52-91d6dd12fa97
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: vft_AQI7N5nuEmVTQOCTdvBptu8IJhUFxti34pMIr3I
-    short-id: 4798be7de4e76503
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -168,10 +162,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡80.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡62.2M
-  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡60.0M
-  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡57.9M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡203.5M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡186.6M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡142.9M
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡117.1M R65
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,10 +265,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡80.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡62.2M
-  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡60.0M
-  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡57.9M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡203.5M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡186.6M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡142.9M
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡117.1M R65
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -288,10 +282,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡80.1M
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡62.2M
-  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡60.0M
-  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡57.9M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡203.5M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡186.6M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡142.9M
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡117.1M R65
 rule-providers:
   private:
     type: http

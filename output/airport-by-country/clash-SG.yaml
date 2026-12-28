@@ -72,22 +72,36 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡141.5M
+- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡133.9M
+  server: 164.37.216.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡133.6M
+  server: 217.119.143.11
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡106.1M
+  server: 164.37.216.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡100.6M
   server: 155.117.215.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡108.0M
+- name: 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡97.0M
   server: 147.136.86.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡95.5M
-  server: 164.37.216.18
   port: 19999
   udp: true
   type: ss
@@ -147,9 +161,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡141.5M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡108.0M
-  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡95.5M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡133.9M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡133.6M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡106.1M
+  - 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡100.6M
+  - 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡97.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -249,9 +265,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
   - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡141.5M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡108.0M
-  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡95.5M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡133.9M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡133.6M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡106.1M
+  - 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡100.6M
+  - 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡97.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -265,9 +283,11 @@ proxy-groups:
   hidden: true
   name: 新加坡-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡141.5M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡108.0M
-  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡95.5M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡133.9M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡133.6M
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡106.1M
+  - 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡100.6M
+  - 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡97.0M
 rule-providers:
   private:
     type: http
