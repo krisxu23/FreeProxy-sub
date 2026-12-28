@@ -460,6 +460,8 @@ jobs:
             exit 0
           fi
           git commit -m "Auto Update: $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
+          # airport-pool 由独立工作流维护, 不随本轮提交; 还原 Release 恢复产生的未暂存改动, 避免 rebase 被阻塞
+          git checkout -- output/airport-pool/
           PUSHED=0
           for attempt in 1 2 3; do
             if ! git fetch origin main; then
