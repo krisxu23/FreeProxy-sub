@@ -10,8 +10,9 @@ export async function copyText(text: string): Promise<boolean> {
   } catch {
     // fall through to execCommand fallback
   }
+  let ta: HTMLTextAreaElement | null = null
   try {
-    const ta = document.createElement('textarea')
+    ta = document.createElement('textarea')
     ta.value = text
     ta.setAttribute('readonly', '')
     ta.style.position = 'fixed'
@@ -19,10 +20,11 @@ export async function copyText(text: string): Promise<boolean> {
     document.body.appendChild(ta)
     ta.select()
     const ok = document.execCommand('copy')
-    document.body.removeChild(ta)
     if (ok) return true
   } catch {
     // fall through to error toast
+  } finally {
+    ta?.remove()
   }
   toast.error('复制失败，请手动复制链接')
   return false

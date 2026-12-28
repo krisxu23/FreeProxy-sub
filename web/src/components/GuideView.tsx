@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, CheckCircle2, Cloud, Copy, ExternalLink, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { copyText } from '../lib/clipboard'
-import { CLIENT_GUIDES, REPO_LINKS, RESIDENTIAL_SIGNALS } from '../lib/constants'
+import { CLIENT_GUIDES, REPO_LINK_LABELS, REPO_LINKS, RESIDENTIAL_SIGNALS } from '../lib/constants'
 import { SpotlightCard } from './SpotlightCard'
 
 const DEPLOY_SNIPPET = `Root directory: web\nBuild command: npm run build\nOutput directory: dist`
@@ -99,7 +99,7 @@ export function GuideView() {
               rel="noreferrer"
               className="control-btn inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface-solid)] px-3 py-1.5 text-[var(--fg-muted)] hover:border-[var(--cyan)] hover:text-[var(--cyan)]"
             >
-              <span>{k}</span>
+              <span>{REPO_LINK_LABELS[k as keyof typeof REPO_LINKS] || k}</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           ))}

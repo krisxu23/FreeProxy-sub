@@ -70,6 +70,7 @@ function localDataPlugin(): Plugin {
             if (!readmeOk && !healthOk) {
               res.statusCode = 502
               res.setHeader('Content-Type', 'application/json; charset=utf-8')
+              res.setHeader('Cache-Control', 'private, no-store')
               res.end(JSON.stringify({ error: 'All core upstream sources failed' }))
               return
             }
@@ -89,10 +90,13 @@ function localDataPlugin(): Plugin {
               domains: readLines(path.join(aggDir, 'domains.txt')).length,
               blocked: readLines(path.join(aggDir, 'blocked-domains.txt')).length,
             }
-            const sources = Array.isArray(health.sources) ? health.sources : []
+            const sources = Array.isArray(health.sources)
+              ? health.sources.filter((s) => s && typeof s === 'object' && !Array.isArray(s))
+              : []
             const shownSources = sources.slice(0, MAX_SOURCES)
             const degraded = !readmeOk || !healthOk || aggMissing
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', `public, max-age=${degraded ? 30 : 120}`)
             res.end(
               JSON.stringify({
                 mode: 'local-preview',
@@ -121,6 +125,7 @@ function localDataPlugin(): Plugin {
           } catch (err) {
             res.statusCode = 500
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'private, no-store')
             res.end(JSON.stringify({ error: String(err) }))
             return
           }
@@ -132,11 +137,20 @@ function localDataPlugin(): Plugin {
           if (!fileName) {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'public, max-age=10')
             res.end(JSON.stringify({ error: 'Invalid tab' }))
             return
           }
           const aggDir = AGG_POOL_DIR
-          const lines = readLines(path.join(aggDir, fileName))
+          const filePath = path.join(aggDir, fileName)
+          if (!fs.existsSync(filePath)) {
+            res.statusCode = 502
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'private, no-store')
+            res.end(JSON.stringify({ error: 'Upstream HTTP 404' }))
+            return
+          }
+          const lines = readLines(filePath)
           const unlocked = tab === 'subscribes' && isAuthorized(devRequest(req.url || '/', req.headers), { SUB_KEY: subKey }, true)
           const MAX_ITEMS = 650
           const items = lines.slice(0, MAX_ITEMS).map((line) => {
@@ -151,6 +165,7 @@ function localDataPlugin(): Plugin {
               : { value: maskUrl(line), meta: '已脱敏 (需 SUB_KEY)', masked: true }
           })
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', unlocked ? 'private, no-store' : 'public, max-age=300')
           res.end(
             JSON.stringify({
               tab,
@@ -169,19 +184,29 @@ function localDataPlugin(): Plugin {
           if (!isValidPreviewPath(rel)) {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'public, max-age=10')
             res.end(JSON.stringify({ error: 'Invalid preview path' }))
             return
           }
           const outRoot = path.resolve(FREESUB_ROOT, 'output')
           const full = path.resolve(outRoot, rel)
-          if (!full.startsWith(outRoot + path.sep) || !fs.existsSync(full)) {
-            res.statusCode = 404
+          if (!full.startsWith(outRoot + path.sep)) {
+            res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
-            res.end(JSON.stringify({ error: 'File not found' }))
+            res.setHeader('Cache-Control', 'public, max-age=10')
+            res.end(JSON.stringify({ error: 'Invalid preview path' }))
+            return
+          }
+          if (!fs.existsSync(full)) {
+            res.statusCode = 502
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'private, no-store')
+            res.end(JSON.stringify({ error: 'Upstream HTTP 404' }))
             return
           }
           const chunk = readFilePrefix(full, PREVIEW_MAX_BYTES)
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', 'public, max-age=120')
           res.end(JSON.stringify({ file: rel, nodes: extractNodeNamesFromYaml(chunk, 8) }))
           return
         }
@@ -198,6 +223,7 @@ function localDataPlugin(): Plugin {
             const full = path.join(AGG_POOL_DIR, 'subscribes.txt')
             if (fs.existsSync(full)) {
               res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+              res.setHeader('Cache-Control', 'private, no-store')
               res.end(fs.readFileSync(full, 'utf-8'))
               return
             }
@@ -215,6 +241,7 @@ function localDataPlugin(): Plugin {
             const full = path.join(FREESUB_ROOT, target[1])
             if (fs.existsSync(full)) {
               res.setHeader('Content-Type', target[1].endsWith('.yaml') ? 'text/yaml; charset=utf-8' : 'text/plain; charset=utf-8')
+              res.setHeader('Cache-Control', subKey ? 'private, no-store' : 'public, max-age=60')
               res.end(fs.readFileSync(full, 'utf-8'))
               return
             }

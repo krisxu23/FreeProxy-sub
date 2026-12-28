@@ -147,13 +147,17 @@ test('computePnh aggregates collector sources and defaults ok to false', () => {
   assert.equal(pnh.ok, true)
 })
 
-test('parseHealthPayload validates structure', () => {
+test('parseHealthPayload validates structure and elements', () => {
   assert.equal(parseHealthPayload('').ok, false)
   assert.equal(parseHealthPayload('null').ok, false)
   assert.equal(parseHealthPayload('[]').ok, false)
   assert.equal(parseHealthPayload('{"sources":"x"}').ok, false)
   assert.equal(parseHealthPayload('not json').ok, false)
+  assert.equal(parseHealthPayload('{"sources":[null]}').ok, false)
+  assert.equal(parseHealthPayload('{"sources":[[]]}').ok, false)
+  assert.equal(parseHealthPayload('{"sources":["x"]}').ok, false)
   assert.equal(parseHealthPayload('{"sources":[]}').ok, true)
+  assert.equal(parseHealthPayload('{"sources":[{"url":"x"}]}').ok, true)
 })
 
 test('fetchUpstreamText works without caches global and tolerates cache failures', async () => {
@@ -274,6 +278,18 @@ test('summary handler returns 502 when both core sources fail or health is malfo
     assert.equal(body.healthOk, false)
     assert.equal(body.degraded, true)
     assert.deepEqual(body.sources, [])
+  })
+  await withFetch(summaryFetch({ readme: realReadme, health: '{"sources":[null]}' }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.equal(body.healthOk, false)
+    assert.equal(body.degraded, true)
+    assert.deepEqual(body.sources, [])
+  })
+  await withFetch(summaryFetch({ readme: undefined, health: '{"sources":[null]}' }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 502)
   })
 })
 
@@ -479,4 +495,46 @@ test('pipeline copy reflects 14 shards and merge stages', () => {
   assert.ok(step1.desc.includes('14 台 Runner'))
   assert.ok(step2.desc.includes('IPPure'))
   assert.ok(step2.desc.includes('全量测速'))
+})
+
+test('REPO_LINKS no longer exposes ProxyNodeHub and uses readable labels', () => {
+  assert.equal('pnh' in constants.REPO_LINKS, false)
+  assert.ok(constants.REPO_LINKS.collector.includes('/tree/main/collector'))
+  assert.equal(constants.REPO_LINK_LABELS.collector, 'collector/ 采集器')
+  assert.equal(constants.REPO_LINK_LABELS.freesub, 'FreeProxy-sub 主仓')
+})
+
+test('package.json declares Node engine for type-stripping tests', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf-8'))
+  assert.ok(pkg.engines && pkg.engines.node)
+})
+
+test('copyText removes fallback textarea even when execCommand throws', async () => {
+  const clipboard = await import(pathToFileURL(path.resolve(__dirname, '..', 'src', 'lib', 'clipboard.ts')).href)
+  let removed = 0
+  const fakeTa = {
+    value: '',
+    style: {},
+    setAttribute() {},
+    select() {},
+    remove() {
+      removed += 1
+    },
+  }
+  const originalDocument = globalThis.document
+  globalThis.document = {
+    createElement: () => fakeTa,
+    body: { appendChild() {} },
+    execCommand: () => {
+      throw new Error('denied')
+    },
+  }
+  try {
+    const ok = await clipboard.copyText('hello')
+    assert.equal(ok, false)
+    assert.equal(removed, 1)
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document
+    else globalThis.document = originalDocument
+  }
 })

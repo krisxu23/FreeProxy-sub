@@ -39,7 +39,9 @@ export async function onRequestGet({ env }) {
 
   const tables = parseReadmeTables(readme)
   const totalMatch = readme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
-  const sources = Array.isArray(health.sources) ? health.sources : []
+  const sources = Array.isArray(health.sources)
+    ? health.sources.filter((s) => s && typeof s === 'object' && !Array.isArray(s))
+    : []
   const shownSources = sources.slice(0, MAX_SOURCES)
 
   return jsonResponse(

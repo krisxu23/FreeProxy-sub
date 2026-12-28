@@ -269,6 +269,9 @@ export function parseHealthPayload(raw) {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.sources)) {
       return { health: {}, ok: false }
     }
+    if (!parsed.sources.every((s) => s && typeof s === 'object' && !Array.isArray(s))) {
+      return { health: {}, ok: false }
+    }
     return { health: parsed, ok: true }
   } catch {
     return { health: {}, ok: false }

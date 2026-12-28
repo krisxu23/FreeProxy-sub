@@ -25,7 +25,13 @@ export function setStoredSubKey(value: string): void {
 export const REPO_LINKS = {
   freesub: `https://github.com/${REPO_OWNER}/FreeProxy-sub`,
   aggregator: `https://github.com/${REPO_OWNER}/FreeProxy-sub/tree/main/airport`,
-  pnh: `https://github.com/${REPO_OWNER}/ProxyNodeHub`,
+  collector: `https://github.com/${REPO_OWNER}/FreeProxy-sub/tree/main/collector`,
+}
+
+export const REPO_LINK_LABELS: Record<keyof typeof REPO_LINKS, string> = {
+  freesub: 'FreeProxy-sub 主仓',
+  aggregator: 'airport/ 机场池',
+  collector: 'collector/ 采集器',
 }
 
 export function buildSubUrl(

@@ -59,18 +59,23 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
     return (poolData?.items || []).filter((it) => !q || it.value.toLowerCase().includes(q) || (it.meta || '').toLowerCase().includes(q))
   }, [poolData, query])
 
+  const validSources = useMemo(
+    () => (data.sources || []).filter((s) => Boolean(s) && typeof s === 'object'),
+    [data.sources],
+  )
+
   const sortedSources = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return [...(data.sources || [])]
+    return [...validSources]
       .filter((s) => (!onlyFailed || !s.ok) && (!q || (s.url || '').toLowerCase().includes(q) || (s.error || '').toLowerCase().includes(q)))
       .sort((a, b) => {
         if (sortBy === 'elapsed') return (b.elapsed_ms || 0) - (a.elapsed_ms || 0)
         if (sortBy === 'status') return Number(a.ok) - Number(b.ok)
         return (b.raw_count || 0) - (a.raw_count || 0)
       })
-  }, [data.sources, onlyFailed, query, sortBy])
+  }, [validSources, onlyFailed, query, sortBy])
 
-  const maxElapsed = useMemo(() => Math.max(500, ...(data.sources || []).map((s) => s.elapsed_ms || 0)), [data.sources])
+  const maxElapsed = useMemo(() => Math.max(500, ...validSources.map((s) => s.elapsed_ms || 0)), [validSources])
   const poolMax = Math.max(1, data.aggregator.domains, data.aggregator.blocked, data.aggregator.subscribes, data.aggregator.validDomains)
   const unlocked = poolData?.tab === 'subscribes' && poolData.keyProtected === false && Boolean(globalSubKey)
 
