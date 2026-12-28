@@ -72,13 +72,50 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡114.2M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡76.0M
+  server: 217.11.167.200
+  port: 443
+  udp: true
+  type: vless
+  uuid: b3c836d3-f77a-4157-9cc7-4712117d0a19
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Rkzji0ILrN5QDFM1Cu9p89S2f6ymnvS7vfHIyLsnl2k
+    short-id: b39a5a4ac413d9c0
+  servername: node20.brutalnode.site
+  client-fingerprint: firefox
+- name: 🇵🇱 波兰 (Poland) 02 ⚡60.2M
   server: 84.20.4.84
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 03 ⚡51.7M
+  server: 84.20.4.84
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇵🇱 波兰 (Poland) 04 ⚡37.4M R63
+  server: 150.251.113.34
+  port: 443
+  udp: true
+  type: vless
+  uuid: d7d724b5-17ce-4f3c-877d-dfbf0f07afa1
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 8yMLSTbkpJFfbgTjNzotzz7U8OT6AERrclgKdKrXXW8
+    short-id: 150a627d15154cf2
+  servername: www.cloudflare.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +170,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡114.2M
+  - 🇵🇱 波兰 (Poland) 01 ⚡76.0M
+  - 🇵🇱 波兰 (Poland) 02 ⚡60.2M
+  - 🇵🇱 波兰 (Poland) 03 ⚡51.7M
+  - 🇵🇱 波兰 (Poland) 04 ⚡37.4M R63
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +273,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡114.2M
+  - 🇵🇱 波兰 (Poland) 01 ⚡76.0M
+  - 🇵🇱 波兰 (Poland) 02 ⚡60.2M
+  - 🇵🇱 波兰 (Poland) 03 ⚡51.7M
+  - 🇵🇱 波兰 (Poland) 04 ⚡37.4M R63
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +290,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡114.2M
+  - 🇵🇱 波兰 (Poland) 01 ⚡76.0M
+  - 🇵🇱 波兰 (Poland) 02 ⚡60.2M
+  - 🇵🇱 波兰 (Poland) 03 ⚡51.7M
+  - 🇵🇱 波兰 (Poland) 04 ⚡37.4M R63
 rule-providers:
   private:
     type: http
