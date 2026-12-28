@@ -72,14 +72,36 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡223.4M R69
-  server: 149.88.103.207
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡221.4M
+  server: 136.176.200.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡166.2M
+  server: 136.176.200.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 03 (机场) ⚡137.8M
+  server: 136.176.200.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇯🇵 日本 (Japan) 02 ⚡91.1M R47
+- name: 🇯🇵 日本 (Japan) 04 ⚡135.5M R47
   server: jpat.85s.me
   port: 443
   udp: true
@@ -87,29 +109,33 @@ proxies:
   password: ab31aac0-2b6a-449b-bc7c-a243ae4dbde1
   sni: jpat.85s.me
   skip-cert-verify: false
-- name: 🇯🇵 日本 (Japan) 03 ⚡88.0M
-  server: 47.74.49.154
+- name: 🇯🇵 日本 (Japan) 05 (机场) ⚡129.4M R69
+  server: 149.88.103.207
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇯🇵 日本 (Japan) 06 ⚡112.9M R44
+  server: 47.74.0.207
   port: 5555
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: '123456'
-- name: 🇯🇵 日本 (Japan) 04 ⚡69.0M
-  server: 142.248.139.208
-  port: 443
+- name: 🇯🇵 日本 (Japan) 07 ⚡105.5M R54
+  server: 82.41.50.104
+  port: 20057
   udp: true
   type: vless
-  uuid: 94aaa894-3aba-4a4a-92f1-944246d633ab
+  uuid: c597ad5d-e376-4681-9d5e-8210cdd0f59e
   tls: true
-  servername: jp.koude.win
-  skip-cert-verify: false
+  reality-opts:
+    public-key: iirhrR9kcHOJ8sr0G51Aqk7xgVYJwl2aQMOnxqJI2F4
+    short-id: 46e3b75cd192562a
+  servername: aws.amazon.com
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /warp
-    headers:
-      Host: jp.koude.win
-- name: 🇯🇵 日本 (Japan) 05 (机场) ⚡33.2M R53
+- name: 🇯🇵 日本 (Japan) 08 (机场) ⚡72.1M R53
   server: 96.62.214.20
   port: 443
   udp: true
@@ -176,11 +202,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡223.4M R69
-  - 🇯🇵 日本 (Japan) 02 ⚡91.1M R47
-  - 🇯🇵 日本 (Japan) 03 ⚡88.0M
-  - 🇯🇵 日本 (Japan) 04 ⚡69.0M
-  - 🇯🇵 日本 (Japan) 05 (机场) ⚡33.2M R53
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡221.4M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡166.2M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡137.8M
+  - 🇯🇵 日本 (Japan) 04 ⚡135.5M R47
+  - 🇯🇵 日本 (Japan) 05 (机场) ⚡129.4M R69
+  - 🇯🇵 日本 (Japan) 06 ⚡112.9M R44
+  - 🇯🇵 日本 (Japan) 07 ⚡105.5M R54
+  - 🇯🇵 日本 (Japan) 08 (机场) ⚡72.1M R53
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -280,11 +309,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡223.4M R69
-  - 🇯🇵 日本 (Japan) 02 ⚡91.1M R47
-  - 🇯🇵 日本 (Japan) 03 ⚡88.0M
-  - 🇯🇵 日本 (Japan) 04 ⚡69.0M
-  - 🇯🇵 日本 (Japan) 05 (机场) ⚡33.2M R53
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡221.4M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡166.2M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡137.8M
+  - 🇯🇵 日本 (Japan) 04 ⚡135.5M R47
+  - 🇯🇵 日本 (Japan) 05 (机场) ⚡129.4M R69
+  - 🇯🇵 日本 (Japan) 06 ⚡112.9M R44
+  - 🇯🇵 日本 (Japan) 07 ⚡105.5M R54
+  - 🇯🇵 日本 (Japan) 08 (机场) ⚡72.1M R53
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -298,11 +330,14 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡223.4M R69
-  - 🇯🇵 日本 (Japan) 02 ⚡91.1M R47
-  - 🇯🇵 日本 (Japan) 03 ⚡88.0M
-  - 🇯🇵 日本 (Japan) 04 ⚡69.0M
-  - 🇯🇵 日本 (Japan) 05 (机场) ⚡33.2M R53
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡221.4M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡166.2M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡137.8M
+  - 🇯🇵 日本 (Japan) 04 ⚡135.5M R47
+  - 🇯🇵 日本 (Japan) 05 (机场) ⚡129.4M R69
+  - 🇯🇵 日本 (Japan) 06 ⚡112.9M R44
+  - 🇯🇵 日本 (Japan) 07 ⚡105.5M R54
+  - 🇯🇵 日本 (Japan) 08 (机场) ⚡72.1M R53
 rule-providers:
   private:
     type: http

@@ -72,32 +72,34 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡148.6M
-  server: 85.155.149.171
-  port: 443
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡144.9M R67
+  server: 151.247.44.16
+  port: 52014
   udp: true
   type: vless
-  uuid: 9285b55d-ad50-4908-a1ad-9be28427c462
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: TA40HnnTC91oXccGREVMJzWD_eOUbD2ZNeCowk6oOh0
-    short-id: 131762b75bb6de0e
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡114.1M
-  server: 156.226.169.36
-  port: 12753
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇭🇰 中国香港 (Hong Kong) 02 (机场) ⚡122.6M R67
+  server: 151.247.44.18
+  port: 19999
   udp: true
-  type: vmess
-  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /adfavvawd
-    headers:
-      Host: hk2.kkgezi.cloudns.be
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡96.9M
+  server: hkat.85s.me
+  port: 443
+  udp: true
+  type: anytls
+  password: ab31aac0-2b6a-449b-bc7c-a243ae4dbde1
+  sni: hkat.85s.me
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -152,8 +154,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡148.6M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡114.1M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡144.9M R67
+  - 🇭🇰 中国香港 (Hong Kong) 02 (机场) ⚡122.6M R67
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡96.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,8 +256,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡148.6M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡114.1M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡144.9M R67
+  - 🇭🇰 中国香港 (Hong Kong) 02 (机场) ⚡122.6M R67
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡96.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,8 +272,9 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡148.6M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡114.1M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡144.9M R67
+  - 🇭🇰 中国香港 (Hong Kong) 02 (机场) ⚡122.6M R67
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡96.9M
 rule-providers:
   private:
     type: http
