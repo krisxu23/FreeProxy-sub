@@ -72,7 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.2M ⚠TLS
+- name: 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡1.9M ⚠R
+  server: 203.227.191.97
+  port: 443
+  udp: true
+  type: vless
+  uuid: a816c16c-e49c-4504-b57c-8b984ba79c65
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Q_N-kqitydYrE6X3Z4luYHH2YFpE1aIK8sd9hcOP03w
+    short-id: 48a23b8e56c6a285
+  servername: www.apple.com
+  client-fingerprint: chrome
+- name: 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡61.9M ⚠TLS
   server: 203.231.242.24
   port: 38443
   udp: true
@@ -137,7 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.2M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡1.9M ⚠R
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡61.9M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +254,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.2M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡1.9M ⚠R
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡61.9M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +269,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.2M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡1.9M ⚠R
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡61.9M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -264,7 +280,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.2M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡1.9M ⚠R
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡61.9M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -278,7 +295,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.2M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡1.9M ⚠R
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡61.9M ⚠TLS
 rule-providers:
   private:
     type: http

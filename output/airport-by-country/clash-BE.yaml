@@ -72,21 +72,48 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇪 比利时 (Belgium) 01 (机场) ⚡216.5M R61
-  server: 82.152.192.242
+- name: 🇧🇪 比利时 (Belgium) 01 (机场) ⚡237.0M
+  server: 82.152.192.192
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇧🇪 比利时 (Belgium) 02 (机场) ⚡233.6M R40
+  server: 82.152.192.60
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 02 (机场) ⚡204.9M
-  server: 82.152.192.95
+- name: 🇧🇪 比利时 (Belgium) 03 (机场) ⚡230.0M R55
+  server: 82.152.192.226
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 03 (机场) ⚡196.1M R47
+- name: 🇧🇪 比利时 (Belgium) 04 (机场) ⚡229.3M
+  server: 82.152.192.87
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇪 比利时 (Belgium) 05 (机场) ⚡228.3M
+  server: 82.152.192.194
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇪 比利时 (Belgium) 06 (机场) ⚡223.9M R47
   server: 82.152.192.66
   port: 1270
   udp: true
@@ -97,77 +124,78 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇪 比利时 (Belgium) 04 (机场) ⚡193.7M
+- name: 🇧🇪 比利时 (Belgium) 07 (机场) ⚡188.1M
+  server: 82.152.192.39
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇪 比利时 (Belgium) 08 (机场) ⚡125.2M
   server: 82.152.192.103
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 05 (机场) ⚡193.3M
-  server: 94.126.225.119
-  port: 443
+- name: 🇧🇪 比利时 (Belgium) 09 (机场) ⚡123.9M R61
+  server: 82.152.192.242
+  port: 19999
   udp: true
-  type: vless
-  uuid: 3e5a3850-35d1-4e6d-9028-33a65af4903b
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 0UU8Ko7mNFGspv-PWgpn5I4NUmKP81TJLJJDcUn_iCY
-    short-id: 0158b5b2be800c56
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇧🇪 比利时 (Belgium) 06 (机场) ⚡186.2M R42
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇪 比利时 (Belgium) 10 (机场) ⚡102.1M R42
   server: 82.152.192.250
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 07 (机场) ⚡125.8M R61
+- name: 🇧🇪 比利时 (Belgium) 11 (机场) ⚡99.4M R61
   server: 188.191.111.29
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 08 (机场) ⚡117.8M R61
-  server: 188.191.111.49
+- name: 🇧🇪 比利时 (Belgium) 12 (机场) ⚡88.3M
+  server: 82.152.192.95
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 09 (机场) ⚡103.1M R43
+- name: 🇧🇪 比利时 (Belgium) 13 (机场) ⚡85.9M R43
   server: 82.152.192.154
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 10 (机场) ⚡86.2M
-  server: 82.152.192.194
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 11 (机场) ⚡82.9M R50
+- name: 🇧🇪 比利时 (Belgium) 14 (机场) ⚡81.3M R50
   server: 82.152.192.218
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 12 (机场) ⚡77.5M R41
-  server: 82.152.192.53
+- name: 🇧🇪 比利时 (Belgium) 15 (机场) ⚡81.2M R61
+  server: 188.191.111.49
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇪 比利时 (Belgium) 13 (机场) ⚡59.7M
+- name: 🇧🇪 比利时 (Belgium) 16 (机场) ⚡60.6M
   server: 82.152.192.111
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇪 比利时 (Belgium) 17 (机场) ⚡56.4M R41
+  server: 82.152.192.53
   port: 19999
   udp: true
   type: ss
@@ -227,19 +255,23 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡216.5M R61
-  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡204.9M
-  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡196.1M R47
-  - 🇧🇪 比利时 (Belgium) 04 (机场) ⚡193.7M
-  - 🇧🇪 比利时 (Belgium) 05 (机场) ⚡193.3M
-  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚡186.2M R42
-  - 🇧🇪 比利时 (Belgium) 07 (机场) ⚡125.8M R61
-  - 🇧🇪 比利时 (Belgium) 08 (机场) ⚡117.8M R61
-  - 🇧🇪 比利时 (Belgium) 09 (机场) ⚡103.1M R43
-  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡86.2M
-  - 🇧🇪 比利时 (Belgium) 11 (机场) ⚡82.9M R50
-  - 🇧🇪 比利时 (Belgium) 12 (机场) ⚡77.5M R41
-  - 🇧🇪 比利时 (Belgium) 13 (机场) ⚡59.7M
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡237.0M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡233.6M R40
+  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡230.0M R55
+  - 🇧🇪 比利时 (Belgium) 04 (机场) ⚡229.3M
+  - 🇧🇪 比利时 (Belgium) 05 (机场) ⚡228.3M
+  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚡223.9M R47
+  - 🇧🇪 比利时 (Belgium) 07 (机场) ⚡188.1M
+  - 🇧🇪 比利时 (Belgium) 08 (机场) ⚡125.2M
+  - 🇧🇪 比利时 (Belgium) 09 (机场) ⚡123.9M R61
+  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡102.1M R42
+  - 🇧🇪 比利时 (Belgium) 11 (机场) ⚡99.4M R61
+  - 🇧🇪 比利时 (Belgium) 12 (机场) ⚡88.3M
+  - 🇧🇪 比利时 (Belgium) 13 (机场) ⚡85.9M R43
+  - 🇧🇪 比利时 (Belgium) 14 (机场) ⚡81.3M R50
+  - 🇧🇪 比利时 (Belgium) 15 (机场) ⚡81.2M R61
+  - 🇧🇪 比利时 (Belgium) 16 (机场) ⚡60.6M
+  - 🇧🇪 比利时 (Belgium) 17 (机场) ⚡56.4M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -339,19 +371,23 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡216.5M R61
-  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡204.9M
-  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡196.1M R47
-  - 🇧🇪 比利时 (Belgium) 04 (机场) ⚡193.7M
-  - 🇧🇪 比利时 (Belgium) 05 (机场) ⚡193.3M
-  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚡186.2M R42
-  - 🇧🇪 比利时 (Belgium) 07 (机场) ⚡125.8M R61
-  - 🇧🇪 比利时 (Belgium) 08 (机场) ⚡117.8M R61
-  - 🇧🇪 比利时 (Belgium) 09 (机场) ⚡103.1M R43
-  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡86.2M
-  - 🇧🇪 比利时 (Belgium) 11 (机场) ⚡82.9M R50
-  - 🇧🇪 比利时 (Belgium) 12 (机场) ⚡77.5M R41
-  - 🇧🇪 比利时 (Belgium) 13 (机场) ⚡59.7M
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡237.0M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡233.6M R40
+  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡230.0M R55
+  - 🇧🇪 比利时 (Belgium) 04 (机场) ⚡229.3M
+  - 🇧🇪 比利时 (Belgium) 05 (机场) ⚡228.3M
+  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚡223.9M R47
+  - 🇧🇪 比利时 (Belgium) 07 (机场) ⚡188.1M
+  - 🇧🇪 比利时 (Belgium) 08 (机场) ⚡125.2M
+  - 🇧🇪 比利时 (Belgium) 09 (机场) ⚡123.9M R61
+  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡102.1M R42
+  - 🇧🇪 比利时 (Belgium) 11 (机场) ⚡99.4M R61
+  - 🇧🇪 比利时 (Belgium) 12 (机场) ⚡88.3M
+  - 🇧🇪 比利时 (Belgium) 13 (机场) ⚡85.9M R43
+  - 🇧🇪 比利时 (Belgium) 14 (机场) ⚡81.3M R50
+  - 🇧🇪 比利时 (Belgium) 15 (机场) ⚡81.2M R61
+  - 🇧🇪 比利时 (Belgium) 16 (机场) ⚡60.6M
+  - 🇧🇪 比利时 (Belgium) 17 (机场) ⚡56.4M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -365,19 +401,23 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡216.5M R61
-  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡204.9M
-  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡196.1M R47
-  - 🇧🇪 比利时 (Belgium) 04 (机场) ⚡193.7M
-  - 🇧🇪 比利时 (Belgium) 05 (机场) ⚡193.3M
-  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚡186.2M R42
-  - 🇧🇪 比利时 (Belgium) 07 (机场) ⚡125.8M R61
-  - 🇧🇪 比利时 (Belgium) 08 (机场) ⚡117.8M R61
-  - 🇧🇪 比利时 (Belgium) 09 (机场) ⚡103.1M R43
-  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡86.2M
-  - 🇧🇪 比利时 (Belgium) 11 (机场) ⚡82.9M R50
-  - 🇧🇪 比利时 (Belgium) 12 (机场) ⚡77.5M R41
-  - 🇧🇪 比利时 (Belgium) 13 (机场) ⚡59.7M
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡237.0M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡233.6M R40
+  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡230.0M R55
+  - 🇧🇪 比利时 (Belgium) 04 (机场) ⚡229.3M
+  - 🇧🇪 比利时 (Belgium) 05 (机场) ⚡228.3M
+  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚡223.9M R47
+  - 🇧🇪 比利时 (Belgium) 07 (机场) ⚡188.1M
+  - 🇧🇪 比利时 (Belgium) 08 (机场) ⚡125.2M
+  - 🇧🇪 比利时 (Belgium) 09 (机场) ⚡123.9M R61
+  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡102.1M R42
+  - 🇧🇪 比利时 (Belgium) 11 (机场) ⚡99.4M R61
+  - 🇧🇪 比利时 (Belgium) 12 (机场) ⚡88.3M
+  - 🇧🇪 比利时 (Belgium) 13 (机场) ⚡85.9M R43
+  - 🇧🇪 比利时 (Belgium) 14 (机场) ⚡81.3M R50
+  - 🇧🇪 比利时 (Belgium) 15 (机场) ⚡81.2M R61
+  - 🇧🇪 比利时 (Belgium) 16 (机场) ⚡60.6M
+  - 🇧🇪 比利时 (Belgium) 17 (机场) ⚡56.4M R41
 rule-providers:
   private:
     type: http
