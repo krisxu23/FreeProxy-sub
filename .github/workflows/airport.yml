@@ -126,7 +126,8 @@ jobs:
 
   merge:
     needs: [discover, collect-shard]
-    if: always() && !cancelled() && needs.collect-shard.result == 'success'
+    # R2-04: 任一分片失败仍继续合并其余成功分片, 缺片由 merge_shards.py 计数并在 Release notes 标注
+    if: always() && !cancelled() && (needs.collect-shard.result == 'success' || needs.collect-shard.result == 'failure')
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -147,30 +148,34 @@ jobs:
 
       - name: Download discovered artifact (if discover ran)
         if: needs.discover.result == 'success'
+        continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: discovered-domains
           path: shards/discovered
 
       - name: Download all shards
+        continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: shard-*
           path: shards
           merge-multiple: false
 
-      - name: Restore transient failure state from Release
+      - name: Restore airport-pool state from Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
           mkdir -p output/airport-pool
-          # B9: 连续失败计数跨轮持久化在 Release 的 transient-failures.json, 缺失时从空状态开始
-          gh release download airport-pool -p transient-failures.json -D output/airport-pool --clobber 2>/dev/null || echo "skip missing transient-failures.json"
+          # R2-02: 跨轮状态全部持久化在 Release 的 airport-pool 资产中, 缺失时回退仓库快照 (首轮)
+          for f in transient-failures.json subscribes.txt valid-domains.txt domains.txt blocked-domains.txt; do
+            gh release download airport-pool -p "$f" -D output/airport-pool --clobber 2>/dev/null || echo "skip missing $f (fallback to repo snapshot)"
+          done
 
       - name: Merge subscription links into output/airport-pool/
         run: |
-          python -u airport/subscribe/merge_shards.py --shards-dir shards --no-push
+          python -u airport/subscribe/merge_shards.py --shards-dir shards --shard-count 4 --no-push
 
       - name: Publish airport-pool to GitHub Release (airport-pool)
         env:
@@ -196,6 +201,10 @@ jobs:
             '- `blocked-domains.txt`：14 天冷却域名' \
             '- `transient-failures.json`：临时失败（5xx/429/网络错误）订阅的连续失败计数，连续 5 轮即剪除' \
             > "$NOTES_FILE"
+          if [ -f output/airport-pool/merge-notes.txt ]; then
+            printf '\n' >> "$NOTES_FILE"
+            cat output/airport-pool/merge-notes.txt >> "$NOTES_FILE"
+          fi
           if gh release view airport-pool >/dev/null 2>&1; then
             gh release upload airport-pool "${FILES[@]}" --clobber
             gh release edit airport-pool --title "$TITLE" --notes-file "$NOTES_FILE"

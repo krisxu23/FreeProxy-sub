@@ -83,35 +83,40 @@ def normalize_domain(raw: str) -> str:
         return ""
 
 
+def parse_blocked_lines(lines, ttl_days: int = DEFAULT_BLOCK_TTL_DAYS) -> dict[str, str]:
+    """Parse blocked domains with ISO date stamps from text lines; drop entries older than ttl_days."""
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    result: dict[str, str] = {}
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("\t", 1)
+        dom = normalize_domain(parts[0])
+        if not dom:
+            continue
+        date_s = parts[1].strip()[:10] if len(parts) > 1 and parts[1].strip() else ""
+        if not date_s:
+            # B11: 缺少日期无法确定冷却起点 — 视为冷却已过, 不再每次加载都重置为今天 (否则永不过期)
+            continue
+        try:
+            d = datetime.date.fromisoformat(date_s)
+        except ValueError:
+            continue  # B11: 非法日期同样视为已过期, 放回重检
+        if (today - d).days >= ttl_days:
+            continue  # 冷却期已过，自动放回重检
+        prev = result.get(dom)
+        if not prev or date_s > prev:
+            result[dom] = date_s
+    return result
+
+
 def load_blocked_map(path: str, ttl_days: int = DEFAULT_BLOCK_TTL_DAYS) -> dict[str, str]:
     """Load blocked domains with ISO date stamps; drop entries older than ttl_days."""
     if not path or not os.path.exists(path) or not os.path.isfile(path):
         return {}
-    today = datetime.datetime.now(datetime.timezone.utc).date()
-    result: dict[str, str] = {}
     with open(path, "r", encoding="utf8") as f:
-        for raw in f:
-            line = raw.strip()
-            if not line or line.startswith("#"):
-                continue
-            parts = line.split("\t", 1)
-            dom = normalize_domain(parts[0])
-            if not dom:
-                continue
-            date_s = parts[1].strip()[:10] if len(parts) > 1 and parts[1].strip() else ""
-            if not date_s:
-                # B11: 缺少日期无法确定冷却起点 — 视为冷却已过, 不再每次加载都重置为今天 (否则永不过期)
-                continue
-            try:
-                d = datetime.date.fromisoformat(date_s)
-            except ValueError:
-                continue  # B11: 非法日期同样视为已过期, 放回重检
-            if (today - d).days >= ttl_days:
-                continue  # 冷却期已过，自动放回重检
-            prev = result.get(dom)
-            if not prev or date_s > prev:
-                result[dom] = date_s
-    return result
+        return parse_blocked_lines(f, ttl_days=ttl_days)
 
 
 def atomic_write_text(path: str, text: str) -> None:

@@ -2844,7 +2844,7 @@ def chain_retest(test_results: list) -> list:
     for k in pending_keys:
         res_candidates[k]["_chain_failed"] = True
 
-    print(f"[+] 链式复测完成: 双跳可用 {len(passed_keys)} | 双跳失败降级 {len(pending_keys)}")
+    print(f"[+] 链式复测完成: 双跳可用 {len(passed_keys)} | 双跳失败降级普通区 {len(pending_keys)}")
     return test_results
 
 
@@ -3573,7 +3573,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
     print(f"[*] 去重: {len(safe_nodes)} → {len(unique_nodes)} (剔除重复 {dup_dropped})")
 
     # 收集家宽候选 (同 exit_ip 多条入口路线先全部保留参与测速，测速排序后再按 exit_ip 择优去重，避免唯一慢入口误杀真家宽)
-    # ★ 链式复测 (chain_retest) 双跳失败的家宽候选 → OpenVPN 降级普通，其余标记 chain_failed
+    # ★ 链式复测 (chain_retest) 双跳失败的家宽候选 → 统一降级普通区 (datacenter, 保留在总订阅/国家普通区, 退出家宽专区)
     chain_failed_raws = set()
     for r in test_results:
         if r.get("_chain_failed"):
@@ -3582,11 +3582,10 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
     for n in unique_nodes:
         if n["net_type"] in ("residential", "mobile") and n["confidence"] >= 60:
             if n.get("raw") in chain_failed_raws:
-                if n.get("proto") == "openvpn":
-                    n["net_type"] = "datacenter"
-                    n["confidence"] = 70
-                    continue
                 n["chain_failed"] = True
+                n["net_type"] = "datacenter"
+                n["confidence"] = 70
+                continue
             residential.append(n)
 
     res_ids = {id(n) for n in residential}
@@ -3610,6 +3609,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
             n for n in unique_nodes
             if n.get("net_type") in ("residential", "mobile")
             and n.get("confidence", 0) >= 60
+            and not n.get("chain_failed")
             and not (0 <= n.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE)
         ]
         res_ids = {id(n) for n in residential}
@@ -3724,6 +3724,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
         for n in non_residential:
             if (
                 id(n) not in res_set_cur
+                and not n.get("chain_failed")
                 and n.get("net_type") in ("residential", "mobile")
                 and n.get("confidence", 0) >= 60
             ):
@@ -4041,8 +4042,8 @@ def apply_ippure_info(nodes: list, info: dict, expected_ip: str = "") -> bool:
             n["ippure_fraud_score"] = fscore_val
             # 主 fraud_score 始终以 IPPure 为准
             n["fraud_score"] = fscore_val
-        # 主权威判定: IPPure isResidential 决定是否家宽（仅跳过硬编码 CDN/Anycast 段）
-        if is_res_val is True and n.get("net_type") != "cdn":
+        # 主权威判定: IPPure isResidential 决定是否家宽（仅跳过硬编码 CDN/Anycast 段与链式复测失败节点）
+        if is_res_val is True and n.get("net_type") != "cdn" and not n.get("chain_failed"):
             if n.get("net_type") not in ("residential", "mobile"):
                 rescued_any = True
             n["net_type"] = "residential"
@@ -4327,6 +4328,8 @@ def _swap_directory(new_dir: str, final_dir: str) -> None:
 
 def export_all(unique_nodes, residential, non_residential):
     ensure_directories()
+    # 链式复测失败节点已降级普通区, 任何情况下都不得进入家宽产物
+    residential = [n for n in residential if not n.get("chain_failed")]
 
     skipped = []
 
@@ -5813,7 +5816,7 @@ def main():
     prev_export_count = load_previous_export_count(OUTPUT_DIR)
     prev_policy = load_filter_policy(OUTPUT_DIR)
     policy_changed = prev_policy.get("policy_version") != FILTER_POLICY_VERSION
-    unique_nodes, residential, non_residential = classify_and_export(test_results)
+    unique_nodes, residential, non_residential = classify_and_export(test_results, deadline_ts=deadline_ts)
     if not unique_nodes:
         print("[!] 分类后无存活节点 — 保留上次 output")
         return
