@@ -50,6 +50,80 @@ def _read_lines(path: str) -> list[str]:
         return [utils.trim(ln) for ln in f if utils.trim(ln) and not ln.strip().startswith("#")]
 
 
+def _safe_read_lines(path: str) -> tuple[list[str], bool]:
+    try:
+        return _read_lines(path), True
+    except Exception as e:
+        logger.warning(f"failed to read {path}: {e}")
+        return [], False
+
+
+_SHARD_FILES = ("subscribes.txt", "subscribes-extra.txt", "valid-domains.txt", "blocked-domains.txt", "domains.txt")
+
+
+def _collect_shard_lines(shards_dir: str, shard_count: int) -> tuple[dict[str, list[list[str]]], list[int], list[int]]:
+    """R2-04: 收集分片文件内容, 对缺失/损坏分片计数后继续合并。"""
+    lines_by_name: dict[str, list[list[str]]] = {name: [] for name in _SHARD_FILES}
+    missing: list[int] = []
+    corrupt: list[int] = []
+
+    def _load_file(fp: str, shard_idx: int | None) -> None:
+        lines, ok = _safe_read_lines(fp)
+        if not ok:
+            if shard_idx is not None and shard_idx not in corrupt:
+                corrupt.append(shard_idx)
+            return
+        lines_by_name[os.path.basename(fp)].append(lines)
+
+    expected_dirs = [os.path.join(shards_dir, f"shard-{i}") for i in range(shard_count)]
+    has_shard_layout = any(os.path.isdir(d) for d in expected_dirs)
+    if not has_shard_layout and os.path.isdir(shards_dir):
+        try:
+            has_shard_layout = any(
+                name.startswith("shard-") and os.path.isdir(os.path.join(shards_dir, name))
+                for name in os.listdir(shards_dir)
+            )
+        except OSError:
+            has_shard_layout = False
+
+    if has_shard_layout:
+        for i, d in enumerate(expected_dirs):
+            if not os.path.isdir(d):
+                missing.append(i)
+                continue
+            present = [name for name in _SHARD_FILES if os.path.isfile(os.path.join(d, name))]
+            if not present:
+                missing.append(i)
+                continue
+            for name in present:
+                _load_file(os.path.join(d, name), i)
+        # 收集非分片目录 (如 discovered-domains artifact) 的增量文件, 不计入缺片
+        try:
+            entries = sorted(os.listdir(shards_dir))
+        except OSError:
+            entries = []
+        for entry in entries:
+            if entry.startswith("shard-"):
+                continue
+            extra_dir = os.path.join(shards_dir, entry)
+            if not os.path.isdir(extra_dir):
+                continue
+            for name in _SHARD_FILES:
+                for fp in sorted(glob.glob(os.path.join(extra_dir, "**", name), recursive=True)):
+                    _load_file(fp, None)
+        return lines_by_name, missing, corrupt
+
+    # 兼容扁平目录 (非 shard-N 布局): 递归读取, 无法映射到分片编号
+    found_any = False
+    for name in _SHARD_FILES:
+        for fp in sorted(glob.glob(os.path.join(shards_dir, "**", name), recursive=True)):
+            found_any = True
+            _load_file(fp, None)
+    if not found_any:
+        missing = list(range(shard_count))
+    return lines_by_name, missing, corrupt
+
+
 _PROXY_SCHEMES = (
     "vless://", "vmess://", "trojan://", "ss://", "ssr://",
     "hysteria2://", "hy2://", "tuic://", "anytls://",
@@ -178,6 +252,7 @@ def check_sub_health(url: str) -> tuple[bool, str]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--shards-dir", type=str, required=True)
+    parser.add_argument("--shard-count", type=int, default=4, help="期望分片数 (缺失/损坏分片计数后继续合并)")
     parser.add_argument("-g", "--gist", type=str, default=os.environ.get("GIST_LINK", ""))
     parser.add_argument("-k", "--key", type=str, default=os.environ.get("GIST_PAT", ""))
     parser.add_argument("--no-push", action="store_true", default=False)
@@ -198,14 +273,22 @@ def main() -> None:
     username, gist_id = parse_gist_link(args.gist)
     token = utils.trim(args.key)
 
+    shard_count = max(1, args.shard_count)
+    shard_lines, missing_shards, corrupt_shards = _collect_shard_lines(args.shards_dir, shard_count)
+    if missing_shards or corrupt_shards:
+        logger.warning(
+            f"partial shards: {shard_count - len(missing_shards) - len(corrupt_shards)}/{shard_count} usable "
+            f"(missing={missing_shards}, corrupt={corrupt_shards}) — continuing merge"
+        )
+
     merged_subs: set[str] = set()
     merged_valid_domains: set[str] = set()
-    merged_blocked = pool_helpers.load_blocked_map(
-        os.path.join(repo_output, "blocked-domains.txt"), ttl_days=args.block_ttl_days
-    )
+    repo_blocked_lines, _ = _safe_read_lines(os.path.join(repo_output, "blocked-domains.txt"))
+    merged_blocked = pool_helpers.parse_blocked_lines(repo_blocked_lines, ttl_days=args.block_ttl_days)
 
     # Preserve existing repo subscriptions
-    for s in _read_lines(os.path.join(repo_output, "subscribes.txt")):
+    repo_sub_lines, _ = _safe_read_lines(os.path.join(repo_output, "subscribes.txt"))
+    for s in repo_sub_lines:
         if s.startswith(("http://", "https://")):
             merged_subs.add(s)
     if not merged_subs and username and gist_id and token:
@@ -215,14 +298,11 @@ def main() -> None:
                 merged_subs.add(s)
 
     # Merge shard + multi-mailbox extra subscriptions
-    for pat in ("subscribes.txt", "subscribes-extra.txt"):
-        for sub_path in sorted(glob.glob(os.path.join(args.shards_dir, "**", pat), recursive=True)):
-            try:
-                for s in _read_lines(sub_path):
-                    if s.startswith(("http://", "https://")):
-                        merged_subs.add(s)
-            except Exception as e:
-                logger.warning(f"failed to load {sub_path}: {e}")
+    for name in ("subscribes.txt", "subscribes-extra.txt"):
+        for lines in shard_lines[name]:
+            for s in lines:
+                if s.startswith(("http://", "https://")):
+                    merged_subs.add(s)
 
     # Prune dead / expired / quota-exhausted subscriptions
     sorted_subs = sorted(merged_subs)
@@ -275,15 +355,15 @@ def main() -> None:
         nd = pool_helpers.normalize_domain(u)
         if nd:
             merged_valid_domains.add(nd)
-    for vd_path in sorted(glob.glob(os.path.join(args.shards_dir, "**", "valid-domains.txt"), recursive=True)):
-        for d in _read_lines(vd_path):
+    for lines in shard_lines["valid-domains.txt"]:
+        for d in lines:
             nd = pool_helpers.normalize_domain(d)
             if nd:
                 merged_valid_domains.add(nd)
 
     # Merge blocked domains (with 14d TTL) and never block active valid domains
-    for b_path in sorted(glob.glob(os.path.join(args.shards_dir, "**", "blocked-domains.txt"), recursive=True)):
-        for dom, ds in pool_helpers.load_blocked_map(b_path, ttl_days=args.block_ttl_days).items():
+    for lines in shard_lines["blocked-domains.txt"]:
+        for dom, ds in pool_helpers.parse_blocked_lines(lines, ttl_days=args.block_ttl_days).items():
             if dom not in merged_blocked or ds > merged_blocked[dom]:
                 merged_blocked[dom] = ds
     for vd in list(merged_valid_domains):
@@ -292,8 +372,8 @@ def main() -> None:
     # Incremental merge for domains.txt (existing + newly discovered, normalized & minus active cooldowns)
     dom_out = os.path.join(repo_output, "domains.txt")
     domain_records: dict[str, str] = {}
-    def _ingest_domain_file(fp: str) -> None:
-        for ln in _read_lines(fp):
+    def _ingest_domain_lines(lines: list[str]) -> None:
+        for ln in lines:
             raw_dom = ln.split("\t", 1)[0].split("@#@#", 1)[0].strip()
             norm = pool_helpers.normalize_domain(raw_dom)
             if not norm:
@@ -305,10 +385,11 @@ def main() -> None:
                 else:
                     domain_records[norm] = norm
 
-    _ingest_domain_file(dom_out)
+    repo_domain_lines, _ = _safe_read_lines(dom_out)
+    _ingest_domain_lines(repo_domain_lines)
     before_dom = len(domain_records)
-    for dp in sorted(glob.glob(os.path.join(args.shards_dir, "**", "domains.txt"), recursive=True)):
-        _ingest_domain_file(dp)
+    for lines in shard_lines["domains.txt"]:
+        _ingest_domain_lines(lines)
     if len(domain_records) > before_dom:
         logger.info(f"domains incremental merge: {before_dom} -> {len(domain_records)} (+{len(domain_records) - before_dom})")
 
@@ -332,6 +413,33 @@ def main() -> None:
     if kept_domains:  # 与 utils.write_file 一致: 空列表不覆盖已有文件, 只是改为原子写
         pool_helpers.atomic_write_text(dom_out, "\n".join(kept_domains) + "\n")
     pool_helpers.save_blocked_map(os.path.join(repo_output, "blocked-domains.txt"), merged_blocked)
+    report = {
+        "shard_count": shard_count,
+        "missing_shards": sorted(missing_shards),
+        "corrupt_shards": sorted(corrupt_shards),
+        "partial_shards": bool(missing_shards or corrupt_shards),
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    pool_helpers.atomic_write_text(
+        os.path.join(repo_output, "merge-report.json"),
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+    )
+    notes_path = os.path.join(repo_output, "merge-notes.txt")
+    if missing_shards or corrupt_shards:
+        parts = []
+        if missing_shards:
+            parts.append("缺失 shard " + ", ".join(str(x) for x in sorted(missing_shards)))
+        if corrupt_shards:
+            parts.append("损坏 shard " + ", ".join(str(x) for x in sorted(corrupt_shards)))
+        pool_helpers.atomic_write_text(
+            notes_path,
+            f"- ⚠️ 本轮缺片（共 {shard_count} 分片）：" + "；".join(parts) + "\n",
+        )
+    elif os.path.exists(notes_path):
+        try:
+            os.remove(notes_path)
+        except OSError:
+            pass
 
     for legacy in ("clash.yaml", "singbox.json", "v2ray.txt"):
         p = os.path.join(repo_output, legacy)

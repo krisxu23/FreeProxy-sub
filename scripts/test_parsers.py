@@ -894,6 +894,109 @@ def run_test():
 
     print()
     print("=" * 70)
+    print("阶段13: 第二轮复审修复回归 (R2-01 链式失败退出家宽 / R2-02 状态回读 / R2-03 预算传递 / R2-04 缺片容错)")
+    print("=" * 70)
+    try:
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+        # R2-01: _chain_failed 家宽节点必须降级普通区, 不得进入 residential 及家宽产物
+        cf_raw = "vless://33333333-3333-3333-3333-333333333333@198.51.100.1:443?security=tls&sni=r.example.com#chainfail"
+        cf_node = {
+            "raw": cf_raw,
+            "outbound": {"type": "vless", "uuid": "33333333-3333-3333-3333-333333333333", "server": "198.51.100.1", "server_port": 443, "tls": {"enabled": True, "server_name": "r.example.com"}},
+            "server": "198.51.100.1", "port": 443, "proto": "vless",
+            "alive": True, "is_stalled": False, "mitm_risk": False, "udp_ok": True, "dns_ok": True,
+            "latency_ms": 120, "exit_ip": "198.51.100.1", "speed_bps": 1_000_000,
+            "country": "TW", "asn": 3462, "org": "HiNet", "net_type": "residential", "confidence": 90,
+            "ippure_checked": True, "ippure_is_residential": True, "ippure_is_broadcast": False, "is_native": True,
+            "fraud_score": 15, "speed_mbps": 55.5, "speed_probed": True, "speed_probe_failed": False,
+            "_chain_failed": True,
+        }
+        with _patch.object(mv, "probe_nodes_ippure", side_effect=AssertionError("must not re-run IPPure")), \
+             _patch.object(mv, "probe_top_nodes_speed", side_effect=AssertionError("must not re-run speed probe")), \
+             _patch.object(mv, "probe_residential_ai_unlock", return_value=None):
+            cf_unique, cf_res, cf_non = mv.classify_and_export([cf_node], deadline_ts=None)
+        assert len(cf_unique) == 1 and len(cf_res) == 0 and len(cf_non) == 1, (len(cf_unique), len(cf_res), len(cf_non))
+        assert cf_unique[0]["net_type"] == "datacenter" and cf_unique[0].get("chain_failed") is True
+        # IPPure 二段即使返回 isResidential=True 也不得把 chain_failed 节点晋升回家宽
+        mv.apply_ippure_info([cf_unique[0]], {"isResidential": True, "isBroadcast": False, "fraudScore": 5, "countryCode": "TW", "ip": "198.51.100.1"})
+        assert cf_unique[0]["net_type"] == "datacenter", "IPPure must not promote chain_failed node back to residential"
+        with _tempfile.TemporaryDirectory() as td13:
+            out13 = os.path.join(td13, "out")
+            with _patch.object(mv, "OUTPUT_DIR", out13), \
+                 _patch.object(mv, "COUNTRY_DIR", os.path.join(out13, "by-country")), \
+                 _patch.object(mv, "RESIDENTIAL_COUNTRY_DIR", os.path.join(out13, "residential-by-country")), \
+                 _patch.object(mv, "AIRPORT_COUNTRY_DIR", os.path.join(out13, "airport-by-country")), \
+                 _patch.object(mv, "VPNGATE_STATE_PATH", os.path.join(out13, "vpngate_state.json")):
+                mv.export_all(cf_unique, cf_res, cf_non)
+            for res_fn in ("residential-clash.yaml", "residential-mihomo.yaml", "residential-concord.yaml"):
+                assert not os.path.exists(os.path.join(out13, res_fn)), f"chain_failed node leaked into {res_fn}"
+            res_txt_p = os.path.join(out13, "residential.txt")
+            if os.path.exists(res_txt_p):
+                assert mv.base64.b64decode(open(res_txt_p, encoding="utf-8").read()).decode().strip() == ""
+            assert os.path.exists(os.path.join(out13, "v2ray.txt")) and os.path.exists(os.path.join(out13, "clash.yaml"))
+
+        # R2-02: airport.yml merge 前回读全部 5 个跨轮状态文件
+        ay_txt = open(os.path.join(repo_root, ".github/workflows/airport.yml"), encoding="utf-8").read()
+        for state_f in ("transient-failures.json", "subscribes.txt", "valid-domains.txt", "domains.txt", "blocked-domains.txt"):
+            assert state_f in ay_txt, f"airport.yml missing Release restore for {state_f}"
+        assert 'gh release download airport-pool -p "$f"' in ay_txt
+
+        # R2-03: 单机 main() 必须把 deadline_ts 传给 classify_and_export
+        mv_txt = open(os.path.join(repo_root, "scripts/main_v2.py"), encoding="utf-8").read()
+        assert "classify_and_export(test_results, deadline_ts=deadline_ts)" in mv_txt
+        assert "classify_and_export(test_results)" not in mv_txt
+
+        # R2-04: merge 条件容忍分片 failure + merge_shards 缺片/损坏计数并继续
+        assert "needs.collect-shard.result == 'success' || needs.collect-shard.result == 'failure'" in ay_txt
+        assert "merge-notes.txt" in ay_txt and "--shard-count 4" in ay_txt
+        ms_txt = open(os.path.join(repo_root, "airport/subscribe/merge_shards.py"), encoding="utf-8").read()
+        assert "--shard-count" in ms_txt and "merge-report.json" in ms_txt and "merge-notes.txt" in ms_txt
+
+        _sub13 = os.path.join(repo_root, "airport", "subscribe")
+        if _sub13 not in sys.path:
+            sys.path.insert(0, _sub13)
+        import merge_shards as _ms13
+        with _tempfile.TemporaryDirectory() as td13m:
+            repo13 = os.path.join(td13m, "repo")
+            data13 = os.path.join(td13m, "data")
+            out13m = os.path.join(repo13, "output", "airport-pool")
+            os.makedirs(out13m, exist_ok=True)
+            os.makedirs(data13, exist_ok=True)
+            open(os.path.join(out13m, "subscribes.txt"), "w", encoding="utf-8").write("https://old.example.com/sub\n")
+            shards13 = os.path.join(td13m, "shards")
+            d0 = os.path.join(shards13, "shard-0"); os.makedirs(d0)
+            open(os.path.join(d0, "subscribes.txt"), "w", encoding="utf-8").write("https://new0.example.com/sub\n")
+            open(os.path.join(d0, "valid-domains.txt"), "w", encoding="utf-8").write("new0.example.com\n")
+            # shard-1 缺失
+            d2 = os.path.join(shards13, "shard-2"); os.makedirs(d2)
+            open(os.path.join(d2, "subscribes.txt"), "wb").write(b"\xff\xfe\x00bad")
+            d3 = os.path.join(shards13, "shard-3"); os.makedirs(d3)
+            open(os.path.join(d3, "subscribes.txt"), "w", encoding="utf-8").write("https://new3.example.com/sub\n")
+            # discovered-domains artifact 目录 (非 shard-N) 的增量文件也必须被合并
+            dd = os.path.join(shards13, "discovered"); os.makedirs(dd)
+            open(os.path.join(dd, "domains.txt"), "w", encoding="utf-8").write("discovered.example.com\n")
+            open(os.path.join(dd, "subscribes-extra.txt"), "w", encoding="utf-8").write("https://extra.example.com/sub\n")
+            with _patch.object(_ms13, "REPO_ROOT", repo13), \
+                 _patch.object(_ms13, "DATA_BASE", data13), \
+                 _patch.object(sys, "argv", ["merge_shards.py", "--shards-dir", shards13, "--shard-count", "4", "--skip-health-check", "--no-push"]):
+                _ms13.main()
+            report13 = _json.load(open(os.path.join(out13m, "merge-report.json"), encoding="utf-8"))
+            assert report13["missing_shards"] == [1] and report13["corrupt_shards"] == [2] and report13["partial_shards"] is True, report13
+            notes13 = open(os.path.join(out13m, "merge-notes.txt"), encoding="utf-8").read()
+            assert "缺失 shard 1" in notes13 and "损坏 shard 2" in notes13
+            subs13 = open(os.path.join(out13m, "subscribes.txt"), encoding="utf-8").read().split()
+            assert "https://old.example.com/sub" in subs13 and "https://new0.example.com/sub" in subs13 and "https://new3.example.com/sub" in subs13
+            assert "https://extra.example.com/sub" in subs13
+            doms13 = open(os.path.join(out13m, "domains.txt"), encoding="utf-8").read()
+            assert "discovered.example.com" in doms13
+
+        print("  ✅ 阶段13 全部断言通过 (R2-01 家宽退出 / R2-02 状态回读 / R2-03 deadline 传递 / R2-04 缺片容错)")
+    except AssertionError as e:
+        FAIL.append(f"[PHASE13] {e}")
+
+    print()
+    print("=" * 70)
     if FAIL:
         print(f"共 {len(FAIL)} 项失败:")
         for f in FAIL:
