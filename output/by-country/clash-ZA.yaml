@@ -72,19 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡1.9M
-  server: 103.225.22.54
-  port: 56780
+- name: 🇿🇦 南非 (South Africa) 01 ⚡73.2M
+  server: 102.209.116.7
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 17e42a50-debe-461d-91ea-0fca3b99fb9f
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /17e42a50-debe-461d-91ea-0fca3b99fb9f-vm
-    headers:
-      Host: www.bing.com
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -118,10 +112,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 香港
-  - 香港-自动选择
-  - 家宽节点
-  - 家宽节点-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -131,8 +123,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 香港
-  - 家宽节点
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -142,7 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡1.9M
+  - 🇿🇦 南非 (South Africa) 01 ⚡73.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -167,8 +158,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 香港
-  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -197,8 +187,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 香港
-  - 家宽节点
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -221,8 +210,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 香港
-  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -241,11 +229,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 香港
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
-  - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡1.9M
+  - 其他节点-自动选择
+  - 🇿🇦 南非 (South Africa) 01 ⚡73.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,33 +245,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 香港-自动选择
+  name: 其他节点-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡1.9M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡1.9M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡1.9M
+  - 🇿🇦 南非 (South Africa) 01 ⚡73.2M
 rule-providers:
   private:
     type: http

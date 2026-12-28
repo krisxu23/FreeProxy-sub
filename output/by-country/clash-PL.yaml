@@ -72,8 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡48.5M R57
-  server: cache-33.antiviruses.cc
+- name: 🇵🇱 波兰 (Poland) 01 ⚡54.2M R48
+  server: eu.cosmograff.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2863984f-8c52-4ed9-a9a0-e718386b2047
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: x56un-2RMDIwXT8_D2qiMCyV-IZ7s-nFAf7sinOL2ko
+    short-id: 49ba45948553221f
+  servername: m.lyard.ru
+  client-fingerprint: chrome
+- name: 🇵🇱 波兰 (Poland) 02 ⚡37.6M R57
+  server: 129.101.105.235
   port: 443
   udp: true
   type: vless
@@ -84,7 +97,20 @@ proxies:
     public-key: gOt8zu8oLVqcCPqTMm8iXpJW3sYAZi2PIWWffoWTrho
     short-id: 1433fb27c80e792b
   servername: cache-33.antiviruses.cc
-  client-fingerprint: edge
+  client-fingerprint: firefox
+- name: 🇵🇱 波兰 (Poland) 03 ⚡26.4M R45
+  server: 201.34.130.108
+  port: 443
+  udp: true
+  type: vless
+  uuid: 187a5654-dea9-4637-b072-eb0580387ea6
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 5ACmogKrN-Hr55Eie3O9Rq9zd7kyYXinzNO5pgZpUgo
+    short-id: dacec8b2f96e897e
+  servername: dl-39.antiviruses.cc
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +165,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡48.5M R57
+  - 🇵🇱 波兰 (Poland) 01 ⚡54.2M R48
+  - 🇵🇱 波兰 (Poland) 02 ⚡37.6M R57
+  - 🇵🇱 波兰 (Poland) 03 ⚡26.4M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +267,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡48.5M R57
+  - 🇵🇱 波兰 (Poland) 01 ⚡54.2M R48
+  - 🇵🇱 波兰 (Poland) 02 ⚡37.6M R57
+  - 🇵🇱 波兰 (Poland) 03 ⚡26.4M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +283,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡48.5M R57
+  - 🇵🇱 波兰 (Poland) 01 ⚡54.2M R48
+  - 🇵🇱 波兰 (Poland) 02 ⚡37.6M R57
+  - 🇵🇱 波兰 (Poland) 03 ⚡26.4M R45
 rule-providers:
   private:
     type: http

@@ -72,33 +72,39 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡124.9M R67
-  server: 151.247.44.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡112.1M
-  server: 213.110.70.181
-  port: 443
-  udp: true
-  type: vless
-  uuid: a43d2226-c682-4bd5-a23b-45af981ee9d4
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: zyEPy9K43T5moVytmxh3ecUXkfZ9tEmM6xNEMMPe8XQ
-    short-id: 3f5079f57e81ab41
-  servername: addons.mozilla.org
-  client-fingerprint: chrome
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡104.4M R62
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡158.2M R62
   server: 160.236.111.82
   port: 18881
   udp: true
   type: ss
   cipher: 2022-blake3-aes-128-gcm
   password: cOfZJhrUmu+llrZ4wweX6g==
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡120.3M
+  server: 85.155.149.171
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9285b55d-ad50-4908-a1ad-9be28427c462
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: TA40HnnTC91oXccGREVMJzWD_eOUbD2ZNeCowk6oOh0
+    short-id: 131762b75bb6de0e
+  servername: www.ubuntu.com
+  client-fingerprint: firefox
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡94.1M
+  server: 156.226.169.36
+  port: 12753
+  udp: true
+  type: vmess
+  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /adfavvawd
+    headers:
+      Host: hk2.kkgezi.cloudns.be
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -153,9 +159,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡124.9M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡112.1M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡104.4M R62
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡158.2M R62
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡120.3M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡94.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,9 +261,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡124.9M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡112.1M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡104.4M R62
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡158.2M R62
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡120.3M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡94.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,9 +277,9 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡124.9M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡112.1M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡104.4M R62
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡158.2M R62
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡120.3M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡94.1M
 rule-providers:
   private:
     type: http

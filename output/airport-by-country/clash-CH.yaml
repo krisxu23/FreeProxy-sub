@@ -72,29 +72,26 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡99.8M
-  server: russia-tcp.h1.vpnprime.ru
+- name: 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡213.6M
+  server: 149.50.214.4
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 02 (机场) ⚡76.1M
+  server: 178.83.226.244
   port: 443
   udp: true
   type: vless
-  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
-  tls: true
-  reality-opts:
-    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
-    short-id: ec25ece1e3a2ca63
-  servername: 90ac46t.msk1.safetunn.shop
-  client-fingerprint: firefox
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡60.5M
-  server: 168.113.187.116
-  port: 443
-  udp: true
-  type: vless
-  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
+  uuid: d4094257-3d0f-4fe1-a23d-a96113cfa96b
   flow: xtls-rprx-vision
   tls: true
-  servername: files.vpvi.store
-  skip-cert-verify: false
-  client-fingerprint: firefox
+  reality-opts:
+    public-key: CajLL200YlPsWdKaBGavBf1ZEP57B8DtUxawQ5xMhl0
+    short-id: 076f4dae5c6b5a15
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -149,8 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡99.8M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡60.5M
+  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡213.6M
+  - 🇨🇭 瑞士 (Switzerland) 02 (机场) ⚡76.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,8 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡99.8M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡60.5M
+  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡213.6M
+  - 🇨🇭 瑞士 (Switzerland) 02 (机场) ⚡76.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -265,8 +262,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡99.8M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡60.5M
+  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡213.6M
+  - 🇨🇭 瑞士 (Switzerland) 02 (机场) ⚡76.1M
 rule-providers:
   private:
     type: http
