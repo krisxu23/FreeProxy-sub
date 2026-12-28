@@ -1,7 +1,7 @@
 import ipaddress
-import os
 import re
 import socket
+import threading
 import urllib.parse
 
 IP_MIDDLE_OCTET = r"(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5]))"
@@ -87,11 +87,11 @@ REGEX = re.compile(  # noqa: W605
     re.UNICODE | re.IGNORECASE,
 )
 
-PATTERN = re.compile(REGEX)
+PATTERN = REGEX
 
 
 def isurl(url: str) -> bool:
-    if not url or type(url) != str:
+    if not url or not isinstance(url, str):
         return False
 
     return PATTERN.match(url) is not None
@@ -107,50 +107,90 @@ def _is_public_ip_obj(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool
         or ip.is_multicast
         or ip.is_reserved
         or ip.is_unspecified
+        or not ip.is_global
     )
 
 
-# B7: 允许的目标端口 — Web 默认端口与常见订阅/面板端口, 其余一律拒绝
-SAFE_PORTS = frozenset({80, 443, 2052, 2053, 2082, 2083, 2086, 2087, 2095, 2096, 8000, 8080, 8443, 8880})
+DNS_TIMEOUT = 5.0
+_LOCAL_CONTROLLER_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 
-def is_safe_public_url(url: str) -> bool:
-    """Syntax check plus SSRF guard (literal IPs + DNS resolution check + port allowlist).
+def _resolve_host(host: str, port: int, timeout: float = DNS_TIMEOUT) -> list[str] | None:
+    """Resolve host with a bounded wait; return None on failure/timeout (transient DNS error)."""
+    result: list[str] = []
+    error: list[BaseException] = []
 
-    B7: DNS 解析失败一律按不安全处理 (不再因存在 HTTP(S)_PROXY 环境变量而放行);
-    解析到的全部地址必须是公网地址。注意: 实际请求仍由 urllib 重新解析, 未做 IP 固定。
+    def _worker() -> None:
+        try:
+            infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+            result.extend(str(info[4][0]) for info in infos)
+        except BaseException as exc:  # noqa: BLE001 - propagate to caller via error list
+            error.append(exc)
+
+    thread = threading.Thread(target=_worker, daemon=True)
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive() or error or not result:
+        return None
+    return result
+
+
+def check_url_safety(url: str, allow_local_controller: bool = False) -> tuple[bool, str]:
+    """Return (allowed, reason) where reason is 'ok', 'unsafe', or 'dns_error'.
+
+    DNS resolution failures are reported separately from unsafe targets so callers can treat them as
+    transient network errors instead of permanently pruning subscriptions.
     """
     if not isurl(url):
-        return False
+        return False, "unsafe"
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme.lower() not in ("http", "https") or parsed.username or parsed.password:
-        return False
+        return False, "unsafe"
     host = (parsed.hostname or "").strip().lower().strip(".")
-    if not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
-        return False
+    if not host:
+        return False, "unsafe"
     try:
         port = parsed.port
     except ValueError:
-        return False
+        return False, "unsafe"
     if port is None:
         port = 443 if parsed.scheme.lower() == "https" else 80
-    if port not in SAFE_PORTS:
-        return False
+    if not 1 <= port <= 65535:
+        return False, "unsafe"
+
+    if host in _LOCAL_CONTROLLER_HOSTS:
+        if allow_local_controller:
+            return True, "ok"
+        return False, "unsafe"
+    if host.endswith((".localhost", ".local", ".internal")):
+        return False, "unsafe"
+
     try:
         ip = ipaddress.ip_address(host)
-        return _is_public_ip_obj(ip)
+        if _is_public_ip_obj(ip):
+            return True, "ok"
+        if allow_local_controller and ip.is_loopback:
+            return True, "ok"
+        return False, "unsafe"
     except ValueError:
         pass
-    try:
-        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    except (OSError, UnicodeError):
-        return False
-    if not infos:
-        return False
-    for info in infos:
+
+    addresses = _resolve_host(host, port)
+    if addresses is None:
+        return False, "dns_error"
+    for address in addresses:
         try:
-            if not _is_public_ip_obj(ipaddress.ip_address(info[4][0])):
-                return False
+            if not _is_public_ip_obj(ipaddress.ip_address(address)):
+                return False, "unsafe"
         except ValueError:
-            return False
-    return True
+            return False, "unsafe"
+    return True, "ok"
+
+
+def is_safe_public_url(url: str, allow_local_controller: bool = False) -> bool:
+    """Syntax check plus SSRF guard (literal IPs + bounded DNS resolution check + public IP only).
+
+    DNS resolution failures return False for compatibility; use check_url_safety() to distinguish
+    transient DNS errors from unsafe targets.
+    """
+    return check_url_safety(url, allow_local_controller=allow_local_controller)[0]

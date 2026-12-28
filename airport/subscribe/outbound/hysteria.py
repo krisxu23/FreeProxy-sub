@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import (
+from .base import OutboundVerifier, VerifyContext
+from .common import (
     ensure_bool,
     ensure_number,
     ensure_str,
@@ -41,7 +41,7 @@ class HysteriaVerifier(OutboundVerifier):
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:
-        return "auth-str" if "auth-str" in item else "auth_str"
+        return "auth-str" if wrap(item.get("auth-str", "")) else "auth_str"
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
         field = self.auth_field(item)

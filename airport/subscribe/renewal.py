@@ -8,9 +8,12 @@ import json
 import os
 import random
 import re
+import socket
+import ssl
 import time
 import traceback
 import urllib
+import urllib.error
 import urllib.parse
 import urllib.request
 import warnings
@@ -66,6 +69,57 @@ class Plan:
     trafficflow: float
 
 
+PACKAGE_DURATION_ORDER = (
+    "onetime_price",
+    "three_year_price",
+    "two_year_price",
+    "year_price",
+    "half_year_price",
+    "quarter_price",
+    "month_price",
+)
+
+
+def _to_float(value: object, default: float | None = 0.0) -> float | None:
+    if value is None or isinstance(value, bool):
+        return default
+    try:
+        number = float(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+    if number != number or number in (float("inf"), float("-inf")):
+        return default
+    return number
+
+
+def _to_int(value: object, default: int = 0) -> int:
+    number = _to_float(value, None)
+    if number is None:
+        return default
+    try:
+        return int(number)
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def _truthy_flag(value: object) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value == 1
+    return False
+
+
+def _is_retryable_network_error(exc: BaseException) -> bool:
+    if isinstance(exc, urllib.error.HTTPError):
+        return False
+    if isinstance(exc, urllib.error.URLError):
+        if "SSRF blocked" in str(exc):
+            return False
+        return True
+    return isinstance(exc, (socket.timeout, TimeoutError, ConnectionError, ssl.SSLError, OSError))
+
+
 def get_cookies(
     domain: str, username: str, password: str, retry: int = 3, api_prefix: str = "", jsonify: bool = False
 ) -> tuple[str, str]:
@@ -82,7 +136,6 @@ def get_cookies(
         "password": password,
     }
 
-    headers = {"user-agent": utils.USER_AGENT, "referer": domain}
     text, authorization = login(login_url, user_info, headers, retry, jsonify)
     return utils.extract_cookie(text), authorization
 
@@ -119,30 +172,34 @@ def login(
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
+        body = response.read().decode("UTF8", errors="replace")
 
         cookies, authorization = "", ""
         if response.getcode() == 200:
             cookies = utils.set_cookie_headers(response)  # B8: 全部 Set-Cookie 头, 不再只取第一条
             try:
-                data = json.loads(response.read().decode("UTF8")).get("data", {})
-                authorization = data.get("auth_data", "")
-            except:
-                logger.error(response.read().decode("UTF8"))
+                data = json.loads(body).get("data", {})
+                authorization = data.get("auth_data", "") if isinstance(data, dict) else ""
+            except Exception:
+                logger.error(body)
         else:
-            logger.info(response.read().decode("UTF8"))
+            logger.info(body)
 
         return cookies, authorization
 
-    except:
-        retry -= 1
-        if retry > 0:
-            return login(url, params, headers, retry, jsonify)
+    except Exception as e:
+        if _is_retryable_network_error(e):
+            retry -= 1
+            if retry > 0:
+                return login(url, params, headers, retry, jsonify)
 
         logger.error("[LoginError] URL: {}".format(utils.extract_domain(url)))
         return "", ""
 
 
-def order(url: str, params: dict[str, object], headers: dict[str, str], retry: int = 3, jsonify: bool = False) -> str:
+def order(
+    url: str, params: dict[str, object], headers: dict[str, str], retry: int = 3, jsonify: bool = False
+) -> str | None:
     try:
         if jsonify:
             headers["Content-Type"] = "application/json"
@@ -152,22 +209,28 @@ def order(url: str, params: dict[str, object], headers: dict[str, str], retry: i
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
+    except Exception as e:
+        if _is_retryable_network_error(e):
+            retry -= 1
+            if retry > 0:
+                return order(url, params, headers, retry, jsonify)
+        logger.error("[OrderError] URL: {}, error: {}".format(utils.extract_domain(url), e))
+        return None
 
-        trade_no = None
+    try:
+        body = response.read().decode("UTF8", errors="replace")
         if response.getcode() == 200:
-            result = json.loads(response.read().decode("UTF8"))
-            trade_no = result.get("data", None)
-        else:
-            logger.error(response.read().decode("UTF8"))
-
-        return trade_no
-
-    except:
-        retry -= 1
-        if retry > 0:
-            return order(url, params, headers, retry, jsonify)
-
-        logger.error("[OrderError] URL: {}".format(utils.extract_domain(url)))
+            try:
+                result = json.loads(body)
+                return result.get("data", None) if isinstance(result, dict) else None
+            except Exception:
+                logger.error(f"[OrderError] invalid response, URL: {utils.extract_domain(url)}, body: {body[:500]}")
+                return None
+        logger.error(body)
+        return None
+    except Exception as e:
+        logger.error(f"[OrderError] read response failed, URL: {utils.extract_domain(url)}, error: {e}")
+        return None
 
 
 def fetch(url: str, headers: dict[str, str], retry: int = 3) -> str:
@@ -206,22 +269,27 @@ def payment(
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
+    except Exception as e:
+        if _is_retryable_network_error(e):
+            retry -= 1
+            if retry > 0:
+                return payment(url, params, headers, retry, jsonify)
+        logger.error("[PaymentError] URL: {}, error: {}".format(utils.extract_domain(url), e))
+        return False
 
-        success = False
+    try:
+        body = response.read().decode("UTF8", errors="replace")
         if response.getcode() == 200:
-            result = json.loads(response.read().decode("UTF8"))
-            success = result.get("data", False)
-        else:
-            logger.info(response.read().decode("UTF8"))
-
-        return success
-
-    except:
-        retry -= 1
-        if retry > 0:
-            return payment(url, params, headers, retry, jsonify)
-
-        logger.error("[PaymentError] URL: {}".format(utils.extract_domain(url)))
+            try:
+                result = json.loads(body)
+                return _truthy_flag(result.get("data", False)) if isinstance(result, dict) else False
+            except Exception:
+                logger.error(f"[PaymentError] invalid response, URL: {utils.extract_domain(url)}, body: {body[:500]}")
+                return False
+        logger.info(body)
+        return False
+    except Exception as e:
+        logger.error(f"[PaymentError] read response failed, URL: {utils.extract_domain(url)}, error: {e}")
         return False
 
 
@@ -295,9 +363,17 @@ def get_payment_method(
         return []
     try:
         data = json.loads(content).get("data", [])
-        methods = [item.get("id") for item in data if item.get("id", -1) >= 0]
+        if not isinstance(data, list):
+            return []
+        methods = []
+        for item in data:
+            if not isinstance(item, dict):
+                continue
+            method_id = _to_int(item.get("id", -1), -1)
+            if method_id >= 0:
+                methods.append(method_id)
         return methods
-    except:
+    except Exception:
         logger.error(f"cannot get payment method because response is empty, domain: {domain}")
         return []
 
@@ -311,17 +387,20 @@ def unclosed_ticket(domain: str, headers: dict[str, str], api_prefix: str = "") 
     content = utils.http_get(url=url, headers=headers)
     try:
         tickets = json.loads(content).get("data", [])
+        if not isinstance(tickets, list):
+            return -1, -1, ""
         tid, timestamp, subject = -1, -1, ""
         for ticket in tickets:
-            status = ticket.get("status", 0)
-            if status == 0:
-                tid = ticket.get("id", -1)
-                timestamp = ticket.get("updated_at", -1)
-                subject = ticket.get("subject", "")
+            if not isinstance(ticket, dict):
+                continue
+            if _to_int(ticket.get("status", 0), 0) == 0:
+                tid = _to_int(ticket.get("id", -1), -1)
+                timestamp = _to_int(ticket.get("updated_at", -1), -1)
+                subject = str(ticket.get("subject", "") or "")
                 break
 
         return tid, timestamp, subject
-    except:
+    except Exception:
         logger.error(f"[TicketError] failed fetch last ticket, domain: {domain}, content: {content}")
         return -1, -1, ""
 
@@ -344,25 +423,30 @@ def close_ticket(
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
-
-        if response.getcode() == 200:
-            content = response.read().decode("UTF8")
-            try:
-                return json.loads(content).get("data", False)
-            except:
-                logger.error(f"[TicketError] failed submit ticket, domain: {domain}, message: {content}")
-
+    except Exception as e:
+        if _is_retryable_network_error(e):
+            return close_ticket(
+                domain=domain,
+                tid=tid,
+                headers=headers,
+                retry=retry - 1,
+                api_prefix=api_prefix,
+                jsonify=jsonify,
+            )
+        logger.error(f"[TicketError] close ticket request failed, domain: {domain}, error: {e}")
         return False
 
-    except:
-        return close_ticket(
-            domain=domain,
-            tid=tid,
-            headers=headers,
-            retry=retry - 1,
-            api_prefix=api_prefix,
-            jsonify=jsonify,
-        )
+    try:
+        if response.getcode() == 200:
+            content = response.read().decode("UTF8", errors="replace")
+            try:
+                return _truthy_flag(json.loads(content).get("data", False))
+            except Exception:
+                logger.error(f"[TicketError] failed close ticket, domain: {domain}, message: {content}")
+        return False
+    except Exception as e:
+        logger.error(f"[TicketError] read close ticket response failed, domain: {domain}, error: {e}")
+        return False
 
 
 def submit_ticket(
@@ -430,26 +514,31 @@ def submit_ticket(
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
-
-        if response.getcode() == 200:
-            content = response.read().decode("UTF8")
-            try:
-                return json.loads(content).get("data", False)
-            except:
-                logger.error(f"[TicketError] failed submit ticket, domain: {domain}, message: {content}")
-
+    except Exception as e:
+        if _is_retryable_network_error(e):
+            return submit_ticket(
+                domain=domain,
+                cookies=cookies,
+                ticket=ticket,
+                authorization=authorization,
+                retry=retry - 1,
+                api_prefix=api_prefix,
+                jsonify=jsonify,
+            )
+        logger.error(f"[TicketError] submit ticket request failed, domain: {domain}, error: {e}")
         return False
 
-    except:
-        return submit_ticket(
-            domain=domain,
-            cookies=cookies,
-            ticket=ticket,
-            authorization=authorization,
-            retry=retry - 1,
-            api_prefix=api_prefix,
-            jsonify=jsonify,
-        )
+    try:
+        if response.getcode() == 200:
+            content = response.read().decode("UTF8", errors="replace")
+            try:
+                return _truthy_flag(json.loads(content).get("data", False))
+            except Exception:
+                logger.error(f"[TicketError] failed submit ticket, domain: {domain}, message: {content}")
+        return False
+    except Exception as e:
+        logger.error(f"[TicketError] read submit ticket response failed, domain: {domain}, error: {e}")
+        return False
 
 
 def get_free_plan(
@@ -486,39 +575,48 @@ def get_free_plan(
     try:
         plans = []
         data = json.loads(content).get("data", [])
+        if not isinstance(data, list):
+            return None
         for plan in data:
-            # 查找时间最长的免费套餐
-            package, planid = "", plan.get("id", -1)
-            for p in PACKAGES:
-                price = plan.get(p, None)
-                if not isfree(planid=str(planid), package=p, price=price, discount=discount):
-                    continue
-                package = p
-
-            if not package:
+            if not isinstance(plan, dict):
                 continue
+            try:
+                planid = _to_int(plan.get("id", -1), -1)
+                package = ""
+                for p in PACKAGE_DURATION_ORDER:
+                    price = plan.get(p, None)
+                    if not isfree(planid=str(planid), package=p, price=price, discount=discount):
+                        continue
+                    package = p
+                    break
 
-            renew_enable = plan.get("renew", 0) == 1
-            reset_price = plan.get("reset_price", 1)
-            reset_enable = False if reset_price is None else reset_price <= 0
-            trafficflow = plan.get("transfer_enable", 1)
+                if not package:
+                    continue
 
-            plans.append(
-                Plan(
-                    plan_id=planid,
-                    package=package,
-                    renew=renew_enable,
-                    reset=reset_enable,
-                    trafficflow=trafficflow,
+                renew_enable = _to_int(plan.get("renew", 0), 0) == 1
+                reset_price = plan.get("reset_price", 1)
+                reset_enable = False if reset_price is None else (_to_float(reset_price, 1.0) or 0.0) <= 0
+                trafficflow = _to_float(plan.get("transfer_enable", 1), 1.0) or 0.0
+
+                plans.append(
+                    Plan(
+                        plan_id=planid,
+                        package=package,
+                        renew=renew_enable,
+                        reset=reset_enable,
+                        trafficflow=trafficflow,
+                    )
                 )
-            )
+            except Exception as e:
+                logger.warning(f"skip invalid free plan, domain: {domain}, error: {e}")
+                continue
         if not plans:
             return None
 
         # 查找流量最多的免费套餐
         plans.sort(key=lambda x: x.trafficflow, reverse=True)
         return plans[0]
-    except:
+    except Exception:
         logger.error(f"cannot fetch free plans because response is empty, domain: {domain}")
         return None
 
@@ -528,12 +626,16 @@ def isfree(planid: str, package: str, price: float, discount: dict[str, object])
     if utils.isblank(planid) or utils.isblank(package) or price is None:
         return False
 
+    price_value = _to_float(price, None)
+    if price_value is None:
+        return False
+
     # 套餐价格为0
-    if price <= 0:
+    if price_value <= 0:
         return True
 
     # 没有优惠且套餐价格大于0
-    if not discount and price > 0:
+    if not isinstance(discount, dict) or not discount:
         return False
 
     # 限定套餐范围 (C6: 面板返回的 limit_plan_ids 通常是整数列表, 统一转成字符串再与 planid 比较)
@@ -544,20 +646,24 @@ def isfree(planid: str, package: str, price: float, discount: dict[str, object])
         planids = [str(x) for x in planids]
     # 限定周期
     packages = discount.get("limit_period", None)
+    if packages and not isinstance(packages, (list, tuple, set)):
+        packages = [packages]
+    if packages:
+        packages = [str(x) for x in packages]
 
     # 不在优惠范围内
     if (planids and str(planid) not in planids) or (packages and package not in packages):
         return False
 
     # 优惠类型 1代表实际金额，2代表比例
-    coupontype = discount.get("type", 1)
+    coupontype = _to_int(discount.get("type", 1), 1)
     # 优惠额度
-    couponvalue = discount.get("value", 0)
+    couponvalue = _to_float(discount.get("value", 0), 0.0) or 0.0
 
     # 如果优惠金额与套餐价相等或者优惠比例为100(%)，返回True
     if coupontype == 1:
-        return couponvalue == price
-    return couponvalue == 100
+        return abs(couponvalue - price_value) < 1e-6
+    return abs(couponvalue - 100.0) < 1e-6
 
 
 def get_subscribe_info(
@@ -576,33 +682,42 @@ def get_subscribe_info(
 
     try:
         data = json.loads(content).get("data", {})
-        if not data:
+        if not isinstance(data, dict) or not data:
             return None
 
-        plan_id = data.get("plan_id", 1)
-        sub_url = data.get("subscribe_url", "").replace("\\", "")
+        plan_id = _to_int(data.get("plan_id", 1), 1)
+        sub_url = str(data.get("subscribe_url") or "").replace("\\", "")
         timestamp = data.get("expired_at", 1)
         # 如果为空, 则默认到2999/12/31 23:59:59
-        timestamp = 32503651199 if not timestamp else timestamp
-        expired_at = datetime.fromtimestamp(timestamp)
-        today = datetime.fromtimestamp(time.time())
-        expired_days = (expired_at - today).days
-        reset_day = data.get("reset_day", 365)
-        reset_day = 365 if (reset_day is None or reset_day < 0) else reset_day
-        used = data.get("d", 0)
-        trafficflow = data.get("transfer_enable", 1)
-        used_rate = 0.00 if not trafficflow else round(used / trafficflow, 2)
+        timestamp_value = _to_float(timestamp, None) if timestamp else None
+        if not timestamp_value or timestamp_value <= 0:
+            timestamp_value = 32503651199.0
+        elif timestamp_value > 1e12:
+            timestamp_value = timestamp_value / 1000.0
+        try:
+            expired_at = datetime.fromtimestamp(timestamp_value)
+            today = datetime.fromtimestamp(time.time())
+            expired_days = (expired_at - today).days
+        except (OSError, OverflowError, ValueError):
+            expired_days = -1
+        reset_day = _to_int(data.get("reset_day", 365), 365)
+        reset_day = 365 if reset_day < 0 else reset_day
+        used = _to_float(data.get("d", 0), 0.0) or 0.0
+        trafficflow = _to_float(data.get("transfer_enable", 1), 1.0) or 0.0
+        used_rate = 0.00 if trafficflow <= 0 else round(used / trafficflow, 2)
 
         plan = data.get("plan", {})
-        renew_enable = plan.get("renew", 0) == 1 if plan else False
+        if not isinstance(plan, dict):
+            plan = {}
+        renew_enable = _to_int(plan.get("renew", 0), 0) == 1 if plan else False
         reset_price = plan.get("reset_price", 1) if plan else 1
-        reset_enable = False if reset_price is None else reset_price <= 0
+        reset_enable = False if reset_price is None else (_to_float(reset_price, 1.0) or 0.0) <= 0
 
         package = ""
-        if isinstance(plan, dict):
-            for p in PACKAGES:
+        if plan:
+            for p in PACKAGE_DURATION_ORDER:
                 price = plan.get(p, None)
-                if price is not None and price <= 0:
+                if price is not None and (_to_float(price, 1.0) or 0.0) <= 0:
                     package = p
                     break
 
@@ -616,7 +731,7 @@ def get_subscribe_info(
             sub_url=sub_url,
             reset_day=reset_day,
         )
-    except:
+    except Exception:
         logger.error(f"cannot get subscribe information, domain: {domain}, response: {content}")
         return None
 
@@ -784,9 +899,7 @@ def add_traffic_flow(domain: str, job: RenewJob, jsonify: bool = False) -> str:
                 f"skip reset traffic plan, domain: {domain}\trenew: {renew}\tenable: {subscribe.reset_enable}\tused-rate: {subscribe.used_rate}"
             )
 
-        subscribe.renew_enable = subscribe.renew_enable and (
-            not utils.isblank(package) or not utils.isblank(coupon_code)
-        )
+        subscribe.renew_enable = subscribe.renew_enable and not utils.isblank(package)
         if (
             renew
             and subscribe.renew_enable
@@ -824,6 +937,6 @@ def add_traffic_flow(domain: str, job: RenewJob, jsonify: bool = False) -> str:
                 logger.info(f"ticket submit {'successed' if success else 'failed'}, domain: {domain}")
 
         return subscribe.sub_url
-    except:
+    except Exception:
         traceback.print_exc()
         return ""

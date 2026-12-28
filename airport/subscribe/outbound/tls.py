@@ -6,7 +6,7 @@ import base64
 import re
 
 import utils
-from outbound.common import QuotedStr, wrap
+from .common import QuotedStr, wrap
 
 
 def verify_reality_public_key(public_key: str) -> bool:
@@ -53,6 +53,8 @@ def verify_reality_opts(item: dict[str, object], required: bool = False) -> bool
             return False
 
     if short_id:
+        if not re.fullmatch(r"[0-9a-fA-F]*", short_id) or len(short_id) % 2 != 0:
+            return False
         try:
             sib = bytes.fromhex(short_id)
             if len(sib) > 8:
@@ -70,9 +72,21 @@ def verify_optional_str_dict(item: dict[str, object], field: str, required_keys:
     opts = item.get(field)
     if type(opts) != dict:
         return False
+    if not required_keys:
+        if not opts:
+            return False
+        for value in opts.values():
+            if not isinstance(value, str) or not value.strip():
+                return False
+        return True
     for key in required_keys:
         if key not in opts:
             return False
-        if type(opts.get(key)) != str or not wrap(opts.get(key)):
+        value = opts.get(key)
+        if key == "version" and isinstance(value, int) and not isinstance(value, bool):
+            if value <= 0:
+                return False
+            continue
+        if not isinstance(value, str) or not value.strip():
             return False
     return True

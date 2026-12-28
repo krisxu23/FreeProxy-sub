@@ -1,0 +1,945 @@
+# -*- coding: utf-8 -*-
+"""Regression tests for FREE-7-01..39 and FREE-8-01..57 (airport/subscribe scope)."""
+
+import base64
+import gzip
+import json
+import os
+import ssl
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import zlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import MagicMock, patch
+
+SUB_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if SUB_DIR not in sys.path:
+    sys.path.insert(0, SUB_DIR)
+
+import clash
+import executable
+import merge_shards
+import origin
+import pipeline
+import pool_helpers
+import push
+import renewal
+import subconverter
+import urlvalidator
+import utils
+import workflow
+from config.models import (
+    CrawlConfig,
+    CrawlPersist,
+    GroupConfig,
+    NodeInput,
+    ProcessConfig,
+    RenewAccount,
+    RenewConfig,
+    RenewJob,
+    SiteConfig,
+    StorageConfig,
+    StorageItem,
+    UpdateConfig,
+)
+from outbound import proxy_exists, verify
+from outbound.base import get_verifier
+from outbound.common import (
+    QuotedStr,
+    check_optional_port,
+    check_ports,
+    check_required_port,
+    ensure_non_negative_number,
+    ensure_number,
+    finalize_auth,
+    normalize_name,
+    normalize_server,
+    quote_numeric_fields,
+    verify_bbr_profile,
+    verify_congestion_controller,
+    verify_traffic,
+)
+from outbound.tls import verify_optional_str_dict, verify_reality_opts
+from outbound.transport import (
+    verify_grpc_opts,
+    verify_h2_opts,
+    verify_http_opts,
+    verify_mkcp_opts,
+    verify_ws_opts,
+    verify_xhttp_opts,
+)
+
+TESTS = []
+
+
+def test(fn):
+    TESTS.append(fn)
+    return fn
+
+
+class FakeResponse:
+    def __init__(self, code=200, body=b"", headers=None, status=200):
+        self.code = code
+        self.status = status
+        self.body = body
+        self.headers = headers or {}
+        self.reads = 0
+
+    def getcode(self):
+        return self.code
+
+    def read(self, size=None):
+        self.reads += 1
+        if self.reads > 1:
+            raise RuntimeError("response body already consumed")
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+# ------------------------- FREE-7 -------------------------
+
+
+@test
+def test_free7_01_clash_check_allows_local_controller():
+    captured = {}
+
+    def fake_get(**kwargs):
+        captured.update(kwargs)
+        return '{"delay": 100}'
+
+    with patch.object(utils, "http_get", side_effect=fake_get):
+        assert clash.check({"name": "x"}, "127.0.0.1:9090", 5000, "https://www.google.com/generate_204", 5000, False) is True
+    assert captured.get("allow_local_controller") is True
+    assert urlvalidator.check_url_safety("http://127.0.0.1:9090/proxies/x/delay", allow_local_controller=True) == (True, "ok")
+    assert urlvalidator.is_safe_public_url("http://127.0.0.1:9090/proxies/x/delay") is False
+
+
+@test
+def test_free7_02_dns_failure_is_transient():
+    with patch.object(urlvalidator, "check_url_safety", return_value=(False, "dns_error")):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (True, "transient_dns")
+    with patch.object(urlvalidator, "check_url_safety", return_value=(False, "unsafe")):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (False, "unsafe_url")
+    assert urlvalidator.check_url_safety("https://example.com/sub")[1] in ("ok", "dns_error")
+
+
+@test
+def test_free7_03_repo_valid_domains_readback():
+    with tempfile.TemporaryDirectory() as td:
+        repo = os.path.join(td, "repo")
+        data = os.path.join(td, "data")
+        out = os.path.join(repo, "output", "airport-pool")
+        shards = os.path.join(td, "shards")
+        os.makedirs(out)
+        os.makedirs(data)
+        os.makedirs(shards)
+        open(os.path.join(out, "valid-domains.txt"), "w", encoding="utf8").write("https://keep.example.com\n")
+        with patch.object(merge_shards, "REPO_ROOT", repo), patch.object(merge_shards, "DATA_BASE", data), patch.object(
+            sys, "argv", ["merge_shards.py", "--shards-dir", shards, "--shard-count", "1", "--skip-health-check", "--no-push"]
+        ):
+            merge_shards.main()
+        assert "https://keep.example.com" in open(os.path.join(out, "valid-domains.txt"), encoding="utf8").read()
+
+
+@test
+def test_free7_04_subconverter_missing_binary_returns_false():
+    assert subconverter.convert("definitely-missing-binary") is False
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "subconverter"))
+        open(os.path.join(td, "subconverter", "bin"), "w").write("x")
+        with patch.object(subconverter, "PATH", td), patch.object(subconverter.utils, "chmod", side_effect=RuntimeError("no")):
+            assert subconverter.convert("bin") is False
+
+
+@test
+def test_free7_05_coupon_only_renewal_is_not_attempted():
+    account = RenewAccount(
+        email=base64.b64encode(b"u@example.com").decode(),
+        password=base64.b64encode(b"pw").decode(),
+    )
+    job = RenewJob(account=account, coupon_code="coupon")
+    info = renewal.SubscribeInfo(
+        plan_id=1,
+        renew_enable=True,
+        reset_enable=False,
+        used_rate=0.0,
+        expired_days=1,
+        package="",
+        sub_url="u",
+        reset_day=365,
+    )
+    calls = []
+    with patch.object(renewal, "get_cookies", return_value=("c", "a")), patch.object(
+        renewal, "get_subscribe_info", return_value=info
+    ), patch.object(renewal, "get_payment_method", return_value=[1]), patch.object(
+        renewal, "flow", side_effect=lambda **kw: calls.append(kw) or True
+    ):
+        assert renewal.add_traffic_flow("https://example.com", job) == "u"
+    assert calls == []
+    info2 = renewal.SubscribeInfo(
+        plan_id=1,
+        renew_enable=True,
+        reset_enable=False,
+        used_rate=0.0,
+        expired_days=1,
+        package="month_price",
+        sub_url="u",
+        reset_day=365,
+    )
+    with patch.object(renewal, "get_cookies", return_value=("c", "a")), patch.object(
+        renewal, "get_subscribe_info", return_value=info2
+    ), patch.object(renewal, "get_payment_method", return_value=[1]), patch.object(
+        renewal, "flow", side_effect=lambda **kw: calls.append(kw) or True
+    ):
+        assert renewal.add_traffic_flow("https://example.com", job) == "u"
+    assert len(calls) == 1
+
+
+@test
+def test_free7_06_non_idempotent_posts_do_not_retry_parse_errors():
+    calls = []
+
+    def fake_open(req, timeout=10, context=None):
+        calls.append(req.full_url)
+        return FakeResponse(200, b"not json")
+
+    with patch.object(utils, "safe_urlopen", side_effect=fake_open):
+        assert renewal.order("https://example.com/api/v1/user/order/save", {}, {}, retry=3) is None
+    assert len(calls) == 1
+    calls.clear()
+    with patch.object(utils, "safe_urlopen", side_effect=fake_open):
+        assert renewal.payment("https://example.com/api/v1/user/order/checkout", {}, {}, retry=3) is False
+    assert len(calls) == 1
+    calls.clear()
+    with patch.object(utils, "safe_urlopen", side_effect=fake_open), patch.object(
+        renewal, "unclosed_ticket", return_value=(-1, -1, "")
+    ):
+        assert renewal.submit_ticket("https://example.com", "c", {"subject": "s", "message": "m"}, retry=3) is False
+    assert len(calls) == 1
+
+
+@test
+def test_free7_07_push_local_raw_url_uses_local_basedir():
+    with tempfile.TemporaryDirectory() as td:
+        with patch.dict(os.environ, {"LOCAL_BASEDIR": td}):
+            client = push.PushToLocal()
+            assert client._storage("hello", "f.txt", "sub") is True
+            item = StorageItem(folder_id="sub", file_id="f.txt")
+            expected = utils.FILEPATH_PROTOCAL + os.path.realpath(os.path.join(td, "sub", "f.txt"))
+            assert client.raw_url(item) == expected
+            assert os.path.exists(os.path.join(td, "sub", "f.txt"))
+
+
+@test
+def test_free7_08_executewrapper_catches_exceptions():
+    task = workflow.TaskConfig(name="n", bin_name="b", taskid=7)
+    with patch.object(workflow, "execute", side_effect=RuntimeError("boom")):
+        assert workflow.executewrapper(task) == (7, [])
+    assert utils._safe_invoke(lambda: (_ for _ in ()).throw(RuntimeError("x"))) is None
+
+
+@test
+def test_free7_09_empty_merge_overwrites_old_files():
+    with tempfile.TemporaryDirectory() as td:
+        repo = os.path.join(td, "repo")
+        data = os.path.join(td, "data")
+        out = os.path.join(repo, "output", "airport-pool")
+        shards = os.path.join(td, "shards")
+        os.makedirs(out)
+        os.makedirs(data)
+        os.makedirs(shards)
+        open(os.path.join(out, "subscribes.txt"), "w", encoding="utf8").write("https://old.example.com/sub\n")
+        open(os.path.join(out, "domains.txt"), "w", encoding="utf8").write("https://old.example.com\n")
+        open(os.path.join(out, "blocked-domains.txt"), "w", encoding="utf8").write("https://old.example.com\t2026-12-27\n")
+        open(os.path.join(out, "transient-failures.json"), "w", encoding="utf8").write('{"https://old.example.com/sub":{"count":2}}')
+        with patch.object(merge_shards, "REPO_ROOT", repo), patch.object(merge_shards, "DATA_BASE", data), patch.object(
+            merge_shards, "check_sub_health", return_value=(False, "HTTP 404")
+        ), patch.object(
+            sys, "argv", ["merge_shards.py", "--shards-dir", shards, "--shard-count", "1", "--no-push"]
+        ):
+            merge_shards.main()
+        assert open(os.path.join(out, "subscribes.txt"), encoding="utf8").read() == ""
+        assert open(os.path.join(out, "valid-domains.txt"), encoding="utf8").read() == ""
+        assert open(os.path.join(out, "domains.txt"), encoding="utf8").read() == ""
+        assert json.load(open(os.path.join(out, "transient-failures.json"), encoding="utf8")) == {}
+
+
+@test
+def test_free7_10_health_check_exception_not_healthy():
+    with tempfile.TemporaryDirectory() as td:
+        repo = os.path.join(td, "repo")
+        data = os.path.join(td, "data")
+        out = os.path.join(repo, "output", "airport-pool")
+        shards = os.path.join(td, "shards")
+        os.makedirs(out)
+        os.makedirs(data)
+        os.makedirs(shards)
+        open(os.path.join(out, "subscribes.txt"), "w", encoding="utf8").write("https://a.example.com/sub\n")
+        with patch.object(merge_shards, "REPO_ROOT", repo), patch.object(merge_shards, "DATA_BASE", data), patch.object(
+            merge_shards, "check_sub_health", side_effect=RuntimeError("boom")
+        ), patch.object(
+            sys, "argv", ["merge_shards.py", "--shards-dir", shards, "--shard-count", "1", "--no-push"]
+        ):
+            merge_shards.main()
+        state = json.load(open(os.path.join(out, "transient-failures.json"), encoding="utf8"))
+        assert state["https://a.example.com/sub"]["reason"] == "transient_check_error"
+
+
+@test
+def test_free7_11_domain_key_unifies_scheme():
+    assert pool_helpers.domain_key("http://example.com/a") == pool_helpers.domain_key("https://example.com/b") == "example.com"
+    kept, dropped = merge_shards.cap_subs_per_domain(
+        ["http://example.com/a", "https://example.com/b", "https://example.com/c"], 2
+    )
+    assert dropped == 1 and len(kept) == 2
+    with tempfile.TemporaryDirectory() as td:
+        repo = os.path.join(td, "repo")
+        data = os.path.join(td, "data")
+        out = os.path.join(repo, "output", "airport-pool")
+        shards = os.path.join(td, "shards")
+        os.makedirs(out)
+        os.makedirs(data)
+        os.makedirs(shards)
+        open(os.path.join(out, "valid-domains.txt"), "w", encoding="utf8").write("https://example.com\n")
+        open(os.path.join(out, "blocked-domains.txt"), "w", encoding="utf8").write("http://example.com\t2026-12-27\n")
+        open(os.path.join(out, "domains.txt"), "w", encoding="utf8").write("http://example.com\n")
+        with patch.object(merge_shards, "REPO_ROOT", repo), patch.object(merge_shards, "DATA_BASE", data), patch.object(
+            sys, "argv", ["merge_shards.py", "--shards-dir", shards, "--shard-count", "1", "--skip-health-check", "--no-push"]
+        ):
+            merge_shards.main()
+        assert open(os.path.join(out, "blocked-domains.txt"), encoding="utf8").read() == ""
+        assert "example.com" in open(os.path.join(out, "domains.txt"), encoding="utf8").read()
+
+
+@test
+def test_free7_12_ports_not_restricted_to_allowlist():
+    for port in (8888, 9000, 10000, 3000, 8443, 2053):
+        assert urlvalidator.is_safe_public_url(f"https://8.8.8.8:{port}/sub") is True
+
+
+@test
+def test_free7_13_flat_corrupt_and_extra_shards():
+    with tempfile.TemporaryDirectory() as td:
+        flat = os.path.join(td, "flat")
+        os.makedirs(flat)
+        open(os.path.join(flat, "subscribes.txt"), "wb").write(b"\xff\xfe\x00bad")
+        lines, missing, corrupt, corrupt_files, extra = merge_shards._collect_shard_lines(flat, 2)
+        assert corrupt_files and missing == [0, 1]
+        sh = os.path.join(td, "sh")
+        os.makedirs(os.path.join(sh, "shard-0"))
+        os.makedirs(os.path.join(sh, "shard-4"))
+        open(os.path.join(sh, "shard-0", "subscribes.txt"), "w").write("https://a.example.com/s\n")
+        open(os.path.join(sh, "shard-4", "subscribes.txt"), "w").write("https://b.example.com/s\n")
+        lines, missing, corrupt, corrupt_files, extra = merge_shards._collect_shard_lines(sh, 2)
+        assert extra == [4] and missing == [1]
+        assert ["https://b.example.com/s"] in lines["subscribes.txt"]
+
+
+@test
+def test_free7_14_15_gzip_and_node_detection():
+    body = "\n".join(f"vless://abc#{i}" for i in range(2000)).encode()
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        utils, "safe_urlopen", return_value=FakeResponse(200, gzip.compress(body), {"content-encoding": "gzip"})
+    ):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (True, "ok")
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        utils, "safe_urlopen", return_value=FakeResponse(200, zlib.compress(body), {"content-encoding": "deflate"})
+    ):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (True, "ok")
+    stub = "VLESS://abc#旧服务器已停运"
+    assert merge_shards._check_subscription_nodes(stub) == (False, "notice_only_stub")
+    encoded = base64.urlsafe_b64encode(stub.encode()).decode()
+    assert merge_shards._check_subscription_nodes(encoded) == (False, "notice_only_stub")
+
+
+@test
+def test_free7_16_renewal_field_types():
+    content = json.dumps(
+        {
+            "data": {
+                "plan_id": "2",
+                "subscribe_url": None,
+                "expired_at": "4102444800000",
+                "reset_day": "-1",
+                "d": "10",
+                "transfer_enable": "100",
+                "plan": {"renew": "1", "reset_price": "0", "onetime_price": "0"},
+            }
+        }
+    )
+    with patch.object(utils, "http_get", return_value=content):
+        info = renewal.get_subscribe_info("https://example.com", "c")
+    assert info is not None and info.plan_id == 2 and info.package == "onetime_price"
+    assert info.renew_enable is True and info.reset_enable is True and info.used_rate == 0.1
+    assert info.reset_day == 365 and info.sub_url == ""
+    plans = {"data": [{"id": 1, "month_price": 0, "onetime_price": 0, "transfer_enable": 10}, {"id": "bad", "month_price": None}]}
+    with patch.object(utils, "http_get", return_value=json.dumps(plans)):
+        plan = renewal.get_free_plan("https://example.com", "c")
+    assert plan is not None and plan.package == "onetime_price"
+    assert renewal.isfree("1", "month_price", "10", {"limit_period": "month_price", "type": "1", "value": "10"}) is True
+    assert renewal.isfree("1", "month_price", "10", {"limit_period": "month_price", "type": "2", "value": "100"}) is True
+
+
+@test
+def test_free7_17_refresh_remark_and_atomic_write():
+    class FakePush(push.PushTo):
+        def __init__(self):
+            super().__init__(token="t")
+            self.name = "fake"
+            self.pushed = []
+
+        def validate(self, item):
+            return isinstance(item, StorageItem) and bool(item.filename)
+
+        def raw_url(self, item):
+            return "https://example.com/raw"
+
+        def push_to(self, content, item, group="", retry=5, **kwargs):
+            self.pushed.append((content, group))
+            return True
+
+    fp = FakePush()
+    cfg = ProcessConfig(
+        crawl=CrawlConfig(persist=CrawlPersist(subscribe="crawled")),
+        storage=StorageConfig(items={"crawled": StorageItem(filename="crawled.json")}),
+        update=UpdateConfig(enable=False),
+    )
+    remark = json.dumps({"https://a.example.com/1": {"errors": 0}, "https://a.example.com/2": "bad"})
+    with patch.object(utils, "http_get", return_value=remark), patch.object(workflow, "standard_sub", return_value=True):
+        workflow.refresh(cfg, fp, {"https://a.example.com/1": False, "https://a.example.com/2": False})
+    assert fp.pushed and json.loads(fp.pushed[0][0])["https://a.example.com/1"]["errors"] == 1
+    cfg2 = ProcessConfig(
+        sites=[SiteConfig(name="s", domain="https://a.example.com", nodes=NodeInput(subscribe="https://a.example.com/sub"))],
+        update=UpdateConfig(enable=True, item=StorageItem(filename="config.json")),
+    )
+    fp2 = FakePush()
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, "sub", "config.json")
+        workflow.refresh(cfg2, fp2, None, filepath=path)
+        assert os.path.exists(path) and json.load(open(path, encoding="utf8"))["sites"][0]["name"] == "s"
+        assert fp2.pushed and fp2.pushed[0][1] == "update"
+
+
+@test
+def test_free7_18_19_20_clash_pipeline_cleanup():
+    ports = iter([11111, 22222])
+    captured = {}
+
+    class FakeProc:
+        def __init__(self):
+            self.terminated = False
+
+        def poll(self):
+            return None
+
+        def terminate(self):
+            self.terminated = True
+
+        def wait(self, timeout=None):
+            return 0
+
+        def kill(self):
+            pass
+
+    proc = FakeProc()
+
+    def fake_gen(path, proxies, filename, controller="", mixed_port=0):
+        captured["controller"] = controller
+        captured["mixed_port"] = mixed_port
+        return [dict(p, liveness=True, sub="s") for p in proxies]
+
+    with patch.object(clash, "allocate_port", side_effect=lambda: next(ports)), patch.object(
+        clash, "generate_config", side_effect=fake_gen
+    ), patch.object(pipeline.subprocess, "Popen", return_value=proc), patch.object(
+        pipeline.utils, "chmod"
+    ), patch.object(pipeline.utils, "http_get", return_value="ok"), patch.object(
+        pipeline.utils, "multi_thread_run", return_value=[True]
+    ):
+        result = pipeline.check_alive_proxies([{"name": "a"}], "clash", "/tmp/ws")
+    assert captured == {"controller": "127.0.0.1:11111", "mixed_port": 22222}
+    assert proc.terminated is True and result == [{"name": "a"}]
+    with tempfile.TemporaryDirectory() as td:
+        open(os.path.join(td, "config.yaml"), "w").write("x")
+        workflow.cleanup(td, [])
+        assert not os.path.exists(os.path.join(td, "config.yaml"))
+    checks, nochecks = workflow.liveness_fillter([{"name": "a", "sub": "s", "liveness": True}])
+    assert checks == [{"name": "a"}] and nochecks == []
+
+
+@test
+def test_free7_21_22_23_push_fixes():
+    class TestPush(push.PushTo):
+        def __init__(self):
+            super().__init__(token="t")
+            self.name = "test"
+            self.errors = []
+
+        def validate(self, item):
+            return True
+
+        def _generate_payload(self, content, item):
+            return "https://example.com/x", b"{}", {}
+
+        def _is_success(self, response):
+            try:
+                return json.loads(self._read_response_body(response)).get("success") is True
+            except Exception:
+                return False
+
+        def _error_handler(self, group="", message=""):
+            self.errors.append(message)
+
+    tp = TestPush()
+    resp = FakeResponse(200, b'{"success":false}')
+    with patch.object(utils, "safe_urlopen", return_value=resp), patch.object(push.time, "sleep"):
+        assert tp.push_to("c", StorageItem(), retry=1) is False
+    assert tp.errors and "success" in tp.errors[0] and resp.reads == 1
+
+    class BadPush(TestPush):
+        def _generate_payload(self, content, item):
+            raise ValueError("bad")
+
+    assert BadPush().push_to("c", StorageItem(), retry=1) is False
+    with patch.dict(os.environ, {"PUSH_TOKEN": "envtok"}):
+        assert isinstance(push.get_instance(StorageConfig(engine="GIST", token="   ")), push.PushToGist)
+    assert isinstance(push.get_instance(StorageConfig(engine="devbin", token="t")), push.PushToDevbin)
+    assert isinstance(push.get_instance(StorageConfig(engine="LOCAL")), push.PushToLocal)
+    with tempfile.TemporaryDirectory() as td:
+        with patch.dict(os.environ, {"LOCAL_BASEDIR": td}):
+            client = push.PushToLocal()
+            assert client._storage("x", "f.txt", "../evil") is False
+            assert client._storage("x", "f.txt", "sub") is True
+    assert "a%20b.txt" in push.PushToGist("t").raw_url(StorageItem(username="u", gist_id="g", filename="a b.txt"))
+    assert "p%20a" in push.PushToQBin("t").raw_url(StorageItem(file_id="f", password="p a"))
+
+
+@test
+def test_free7_24_25_26_27_renewal_workflow_pipeline():
+    captured = {}
+
+    def fake_login(url, params, headers, retry=3, jsonify=False):
+        captured.update(headers)
+        return ("a=b", "auth")
+
+    with patch.object(renewal, "login", side_effect=fake_login):
+        renewal.get_cookies("https://example.com", "u", "p")
+    assert captured.get("origin") == "https://example.com" and captured.get("accept") == "*/*"
+    resp = FakeResponse(200, b"not json")
+    with patch.object(utils, "safe_urlopen", return_value=resp):
+        assert renewal.login("https://example.com/login", {"a": 1}, {}, retry=1) == ("", "")
+    assert resp.reads == 1
+    site = SiteConfig(
+        name="s", domain="https://a.example.com", nodes=NodeInput(subscribe="https://a.example.com/sub"), push_to=["g1", "unknown"]
+    )
+    groups = {"g1": GroupConfig(name="g1")}
+    tasks, grouped = pipeline.assign_sites([site, site], groups, 2, "subconverter")
+    assert len(tasks) == 1 and tasks[0].taskid == 1 and grouped == {"g1": [1]} and site.errors == 0
+
+
+@test
+def test_free7_28_29_urlvalidator_cgnat_and_dns_timeout():
+    assert urlvalidator.is_safe_public_url("http://100.64.0.1/sub") is False
+    assert urlvalidator.is_safe_public_url("http://100.127.255.254/sub") is False
+    with patch.object(urlvalidator.socket, "getaddrinfo", side_effect=lambda *a, **k: time.sleep(0.3)):
+        start = time.time()
+        assert urlvalidator._resolve_host("slow.example.com", 80, timeout=0.05) is None
+        assert time.time() - start < 0.25
+
+
+@test
+def test_free7_30_31_pool_helpers():
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, "blocked.txt")
+        open(path, "wb").write(b"\xff\xfe\x00bad")
+        assert pool_helpers.load_blocked_map(path) == {}
+    assert pool_helpers.decode_response_preview(gzip.compress(b"hello gzip"), "gzip") == "hello gzip"
+    assert pool_helpers.decode_response_preview(zlib.compress(b"hello deflate"), "deflate") == "hello deflate"
+    assert pool_helpers.is_html_body("\ufeff  <!DOCTYPE html><html>") is True
+
+
+@test
+def test_free7_32_33_subconverter_and_clash():
+    with tempfile.TemporaryDirectory() as td:
+        ini = os.path.join(td, "generate.ini")
+        assert subconverter.generate_conf(ini, "art", "https://example.com/sub", "out.yaml", "clash&ver=5.5") is True
+        assert "ver=5" in open(ini, encoding="utf8").read()
+        with patch("builtins.open", side_effect=OSError("disk")):
+            assert subconverter.generate_conf(ini, "art", "https://example.com/sub", "out.yaml", "clash") is False
+    proxies = [
+        {"type": "vless", "name": "b", "server": "1.2.3.4", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "sub": "s"},
+        {"type": "http", "name": "", "server": "1.2.3.5", "port": 80},
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        out = clash.generate_config(td, proxies, "config.yaml", controller="127.0.0.1:12345", mixed_port=12346)
+        text = open(os.path.join(td, "config.yaml"), encoding="utf8").read()
+        assert "sub:" not in text and "liveness" not in text and "12345" in text and "12346" in text
+        assert any("sub" in p for p in out) and os.listdir(td) == ["config.yaml"]
+
+
+@test
+def test_free7_34_35_36_37_38_39_misc():
+    # 35 merge_config renew dedup + standard_sub
+    s1 = SiteConfig(name="a", domain="https://a.example.com", renew=RenewConfig(accounts=[RenewAccount(email="u@e.com")]))
+    s2 = SiteConfig(name="a", domain="https://a.example.com", renew=RenewConfig(accounts=[RenewAccount(email="u@e.com")]))
+    s3 = SiteConfig(name="a", domain="https://a.example.com", renew=RenewConfig(accounts=[RenewAccount(email="v@e.com")]))
+    assert len(workflow.merge_config([s1, s2])) == 1 and len(workflow.merge_config([s1, s3])) == 2
+    assert workflow.standard_sub("https://a.example.com/api/v1/client/subscribe?token=abcdefgh") is True
+    assert workflow.standard_sub("https://a.example.com/api/v1/client/subscribe?token=abc") is False
+    # 36 convert_proxies cleanup
+    with tempfile.TemporaryDirectory() as td:
+        def fake_gen(**kw):
+            open(kw["filepath"], "w").write("x")
+            return True
+
+        def fake_conv(binname, artifact=""):
+            open(os.path.join(td, "out.yaml"), "w").write("proxies: []")
+            return True
+
+        with patch.object(pipeline.subconverter, "generate_conf", side_effect=fake_gen), patch.object(
+            pipeline.subconverter, "convert", side_effect=fake_conv
+        ):
+            assert pipeline.convert_proxies([{"name": "a"}], "bin", td, "src.yaml", "out.yaml", "art", "clash") == "proxies: []"
+            assert os.listdir(td) == []
+    # 37 payment strict bool
+    for data, expected in [("yes", False), (True, True), (1, True), (False, False)]:
+        body = json.dumps({"data": data}).encode()
+        with patch.object(utils, "safe_urlopen", return_value=FakeResponse(200, body)):
+            assert renewal.payment("https://example.com", {}, {}, retry=1) is expected
+    # 39 HTTPError classification / SSL cert / BOM
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, "x.txt")
+        open(path, "wb").write(b"\xef\xbb\xbf# c\nhttps://a.example.com\n")
+        assert merge_shards._read_lines(path) == ["https://a.example.com"]
+    for code, expected in [(405, (False, "HTTP 405")), (429, (True, "transient_http_429")), (503, (True, "transient_http_503"))]:
+        err = urllib.error.HTTPError("https://example.com", code, "x", {}, None)
+        with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+            utils, "safe_urlopen", side_effect=err
+        ):
+            assert merge_shards.check_sub_health("https://example.com/sub") == expected
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        utils, "safe_urlopen", side_effect=ssl.SSLCertVerificationError("bad")
+    ):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (False, "ssl_cert_error")
+
+
+# ------------------------- FREE-8 -------------------------
+
+
+@test
+def test_free8_01_02_03_05_07_10_11_12_13_16_18_19_utils():
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            if self.path.startswith("/gbk"):
+                body = "中文内容".encode("gbk")
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(body)
+            elif self.path.startswith("/gzip"):
+                body = gzip.compress(b"hello gzip world")
+                self.send_response(200)
+                self.send_header("Content-Encoding", "gzip")
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok")
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        assert utils.http_get(base + "/gbk", allow_local_controller=True) == "中文内容"
+        assert utils.http_get(base + "/gzip", max_size=5, allow_local_controller=True) == "hello"
+        assert utils.http_get(base + "/gzip", allow_local_controller=True) == "hello gzip world"
+    finally:
+        server.shutdown()
+    assert utils.encoding_url("https://example.com/テスト/😀?q=a+b&c=中&a=") == (
+        "https://example.com/%E3%83%86%E3%82%B9%E3%83%88/%F0%9F%98%80?q=a+b&c=%E4%B8%AD&a="
+    )
+    assert utils.hide("https://user:pass@example.com/sub/abcdef123?token=secret") == "https://example.com/sub/abc***?***"
+    assert utils.hide("abcdefghijklmnop") == "***"
+    assert utils.extract_domain("https://example.com?x=1") == "example.com"
+    assert utils.extract_domain("https://example.com#frag") == "example.com"
+    assert utils.extract_domain("https://user:pass@example.com/p") == "example.com"
+    assert utils.extract_domain("https://user:pass@example.com/p", True) == "https://example.com"
+    assert utils.mask("https://example.com/sub/abcdef123?token=abcdef-ghijkl&flag=clash") == (
+        "https://example.com/sub/abc***123?token=abc***jkl&flag=clash"
+    )
+    assert utils.mask("https://example.com") == "https://example.com"
+    assert utils.extract_cookie("a=b; c=d") == "a=b; c=d"
+    assert utils.extract_cookie("a=; b=2") == "a=; b=2"
+    assert utils.extract_cookie("a=1\na=2\nb=3") == "a=2; b=3"
+    assert utils.isb64encode("abc-def_ghi") is True
+    assert utils.isb64encode("abc", padding=False) is False
+    assert utils._parse_dotenv_line("PASS=abc#def") == ("PASS", "abc#def")
+    assert utils._parse_dotenv_line('QUOTED="hello world"') == ("QUOTED", "hello world")
+    assert utils._parse_dotenv_line("A=1 # comment") == ("A", "1")
+    assert len(utils.random_chars(100)) == 100
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, "empty.txt")
+        assert utils.write_file(path, []) is True and open(path, encoding="utf8").read() == ""
+    assert utils.cmd([sys.executable, "-c", "import time; time.sleep(5)"], timeout=0.2) == (False, "timeout")
+    opener = utils._build_safe_opener("http://127.0.0.1:7890")
+    proxy_handlers = [h for h in opener.handlers if isinstance(h, urllib.request.ProxyHandler)]
+    assert proxy_handlers and proxy_handlers[0].proxies == {"http": "http://127.0.0.1:7890", "https": "http://127.0.0.1:7890"}
+
+
+@test
+def test_free8_08_multi_thread_run_failure_wrapper():
+    def boom(_):
+        raise RuntimeError("boom")
+
+    results = utils.multi_thread_run(boom, [1])
+    assert len(results) == 1 and not results[0]
+    assert results[0][0] is False and results[0][1] is False
+    accepted, prefix = results[0]
+    assert accepted is False and prefix is False
+    results2 = utils.multi_thread_run(boom, [1], default="fallback")
+    assert results2 == ["fallback"]
+
+
+@test
+def test_free8_09_14_15_17_http_and_dead_code():
+    assert not hasattr(utils, "parse_token") and not hasattr(utils, "http_post") and not hasattr(utils, "NoRedirect")
+    assert not hasattr(utils, "url_complete") and not hasattr(utils, "load_emoji_pattern") and not hasattr(utils, "get_emoji")
+    assert utils.is_safe_public_url("https://example.com/sub") in (True, False)
+
+
+@test
+def test_free8_20_21_22_23_executable_logger_origin_init():
+    with patch.object(executable.platform, "machine", return_value="ARM64"):
+        assert executable.get_cpu_architecture() == "arm"
+    with patch.object(executable, "get_cpu_architecture", return_value="unknown"):
+        try:
+            executable.which_bin()
+            raise AssertionError("expected RuntimeError")
+        except RuntimeError:
+            pass
+    import logger as lg
+
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, "x.log")
+        handler = lg._LazyRotatingFileHandler(path)
+        handler.setFormatter(lg.logging.Formatter("%(message)s"))
+        assert not os.path.exists(path)
+        handler.emit(lg.logging.LogRecord("x", lg.logging.INFO, "f", 1, "hello", (), None))
+        handler.close()
+        assert os.path.exists(path) and open(path, encoding="utf8").read().strip() == "hello"
+    assert lg.logger.propagate is False and lg.logger.name == "freeproxy"
+    assert origin.Origin.get_expire("unknown") == origin.Origin.OWNED.value.expire
+    try:
+        origin.ExpireInfo("a", 1).expire = 2
+        raise AssertionError("expected frozen")
+    except Exception:
+        pass
+    init_text = open(os.path.join(SUB_DIR, "__init__.py"), encoding="utf8").read()
+    assert "sys.path" not in init_text
+
+
+@test
+def test_free8_24_25_26_27_28_29_30_31_32_33_34_35_common():
+    item = {"type": "VLESS", "name": "n", "server": "example.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811"}
+    assert verify(item) is True and item["type"] == "vless"
+    bad = {"type": "vless", "name": "n", "server": "EXAMPLE.COM", "port": 443, "uuid": "bad", "dialer-proxy": "x"}
+    assert verify(bad) is False and bad["server"] == "EXAMPLE.COM" and bad["dialer-proxy"] == "x"
+    vless = {"type": "vless", "name": "a", "server": "1.2.3.4", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811"}
+    assert proxy_exists({"type": "http", "name": "b", "server": "1.2.3.4", "port": 443}, {"1.2.3.4:443": [vless]}) is False
+    assert proxy_exists(
+        {"type": "socks5", "name": "b", "server": "1.2.3.4", "port": 443},
+        {"1.2.3.4:443": [{"type": "http", "name": "c", "server": "1.2.3.4", "port": 443}]},
+    ) is False
+    assert verify({"type": "rematch", "name": "n"}) is False
+    assert verify({"type": "rematch", "name": "n", "target-rematch-name": "x"}) is True
+    assert normalize_name({"name": None}) is False
+    assert normalize_server({"server": None}) is False
+    d = {"server": "[2001:db8::1]"}
+    assert normalize_server(d) is True and d["server"] == "2001:db8::1"
+    for value in (True, ["a"], "   "):
+        assert finalize_auth({"password": value}, "password") is False
+    x = {"password": "123"}
+    assert finalize_auth(x, "password") is True and isinstance(x["password"], QuotedStr)
+    for value in ("1.5", 1.5, -1):
+        assert ensure_non_negative_number({"x": value}, "x") is False
+    x = {"x": "1e3"}
+    assert ensure_non_negative_number(x, "x") is True and x["x"] == 1000
+    x = {"x": "123"}
+    assert ensure_number(x, "x") is True and x["x"] == 123
+    x = {"username": " 123 "}
+    quote_numeric_fields(x, ("username",))
+    assert x["username"] == "123"
+    assert check_ports(True, None, "ss") is False and check_ports(443.5, None, "ss") is False
+    x = {"port": "443"}
+    assert check_required_port(x, "ss") is True and x["port"] == 443
+    for port in (0, False, []):
+        assert check_ports(port, "20000-30000", "hysteria2") is False
+    assert check_ports(None, "20000-30000", "hysteria2") is True
+    x = {"up": None}
+    assert verify_traffic(x, "up") is True and "up" not in x
+    x = {"up": "NULL"}
+    assert verify_traffic(x, "up") is True and "up" not in x
+    x = {"congestion-controller": None}
+    assert verify_congestion_controller(x) is True and "congestion-controller" not in x
+    x = {"bbr-profile": None}
+    assert verify_bbr_profile(x) is True and "bbr-profile" not in x
+
+
+@test
+def test_free8_36_37_38_39_40_41_42_43_44_45_46_47_48_49_50_51_52_53_54_55_56_57_outbound():
+    x = {"type": "http", "name": "n", "server": "a.com", "port": 80, "username": 0, "password": 0}
+    assert verify(x) is True and x["username"] == "0" and x["password"] == "0"
+    assert verify({"type": "http", "name": "n", "server": "a.com", "port": 80, "username": True}) is False
+    x = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "", "auth_str": "secret"}
+    assert verify(x) is True
+    x = {"type": "mieru", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p", "transport": "tcp"}
+    assert verify(x) is True and x["transport"] == "TCP"
+    for network in ("zzzzzzzzzzzzzzzz", 1234567890123456):
+        assert verify({"type": "zerotier", "name": "n", "network": network}) is False
+    x = {"type": "zerotier", "name": "n", "network": "0123456789ABCDEF"}
+    assert verify(x) is True and x["network"] == "0123456789abcdef"
+    assert verify({"type": "easytier", "name": "n", "network-name": "net", "peers": [{}]}) is False
+    assert verify({"type": "easytier", "name": "n", "network-name": "net", "listeners": [None]}) is False
+    assert verify({"type": "easytier", "name": "n", "network-name": "net", "peers": [{"uri": "tcp://a"}]}) is True
+    assert verify(
+        {
+            "type": "tuic",
+            "name": "n",
+            "server": "a.com",
+            "port": 443,
+            "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+            "password": "p",
+            "heartbeat-interval": -1,
+        }
+    ) is False
+    assert verify(
+        {
+            "type": "ss",
+            "name": "n",
+            "server": "a.com",
+            "port": 443,
+            "cipher": "aes-128-gcm",
+            "password": "p",
+            "plugin": "shadow-tls",
+            "plugin-opts": {"host": None},
+        }
+    ) is False
+    assert verify(
+        {
+            "type": "ss",
+            "name": "n",
+            "server": "a.com",
+            "port": 443,
+            "cipher": "aes-128-gcm",
+            "password": "p",
+            "plugin": "shadow-tls",
+            "plugin-opts": {"host": "a", "password": "p", "version": 3},
+        }
+    ) is True
+    assert verify(
+        {
+            "type": "ss",
+            "name": "n",
+            "server": "a.com",
+            "port": 443,
+            "cipher": "aes-128-gcm",
+            "password": "p",
+            "plugin": "kcptun",
+            "plugin-opts": {},
+        }
+    ) is False
+    assert verify(
+        {
+            "type": "ss",
+            "name": "n",
+            "server": "a.com",
+            "port": 443,
+            "cipher": "aes-128-gcm",
+            "password": "p",
+            "plugin": "",
+            "plugin-opts": {"a": "b"},
+        }
+    ) is False
+    ssr1 = {"type": "ssr", "name": "n", "server": "a.com", "port": 443, "cipher": "aes-128-cfb", "password": "p1", "obfs": "plain", "protocol": "origin"}
+    ssr2 = dict(ssr1, password="p2")
+    assert get_verifier("ssr").duplicate_key(ssr1) != get_verifier("ssr").duplicate_key(ssr2)
+    assert verify({"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "version": 6}, True) is True
+    assert verify({"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "version": 6}, False) is False
+    assert verify({"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "version": 4}, False) is False
+    x = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "obfs-opts": {}}
+    assert verify(x) is True and "obfs-opts" not in x
+    x = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "obfs-opts": {"mode": None}}
+    assert verify(x) is True and "mode" not in x["obfs-opts"]
+    assert verify({"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k", "padding-min": 2.9, "padding-max": 2.1}) is False
+    x = {"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k", "httpmask": {"mode": None}}
+    assert verify(x) is True and "mode" not in x["httpmask"]
+    for sid in ("ab cd", "  ", "abc", "00" * 9):
+        assert verify_reality_opts({"reality-opts": {"public-key": "SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc", "short-id": sid}}) is False
+    assert verify_reality_opts({"reality-opts": {"public-key": "SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc", "short-id": "0123abcd"}}) is True
+    assert verify_optional_str_dict({"shadow-tls-opts": {}}, "shadow-tls-opts", ("host", "password", "version")) is False
+    assert verify_optional_str_dict({"shadow-tls-opts": {"host": "a", "password": "p", "version": 3}}, "shadow-tls-opts", ("host", "password", "version")) is True
+    assert verify({"type": "anytls", "name": "n", "server": "a.com", "port": 443, "password": "p", "shadow-tls-opts": {}}) is False
+    assert verify_ws_opts({"ws-opts": {}}, "ws") is True
+    assert verify_http_opts({"http-opts": {"headers": {"X-A": "b"}}}, "http") is False
+    assert verify_h2_opts({"h2-opts": {"path": 123}}, "h2") is False
+    x = {"mkcp-opts": {"header": None}}
+    assert verify_mkcp_opts(x, "mkcp") is True and "header" not in x["mkcp-opts"]
+    assert verify_xhttp_opts({"xhttp-opts": {"headers": {"X": 1}}}, "xhttp") is False
+    x = {"type": "trojan", "name": "n", "server": "a.com", "port": 443, "password": "p", "network": "httpupgrade", "ws-opts": {"path": "/x"}}
+    assert verify(x) is True and x["network"] == "ws" and x["ws-opts"]["v2ray-http-upgrade"] is True
+    x = {"type": "trojan", "name": "n", "server": "a.com", "port": 443, "password": "p", "reality-opts": {"public-key": "bad"}}
+    assert verify(x, False) is True and "reality-opts" not in x
+    x = {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "network": "httpupgrade", "ws-opts": {"path": "/x"}}
+    assert verify(x) is True and x["network"] == "ws"
+    for enc, expected in [
+        ("mlkem768x25519plus.native.1rtt.x", True),
+        ("mlkem768x25519plus.native.1rtt.", False),
+        ("mlkem768x25519plus.native.1rtt.x!", False),
+    ]:
+        assert verify(
+            {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "encryption": enc}
+        ) is expected
+    x = {"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "alterId": 0, "cipher": "auto", "network": "tcp"}
+    assert verify(x, False) is True
+    x = {"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "alterId": 0, "cipher": "auto"}
+    assert verify(x, False) is True and x["network"] == "tcp"
+    x = {"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "alterId": "0", "cipher": "auto"}
+    assert verify(x) is True and x["alterId"] == 0
+    assert verify({"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "alterId": -1, "cipher": "auto"}) is False
+    assert verify({"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "alterId": 0.5, "cipher": "auto"}) is False
+    x = {"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "alterId": 0, "cipher": "auto", "network": "grpc", "grpc-opts": {"grpc-service-name": "s"}}
+    assert verify(x, False) is True
+    for allowed in ("1.2.3.4/32", [], ["1.2.3.4/32"]):
+        assert verify({"type": "wireguard", "name": "n", "private-key": "priv", "peers": [{"public-key": "pub", "allowed-ips": allowed}]}) is (allowed == ["1.2.3.4/32"])
+    wg1 = {"type": "wireguard", "name": "n", "private-key": "priv", "peers": [{"public-key": "pub", "allowed-ips": ["1.2.3.4/32"]}]}
+    wg2 = {"type": "wireguard", "name": "n", "private-key": "priv", "peers": [{"public-key": "pub2", "allowed-ips": ["1.2.3.4/32"]}]}
+    assert get_verifier("wireguard").duplicate_key(wg1) != get_verifier("wireguard").duplicate_key(wg2)
+
+
+def main():
+    failed = []
+    for fn in TESTS:
+        try:
+            fn()
+            print(f"  PASS {fn.__name__}")
+        except Exception as e:
+            failed.append((fn.__name__, e))
+            print(f"  FAIL {fn.__name__}: {type(e).__name__}: {e}")
+    print(f"\n{len(TESTS) - len(failed)}/{len(TESTS)} passed")
+    if failed:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

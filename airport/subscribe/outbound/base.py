@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import copy
 from abc import ABC, abstractmethod
 
 import utils
-from outbound.common import (
+from logger import logger
+from .common import (
     check_common_optional,
     check_optional_port,
     check_required_port,
@@ -89,14 +91,28 @@ def verify(item: dict[str, object], is_mihomo: bool = True) -> bool:
     if not item or type(item) != dict or "type" not in item:
         return False
 
-    verifier = get_verifier(str(item.get("type", "")))
+    candidate = copy.deepcopy(item)
+    type_name = utils.trim(str(candidate.get("type", ""))).lower()
+    if not type_name:
+        return False
+    candidate["type"] = type_name
+    verifier = get_verifier(type_name)
     if verifier is None:
         return False
 
+    for key in [key for key, value in candidate.items() if value is None]:
+        candidate.pop(key, None)
+
     try:
-        return verifier.verify(item, VerifyContext(is_mihomo=is_mihomo))
-    except Exception:
+        if not verifier.verify(candidate, VerifyContext(is_mihomo=is_mihomo)):
+            return False
+    except Exception as e:
+        logger.debug(f"verify outbound failed, type: {type_name}, error: {e}", exc_info=True)
         return False
+
+    item.clear()
+    item.update(candidate)
+    return True
 
 
 def proxy_exists(proxy: dict[str, object], hosts: dict[str, list[dict[str, object]]]) -> bool:
@@ -111,11 +127,14 @@ def proxy_exists(proxy: dict[str, object], hosts: dict[str, list[dict[str, objec
 
     protocol = utils.trim(str(proxy.get("type", ""))).lower()
     if protocol in ("http", "socks5"):
-        return True
+        return any(utils.trim(str(p.get("type", ""))).lower() == protocol for p in existing)
 
     verifier = get_verifier(protocol)
     if verifier is None:
         return False
 
     current = verifier.duplicate_key(proxy)
-    return any(p.get("type") == protocol and verifier.duplicate_key(p) == current for p in existing)
+    return any(
+        utils.trim(str(p.get("type", ""))).lower() == protocol and verifier.duplicate_key(p) == current
+        for p in existing
+    )

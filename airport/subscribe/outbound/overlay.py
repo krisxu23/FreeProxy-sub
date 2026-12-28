@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import wrap
+import re
+
+from .base import OutboundVerifier, VerifyContext
+from .common import wrap
 
 
 class EasyTierVerifier(OutboundVerifier):
@@ -17,8 +19,16 @@ class EasyTierVerifier(OutboundVerifier):
             return False
         peers = item.get("peers")
         listeners = item.get("listeners")
-        has_peers = isinstance(peers, list) and any(wrap(p) if not isinstance(p, dict) else True for p in peers)
-        has_listeners = isinstance(listeners, list) and listeners
+
+        def _valid_peer(peer: object) -> bool:
+            if isinstance(peer, dict):
+                return any(isinstance(peer.get(k), str) and peer.get(k, "").strip() for k in ("uri", "address"))
+            return bool(wrap(peer))
+
+        has_peers = isinstance(peers, list) and any(_valid_peer(peer) for peer in peers)
+        has_listeners = isinstance(listeners, list) and any(
+            isinstance(listener, str) and listener.strip() for listener in listeners
+        )
         return bool(has_peers or has_listeners)
 
     def auth_field(self, item: dict[str, object]) -> str | None:
@@ -51,8 +61,11 @@ class ZeroTierVerifier(OutboundVerifier):
     require_port = False
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
-        network = wrap(item.get("network", ""))
-        return len(network) == 16
+        network = item.get("network")
+        if not isinstance(network, str) or not re.fullmatch(r"[0-9a-fA-F]{16}", network):
+            return False
+        item["network"] = network.lower()
+        return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:
         return None

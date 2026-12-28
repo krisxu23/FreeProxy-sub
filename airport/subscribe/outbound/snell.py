@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import utils
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import wrap
+from .base import OutboundVerifier, VerifyContext
+from .common import wrap
 
 SNELL_OBFS_MODES = ("", "http", "tls", "shadow-tls", "restls", "jls")
 
@@ -30,10 +30,12 @@ class SnellVerifier(OutboundVerifier):
                 version = int(wrap(raw_version))
         except (TypeError, ValueError, OverflowError):
             return False
-        if version < 1 or version > 5:
+        max_version = 6 if ctx.is_mihomo else 3
+        if version < 1 or version > max_version:
             return False
+        item["version"] = version
 
-        # v1/v2 do not support UDP; v3/v4/v5 do
+        # v1/v2 do not support UDP; v3+ do
         if version < 3:
             item.pop("udp", None)
 
@@ -41,12 +43,19 @@ class SnellVerifier(OutboundVerifier):
             return True
 
         obfs_opts = item.get("obfs-opts", {})
-        if not obfs_opts or type(obfs_opts) != dict:
+        if type(obfs_opts) != dict:
             return False
+        if not obfs_opts:
+            item.pop("obfs-opts", None)
+            return True
         if "mode" not in obfs_opts:
             return True
 
-        mode = wrap(obfs_opts.get("mode", ""))
+        mode = obfs_opts.get("mode")
+        if mode is None:
+            obfs_opts.pop("mode", None)
+            return True
+        mode = wrap(mode)
         return mode in SNELL_OBFS_MODES
 
     def auth_field(self, item: dict[str, object]) -> str | None:

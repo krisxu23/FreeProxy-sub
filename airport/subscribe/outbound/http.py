@@ -3,22 +3,32 @@
 from __future__ import annotations
 
 import utils
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import QuotedStr
+from .base import OutboundVerifier, VerifyContext
+from .common import QuotedStr
 
 
 class _UserPassVerifier(OutboundVerifier):
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
         for field in ("username", "password"):
-            value = item.get(field, None)
-            if not value:
+            if field not in item:
                 continue
-            if not isinstance(value, str) and not utils.is_number(value):
+            value = item.get(field)
+            if value is None:
+                continue
+            if isinstance(value, bool):
                 return False
-            if utils.is_number(value):
-                item[field] = QuotedStr(value)
+            if isinstance(value, (int, float)):
+                if not utils.is_number(value):
+                    return False
+                item[field] = QuotedStr(str(value))
+            elif isinstance(value, str):
+                text = value.strip()
+                if not text:
+                    item.pop(field, None)
+                    continue
+                item[field] = QuotedStr(text) if utils.is_number(text) else text
             else:
-                item[field] = utils.trim(value)
+                return False
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:

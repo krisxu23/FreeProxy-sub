@@ -6,8 +6,11 @@
 import json
 import os
 import ssl
+import sys
+import time
 import traceback
 import urllib
+import urllib.parse
 import urllib.request
 from http.client import HTTPResponse
 
@@ -17,6 +20,7 @@ from logger import logger
 from urlvalidator import isurl
 
 LOCAL_STORAGE = "local"
+SSL_CTX = ssl.create_default_context()
 
 
 def _json_flag(data: object, key: str = "success") -> bool:
@@ -43,20 +47,43 @@ class PushTo(object):
         self.api_address = base
         self.token = "" if not token or not isinstance(token, str) else token
 
+    def _local_path(self, folder: str, filename: str) -> str:
+        if not filename:
+            return ""
+        basedir = os.path.realpath(os.path.abspath(os.environ.get("LOCAL_BASEDIR", "") or "."))
+        try:
+            savepath = os.path.realpath(os.path.join(basedir, folder or "", filename))
+            if os.path.commonpath([basedir, savepath]) != basedir:
+                return ""
+            return savepath
+        except (OSError, ValueError):
+            return ""
+
     def _storage(self, content: str, filename: str, folder: str = "") -> bool:
         if not content or not filename:
             return False
 
-        basedir = os.path.abspath(os.environ.get("LOCAL_BASEDIR", ""))
+        savepath = self._local_path(folder=folder, filename=filename)
+        if not savepath:
+            logger.error(f"[PushError] rejected unsafe local storage path: folder={folder!r}, filename={filename!r}")
+            return False
         try:
-            savepath = os.path.abspath(os.path.join(basedir, folder, filename))
             os.makedirs(os.path.dirname(savepath), exist_ok=True)
-            with open(savepath, "w+", encoding="utf8") as f:
-                f.write(content)
-                f.flush()
-
+            tmp = f"{savepath}.tmp.{os.getpid()}"
+            try:
+                with open(tmp, "w", encoding="utf8") as f:
+                    f.write(content)
+                    f.flush()
+                os.replace(tmp, savepath)
+            finally:
+                if os.path.exists(tmp):
+                    try:
+                        os.remove(tmp)
+                    except OSError:
+                        pass
             return True
-        except:
+        except OSError as e:
+            logger.error(f"[PushError] local storage write failed: {savepath}, error: {e}")
             return False
 
     def push_file(self, filepath: str, item: StorageItem, group: str = "", retry: int = 5) -> bool:
@@ -70,41 +97,54 @@ class PushTo(object):
 
         return self.push_to(content=content, item=item, group=group, retry=retry)
 
+    def _read_response_body(self, response: HTTPResponse) -> bytes:
+        cached = getattr(self, "_last_body", None)
+        if cached is not None:
+            return cached
+        try:
+            data = response.read()
+        except Exception:
+            data = b""
+        self._last_body = data
+        return data
+
     def push_to(self, content: str, item: StorageItem, group: str = "", retry: int = 5, **kwargs: object) -> bool:
         if not self.validate(item=item):
             logger.error(f"[PushError] push config is invalidate, domain: {self.name}")
             return False
 
         if item.local:
-            self._storage(content=content, filename=item.local)
-
-        url, data, headers = self._generate_payload(content=content, item=item)
-        payload = kwargs.get("payload", None)
-        if payload and isinstance(payload, dict):
-            try:
-                data = json.dumps(payload).encode("UTF8")
-            except:
-                logger.error(f"[PushError] invalid payload, domain: {self.name}")
-                return False
+            if not self._storage(content=content, filename=item.local):
+                logger.error(f"[PushError] local storage failed, domain: {self.name}, file: {item.local}")
 
         try:
+            url, data, headers = self._generate_payload(content=content, item=item)
+            payload = kwargs.get("payload", None)
+            if payload and isinstance(payload, dict):
+                data = json.dumps(payload).encode("UTF8")
+        except Exception as e:
+            logger.error(f"[PushError] generate payload failed, domain: {self.name}, error: {e}")
+            return False
+
+        self._last_body = None
+        try:
             request = urllib.request.Request(url=url, data=data, headers=headers, method=self.method)
-            ssl_ctx = ssl.create_default_context()
-            response = utils.safe_urlopen(request, timeout=60, context=ssl_ctx)
+            response = utils.safe_urlopen(request, timeout=60, context=SSL_CTX)
             if self._is_success(response):
                 logger.info(f"[PushSuccess] push subscribes information to {self.name} successed, group=[{group}]")
                 return True
 
             # B10: 非成功响应同样进入重试路径; 响应体用 UTF-8 replace 解码 (unicode_escape 对非 ASCII 会抛错)
             try:
-                message = response.read().decode("utf-8", errors="replace")
+                message = self._read_response_body(response).decode("utf-8", errors="replace")
             except Exception:
                 message = "cannot read error message from response"
             code = getattr(response, "getcode", lambda: None)()
             logger.info(f"[PushError]: group=[{group}], name: {self.name}, code: {code}, message: \n{message[:500]}")
-            self._error_handler(group=group)
+            self._error_handler(group=group, message=message[:500])
             retry -= 1
             if retry > 0:
+                time.sleep(min(2 ** (5 - retry), 8))
                 return self.push_to(content, item, group, retry, **kwargs)
             return False
 
@@ -122,10 +162,11 @@ class PushTo(object):
             except Exception:
                 logger.error(f"[PushError] failed to process exception: {traceback.format_exc()}")
 
-            self._error_handler(group=group)
+            self._error_handler(group=group, message=str(e))
 
             retry -= 1
             if retry > 0:
+                time.sleep(min(2 ** (5 - retry), 8))
                 return self.push_to(content, item, group, retry, **kwargs)
 
             return False
@@ -136,8 +177,13 @@ class PushTo(object):
     def _generate_payload(self, content: str, item: StorageItem) -> tuple[str, str, dict]:
         raise NotImplementedError
 
-    def _error_handler(self, group: str = "") -> None:
-        logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{traceback.format_exc()}")
+    def _error_handler(self, group: str = "", message: str = "") -> None:
+        if message:
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{message}")
+        elif sys.exc_info()[0] is not None:
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{traceback.format_exc()}")
+        else:
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}")
 
     def validate(self, item: StorageItem) -> bool:
         raise NotImplementedError
@@ -194,8 +240,13 @@ class PushToPasteGG(PushTo):
     def _is_success(self, response: HTTPResponse) -> bool:
         return response and response.getcode() == 204
 
-    def _error_handler(self, group: str = "") -> None:
-        logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{traceback.format_exc()}")
+    def _error_handler(self, group: str = "", message: str = "") -> None:
+        if message:
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{message}")
+        elif sys.exc_info()[0] is not None:
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{traceback.format_exc()}")
+        else:
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}")
 
     def filter_push(self, items: dict[str, StorageItem]) -> dict[str, StorageItem]:
         records = {}
@@ -306,12 +357,17 @@ class PushToPastefy(PushToDevbin):
             return False
 
         try:
-            return _json_flag(json.loads(response.read()))  # B10: 缺字段/字符串 "false" 不再误判成功
+            return _json_flag(json.loads(self._read_response_body(response)))  # B10: 缺字段/字符串 "false" 不再误判成功
         except Exception:
             return False
 
-    def _error_handler(self, group: str = "") -> None:
-        logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{traceback.format_exc()}")
+    def _error_handler(self, group: str = "", message: str = "") -> None:
+        if message:
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{message}")
+        elif sys.exc_info()[0] is not None:
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{traceback.format_exc()}")
+        else:
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}")
 
     def raw_url(self, item: StorageItem) -> str:
         if not isinstance(item, StorageItem):
@@ -383,7 +439,7 @@ class PushToImperial(PushToPasteGG):
             return False
 
         try:
-            return _json_flag(json.loads(response.read()))  # B10: 缺字段/字符串 "false" 不再误判成功
+            return _json_flag(json.loads(self._read_response_body(response)))  # B10: 缺字段/字符串 "false" 不再误判成功
         except Exception:
             return False
 
@@ -413,7 +469,9 @@ class PushToLocal(PushTo):
 
         file_id = item.file_id
         folder_id = item.folder_id
-        filepath = os.path.abspath(os.path.join(folder_id, file_id))
+        filepath = self._local_path(folder=folder_id, filename=file_id)
+        if not filepath:
+            return ""
         return f"{utils.FILEPATH_PROTOCAL}{filepath}"
 
 
@@ -473,10 +531,11 @@ class PushToGist(PushTo):
             return ""
 
         prefix = f"{self.domain}/{username}/{gist_id}"
+        quoted_filename = urllib.parse.quote(filename, safe="")
         if revision:
-            return f"{prefix}/raw/{revision}/{filename}"
+            return f"{prefix}/raw/{revision}/{quoted_filename}"
 
-        return f"{prefix}/raw/{filename}"
+        return f"{prefix}/raw/{quoted_filename}"
 
 
 class PushToQBin(PushToPastefy):
@@ -517,7 +576,7 @@ class PushToQBin(PushToPastefy):
 
         url = f"{self.api_address}/{file_id}"
         if password:
-            url = f"{url}/{password}"
+            url = f"{url}/{urllib.parse.quote(str(password), safe='')}"
 
         return url, content.encode("UTF-8"), headers
 
@@ -526,9 +585,9 @@ class PushToQBin(PushToPastefy):
             return False
 
         try:
-            result = json.loads(response.read())
+            result = json.loads(self._read_response_body(response))
             return result.get("status", 403) == 200
-        except:
+        except Exception:
             return False
 
     def filter_push(self, items: dict[str, StorageItem]) -> dict[str, StorageItem]:
@@ -551,23 +610,23 @@ class PushToQBin(PushToPastefy):
 
         url = f"{self.domain}/r/{file_id}"
         if password:
-            url = f"{url}/{password}"
+            url = f"{url}/{urllib.parse.quote(password, safe='')}"
 
         return url
 
 
-SUPPORTED_ENGINES = set(["gist", "imperial", "pastefy", "pastegg", "qbin"] + [LOCAL_STORAGE])
+SUPPORTED_ENGINES = set(["gist", "imperial", "pastefy", "pastegg", "qbin", "devbin"] + [LOCAL_STORAGE])
 
 
 def get_instance(storage: StorageConfig) -> PushTo:
     if not isinstance(storage, StorageConfig):
         raise ValueError("[PushError] invalid storage config")
 
-    engine = utils.trim(storage.engine)
+    engine = utils.trim(storage.engine).lower()
     if engine not in SUPPORTED_ENGINES:
         raise ValueError(f"[PushError] unknown storge type: {engine}")
 
-    token = utils.trim(storage.token or os.environ.get("PUSH_TOKEN", ""))
+    token = utils.trim(storage.token) or utils.trim(os.environ.get("PUSH_TOKEN", ""))
     if engine != LOCAL_STORAGE and not token:
         raise ValueError("[PushError] not found 'PUSH_TOKEN' in environment variables, please check it and try again")
 
@@ -583,5 +642,7 @@ def get_instance(storage: StorageConfig) -> PushTo:
         return PushToPasteGG(token=token, base=base, domain=domain)
     elif engine == "qbin":
         return PushToQBin(token=token, base=base or domain)
+    elif engine == "devbin":
+        return PushToDevbin(token=token, base=base or domain)
 
     return PushToLocal()

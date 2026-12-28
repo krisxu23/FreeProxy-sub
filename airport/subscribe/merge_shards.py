@@ -7,6 +7,8 @@ import glob
 import json
 import os
 import re
+import socket
+import ssl
 import sys
 import time
 import urllib.error
@@ -46,8 +48,13 @@ def fetch_gist_file(username: str, gist_id: str, token: str, filename: str) -> s
 def _read_lines(path: str) -> list[str]:
     if not os.path.exists(path) or not os.path.isfile(path):
         return []
-    with open(path, "r", encoding="utf8") as f:
-        return [utils.trim(ln) for ln in f if utils.trim(ln) and not ln.strip().startswith("#")]
+    lines: list[str] = []
+    with open(path, "r", encoding="utf-8-sig") as f:
+        for ln in f:
+            text = utils.trim(ln)
+            if text and not text.startswith("#"):
+                lines.append(text)
+    return lines
 
 
 def _safe_read_lines(path: str) -> tuple[list[str], bool]:
@@ -61,21 +68,30 @@ def _safe_read_lines(path: str) -> tuple[list[str], bool]:
 _SHARD_FILES = ("subscribes.txt", "subscribes-extra.txt", "valid-domains.txt", "blocked-domains.txt", "domains.txt")
 
 
-def _collect_shard_lines(shards_dir: str, shard_count: int) -> tuple[dict[str, list[list[str]]], list[int], list[int]]:
+def _collect_shard_lines(
+    shards_dir: str, shard_count: int
+) -> tuple[dict[str, list[list[str]]], list[int], list[int], list[str], list[int]]:
     """R2-04: 收集分片文件内容, 对缺失/损坏分片计数后继续合并。"""
     lines_by_name: dict[str, list[list[str]]] = {name: [] for name in _SHARD_FILES}
     missing: list[int] = []
     corrupt: list[int] = []
+    corrupt_files: list[str] = []
+    extra_shards: list[int] = []
 
-    def _load_file(fp: str, shard_idx: int | None) -> None:
+    def _load_file(fp: str, shard_idx: int | None) -> bool:
         lines, ok = _safe_read_lines(fp)
         if not ok:
-            if shard_idx is not None and shard_idx not in corrupt:
-                corrupt.append(shard_idx)
-            return
+            if shard_idx is not None:
+                if shard_idx not in corrupt:
+                    corrupt.append(shard_idx)
+            else:
+                corrupt_files.append(fp)
+            return False
         lines_by_name[os.path.basename(fp)].append(lines)
+        return True
 
     expected_dirs = [os.path.join(shards_dir, f"shard-{i}") for i in range(shard_count)]
+    expected_names = {f"shard-{i}" for i in range(shard_count)}
     has_shard_layout = any(os.path.isdir(d) for d in expected_dirs)
     if not has_shard_layout and os.path.isdir(shards_dir):
         try:
@@ -103,25 +119,29 @@ def _collect_shard_lines(shards_dir: str, shard_count: int) -> tuple[dict[str, l
         except OSError:
             entries = []
         for entry in entries:
-            if entry.startswith("shard-"):
-                continue
             extra_dir = os.path.join(shards_dir, entry)
-            if not os.path.isdir(extra_dir):
+            if not os.path.isdir(extra_dir) or entry in expected_names:
                 continue
+            if entry.startswith("shard-"):
+                try:
+                    extra_shards.append(int(entry.split("-", 1)[1]))
+                except ValueError:
+                    pass
+                logger.warning(f"unexpected shard directory beyond --shard-count: {entry}, merging anyway")
             for name in _SHARD_FILES:
                 for fp in sorted(glob.glob(os.path.join(extra_dir, "**", name), recursive=True)):
                     _load_file(fp, None)
-        return lines_by_name, missing, corrupt
+        return lines_by_name, missing, corrupt, corrupt_files, extra_shards
 
     # 兼容扁平目录 (非 shard-N 布局): 递归读取, 无法映射到分片编号
     found_any = False
     for name in _SHARD_FILES:
         for fp in sorted(glob.glob(os.path.join(shards_dir, "**", name), recursive=True)):
-            found_any = True
-            _load_file(fp, None)
+            if _load_file(fp, None):
+                found_any = True
     if not found_any:
         missing = list(range(shard_count))
-    return lines_by_name, missing, corrupt
+    return lines_by_name, missing, corrupt, corrupt_files, extra_shards
 
 
 _PROXY_SCHEMES = (
@@ -138,19 +158,25 @@ _NOTICE_STUB_RE = re.compile(
 
 def _check_subscription_nodes(text: str) -> tuple[bool, str]:
     stripped = (text or "").strip()
-    if "proxies:" in stripped[:2000]:
+    if "proxies:" in stripped[:2000].lower():
         return True, "ok"
     candidate = stripped
-    if not any(sc in candidate for sc in _PROXY_SCHEMES):
+    lowered = candidate.lower()
+    if not any(sc in lowered for sc in _PROXY_SCHEMES):
         compact = "".join(stripped.split())
         pad = "=" * ((4 - len(compact) % 4) % 4)
         try:
-            decoded = base64.b64decode(compact + pad).decode("utf-8", errors="ignore")
-            if any(sc in decoded for sc in _PROXY_SCHEMES):
+            normalized = compact.replace("-", "+").replace("_", "/")
+            decoded = base64.b64decode(normalized + pad).decode("utf-8", errors="ignore")
+            if any(sc in decoded.lower() for sc in _PROXY_SCHEMES):
                 candidate = decoded
         except Exception:
             pass
-    lines = [ln.strip() for ln in candidate.splitlines() if any(ln.strip().startswith(sc) for sc in _PROXY_SCHEMES)]
+    lines = [
+        ln.strip()
+        for ln in candidate.splitlines()
+        if any(ln.strip().lower().startswith(sc) for sc in _PROXY_SCHEMES)
+    ]
     if not lines:
         return True, "ok"  # 预览截断或非标准格式交由测活环节处理
     real_count = 0
@@ -173,7 +199,7 @@ def cap_subs_per_domain(subs: list[str], max_per_domain: int) -> tuple[list[str]
     kept: list[str] = []
     dropped = 0
     for u in subs:
-        dom = pool_helpers.normalize_domain(u) or (urllib.parse.urlparse(u).netloc.lower() or "unknown")
+        dom = pool_helpers.domain_key(u) or (urllib.parse.urlparse(u).netloc.lower() or "unknown")
         if counts.get(dom, 0) >= max_per_domain:
             dropped += 1
             continue
@@ -195,30 +221,26 @@ def _load_transient_state(path: str) -> dict:
 
 
 def _save_transient_state(path: str, state: dict) -> None:
-    tmp = f"{path}.tmp.{os.getpid()}"
-    try:
-        with open(tmp, "w", encoding="utf8", newline="\n") as f:
-            json.dump(state, f, ensure_ascii=False, indent=2, sort_keys=True)
-            f.flush()
-        os.replace(tmp, path)
-    finally:
-        if os.path.exists(tmp):
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
+    pool_helpers.atomic_write_text(
+        path,
+        json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+    )
 
 
 def check_sub_health(url: str) -> tuple[bool, str]:
     """Check HTTP status, Subscription-Userinfo expiry/quota, non-empty body, and non-stub nodes."""
-    from urlvalidator import is_safe_public_url
-    if not is_safe_public_url(url):
-        return False, "unsafe_url"
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},
-    )
+    from urlvalidator import check_url_safety
+
     try:
+        allowed, safety = check_url_safety(url)
+        if not allowed:
+            if safety == "dns_error":
+                return True, "transient_dns"
+            return False, "unsafe_url"
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},
+        )
         with utils.safe_urlopen(req, timeout=12, context=utils.CTX) as resp:
             if resp.status != 200:
                 return False, f"HTTP {resp.status}"
@@ -234,19 +256,30 @@ def check_sub_health(url: str) -> tuple[bool, str]:
                 used = kv.get("upload", 0) + kv.get("download", 0)
                 if total > 0 and used >= total * 0.98:
                     return False, f"quota_exhausted({used * 100 // total}%)"
-            body = resp.read(32768)
-            text = pool_helpers.decode_response_preview(body, resp.headers.get("content-encoding") or "")
+            body = resp.read(2 * 1024 * 1024)
+            text, decoded_ok = pool_helpers.decode_response(body, resp.headers.get("content-encoding") or "")
+            if not decoded_ok:
+                return False, "decode_error"
             if not text or len(text.strip()) < 20:
                 return False, "empty_body"
             if pool_helpers.is_html_body(text):
                 return False, "not_subscription_html"
             return _check_subscription_nodes(text)
     except urllib.error.HTTPError as e:
-        if e.code in (401, 403, 404, 410):
-            return False, f"HTTP {e.code}"
-        return True, f"transient_http_{e.code}"  # 5xx/429 临时故障先保留
-    except Exception:
-        return True, "transient_net"  # 瞬时网络抖动先保留
+        if e.code in (408, 429) or 500 <= e.code < 600:
+            return True, f"transient_http_{e.code}"
+        return False, f"HTTP {e.code}"
+    except ssl.SSLCertVerificationError:
+        return False, "ssl_cert_error"
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ssl.SSLCertVerificationError):
+            return False, "ssl_cert_error"
+        return True, "transient_net"
+    except (socket.timeout, TimeoutError, ConnectionError, OSError):
+        return True, "transient_net"
+    except Exception as e:
+        logger.warning(f"check sub health error, url: {utils.hide(url)}, error: {e}")
+        return False, "check_error"
 
 
 def main() -> None:
@@ -274,17 +307,35 @@ def main() -> None:
     token = utils.trim(args.key)
 
     shard_count = max(1, args.shard_count)
-    shard_lines, missing_shards, corrupt_shards = _collect_shard_lines(args.shards_dir, shard_count)
-    if missing_shards or corrupt_shards:
+    shard_lines, missing_shards, corrupt_shards, corrupt_files, extra_shards = _collect_shard_lines(
+        args.shards_dir, shard_count
+    )
+    if missing_shards or corrupt_shards or corrupt_files or extra_shards:
         logger.warning(
             f"partial shards: {shard_count - len(missing_shards) - len(corrupt_shards)}/{shard_count} usable "
-            f"(missing={missing_shards}, corrupt={corrupt_shards}) — continuing merge"
+            f"(missing={missing_shards}, corrupt={corrupt_shards}, corrupt_files={corrupt_files}, extra={extra_shards}) "
+            "— continuing merge"
         )
 
     merged_subs: set[str] = set()
-    merged_valid_domains: set[str] = set()
     repo_blocked_lines, _ = _safe_read_lines(os.path.join(repo_output, "blocked-domains.txt"))
-    merged_blocked = pool_helpers.parse_blocked_lines(repo_blocked_lines, ttl_days=args.block_ttl_days)
+    merged_blocked: dict[str, str] = {}
+    blocked_display: dict[str, str] = {}
+
+    def _add_blocked(dom: str, ds: str) -> None:
+        key = pool_helpers.domain_key(dom)
+        if not key:
+            return
+        display = pool_helpers.normalize_domain(dom) or dom
+        prev_display = blocked_display.get(key)
+        if prev_display is not None and prev_display != display:
+            merged_blocked.pop(prev_display, None)
+        if prev_display is None or ds > merged_blocked.get(display, ""):
+            blocked_display[key] = display
+            merged_blocked[display] = ds
+
+    for dom, ds in pool_helpers.parse_blocked_lines(repo_blocked_lines, ttl_days=args.block_ttl_days).items():
+        _add_blocked(dom, ds)
 
     # Preserve existing repo subscriptions
     repo_sub_lines, _ = _safe_read_lines(os.path.join(repo_output, "subscribes.txt"))
@@ -314,6 +365,7 @@ def main() -> None:
             num_threads=min(16, len(sorted_subs)),
             show_progress=True,
             description="Check sub health",
+            default=(True, "transient_check_error"),
         )
         # B9: transient (5xx/429/网络错误) 不再无限期保留: 跨轮累计连续失败次数, 达到阈值后剪除;
         # 任一轮健康即清零, 确定死亡(4xx/过期/空体)的照旧立即剪除且不计数。
@@ -322,11 +374,15 @@ def main() -> None:
         max_fails = max(1, args.transient_max_fails)
         kept, dropped_reasons = [], {}
         for u, res in zip(sorted_subs, results):
-            ok, reason = res if isinstance(res, tuple) else (True, "unknown")
+            ok, reason = res if isinstance(res, tuple) else (True, "transient_check_error")
             reason = str(reason or "")
             if ok and reason.startswith("transient"):
                 prev = prev_transient.get(u)
-                count = int(prev.get("count", 0)) + 1 if isinstance(prev, dict) else 1
+                try:
+                    prev_count = int(prev.get("count", 0)) if isinstance(prev, dict) else 0
+                except (TypeError, ValueError):
+                    prev_count = 0
+                count = prev_count + 1
                 if count >= max_fails:
                     dropped_reasons[f"{reason}_consecutive_{count}"] = (
                         dropped_reasons.get(f"{reason}_consecutive_{count}", 0) + 1
@@ -344,46 +400,59 @@ def main() -> None:
             logger.info(f"transient subscribes kept with failure counts (prune at {max_fails}): {len(new_transient)}")
         _save_transient_state(transient_path, new_transient)
         sorted_subs = kept
+    if not sorted_subs:
+        _save_transient_state(transient_path, {})
 
     # Cap duplicate subscriptions per domain to prevent single dead airports from bloating the pool
     sorted_subs, capped = cap_subs_per_domain(sorted_subs, args.max_subs_per_domain)
     if capped:
         logger.info(f"capped {capped} excess duplicate subscribes (max {args.max_subs_per_domain}/domain) -> {len(sorted_subs)}")
 
-    # Recompute normalized valid-domains from surviving healthy subscriptions
+    # Recompute normalized valid-domains from surviving healthy subscriptions + repo/shard history
+    valid_display: dict[str, str] = {}
+
+    def _add_valid(raw: str) -> None:
+        key = pool_helpers.domain_key(raw)
+        if key:
+            valid_display.setdefault(key, pool_helpers.normalize_domain(raw) or key)
+
     for u in sorted_subs:
-        nd = pool_helpers.normalize_domain(u)
-        if nd:
-            merged_valid_domains.add(nd)
+        _add_valid(u)
+    repo_valid_lines, _ = _safe_read_lines(os.path.join(repo_output, "valid-domains.txt"))
+    for d in repo_valid_lines:
+        _add_valid(d)
     for lines in shard_lines["valid-domains.txt"]:
         for d in lines:
-            nd = pool_helpers.normalize_domain(d)
-            if nd:
-                merged_valid_domains.add(nd)
+            _add_valid(d)
+    valid_keys = set(valid_display.keys())
+    sorted_domains = sorted(valid_display.values())
 
     # Merge blocked domains (with 14d TTL) and never block active valid domains
     for lines in shard_lines["blocked-domains.txt"]:
         for dom, ds in pool_helpers.parse_blocked_lines(lines, ttl_days=args.block_ttl_days).items():
-            if dom not in merged_blocked or ds > merged_blocked[dom]:
-                merged_blocked[dom] = ds
-    for vd in list(merged_valid_domains):
-        merged_blocked.pop(vd, None)
+            _add_blocked(dom, ds)
+    for key in valid_keys:
+        display = blocked_display.pop(key, None)
+        if display:
+            merged_blocked.pop(display, None)
 
     # Incremental merge for domains.txt (existing + newly discovered, normalized & minus active cooldowns)
     dom_out = os.path.join(repo_output, "domains.txt")
     domain_records: dict[str, str] = {}
+
     def _ingest_domain_lines(lines: list[str]) -> None:
         for ln in lines:
             raw_dom = ln.split("\t", 1)[0].split("@#@#", 1)[0].strip()
-            norm = pool_helpers.normalize_domain(raw_dom)
-            if not norm:
+            key = pool_helpers.domain_key(raw_dom)
+            if not key:
                 continue
-            if norm not in domain_records:
+            if key not in domain_records:
+                norm = pool_helpers.normalize_domain(raw_dom) or raw_dom
                 if "\t" in ln or "@#@#" in ln:
                     rest = ln[len(raw_dom):]
-                    domain_records[norm] = norm + rest
+                    domain_records[key] = norm + rest
                 else:
-                    domain_records[norm] = norm
+                    domain_records[key] = norm
 
     repo_domain_lines, _ = _safe_read_lines(dom_out)
     _ingest_domain_lines(repo_domain_lines)
@@ -394,13 +463,12 @@ def main() -> None:
         logger.info(f"domains incremental merge: {before_dom} -> {len(domain_records)} (+{len(domain_records) - before_dom})")
 
     kept_domains = [
-        line for norm, line in sorted(domain_records.items())
-        if norm not in merged_blocked or norm in merged_valid_domains
+        line for key, line in sorted(domain_records.items())
+        if key not in blocked_display or key in valid_keys
     ]
     if len(kept_domains) < len(domain_records):
         logger.info(f"pruned {len(domain_records) - len(kept_domains)} cooled-down blocked domains -> {len(kept_domains)}")
 
-    sorted_domains = sorted(merged_valid_domains)
     logger.info(
         f"merged: {len(sorted_subs)} healthy subscribes, {len(sorted_domains)} valid domains, "
         f"{len(kept_domains)} active pool domains, {len(merged_blocked)} blocked ({args.block_ttl_days}d TTL)"
@@ -410,14 +478,15 @@ def main() -> None:
     utils.write_file(os.path.join(DATA_BASE, "valid-domains.txt"), sorted_domains)
     utils.write_file(os.path.join(repo_output, "subscribes.txt"), sorted_subs)
     utils.write_file(os.path.join(repo_output, "valid-domains.txt"), sorted_domains)
-    if kept_domains:  # 与 utils.write_file 一致: 空列表不覆盖已有文件, 只是改为原子写
-        pool_helpers.atomic_write_text(dom_out, "\n".join(kept_domains) + "\n")
+    pool_helpers.atomic_write_text(dom_out, "\n".join(kept_domains) + ("\n" if kept_domains else ""))
     pool_helpers.save_blocked_map(os.path.join(repo_output, "blocked-domains.txt"), merged_blocked)
     report = {
         "shard_count": shard_count,
         "missing_shards": sorted(missing_shards),
         "corrupt_shards": sorted(corrupt_shards),
-        "partial_shards": bool(missing_shards or corrupt_shards),
+        "corrupt_files": sorted(corrupt_files),
+        "extra_shards": sorted(extra_shards),
+        "partial_shards": bool(missing_shards or corrupt_shards or corrupt_files or extra_shards),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     pool_helpers.atomic_write_text(
@@ -425,12 +494,16 @@ def main() -> None:
         json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
     )
     notes_path = os.path.join(repo_output, "merge-notes.txt")
-    if missing_shards or corrupt_shards:
+    if missing_shards or corrupt_shards or corrupt_files or extra_shards:
         parts = []
         if missing_shards:
             parts.append("缺失 shard " + ", ".join(str(x) for x in sorted(missing_shards)))
         if corrupt_shards:
             parts.append("损坏 shard " + ", ".join(str(x) for x in sorted(corrupt_shards)))
+        if corrupt_files:
+            parts.append("损坏文件 " + ", ".join(os.path.basename(x) for x in sorted(corrupt_files)))
+        if extra_shards:
+            parts.append("额外 shard " + ", ".join(str(x) for x in sorted(extra_shards)))
         pool_helpers.atomic_write_text(
             notes_path,
             f"- ⚠️ 本轮缺片（共 {shard_count} 分片）：" + "；".join(parts) + "\n",
@@ -446,10 +519,11 @@ def main() -> None:
         if os.path.exists(p):
             os.remove(p)
 
-    if not args.no_push and gist_id and token and sorted_subs:
-        files = {"subscribes.txt": {"content": "\n".join(sorted_subs), "filename": "subscribes.txt"}}
-        if sorted_domains:
-            files["valid-domains.txt"] = {"content": "\n".join(sorted_domains), "filename": "valid-domains.txt"}
+    if not args.no_push and gist_id and token:
+        files = {
+            "subscribes.txt": {"content": "\n".join(sorted_subs), "filename": "subscribes.txt"},
+            "valid-domains.txt": {"content": "\n".join(sorted_domains), "filename": "valid-domains.txt"},
+        }
         push_client = push.PushToGist(token=token)
         item = StorageItem(gist_id=gist_id, filename="subscribes.txt")
         ok = push_client.push_to(content="", item=item, payload={"files": files}, group="collect-merge")

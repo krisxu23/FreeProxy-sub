@@ -6,7 +6,7 @@ import base64
 import re
 
 import utils
-from outbound.base import OutboundVerifier, VerifyContext
+from .base import OutboundVerifier, VerifyContext
 
 COMMON_SS_SUPPORTED_CIPHERS = [
     "aes-128-gcm",
@@ -121,6 +121,9 @@ class ShadowsocksVerifier(OutboundVerifier):
         if plugin not in plugins:
             return False
         if not plugin:
+            if item.get("plugin-opts") not in (None, "", {}):
+                return False
+            item.pop("plugin-opts", None)
             return True
 
         plugin_opts = item.get("plugin-opts", {})
@@ -129,15 +132,28 @@ class ShadowsocksVerifier(OutboundVerifier):
         if type(plugin_opts) != dict:
             return False
 
+        def _non_empty_str(key: str) -> bool:
+            value = plugin_opts.get(key)
+            return isinstance(value, str) and bool(value.strip())
+
         mode = plugin_opts.get("mode", "")
         if plugin == "jls":
-            return all(utils.trim(str(plugin_opts.get(k, ""))) for k in ("host", "username", "password"))
+            return all(_non_empty_str(k) for k in ("host", "username", "password"))
         if plugin == "restls":
-            return all(utils.trim(str(plugin_opts.get(k, ""))) for k in ("host", "password", "version-hint"))
+            return all(_non_empty_str(k) for k in ("host", "password", "version-hint"))
         if plugin == "shadow-tls":
-            return bool(utils.trim(str(plugin_opts.get("host", ""))))
+            if not all(_non_empty_str(k) for k in ("host", "password")):
+                return False
+            version = plugin_opts.get("version")
+            if isinstance(version, bool) or version is None:
+                return False
+            if isinstance(version, int):
+                return 1 <= version <= 3
+            if isinstance(version, str) and version.strip().isdigit():
+                return 1 <= int(version.strip()) <= 3
+            return False
         if plugin == "kcptun":
-            return True
+            return _non_empty_str("key")
         if plugin == "obfs":
             return mode in ("tls", "http")
         if plugin in ("v2ray-plugin", "gost-plugin"):
@@ -158,4 +174,12 @@ class ShadowsocksRVerifier(OutboundVerifier):
         return True
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
-        return (self.type_name, str(item.get("protocol-param", "")).lower())
+        return (
+            self.type_name,
+            utils.trim(str(item.get("cipher", ""))).lower(),
+            str(item.get("password", "")),
+            utils.trim(str(item.get("protocol", ""))).lower(),
+            utils.trim(str(item.get("protocol-param", ""))).lower(),
+            utils.trim(str(item.get("obfs", ""))).lower(),
+            utils.trim(str(item.get("obfs-param", ""))).lower(),
+        )

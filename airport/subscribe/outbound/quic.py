@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import (
+from .base import OutboundVerifier, VerifyContext
+from .common import (
     ensure_bool,
-    ensure_number,
+    ensure_non_negative_number,
     is_valid_ip,
     quote_numeric_fields,
     verify_bbr_profile,
@@ -42,7 +42,7 @@ class TuicVerifier(OutboundVerifier):
             if not ensure_bool(item, field):
                 return False
         for field in ("heartbeat-interval", "request-timeout", "max-udp-relay-packet-size", "max-open-streams"):
-            if not ensure_number(item, field):
+            if not ensure_non_negative_number(item, field):
                 return False
         if "udp-relay-mode" in item and item["udp-relay-mode"] not in TUIC_UDP_RELAY_MODES:
             return False

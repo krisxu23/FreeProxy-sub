@@ -30,7 +30,10 @@ def wrap(text: object) -> str:
 
 
 def normalize_name(item: dict[str, object]) -> bool:
-    name = str(item.get("name", "")).strip()
+    raw = item.get("name")
+    if not isinstance(raw, str):
+        return False
+    name = raw.strip()
     if not name:
         return False
     item["name"] = name
@@ -38,9 +41,21 @@ def normalize_name(item: dict[str, object]) -> bool:
 
 
 def normalize_server(item: dict[str, object]) -> bool:
-    server = str(item.get("server", "")).strip().lower()
+    raw = item.get("server")
+    if not isinstance(raw, str):
+        return False
+    server = raw.strip().lower()
     if not server:
         return False
+
+    if server.startswith("[") and server.endswith("]"):
+        server = server[1:-1].strip()
+        if not server:
+            return False
+        try:
+            ipaddress.IPv6Address(server)
+        except Exception:
+            return False
 
     if server.startswith("::"):
         # ipv6 addresses starting with "::" can break yaml loading
@@ -53,13 +68,28 @@ def normalize_server(item: dict[str, object]) -> bool:
     return True
 
 
+def _parse_port(port: object) -> int | None:
+    if isinstance(port, bool) or port is None:
+        return None
+    if isinstance(port, int):
+        value = port
+    elif isinstance(port, float):
+        if not port.is_integer():
+            return None
+        value = int(port)
+    elif isinstance(port, str):
+        text = port.strip()
+        if not text or not text.isdigit():
+            return None
+        value = int(text)
+    else:
+        return None
+    return value if 0 < value <= 65535 else None
+
+
 def check_ports(port: object, ranges: object, protocol: str) -> bool:
     protocol = utils.trim(protocol).lower()
-
-    try:
-        flag = 0 < int(port) <= 65535
-    except Exception:
-        flag = False
+    flag = _parse_port(port) is not None
 
     if protocol not in ("hysteria", "hysteria2") or not ranges:
         return flag
@@ -69,7 +99,7 @@ def check_ports(port: object, ranges: object, protocol: str) -> bool:
         return False
     if flag:
         return True
-    return port is None or utils.isblank(port)
+    return port is None or (isinstance(port, str) and not port.strip())
 
 
 def parse_port_ranges(ranges: object) -> bool:
@@ -95,14 +125,31 @@ def parse_port_ranges(ranges: object) -> bool:
     return True
 
 
+def _normalize_port(item: dict[str, object]) -> None:
+    if "port" not in item:
+        return
+    value = item.get("port")
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return
+    parsed = _parse_port(value)
+    if parsed is not None:
+        item["port"] = parsed
+
+
 def check_required_port(item: dict[str, object], protocol: str) -> bool:
-    return check_ports(item.get("port", ""), item.get("ports", None), protocol)
+    if not check_ports(item.get("port", ""), item.get("ports", None), protocol):
+        return False
+    _normalize_port(item)
+    return True
 
 
 def check_optional_port(item: dict[str, object], protocol: str) -> bool:
     if "port" not in item or item.get("port") in (None, ""):
         return True
-    return check_ports(item.get("port", ""), item.get("ports", None), protocol)
+    if not check_ports(item.get("port", ""), item.get("ports", None), protocol):
+        return False
+    _normalize_port(item)
+    return True
 
 
 def check_common_optional(item: dict[str, object]) -> bool:
@@ -154,31 +201,67 @@ def verify_fingerprint(item: dict[str, object]) -> bool:
 def finalize_auth(item: dict[str, object], field: str | None) -> bool:
     if not field:
         return True
-    if not item.get(field, ""):
+    value = item.get(field)
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
         return False
-    if utils.is_number(item[field]):
-        item[field] = QuotedStr(item[field])
+    if isinstance(value, str):
+        value = value.strip()
+        if not value:
+            return False
+        item[field] = QuotedStr(value) if utils.is_number(value) else value
+        return True
+    if not utils.is_number(value):
+        return False
+    item[field] = QuotedStr(str(value))
     return True
 
 
 def quote_numeric_fields(item: dict[str, object], fields: tuple[str, ...]) -> None:
     for field in fields:
-        if field in item and item.get(field, "") != "" and utils.is_number(item[field]):
-            item[field] = QuotedStr(item[field])
+        if field not in item:
+            continue
+        value = item.get(field)
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                continue
+            item[field] = value
+        if utils.is_number(item[field]):
+            item[field] = QuotedStr(str(item[field]).strip())
 
 
 def ensure_non_negative_number(item: dict[str, object], field: str) -> bool:
     if field not in item:
         return True
-    if not utils.is_number(item[field]) or int(item[field]) < 0:
+    value = item[field]
+    if isinstance(value, bool) or not utils.is_number(value):
         return False
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    if number != number or number in (float("inf"), float("-inf")) or number < 0:
+        return False
+    if not number.is_integer():
+        return False
+    item[field] = int(number)
     return True
 
 
 def ensure_number(item: dict[str, object], field: str) -> bool:
     if field not in item:
         return True
-    return utils.is_number(item[field])
+    value = item[field]
+    if isinstance(value, bool) or not utils.is_number(value):
+        return False
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    if number != number or number in (float("inf"), float("-inf")):
+        return False
+    item[field] = int(number) if number.is_integer() else number
+    return True
 
 
 def ensure_bool(item: dict[str, object], field: str) -> bool:
@@ -209,7 +292,7 @@ def verify_traffic(item: dict[str, object], field: str) -> bool:
         return True
 
     traffic = item.get(field, "")
-    if traffic == "null":
+    if traffic is None or (isinstance(traffic, str) and traffic.strip().lower() == "null"):
         item.pop(field)
         return True
 
@@ -223,13 +306,21 @@ def verify_traffic(item: dict[str, object], field: str) -> bool:
 def verify_congestion_controller(item: dict[str, object]) -> bool:
     if "congestion-controller" not in item:
         return True
-    return item.get("congestion-controller") in CONGESTION_CONTROLLERS
+    value = item.get("congestion-controller")
+    if value is None:
+        item.pop("congestion-controller", None)
+        return True
+    return value in CONGESTION_CONTROLLERS
 
 
 def verify_bbr_profile(item: dict[str, object]) -> bool:
     if "bbr-profile" not in item:
         return True
-    profile = wrap(item.get("bbr-profile", ""))
+    value = item.get("bbr-profile")
+    if value is None:
+        item.pop("bbr-profile", None)
+        return True
+    profile = wrap(value)
     return profile in BBR_PROFILES
 
 

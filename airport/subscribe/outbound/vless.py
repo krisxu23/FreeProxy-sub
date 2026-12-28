@@ -5,10 +5,11 @@ from __future__ import annotations
 import base64
 import re
 
-from outbound.base import OutboundVerifier, VerifyContext
-from outbound.common import wrap
-from outbound.tls import verify_reality_opts
-from outbound.transport import (
+from .base import OutboundVerifier, VerifyContext
+from .common import wrap
+from .tls import verify_reality_opts
+from .transport import (
+    normalize_httpupgrade,
     verify_grpc_opts,
     verify_h2_opts,
     verify_http_opts,
@@ -38,10 +39,10 @@ def verify_vless_encryption(encryption: str) -> bool:
         return False
 
     for key in parts[3:]:
+        if not key or not re.fullmatch(r"[A-Za-z0-9_-]+", key):
+            return False
         if len(key) < VLESS_MLKEM_X25519_PLUS_PADDING_LIMIT:
             continue
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", key):
-            return False
 
         try:
             content = key + "=" * (-len(key) % 4)
@@ -64,7 +65,9 @@ class VlessVerifier(OutboundVerifier):
         if not verify_vless_encryption(encryption):
             return False
 
-        network = wrap(item.get("network", "tcp")) or "tcp"
+        network = normalize_httpupgrade(item)
+        if not network:
+            network = "tcp"
         if network not in ("ws", "tcp", "grpc", "http", "h2", "xhttp"):
             return False
 
