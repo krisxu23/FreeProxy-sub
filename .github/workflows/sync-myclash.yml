@@ -79,7 +79,6 @@ jobs:
       - name: Download Lite templates
         if: steps.check.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
           NEW_SHA: ${{ steps.check.outputs.new_sha }}
           COMMIT_DATE: ${{ steps.check.outputs.commit_date }}
         run: |
@@ -93,18 +92,42 @@ jobs:
               "Config/mihomoConfigLite.yaml": "config/myclash/mihomoConfigLite.yaml",
               "Config/concordConfigLite.yaml": "config/myclash/concordConfigLite.yaml",
           }
+          def normalize_udp_reject(text: str) -> str:
+              lines = text.splitlines(keepends=True)
+              match_idx = next((i for i, ln in enumerate(lines) if ln.strip() == "- MATCH,漏网之鱼"), None)
+              udp_idx = next((i for i, ln in enumerate(lines) if ln.strip() == "- NETWORK,UDP,REJECT"), None)
+              if match_idx is None or udp_idx is None or udp_idx < match_idx:
+                  return text
+              block_start = udp_idx
+              if udp_idx > 0 and lines[udp_idx - 1].lstrip().startswith("#"):
+                  block_start = udp_idx - 1
+              block = lines[block_start:udp_idx + 1]
+              del lines[block_start:udp_idx + 1]
+              match_idx = next(i for i, ln in enumerate(lines) if ln.strip() == "- MATCH,漏网之鱼")
+              newline = "\r\n" if "\r\n" in text else "\n"
+              normalized_block = []
+              for ln in block:
+                  if ln.lstrip().startswith("#"):
+                      normalized_block.append(f"  # 拒绝未匹配到具体规则的 UDP 流量（必须位于 MATCH 之前，MATCH 之后的规则不可达）{newline}")
+                  else:
+                      normalized_block.append(ln)
+              lines[match_idx:match_idx] = normalized_block
+              return "".join(lines)
+
           os.makedirs("config/myclash", exist_ok=True)
           for remote_path, local_path in files.items():
               url = f"https://raw.githubusercontent.com/AIsouler/MyClash/{sha}/{remote_path}"
               dl_headers = {"User-Agent": "FreeProxy-sub-sync"}
-              _token = os.environ.get("GH_TOKEN", "").strip()
-              if _token:
-                  dl_headers["Authorization"] = f"Bearer {_token}"
               req = urllib.request.Request(url, headers=dl_headers)
               with urllib.request.urlopen(req, timeout=30) as resp:
                   content = resp.read()
               if len(content) < 1024:
                   raise SystemExit(f"Downloaded file unexpectedly small: {remote_path} ({len(content)} bytes)")
+              text = content.decode("utf-8")
+              normalized = normalize_udp_reject(text)
+              if normalized != text:
+                  print(f"Normalized UDP reject rule order in {local_path}")
+                  content = normalized.encode("utf-8")
               with open(local_path, "wb") as f:
                   f.write(content)
               print(f"Updated {local_path} ({len(content)} bytes)")
@@ -142,7 +165,11 @@ jobs:
           fi
           git commit -m "chore(myclash): sync Lite templates to ${SHORT_SHA}"
           for attempt in 1 2 3; do
-            git fetch origin main
+            if ! git fetch origin main; then
+              echo "[!] git fetch failed (attempt ${attempt}/3)"
+              sleep $((attempt * 5))
+              continue
+            fi
             if ! git rebase origin/main; then
               git rebase --abort || true
               sleep $((attempt * 5))

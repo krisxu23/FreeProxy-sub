@@ -38,12 +38,47 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p runtime/collector_work/state runtime/collector_work/output runtime/collector
-          for f in source_registry.json.gz source_cache.bin.gz seen_keys.bin.gz; do
-            gh release download collector-state -p "$f" -D runtime/collector_work/output --clobber 2>/dev/null || echo "skip missing $f"
-          done
-          for f in features.json collector_state.json sub_health.json; do
-            gh release download collector-state -p "$f" -D runtime/collector_work/state --clobber 2>/dev/null || echo "skip missing $f"
-          done
+          is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no assets match|no release'; }
+          if ! rel_err="$(gh release view collector-state 2>&1 >/dev/null)"; then
+            if is_not_found "$rel_err"; then
+              echo "Release collector-state not found; starting with empty state"
+            else
+              echo "::error::Failed to query Release collector-state: $rel_err" >&2
+              exit 1
+            fi
+          else
+            TMP_DIR="$(mktemp -d)"
+            trap 'rm -rf "$TMP_DIR"' EXIT
+            mkdir -p "$TMP_DIR/output" "$TMP_DIR/state"
+            for f in source_registry.json.gz source_cache.bin.gz seen_keys.bin.gz; do
+              if ! err="$(gh release download collector-state -p "$f" -D "$TMP_DIR/output" --clobber 2>&1)"; then
+                if is_not_found "$err"; then
+                  echo "skip missing $f"
+                else
+                  echo "::error::Failed to download $f from Release collector-state: $err" >&2
+                  exit 1
+                fi
+              fi
+            done
+            for f in features.json collector_state.json sub_health.json; do
+              if ! err="$(gh release download collector-state -p "$f" -D "$TMP_DIR/state" --clobber 2>&1)"; then
+                if is_not_found "$err"; then
+                  echo "skip missing $f"
+                else
+                  echo "::error::Failed to download $f from Release collector-state: $err" >&2
+                  exit 1
+                fi
+              fi
+            done
+            for f in "$TMP_DIR"/output/*; do
+              [ -f "$f" ] || continue
+              mv -f "$f" runtime/collector_work/output/
+            done
+            for f in "$TMP_DIR"/state/*; do
+              [ -f "$f" ] || continue
+              mv -f "$f" runtime/collector_work/state/
+            done
+          fi
 
       - name: Run Collector Discovery (with Safe Fallback)
         id: run_collector
@@ -122,16 +157,20 @@ jobs:
             '- `seen_keys.bin.gz` / `source_registry.json.gz` / `source_cache.bin.gz` / `features.json` / `collector_state.json` / `sub_health.json`' \
             > "$NOTES_FILE"
           if [ "${#EXISTING[@]}" -gt 0 ]; then
-            if gh release view collector-state >/dev/null 2>&1; then
+            if rel_err="$(gh release view collector-state 2>&1 >/dev/null)"; then
               gh release upload collector-state "${EXISTING[@]}" --clobber
               gh release edit collector-state --title "$TITLE" --notes-file "$NOTES_FILE"
-            else
+            elif printf '%s' "$rel_err" | grep -qiE 'not found|HTTP 404|no release'; then
               gh release create collector-state "${EXISTING[@]}" --title "$TITLE" --notes-file "$NOTES_FILE" --latest=false
+            else
+              echo "::error::Failed to query Release collector-state: $rel_err" >&2
+              exit 1
             fi
           fi
           rm -f "$NOTES_FILE"
 
       - name: Upload Collector Pools Artifact (Direct to prepare)
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: collector-pools
@@ -158,6 +197,64 @@ jobs:
       - name: Install Dependencies
         run: pip install -r scripts/requirements.txt
 
+      - name: Restore airport-pool subscribes from Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p output/airport-pool
+          is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no assets match|no release'; }
+          release_ok=0
+          release_missing=0
+          for attempt in 1 2 3; do
+            if rel_err="$(gh release view airport-pool 2>&1 >/dev/null)"; then
+              release_ok=1
+              break
+            fi
+            if is_not_found "$rel_err"; then
+              release_missing=1
+              echo "Release airport-pool not found; falling back to repo snapshot"
+              break
+            fi
+            echo "[!] gh release view airport-pool failed (attempt ${attempt}/3): $rel_err"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+          done
+          if [ "$release_ok" = "0" ] && [ "$release_missing" = "0" ]; then
+            echo "::warning::Failed to query Release airport-pool after 3 attempts; falling back to repo snapshot"
+          fi
+          if [ "$release_ok" = "1" ]; then
+            TMP_DIR="$(mktemp -d)"
+            trap 'rm -rf "$TMP_DIR"' EXIT
+            DOWNLOADED=()
+            for f in subscribes.txt valid-domains.txt domains.txt blocked-domains.txt; do
+              status="failed"
+              for attempt in 1 2 3; do
+                if err="$(gh release download airport-pool -p "$f" -D "$TMP_DIR" --clobber 2>&1)"; then
+                  status="ok"
+                  break
+                fi
+                if is_not_found "$err"; then
+                  status="missing"
+                  break
+                fi
+                echo "[!] gh release download $f failed (attempt ${attempt}/3): $err"
+                if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+              done
+              if [ "$status" = "ok" ]; then
+                DOWNLOADED+=("$f")
+              elif [ "$status" = "missing" ]; then
+                echo "skip missing $f (fallback to repo snapshot)"
+              else
+                echo "::warning::Failed to download $f from Release airport-pool after 3 attempts; keeping repo snapshot"
+              fi
+            done
+            if [ "${#DOWNLOADED[@]}" -gt 0 ]; then
+              for f in "${DOWNLOADED[@]}"; do
+                if [ -f "$TMP_DIR/$f" ]; then mv -f "$TMP_DIR/$f" output/airport-pool/; fi
+              done
+            fi
+          fi
+
       - name: Download Collector Pools Artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -175,13 +272,16 @@ jobs:
           FREESUB_AIRPORT_SOURCE_URLS: ${{ secrets.FREESUB_AIRPORT_SOURCE_URLS }}
 
       - name: Upload Prepared Shards
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: prepare-shards
           path: |
             runtime/shards/
             output/sources_health.json
+            output/last_run_status.json
           retention-days: 1
+          if-no-files-found: ignore
 
   probe-shard:
     needs: [prepare]
@@ -217,8 +317,8 @@ jobs:
           PYTHONUNBUFFERED: '1'
           FREESUB_ENABLE_VPNGATE: '0'
           FREESUB_SHARD_BUDGET_SEC: '1500'
-          # A1: job 总预算 32 分钟 (含 IPPure/测速/enrich), 低于 job timeout 35m, 避免收尾阶段被杀丢产物
-          FREESUB_SHARD_JOB_BUDGET_SEC: '1920'
+          # A1: job 总预算 30 分钟 (含 IPPure/测速/enrich 与收尾上传), 低于 job timeout 35m, 避免收尾阶段被杀丢产物
+          FREESUB_SHARD_JOB_BUDGET_SEC: '1800'
 
       - name: Upload Shard Result
         if: always()
@@ -228,6 +328,7 @@ jobs:
           path: |
             runtime/results/result-${{ matrix.shard }}.json.gz
             runtime/results/result-${{ matrix.shard }}.json.gz.meta.json
+            output/last_run_status.json
           retention-days: 1
           if-no-files-found: ignore
 
@@ -266,14 +367,71 @@ jobs:
           path: runtime/results
           merge-multiple: false
 
+      - name: Restore airport-pool state from Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p output/airport-pool
+          is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no assets match|no release'; }
+          release_ok=0
+          release_missing=0
+          for attempt in 1 2 3; do
+            if rel_err="$(gh release view airport-pool 2>&1 >/dev/null)"; then
+              release_ok=1
+              break
+            fi
+            if is_not_found "$rel_err"; then
+              release_missing=1
+              echo "Release airport-pool not found; falling back to repo snapshot"
+              break
+            fi
+            echo "[!] gh release view airport-pool failed (attempt ${attempt}/3): $rel_err"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+          done
+          if [ "$release_ok" = "0" ] && [ "$release_missing" = "0" ]; then
+            echo "::warning::Failed to query Release airport-pool after 3 attempts; falling back to repo snapshot"
+          fi
+          if [ "$release_ok" = "1" ]; then
+            TMP_DIR="$(mktemp -d)"
+            trap 'rm -rf "$TMP_DIR"' EXIT
+            DOWNLOADED=()
+            for f in subscribes.txt valid-domains.txt domains.txt blocked-domains.txt; do
+              status="failed"
+              for attempt in 1 2 3; do
+                if err="$(gh release download airport-pool -p "$f" -D "$TMP_DIR" --clobber 2>&1)"; then
+                  status="ok"
+                  break
+                fi
+                if is_not_found "$err"; then
+                  status="missing"
+                  break
+                fi
+                echo "[!] gh release download $f failed (attempt ${attempt}/3): $err"
+                if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+              done
+              if [ "$status" = "ok" ]; then
+                DOWNLOADED+=("$f")
+              elif [ "$status" = "missing" ]; then
+                echo "skip missing $f (fallback to repo snapshot)"
+              else
+                echo "::warning::Failed to download $f from Release airport-pool after 3 attempts; keeping repo snapshot"
+              fi
+            done
+            if [ "${#DOWNLOADED[@]}" -gt 0 ]; then
+              for f in "${DOWNLOADED[@]}"; do
+                if [ -f "$TMP_DIR/$f" ]; then mv -f "$TMP_DIR/$f" output/airport-pool/; fi
+              done
+            fi
+          fi
+
       - name: Merge, Deduplicate, AI Unlock & Export
         run: python scripts/main_v2.py --stage merge --shard-dir runtime/shards --results-dir runtime/results
         env:
           PYTHONUNBUFFERED: '1'
           FREESUB_ENABLE_VPNGATE: '0'
-          # A1: merge job 总预算 26 分钟 + 测活/解锁阶段 25 分钟软预算, 均低于 job timeout 30m
-          FREESUB_MERGE_JOB_BUDGET_SEC: '1560'
-          FREESUB_TIME_BUDGET_SEC: '1500'
+          # A1: merge job 总预算 22 分钟 (含后处理/提交/CDN purge 余量), 低于 job timeout 30m
+          FREESUB_MERGE_JOB_BUDGET_SEC: '1320'
 
       - name: Verify Generated Subscription Outputs
         run: python scripts/main_v2.py --verify-output
@@ -304,7 +462,11 @@ jobs:
           git commit -m "Auto Update: $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
           PUSHED=0
           for attempt in 1 2 3; do
-            git fetch origin main
+            if ! git fetch origin main; then
+              echo "[!] git fetch failed (attempt ${attempt}/3)"
+              sleep $((attempt * 5))
+              continue
+            fi
             if ! git rebase origin/main; then
               git rebase --abort || true
               sleep $((attempt * 5))
@@ -329,41 +491,90 @@ jobs:
 
       - name: Purge jsDelivr CDN (post-push)
         if: success() && steps.commit.outputs.pushed == 'true'
+        continue-on-error: true
+        env:
+          PURGE_BUDGET_SEC: '120'
         run: |
-          set -uo pipefail
-          REPO="${GITHUB_REPOSITORY}"
-          # D3: 仅刷新本轮变更且被 CDN 缓存的产物, 校验 HTTP 状态与响应体, 失败重试并汇总
-          purged=0; failed=0; skipped=0
-          while IFS= read -r f; do
-            [ -n "$f" ] || continue
-            case "$f" in
-              README.md|assets/stats.svg|assets/subscribe.svg|output/v2ray.txt|output/clash.yaml|output/concord.yaml|output/residential.txt|output/residential-clash.yaml|output/residential-mihomo.yaml|output/residential-concord.yaml|output/airport.txt|output/airport-clash.yaml|output/airport-concord.yaml|output/residential-by-country/*|output/airport-by-country/*|output/by-country/*) ;;
-              *) skipped=$((skipped + 1)); continue ;;
-            esac
-            ok=0; code=""; status=""
-            for attempt in 1 2 3; do
-              resp="$(curl -sS --max-time 20 -w '\n%{http_code}' "https://purge.jsdelivr.net/gh/${REPO}@main/${f}" 2>/dev/null || true)"
-              code="${resp##*$'\n'}"
-              body="${resp%$'\n'*}"
-              status=""
-              if [[ "$body" =~ \"status\"[[:space:]]*:[[:space:]]*\"([a-z]+)\" ]]; then
-                status="${BASH_REMATCH[1]}"
-              fi
-              if { [ "$code" = "200" ] || [ "$code" = "202" ]; } && { [ "$status" = "finished" ] || [ "$status" = "pending" ]; }; then
-                ok=1; break
-              fi
-              sleep $((attempt * 2))
-            done
-            if [ "$ok" = "1" ]; then
-              purged=$((purged + 1))
-              sleep 0.2
-            else
-              failed=$((failed + 1))
-              echo "::warning::jsDelivr purge failed after 3 attempts: ${f} (http=${code:-none}, status=${status:-none})"
-            fi
-          done < runtime/changed-files.txt
-          echo "[+] jsDelivr purge summary: ok=${purged} failed=${failed} skipped=${skipped}"
-          if [ "$failed" -gt 0 ]; then
-            echo "[!] ${failed} file(s) failed to purge (already retried 3 times)" >&2
-            exit 1
-          fi
+          python3 - <<'PY'
+          import concurrent.futures
+          import os
+          import re
+          import time
+          import urllib.error
+          import urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          budget = int(os.environ.get("PURGE_BUDGET_SEC", "120"))
+          deadline = time.time() + budget
+          patterns = (
+              r"README\.md",
+              r"assets/stats\.svg",
+              r"assets/subscribe\.svg",
+              r"output/v2ray\.txt",
+              r"output/clash\.yaml",
+              r"output/concord\.yaml",
+              r"output/residential\.txt",
+              r"output/residential-clash\.yaml",
+              r"output/residential-mihomo\.yaml",
+              r"output/residential-concord\.yaml",
+              r"output/airport\.txt",
+              r"output/airport-clash\.yaml",
+              r"output/airport-concord\.yaml",
+              r"output/residential-by-country/.*",
+              r"output/airport-by-country/.*",
+              r"output/by-country/.*",
+          )
+          with open("runtime/changed-files.txt", encoding="utf-8") as fh:
+              changed = [ln.strip() for ln in fh if ln.strip()]
+          targets = [f for f in changed if any(re.fullmatch(p, f) for p in patterns)]
+          skipped = len(changed) - len(targets)
+
+          def purge(path):
+              if time.time() >= deadline:
+                  return path, "timeout", None, None
+              last_code = None
+              last_status = None
+              for attempt in (1, 2, 3):
+                  if time.time() >= deadline:
+                      return path, "timeout", last_code, last_status
+                  url = f"https://purge.jsdelivr.net/gh/{repo}@main/{path}"
+                  code = None
+                  body = ""
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": "FreeProxy-sub-purge"})
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          code = resp.status
+                          body = resp.read().decode("utf-8", errors="ignore")
+                  except urllib.error.HTTPError as exc:
+                      code = exc.code
+                      try:
+                          body = exc.read().decode("utf-8", errors="ignore")
+                      except Exception:
+                          body = ""
+                  except Exception:
+                      body = ""
+                  match = re.search(r'"status"\s*:\s*"([a-z]+)"', body or "")
+                  status = match.group(1) if match else None
+                  if code in (200, 202) and status in ("finished", "pending"):
+                      return path, "ok", code, status
+                  last_code, last_status = code, status
+                  time.sleep(attempt * 2)
+              return path, "fail", last_code, last_status
+
+          purged = 0
+          failed = 0
+          timed_out = 0
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              for path, state, code, status in pool.map(purge, targets):
+                  if state == "ok":
+                      purged += 1
+                  elif state == "timeout":
+                      timed_out += 1
+                      print(f"::warning::jsDelivr purge skipped (budget {budget}s exhausted): {path}")
+                  else:
+                      failed += 1
+                      print(f"::warning::jsDelivr purge failed after 3 attempts: {path} (http={code}, status={status})")
+          print(f"[+] jsDelivr purge summary: ok={purged} failed={failed} timeout={timed_out} skipped={skipped}")
+          if failed or timed_out:
+              print(f"[!] {failed} file(s) failed and {timed_out} timed out (commit already pushed; not failing workflow)")
+          PY
