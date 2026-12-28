@@ -207,9 +207,14 @@ def count_telegram_pages(channel: str) -> int:
     content = utils.http_get(url=url)
     cursor = 0
     try:
-        pattern = rf'<link\s+rel="canonical"\s+href="/s/{channel}\?before=(\d+)">'
-        groups = re.findall(pattern, content)
-        cursor = int(groups[0]) if groups else cursor
+        escaped = re.escape(channel)
+        for tag in re.findall(r"<link\b[^>]*>", content, flags=re.I):
+            if not re.search(r'\brel=["\']canonical["\']', tag, flags=re.I):
+                continue
+            match = re.search(rf'\bhref=["\'][^"\']*?/s/{escaped}\?before=(\d+)["\']', tag, flags=re.I)
+            if match:
+                cursor = int(match.group(1))
+                break
     except Exception:
         logger.error(f"[CrawlError] cannot count page num, channel: {channel}")
 
@@ -244,9 +249,18 @@ def _extract_direct_sub_candidates_from_html(content: str) -> list[str]:
 
 def probe_direct_sub_url(url: str) -> bool:
     """Validate that a TG-posted direct link is an alive, unexpired, non-exhausted real subscription."""
-    from urlvalidator import is_safe_public_url
-    if not is_safe_public_url(url):
-        return False
+    from crawl.helpers import _check_url_safety
+
+    allowed, reason = _check_url_safety(url)
+    if not allowed:
+        if reason == "dns_error":
+            time.sleep(0.5)
+            allowed, reason = _check_url_safety(url)
+        if not allowed:
+            if reason == "dns_error":
+                logger.warning(f"[DirectSub] transient dns failure, keep candidate: {utils.mask(url)}")
+                return True
+            return False
     req = urllib.request.Request(
         url,
         headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},
@@ -267,8 +281,14 @@ def probe_direct_sub_url(url: str) -> bool:
                 used = kv.get("upload", 0) + kv.get("download", 0)
                 if total > 0 and used >= total * 0.98:
                     return False
-            body = resp.read(65536)
-            return pool_helpers.is_subscription_body(body, resp.headers.get("content-encoding") or "")
+            body = resp.read(2 * 1024 * 1024)
+            encoding = resp.headers.get("content-encoding") or ""
+            decode_fn = getattr(pool_helpers, "decode_response", None)
+            if callable(decode_fn):
+                _, decoded_ok = decode_fn(body, encoding)
+                if not decoded_ok:
+                    return True
+            return pool_helpers.is_subscription_body(body, encoding)
     except Exception:
         return False
 
@@ -486,12 +506,12 @@ class TelegramSource(AirportSource):
 
         cursor = count_telegram_pages(self.channel)
         if cursor == 0:
-            return []
+            return [url]
 
-        pages = range(cursor, -1, -20)
-        page_num = min(page_num, len(pages))
+        pages = list(range(cursor, -1, -20))
+        page_num = min(page_num, len(pages) + 1)
         logger.info(f"[TelegramCrawl] starting crawl from telegram, channel: {self.channel}, pages: {page_num}")
-        return [f"{url}?before={item}" for item in pages[:page_num]]
+        return [url] + [f"{url}?before={item}" for item in pages[: page_num - 1]]
 
 
 class HwanzSource(AirportSource):
@@ -738,8 +758,15 @@ class DomainValidator:
         try:
             if not url:
                 return False, ""
+            from urlvalidator import isurl
 
-            requirement = AirPort.get_register_require(domain=url)
+            if not isurl(url):
+                return False, ""
+            domain = utils.extract_domain(url, include_protocal=True)
+            if not domain or not domain.startswith(("http://", "https://")):
+                return False, ""
+
+            requirement = AirPort.get_register_require(domain=url, default=False)
             blocked = (
                 requirement.invite
                 or (skip_captcha and requirement.recaptcha)
@@ -856,7 +883,8 @@ class AirportCollector:
 
         available: dict[str, AirportRecord] = {}
         for index, record in enumerate(records):
-            accepted, api_prefix = results[index]
+            result = results[index] if results and index < len(results) else None
+            accepted, api_prefix = result or (False, "")
             if not accepted:
                 continue
             record.api_prefix = api_prefix or ""

@@ -54,10 +54,7 @@ class NodeInput:
     proxies: list[dict[str, object]] = field(default_factory=list)
 
     def empty(self) -> bool:
-        subs = self.subscribe if isinstance(self.subscribe, list) else [self.subscribe]
-        return (
-            not any(utils.trim(str(item)) for item in subs if item is not None) and not self.uris and not self.proxies
-        )
+        return not self.subscribe_list() and not self.uris and not self.proxies
 
     def subscribe_list(self) -> list[str]:
         if isinstance(self.subscribe, list):
@@ -107,12 +104,13 @@ class TaskParams:
         def pick(current: TValue, incoming: TValue) -> TValue:
             return incoming if incoming is not None else current
 
+        push_to = pick(self.push_to, override.push_to)
         return TaskParams(
             name=pick(self.name, override.name),
             rename=pick(self.rename, override.rename),
             include=pick(self.include, override.include),
             exclude=pick(self.exclude, override.exclude),
-            push_to=pick(self.push_to, override.push_to),
+            push_to=list(push_to) if push_to is not None else None,
             check_alive=pick(self.check_alive, override.check_alive),
             ignore_default_exclude=pick(self.ignore_default_exclude, override.ignore_default_exclude),
             require_tls=pick(self.require_tls, override.require_tls),
@@ -134,7 +132,9 @@ class TaskParams:
             site.exclude = self.exclude
         if self.push_to is not None and not site.push_to:
             site.push_to = list(self.push_to)
-        if self.check_alive is not None and site.check_alive is True:
+        if self.enable is not None:
+            site.enable = self.enable
+        if self.check_alive is not None:
             site.check_alive = self.check_alive
         if self.ignore_default_exclude is not None:
             site.ignore_default_exclude = self.ignore_default_exclude
@@ -215,7 +215,7 @@ class RenewAccount:
         obj = node.object()
         return cls(
             email=obj.string("email", default="") or "",
-            password=obj.string("password", default="") or "",
+            password=obj.string("password", default="", trim=False) or "",
             ticket=TicketConfig.parse(obj.field("ticket")),
         )
 
@@ -320,11 +320,22 @@ class SiteConfig:
     @classmethod
     def parse(cls, node: Node) -> SiteConfig:
         obj = node.object()
+        uris = obj.string_list("uris") if not obj.field("uris").absent else []
+        proxies: list[dict[str, object]] = []
+        if not obj.field("proxies").absent:
+            for item in obj.field("proxies").array():
+                if not isinstance(item.value, dict):
+                    item.fail("must be an object")
+                proxies.append(deepcopy(item.value))
         return cls(
             name=obj.string("name", default="") or "",
             enable=obj.boolean("enable", default=True),
             domain=obj.string("domain", default="") or "",
-            nodes=NodeInput(subscribe=obj.string_or_list("subscribe", default="")),
+            nodes=NodeInput(
+                subscribe=obj.string_or_list("subscribe", default=""),
+                uris=uris,
+                proxies=proxies,
+            ),
             push_to=obj.string_list("push_to"),
             rename=obj.string("rename", default="") or "",
             include=obj.regex("include", default=""),
@@ -342,6 +353,10 @@ class SiteConfig:
             errors=obj.integer("errors", default=0, minimum=0) or 0,
             debut=obj.boolean("debut", default=False),
             renew=RenewConfig.parse(obj.field("renew")),
+            skip_cache=obj.boolean("skip_cache", default=False),
+            allow_nonstandard=obj.boolean("allow_nonstandard", default=False),
+            persist_only=obj.boolean("persist_only", default=False),
+            discovered=obj.boolean("discovered", default=False),
         )
 
     def to_dict(self) -> dict[str, object]:
@@ -350,6 +365,8 @@ class SiteConfig:
             "enable": self.enable,
             "domain": self.domain,
             "subscribe": deepcopy(self.nodes.subscribe),
+            "uris": list(self.nodes.uris),
+            "proxies": deepcopy(self.nodes.proxies),
             "push_to": list(self.push_to),
             "rename": self.rename,
             "include": self.include,
@@ -366,6 +383,10 @@ class SiteConfig:
             "origin": self.origin,
             "errors": self.errors,
             "debut": self.debut,
+            "skip_cache": self.skip_cache,
+            "allow_nonstandard": self.allow_nonstandard,
+            "persist_only": self.persist_only,
+            "discovered": self.discovered,
         }
         if self.renew is not None:
             payload["renew"] = self.renew.to_dict()
@@ -442,16 +463,29 @@ class PageJob(SourceRule):
     def parse(cls, node: Node) -> PageJob:
         obj = node.object()
         payload = _parse_source_rule(obj)
-        headers = obj.field("headers").value
+        headers = None
+        headers_node = obj.field("headers")
+        if not headers_node.absent:
+            if not isinstance(headers_node.value, dict):
+                headers_node.fail("must be an object")
+            headers = {}
+            for key, value in headers_node.value.items():
+                if not isinstance(key, str) or not isinstance(value, str):
+                    headers_node.fail("must contain string keys and values")
+                headers[key] = value
+        start = obj.integer("start", default=1, minimum=0) or 0
+        end = obj.integer("end", default=1, minimum=0) or 0
+        if end - start > 1000:
+            obj.field("end").fail("page span must be <= 1000")
         payload.update(
             {
                 "url": obj.string_or_list("url", default=""),
                 "enable": obj.boolean("enable", default=True),
                 "paged": obj.boolean("paged", default=False),
                 "placeholder": obj.string("placeholder", default="") or "",
-                "start": obj.integer("start", default=1, minimum=0) or 0,
-                "end": obj.integer("end", default=1, minimum=0) or 0,
-                "headers": headers if isinstance(headers, dict) else None,
+                "start": start,
+                "end": end,
+                "headers": headers,
                 "skip_cache": obj.boolean("skip_cache", default=False),
             }
         )
@@ -461,7 +495,7 @@ class PageJob(SourceRule):
         if self.paged:
             if not self.placeholder or not isinstance(self.url, str) or self.placeholder not in self.url:
                 return []
-            if self.end < self.start:
+            if self.end < self.start or self.end - self.start > 1000:
                 return []
             return [self.url.replace(self.placeholder, str(page)) for page in range(self.start, self.end + 1)]
         urls = self.url if isinstance(self.url, list) else [self.url]
@@ -705,14 +739,14 @@ class ScriptJob:
         persist = None
         if not persist_node.absent:
             if isinstance(persist_node.value, str):
-                persist = utils.trim(persist_node.value)
+                persist = persist_node.value
             elif isinstance(persist_node.value, dict):
                 persist = {}
                 for key, value in persist_node.value.items():
                     name = utils.trim(str(key))
                     if not name:
                         continue
-                    persist[name] = utils.trim(str(value)) if isinstance(value, str) else value
+                    persist[name] = value
             else:
                 persist_node.fail("must be a string or object")
         return cls(
@@ -781,6 +815,8 @@ class GroupConfig:
                     mapping.field(key).fail("contains an empty type")
                 if category not in CONVERT_TARGETS:
                     mapping.field(key).fail(f"contains unsupported type: {category}")
+                if category in targets:
+                    mapping.field(key).fail(f"duplicate type: {category}")
                 value = mapping.field(key).value
                 if not isinstance(value, str) or not utils.trim(value):
                     mapping.field(key).fail("must be a storage item name")
@@ -828,7 +864,7 @@ class StorageItem:
             gist_id=obj.string("gist_id", default="") or "",
             filename=obj.string("filename", default="") or "",
             revision=obj.string("revision", default="") or "",
-            password=obj.string("password", default="") or "",
+            password=obj.string("password", default="", trim=False) or "",
             expire=obj.integer("expire", default=0) or 0,
             local=obj.string("local", default="") or "",
         )
@@ -945,13 +981,13 @@ class CrawlConfig:
             return None
         obj = node.object()
         repositories = None
-        if obj.has("repositories"):
+        if not obj.field("repositories").absent:
             repositories = [RepoConfig.parse(item) for item in obj.field("repositories").array()]
         pages = None
-        if obj.has("pages"):
+        if not obj.field("pages").absent:
             pages = [PageJob.parse(item) for item in obj.field("pages").array()]
         scripts = None
-        if obj.has("scripts"):
+        if not obj.field("scripts").absent:
             scripts = [ScriptJob.parse(item) for item in obj.field("scripts").array()]
         return cls(
             enable=obj.boolean("enable", default=True),

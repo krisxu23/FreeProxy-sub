@@ -9,6 +9,7 @@ import os
 import random
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -36,6 +37,35 @@ REPO_ROOT = os.path.dirname(PATH)
 
 DATA_BASE = os.path.join(PATH, "data")
 AIRPORT_OUTPUT = os.path.join(REPO_ROOT, "output", "airport-pool")
+
+
+def _domain_key(raw: str) -> str:
+    fn = getattr(pool_helpers, "domain_key", None)
+    if callable(fn):
+        try:
+            return fn(raw) or ""
+        except Exception:
+            pass
+    norm = pool_helpers.normalize_domain(raw)
+    if not norm:
+        return ""
+    return norm.split("://", 1)[-1]
+
+
+def _keep_subscription(result: object) -> bool:
+    return bool(result) and not result[1]
+
+
+def _allocate_port() -> int:
+    fn = getattr(clash, "allocate_port", None)
+    if callable(fn):
+        try:
+            return int(fn())
+        except Exception:
+            pass
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
 
 
 def assign(
@@ -82,7 +112,11 @@ def assign(
             show_progress=display,
         )
 
-        return [links[i] for i in range(len(links)) if results[i][0] and not results[i][1]]
+        return [
+            links[i]
+            for i in range(len(links))
+            if results and i < len(results) and _keep_subscription(results[i])
+        ]
 
     subscribes_file = utils.trim(kwargs.get("subscribes_file", ""))
     access_token = utils.trim(kwargs.get("access_token", ""))
@@ -170,8 +204,12 @@ def assign(
                 if current is None:
                     records[domain] = incoming
                 else:
-                    current.coupon = incoming.coupon
-                    current.api_prefix = incoming.api_prefix
+                    if incoming.coupon:
+                        current.coupon = incoming.coupon
+                    if incoming.invite_code:
+                        current.invite_code = incoming.invite_code
+                    if incoming.api_prefix:
+                        current.api_prefix = incoming.api_prefix
             overwrite = True
 
     # 加载自定义机场列表
@@ -194,11 +232,22 @@ def assign(
 
     # 归一化域名（去掉 www.）并去重，避免同一机场被分到多个分片重复注册
     normalized_records: dict[str, AirportRecord] = {}
+    key_to_display: dict[str, str] = {}
     for d, rec in records.items():
-        norm = pool_helpers.normalize_domain(d) or d
-        if norm not in normalized_records:
-            rec.domain = norm
-            normalized_records[norm] = rec
+        key = _domain_key(d) or d
+        display = pool_helpers.normalize_domain(d) or d
+        if key not in key_to_display:
+            rec.domain = display
+            normalized_records[display] = rec
+            key_to_display[key] = display
+        else:
+            existing = normalized_records[key_to_display[key]]
+            if not existing.coupon and rec.coupon:
+                existing.coupon = rec.coupon
+            if not existing.invite_code and rec.invite_code:
+                existing.invite_code = rec.invite_code
+            if not existing.api_prefix and rec.api_prefix:
+                existing.api_prefix = rec.api_prefix
     if len(normalized_records) < len(records):
         logger.info(f"normalized domains: {len(records)} -> {len(normalized_records)}")
     records = normalized_records
@@ -206,16 +255,25 @@ def assign(
     # 过滤冷却期内的硬死站域名（14 天自动过期重检，保护历史 valid-domains.txt）
     blocked_map: dict[str, str] = {}
     for bpath in (os.path.join(AIRPORT_OUTPUT, "blocked-domains.txt"), os.path.join(DATA_BASE, "blocked-domains.txt")):
-        blocked_map.update(pool_helpers.load_blocked_map(bpath))
-    blocked_set = set(blocked_map.keys())
-    valid_path = os.path.join(AIRPORT_OUTPUT, "valid-domains.txt")
-    if os.path.exists(valid_path) and os.path.isfile(valid_path):
-        with open(valid_path, "r", encoding="utf8") as f:
-            valid_norms = {pool_helpers.normalize_domain(ln) for ln in f if ln.strip()}
-            blocked_set.difference_update(v for v in valid_norms if v)
+        try:
+            blocked_map.update(pool_helpers.load_blocked_map(bpath))
+        except Exception as e:
+            logger.warning(f"failed to load blocked domains from {bpath}: {e}")
+    blocked_set = {_domain_key(k) for k in blocked_map if _domain_key(k)}
+    for valid_path in (
+        os.path.join(AIRPORT_OUTPUT, "valid-domains.txt"),
+        os.path.join(DATA_BASE, "valid-domains.txt"),
+    ):
+        if os.path.exists(valid_path) and os.path.isfile(valid_path):
+            try:
+                with open(valid_path, "r", encoding="utf8") as f:
+                    valid_norms = {_domain_key(ln) for ln in f if ln.strip()}
+                    blocked_set.difference_update(v for v in valid_norms if v)
+            except Exception as e:
+                logger.warning(f"failed to load valid domains from {valid_path}: {e}")
     if blocked_set:
         before = len(records)
-        records = {d: r for d, r in records.items() if pool_helpers.normalize_domain(d) not in blocked_set}
+        records = {d: r for d, r in records.items() if _domain_key(d) not in blocked_set}
         if len(records) < before:
             logger.info(f"pruned {before - len(records)} blocked domains (14d cooldown), remaining: {len(records)}")
 
@@ -268,7 +326,11 @@ def aggregate(args: argparse.Namespace) -> None:
 
         return utils.trim(words[0]), utils.trim(words[1])
 
-    clash_bin, subconverter_bin = executable.which_bin()
+    try:
+        clash_bin, subconverter_bin = executable.which_bin()
+    except RuntimeError as e:
+        logger.error(f"cannot locate required binaries: {e}")
+        sys.exit(1)
     display = not args.invisible
 
     subscribes_file = "subscribes.txt"
@@ -343,59 +405,115 @@ def aggregate(args: argparse.Namespace) -> None:
     else:
         binpath = os.path.join(workspace, clash_bin)
         confif_file = "config.yaml"
-        proxies = clash.generate_config(workspace, list(proxies), confif_file)
+        controller_port = _allocate_port()
+        mixed_port = _allocate_port()
+        for _ in range(5):
+            if mixed_port != controller_port:
+                break
+            mixed_port = _allocate_port()
+        if mixed_port == controller_port:
+            mixed_port = controller_port + 1 if controller_port < 65535 else controller_port - 1
+        controller = f"127.0.0.1:{controller_port}"
+        try:
+            proxies = clash.generate_config(
+                workspace,
+                list(proxies),
+                confif_file,
+                controller=controller,
+                mixed_port=mixed_port,
+            )
+        except TypeError:
+            proxies = clash.generate_config(workspace, list(proxies), confif_file)
+            controller = clash.EXTERNAL_CONTROLLER
 
         # 可执行权限
-        utils.chmod(binpath)
+        try:
+            utils.chmod(binpath)
+        except Exception as e:
+            logger.error(f"cannot prepare clash binary {binpath}: {e}")
+            sys.exit(1)
 
         logger.info(f"startup clash now, workspace: {workspace}, config: {confif_file}")
-        process = subprocess.Popen(
-            [
-                binpath,
-                "-d",
-                workspace,
-                "-f",
-                os.path.join(workspace, confif_file),
-            ]
-        )
+        try:
+            process = subprocess.Popen(
+                [
+                    binpath,
+                    "-d",
+                    workspace,
+                    "-f",
+                    os.path.join(workspace, confif_file),
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception as e:
+            logger.error(f"cannot start clash process: {e}")
+            sys.exit(1)
         logger.info(f"clash start success, begin check proxies, num: {len(proxies)}")
 
-        time.sleep(random.randint(3, 6))
-        params = [
-            [p, clash.EXTERNAL_CONTROLLER, 5000, args.url, args.delay, False] for p in proxies if isinstance(p, dict)
-        ]
-
-        masks = utils.multi_thread_run(
-            func=clash.check,
-            tasks=params,
-            num_threads=args.num,
-            show_progress=display,
-        )
-
-        # 关闭clash
         try:
-            process.terminate()
-            process.wait(timeout=5)
-        except Exception:
-            try:
-                process.kill()
-                process.wait(timeout=3)
-            except Exception:
-                logger.error("terminate clash process error")
+            host, _, port = controller.partition(":")
+            deadline = time.monotonic() + 15
+            ready = False
+            while time.monotonic() < deadline:
+                if process.poll() is not None:
+                    break
+                try:
+                    with socket.create_connection((host, int(port)), timeout=0.5):
+                        ready = True
+                        break
+                except (OSError, ValueError):
+                    time.sleep(0.2)
+            if not ready:
+                logger.warning("clash external controller not ready before timeout")
 
-        nodes = [proxies[i] for i in range(len(proxies)) if masks[i]]
+            params = [
+                [p, controller, 5000, args.url, args.delay, False]
+                for p in proxies
+                if isinstance(p, dict)
+            ]
+
+            masks = utils.multi_thread_run(
+                func=clash.check,
+                tasks=params,
+                num_threads=args.num,
+                show_progress=display,
+            )
+        finally:
+            try:
+                process.terminate()
+                process.wait(timeout=5)
+            except Exception:
+                try:
+                    process.kill()
+                    process.wait(timeout=3)
+                except Exception:
+                    logger.error("terminate clash process error")
+
+        nodes = [
+            proxies[i]
+            for i in range(len(proxies))
+            if masks and i < len(masks) and masks[i]
+        ]
         if len(nodes) <= 0:
             logger.error(f"cannot fetch any proxy")
             sys.exit(0)
 
     subscriptions = set()
     for p in proxies:
+        if not isinstance(p, dict):
+            continue
         # 移除无用的标记
-        p.pop("liveness", True)
+        p.pop("liveness", None)
 
         sub = p.pop("sub", "")
         if sub:
             subscriptions.add(sub)
+    for p in nodes:
+        if not isinstance(p, dict):
+            continue
+        p.pop("liveness", None)
+        p.pop("sub", None)
 
     data = {"proxies": nodes}
     urls = list(subscriptions)
@@ -419,7 +537,7 @@ def aggregate(args: argparse.Namespace) -> None:
         domains = sorted({pool_helpers.normalize_domain(x) for x in urls if pool_helpers.normalize_domain(x)})
         utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains)
         logger.info(f"dump-raw finished: {len(nodes)} proxies, {len(urls)} subscribes -> {DATA_BASE}")
-        workflow.cleanup(workspace, [])
+        workflow.cleanup(workspace, ["config.yaml"])
         return
 
     supplier = os.path.join(PATH, "subconverter", source)
@@ -450,7 +568,15 @@ def aggregate(args: argparse.Namespace) -> None:
 
         if subconverter.convert(binname=subconverter_bin, artifact=t[0]):
             filepath = os.path.join(DATA_BASE, t[1])
-            shutil.move(os.path.join(PATH, "subconverter", t[1]), filepath)
+            source_file = os.path.join(PATH, "subconverter", t[1])
+            if not os.path.exists(source_file):
+                logger.error(f"converted artifact not found: {source_file}")
+                continue
+            try:
+                shutil.move(source_file, filepath)
+            except OSError as e:
+                logger.error(f"cannot move converted artifact {source_file} -> {filepath}: {e}")
+                continue
 
             records[t[1]] = filepath
 
@@ -467,7 +593,7 @@ def aggregate(args: argparse.Namespace) -> None:
         # 过滤出新的订阅并检查剩余流量和过期时间是否满足要求
         new_subscriptions = [x for x in urls if x not in old_subscriptions]
 
-        tasks = [[x, 2, traffic, life, 0, True] for x in new_subscriptions]
+        tasks = [[x, 2, traffic, life, 0, False] for x in new_subscriptions]
         results = utils.multi_thread_run(
             func=check_status,
             tasks=tasks,
@@ -478,7 +604,11 @@ def aggregate(args: argparse.Namespace) -> None:
         total = len(urls)
 
         # 筛选出为符合要求的订阅
-        urls = [new_subscriptions[i] for i in range(len(new_subscriptions)) if results[i][0] and not results[i][1]]
+        urls = [
+            new_subscriptions[i]
+            for i in range(len(new_subscriptions))
+            if results and i < len(results) and _keep_subscription(results[i])
+        ]
         discard = len(tasks) - len(urls)
 
         # 合并新老订阅
@@ -486,11 +616,12 @@ def aggregate(args: argparse.Namespace) -> None:
 
         logger.info(f"filter subscriptions finished, total: {total}, found: {len(urls)}, discard: {discard}")
 
+    urls = sorted(set(urls))
     utils.write_file(filename=os.path.join(DATA_BASE, subscribes_file), lines=urls)
-    domains = [utils.extract_domain(url=x, include_protocal=True) for x in urls]
+    domains = sorted({pool_helpers.normalize_domain(x) for x in urls if pool_helpers.normalize_domain(x)})
 
     # 保存实际可使用的网站列表
-    utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=list(set(domains)))
+    utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains)
 
     # 如有必要，上传至 Gist
     if not args.no_push and gist_id and access_token:
@@ -524,7 +655,7 @@ def aggregate(args: argparse.Namespace) -> None:
                 logger.error(f"upload proxies and subscriptions to gist failed")
 
     # 清理工作空间
-    workflow.cleanup(workspace, [])
+    workflow.cleanup(workspace, ["config.yaml"])
 
 
 class CustomHelpFormatter(argparse.HelpFormatter):

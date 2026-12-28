@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import ipaddress
 import json
 import math
 import os
@@ -10,7 +12,9 @@ import re
 import socket
 import ssl
 import string
+import threading
 import time
+import zlib
 import urllib
 import urllib.error
 import urllib.parse
@@ -98,6 +102,10 @@ def merge_results(results: list[ChannelResult | None]) -> ChannelResult:
 def fetch_jobs(jobs: list[PageChannel] | None, ctx: CrawlContext) -> ChannelResult:
     if not isinstance(ctx, CrawlContext):
         return ChannelResult()
+    if isinstance(jobs, PageChannel):
+        jobs = [jobs]
+    elif not isinstance(jobs, (list, tuple)):
+        jobs = []
     jobs = [job for job in (jobs or []) if isinstance(job, PageChannel)]
     if not jobs:
         return ChannelResult()
@@ -135,7 +143,7 @@ def is_reachable(url: str, timeout: float = 5, retry: int = 2) -> bool:
                 pass
             return True
         except urllib.error.HTTPError:
-            return True
+            return False
         except (urllib.error.URLError, socket.timeout, TimeoutError, ssl.SSLError, ConnectionError, OSError):
             if attempt + 1 >= retry:
                 return False
@@ -191,13 +199,105 @@ def remark(source: dict[str, object], defeat: int = 0, discovered: bool = True) 
         source["origin"] = Origin.TEMPORARY.name
 
 
+def _is_public_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return not (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_reserved
+        or ip.is_unspecified
+        or not ip.is_global
+    )
+
+
+def _resolve_host_bounded(host: str, port: int, timeout: float = 5.0) -> list[str] | None:
+    result: list[str] = []
+    error: list[BaseException] = []
+
+    def worker() -> None:
+        try:
+            infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+            result.extend(str(info[4][0]) for info in infos)
+        except BaseException as exc:
+            error.append(exc)
+
+    thread = threading.Thread(target=worker, daemon=True)
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive() or error or not result:
+        return None
+    return result
+
+
+def _fallback_check_url_safety(url: str) -> tuple[bool, str]:
+    try:
+        import urlvalidator
+
+        if not urlvalidator.isurl(url):
+            return False, "unsafe"
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme.lower() not in ("http", "https") or parsed.username or parsed.password:
+            return False, "unsafe"
+        host = (parsed.hostname or "").strip().lower().strip(".")
+        if not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+            return False, "unsafe"
+        try:
+            port = parsed.port
+        except ValueError:
+            return False, "unsafe"
+        if port is None:
+            port = 443 if parsed.scheme.lower() == "https" else 80
+        if not 1 <= port <= 65535:
+            return False, "unsafe"
+        safe_ports = getattr(urlvalidator, "SAFE_PORTS", None)
+        if safe_ports is not None and port not in safe_ports:
+            return False, "unsafe"
+        try:
+            ip = ipaddress.ip_address(host)
+            return (True, "ok") if _is_public_ip(ip) else (False, "unsafe")
+        except ValueError:
+            pass
+        addresses = _resolve_host_bounded(host, port)
+        if addresses is None:
+            return False, "dns_error"
+        for address in addresses:
+            try:
+                if not _is_public_ip(ipaddress.ip_address(address)):
+                    return False, "unsafe"
+            except ValueError:
+                return False, "unsafe"
+        return True, "ok"
+    except Exception:
+        return False, "unsafe"
+
+
+def _check_url_safety(url: str) -> tuple[bool, str]:
+    try:
+        import urlvalidator
+
+        fn = getattr(urlvalidator, "check_url_safety", None)
+        if callable(fn):
+            allowed, reason = fn(url)
+            return bool(allowed), str(reason)
+    except Exception:
+        pass
+    return _fallback_check_url_safety(url)
+
+
+def _is_dns_resolution_failure(url: str) -> bool:
+    return _check_url_safety(url)[1] == "dns_error"
+
+
 def check_status(
     url: str,
     retry: int = 2,
     remain: float = 0,
     spare_time: float = 0,
     tolerance: float = 0,
-    connectable: bool = True,
+    connectable: bool = False,
 ) -> tuple[bool, bool]:
     """
     url: subscription link
@@ -205,6 +305,7 @@ def check_status(
     remain: minimum remaining traffic flow
     spare_time: minimum remaining time
     tolerance: waiting time after expiration
+    connectable: fallback expired flag for transient failures (default False)
 
     Returns:
         tuple[bool, bool]: (available, expired)
@@ -218,8 +319,21 @@ def check_status(
         logger.debug(f"[Validate] skip suspicious url: {utils.mask(url)}")
         return False, True
 
-    from urlvalidator import is_safe_public_url
-    if not is_safe_public_url(url):
+    allowed, reason = _check_url_safety(url)
+    if not allowed:
+        if reason == "dns_error":
+            logger.debug(f"[Validate] transient dns failure: {utils.mask(url)}")
+            if retry > 1:
+                time.sleep(0.5)
+                return check_status(
+                    url=url,
+                    retry=retry - 1,
+                    remain=remain,
+                    spare_time=spare_time,
+                    tolerance=tolerance,
+                    connectable=connectable,
+                )
+            return False, connectable
         logger.debug(f"[Validate] skip non-public url: {utils.mask(url)}")
         return False, True
 
@@ -242,20 +356,15 @@ def check_status(
             return False, True
 
         subscription = response.getheader("subscription-userinfo")
-        raw = _read_subscription_body(response, deadline=deadline)
+        content_encoding = response.getheader("Content-Encoding") or ""
+        raw = _read_subscription_body(response, deadline=deadline, content_encoding=content_encoding)
         if raw is None:
             return False, True
 
-        try:
-            content = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            return False, True
+        content = raw.decode("utf-8", errors="ignore")
 
         if len(content) < 32:
             return False, False
-
-        if utils.isb64encode(content):
-            return is_expired(header=subscription, remain=remain, spare_time=spare_time, tolerance=tolerance)
 
         if _looks_like_subscription(raw) == "yes":
             return is_expired(header=subscription, remain=remain, spare_time=spare_time, tolerance=tolerance)
@@ -270,8 +379,9 @@ def check_status(
         except Exception:
             message = ""
 
-        expired = e.code == 404 or "token is error" in message
-        if not expired and e.code in [403, 503]:
+        expired = e.code == 404 or "token is error" in message.lower()
+        if not expired and e.code in (403, 408, 429, 500, 502, 503, 504) and retry > 1:
+            time.sleep(0.3)
             return check_status(
                 url=url,
                 retry=retry - 1,
@@ -350,11 +460,13 @@ def is_expired(header: str, remain: float = 0, spare_time: float = 0, tolerance:
                         return True, False
                     expire = parsed
 
-        # 剩余流量大于 ${remain} GB 并且未过期则返回 True，否则返回 False
-        flag = total - (upload + download) > remain * pow(1024, 3) and (
-            expire is None or expire - time.time() > spare_time * 3600
-        )
-        expired = False if flag else (expire is not None and (expire + tolerance * 3600) <= time.time())
+        # total <= 0 表示不限流量, expire <= 0 表示永不过期
+        has_traffic_limit = total > 0
+        traffic_ok = (not has_traffic_limit) or (total - (upload + download) > remain * pow(1024, 3))
+        has_expiry = expire is not None and expire > 0
+        time_ok = (not has_expiry) or (expire - time.time() > spare_time * 3600)
+        flag = traffic_ok and time_ok
+        expired = False if flag else (has_expiry and (expire + tolerance * 3600) <= time.time())
         return flag, expired
     except Exception:
         return True, False
@@ -381,7 +493,11 @@ def _should_reject_response(response: HTTPResponse | None) -> bool:
     return False
 
 
-def _read_subscription_body(response: HTTPResponse | None, deadline: float | None = None) -> bytes | None:
+def _read_subscription_body(
+    response: HTTPResponse | None,
+    deadline: float | None = None,
+    content_encoding: str = "",
+) -> bytes | None:
     """Sniff a subscription from the response body and stop as soon as it is confirmed"""
     if response is None:
         return None
@@ -389,6 +505,12 @@ def _read_subscription_body(response: HTTPResponse | None, deadline: float | Non
     buf = bytearray()
     limit = _VALIDATE_UNIDENTIFIED_BYTES
     verdict = "maybe"
+    encoding = (content_encoding or "").lower()
+    decompressor = None
+    if "gzip" in encoding:
+        decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    elif "deflate" in encoding:
+        decompressor = zlib.decompressobj()
 
     while len(buf) < limit:
         now = time.monotonic()
@@ -397,13 +519,13 @@ def _read_subscription_body(response: HTTPResponse | None, deadline: float | Non
                 response.close()
             except Exception:
                 pass
-            return None
+            return b""
         if verdict != "yes" and (now - start) > _VALIDATE_SNIFF_DEADLINE:
             try:
                 response.close()
             except Exception:
                 pass
-            return None
+            return b""
 
         to_read = min(_VALIDATE_CHUNK_SIZE, limit - len(buf))
         try:
@@ -413,12 +535,32 @@ def _read_subscription_body(response: HTTPResponse | None, deadline: float | Non
                 response.close()
             except Exception:
                 pass
-            return None
+            return b""
 
         if not chunk:
             break
 
-        buf.extend(chunk)
+        if decompressor is None and len(buf) == 0 and chunk[:2] == b"\x1f\x8b":
+            decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        if decompressor is not None:
+            try:
+                remaining = max(0, limit - len(buf))
+                chunk = decompressor.decompress(chunk, remaining)
+                while decompressor.unconsumed_tail and len(chunk) < remaining:
+                    more = decompressor.decompress(decompressor.unconsumed_tail, remaining - len(chunk))
+                    if not more:
+                        break
+                    chunk += more
+            except Exception:
+                try:
+                    response.close()
+                except Exception:
+                    pass
+                return None
+            if not chunk:
+                continue
+
+        buf.extend(chunk[: limit - len(buf)])
 
         if verdict != "yes":
             verdict = _looks_like_subscription(bytes(buf))
@@ -459,10 +601,7 @@ def _looks_like_subscription(data: bytes) -> str:
     if b"\x00" in sample:
         return "no"
 
-    try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError:
-        return "no"
+    text = sample.decode("utf-8", errors="ignore")
 
     sample_text = text.lstrip("﻿ \t\r\n")
     if not sample_text:
@@ -494,13 +633,31 @@ def _looks_like_subscription(data: bytes) -> str:
         return "maybe"
 
     # 协议链接，机场订阅常见
-    if re.search(r"(?im)^(vmess|trojan|ss|ssr|vless|hysteria2?|tuic|snell|anytls|socks5)://", sample_text):
+    if re.search(r"(?im)^(vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5)://", sample_text):
         return "yes"
 
-    # base64，允许换行
+    # base64，允许换行与 URL-safe 字母表，解码后必须是订阅内容
     compact = re.sub(r"\s+", "", sample_text[:4096])
-    if len(compact) >= 32 and re.match(r"^[A-Za-z0-9+/=]+$", compact):
-        return "yes"
+    if len(compact) >= 32 and re.fullmatch(r"[A-Za-z0-9+/=_-]+", compact):
+        normalized = compact.replace("-", "+").replace("_", "/")
+        normalized += "=" * (-len(normalized) % 4)
+        try:
+            decoded = base64.b64decode(normalized, validate=False).decode("utf-8", errors="ignore").lstrip()
+        except Exception:
+            decoded = ""
+        if decoded and (
+            re.search(r"(?im)^(vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5)://", decoded)
+            or re.search(
+                r"^(proxies|proxy-groups|port|mixed-port|socks-port|redir-port|tproxy-port|allow-lan|mode|dns|rules)\s*:",
+                decoded,
+                re.M | re.I,
+            )
+            or re.search(r"^\[(?:Proxy|Proxy Group|Rule|General|Replica)\]", decoded, re.M | re.I)
+            or "MANAGED-CONFIG" in decoded[:500].upper()
+            or decoded.startswith("#!")
+            or (decoded.startswith("{") and re.search(r'"(outbounds|inbounds|proxies|server|protocol|dns)"', decoded))
+        ):
+            return "yes"
 
     # 纯注释开头，机场订阅常见前言
     lines = [ln.strip() for ln in sample_text.splitlines() if ln.strip()]

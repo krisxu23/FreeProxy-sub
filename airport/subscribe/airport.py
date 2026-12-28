@@ -300,23 +300,26 @@ class AirPort:
             logger.debug(f"[QueryError] try to explore another register require, domain: {domain}")
             content = utils.http_get(url=f"{domain}{api_prefix}guest/comm/config", retry=2, proxy=proxy)
 
+        content = utils.trim(content)
         if not (content.startswith("{") and content.endswith("}")):
             logger.debug(f"[QueryError] cannot get register require, domain: {domain}")
             return RegisterRequire(verify=default, invite=default, recaptcha=default)
 
         try:
-            data = json.loads(content).get("data", {})
+            payload = json.loads(content)
+            data = payload.get("data", {}) if isinstance(payload, dict) else {}
+            if not isinstance(data, dict):
+                data = {}
             need_verify = data.get("is_email_verify", 0) != 0
             invite_force = data.get("is_invite_force", 0) != 0
             recaptcha = data.get("is_recaptcha", 0) != 0
             whitelist = data.get("email_whitelist_suffix", [])
-
-            try:
-                from collections.abc import Iterable
-            except ImportError:
-                from collections import Iterable
-
-            if whitelist is None or not isinstance(whitelist, Iterable):
+            if isinstance(whitelist, str):
+                stripped = whitelist.strip()
+                whitelist = [stripped] if stripped else []
+            elif isinstance(whitelist, (list, tuple, set)):
+                whitelist = [str(item).strip() for item in whitelist if isinstance(item, str) and item.strip()]
+            else:
                 whitelist = []
 
             return RegisterRequire(
@@ -393,7 +396,11 @@ class AirPort:
 
             cookies = utils.extract_cookie(utils.set_cookie_headers(response))  # B8: 全部 Set-Cookie 头
             body_raw = response.read()
-            data = json.loads(body_raw).get("data", {})
+            try:
+                payload = json.loads(body_raw)
+                data = payload.get("data", {}) if isinstance(payload, dict) else {}
+            except Exception:
+                data = {}
             token, authorization = "", ""
             if isinstance(data, dict):
                 token = data.get("token", "")
@@ -453,6 +460,29 @@ class AirPort:
                         new_ref = utils.extract_domain(new_reg, include_protocal=True)
                         if new_ref:
                             self.ref = new_ref
+                            if "/api?scheme=" in new_reg:
+                                self.api_prefix = "/api?scheme="
+                            else:
+                                marker = "/passport/auth/register"
+                                if marker in new_reg:
+                                    prefix_path = new_reg.split(marker, maxsplit=1)[0]
+                                    derived = prefix_path[len(self.ref) :] if prefix_path.startswith(self.ref) else ""
+                                    self.api_prefix = derived if derived.endswith("/") else derived + "/"
+                                    if not derived:
+                                        self.api_prefix = "/"
+                                else:
+                                    path = urllib.parse.urlparse(new_reg).path
+                                    for suffix in ("/passport/auth/register", "/auth/register", "/register"):
+                                        if path.endswith(suffix):
+                                            prefix = path[: -len(suffix)]
+                                            self.api_prefix = (
+                                                prefix + "/" if prefix and not prefix.endswith("/") else (prefix or "/")
+                                            )
+                                            break
+                                    else:
+                                        self.api_prefix = "/"
+                            self.fetch = f"{self.ref}{self.api_prefix}user/server/fetch"
+                            self.send_email = f"{self.ref}{self.api_prefix}passport/comm/sendEmailVerify"
                             self.headers["Referer"] = self.ref + "/"
                             self.headers["Origin"] = self.ref
                             self.headers["Host"] = utils.extract_domain(self.ref)
@@ -464,9 +494,45 @@ class AirPort:
             if 400 <= e.code < 500 and e.code not in (408, 429):
                 return "", ""
             return self.register(email, password, email_code, invite_code, retry - 1)
-        except Exception as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
             logger.warning(f"[RegisterError] {type(e).__name__}: {str(e)[:120]}, domain: {self.ref}")
             return self.register(email, password, email_code, invite_code, retry - 1)
+        except Exception as e:
+            logger.warning(f"[RegisterError] {type(e).__name__}: {str(e)[:120]}, domain: {self.ref}")
+            return "", ""
+
+    def _plan_fetch_ok(self, cookies: str, authorization: str, retry: int) -> bool:
+        if not cookies and not authorization:
+            return False
+        if not utils.isblank(self.coupon):
+            return False
+        url = f"{self.ref}{utils.get_subpath(self.api_prefix)}user/plan/fetch"
+        headers = renewal.generate_headers(domain=self.ref, cookies=cookies, authorization=authorization)
+        content = utils.http_get(url=url, headers=headers, retry=retry)
+        if not content:
+            return False
+        try:
+            payload = json.loads(content)
+        except Exception:
+            return False
+        if not isinstance(payload, dict):
+            return False
+        data = payload.get("data")
+        if not isinstance(data, list):
+            return False
+        packages = getattr(renewal, "PACKAGE_DURATION_ORDER", None) or getattr(renewal, "PACKAGES", ())
+        for plan in data:
+            if not isinstance(plan, dict):
+                continue
+            planid = plan.get("id", -1)
+            for package in packages:
+                price = plan.get(package, None)
+                try:
+                    if renewal.isfree(planid=str(planid), package=package, price=price, discount=None):
+                        return False
+                except Exception:
+                    continue
+        return True
 
     def order_plan(
         self,
@@ -488,8 +554,11 @@ class AirPort:
         )
 
         if not plan:
-            logger.info(f"not exists free plan, domain: {self.ref}")
-            _record_blocked_domain(self.ref, "no_free_plan")
+            if self._plan_fetch_ok(cookies=cookies, authorization=authorization, retry=retry):
+                logger.info(f"not exists free plan, domain: {self.ref}")
+                _record_blocked_domain(self.ref, "no_free_plan")
+            else:
+                logger.warning(f"failed to fetch free plans due to transient error, skip cooldown, domain: {self.ref}")
             return False
         else:
             logger.info(f"found free plan, domain: {self.ref}, plan: {plan}")
@@ -587,7 +656,11 @@ class AirPort:
         register_all = os.environ.get("REGISTER_ALL_MAILBOXES", "1").strip() not in ("0", "false", "False")
 
         if not rr.verify:
-            email_suffixs = list(dict.fromkeys(rr.whitelist if rr.whitelist else EMAILS_DOMAINS))
+            email_suffixs = [
+                item.strip()
+                for item in dict.fromkeys(rr.whitelist if rr.whitelist else EMAILS_DOMAINS)
+                if isinstance(item, str) and item.strip()
+            ]
             target_count = min(len(email_suffixs), 5) if register_all else 1
             chosen = email_suffixs[:target_count] if register_all else [random.choice(email_suffixs)]
             first_cred = ("", "")
@@ -866,7 +939,7 @@ class AirPort:
     @staticmethod
     def check_protocol(link: str) -> bool:
         return re.match(
-            r"^(vmess|trojan|ss|ssr|vless|hysteria|hysteria2|tuic|snell|anytls|socks5|https?)://[a-zA-Z0-9:.?+=@%&#_\-/]{10,}",
+            r"^(vmess|trojan|ss|ssr|vless|hysteria|hysteria2|hy2|tuic|snell|anytls|socks5|https?)://[a-zA-Z0-9:.?+=@%&#_\-/]{10,}",
             utils.trim(link).replace("\r", ""),
             flags=re.I,
         )
@@ -987,7 +1060,11 @@ class AirPort:
                 return []
 
             time.sleep(random.random())
-            success = subconverter.convert(binname=program, artifact=artifact)
+            try:
+                success = subconverter.convert(binname=program, artifact=artifact)
+            except Exception as e:
+                logger.error(f"subconverter convert failed, artifact: [{artifact}], error: {e}")
+                success = False
             logger.info(f"subconverter completed, artifact: [{artifact}]\tsuccess=[{success}]")
 
             safe_remove(v2ray_file)

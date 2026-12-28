@@ -68,20 +68,31 @@ class TemporaryMail(object):
         sleep = min(max(1, sleep), 10)
         endtime = time.time() + timeout
         try:
-            messages = self.get_messages(account=account)
-            start = len(messages)
+            def key_of(message: Message) -> tuple:
+                mid = getattr(message, "id", "") or ""
+                if mid:
+                    return ("id", mid)
+                return ("sig", getattr(message, "subject", ""), (getattr(message, "text", "") or "")[:200])
+
+            messages = self.get_messages(account=account) or []
+            if not messages and time.time() < endtime:
+                time.sleep(min(sleep, 1))
+                messages = self.get_messages(account=account) or []
+            baseline = {key_of(message) for message in messages}
+            new_messages = []
 
             while True:
-                messages = self.get_messages(account=account)
-                if len(messages) != start or time.time() >= endtime:
+                messages = self.get_messages(account=account) or []
+                new_messages = [message for message in messages if key_of(message) not in baseline]
+                if new_messages or time.time() >= endtime:
                     break
 
                 time.sleep(sleep)
 
-            if not messages:
+            if not new_messages:
                 return None
 
-            return messages[0]
+            return new_messages[0]
         except:
             logger.error(f"cannot get any message from address: {account.address}")
             return None
@@ -139,11 +150,14 @@ class RootSh(TemporaryMail):
                 request = urllib.request.Request(url=self.api_address, headers=self.headers)
                 response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
                 content = response.read()
-                self.headers["Cookie"] = response.getheader("Set-Cookie")
+                self.headers["Cookie"] = utils.extract_cookie(utils.set_cookie_headers(response))
                 try:
                     content = str(content, encoding="utf8")
-                except:
-                    content = gzip.decompress(content).decode("utf8")
+                except Exception:
+                    try:
+                        content = gzip.decompress(content).decode("utf8")
+                    except Exception:
+                        content = ""
             except Exception:
                 pass
 
@@ -175,7 +189,7 @@ class RootSh(TemporaryMail):
             response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             if response.getcode() == 200:
                 success = json.loads(response.read()).get("success", "false")
-                if success == "true":
+                if success is True or str(success).lower() == "true":
                     return Account(address=address)
 
                 return None
@@ -210,7 +224,7 @@ class RootSh(TemporaryMail):
             if response.getcode() == 200:
                 data = json.loads(response.read())
                 success = data.get("success", "false")
-                if success == "true":
+                if success is True or str(success).lower() == "true":
                     emails = data.get("mail", [])
                     for mail in emails:
                         sender = {mail[1]: f"{mail[0]}<{mail[1]}>"}
@@ -228,6 +242,7 @@ class RootSh(TemporaryMail):
                         content = utils.http_get(url=url, headers=headers)
                         messages.append(
                             Message(
+                                id=str(mail[4]),
                                 sender=sender,
                                 to={account.address: account.address},
                                 subject=subject,
@@ -258,7 +273,7 @@ class RootSh(TemporaryMail):
             response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             if response.getcode() == 200:
                 success = json.loads(response.read()).get("success", "false")
-                return success == "true"
+                return success is True or str(success).lower() == "true"
             else:
                 logger.info(f"[MailTMError] delete account {account.address} failed")
                 return False
@@ -481,17 +496,18 @@ class MailTM(TemporaryMail):
         except:
             return self._make_account_request(endpoint=endpoint, address=address, password=password, retry=retry - 1)
 
-    def _generate_jwt(self, address: str, password: str, retry: int = 3) -> dict[str, object] | None:
+    def _generate_jwt(self, address: str, password: str, retry: int = 3) -> bool:
         jwt = self._make_account_request(endpoint="token", address=address, password=password, retry=retry)
-        if not jwt:
+        if not jwt or not isinstance(jwt, dict) or not jwt.get("token"):
             logger.error(f"[JWTError] generate jwt token failed, domain: {self.api_address}")
-            return
+            return False
 
         self.auth_headers = {
             "Accept": "application/ld+json",
             "Content-Type": "application/json",
             "Authorization": "Bearer {}".format(jwt["token"]),
         }
+        return True
 
     def get_account(self, retry: int = 3) -> Account:
         """create and return a new account."""
@@ -506,7 +522,10 @@ class MailTM(TemporaryMail):
             return None
 
         account = Account(address=response["address"], password=password, id=response["id"])
-        self._generate_jwt(address=address, password=password, retry=retry)
+        self.auth_headers = {}
+        if not self._generate_jwt(address=address, password=password, retry=retry):
+            logger.error(f"[MailTMError] cannot generate jwt for account, domain: {self.api_address}")
+            return None
 
         return account
 
@@ -631,7 +650,7 @@ class MOAKT(TemporaryMail):
             if not response or response.getcode() not in [200, 302]:
                 return None
 
-            self.headers["Cookie"] = response.getheader("Set-Cookie")
+            self.headers["Cookie"] = utils.extract_cookie(utils.set_cookie_headers(response))
             return Account(address=f"{username}@{domain}")
         except:
             return self._make_account_request(username=username, domain=domain, retry=retry - 1)
@@ -662,7 +681,7 @@ class MOAKT(TemporaryMail):
             content = utils.http_get(url=url, headers=self.headers)
             if not content:
                 continue
-            messages.append(Message(text=content, html=content))
+            messages.append(Message(id=mail, text=content, html=content))
         return messages
 
     def delete_account(self, account: Account) -> bool:
@@ -671,6 +690,15 @@ class MOAKT(TemporaryMail):
 
         utils.http_get(url=f"{self.api_address}/inbox/logout", headers=self.headers)
         return True
+
+
+def _is_valid_message_id(value: str) -> bool:
+    text = (value or "").strip()
+    if not text:
+        return False
+    normalized = text.replace("-", "+").replace("_", "/")
+    normalized += "=" * (-len(normalized) % 4)
+    return utils.isb64encode(normalized, padding=True)
 
 
 class Emailnator(TemporaryMail):
@@ -693,27 +721,34 @@ class Emailnator(TemporaryMail):
 
     def _get_xsrf_token(self, retry: int = 3) -> tuple[str, str]:
         cookies, xsrf_token, count = "", "", 1
-        while not cookies and count <= retry:
+        has_session = False
+        while (not xsrf_token or not has_session) and count <= retry:
             count += 1
             try:
                 request = urllib.request.Request(url=self.api_address, headers=self.headers)
                 response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
 
-                cookies = response.getheader("Set-Cookie")
-                groups = re.findall("XSRF-TOKEN=(.+?);", cookies)
-                xsrf_token = groups[0] if groups else ""
-                xsrf_token = urllib.parse.unquote(xsrf_token, encoding="utf8", errors="replace")
-
-                groups = re.findall("(XSRF-TOKEN|gmailnator_session)=(.+?);", cookies)
-                cookies = ";".join(["=".join(x) for x in groups]).strip() if groups else cookies
+                cookie_text = utils.set_cookie_headers(response)
+                pairs = re.findall(r"(?:^|[;\n])\s*([A-Za-z0-9_\-]+)=([^;\n]*)", cookie_text)
+                cookie_map = {}
+                for name, value in pairs:
+                    if name in ("XSRF-TOKEN", "gmailnator_session") and value:
+                        cookie_map[name] = value.strip()
+                has_session = "gmailnator_session" in cookie_map
+                xsrf_token = urllib.parse.unquote(
+                    cookie_map.get("XSRF-TOKEN", ""), encoding="utf8", errors="replace"
+                )
+                cookies = ";".join(f"{name}={value}" for name, value in cookie_map.items())
             except Exception:
                 pass
 
         return cookies, xsrf_token
 
     def get_account(self, retry: int = 3) -> Account:
-        cookie, xsrf_token = self._get_xsrf_token(retry=3)
-        if retry <= 0 or not cookie or not xsrf_token:
+        if retry <= 0:
+            return None
+        cookie, xsrf_token = self._get_xsrf_token(retry=retry)
+        if not cookie or not xsrf_token or "gmailnator_session=" not in cookie:
             logger.error(
                 f"[EmailnatorError] cannot create account because cannot get cookies or xsrf_token or archieved max retry, domain: {self.api_address}"
             )
@@ -760,7 +795,7 @@ class Emailnator(TemporaryMail):
             for data in dataset:
                 messageid = data.get("messageID", "")
                 # AD
-                if not utils.isb64encode(content=messageid, padding=False):
+                if not _is_valid_message_id(messageid):
                     continue
 
                 content = self._get_messages(address=account.address, messageid=messageid)
@@ -790,7 +825,7 @@ class Emailnator(TemporaryMail):
             params["messageID"] = messageid
 
         try:
-            data = data = bytes(json.dumps(params), "UTF8")
+            data = bytes(json.dumps(params), "UTF8")
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
             response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
             content = ""
@@ -821,7 +856,7 @@ class TempMailPlus(TemporaryMail):
     def get_domains_list(self) -> list[str]:
         return list(self.DOMAINS)
 
-    def get_account(self) -> Account:
+    def get_account(self, retry: int = 3) -> Account:
         address = self.generate_address(random.randint(7, 12))
         if not address:
             return None
@@ -878,7 +913,7 @@ class MailDrop(TemporaryMail):
         with utils.safe_urlopen(req, timeout=10, context=utils.CTX) as resp:
             return json.loads(resp.read().decode("utf8", errors="ignore"))
 
-    def get_account(self) -> Account:
+    def get_account(self, retry: int = 3) -> Account:
         user = utils.random_chars(random.randint(8, 12), punctuation=False).lower()
         address = f"{user}@maildrop.cc"
         password = utils.random_chars(random.randint(10, 14), punctuation=False)
@@ -920,9 +955,11 @@ class GuerrillaMail(TemporaryMail):
     def get_domains_list(self) -> list[str]:
         return ["guerrillamailblock.com"]
 
-    def get_account(self) -> Account:
+    def get_account(self, retry: int = 3) -> Account:
+        if retry <= 0:
+            return None
         try:
-            raw = utils.http_get(url=f"{self.api_address}?f=get_email_address", timeout=10, retry=2)
+            raw = utils.http_get(url=f"{self.api_address}?f=get_email_address", timeout=10, retry=max(1, retry))
             if not raw:
                 return None
             data = json.loads(raw)
@@ -958,7 +995,7 @@ class GuerrillaMail(TemporaryMail):
                 if mid == "1" or "guerrillamail.com" in mfrom:
                     continue
                 body = str(it.get("mail_body") or it.get("mail_excerpt") or it.get("mail_subject") or "")
-                if mid and len(body) < 40:
+                if mid:
                     f_raw = utils.http_get(
                         url=f"{self.api_address}?f=fetch_email&email_id={urllib.parse.quote(mid)}&sid_token={urllib.parse.quote(sid)}",
                         timeout=10,
