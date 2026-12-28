@@ -112,6 +112,7 @@ def _is_public_ip_obj(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool
 
 
 DNS_TIMEOUT = 5.0
+SAFE_PORTS = frozenset(range(1, 65536))
 _LOCAL_CONTROLLER_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 

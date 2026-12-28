@@ -81,7 +81,9 @@ PACKAGE_DURATION_ORDER = (
 
 
 def _to_float(value: object, default: float | None = 0.0) -> float | None:
-    if value is None or isinstance(value, bool):
+    if isinstance(value, bool):
+        return 1.0 if value else 0.0
+    if value is None:
         return default
     try:
         number = float(str(value).strip())
@@ -111,9 +113,13 @@ def _truthy_flag(value: object) -> bool:
 
 
 def _is_retryable_network_error(exc: BaseException) -> bool:
+    if isinstance(exc, ssl.SSLCertVerificationError):
+        return False
     if isinstance(exc, urllib.error.HTTPError):
         return False
     if isinstance(exc, urllib.error.URLError):
+        if isinstance(exc.reason, ssl.SSLCertVerificationError):
+            return False
         if "SSRF blocked" in str(exc):
             return False
         return True

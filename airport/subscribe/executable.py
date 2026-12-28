@@ -3,23 +3,27 @@ import platform
 from logger import logger
 
 
+class UnsupportedPlatformError(RuntimeError, SystemExit):
+    pass
+
+
 def which_bin() -> tuple[str, str]:
     cpu_arch = get_cpu_architecture()
     if cpu_arch not in ["amd", "arm"]:
         message = f"subconverter does not support current cpu architecture: {cpu_arch}"
         logger.error(message)
-        raise RuntimeError(message)
+        raise UnsupportedPlatformError(message)
 
     operating_system = platform.system()
     if operating_system not in ["Windows", "Linux", "Darwin"]:
         message = f"subconverter does not support current operating system: {operating_system}"
         logger.error(message)
-        raise RuntimeError(message)
+        raise UnsupportedPlatformError(message)
 
     if operating_system == "Windows" and cpu_arch != "amd":
         message = f"the windows version of subconverter only supports amd64 architecture, current: {cpu_arch}"
         logger.error(message)
-        raise RuntimeError(message)
+        raise UnsupportedPlatformError(message)
 
     clashname = f"clash-{operating_system.lower()}-{cpu_arch}"
     subconverter = f"subconverter-{operating_system.lower()}-{cpu_arch}"

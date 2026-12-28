@@ -264,6 +264,22 @@ def ensure_number(item: dict[str, object], field: str) -> bool:
     return True
 
 
+def ensure_integer(item: dict[str, object], field: str) -> bool:
+    if field not in item:
+        return True
+    value = item[field]
+    if isinstance(value, bool) or not utils.is_number(value):
+        return False
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    if number != number or number in (float("inf"), float("-inf")) or not number.is_integer():
+        return False
+    item[field] = int(number)
+    return True
+
+
 def ensure_bool(item: dict[str, object], field: str) -> bool:
     if field not in item:
         return True

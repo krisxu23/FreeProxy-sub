@@ -4,6 +4,7 @@
 import argparse
 import base64
 import glob
+import http.client
 import json
 import os
 import re
@@ -70,13 +71,13 @@ _SHARD_FILES = ("subscribes.txt", "subscribes-extra.txt", "valid-domains.txt", "
 
 def _collect_shard_lines(
     shards_dir: str, shard_count: int
-) -> tuple[dict[str, list[list[str]]], list[int], list[int], list[str], list[int]]:
+) -> tuple[dict[str, list[list[str]]], list[int], list[int], list[str], list[str]]:
     """R2-04: 收集分片文件内容, 对缺失/损坏分片计数后继续合并。"""
     lines_by_name: dict[str, list[list[str]]] = {name: [] for name in _SHARD_FILES}
     missing: list[int] = []
     corrupt: list[int] = []
     corrupt_files: list[str] = []
-    extra_shards: list[int] = []
+    extra_shards: list[str] = []
 
     def _load_file(fp: str, shard_idx: int | None) -> bool:
         lines, ok = _safe_read_lines(fp)
@@ -123,10 +124,8 @@ def _collect_shard_lines(
             if not os.path.isdir(extra_dir) or entry in expected_names:
                 continue
             if entry.startswith("shard-"):
-                try:
-                    extra_shards.append(int(entry.split("-", 1)[1]))
-                except ValueError:
-                    pass
+                suffix = entry.split("-", 1)[1]
+                extra_shards.append(suffix or entry)
                 logger.warning(f"unexpected shard directory beyond --shard-count: {entry}, merging anyway")
             for name in _SHARD_FILES:
                 for fp in sorted(glob.glob(os.path.join(extra_dir, "**", name), recursive=True)):
@@ -274,8 +273,10 @@ def check_sub_health(url: str) -> tuple[bool, str]:
     except urllib.error.URLError as e:
         if isinstance(e.reason, ssl.SSLCertVerificationError):
             return False, "ssl_cert_error"
+        if "SSRF blocked" in str(e):
+            return False, "unsafe_url"
         return True, "transient_net"
-    except (socket.timeout, TimeoutError, ConnectionError, OSError):
+    except (socket.timeout, TimeoutError, ConnectionError, OSError, http.client.HTTPException):
         return True, "transient_net"
     except Exception as e:
         logger.warning(f"check sub health error, url: {utils.hide(url)}, error: {e}")
@@ -321,18 +322,21 @@ def main() -> None:
     repo_blocked_lines, _ = _safe_read_lines(os.path.join(repo_output, "blocked-domains.txt"))
     merged_blocked: dict[str, str] = {}
     blocked_display: dict[str, str] = {}
+    blocked_dates: dict[str, str] = {}
 
     def _add_blocked(dom: str, ds: str) -> None:
         key = pool_helpers.domain_key(dom)
         if not key:
             return
+        if ds <= blocked_dates.get(key, ""):
+            return
         display = pool_helpers.normalize_domain(dom) or dom
         prev_display = blocked_display.get(key)
         if prev_display is not None and prev_display != display:
             merged_blocked.pop(prev_display, None)
-        if prev_display is None or ds > merged_blocked.get(display, ""):
-            blocked_display[key] = display
-            merged_blocked[display] = ds
+        blocked_dates[key] = ds
+        blocked_display[key] = display
+        merged_blocked[display] = ds
 
     for dom, ds in pool_helpers.parse_blocked_lines(repo_blocked_lines, ttl_days=args.block_ttl_days).items():
         _add_blocked(dom, ds)
@@ -416,11 +420,11 @@ def main() -> None:
         if key:
             valid_display.setdefault(key, pool_helpers.normalize_domain(raw) or key)
 
-    for u in sorted_subs:
-        _add_valid(u)
     repo_valid_lines, _ = _safe_read_lines(os.path.join(repo_output, "valid-domains.txt"))
     for d in repo_valid_lines:
         _add_valid(d)
+    for u in sorted_subs:
+        _add_valid(u)
     for lines in shard_lines["valid-domains.txt"]:
         for d in lines:
             _add_valid(d)
@@ -432,6 +436,7 @@ def main() -> None:
         for dom, ds in pool_helpers.parse_blocked_lines(lines, ttl_days=args.block_ttl_days).items():
             _add_blocked(dom, ds)
     for key in valid_keys:
+        blocked_dates.pop(key, None)
         display = blocked_display.pop(key, None)
         if display:
             merged_blocked.pop(display, None)
@@ -474,10 +479,10 @@ def main() -> None:
         f"{len(kept_domains)} active pool domains, {len(merged_blocked)} blocked ({args.block_ttl_days}d TTL)"
     )
 
-    utils.write_file(os.path.join(DATA_BASE, "subscribes.txt"), sorted_subs)
-    utils.write_file(os.path.join(DATA_BASE, "valid-domains.txt"), sorted_domains)
-    utils.write_file(os.path.join(repo_output, "subscribes.txt"), sorted_subs)
-    utils.write_file(os.path.join(repo_output, "valid-domains.txt"), sorted_domains)
+    utils.write_file(os.path.join(DATA_BASE, "subscribes.txt"), sorted_subs, overwrite_empty=True)
+    utils.write_file(os.path.join(DATA_BASE, "valid-domains.txt"), sorted_domains, overwrite_empty=True)
+    utils.write_file(os.path.join(repo_output, "subscribes.txt"), sorted_subs, overwrite_empty=True)
+    utils.write_file(os.path.join(repo_output, "valid-domains.txt"), sorted_domains, overwrite_empty=True)
     pool_helpers.atomic_write_text(dom_out, "\n".join(kept_domains) + ("\n" if kept_domains else ""))
     pool_helpers.save_blocked_map(os.path.join(repo_output, "blocked-domains.txt"), merged_blocked)
     report = {

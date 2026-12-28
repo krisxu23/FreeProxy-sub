@@ -3,6 +3,7 @@
 import os
 import subprocess
 import time
+import uuid
 
 import utils
 import workflow
@@ -199,7 +200,11 @@ def check_alive_proxies(
     controller = f"127.0.0.1:{controller_port}"
     proxies = clash.generate_config(workspace, proxies, filename, controller=controller, mixed_port=mixed_port)
     if skip:
-        return proxies
+        return [
+            {k: v for k, v in item.items() if k not in ("sub", "liveness", "_source_sub")}
+            for item in proxies
+            if isinstance(item, dict)
+        ]
 
     checks, nochecks = workflow.liveness_fillter(proxies=proxies)
     if not checks:
@@ -278,12 +283,20 @@ def convert_proxies(
     list_only: bool = True,
     ignore_exclude: bool = False,
 ) -> str:
-    filepath = os.path.join(workspace, source_file)
-    generate_conf = os.path.join(workspace, "generate.ini")
-    converted = os.path.join(workspace, dest_file)
+    if not subconverter._is_safe_relative_path(source_file) or not subconverter._is_safe_relative_path(dest_file):
+        logger.error(f"rejected unsafe convert path, source: {source_file!r}, dest: {dest_file!r}")
+        return ""
+    workspace_root = os.path.realpath(workspace)
+    filepath = os.path.realpath(os.path.join(workspace_root, source_file))
+    generate_conf = os.path.realpath(os.path.join(workspace_root, "generate.ini"))
+    converted = os.path.realpath(os.path.join(workspace_root, dest_file))
     try:
-        os.makedirs(workspace, exist_ok=True)
-        tmp = f"{filepath}.tmp.{os.getpid()}"
+        for path in (filepath, generate_conf, converted):
+            if os.path.commonpath([workspace_root, path]) != workspace_root:
+                logger.error(f"rejected convert path escaping workspace: {path}")
+                return ""
+        os.makedirs(workspace_root, exist_ok=True)
+        tmp = f"{filepath}.tmp.{os.getpid()}.{uuid.uuid4().hex[:8]}"
         try:
             with open(tmp, "w", encoding="utf8") as handle:
                 yaml.add_representer(clash.QuotedStr, clash.quoted_scalar)

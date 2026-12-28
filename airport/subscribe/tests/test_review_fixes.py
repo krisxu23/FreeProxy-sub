@@ -2,7 +2,9 @@
 """Regression tests for FREE-7-01..39 and FREE-8-01..57 (airport/subscribe scope)."""
 
 import base64
+import datetime
 import gzip
+import http.client
 import json
 import os
 import ssl
@@ -75,7 +77,7 @@ from outbound.transport import (
 TESTS = []
 
 
-def test(fn):
+def register(fn):
     TESTS.append(fn)
     return fn
 
@@ -107,7 +109,7 @@ class FakeResponse:
 # ------------------------- FREE-7 -------------------------
 
 
-@test
+@register
 def test_free7_01_clash_check_allows_local_controller():
     captured = {}
 
@@ -122,7 +124,7 @@ def test_free7_01_clash_check_allows_local_controller():
     assert urlvalidator.is_safe_public_url("http://127.0.0.1:9090/proxies/x/delay") is False
 
 
-@test
+@register
 def test_free7_02_dns_failure_is_transient():
     with patch.object(urlvalidator, "check_url_safety", return_value=(False, "dns_error")):
         assert merge_shards.check_sub_health("https://example.com/sub") == (True, "transient_dns")
@@ -131,7 +133,7 @@ def test_free7_02_dns_failure_is_transient():
     assert urlvalidator.check_url_safety("https://example.com/sub")[1] in ("ok", "dns_error")
 
 
-@test
+@register
 def test_free7_03_repo_valid_domains_readback():
     with tempfile.TemporaryDirectory() as td:
         repo = os.path.join(td, "repo")
@@ -149,7 +151,7 @@ def test_free7_03_repo_valid_domains_readback():
         assert "https://keep.example.com" in open(os.path.join(out, "valid-domains.txt"), encoding="utf8").read()
 
 
-@test
+@register
 def test_free7_04_subconverter_missing_binary_returns_false():
     assert subconverter.convert("definitely-missing-binary") is False
     with tempfile.TemporaryDirectory() as td:
@@ -159,7 +161,7 @@ def test_free7_04_subconverter_missing_binary_returns_false():
             assert subconverter.convert("bin") is False
 
 
-@test
+@register
 def test_free7_05_coupon_only_renewal_is_not_attempted():
     account = RenewAccount(
         email=base64.b64encode(b"u@example.com").decode(),
@@ -203,7 +205,7 @@ def test_free7_05_coupon_only_renewal_is_not_attempted():
     assert len(calls) == 1
 
 
-@test
+@register
 def test_free7_06_non_idempotent_posts_do_not_retry_parse_errors():
     calls = []
 
@@ -226,7 +228,7 @@ def test_free7_06_non_idempotent_posts_do_not_retry_parse_errors():
     assert len(calls) == 1
 
 
-@test
+@register
 def test_free7_07_push_local_raw_url_uses_local_basedir():
     with tempfile.TemporaryDirectory() as td:
         with patch.dict(os.environ, {"LOCAL_BASEDIR": td}):
@@ -238,7 +240,7 @@ def test_free7_07_push_local_raw_url_uses_local_basedir():
             assert os.path.exists(os.path.join(td, "sub", "f.txt"))
 
 
-@test
+@register
 def test_free7_08_executewrapper_catches_exceptions():
     task = workflow.TaskConfig(name="n", bin_name="b", taskid=7)
     with patch.object(workflow, "execute", side_effect=RuntimeError("boom")):
@@ -246,7 +248,7 @@ def test_free7_08_executewrapper_catches_exceptions():
     assert utils._safe_invoke(lambda: (_ for _ in ()).throw(RuntimeError("x"))) is None
 
 
-@test
+@register
 def test_free7_09_empty_merge_overwrites_old_files():
     with tempfile.TemporaryDirectory() as td:
         repo = os.path.join(td, "repo")
@@ -272,7 +274,7 @@ def test_free7_09_empty_merge_overwrites_old_files():
         assert json.load(open(os.path.join(out, "transient-failures.json"), encoding="utf8")) == {}
 
 
-@test
+@register
 def test_free7_10_health_check_exception_not_healthy():
     with tempfile.TemporaryDirectory() as td:
         repo = os.path.join(td, "repo")
@@ -293,7 +295,7 @@ def test_free7_10_health_check_exception_not_healthy():
         assert state["https://a.example.com/sub"]["reason"] == "transient_check_error"
 
 
-@test
+@register
 def test_free7_11_domain_key_unifies_scheme():
     assert pool_helpers.domain_key("http://example.com/a") == pool_helpers.domain_key("https://example.com/b") == "example.com"
     kept, dropped = merge_shards.cap_subs_per_domain(
@@ -319,13 +321,13 @@ def test_free7_11_domain_key_unifies_scheme():
         assert "example.com" in open(os.path.join(out, "domains.txt"), encoding="utf8").read()
 
 
-@test
+@register
 def test_free7_12_ports_not_restricted_to_allowlist():
     for port in (8888, 9000, 10000, 3000, 8443, 2053):
         assert urlvalidator.is_safe_public_url(f"https://8.8.8.8:{port}/sub") is True
 
 
-@test
+@register
 def test_free7_13_flat_corrupt_and_extra_shards():
     with tempfile.TemporaryDirectory() as td:
         flat = os.path.join(td, "flat")
@@ -339,11 +341,11 @@ def test_free7_13_flat_corrupt_and_extra_shards():
         open(os.path.join(sh, "shard-0", "subscribes.txt"), "w").write("https://a.example.com/s\n")
         open(os.path.join(sh, "shard-4", "subscribes.txt"), "w").write("https://b.example.com/s\n")
         lines, missing, corrupt, corrupt_files, extra = merge_shards._collect_shard_lines(sh, 2)
-        assert extra == [4] and missing == [1]
+        assert extra == ["4"] and missing == [1]
         assert ["https://b.example.com/s"] in lines["subscribes.txt"]
 
 
-@test
+@register
 def test_free7_14_15_gzip_and_node_detection():
     body = "\n".join(f"vless://abc#{i}" for i in range(2000)).encode()
     with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
@@ -360,7 +362,7 @@ def test_free7_14_15_gzip_and_node_detection():
     assert merge_shards._check_subscription_nodes(encoded) == (False, "notice_only_stub")
 
 
-@test
+@register
 def test_free7_16_renewal_field_types():
     content = json.dumps(
         {
@@ -388,7 +390,7 @@ def test_free7_16_renewal_field_types():
     assert renewal.isfree("1", "month_price", "10", {"limit_period": "month_price", "type": "2", "value": "100"}) is True
 
 
-@test
+@register
 def test_free7_17_refresh_remark_and_atomic_write():
     class FakePush(push.PushTo):
         def __init__(self):
@@ -428,7 +430,7 @@ def test_free7_17_refresh_remark_and_atomic_write():
         assert fp2.pushed and fp2.pushed[0][1] == "update"
 
 
-@test
+@register
 def test_free7_18_19_20_clash_pipeline_cleanup():
     ports = iter([11111, 22222])
     captured = {}
@@ -474,7 +476,7 @@ def test_free7_18_19_20_clash_pipeline_cleanup():
     assert checks == [{"name": "a"}] and nochecks == []
 
 
-@test
+@register
 def test_free7_21_22_23_push_fixes():
     class TestPush(push.PushTo):
         def __init__(self):
@@ -521,7 +523,7 @@ def test_free7_21_22_23_push_fixes():
     assert "p%20a" in push.PushToQBin("t").raw_url(StorageItem(file_id="f", password="p a"))
 
 
-@test
+@register
 def test_free7_24_25_26_27_renewal_workflow_pipeline():
     captured = {}
 
@@ -544,7 +546,7 @@ def test_free7_24_25_26_27_renewal_workflow_pipeline():
     assert len(tasks) == 1 and tasks[0].taskid == 1 and grouped == {"g1": [1]} and site.errors == 0
 
 
-@test
+@register
 def test_free7_28_29_urlvalidator_cgnat_and_dns_timeout():
     assert urlvalidator.is_safe_public_url("http://100.64.0.1/sub") is False
     assert urlvalidator.is_safe_public_url("http://100.127.255.254/sub") is False
@@ -554,7 +556,7 @@ def test_free7_28_29_urlvalidator_cgnat_and_dns_timeout():
         assert time.time() - start < 0.25
 
 
-@test
+@register
 def test_free7_30_31_pool_helpers():
     with tempfile.TemporaryDirectory() as td:
         path = os.path.join(td, "blocked.txt")
@@ -565,7 +567,7 @@ def test_free7_30_31_pool_helpers():
     assert pool_helpers.is_html_body("\ufeff  <!DOCTYPE html><html>") is True
 
 
-@test
+@register
 def test_free7_32_33_subconverter_and_clash():
     with tempfile.TemporaryDirectory() as td:
         ini = os.path.join(td, "generate.ini")
@@ -584,7 +586,7 @@ def test_free7_32_33_subconverter_and_clash():
         assert any("sub" in p for p in out) and os.listdir(td) == ["config.yaml"]
 
 
-@test
+@register
 def test_free7_34_35_36_37_38_39_misc():
     # 35 merge_config renew dedup + standard_sub
     s1 = SiteConfig(name="a", domain="https://a.example.com", renew=RenewConfig(accounts=[RenewAccount(email="u@e.com")]))
@@ -633,7 +635,7 @@ def test_free7_34_35_36_37_38_39_misc():
 # ------------------------- FREE-8 -------------------------
 
 
-@test
+@register
 def test_free8_01_02_03_05_07_10_11_12_13_16_18_19_utils():
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -643,6 +645,18 @@ def test_free8_01_02_03_05_07_10_11_12_13_16_18_19_utils():
             if self.path.startswith("/gbk"):
                 body = "中文内容".encode("gbk")
                 self.send_response(200)
+                self.end_headers()
+                self.wfile.write(body)
+            elif self.path.startswith("/big5"):
+                body = "中文測試".encode("big5")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=big5")
+                self.end_headers()
+                self.wfile.write(body)
+            elif self.path.startswith("/sjis"):
+                body = "日本語".encode("shift_jis")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=shift_jis")
                 self.end_headers()
                 self.wfile.write(body)
             elif self.path.startswith("/gzip"):
@@ -662,6 +676,8 @@ def test_free8_01_02_03_05_07_10_11_12_13_16_18_19_utils():
     base = f"http://127.0.0.1:{port}"
     try:
         assert utils.http_get(base + "/gbk", allow_local_controller=True) == "中文内容"
+        assert utils.http_get(base + "/big5", allow_local_controller=True) == "中文測試"
+        assert utils.http_get(base + "/sjis", allow_local_controller=True) == "日本語"
         assert utils.http_get(base + "/gzip", max_size=5, allow_local_controller=True) == "hello"
         assert utils.http_get(base + "/gzip", allow_local_controller=True) == "hello gzip world"
     finally:
@@ -676,7 +692,7 @@ def test_free8_01_02_03_05_07_10_11_12_13_16_18_19_utils():
     assert utils.extract_domain("https://user:pass@example.com/p") == "example.com"
     assert utils.extract_domain("https://user:pass@example.com/p", True) == "https://example.com"
     assert utils.mask("https://example.com/sub/abcdef123?token=abcdef-ghijkl&flag=clash") == (
-        "https://example.com/sub/abc***123?token=abc***jkl&flag=clash"
+        "https://example.com/sub/***?token=abc***jkl&flag=clash"
     )
     assert utils.mask("https://example.com") == "https://example.com"
     assert utils.extract_cookie("a=b; c=d") == "a=b; c=d"
@@ -690,14 +706,16 @@ def test_free8_01_02_03_05_07_10_11_12_13_16_18_19_utils():
     assert len(utils.random_chars(100)) == 100
     with tempfile.TemporaryDirectory() as td:
         path = os.path.join(td, "empty.txt")
-        assert utils.write_file(path, []) is True and open(path, encoding="utf8").read() == ""
+        open(path, "w", encoding="utf8").write("keep")
+        assert utils.write_file(path, []) is False and open(path, encoding="utf8").read() == "keep"
+        assert utils.write_file(path, [], overwrite_empty=True) is True and open(path, encoding="utf8").read() == ""
     assert utils.cmd([sys.executable, "-c", "import time; time.sleep(5)"], timeout=0.2) == (False, "timeout")
     opener = utils._build_safe_opener("http://127.0.0.1:7890")
     proxy_handlers = [h for h in opener.handlers if isinstance(h, urllib.request.ProxyHandler)]
     assert proxy_handlers and proxy_handlers[0].proxies == {"http": "http://127.0.0.1:7890", "https": "http://127.0.0.1:7890"}
 
 
-@test
+@register
 def test_free8_08_multi_thread_run_failure_wrapper():
     def boom(_):
         raise RuntimeError("boom")
@@ -711,14 +729,14 @@ def test_free8_08_multi_thread_run_failure_wrapper():
     assert results2 == ["fallback"]
 
 
-@test
+@register
 def test_free8_09_14_15_17_http_and_dead_code():
     assert not hasattr(utils, "parse_token") and not hasattr(utils, "http_post") and not hasattr(utils, "NoRedirect")
     assert not hasattr(utils, "url_complete") and not hasattr(utils, "load_emoji_pattern") and not hasattr(utils, "get_emoji")
     assert utils.is_safe_public_url("https://example.com/sub") in (True, False)
 
 
-@test
+@register
 def test_free8_20_21_22_23_executable_logger_origin_init():
     with patch.object(executable.platform, "machine", return_value="ARM64"):
         assert executable.get_cpu_architecture() == "arm"
@@ -749,7 +767,7 @@ def test_free8_20_21_22_23_executable_logger_origin_init():
     assert "sys.path" not in init_text
 
 
-@test
+@register
 def test_free8_24_25_26_27_28_29_30_31_32_33_34_35_common():
     item = {"type": "VLESS", "name": "n", "server": "example.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811"}
     assert verify(item) is True and item["type"] == "vless"
@@ -796,7 +814,7 @@ def test_free8_24_25_26_27_28_29_30_31_32_33_34_35_common():
     assert verify_bbr_profile(x) is True and "bbr-profile" not in x
 
 
-@test
+@register
 def test_free8_36_37_38_39_40_41_42_43_44_45_46_47_48_49_50_51_52_53_54_55_56_57_outbound():
     x = {"type": "http", "name": "n", "server": "a.com", "port": 80, "username": 0, "password": 0}
     assert verify(x) is True and x["username"] == "0" and x["password"] == "0"
@@ -880,7 +898,7 @@ def test_free8_36_37_38_39_40_41_42_43_44_45_46_47_48_49_50_51_52_53_54_55_56_57
     x = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "obfs-opts": {}}
     assert verify(x) is True and "obfs-opts" not in x
     x = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "obfs-opts": {"mode": None}}
-    assert verify(x) is True and "mode" not in x["obfs-opts"]
+    assert verify(x) is True and "obfs-opts" not in x
     assert verify({"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k", "padding-min": 2.9, "padding-max": 2.1}) is False
     x = {"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k", "httpmask": {"mode": None}}
     assert verify(x) is True and "mode" not in x["httpmask"]
@@ -925,6 +943,321 @@ def test_free8_36_37_38_39_40_41_42_43_44_45_46_47_48_49_50_51_52_53_54_55_56_57
     wg1 = {"type": "wireguard", "name": "n", "private-key": "priv", "peers": [{"public-key": "pub", "allowed-ips": ["1.2.3.4/32"]}]}
     wg2 = {"type": "wireguard", "name": "n", "private-key": "priv", "peers": [{"public-key": "pub2", "allowed-ips": ["1.2.3.4/32"]}]}
     assert get_verifier("wireguard").duplicate_key(wg1) != get_verifier("wireguard").duplicate_key(wg2)
+
+
+@register
+def test_free28_n01_safe_ports_compat():
+    from urlvalidator import SAFE_PORTS
+
+    assert 9090 in SAFE_PORTS and 1 in SAFE_PORTS and 65535 in SAFE_PORTS
+    assert 0 not in SAFE_PORTS and 65536 not in SAFE_PORTS
+
+
+@register
+def test_free28_n02_blocked_date_and_valid_display():
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    newer = today.isoformat()
+    older = (today - datetime.timedelta(days=8)).isoformat()
+    with tempfile.TemporaryDirectory() as td:
+        repo = os.path.join(td, "repo")
+        data = os.path.join(td, "data")
+        out = os.path.join(repo, "output", "airport-pool")
+        shards = os.path.join(td, "shards")
+        os.makedirs(out)
+        os.makedirs(data)
+        os.makedirs(os.path.join(shards, "shard-0"))
+        open(os.path.join(out, "blocked-domains.txt"), "w", encoding="utf8").write(
+            f"https://example.com\t{newer}\n"
+        )
+        open(os.path.join(out, "valid-domains.txt"), "w", encoding="utf8").write("https://valid.example.com\n")
+        open(os.path.join(shards, "shard-0", "blocked-domains.txt"), "w", encoding="utf8").write(
+            f"http://example.com\t{older}\n"
+        )
+        open(os.path.join(shards, "shard-0", "subscribes.txt"), "w", encoding="utf8").write(
+            "http://valid.example.com/sub\n"
+        )
+        with patch.object(merge_shards, "REPO_ROOT", repo), patch.object(merge_shards, "DATA_BASE", data), patch.object(
+            sys, "argv", ["merge_shards.py", "--shards-dir", shards, "--shard-count", "1", "--skip-health-check", "--no-push"]
+        ):
+            merge_shards.main()
+        blocked = open(os.path.join(out, "blocked-domains.txt"), encoding="utf8").read()
+        assert f"https://example.com\t{newer}" in blocked
+        valid = open(os.path.join(out, "valid-domains.txt"), encoding="utf8").read()
+        assert "https://valid.example.com" in valid and "http://valid.example.com" not in valid
+
+
+@register
+def test_free28_n03_n12_health_exceptions():
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        utils, "safe_urlopen", side_effect=http.client.BadStatusLine("bad")
+    ):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (True, "transient_net")
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        utils, "safe_urlopen", side_effect=urllib.error.URLError("SSRF blocked unsafe URL: x")
+    ):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (False, "unsafe_url")
+
+
+@register
+def test_free28_n04_convert_proxies_path_escape():
+    with tempfile.TemporaryDirectory() as td:
+        ws = os.path.join(td, "ws")
+        os.makedirs(ws)
+        victim = os.path.join(td, "victim.txt")
+        open(victim, "w", encoding="utf8").write("keep")
+        assert pipeline.convert_proxies([{"name": "a"}], "bin", ws, "../victim.txt", "out.yaml", "art", "clash") == ""
+        assert os.path.exists(victim)
+        assert pipeline.convert_proxies([{"name": "a"}], "bin", ws, "src.yaml", "../victim.txt", "art", "clash") == ""
+        assert os.path.exists(victim)
+
+
+@register
+def test_free28_n05_renewal_bool_fields():
+    content = json.dumps(
+        {
+            "data": {
+                "plan_id": 1,
+                "subscribe_url": "u",
+                "expired_at": 4102444800,
+                "reset_day": 30,
+                "d": 0,
+                "transfer_enable": 100,
+                "plan": {"renew": True, "reset_price": False, "month_price": 0},
+            }
+        }
+    )
+    with patch.object(utils, "http_get", return_value=content):
+        info = renewal.get_subscribe_info("https://example.com", "c")
+    assert info is not None and info.renew_enable is True and info.reset_enable is True
+    plans = {"data": [{"id": 1, "month_price": 0, "renew": True, "transfer_enable": 10}]}
+    with patch.object(utils, "http_get", return_value=json.dumps(plans)):
+        plan = renewal.get_free_plan("https://example.com", "c")
+    assert plan is not None and plan.renew is True
+    assert renewal._to_int(True) == 1 and renewal._to_float(True) == 1.0
+
+
+@register
+def test_free28_n09_br_missing_not_pruned():
+    with patch.object(pool_helpers, "_decompress_brotli", return_value=None):
+        text, ok = pool_helpers.decode_response(b"compressed-bytes", "br")
+        assert ok is True and text
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        pool_helpers, "_decompress_brotli", return_value=None
+    ), patch.object(
+        utils, "safe_urlopen", return_value=FakeResponse(200, b"x" * 100, {"content-encoding": "br"})
+    ):
+        ok, reason = merge_shards.check_sub_health("https://example.com/sub")
+        assert ok is True and reason != "decode_error"
+
+
+@register
+def test_free28_n10_pipeline_skip_strips_metadata():
+    with tempfile.TemporaryDirectory() as td:
+        result = pipeline.check_alive_proxies(
+            [{"name": "a", "sub": "https://secret", "liveness": True}], "clash", td, skip=True
+        )
+    assert result == [{"name": "a"}]
+
+
+@register
+def test_free28_n11_utils_dns_error_rejected():
+    with patch.object(utils, "check_url_safety", return_value=(False, "dns_error")), patch.object(
+        utils.time, "sleep"
+    ), patch.object(utils, "_build_safe_opener") as opener:
+        assert utils.http_get("https://example.com/sub") == ""
+        assert opener.call_count == 0
+    with patch.object(utils, "check_url_safety", return_value=(False, "dns_error")), patch.object(utils.time, "sleep"):
+        try:
+            utils.safe_urlopen("https://example.com/sub")
+            raise AssertionError("expected URLError")
+        except urllib.error.URLError as e:
+            assert "DNS resolution failed" in str(e)
+    with patch.object(utils, "check_url_safety", return_value=(False, "dns_error")), patch.object(utils.time, "sleep"):
+        try:
+            utils._SafeRedirectHandler().redirect_request(None, None, 302, "Found", {}, "https://example.com/x")
+            raise AssertionError("expected URLError")
+        except urllib.error.URLError as e:
+            assert "DNS resolution failed" in str(e)
+
+
+@register
+def test_free28_n15_renewal_cert_not_retried():
+    calls = []
+
+    def fake_open(req, timeout=10, context=None):
+        calls.append(req.full_url)
+        raise ssl.SSLCertVerificationError("bad cert")
+
+    with patch.object(utils, "safe_urlopen", side_effect=fake_open):
+        assert renewal.login("https://example.com/login", {"a": 1}, {}, retry=3) == ("", "")
+    assert len(calls) == 1
+
+
+@register
+def test_free28_n16_non_numeric_extra_shard():
+    with tempfile.TemporaryDirectory() as td:
+        sh = os.path.join(td, "sh")
+        os.makedirs(os.path.join(sh, "shard-0"))
+        os.makedirs(os.path.join(sh, "shard-abc"))
+        open(os.path.join(sh, "shard-0", "subscribes.txt"), "w").write("https://a.example.com/s\n")
+        open(os.path.join(sh, "shard-abc", "subscribes.txt"), "w").write("https://b.example.com/s\n")
+        lines, missing, corrupt, corrupt_files, extra = merge_shards._collect_shard_lines(sh, 1)
+        assert extra == ["abc"] and missing == []
+        assert ["https://b.example.com/s"] in lines["subscribes.txt"]
+
+
+@register
+def test_free29_n01_n02_mask_hide_credentials():
+    assert utils.mask("https://user:pass@example.com/sub/abcdef123?token=secret") == (
+        "https://example.com/sub/***?token=***"
+    )
+    assert utils.mask("https://example.com/sub/abcdef?token=abcdef") == "https://example.com/sub/***?token=***"
+    assert utils.hide("https://example.com/sub/abcde") == "https://example.com/sub/***"
+
+
+@register
+def test_free29_n03_nested_null_cleanup():
+    x = {
+        "type": "vless",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "network": "xhttp",
+        "xhttp-opts": {"mode": None, "path": "/x"},
+    }
+    assert verify(x) is True and "mode" not in x["xhttp-opts"]
+    x = {
+        "type": "vless",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "network": "xhttp",
+        "xhttp-opts": {"mode": "", "path": "/x"},
+    }
+    assert verify(x) is True and "mode" not in x["xhttp-opts"]
+    x = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "obfs-opts": {"mode": "tls", "host": None}}
+    assert verify(x) is True and "host" not in x["obfs-opts"]
+    x = {
+        "type": "anytls",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "password": "p",
+        "shadow-tls-opts": {"host": "h", "password": "p", "version": 3, "extra": None},
+    }
+    assert verify(x) is True and "extra" not in x["shadow-tls-opts"]
+    x = {
+        "type": "sudoku",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "key": "k",
+        "httpmask": {"mode": "auto", "foo": None},
+    }
+    assert verify(x) is True and "foo" not in x["httpmask"]
+
+
+@register
+def test_free29_n04_shadow_tls_version():
+    base = {"type": "anytls", "name": "n", "server": "a.com", "port": 443, "password": "p"}
+    assert verify(dict(base, **{"shadow-tls-opts": {"host": "h", "password": "p", "version": 99}})) is False
+    x = dict(base, **{"shadow-tls-opts": {"host": "h", "password": "p", "version": "3"}})
+    assert verify(x) is True and x["shadow-tls-opts"]["version"] == 3
+    ss = {
+        "type": "ss",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "cipher": "aes-128-gcm",
+        "password": "p",
+        "plugin": "shadow-tls",
+        "plugin-opts": {"host": "h", "password": "p", "version": "3"},
+    }
+    assert verify(ss) is True and ss["plugin-opts"]["version"] == 3
+    ss["plugin-opts"]["version"] = 99
+    assert verify(ss) is False
+
+
+@register
+def test_free29_n05_vmess_non_mihomo_cleanup():
+    x = {
+        "type": "vmess",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "alterId": 0,
+        "cipher": "auto",
+        "network": "tcp",
+        "reality-opts": {"public-key": "bad"},
+        "mkcp-opts": {"header": None},
+        "mekya-opts": {"url": None},
+    }
+    assert verify(x, False) is True
+    assert "reality-opts" not in x and "mkcp-opts" not in x and "mekya-opts" not in x
+
+
+@register
+def test_free29_n06_charset_decode():
+    assert utils._decode_http_content("中文測試".encode("big5"), "", "text/html; charset=big5") == "中文測試"
+    assert utils._decode_http_content("日本語".encode("shift_jis"), "", "text/html; charset=shift_jis") == "日本語"
+    assert utils._decode_http_content("hello".encode("utf-16"), "", "text/html; charset=utf-16") == "hello"
+
+
+@register
+def test_free29_n07_isb64encode_padding():
+    assert utils.isb64encode("ab=") is False
+    assert utils.isb64encode("abc=") is True
+    assert utils.isb64encode("abcd=") is False
+    assert utils.isb64encode("ab==") is True
+    assert utils.isb64encode("abc") is True
+    assert utils.isb64encode("abc", padding=False) is False
+
+
+@register
+def test_free29_n09_which_bin_dual_exception():
+    assert issubclass(executable.UnsupportedPlatformError, RuntimeError)
+    assert issubclass(executable.UnsupportedPlatformError, SystemExit)
+
+
+@register
+def test_free29_n10_openvpn_normalize():
+    x = {
+        "type": "openvpn",
+        "name": "n",
+        "server": "a.com",
+        "port": 1194,
+        "ca": "ca",
+        "username": "u",
+        "password": "p",
+        "proto": "UDP",
+        "cipher": "aes-256-gcm",
+        "auth": "sha256",
+        "comp-lzo": "YES",
+    }
+    assert verify(x) is True
+    assert x["proto"] == "udp" and x["cipher"] == "AES-256-GCM" and x["auth"] == "SHA256" and x["comp-lzo"] == "yes"
+
+
+@register
+def test_free29_n11_ensure_integer():
+    base = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "p"}
+    assert verify(dict(base, recv_window_conn="1.5")) is False
+    x = dict(base, recv_window_conn="2")
+    assert verify(x) is True and x["recv_window_conn"] == 2
+
+
+@register
+def test_free29_n12_opener_cache_context():
+    ctx1, ctx2 = ssl.create_default_context(), ssl.create_default_context()
+    opener1 = utils._build_safe_opener("", ctx1)
+    opener2 = utils._build_safe_opener("", ctx2)
+    assert opener1 is not opener2
+    for _ in range(20):
+        utils._build_safe_opener("", ssl.create_default_context())
+    assert len(utils._OPENER_LOCAL.cache) <= 16
 
 
 def main():

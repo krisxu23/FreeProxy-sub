@@ -13,6 +13,7 @@ import ssl
 import string
 import urllib
 import urllib.parse
+import uuid
 from collections import defaultdict
 
 import executable
@@ -62,7 +63,7 @@ def generate_config(
         if isinstance(item, dict)
     ]
     target = os.path.join(path, filename)
-    tmp = f"{target}.tmp.{os.getpid()}"
+    tmp = f"{target}.tmp.{os.getpid()}.{uuid.uuid4().hex[:8]}"
     try:
         with open(tmp, "w", encoding="utf8") as f:
             # avoid mihomo error: invalid REALITY short ID see: https://github.com/MetaCubeX/mihomo/blob/Meta/adapter/outbound/reality.go#L35

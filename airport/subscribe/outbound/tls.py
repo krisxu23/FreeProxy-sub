@@ -83,9 +83,18 @@ def verify_optional_str_dict(item: dict[str, object], field: str, required_keys:
         if key not in opts:
             return False
         value = opts.get(key)
-        if key == "version" and isinstance(value, int) and not isinstance(value, bool):
-            if value <= 0:
+        if key == "version":
+            if isinstance(value, bool) or value is None:
                 return False
+            if isinstance(value, int):
+                version = value
+            elif isinstance(value, str) and value.strip().isdigit():
+                version = int(value.strip())
+            else:
+                return False
+            if not 1 <= version <= 3:
+                return False
+            opts[key] = version
             continue
         if not isinstance(value, str) or not value.strip():
             return False

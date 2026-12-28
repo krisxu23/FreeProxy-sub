@@ -63,7 +63,8 @@ def decode_response(data: bytes, content_encoding: str = "") -> tuple[str, bool]
         elif "br" in encoding:
             decompressed = _decompress_brotli(raw)
             if decompressed is None:
-                return "", False
+                logger.warning("brotli decoder unavailable; skipping br response validation")
+                return raw.decode("utf-8", errors="ignore"), True
             raw = decompressed
     except Exception:
         return "", False

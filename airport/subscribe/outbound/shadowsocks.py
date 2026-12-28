@@ -148,10 +148,15 @@ class ShadowsocksVerifier(OutboundVerifier):
             if isinstance(version, bool) or version is None:
                 return False
             if isinstance(version, int):
-                return 1 <= version <= 3
-            if isinstance(version, str) and version.strip().isdigit():
-                return 1 <= int(version.strip()) <= 3
-            return False
+                version_value = version
+            elif isinstance(version, str) and version.strip().isdigit():
+                version_value = int(version.strip())
+            else:
+                return False
+            if not 1 <= version_value <= 3:
+                return False
+            plugin_opts["version"] = version_value
+            return True
         if plugin == "kcptun":
             return _non_empty_str("key")
         if plugin == "obfs":

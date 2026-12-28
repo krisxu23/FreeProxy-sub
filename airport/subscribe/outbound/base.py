@@ -87,6 +87,14 @@ def register(*verifiers: OutboundVerifier) -> None:
         VERIFIERS[verifier.type_name] = verifier
 
 
+def _clean_nested_none(value: object) -> object:
+    if isinstance(value, dict):
+        return {key: _clean_nested_none(item) for key, item in value.items() if item is not None}
+    if isinstance(value, list):
+        return [_clean_nested_none(item) for item in value]
+    return value
+
+
 def verify(item: dict[str, object], is_mihomo: bool = True) -> bool:
     if not item or type(item) != dict or "type" not in item:
         return False
@@ -100,8 +108,7 @@ def verify(item: dict[str, object], is_mihomo: bool = True) -> bool:
     if verifier is None:
         return False
 
-    for key in [key for key, value in candidate.items() if value is None]:
-        candidate.pop(key, None)
+    candidate = _clean_nested_none(candidate)
 
     try:
         if not verifier.verify(candidate, VerifyContext(is_mihomo=is_mihomo)):

@@ -12,6 +12,7 @@ import traceback
 import urllib
 import urllib.parse
 import urllib.request
+import uuid
 from http.client import HTTPResponse
 
 import utils
@@ -69,7 +70,7 @@ class PushTo(object):
             return False
         try:
             os.makedirs(os.path.dirname(savepath), exist_ok=True)
-            tmp = f"{savepath}.tmp.{os.getpid()}"
+            tmp = f"{savepath}.tmp.{os.getpid()}.{uuid.uuid4().hex[:8]}"
             try:
                 with open(tmp, "w", encoding="utf8") as f:
                     f.write(content)

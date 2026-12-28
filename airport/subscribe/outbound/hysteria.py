@@ -5,7 +5,7 @@ from __future__ import annotations
 from .base import OutboundVerifier, VerifyContext
 from .common import (
     ensure_bool,
-    ensure_number,
+    ensure_integer,
     ensure_str,
     parse_port_ranges,
     verify_bbr_profile,
@@ -36,7 +36,7 @@ class HysteriaVerifier(OutboundVerifier):
         if "ports" in item and not parse_port_ranges(item.get("ports")):
             return False
         for field in ("recv_window_conn", "recv-window-conn", "recv_window", "recv-window"):
-            if not ensure_number(item, field):
+            if not ensure_integer(item, field):
                 return False
         return True
 

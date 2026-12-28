@@ -277,8 +277,12 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
 
     if "mode" in xhttp_opts:
         xhttp_mode = wrap(xhttp_opts.get("mode", ""))
-        if xhttp_mode and xhttp_mode not in XHTTP_MODES:
+        if not xhttp_mode:
+            xhttp_opts.pop("mode", None)
+        elif xhttp_mode not in XHTTP_MODES:
             return False
+        else:
+            xhttp_opts["mode"] = xhttp_mode
     if "headers" in xhttp_opts:
         headers = xhttp_opts.get("headers")
         if type(headers) != dict:

@@ -35,10 +35,25 @@ from urlvalidator import check_url_safety, is_safe_public_url, isurl
 CTX = ssl.create_default_context()
 
 
+def _validate_url_with_retry(
+    url: str, allow_local_controller: bool = False, attempts: int = 3, delay: float = 0.1
+) -> tuple[bool, str]:
+    reason = "dns_error"
+    for attempt in range(max(1, attempts)):
+        allowed, reason = check_url_safety(url, allow_local_controller=allow_local_controller)
+        if allowed or reason != "dns_error":
+            return allowed, reason
+        if attempt + 1 < attempts:
+            time.sleep(delay * (attempt + 1))
+    return False, reason
+
+
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        allowed, reason = check_url_safety(newurl)
-        if not allowed and reason != "dns_error":
+        allowed, reason = _validate_url_with_retry(newurl)
+        if not allowed:
+            if reason == "dns_error":
+                raise urllib.error.URLError(f"DNS resolution failed for redirect target: {hide(newurl)}")
             raise urllib.error.URLError(f"SSRF blocked redirect target: {hide(newurl)}")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -51,7 +66,7 @@ def _build_safe_opener(proxy: str = "", context: ssl.SSLContext | None = None) -
     if cache is None:
         cache = {}
         _OPENER_LOCAL.cache = cache
-    key = (proxy, id(context) if context is not None else 0)
+    key = (proxy, context)
     opener = cache.get(key)
     if opener is not None:
         return opener
@@ -63,6 +78,8 @@ def _build_safe_opener(proxy: str = "", context: ssl.SSLContext | None = None) -
     if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
         handlers.append(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
     opener = urllib.request.build_opener(*handlers)
+    if len(cache) >= 16:
+        cache.clear()
     cache[key] = opener
     return opener
 
@@ -74,8 +91,10 @@ def safe_urlopen(
     context: ssl.SSLContext | None = None,
 ):
     target_url = request_or_url.full_url if isinstance(request_or_url, urllib.request.Request) else str(request_or_url)
-    allowed, reason = check_url_safety(target_url)
-    if not allowed and reason != "dns_error":
+    allowed, reason = _validate_url_with_retry(target_url)
+    if not allowed:
+        if reason == "dns_error":
+            raise urllib.error.URLError(f"DNS resolution failed: {hide(target_url)}")
         raise urllib.error.URLError(f"SSRF blocked unsafe URL: {hide(target_url)}")
     return _build_safe_opener(proxy=proxy, context=context).open(request_or_url, timeout=timeout)
 
@@ -148,12 +167,19 @@ def _decompress_http_content(data: bytes, content_encoding: str = "") -> bytes:
     return data
 
 
-def _decode_http_content(data: bytes, content_encoding: str = "") -> str:
+def _decode_http_content(data: bytes, content_encoding: str = "", content_type: str = "") -> str:
     raw = _decompress_http_content(data, content_encoding)
-    for encoding in ("utf-8", "gb18030", "latin-1"):
+    encodings: list[str] = []
+    match = re.search(r"charset\s*=\s*[\"']?([A-Za-z0-9._-]+)", content_type or "", re.I)
+    if match:
+        encodings.append(match.group(1))
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        encodings.append("utf-16")
+    encodings.extend(("utf-8", "gb18030", "big5", "shift_jis", "latin-1"))
+    for encoding in encodings:
         try:
             return raw.decode(encoding)
-        except UnicodeDecodeError:
+        except (UnicodeDecodeError, LookupError):
             continue
     return raw.decode("utf-8", errors="replace")
 
@@ -170,9 +196,12 @@ def http_get(
     max_size: int | None = None,
     allow_local_controller: bool = False,
 ) -> str:
-    allowed, safety = check_url_safety(url, allow_local_controller=allow_local_controller)
-    if not allowed and safety != "dns_error":
-        logger.error(f"blocked unsafe url: {hide(url)}")
+    allowed, safety = _validate_url_with_retry(url, allow_local_controller=allow_local_controller)
+    if not allowed:
+        if safety == "dns_error":
+            logger.error(f"DNS resolution failed: {hide(url)}")
+        else:
+            logger.error(f"blocked unsafe url: {hide(url)}")
         return ""
 
     if retry <= 0:
@@ -198,6 +227,7 @@ def http_get(
                 status_code = response.getcode()
                 response_headers = getattr(response, "headers", None)
                 content_encoding = (response_headers.get("Content-Encoding") or "").lower() if response_headers else ""
+                content_type = (response_headers.get("Content-Type") or "") if response_headers else ""
                 raw = response.read(length)
                 if length is not None and (
                     raw[:2] == b"\x1f\x8b"
@@ -208,7 +238,7 @@ def http_get(
                     more = response.read(16 * 1024 * 1024)
                     if more:
                         raw += more
-            content = _decode_http_content(raw, content_encoding)
+            content = _decode_http_content(raw, content_encoding, content_type)
             if length is not None:
                 content = content[:length]
             if status_code != 200:
@@ -419,8 +449,11 @@ def encoding_url(url: str) -> str:
         return url
 
 
-def write_file(filename: str, lines: list[str] | str) -> bool:
+def write_file(filename: str, lines: list[str] | str, overwrite_empty: bool = False) -> bool:
     if not filename or lines is None:
+        logger.error(f"filename or lines is empty, filename: {filename}")
+        return False
+    if not lines and not overwrite_empty:
         logger.error(f"filename or lines is empty, filename: {filename}")
         return False
 
@@ -456,6 +489,8 @@ def isb64encode(content: str, padding: bool = True) -> bool:
     regex = r"^[A-Za-z0-9+/_-]+={0,2}$"
     if not re.fullmatch(regex, content):
         return False
+    if "=" in content:
+        return len(content) % 4 == 0
     if len(content) % 4 == 0:
         return True
     if not padding:
@@ -550,7 +585,7 @@ def hide(url: str) -> str:
         netloc = f"{host}:{port}" if port else host
         segs = p.path.split("/")
         masked_segs = [
-            f"{seg[:3]}***" if len(seg) >= 6 else seg
+            f"{seg[:3]}***" if len(seg) >= 6 else ("***" if len(seg) >= 4 else seg)
             for seg in segs
         ]
         query = "?***" if p.query else ""
@@ -568,6 +603,14 @@ def mask(url: str) -> str:
         parse_result = urllib.parse.urlparse(url=url)
         if not parse_result.scheme or not parse_result.netloc:
             return url
+        host = parse_result.hostname or ""
+        if ":" in host and not host.startswith("["):
+            host = f"[{host}]"
+        try:
+            port = parse_result.port
+        except ValueError:
+            port = None
+        netloc = f"{host}:{port}" if port else host
         sensitive = {"token", "key", "access_token", "auth", "password", "passwd", "secret"}
         pairs = urllib.parse.parse_qsl(parse_result.query, keep_blank_values=True)
         changed = False
@@ -575,7 +618,7 @@ def mask(url: str) -> str:
         for key, value in pairs:
             if key.lower() in sensitive:
                 changed = True
-                if len(value) >= 6:
+                if len(value) >= 10:
                     value = value[:3] + "***" + value[-3:]
                 else:
                     value = "***"
@@ -585,12 +628,14 @@ def mask(url: str) -> str:
         if "/" in path and path not in ("", "/"):
             prefix, token = path.rsplit("/", maxsplit=1)
             if token:
-                if len(token) >= 6:
+                if len(token) >= 10:
                     token = token[:3] + "***" + token[-3:]
+                else:
+                    token = "***"
                 path = f"{prefix}/{token}"
         fragment = "***" if parse_result.fragment else ""
         return urllib.parse.urlunparse(
-            (parse_result.scheme, parse_result.netloc, path, parse_result.params, query, fragment)
+            (parse_result.scheme, netloc, path, parse_result.params, query, fragment)
         )
     except Exception:
         logger.error(f"invalid url: {url}")

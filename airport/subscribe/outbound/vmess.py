@@ -85,6 +85,10 @@ class VmessVerifier(OutboundVerifier):
                 return False
             if not verify_reality_opts(item):
                 return False
+        else:
+            item.pop("reality-opts", None)
+            item.pop("mkcp-opts", None)
+            item.pop("mekya-opts", None)
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:
