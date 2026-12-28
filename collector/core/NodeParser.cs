@@ -94,17 +94,11 @@ public static class NodeParser
         foreach (var rawLine in text.Split('\n'))
         {
             var line = rawLine.Trim();
-            if (line.Length > 10 && Protocols.Any(p => line.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
+            if (line.Length <= 10 || !line.Contains("://", StringComparison.Ordinal)) continue;
+            foreach (Match m in InlineUriRegex.Matches(line))
             {
-                if (IsPlausibleNodeLine(line)) result.Add(line);
-            }
-            else if (line.Contains("://", StringComparison.Ordinal))
-            {
-                foreach (Match m in InlineUriRegex.Matches(line))
-                {
-                    var clean = m.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
-                    if (clean.Length > 12 && IsPlausibleNodeLine(clean)) result.Add(clean);
-                }
+                var clean = m.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
+                if (clean.Length > 12 && IsPlausibleNodeLine(clean)) result.Add(clean);
             }
         }
         if (result.Count > 0) return result;
@@ -567,7 +561,7 @@ public static class NodeParser
 
     private static bool IsPlausibleNodeLine(string line)
     {
-        if (line.Length <= 10) return false;
+        if (line.Length <= 10 || line.Any(char.IsWhiteSpace)) return false;
         var schemeIdx = line.IndexOf("://", StringComparison.Ordinal);
         if (schemeIdx <= 0) return false;
         var proto = line[..schemeIdx].ToLowerInvariant();

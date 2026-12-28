@@ -468,16 +468,6 @@ internal static class TelegramCollector
         return blocks;
     }
 
-    private static bool LooksCompleteUri(string uri)
-    {
-        if (NodeParser.IsCleanNodeUri(uri)) return true;
-        var schemeIdx = uri.IndexOf("://", StringComparison.Ordinal);
-        if (schemeIdx <= 0) return false;
-        var proto = uri[..schemeIdx].ToLowerInvariant();
-        if (proto is "ssr" or "hysteria") return uri.Length > 20;
-        return false;
-    }
-
     private static void AddCodeBlockUris(string inner, List<string> results)
     {
         foreach (Match cm in CodeBlockRegex.Matches(inner))
@@ -497,14 +487,29 @@ internal static class TelegramCollector
             foreach (var rawLine in codeText.Split('\n'))
             {
                 var line = rawLine.Trim();
-                if (line.Length == 0) continue;
+                if (line.Length == 0)
+                {
+                    Flush();
+                    continue;
+                }
                 var lineUri = TgUriRegex.Match(line);
                 if (lineUri.Success && lineUri.Index == 0)
                 {
                     Flush();
-                    current = line;
+                    if (line.Any(char.IsWhiteSpace))
+                    {
+                        foreach (Match um in TgUriRegex.Matches(line))
+                        {
+                            var uri = um.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
+                            if (uri.Length > 12) results.Add(uri);
+                        }
+                    }
+                    else
+                    {
+                        current = line;
+                    }
                 }
-                else if (current is not null && (!LooksCompleteUri(current) || line[0] is '&' or '?' or '#'))
+                else if (current is not null && !line.Any(char.IsWhiteSpace))
                 {
                     current += line;
                 }
@@ -542,9 +547,19 @@ internal static class TelegramCollector
         {
             // 1) 在 <pre>/<code> 内按行提取，并拼回被换行打断的长 URI
             AddCodeBlockUris(inner, results);
+            foreach (Match cm in CodeBlockRegex.Matches(inner))
+            {
+                var codeText = WebUtility.HtmlDecode(HtmlTagRegex.Replace(HtmlBreakRegex.Replace(cm.Groups[1].Value, "\n"), ""));
+                if (string.IsNullOrWhiteSpace(codeText) || codeText.Contains("://", StringComparison.Ordinal)) continue;
+                foreach (var line in NodeParser.SplitNodeLines(codeText))
+                {
+                    if (line.Length > 12) results.Add(line);
+                }
+            }
 
             // 2) 正常清洗正文并调用 NodeParser.SplitNodeLines (覆盖 URI / 整块 Base64 / Clash YAML / sing-box JSON)
-            var normalized = HtmlBreakRegex.Replace(inner, "\n");
+            var withoutCode = CodeBlockRegex.Replace(inner, "\n");
+            var normalized = HtmlBreakRegex.Replace(withoutCode, "\n");
             var plain = WebUtility.HtmlDecode(HtmlTagRegex.Replace(normalized, ""));
             if (plain.Length == 0) continue;
 
@@ -711,7 +726,11 @@ internal static class TelegramCollector
             if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x00) return false; // 2001::/32 Teredo
             if (b[0] == 0x01 && b[1] == 0x00 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0)
                 return false; // 100::/64 discard
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x10) return false; // 2001:10::/28 ORCHID
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x10) return false; // 2001:10::/28 ORCHID
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x20) return false; // 2001:20::/28 ORCHIDv2
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x02 && b[4] == 0 && b[5] == 0) return false; // 2001:2::/48 benchmarking
+            if (b[0] == 0x3f && b[1] == 0xff && (b[2] & 0xf0) == 0x00) return false; // 3fff::/20 doc
+            if (b[0] == 0x5f && b[1] == 0x00) return false; // 5f00::/16 SRv6
             return true;
         }
         return false;
@@ -980,6 +999,10 @@ internal static class TelegramCollector
                         catch (Exception) when (attempt == 0)
                         {
                             await Task.Delay(500, ct);
+                        }
+                        catch (Exception)
+                        {
+                            break;
                         }
                     }
 
@@ -1301,7 +1324,7 @@ internal static class TelegramCollector
         // 1) SSRF / IP 校验
         Assert(IsPublicIpAddress(IPAddress.Parse("1.1.1.1")), "1.1.1.1 should be public");
         Assert(IsPublicIpAddress(IPAddress.Parse("2606:4700:4700::1111")), "CF v6 should be public");
-        foreach (var badIp in new[] { "127.0.0.1", "10.0.0.5", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "::1", "fe80::1", "fc00::1", "::ffff:127.0.0.1", "::127.0.0.1", "64:ff9b::127.0.0.1", "2002:7f00:1::", "2001::1", "100::1", "2001:10::1" })
+        foreach (var badIp in new[] { "127.0.0.1", "10.0.0.5", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "::1", "fe80::1", "fc00::1", "::ffff:127.0.0.1", "::127.0.0.1", "64:ff9b::127.0.0.1", "2002:7f00:1::", "2001::1", "100::1", "2001:10::1", "2001:11::1", "2001:1f::1", "2001:20::1", "2001:2::1", "3fff::1", "5f00::1" })
             Assert(!IsPublicIpAddress(IPAddress.Parse(badIp)), $"{badIp} must be blocked");
 
         Assert(IsAllowedTgSubUrl("https://example.org/api/v1/client/subscribe?token=abc"), "valid sub URL should pass");
@@ -1366,6 +1389,31 @@ internal static class TelegramCollector
         Assert(wrapped.Any(x => x.Contains("198.51.100.3:443", StringComparison.Ordinal)), "wrapped pre URI missing");
         Assert(!wrapped.Any(x => x.Trim() == "vless://33333333-3333-3333-3333-333333333333@"), "truncated URI leaked");
         Assert(NodeParser.SplitNodeLines("vless://33333333-3333-3333-3333-333333333333@").Count == 0, "truncated URI should be dropped");
+
+        var splitQueryHtml = """
+            <div class="tgme_widget_message_text"><pre>vless://77777777-7777-7777-7777-777777777777@198.51.100.9:443?security=tls&sni=example.co
+            m&type=ws&path=%2Fws#splitquery</pre></div>
+            """;
+        var splitQuery = ExtractMessageNodes(splitQueryHtml);
+        Assert(splitQuery.Any(x => x.Contains("sni=example.com&type=ws&path=%2Fws#splitquery", StringComparison.Ordinal)), "split query URI not joined");
+        Assert(splitQuery.Count(x => x.Contains("198.51.100.9:443", StringComparison.Ordinal)) == 1, "split query produced duplicate/truncated URI");
+
+        var splitPbkHtml = """
+            <div class="tgme_widget_message_text"><pre>vless://88888888-8888-8888-8888-888888888888@198.51.100.10:443?security=reality&pbk=ABCDEFG
+            HIJKLMNOP&sid=abcd&type=tcp#splitpbk</pre></div>
+            """;
+        var splitPbk = ExtractMessageNodes(splitPbkHtml);
+        Assert(splitPbk.Any(x => x.Contains("pbk=ABCDEFGHIJKLMNOP&sid=abcd&type=tcp#splitpbk", StringComparison.Ordinal)), "split pbk URI not joined");
+        Assert(splitPbk.Count(x => x.Contains("198.51.100.10:443", StringComparison.Ordinal)) == 1, "split pbk produced duplicate/truncated URI");
+
+        var twoOnLine = NodeParser.SplitNodeLines("vless://11111111-1111-1111-1111-111111111111@198.51.100.1:443#a vless://22222222-2222-2222-2222-222222222222@198.51.100.2:443#b");
+        Assert(twoOnLine.Count == 2 && twoOnLine.All(x => !x.Contains(' ')), "same-line URIs should split");
+        var trailing = NodeParser.SplitNodeLines("vless://11111111-1111-1111-1111-111111111111@198.51.100.1:443#a extra words");
+        Assert(trailing.Count == 1 && trailing[0] == "vless://11111111-1111-1111-1111-111111111111@198.51.100.1:443#a", "trailing text should be trimmed");
+        var oneLinePreHtml = """<div class="tgme_widget_message_text"><pre>vless://11111111-1111-1111-1111-111111111111@198.51.100.1:443#a vless://22222222-2222-2222-2222-222222222222@198.51.100.2:443#b</pre></div>""";
+        var oneLinePre = ExtractMessageNodes(oneLinePreHtml);
+        Assert(oneLinePre.Count(x => x.Contains("198.51.100.1:443", StringComparison.Ordinal)) == 1 && oneLinePre.Count(x => x.Contains("198.51.100.2:443", StringComparison.Ordinal)) == 1, "one-line pre URIs should not merge");
+        Assert(!oneLinePre.Any(x => x.Contains("198.51.100.1:443", StringComparison.Ordinal) && x.Contains("vless://2222", StringComparison.Ordinal)), "one-line pre merged garbage");
 
         // 3c) 换行 Base64 订阅可解码
         var b64Text = Convert.ToBase64String(Encoding.UTF8.GetBytes("vless://11111111-1111-1111-1111-111111111111@198.51.100.1:443#a"));
@@ -1462,7 +1510,10 @@ internal static class TelegramCollector
         var (act2, tri2) = SelectRoundTargets(cooldownCh, 10000);
         Assert(!act2.Contains("zero_epoch") && !tri2.Contains("zero_epoch"), "cooldown with epoch 0 must not be ready");
         Assert(!GitHubAnalyzer.IsBotCommit(new GitHubCommit { Commit = new CommitDetail { Author = new GitAuthor { Name = "faction" }, Message = "update" }, Author = new GitHubUser { Login = "faction" } }), "human with action substring misclassified as bot");
+        Assert(!GitHubAnalyzer.IsBotCommit(new GitHubCommit { Commit = new CommitDetail { Author = new GitAuthor { Name = "Cronin" }, Message = "update" }, Author = new GitHubUser { Login = "cronin" } }), "human cronin misclassified as bot");
+        Assert(!GitHubAnalyzer.IsBotCommit(new GitHubCommit { Commit = new CommitDetail { Author = new GitAuthor { Name = "alice" }, Message = "fix cron job" }, Author = new GitHubUser { Login = "alice" } }), "human cron message misclassified as bot");
         Assert(GitHubAnalyzer.IsBotCommit(new GitHubCommit { Commit = new CommitDetail { Author = new GitAuthor { Name = "github-actions[bot]" }, Message = "update" }, Author = new GitHubUser { Login = "github-actions[bot]" } }), "github-actions bot not detected");
+        Assert(GitHubAnalyzer.IsBotCommit(new GitHubCommit { Commit = new CommitDetail { Author = new GitAuthor { Name = "dependabot[bot]" }, Message = "bump" }, Author = new GitHubUser { Login = "dependabot[bot]" } }), "dependabot bot not detected");
 
         // 3h) 损坏状态/特征库可恢复，原子写无残留 tmp
         var tempDir = Path.Combine(Path.GetTempPath(), $"collector_selftest_{Guid.NewGuid():N}");
@@ -1488,6 +1539,24 @@ internal static class TelegramCollector
         finally
         {
             try { Directory.Delete(tempDir, true); } catch { }
+        }
+
+        var partialDir = Path.Combine(Path.GetTempPath(), $"collector_state_selftest_{Guid.NewGuid():N}");
+        try
+        {
+            Directory.CreateDirectory(partialDir);
+            var partialJson = """{"Settings":{"RepoCount":10,"InactiveDays":7,"AnalysisConcurrency":1,"SkipSearched":false,"SkipFavorites":false,"SearchHistoryDays":1,"DownloadMirror":""},"Current":{"GeneratedAt":"2026-01-01T00:00:00Z","Repositories":[{"FullName":"a/b","Links":null}],"Subscriptions":null},"Favorites":[],"History":[]}""";
+            File.WriteAllText(Path.Combine(partialDir, "collector_state.json"), partialJson);
+            var partialStore = new CollectorStateStore(partialDir, new DiscoverySettings());
+            partialStore.FinishRun(
+                new DiscoverySnapshot(DateTimeOffset.UtcNow, [new RepoInfo { FullName = "c/d", Links = new() }], ["https://example.org/sub"]),
+                new RunHistory(DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, true, 1, null, []),
+                null, merge: true);
+            Assert(partialStore.State.Current is not null && partialStore.State.Current.Repositories.Any(r => r.FullName == "c/d"), "merge with partial state failed");
+        }
+        finally
+        {
+            try { Directory.Delete(partialDir, true); } catch { }
         }
 
         // 4) 分级缓存 + 轮换限额

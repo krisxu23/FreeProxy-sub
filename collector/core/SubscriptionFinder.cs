@@ -30,6 +30,20 @@ public static partial class SubscriptionFinder
     private static int _contentCacheEntries;
     private static long _contentCacheBytes;
 
+    public static bool TryTakeCachedContent(
+        System.Collections.Concurrent.ConcurrentDictionary<string, string> cache, string url, out string content)
+    {
+        if (cache.TryRemove(url, out var removed))
+        {
+            content = removed;
+            Interlocked.Decrement(ref _contentCacheEntries);
+            Interlocked.Add(ref _contentCacheBytes, -(long)removed.Length * 2);
+            return true;
+        }
+        content = "";
+        return false;
+    }
+
     public static async Task<List<SubscriptionLink>> FindLinksAsync(
         GitHubService github, string fullName, CancellationToken ct = default,
         Action<string>? log = null, string branch = "main", FeatureLibrary? library = null,

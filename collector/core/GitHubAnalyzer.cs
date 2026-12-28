@@ -64,10 +64,10 @@ public static class GitHubAnalyzer
         var name = (c.Commit?.Author?.Name ?? "").ToLowerInvariant();
         var login = (c.Author?.Login ?? "").ToLowerInvariant();
         var msg = (c.Commit?.Message ?? "").ToLowerInvariant();
-        var botKeys = new[] { "github-actions", "[bot]", "actions-user", "dependabot", "renovate", "cron" };
+        var botKeys = new[] { "github-actions", "[bot]", "actions-user", "dependabot", "renovate" };
         if (botKeys.Any(k => name.Contains(k) || login.Contains(k))) return true;
         if (name == "github-actions[bot]" || login.EndsWith("[bot]", StringComparison.Ordinal)) return true;
-        if (msg.Contains("cron") || msg.Contains("github actions")) return true;
+        if (msg.Contains("github actions", StringComparison.Ordinal) || msg.Contains("scheduled workflow", StringComparison.Ordinal)) return true;
         return false;
     }
 

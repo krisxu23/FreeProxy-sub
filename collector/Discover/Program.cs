@@ -103,6 +103,8 @@ internal static class Program
         Console.WriteLine($"[{DateTimeOffset.UtcNow:yyyy-MM-dd HH:mm:ss}] {message}");
     }
 
+    private static string TempPath(string path) => $"{path}.{Guid.NewGuid():N}.tmp";
+
     private static async Task<int> Main(string[] args)
     {
         try
@@ -391,11 +393,19 @@ internal static class Program
             .Where(kv => Math.Max(kv.Value.LastOkEpoch, kv.Value.LastFailEpoch) >= cutoff)
             .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
 
-        var tmpGz = registryGzPath + ".tmp";
-        using (var fs = new FileStream(tmpGz, FileMode.Create, FileAccess.Write, FileShare.None))
-        using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
-            JsonSerializer.Serialize(gz, reg, CompactJson);
-        File.Move(tmpGz, registryGzPath, overwrite: true);
+        var tmpGz = TempPath(registryGzPath);
+        try
+        {
+            using (var fs = new FileStream(tmpGz, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
+                JsonSerializer.Serialize(gz, reg, CompactJson);
+            File.Move(tmpGz, registryGzPath, overwrite: true);
+        }
+        catch
+        {
+            try { if (File.Exists(tmpGz)) File.Delete(tmpGz); } catch { }
+            throw;
+        }
 
         // 在仓库 state/ 仅保留轻量化失败冷却表（不含 ETag），方便向后兼容。
         try
@@ -467,24 +477,32 @@ internal static class Program
                 }
             }
         }
-        var tmp = path + ".tmp";
-        using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-        using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
-        using (var bw = new BinaryWriter(gz, Encoding.UTF8))
+        var tmp = TempPath(path);
+        try
         {
-            bw.Write(CacheMagic);
-            bw.Write(2);
-            bw.Write(stringTable.Count);
-            foreach (var s in stringTable) bw.Write(s);
-            bw.Write(items.Length);
-            foreach (var (url, lines) in items)
+            using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
+            using (var bw = new BinaryWriter(gz, Encoding.UTF8))
             {
-                bw.Write(url);
-                bw.Write(lines.Count);
-                foreach (var line in lines) bw.Write(stringIds[line]);
+                bw.Write(CacheMagic);
+                bw.Write(2);
+                bw.Write(stringTable.Count);
+                foreach (var s in stringTable) bw.Write(s);
+                bw.Write(items.Length);
+                foreach (var (url, lines) in items)
+                {
+                    bw.Write(url);
+                    bw.Write(lines.Count);
+                    foreach (var line in lines) bw.Write(stringIds[line]);
+                }
             }
+            File.Move(tmp, path, overwrite: true);
         }
-        File.Move(tmp, path, overwrite: true);
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            throw;
+        }
     }
 
     private static HashSet<NodeKey> LoadSeenKeys(string path)
@@ -516,30 +534,48 @@ internal static class Program
 
     private static async Task SaveSeenKeysAsync(string path, List<UniqueEntry> ordered)
     {
-        var tmp = path + ".tmp";
-        await using var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None);
-        await using var gz = new GZipStream(fs, CompressionLevel.Fastest);
-        var buf = new byte[16];
-        foreach (var e in ordered)
+        var tmp = TempPath(path);
+        try
         {
-            BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(0, 8), e.Key.Hi);
-            BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(8, 8), e.Key.Lo);
-            await gz.WriteAsync(buf);
+            await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+            await using (var gz = new GZipStream(fs, CompressionLevel.Fastest))
+            {
+                var buf = new byte[16];
+                foreach (var e in ordered)
+                {
+                    BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(0, 8), e.Key.Hi);
+                    BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(8, 8), e.Key.Lo);
+                    await gz.WriteAsync(buf);
+                }
+            }
+            File.Move(tmp, path, overwrite: true);
         }
-        File.Move(tmp, path, overwrite: true);
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            throw;
+        }
     }
 
     private static async Task WriteGzipLinesAsync(string path, IEnumerable<string> lines)
     {
-        var tmp = path + ".tmp";
-        await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-        await using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
-        await using (var sw = new StreamWriter(gz, new UTF8Encoding(false)))
+        var tmp = TempPath(path);
+        try
         {
-            foreach (var line in lines)
-                await sw.WriteLineAsync(line);
+            await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+            await using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
+            await using (var sw = new StreamWriter(gz, new UTF8Encoding(false)))
+            {
+                foreach (var line in lines)
+                    await sw.WriteLineAsync(line);
+            }
+            File.Move(tmp, path, overwrite: true);
         }
-        File.Move(tmp, path, overwrite: true);
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            throw;
+        }
     }
 
     private static readonly string[] MetaSkipExtensions =
@@ -702,7 +738,7 @@ internal static class Program
                 List<string>? lines = null;
                 string? etag = null;
                 string? lastMod = null;
-                if (contentCache.TryRemove(url, out var cachedContent))
+                if (SubscriptionFinder.TryTakeCachedContent(contentCache, url, out var cachedContent))
                 {
                     Interlocked.Increment(ref memCacheHits);
                     lines = NodeParser.SplitNodeLines(cachedContent);
