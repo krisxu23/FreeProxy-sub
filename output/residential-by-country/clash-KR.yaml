@@ -72,13 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇱 阿尔巴尼亚 (Albania) 01 ⚡74.3M R46
-  server: 130.49.189.158
-  port: 43558
+- name: 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.0M ⚠TLS
+  server: 203.231.242.24
+  port: 38443
   udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: PL4ahSoLNqrJ8mQZ1uKFLG8o8W4TcYDUIW0gldp9Grs=
+  type: hysteria2
+  password: nOHezw6rOD0TP_oLHsSJaw
+  sni: www.bing.com
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -112,6 +113,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -123,6 +126,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -133,7 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇱 阿尔巴尼亚 (Albania) 01 ⚡74.3M R46
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -158,6 +162,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -187,6 +192,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -210,6 +216,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -229,11 +236,35 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.0M ⚠TLS
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.0M ⚠TLS
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇱 阿尔巴尼亚 (Albania) 01 ⚡74.3M R46
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +278,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇱 阿尔巴尼亚 (Albania) 01 ⚡74.3M R46
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡63.0M ⚠TLS
 rule-providers:
   private:
     type: http

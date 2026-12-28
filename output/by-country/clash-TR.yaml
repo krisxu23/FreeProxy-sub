@@ -72,34 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡49.4M
-  server: 104.18.40.199
-  port: 443
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡116.9M
+  server: 77.92.151.89
+  port: 1080
   udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
-- name: 🌐 其他地区 (Other) 02 ⚡49.4M
-  server: 104.18.40.199
-  port: 443
-  udp: true
-  type: vless
-  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
-  tls: true
-  servername: xx.jimobenpao.com
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: xx.jimobenpao.com
+  type: ss
+  cipher: aes-128-gcm
+  password: tqz_vt9U9nn_JFS-0gxHkWiF7WWxoB3H
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -154,8 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡49.4M
-  - 🌐 其他地区 (Other) 02 ⚡49.4M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡116.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,8 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡49.4M
-  - 🌐 其他地区 (Other) 02 ⚡49.4M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡116.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -270,8 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡49.4M
-  - 🌐 其他地区 (Other) 02 ⚡49.4M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡116.9M
 rule-providers:
   private:
     type: http
