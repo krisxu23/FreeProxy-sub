@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, CheckCircle2, Cloud, Copy, ExternalLink, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
+import { copyText } from '../lib/clipboard'
 import { CLIENT_GUIDES, REPO_LINKS, RESIDENTIAL_SIGNALS } from '../lib/constants'
 import { SpotlightCard } from './SpotlightCard'
 
@@ -10,7 +11,8 @@ export function GuideView() {
   const [copied, setCopied] = useState(false)
 
   const copyDeploy = async () => {
-    await navigator.clipboard.writeText(DEPLOY_SNIPPET)
+    const ok = await copyText(DEPLOY_SNIPPET)
+    if (!ok) return
     setCopied(true)
     toast.success('已复制 Cloudflare Pages 构建参数')
     setTimeout(() => setCopied(false), 1600)

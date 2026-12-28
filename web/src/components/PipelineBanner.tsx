@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Copy, Cpu, Globe2, ShieldCheck, Sparkles, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { copyText } from '../lib/clipboard'
 import { buildSubUrl, formatRelativeTime } from '../lib/constants'
 import type { LinkMode, SummaryData, ViewId } from '../types'
 import { AnimatedNumber } from './AnimatedNumber'
@@ -19,7 +20,12 @@ export function PipelineBanner({ data, linkMode, onNavigate, onOpenCommand }: Pi
 
   const copyMaster = async () => {
     const url = buildSubUrl('all', null, 'yaml', linkMode)
-    await navigator.clipboard.writeText(url)
+    if (!url) {
+      toast.error('订阅链接暂不可用，请稍后重试')
+      return
+    }
+    const ok = await copyText(url)
+    if (!ok) return
     setCopied(true)
     toast.success('已复制全量总订阅 (Clash YAML)', { description: url })
     setTimeout(() => setCopied(false), 1800)
@@ -31,9 +37,15 @@ export function PipelineBanner({ data, linkMode, onNavigate, onOpenCommand }: Pi
         {/* Left: live headline + actions */}
         <div className="xl:col-span-7 space-y-4">
           <div className="inline-flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--ok)]/30 bg-[var(--ok-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--ok)]">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                data.degraded
+                  ? 'border-[var(--warn)]/30 bg-[var(--warn-soft)] text-[var(--warn)]'
+                  : 'border-[var(--ok)]/30 bg-[var(--ok-soft)] text-[var(--ok)]'
+              }`}
+            >
               <span className="beacon-dot" />
-              全链路在线 · 自动测活
+              {data.degraded ? '部分源降级 · 自动测活' : '全链路在线 · 自动测活'}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-mono text-[var(--fg-subtle)]">
               更新于 {formatRelativeTime(data.updatedAt)}
@@ -48,7 +60,7 @@ export function PipelineBanner({ data, linkMode, onNavigate, onOpenCommand }: Pi
               <span className="text-[var(--fg)]">个真隧道存活节点</span>
             </h2>
             <p className="text-xs sm:text-sm text-[var(--fg-muted)] max-w-xl leading-relaxed">
-              单仓融合 <span className="font-mono text-[var(--fg)]">ProxyNodeHub</span> 广域发现、
+              单仓融合 <span className="font-mono text-[var(--fg)]">采集器</span> 广域发现、
               <span className="font-mono text-[var(--fg)]">airport/</span> 自动注册与{' '}
               <span className="font-mono text-[var(--fg)]">Concord v0.1.1+3</span> 全协议真测，
               覆盖 <span className="font-semibold text-[var(--fg)]">{data.tables.country.length}</span> 个地区，
@@ -101,7 +113,7 @@ export function PipelineBanner({ data, linkMode, onNavigate, onOpenCommand }: Pi
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2">
                   <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--fg-muted)]">
                     <Globe2 className="h-3.5 w-3.5 text-[var(--cyan)]" />
-                    <span className="truncate">ProxyNodeHub</span>
+                    <span className="truncate">采集器原始池</span>
                   </div>
                   <div className="mt-1 font-mono text-xs font-semibold tabular-nums">
                     {pnh.rawCount.toLocaleString()} 条

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Lock, Loader2, Moon, RefreshCw, Search, Sun, Unlock } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
 import { CommandPalette } from './components/CommandPalette'
@@ -40,15 +40,20 @@ export default function App() {
     nodes: string[]
     error: string | null
   } | null>(null)
+  const dataRef = useRef<SummaryData | null>(null)
+  const previewReqRef = useRef(0)
 
   const load = async () => {
     setLoading(true)
     setError(null)
     try {
       const res = await fetchSummary()
+      dataRef.current = res
       setData(res)
     } catch (err) {
-      setError(String(err))
+      const msg = String(err)
+      setError(msg)
+      if (dataRef.current) toast.error('刷新失败', { description: msg })
     } finally {
       setLoading(false)
     }
@@ -61,6 +66,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (!dataRef.current) return
         e.preventDefault()
         setCmdOpen((v) => !v)
       }
@@ -73,7 +79,11 @@ export default function App() {
     const next = !dark
     setDark(next)
     document.documentElement.classList.toggle('dark', next)
-    localStorage.setItem('subhub-theme', next ? 'dark' : 'light')
+    try {
+      localStorage.setItem('subhub-theme', next ? 'dark' : 'light')
+    } catch {
+      // ignore storage errors
+    }
   }
 
   const handleNavigate = (nextView: ViewId, nextSubTab?: string) => {
@@ -84,13 +94,21 @@ export default function App() {
   }
 
   const openPreview = async (title: string, yamlPath: string) => {
+    const reqId = ++previewReqRef.current
     setPreviewState({ title, file: yamlPath, loading: true, nodes: [], error: null })
     try {
       const nodes = await fetchPreview(yamlPath)
+      if (reqId !== previewReqRef.current) return
       setPreviewState({ title, file: yamlPath, loading: false, nodes, error: null })
     } catch (err) {
+      if (reqId !== previewReqRef.current) return
       setPreviewState({ title, file: yamlPath, loading: false, nodes: [], error: String(err) })
     }
+  }
+
+  const closePreview = () => {
+    previewReqRef.current += 1
+    setPreviewState(null)
   }
 
   const meta = VIEW_TITLES[view]
@@ -247,6 +265,15 @@ export default function App() {
             </div>
           ) : data ? (
             <>
+              {data.degraded && (
+                <div className="mb-4 rounded-xl border border-[var(--warn)]/40 bg-[var(--warn-soft)] px-4 py-3 text-xs text-[var(--warn)]">
+                  {data.readmeOk === false
+                    ? 'README 数据拉取失败，节点统计与地区订阅表暂不可用；以下仅展示源健康与机场池数据。'
+                    : data.healthOk === false
+                      ? '上游源健康数据拉取失败，源健康统计暂不可用。'
+                      : '部分上游数据源拉取失败，页面数据可能不完整。'}
+                </div>
+              )}
               {view === 'overview' && (
                 <OverviewView
                   data={data}
@@ -305,7 +332,7 @@ export default function App() {
           loading={previewState.loading}
           nodes={previewState.nodes}
           error={previewState.error}
-          onClose={() => setPreviewState(null)}
+          onClose={closePreview}
         />
       )}
     </div>

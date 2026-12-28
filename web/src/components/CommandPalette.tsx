@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, Copy, Globe2, Home, LayoutDashboard, Layers, Moon, Plane, Search, Server, Sun } from 'lucide-react'
 import { toast } from 'sonner'
+import { copyText } from '../lib/clipboard'
 import { buildSubUrl } from '../lib/constants'
 import type { LinkMode, RegionRow, SummaryData, ViewId } from '../types'
 
@@ -46,7 +47,12 @@ export function CommandPalette({
 
   const copySub = async (label: string, cat: 'all' | 'residential' | 'airport' | 'country', row: RegionRow | null) => {
     const url = buildSubUrl(cat, row, 'yaml', linkMode)
-    await navigator.clipboard.writeText(url)
+    if (!url) {
+      toast.error('订阅链接暂不可用，请稍后重试')
+      return
+    }
+    const ok = await copyText(url)
+    if (!ok) return
     toast.success(`已复制「${label}」YAML`, { description: url })
     onClose()
   }
@@ -59,13 +65,19 @@ export function CommandPalette({
       { id: 'nav-guide', group: '快速跳转', label: '使用与判定规则', meta: '页面', icon: BookOpen, action: () => { onNavigate('guide'); onClose() } },
       { id: 'toggle-theme', group: '快速跳转', label: dark ? '切换浅色模式' : '切换深色模式', meta: '外观', icon: dark ? Sun : Moon, action: () => { onToggleTheme(); onClose() } },
     ]
+    const resAll = data.tables.residential.find((r) => r.code === 'ALL') || null
+    const airAll = data.tables.airport.find((r) => r.code === 'ALL') || null
     const quickSubs: CommandItem[] = [
       { id: 'copy-all', group: '一键复制订阅', label: '🚀 全部测活节点总池 (Clash)', meta: `${data.totals.nodes} 节点`, icon: Copy, action: () => copySub('全部节点总池', 'all', null) },
-      { id: 'copy-res', group: '一键复制订阅', label: '🏠 全部家宽合计 (Clash)', meta: `${data.totals.residential} 节点`, icon: Home, action: () => copySub('全部家宽合计', 'residential', data.tables.residential.find((r) => r.code === 'ALL') || null) },
-      { id: 'copy-air', group: '一键复制订阅', label: '🛫 全部机场合计 (Clash)', meta: `${data.totals.airport} 节点`, icon: Plane, action: () => copySub('全部机场合计', 'airport', data.tables.airport.find((r) => r.code === 'ALL') || null) },
+      ...(resAll && buildSubUrl('residential', resAll, 'yaml', linkMode)
+        ? [{ id: 'copy-res', group: '一键复制订阅', label: '🏠 全部家宽合计 (Clash)', meta: `${data.totals.residential} 节点`, icon: Home, action: () => copySub('全部家宽合计', 'residential', resAll) }]
+        : []),
+      ...(airAll && buildSubUrl('airport', airAll, 'yaml', linkMode)
+        ? [{ id: 'copy-air', group: '一键复制订阅', label: '🛫 全部机场合计 (Clash)', meta: `${data.totals.airport} 节点`, icon: Plane, action: () => copySub('全部机场合计', 'airport', airAll) }]
+        : []),
     ]
     const resRows: CommandItem[] = data.tables.residential
-      .filter((r) => r.code !== 'ALL')
+      .filter((r) => r.code !== 'ALL' && buildSubUrl('residential', r, 'yaml', linkMode))
       .map((r) => ({
         id: `res-${r.code}`,
         group: '家宽地区订阅',
@@ -74,14 +86,16 @@ export function CommandPalette({
         icon: Home,
         action: () => copySub(`${r.flag} ${r.label} 家宽`, 'residential', r),
       }))
-    const ctyRows: CommandItem[] = data.tables.country.map((r) => ({
-      id: `cty-${r.code}`,
-      group: '全部国家订阅',
-      label: `${r.flag} ${r.label}`,
-      meta: `${r.code} · ${r.count} 节点`,
-      icon: Globe2,
-      action: () => copySub(`${r.flag} ${r.label}`, 'country', r),
-    }))
+    const ctyRows: CommandItem[] = data.tables.country
+      .filter((r) => buildSubUrl('country', r, 'yaml', linkMode))
+      .map((r) => ({
+        id: `cty-${r.code}`,
+        group: '全部国家订阅',
+        label: `${r.flag} ${r.label}`,
+        meta: `${r.code} · ${r.count} 节点`,
+        icon: Globe2,
+        action: () => copySub(`${r.flag} ${r.label}`, 'country', r),
+      }))
     return [...navs, ...quickSubs, ...resRows, ...ctyRows]
   }, [data, dark, linkMode])
 

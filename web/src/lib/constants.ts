@@ -44,14 +44,13 @@ export function buildSubUrl(
   } else if (row) {
     outputFile = format === 'yaml' ? row.yamlPath : row.txtPath
     if (row.code === 'ALL') {
-      gatewayPath =
-        category === 'residential'
-          ? format === 'yaml'
-            ? '/sub/res.yaml'
-            : '/sub/res.txt'
-          : format === 'yaml'
-            ? '/sub/airport.yaml'
-            : '/sub/airport.txt'
+      if (category === 'residential') {
+        gatewayPath = format === 'yaml' ? '/sub/res.yaml' : '/sub/res.txt'
+      } else if (category === 'airport') {
+        gatewayPath = format === 'yaml' ? '/sub/airport.yaml' : '/sub/airport.txt'
+      } else {
+        gatewayPath = `/sub/country/${row.code}.${format}`
+      }
     } else if (category === 'residential') {
       gatewayPath = `/sub/res/${row.code}.${format}`
     } else if (category === 'airport') {
@@ -60,6 +59,8 @@ export function buildSubUrl(
       gatewayPath = `/sub/country/${row.code}.${format}`
     }
   }
+
+  if (!outputFile || !gatewayPath) return ''
 
   if (mode === 'gateway') {
     const k = (subKey !== undefined ? subKey : getStoredSubKey()).trim()
@@ -85,8 +86,8 @@ export function formatRelativeTime(iso: string | null | undefined): string {
 }
 
 export const RESIDENTIAL_SIGNALS = [
-  { step: '01', title: '10 分片并发全流程', desc: '10 台 Runner 并行完成 Concord (Rust) 256 批测活、全量无盲区 IPPure 复核与独占网卡 30 MB 实测速（整轮约 15 分钟）。' },
-  { step: '02', title: '轻量汇总与家宽多源重试', desc: '无 Top N 截断，普通 3.5s / 家宽 6.0s 多源重试（merge 阶段仅做去重、链式复测、AI 解锁与导出）。' },
+  { step: '01', title: '14 分片并发全流程', desc: '14 台 Runner 并行完成 Concord (Rust) 256 批测活、全量无盲区 IPPure 复核与独占网卡 30 MB 实测速（整轮约 15 分钟）。' },
+  { step: '02', title: '轻量汇总与家宽多源重试', desc: '无 Top N 截断，普通 3.5s / 家宽 6.0s 多源重试（merge 阶段执行回填、链式复测、IPPure 复核、全量测速、AI 解锁与导出）。' },
   { step: '03', title: 'IPPure 主权威复核', desc: '经代理调用 my.ippure.com/v1/info（最多 3 次重试），以 countryCode / isResidential / isBroadcast / fraudScore 为准。' },
   { step: '04', title: '分池严筛门槛', desc: '普通/机场 ≥20 Mbps、≤800ms、fraud<70 且禁 ⚠TLS；稀缺家宽 ≥0.5 Mbps、≤2000ms、fraud<90（防 MITM 的 ⚠TLS 后排）。' },
   { step: '05', title: '离线与风险兜底', desc: '仅在 IPPure 连续 3 次失败时，回退本地 MaxMind GeoLite2（Country/ASN.mmdb）与 Scamalytics 风险分。' },

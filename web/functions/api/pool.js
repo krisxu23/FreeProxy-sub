@@ -1,16 +1,9 @@
-import { fetchAirportPoolText, getOwner, isAuthorized, jsonResponse, maskUrl, readNonEmptyLines } from '../_shared.js'
-
-const FILE_MAP = {
-  valid: 'valid-domains.txt',
-  domains: 'domains.txt',
-  blocked: 'blocked-domains.txt',
-  subscribes: 'subscribes.txt',
-}
+import { fetchAirportPoolText, getOwner, getPoolFileName, isAuthorized, jsonResponse, maskUrl, readNonEmptyLines } from '../_shared.js'
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url)
   const tab = url.searchParams.get('tab') || 'valid'
-  const fileName = FILE_MAP[tab]
+  const fileName = getPoolFileName(tab)
   if (!fileName) return jsonResponse({ error: 'Invalid tab' }, 400, 10)
 
   const owner = getOwner(env)

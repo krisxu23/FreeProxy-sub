@@ -8,15 +8,20 @@ interface AnimatedNumberProps {
 
 export function AnimatedNumber({ value, duration = 680, format = (n) => Math.round(n).toLocaleString() }: AnimatedNumberProps) {
   const [display, setDisplay] = useState(value)
-  const prevRef = useRef(0)
+  const currentRef = useRef(value)
 
   useEffect(() => {
-    const startVal = prevRef.current
+    const startVal = currentRef.current
     if (startVal === value) return
+    if (duration <= 0) {
+      currentRef.current = value
+      setDisplay(value)
+      return
+    }
     const prefersReduced =
       typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (prefersReduced) {
-      prevRef.current = value
+      currentRef.current = value
       setDisplay(value)
       return
     }
@@ -26,11 +31,12 @@ export function AnimatedNumber({ value, duration = 680, format = (n) => Math.rou
       const progress = Math.min((now - start) / duration, 1)
       const eased = 1 - Math.pow(1 - progress, 3)
       const next = startVal + (value - startVal) * eased
+      currentRef.current = next
       setDisplay(next)
       if (progress < 1) {
         raf = requestAnimationFrame(tick)
       } else {
-        prevRef.current = value
+        currentRef.current = value
       }
     }
     raf = requestAnimationFrame(tick)

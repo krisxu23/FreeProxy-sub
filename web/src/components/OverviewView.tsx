@@ -23,6 +23,7 @@ import {
   YAxis,
 } from 'recharts'
 import { toast } from 'sonner'
+import { copyText } from '../lib/clipboard'
 import { buildSubUrl, formatRelativeTime, REPO_LINKS } from '../lib/constants'
 import type { LinkMode, SummaryData, ViewId } from '../types'
 import { KpiCard } from './KpiCard'
@@ -83,7 +84,12 @@ export function OverviewView({
 
   const copyQuick = async (item: (typeof quickItems)[number]) => {
     const url = getUrl(item)
-    await navigator.clipboard.writeText(url)
+    if (!url) {
+      toast.error('订阅链接暂不可用，请稍后重试')
+      return
+    }
+    const ok = await copyText(url)
+    if (!ok) return
     setCopiedKey(item.label)
     toast.success(`已复制「${item.label}」`, { description: url })
     setTimeout(() => setCopiedKey((cur) => (cur === item.label ? null : cur)), 1600)
@@ -170,6 +176,7 @@ export function OverviewView({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {quickItems.map((item) => {
             const isCopied = copiedKey === item.label
+            const url = getUrl(item)
             return (
               <div
                 key={item.label}
@@ -183,7 +190,8 @@ export function OverviewView({
                 <button
                   type="button"
                   onClick={() => copyQuick(item)}
-                  className="flex-1 min-w-0 text-left pl-1.5 cursor-pointer"
+                  disabled={!url}
+                  className="flex-1 min-w-0 text-left pl-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <div className="text-sm font-semibold truncate">{item.label}</div>
                   <div className="text-[11px] font-mono text-[var(--fg-subtle)] tabular-nums mt-0.5">
@@ -193,17 +201,19 @@ export function OverviewView({
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
-                    onClick={() => onOpenQr(item.label, getUrl(item))}
+                    onClick={() => onOpenQr(item.label, url)}
+                    disabled={!url}
                     aria-label={`扫码 ${item.label}`}
-                    className="control-btn p-1.5 text-[var(--fg-subtle)] hover:text-[var(--fg)] hover:bg-[var(--surface-solid)] cursor-pointer"
+                    className="control-btn p-1.5 text-[var(--fg-subtle)] hover:text-[var(--fg)] hover:bg-[var(--surface-solid)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <QrCode className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => copyQuick(item)}
+                    disabled={!url}
                     aria-label={`复制 ${item.label}`}
-                    className={`control-btn p-1.5 cursor-pointer ${
+                    className={`control-btn p-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                       isCopied ? 'text-[var(--ok)] bg-[var(--ok-soft)]' : 'text-[var(--fg-subtle)] hover:text-[var(--cyan)] hover:bg-[var(--surface-solid)]'
                     }`}
                   >
@@ -335,7 +345,7 @@ export function OverviewView({
 
           <div className="space-y-2 border-t border-[var(--border)] pt-3">
             {[
-              { name: 'ProxyNodeHub', metric: `${pnh.rawCount.toLocaleString()} 条`, href: REPO_LINKS.pnh },
+              { name: '采集器原始池', metric: `${pnh.rawCount.toLocaleString()} 条`, href: REPO_LINKS.freesub },
               { name: 'airport/ 机场池', metric: `${aggregator.subscribes} 订阅`, href: REPO_LINKS.aggregator },
               { name: 'FreeProxy-sub', metric: `${totals.nodes.toLocaleString()} 存活`, href: REPO_LINKS.freesub },
             ].map((repo) => (

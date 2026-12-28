@@ -1,4 +1,16 @@
-import { fetchAirportPoolText, fetchUpstreamText, getOwner, jsonResponse, parseReadmeTables, rawGitHubUrl, readNonEmptyLines } from '../_shared.js'
+import {
+  computePnh,
+  fetchAirportPoolText,
+  fetchUpstreamText,
+  getOwner,
+  jsonResponse,
+  parseHealthPayload,
+  parseReadmeTables,
+  rawGitHubUrl,
+  readNonEmptyLines,
+} from '../_shared.js'
+
+const MAX_SOURCES = 140
 
 export async function onRequestGet({ env }) {
   const owner = getOwner(env)
@@ -12,31 +24,30 @@ export async function onRequestGet({ env }) {
   ])
 
   const val = (idx) => (settled[idx].status === 'fulfilled' ? settled[idx].value : '')
-  const degraded = settled.filter((r) => r.status === 'rejected').length > 0
   const readme = val(0)
-  let health = {}
-  try {
-    health = val(1) ? JSON.parse(val(1)) : {}
-  } catch {
-    health = {}
-  }
+  const readmeOk = Boolean(readme)
+  const { health, ok: healthOk } = parseHealthPayload(val(1))
+  const degraded = settled.filter((r) => r.status === 'rejected').length > 0 || !readmeOk || !healthOk
   const subsRaw = val(2)
   const validRaw = val(3)
   const domRaw = val(4)
   const blockedRaw = val(5)
 
-  const tables = parseReadmeTables(readme)
-  const totalMatch = readme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
-  const pnhSource = (health.sources || []).find((s) => (s.url || '').includes('ProxyNodeHub'))
-
-  if (!readme && !healthRawOk(settled[1])) {
+  if (!readmeOk && !healthOk) {
     return jsonResponse({ error: 'All core upstream sources failed' }, 502, 10, true)
   }
+
+  const tables = parseReadmeTables(readme)
+  const totalMatch = readme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
+  const sources = Array.isArray(health.sources) ? health.sources : []
+  const shownSources = sources.slice(0, MAX_SOURCES)
 
   return jsonResponse(
     {
       mode: 'cloudflare-pages',
       degraded,
+      readmeOk,
+      healthOk,
       updatedAt: health.timestamp_utc || null,
       totals: {
         nodes: totalMatch ? Number(totalMatch[1]) : 0,
@@ -53,20 +64,13 @@ export async function onRequestGet({ env }) {
         domains: readNonEmptyLines(domRaw).length,
         blocked: readNonEmptyLines(blockedRaw).length,
       },
-      pnh: {
-        rawCount: pnhSource?.raw_count || 0,
-        ok: Boolean(pnhSource?.ok ?? true),
-        elapsedMs: pnhSource?.elapsed_ms || 0,
-      },
+      pnh: computePnh(sources),
       tables,
-      sources: (health.sources || []).slice(0, 140),
+      sources: shownSources,
+      sourcesTruncated: sources.length > shownSources.length,
       keyProtected: Boolean((env?.SUB_KEY || '').trim()),
     },
     200,
     degraded ? 30 : 120,
   )
-}
-
-function healthRawOk(item) {
-  return item && item.status === 'fulfilled' && Boolean(item.value)
 }

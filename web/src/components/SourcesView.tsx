@@ -21,6 +21,8 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
   const [section, setSection] = useState<'aggregator' | 'health'>('aggregator')
   const [poolTab, setPoolTab] = useState<PoolTab>('valid')
   const [poolData, setPoolData] = useState<PoolResponse | null>(null)
+  const [poolError, setPoolError] = useState<string | null>(null)
+  const [reloadTick, setReloadTick] = useState(0)
   const [loading, setLoading] = useState(false)
   const [query, setQuery] = useState('')
   const [subKey, setSubKey] = useState(globalSubKey)
@@ -35,12 +37,14 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
     if (section !== 'aggregator') return
     let alive = true
     setLoading(true)
+    setPoolError(null)
+    setPoolData(null)
     fetchPool(poolTab, poolTab === 'subscribes' ? globalSubKey : '')
       .then((res) => {
         if (alive) setPoolData(res)
       })
-      .catch(() => {
-        if (alive) setPoolData({ tab: poolTab, total: 0, items: [], keyProtected: false })
+      .catch((err) => {
+        if (alive) setPoolError(String(err))
       })
       .finally(() => {
         if (alive) setLoading(false)
@@ -48,7 +52,7 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
     return () => {
       alive = false
     }
-  }, [poolTab, section, globalSubKey])
+  }, [poolTab, section, globalSubKey, reloadTick])
 
   const filteredPool = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -58,7 +62,7 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
   const sortedSources = useMemo(() => {
     const q = query.trim().toLowerCase()
     return [...(data.sources || [])]
-      .filter((s) => (!onlyFailed || !s.ok) && (!q || s.url.toLowerCase().includes(q) || (s.error || '').toLowerCase().includes(q)))
+      .filter((s) => (!onlyFailed || !s.ok) && (!q || (s.url || '').toLowerCase().includes(q) || (s.error || '').toLowerCase().includes(q)))
       .sort((a, b) => {
         if (sortBy === 'elapsed') return (b.elapsed_ms || 0) - (a.elapsed_ms || 0)
         if (sortBy === 'status') return Number(a.ok) - Number(b.ok)
@@ -68,6 +72,7 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
 
   const maxElapsed = useMemo(() => Math.max(500, ...(data.sources || []).map((s) => s.elapsed_ms || 0)), [data.sources])
   const poolMax = Math.max(1, data.aggregator.domains, data.aggregator.blocked, data.aggregator.subscribes, data.aggregator.validDomains)
+  const unlocked = poolData?.tab === 'subscribes' && poolData.keyProtected === false && Boolean(globalSubKey)
 
   return (
     <div className="space-y-5 fade-in">
@@ -176,9 +181,9 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
                 }}
                 className="flex flex-wrap items-center gap-2 text-[11px]"
               >
-                <span className={`inline-flex items-center gap-1 ${poolData?.keyProtected === false && globalSubKey ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}>
-                  {poolData?.keyProtected === false && globalSubKey ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-                  {poolData?.keyProtected === false && globalSubKey ? '已解锁 (经网关校验)' : '默认脱敏，输入 SUB_KEY 解锁网关视图'}
+                <span className={`inline-flex items-center gap-1 ${unlocked ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}>
+                  {unlocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                  {unlocked ? '已解锁 (经网关校验)' : '默认脱敏，输入 SUB_KEY 解锁网关视图'}
                 </span>
                 <input
                   type="password"
@@ -200,6 +205,17 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
           {loading ? (
             <div className="py-12 flex items-center justify-center gap-2 text-xs text-[var(--fg-subtle)]">
               <Loader2 className="h-4 w-4 animate-spin text-[var(--cyan)]" /> 正在读取池子列表…
+            </div>
+          ) : poolError ? (
+            <div className="py-10 flex flex-col items-center justify-center gap-3 text-xs text-[var(--bad)]">
+              <span>加载失败：{poolError}</span>
+              <button
+                type="button"
+                onClick={() => setReloadTick((v) => v + 1)}
+                className="control-btn px-3 py-1 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg)] hover:border-[var(--cyan)] cursor-pointer"
+              >
+                重试
+              </button>
             </div>
           ) : (
             <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
@@ -257,6 +273,12 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
             </div>
           </div>
 
+          {data.sourcesTruncated && (
+            <div className="px-4 py-2 text-[11px] text-[var(--warn)] border-b border-[var(--border)] bg-[var(--warn-soft)]">
+              仅展示前 {data.sources.length} 条源（共 {data.totals.sourcesTotal} 条），搜索仅覆盖已展示部分。
+            </div>
+          )}
+
           <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="sticky top-0 bg-[var(--surface-solid)] border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--fg-subtle)] z-10">
@@ -272,9 +294,9 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
                   const latPct = Math.max(4, Math.min(100, Math.round(((s.elapsed_ms || 0) / maxElapsed) * 100)))
                   const latColor = (s.elapsed_ms || 0) > 8000 ? 'var(--bad)' : (s.elapsed_ms || 0) > 3000 ? 'var(--warn)' : 'var(--ok)'
                   return (
-                    <tr key={`${s.url}-${idx}`} className="hover:bg-[var(--surface-hover)] transition-colors">
-                      <td className="py-2.5 px-4 font-mono max-w-[360px] truncate" title={s.url}>
-                        {s.url}
+                    <tr key={`${s.url || ''}-${idx}`} className="hover:bg-[var(--surface-hover)] transition-colors">
+                      <td className="py-2.5 px-4 font-mono max-w-[360px] truncate" title={s.url || ''}>
+                        {s.url || '—'}
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">
                         {s.ok ? (
@@ -287,10 +309,10 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
                           </span>
                         )}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono tabular-nums font-medium">{s.raw_count.toLocaleString()}</td>
+                      <td className="py-2.5 px-4 text-right font-mono tabular-nums font-medium">{(s.raw_count ?? 0).toLocaleString()}</td>
                       <td className="py-2.5 px-4">
                         <div className="flex items-center justify-end gap-2">
-                          <span className="font-mono tabular-nums text-[var(--fg-subtle)]">{s.elapsed_ms}ms</span>
+                          <span className="font-mono tabular-nums text-[var(--fg-subtle)]">{s.elapsed_ms ?? 0}ms</span>
                           <div className="hidden sm:block h-1.5 w-12 rounded-full bg-[var(--surface-muted)] overflow-hidden">
                             <div className="h-full rounded-full" style={{ width: `${latPct}%`, backgroundColor: latColor }} />
                           </div>
