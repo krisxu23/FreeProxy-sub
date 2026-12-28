@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇱 以色列 (Israel) 01 ⚡163.6M
+- name: 🇮🇱 以色列 (Israel) 01 ⚡157.7M
   server: 79.176.255.6
   port: 11371
   udp: true
@@ -83,7 +83,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 02 ⚡161.8M
+- name: 🇮🇱 以色列 (Israel) 02 ⚡155.7M
   server: 79.176.255.17
   port: 1270
   udp: true
@@ -94,15 +94,28 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 03 ⚡142.0M
-  server: 79.176.255.9
+- name: 🇮🇱 以色列 (Israel) 03 ⚡146.7M
+  server: 79.176.255.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇮🇱 以色列 (Israel) 04 ⚡140.5M
+  server: 79.176.255.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇮🇱 以色列 (Israel) 04 ⚡102.9M
-  server: 79.176.255.18
+- name: 🇮🇱 以色列 (Israel) 05 ⚡138.9M
+  server: 79.176.255.9
   port: 19999
   udp: true
   type: ss
@@ -162,10 +175,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇱 以色列 (Israel) 01 ⚡163.6M
-  - 🇮🇱 以色列 (Israel) 02 ⚡161.8M
-  - 🇮🇱 以色列 (Israel) 03 ⚡142.0M
-  - 🇮🇱 以色列 (Israel) 04 ⚡102.9M
+  - 🇮🇱 以色列 (Israel) 01 ⚡157.7M
+  - 🇮🇱 以色列 (Israel) 02 ⚡155.7M
+  - 🇮🇱 以色列 (Israel) 03 ⚡146.7M
+  - 🇮🇱 以色列 (Israel) 04 ⚡140.5M
+  - 🇮🇱 以色列 (Israel) 05 ⚡138.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -265,10 +279,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇱 以色列 (Israel) 01 ⚡163.6M
-  - 🇮🇱 以色列 (Israel) 02 ⚡161.8M
-  - 🇮🇱 以色列 (Israel) 03 ⚡142.0M
-  - 🇮🇱 以色列 (Israel) 04 ⚡102.9M
+  - 🇮🇱 以色列 (Israel) 01 ⚡157.7M
+  - 🇮🇱 以色列 (Israel) 02 ⚡155.7M
+  - 🇮🇱 以色列 (Israel) 03 ⚡146.7M
+  - 🇮🇱 以色列 (Israel) 04 ⚡140.5M
+  - 🇮🇱 以色列 (Israel) 05 ⚡138.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -282,10 +297,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇱 以色列 (Israel) 01 ⚡163.6M
-  - 🇮🇱 以色列 (Israel) 02 ⚡161.8M
-  - 🇮🇱 以色列 (Israel) 03 ⚡142.0M
-  - 🇮🇱 以色列 (Israel) 04 ⚡102.9M
+  - 🇮🇱 以色列 (Israel) 01 ⚡157.7M
+  - 🇮🇱 以色列 (Israel) 02 ⚡155.7M
+  - 🇮🇱 以色列 (Israel) 03 ⚡146.7M
+  - 🇮🇱 以色列 (Israel) 04 ⚡140.5M
+  - 🇮🇱 以色列 (Israel) 05 ⚡138.9M
 rule-providers:
   private:
     type: http
