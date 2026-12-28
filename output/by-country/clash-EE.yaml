@@ -72,7 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡104.4M R48
+- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡142.7M R52
+  server: 144.31.34.176
+  port: 443
+  udp: true
+  type: vless
+  uuid: da2eb7cb-3d82-597a-80de-ddde254f8b0e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: aOSsn0B4042rLVuAjStrz6tpQDVwqtQ619j9FO7t120
+    short-id: 8f014b41474a5b8f
+  servername: e6.cookiesvpn.top
+  client-fingerprint: firefox
+- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡98.7M R55
   server: 79.182.72.202
   port: 443
   udp: true
@@ -138,7 +151,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡104.4M R48
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡142.7M R52
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡98.7M R55
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -238,7 +252,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡104.4M R48
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡142.7M R52
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡98.7M R55
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,7 +267,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡104.4M R48
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡142.7M R52
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡98.7M R55
 rule-providers:
   private:
     type: http
