@@ -1,6 +1,6 @@
 import type { PoolResponse, PoolTab, SummaryData } from '../types'
 
-const REQUEST_TIMEOUT_MS = 15000
+const REQUEST_TIMEOUT_MS = 20000
 
 export async function fetchSummary(): Promise<SummaryData> {
   const res = await fetch('/api/summary', { cache: 'no-store', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })

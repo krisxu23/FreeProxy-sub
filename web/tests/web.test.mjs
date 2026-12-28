@@ -1,0 +1,540 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import {
+  AIRPORT_POOL_BUDGET_MS,
+  computePnh,
+  extractNodeNamesFromYaml,
+  fetchAirportPoolText,
+  fetchUpstreamText,
+  getPoolFileName,
+  isValidPreviewPath,
+  maskUrl,
+  parseHealthPayload,
+  parseReadmeTables,
+  resolveSubTarget,
+} from '../functions/_shared.js'
+import { onRequestGet as summaryGet } from '../functions/api/summary.js'
+import { onRequestGet as poolGet } from '../functions/api/pool.js'
+import { onRequestGet as previewGet } from '../functions/api/preview.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const REPO_ROOT = path.resolve(__dirname, '..', '..')
+const subModule = await import(pathToFileURL(path.resolve(__dirname, '..', 'functions', 'sub', '[[path]].js')).href)
+const subGet = subModule.onRequestGet
+const constants = await import(pathToFileURL(path.resolve(__dirname, '..', 'src', 'lib', 'constants.ts')).href)
+
+const realReadme = fs.readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf-8')
+const realHealthRaw = fs.readFileSync(path.join(REPO_ROOT, 'output', 'sources_health.json'), 'utf-8')
+
+function withFetch(handler, fn) {
+  const original = globalThis.fetch
+  globalThis.fetch = handler
+  return Promise.resolve()
+    .then(fn)
+    .finally(() => {
+      globalThis.fetch = original
+    })
+}
+
+function summaryFetch({ readme, health, pool = 'a\nb\n' } = {}) {
+  return async (url) => {
+    const u = String(url)
+    if (u.endsWith('/README.md')) {
+      if (readme === undefined) throw new Error('readme fail')
+      return new Response(readme, { status: 200 })
+    }
+    if (u.endsWith('/output/sources_health.json')) {
+      if (health === undefined) throw new Error('health fail')
+      return new Response(health, { status: 200 })
+    }
+    if (u.includes('/airport-pool/')) {
+      if (pool === undefined) throw new Error('pool fail')
+      return new Response(pool, { status: 200 })
+    }
+    throw new Error(`unexpected url ${u}`)
+  }
+}
+
+test('parseReadmeTables keeps rows with empty cells and parses comma counts', () => {
+  const md = [
+    '## 🏠 家宽',
+    '| 名称 | 节点数 | TXT | YAML |',
+    '| :--- | :--- | :--- | :--- |',
+    '| 🇺🇸 美国 | **1,234** | [TXT](output/residential-by-country/US.txt) | |',
+    '| 🇯🇵 日本 | 12 | | [YAML](output/residential-by-country/clash-JP.yaml) |',
+  ].join('\n')
+  const tables = parseReadmeTables(md)
+  assert.equal(tables.residential.length, 2)
+  assert.equal(tables.residential[0].count, 1234)
+  assert.equal(tables.residential[0].yamlPath, '')
+  assert.equal(tables.residential[1].count, 12)
+  assert.equal(tables.residential[1].yamlPath, 'residential-by-country/clash-JP.yaml')
+})
+
+test('parseReadmeTables parses current README contract including OTHER', () => {
+  const tables = parseReadmeTables(realReadme)
+  assert.ok(tables.residential.length > 0)
+  assert.ok(tables.airport.length > 0)
+  assert.ok(tables.country.some((r) => r.code === 'OTHER'))
+  assert.ok(tables.residential.some((r) => r.code === 'ALL'))
+  assert.ok(tables.airport.some((r) => r.code === 'ALL'))
+})
+
+test('maskUrl masks short and long paths and query strings', () => {
+  assert.equal(maskUrl('https://example.com/abcdef123456'), 'https://example.com/•••')
+  assert.equal(maskUrl('https://example.com/sub/abcdef123456789?token=abc'), 'https://example.com/•••?•••')
+  assert.equal(maskUrl('https://example.com/'), 'https://example.com/')
+  assert.equal(maskUrl('not a url'), '•••')
+})
+
+test('extractNodeNamesFromYaml only reads proxies section', () => {
+  const yaml = [
+    'proxies:',
+    "  - name: 'US 01'",
+    '  - name: "JP 02"',
+    "  - name: 'It''s node'",
+    'proxy-groups:',
+    '  - name: 自动选择',
+    '  - name: 直连',
+  ].join('\n')
+  assert.deepEqual(extractNodeNamesFromYaml(yaml, 8), ['US 01', 'JP 02', "It's node"])
+  assert.deepEqual(extractNodeNamesFromYaml('proxies: []\nproxy-groups:\n  - name: 自动选择\n', 8), [])
+})
+
+test('resolveSubTarget accepts OTHER and rejects prototype keys', () => {
+  assert.deepEqual(resolveSubTarget('country/OTHER.txt'), ['FreeProxy-sub', 'output/by-country/OTHER.txt'])
+  assert.deepEqual(resolveSubTarget('country/OTHER.yaml'), ['FreeProxy-sub', 'output/by-country/clash-OTHER.yaml'])
+  assert.deepEqual(resolveSubTarget('res/TW.yaml'), ['FreeProxy-sub', 'output/residential-by-country/clash-TW.yaml'])
+  assert.deepEqual(resolveSubTarget('airport/JP.txt'), ['FreeProxy-sub', 'output/airport-by-country/JP.txt'])
+  assert.deepEqual(resolveSubTarget('all.yaml'), ['FreeProxy-sub', 'output/clash.yaml'])
+  assert.equal(resolveSubTarget('constructor'), null)
+  assert.equal(resolveSubTarget('__proto__'), null)
+  assert.equal(resolveSubTarget('country/other.txt'), null)
+  assert.equal(resolveSubTarget('country/OTHER.exe'), null)
+})
+
+test('getPoolFileName rejects prototype keys', () => {
+  assert.equal(getPoolFileName('valid'), 'valid-domains.txt')
+  assert.equal(getPoolFileName('subscribes'), 'subscribes.txt')
+  assert.equal(getPoolFileName('constructor'), null)
+  assert.equal(getPoolFileName('toString'), null)
+  assert.equal(getPoolFileName('unknown'), null)
+})
+
+test('computePnh aggregates collector sources and defaults ok to false', () => {
+  assert.deepEqual(computePnh([]), { rawCount: 0, ok: false, elapsedMs: 0 })
+  assert.deepEqual(
+    computePnh([
+      { url: 'collector://a', raw_count: 100, ok: true, elapsed_ms: 50 },
+      { url: 'collector://b', raw_count: 200, ok: true, elapsed_ms: 80 },
+      { url: 'https://example.com/x', raw_count: 999, ok: true, elapsed_ms: 10 },
+    ]),
+    { rawCount: 300, ok: true, elapsedMs: 80 },
+  )
+  assert.equal(
+    computePnh([
+      { url: 'collector://a', raw_count: 100, ok: true, elapsed_ms: 50 },
+      { url: 'collector://b', raw_count: 200, ok: false, elapsed_ms: 80 },
+    ]).ok,
+    false,
+  )
+  const health = JSON.parse(realHealthRaw)
+  const pnh = computePnh(health.sources)
+  assert.ok(pnh.rawCount > 0)
+  assert.equal(pnh.ok, true)
+})
+
+test('parseHealthPayload validates structure and elements', () => {
+  assert.equal(parseHealthPayload('').ok, false)
+  assert.equal(parseHealthPayload('null').ok, false)
+  assert.equal(parseHealthPayload('[]').ok, false)
+  assert.equal(parseHealthPayload('{"sources":"x"}').ok, false)
+  assert.equal(parseHealthPayload('not json').ok, false)
+  assert.equal(parseHealthPayload('{"sources":[null]}').ok, false)
+  assert.equal(parseHealthPayload('{"sources":[[]]}').ok, false)
+  assert.equal(parseHealthPayload('{"sources":["x"]}').ok, false)
+  assert.equal(parseHealthPayload('{"sources":[]}').ok, true)
+  assert.equal(parseHealthPayload('{"sources":[{"url":"x"}]}').ok, true)
+})
+
+test('fetchUpstreamText works without caches global and tolerates cache failures', async () => {
+  await withFetch(
+    async () => new Response('hello', { status: 200 }),
+    async () => {
+      assert.equal(await fetchUpstreamText('https://example.com/a', {}, 0), 'hello')
+    },
+  )
+  const originalCaches = globalThis.caches
+  globalThis.caches = {
+    default: {
+      match: async () => {
+        throw new Error('match fail')
+      },
+      delete: async () => {},
+      put: async () => {
+        throw new Error('quota')
+      },
+    },
+  }
+  try {
+    await withFetch(
+      async () => new Response('cached-fail-ok', { status: 200 }),
+      async () => {
+        assert.equal(await fetchUpstreamText('https://example.com/b', {}, 60), 'cached-fail-ok')
+      },
+    )
+  } finally {
+    if (originalCaches === undefined) delete globalThis.caches
+    else globalThis.caches = originalCaches
+  }
+})
+
+test('fetchUpstreamText maxBytes sends Range and truncates body', async () => {
+  let seenRange = ''
+  await withFetch(
+    async (_url, init) => {
+      seenRange = init.headers.Range
+      return new Response('0123456789abcdef', { status: 200 })
+    },
+    async () => {
+      const text = await fetchUpstreamText('https://example.com/c', {}, 0, { maxBytes: 10 })
+      assert.equal(text, '0123456789')
+    },
+  )
+  assert.equal(seenRange, 'bytes=0-9')
+})
+
+test('fetchUpstreamText throws upstream status on non-2xx', async () => {
+  await withFetch(
+    async () => new Response('', { status: 404 }),
+    async () => {
+      await assert.rejects(() => fetchUpstreamText('https://example.com/d', {}, 0), (err) => err.status === 404)
+    },
+  )
+})
+
+test('fetchAirportPoolText stays within frontend timeout budget and falls back to raw', async () => {
+  assert.ok(AIRPORT_POOL_BUDGET_MS < 15000)
+  const calls = []
+  await withFetch(
+    async (url) => {
+      calls.push(String(url))
+      if (calls.length === 1) throw new Error('release fail')
+      return new Response('raw-data', { status: 200 })
+    },
+    async () => {
+      assert.equal(await fetchAirportPoolText('krisxu23', 'subscribes.txt', {}, 0), 'raw-data')
+    },
+  )
+  assert.equal(calls.length, 2)
+  assert.ok(calls[0].includes('/releases/download/airport-pool/subscribes.txt'))
+  assert.ok(calls[1].endsWith('/output/airport-pool/subscribes.txt'))
+})
+
+test('summary handler returns collector pnh metric and contract fields', async () => {
+  await withFetch(summaryFetch({ readme: realReadme, health: realHealthRaw }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.equal(body.readmeOk, true)
+    assert.equal(body.healthOk, true)
+    assert.equal(body.degraded, false)
+    assert.ok(body.pnh.rawCount > 0)
+    assert.equal(body.pnh.ok, true)
+    assert.ok(body.tables.country.some((r) => r.code === 'OTHER'))
+    assert.equal(body.sourcesTruncated, false)
+    assert.ok(body.totals.nodes > 0)
+  })
+})
+
+test('summary handler marks degraded when README fails but health succeeds', async () => {
+  await withFetch(summaryFetch({ readme: undefined, health: realHealthRaw }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.equal(body.degraded, true)
+    assert.equal(body.readmeOk, false)
+    assert.equal(body.healthOk, true)
+    assert.equal(body.tables.residential.length, 0)
+  })
+})
+
+test('summary handler returns 502 when both core sources fail or health is malformed', async () => {
+  await withFetch(summaryFetch({ readme: undefined, health: undefined }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 502)
+  })
+  await withFetch(summaryFetch({ readme: undefined, health: 'null' }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 502)
+  })
+  await withFetch(summaryFetch({ readme: realReadme, health: '{"sources":{}}' }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.equal(body.healthOk, false)
+    assert.equal(body.degraded, true)
+    assert.deepEqual(body.sources, [])
+  })
+  await withFetch(summaryFetch({ readme: realReadme, health: '{"sources":[null]}' }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.equal(body.healthOk, false)
+    assert.equal(body.degraded, true)
+    assert.deepEqual(body.sources, [])
+  })
+  await withFetch(summaryFetch({ readme: undefined, health: '{"sources":[null]}' }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 502)
+  })
+})
+
+test('summary handler flags truncated sources', async () => {
+  const health = JSON.stringify({
+    total_sources: 150,
+    ok_sources: 150,
+    failed_sources: 0,
+    total_raw_unique: 150,
+    sources: Array.from({ length: 150 }, (_, i) => ({
+      url: `https://example.com/${i}`,
+      ok: true,
+      raw_count: 1,
+      elapsed_ms: 1,
+    })),
+  })
+  await withFetch(summaryFetch({ readme: realReadme, health }), async () => {
+    const res = await summaryGet({ env: {} })
+    const body = await res.json()
+    assert.equal(body.sources.length, 140)
+    assert.equal(body.sourcesTruncated, true)
+    assert.equal(body.totals.sourcesTotal, 150)
+  })
+})
+
+test('pool handler rejects prototype tab and masks/unlocks subscribes', async () => {
+  await withFetch(
+    async () => new Response('a.com\nb.com\n', { status: 200 }),
+    async () => {
+      const bad = await poolGet({ request: new Request('https://example.com/api/pool?tab=constructor'), env: {} })
+      assert.equal(bad.status, 400)
+      const valid = await poolGet({ request: new Request('https://example.com/api/pool?tab=valid'), env: {} })
+      assert.equal(valid.status, 200)
+      const validBody = await valid.json()
+      assert.equal(validBody.items.length, 2)
+      assert.equal(validBody.keyProtected, false)
+    },
+  )
+  await withFetch(
+    async () => new Response('https://example.com/sub/abcdef123456\n', { status: 200 }),
+    async () => {
+      const masked = await poolGet({ request: new Request('https://example.com/api/pool?tab=subscribes'), env: {} })
+      const maskedBody = await masked.json()
+      assert.equal(maskedBody.keyProtected, true)
+      assert.equal(maskedBody.items[0].masked, true)
+      assert.equal(maskedBody.items[0].value, 'https://example.com/•••')
+
+      const unlocked = await poolGet({
+        request: new Request('https://example.com/api/pool?tab=subscribes', { headers: { 'X-Sub-Key': 'secret' } }),
+        env: { SUB_KEY: 'secret' },
+      })
+      const unlockedBody = await unlocked.json()
+      assert.equal(unlockedBody.keyProtected, false)
+      assert.equal(unlockedBody.items[0].value, 'https://example.com/sub/abcdef123456')
+
+      const queryUnlocked = await poolGet({
+        request: new Request('https://example.com/api/pool?tab=subscribes&key=secret'),
+        env: { SUB_KEY: 'secret' },
+      })
+      assert.equal((await queryUnlocked.json()).keyProtected, false)
+
+      const wrong = await poolGet({
+        request: new Request('https://example.com/api/pool?tab=subscribes', { headers: { 'X-Sub-Key': 'wrong' } }),
+        env: { SUB_KEY: 'secret' },
+      })
+      assert.equal((await wrong.json()).keyProtected, true)
+    },
+  )
+})
+
+test('sub handler serves country/OTHER and rejects prototype keys', async () => {
+  const calls = []
+  await withFetch(
+    async (url) => {
+      calls.push(String(url))
+      return new Response('other-nodes', { status: 200 })
+    },
+    async () => {
+      const res = await subGet({
+        request: new Request('https://example.com/sub/country/OTHER.txt'),
+        env: {},
+        params: { path: ['country', 'OTHER.txt'] },
+      })
+      assert.equal(res.status, 200)
+      assert.equal(await res.text(), 'other-nodes')
+      assert.ok(calls[0].endsWith('/output/by-country/OTHER.txt'))
+
+      const bad = await subGet({
+        request: new Request('https://example.com/sub/constructor'),
+        env: {},
+        params: { path: ['constructor'] },
+      })
+      assert.equal(bad.status, 404)
+      assert.equal(calls.length, 1)
+
+      const all = await subGet({
+        request: new Request('https://example.com/sub/all.yaml'),
+        env: {},
+        params: { path: ['all.yaml'] },
+      })
+      assert.equal(all.status, 200)
+      assert.ok(calls[1].endsWith('/output/clash.yaml'))
+    },
+  )
+})
+
+test('sub handler enforces SUB_KEY and raw/aggregator', async () => {
+  await withFetch(
+    async () => new Response('subs', { status: 200 }),
+    async () => {
+      const denied = await subGet({
+        request: new Request('https://example.com/sub/all.yaml'),
+        env: { SUB_KEY: 'secret' },
+        params: { path: ['all.yaml'] },
+      })
+      assert.equal(denied.status, 401)
+
+      const aggDenied = await subGet({
+        request: new Request('https://example.com/sub/raw/aggregator'),
+        env: {},
+        params: { path: ['raw', 'aggregator'] },
+      })
+      assert.equal(aggDenied.status, 401)
+
+      const aggOk = await subGet({
+        request: new Request('https://example.com/sub/raw/aggregator', { headers: { 'X-Sub-Key': 'secret' } }),
+        env: { SUB_KEY: 'secret' },
+        params: { path: ['raw', 'aggregator'] },
+      })
+      assert.equal(aggOk.status, 200)
+      assert.equal(await aggOk.text(), 'subs')
+    },
+  )
+})
+
+test('preview handler validates path, sends Range, and only reads proxies section', async () => {
+  let seenRange = ''
+  const yaml = 'proxies:\n  - name: A\nproxy-groups:\n  - name: G\n'
+  await withFetch(
+    async (_url, init) => {
+      seenRange = init.headers.Range
+      return new Response(yaml, { status: 200 })
+    },
+    async () => {
+      const bad = await previewGet({ request: new Request('https://example.com/api/preview?file=../x.yaml'), env: {} })
+      assert.equal(bad.status, 400)
+      const res = await previewGet({ request: new Request('https://example.com/api/preview?file=clash.yaml'), env: {} })
+      assert.equal(res.status, 200)
+      const body = await res.json()
+      assert.deepEqual(body.nodes, ['A'])
+    },
+  )
+  assert.equal(seenRange, 'bytes=0-65535')
+})
+
+test('preview handler ignores nodes beyond 64KB', async () => {
+  const yaml = `proxies:\n  - name: A\n${'x'.repeat(70000)}\n  - name: B\n`
+  await withFetch(
+    async () => new Response(yaml, { status: 200 }),
+    async () => {
+      const res = await previewGet({ request: new Request('https://example.com/api/preview?file=clash.yaml'), env: {} })
+      const body = await res.json()
+      assert.deepEqual(body.nodes, ['A'])
+    },
+  )
+})
+
+test('isValidPreviewPath rejects traversal and non-yaml', () => {
+  assert.equal(isValidPreviewPath('clash.yaml'), true)
+  assert.equal(isValidPreviewPath('by-country/clash-US.yaml'), true)
+  assert.equal(isValidPreviewPath('../x.yaml'), false)
+  assert.equal(isValidPreviewPath('x.txt'), false)
+  assert.equal(isValidPreviewPath(''), false)
+})
+
+test('buildSubUrl handles null rows and country ALL without airport fallback', () => {
+  globalThis.window = { location: { origin: 'https://sub.example.com' } }
+  const allRow = { flag: '🏠', label: '全部家宽', code: 'ALL', count: 1, txtPath: 'residential.txt', yamlPath: 'residential-clash.yaml' }
+  const airportAllRow = { flag: '🛫', label: '全部机场', code: 'ALL', count: 1, txtPath: 'airport.txt', yamlPath: 'airport-clash.yaml' }
+  const countryAllRow = { flag: '🌐', label: '全部国家', code: 'ALL', count: 1, txtPath: 'by-country/ALL.txt', yamlPath: 'by-country/clash-ALL.yaml' }
+  const otherRow = { flag: '🌐', label: '其他地区', code: 'OTHER', count: 2, txtPath: 'by-country/OTHER.txt', yamlPath: 'by-country/clash-OTHER.yaml' }
+
+  assert.equal(constants.buildSubUrl('all', null, 'yaml', 'gateway', ''), 'https://sub.example.com/sub/all.yaml')
+  assert.equal(constants.buildSubUrl('all', null, 'txt', 'gateway', 'secret'), 'https://sub.example.com/sub/all.txt?key=secret')
+  assert.equal(constants.buildSubUrl('residential', null, 'yaml', 'gateway', ''), '')
+  assert.equal(constants.buildSubUrl('country', null, 'yaml', 'cdn'), '')
+  assert.equal(constants.buildSubUrl('residential', allRow, 'yaml', 'gateway', ''), 'https://sub.example.com/sub/res.yaml')
+  assert.equal(constants.buildSubUrl('airport', airportAllRow, 'txt', 'gateway', ''), 'https://sub.example.com/sub/airport.txt')
+  assert.equal(constants.buildSubUrl('country', countryAllRow, 'yaml', 'gateway', ''), 'https://sub.example.com/sub/country/ALL.yaml')
+  assert.equal(constants.buildSubUrl('country', otherRow, 'yaml', 'gateway', ''), 'https://sub.example.com/sub/country/OTHER.yaml')
+  assert.equal(constants.buildSubUrl('country', otherRow, 'txt', 'cdn'), 'https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/OTHER.txt')
+  assert.equal(constants.buildSubUrl('all', null, 'yaml', 'raw'), 'https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/clash.yaml')
+  assert.equal(
+    constants.buildSubUrl('residential', { ...allRow, txtPath: '', yamlPath: '' }, 'yaml', 'gateway', ''),
+    '',
+  )
+})
+
+test('pipeline copy reflects 14 shards and merge stages', () => {
+  const step1 = constants.RESIDENTIAL_SIGNALS.find((s) => s.step === '01')
+  const step2 = constants.RESIDENTIAL_SIGNALS.find((s) => s.step === '02')
+  assert.ok(step1.title.includes('14 分片'))
+  assert.ok(step1.desc.includes('14 台 Runner'))
+  assert.ok(step2.desc.includes('IPPure'))
+  assert.ok(step2.desc.includes('全量测速'))
+})
+
+test('REPO_LINKS no longer exposes ProxyNodeHub and uses readable labels', () => {
+  assert.equal('pnh' in constants.REPO_LINKS, false)
+  assert.ok(constants.REPO_LINKS.collector.includes('/tree/main/collector'))
+  assert.equal(constants.REPO_LINK_LABELS.collector, 'collector/ 采集器')
+  assert.equal(constants.REPO_LINK_LABELS.freesub, 'FreeProxy-sub 主仓')
+})
+
+test('package.json declares Node engine for type-stripping tests', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf-8'))
+  assert.ok(pkg.engines && pkg.engines.node)
+})
+
+test('copyText removes fallback textarea even when execCommand throws', async () => {
+  const clipboard = await import(pathToFileURL(path.resolve(__dirname, '..', 'src', 'lib', 'clipboard.ts')).href)
+  let removed = 0
+  const fakeTa = {
+    value: '',
+    style: {},
+    setAttribute() {},
+    select() {},
+    remove() {
+      removed += 1
+    },
+  }
+  const originalDocument = globalThis.document
+  globalThis.document = {
+    createElement: () => fakeTa,
+    body: { appendChild() {} },
+    execCommand: () => {
+      throw new Error('denied')
+    },
+  }
+  try {
+    const ok = await clipboard.copyText('hello')
+    assert.equal(ok, false)
+    assert.equal(removed, 1)
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document
+    else globalThis.document = originalDocument
+  }
+})

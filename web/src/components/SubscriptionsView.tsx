@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Check, Copy, Eye, QrCode, Search, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
+import { copyText } from '../lib/clipboard'
 import { buildSubUrl } from '../lib/constants'
 import type { LinkMode, RegionRow, SubFormat, SummaryData } from '../types'
 
@@ -91,7 +92,12 @@ export function SubscriptionsView({
 
   const copyRow = async (item: (typeof rows)[number], key: string) => {
     const url = buildSubUrl(item.category, item.row, format, linkMode)
-    await navigator.clipboard.writeText(url)
+    if (!url) {
+      toast.error('订阅链接暂不可用，请稍后重试')
+      return
+    }
+    const ok = await copyText(url)
+    if (!ok) return
     setCopiedId(key)
     toast.success(`已复制「${item.title}」`, { description: url })
     setTimeout(() => setCopiedId((cur) => (cur === key ? null : cur)), 1600)
@@ -200,7 +206,7 @@ export function SubscriptionsView({
                     {item.count.toLocaleString()}
                   </div>
                   <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--fg-subtle)] truncate">
-                    {url}
+                    {url || '暂不可用'}
                   </div>
                 </div>
 
@@ -208,7 +214,8 @@ export function SubscriptionsView({
                   <button
                     type="button"
                     onClick={() => copyRow(item, key)}
-                    className="control-btn btn-primary-glow flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold cursor-pointer"
+                    disabled={!url}
+                    className="control-btn btn-primary-glow flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{isCopied ? '已复制' : `复制 ${format.toUpperCase()}`}</span>
@@ -216,16 +223,18 @@ export function SubscriptionsView({
                   <button
                     type="button"
                     onClick={() => onOpenQr(item.title, url)}
+                    disabled={!url}
                     aria-label={`二维码 ${item.title}`}
-                    className="control-btn p-2 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer"
+                    className="control-btn p-2 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <QrCode className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenPreview(item.title, item.yamlPath)}
+                    disabled={!item.yamlPath}
                     aria-label={`预览 ${item.title}`}
-                    className="control-btn p-2 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer"
+                    className="control-btn p-2 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Eye className="h-4 w-4" />
                   </button>
@@ -267,7 +276,8 @@ export function SubscriptionsView({
                       <button
                         type="button"
                         onClick={() => copyRow(item, key)}
-                        className="control-btn btn-primary-glow flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                        disabled={!url}
+                        className="control-btn btn-primary-glow flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                         <span>{isCopied ? '已复制' : `复制 ${format.toUpperCase()}`}</span>
@@ -275,16 +285,18 @@ export function SubscriptionsView({
                       <button
                         type="button"
                         onClick={() => onOpenQr(item.title, url)}
+                        disabled={!url}
                         aria-label={`二维码 ${item.title}`}
-                        className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] cursor-pointer"
+                        className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <QrCode className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenPreview(item.title, item.yamlPath)}
+                        disabled={!item.yamlPath}
                         aria-label={`预览 ${item.title}`}
-                        className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] cursor-pointer"
+                        className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
@@ -346,14 +358,15 @@ export function SubscriptionsView({
                           </div>
                         </td>
                         <td className="py-3 px-4 max-w-[340px]">
-                          <div className="text-[11px] font-mono text-[var(--fg-subtle)] truncate">{url}</div>
+                          <div className="text-[11px] font-mono text-[var(--fg-subtle)] truncate">{url || '暂不可用'}</div>
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => copyRow(item, key)}
-                              className="control-btn btn-primary-glow inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                              disabled={!url}
+                              className="control-btn btn-primary-glow inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                               <span>{isCopied ? '已复制' : '复制'}</span>
@@ -361,16 +374,18 @@ export function SubscriptionsView({
                             <button
                               type="button"
                               onClick={() => onOpenQr(item.title, url)}
+                              disabled={!url}
                               aria-label={`二维码 ${item.title}`}
-                              className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer"
+                              className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <QrCode className="h-3.5 w-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => onOpenPreview(item.title, item.yamlPath)}
+                              disabled={!item.yamlPath}
                               aria-label={`预览 ${item.title}`}
-                              className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer"
+                              className="control-btn p-1.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>

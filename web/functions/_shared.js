@@ -12,11 +12,27 @@ export function releaseAssetUrl(owner, repo, tag, fileName) {
   return `https://github.com/${owner}/${repo}/releases/download/${tag}/${fileName}`
 }
 
+export const UPSTREAM_TIMEOUT_MS = 8000
+export const AIRPORT_POOL_BUDGET_MS = 10000
+export const AIRPORT_POOL_RELEASE_TIMEOUT_MS = 5000
+
 export async function fetchAirportPoolText(owner, fileName, env, ttlSeconds = 300) {
+  const deadline = Date.now() + AIRPORT_POOL_BUDGET_MS
   try {
-    return await fetchUpstreamText(releaseAssetUrl(owner, 'FreeProxy-sub', 'airport-pool', fileName), env, ttlSeconds)
+    return await fetchUpstreamText(
+      releaseAssetUrl(owner, 'FreeProxy-sub', 'airport-pool', fileName),
+      env,
+      ttlSeconds,
+      { timeoutMs: AIRPORT_POOL_RELEASE_TIMEOUT_MS },
+    )
   } catch {
-    return await fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', `output/airport-pool/${fileName}`), env, ttlSeconds)
+    const remaining = Math.max(1000, deadline - Date.now())
+    return await fetchUpstreamText(
+      rawGitHubUrl(owner, 'FreeProxy-sub', `output/airport-pool/${fileName}`),
+      env,
+      ttlSeconds,
+      { timeoutMs: remaining },
+    )
   }
 }
 
@@ -42,57 +58,107 @@ export function isAuthorized(request, env, alwaysRequire = false) {
   return timingSafeEqualStr(supplied, configured)
 }
 
-export const UPSTREAM_TIMEOUT_MS = 8000
-
-export async function fetchUpstreamText(url, env, ttlSeconds = 120) {
-  const cache = caches?.default
+export async function fetchUpstreamText(url, env, ttlSeconds = 120, options = {}) {
+  const timeoutMs = options.timeoutMs > 0 ? options.timeoutMs : UPSTREAM_TIMEOUT_MS
+  const maxBytes = options.maxBytes > 0 ? options.maxBytes : 0
+  let cache = null
+  try {
+    cache = globalThis.caches?.default || null
+  } catch {
+    cache = null
+  }
   const cacheKey = new Request(url, { method: 'GET' })
   const token = (env?.GITHUB_TOKEN || '').trim()
-  const useCache = Boolean(cache && !token && ttlSeconds > 0)
+  const useCache = Boolean(cache && !token && ttlSeconds > 0 && !maxBytes)
 
   if (useCache) {
-    const hit = await cache.match(cacheKey)
-    if (hit) {
-      const cachedAt = Number(hit.headers.get('X-Cached-At') || 0)
-      if (cachedAt > 0 && Date.now() - cachedAt <= ttlSeconds * 1000) {
-        return await hit.text()
+    try {
+      const hit = await cache.match(cacheKey)
+      if (hit) {
+        const cachedAt = Number(hit.headers.get('X-Cached-At') || 0)
+        if (cachedAt > 0 && Date.now() - cachedAt <= ttlSeconds * 1000) {
+          return await hit.text()
+        }
+        await cache.delete(cacheKey)
       }
-      await cache.delete(cacheKey)
+    } catch {
+      // cache failures degrade to direct fetch
     }
   }
 
   const headers = { 'User-Agent': 'SubHub-Cloudflare-Pages/1.0' }
   if (token) headers.Authorization = `token ${token}`
+  if (maxBytes) headers.Range = `bytes=0-${maxBytes - 1}`
 
   // B3: 上游挂起时 8s 内中止, 避免 Pages Function 整体超时返回 52x/1102 而不是单源降级
-  const res = await fetch(url, { headers, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) })
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) })
   if (!res.ok) {
+    try {
+      await res.body?.cancel()
+    } catch {
+      // ignore body cancel errors
+    }
     const err = new Error(`Upstream HTTP ${res.status}`)
     err.status = res.status
     throw err
   }
-  const text = await res.text()
+  const text = maxBytes ? await readResponsePrefix(res, maxBytes) : await res.text()
 
   if (useCache) {
-    const toCache = new Response(text, {
-      headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': `public, max-age=${ttlSeconds}`,
-        'X-Cached-At': String(Date.now()),
-      },
-    })
-    await cache.put(cacheKey, toCache)
+    try {
+      const toCache = new Response(text, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': `public, max-age=${ttlSeconds}`,
+          'X-Cached-At': String(Date.now()),
+        },
+      })
+      await cache.put(cacheKey, toCache)
+    } catch {
+      // cache write failures must not fail the request
+    }
   }
   return text
+}
+
+async function readResponsePrefix(res, maxBytes) {
+  if (!res.body) {
+    const text = await res.text()
+    return text.slice(0, maxBytes)
+  }
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let out = ''
+  let total = 0
+  try {
+    while (total < maxBytes) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value || value.byteLength === 0) continue
+      const remaining = maxBytes - total
+      const chunk = value.byteLength > remaining ? value.subarray(0, remaining) : value
+      out += decoder.decode(chunk, { stream: true })
+      total += chunk.byteLength
+      if (chunk.byteLength < value.byteLength) break
+    }
+    out += decoder.decode()
+  } finally {
+    try {
+      await reader.cancel()
+    } catch {
+      // ignore cancel errors
+    }
+  }
+  return out
 }
 
 export function maskUrl(raw) {
   try {
     const u = new URL(raw)
-    const maskedPath = u.pathname.length > 14 ? `${u.pathname.slice(0, 12)}•••` : u.pathname
-    return `${u.protocol}//${u.host}${maskedPath}${u.search ? '?•••' : ''}`
+    const path = u.pathname && u.pathname !== '/' ? '/•••' : '/'
+    return `${u.protocol}//${u.host}${path}${u.search ? '?•••' : ''}`
   } catch {
-    return `${String(raw).slice(0, 20)}•••`
+    return '•••'
   }
 }
 
@@ -127,13 +193,13 @@ export function parseReadmeTables(md) {
       continue
     }
     if (!current || !line.startsWith('|') || line.includes(':---') || line.includes('节点数')) continue
-    const cols = line.split('|').map((c) => c.trim()).filter(Boolean)
-    if (cols.length < 4) continue
-    const rawName = cols[0].replace(/\*\*/g, '').trim()
-    const countMatch = cols[1].match(/\d+/)
-    const count = countMatch ? Number(countMatch[0]) : 0
-    const txtMatch = cols[2].match(/output\/([^)\s]+\.txt)/)
-    const yamlMatch = cols[3].match(/output\/([^)\s]+\.yaml)/)
+    const cells = line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
+    if (cells.length < 4) continue
+    const rawName = cells[0].replace(/\*\*/g, '').trim()
+    const countMatch = cells[1].match(/[\d,]+/)
+    const count = countMatch ? Number(countMatch[0].replace(/,/g, '')) : 0
+    const txtMatch = cells[2].match(/output\/([^)\s]+\.txt)/)
+    const yamlMatch = cells[3].match(/output\/([^)\s]+\.yaml)/)
     const txtPath = txtMatch ? txtMatch[1] : ''
     const yamlPath = yamlMatch ? yamlMatch[1] : ''
     const codeMatch = txtPath.match(/([A-Z]+)\.txt$/)
@@ -148,6 +214,114 @@ export function parseReadmeTables(md) {
     sections[current].push({ flag, label, code, count, txtPath, yamlPath })
   }
   return sections
+}
+
+export function extractNodeNamesFromYaml(text, limit = 8) {
+  const names = []
+  let inProxies = false
+  for (const raw of (text || '').split(/\r?\n/)) {
+    if (/^proxies:\s*(?:#.*)?$/.test(raw)) {
+      inProxies = true
+      continue
+    }
+    if (/^[^\s#-]/.test(raw)) {
+      inProxies = false
+      continue
+    }
+    if (!inProxies) continue
+    const m = raw.match(/^\s*-\s*name:\s*(.+)$/)
+    if (!m) continue
+    let n = m[1].trim()
+    if ((n.startsWith("'") && n.endsWith("'")) || (n.startsWith('"') && n.endsWith('"'))) {
+      const quote = n[0]
+      n = n.slice(1, -1)
+      if (quote === "'") n = n.replace(/''/g, "'")
+    }
+    if (n && !n.includes('直连')) names.push(n)
+    if (names.length >= limit) break
+  }
+  return names
+}
+
+export function computePnh(sources) {
+  const list = Array.isArray(sources) ? sources : []
+  const collector = list.filter((s) => s && typeof s.url === 'string' && s.url.startsWith('collector://'))
+  if (collector.length === 0) {
+    return { rawCount: 0, ok: false, elapsedMs: 0 }
+  }
+  let rawCount = 0
+  let elapsedMs = 0
+  let allOk = true
+  for (const s of collector) {
+    const rc = Number(s.raw_count)
+    if (Number.isFinite(rc) && rc > 0) rawCount += rc
+    const em = Number(s.elapsed_ms)
+    if (Number.isFinite(em) && em > elapsedMs) elapsedMs = em
+    if (s.ok !== true) allOk = false
+  }
+  return { rawCount, ok: allOk, elapsedMs }
+}
+
+export function parseHealthPayload(raw) {
+  if (!raw) return { health: {}, ok: false }
+  try {
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.sources)) {
+      return { health: {}, ok: false }
+    }
+    if (!parsed.sources.every((s) => s && typeof s === 'object' && !Array.isArray(s))) {
+      return { health: {}, ok: false }
+    }
+    return { health: parsed, ok: true }
+  } catch {
+    return { health: {}, ok: false }
+  }
+}
+
+export const POOL_FILE_MAP = Object.freeze({
+  valid: 'valid-domains.txt',
+  domains: 'domains.txt',
+  blocked: 'blocked-domains.txt',
+  subscribes: 'subscribes.txt',
+})
+
+export function getPoolFileName(tab) {
+  return typeof tab === 'string' && Object.hasOwn(POOL_FILE_MAP, tab) ? POOL_FILE_MAP[tab] : null
+}
+
+export const STATIC_SUB_MAP = Object.freeze({
+  'all.yaml': ['FreeProxy-sub', 'output/clash.yaml'],
+  'all.concord.yaml': ['FreeProxy-sub', 'output/concord.yaml'],
+  'all.txt': ['FreeProxy-sub', 'output/v2ray.txt'],
+  'res.yaml': ['FreeProxy-sub', 'output/residential-clash.yaml'],
+  'res.concord.yaml': ['FreeProxy-sub', 'output/residential-concord.yaml'],
+  'res.txt': ['FreeProxy-sub', 'output/residential.txt'],
+  'airport.yaml': ['FreeProxy-sub', 'output/airport-clash.yaml'],
+  'airport.concord.yaml': ['FreeProxy-sub', 'output/airport-concord.yaml'],
+  'airport.txt': ['FreeProxy-sub', 'output/airport.txt'],
+  'raw/pnh': ['ProxyNodeHub', 'output/subscriptions.txt'],
+})
+
+export function resolveSubTarget(rel) {
+  if (typeof rel !== 'string' || !rel) return null
+  if (Object.hasOwn(STATIC_SUB_MAP, rel)) return STATIC_SUB_MAP[rel]
+  const mRes = rel.match(/^res\/([A-Z]+)\.(txt|yaml)$/)
+  const mAir = rel.match(/^airport\/([A-Z]+)\.(txt|yaml)$/)
+  const mCty = rel.match(/^country\/([A-Z]+)\.(txt|yaml)$/)
+  if (mRes) {
+    return ['FreeProxy-sub', mRes[2] === 'yaml' ? `output/residential-by-country/clash-${mRes[1]}.yaml` : `output/residential-by-country/${mRes[1]}.txt`]
+  }
+  if (mAir) {
+    return ['FreeProxy-sub', mAir[2] === 'yaml' ? `output/airport-by-country/clash-${mAir[1]}.yaml` : `output/airport-by-country/${mAir[1]}.txt`]
+  }
+  if (mCty) {
+    return ['FreeProxy-sub', mCty[2] === 'yaml' ? `output/by-country/clash-${mCty[1]}.yaml` : `output/by-country/${mCty[1]}.txt`]
+  }
+  return null
+}
+
+export function isValidPreviewPath(rel) {
+  return typeof rel === 'string' && Boolean(rel) && /^[a-zA-Z0-9._/-]+\.yaml$/.test(rel) && !rel.includes('..')
 }
 
 export function jsonResponse(payload, status = 200, maxAge = 60, isPrivate = false) {

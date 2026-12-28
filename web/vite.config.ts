@@ -4,60 +4,23 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
+import {
+  computePnh,
+  extractNodeNamesFromYaml,
+  getPoolFileName,
+  isAuthorized,
+  isValidPreviewPath,
+  maskUrl,
+  parseHealthPayload,
+  parseReadmeTables,
+  resolveSubTarget,
+} from './functions/_shared.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const FREESUB_ROOT = path.resolve(__dirname, '..')
 const AGG_POOL_DIR = path.resolve(__dirname, '..', 'output', 'airport-pool')
-
-function parseReadmeTables(md: string) {
-  const sections: Record<string, Array<{ flag: string; label: string; code: string; count: number; txtPath: string; yamlPath: string }>> = {
-    residential: [],
-    airport: [],
-    country: [],
-  }
-  let current: 'residential' | 'airport' | 'country' | null = null
-  const seenCountry = new Set<string>()
-  for (const raw of md.split(/\r?\n/)) {
-    const line = raw.trim()
-    if (line.startsWith('## 🏠')) {
-      current = 'residential'
-      continue
-    }
-    if (line.startsWith('## 🛫')) {
-      current = 'airport'
-      continue
-    }
-    if (line.startsWith('## 🗺️')) {
-      current = 'country'
-      continue
-    }
-    if (line.startsWith('## ')) {
-      current = null
-      continue
-    }
-    if (!current || !line.startsWith('|') || line.includes(':---') || line.includes('节点数')) continue
-    const cols = line.split('|').map((c) => c.trim()).filter(Boolean)
-    if (cols.length < 4) continue
-    const rawName = cols[0].replace(/\*\*/g, '').trim()
-    const countMatch = cols[1].match(/\d+/)
-    const count = countMatch ? Number(countMatch[0]) : 0
-    const txtMatch = cols[2].match(/output\/([^)\s]+\.txt)/)
-    const yamlMatch = cols[3].match(/output\/([^)\s]+\.yaml)/)
-    const txtPath = txtMatch ? txtMatch[1] : ''
-    const yamlPath = yamlMatch ? yamlMatch[1] : ''
-    const codeMatch = txtPath.match(/([A-Z]+)\.txt$/)
-    const code = rawName.includes('合计') ? 'ALL' : codeMatch ? codeMatch[1] : 'OTHER'
-    const firstSpace = rawName.indexOf(' ')
-    const flag = firstSpace > 0 ? rawName.slice(0, firstSpace) : '🌐'
-    const label = firstSpace > 0 ? rawName.slice(firstSpace + 1).trim() : rawName
-    if (current === 'country') {
-      if (seenCountry.has(code)) continue
-      seenCountry.add(code)
-    }
-    sections[current].push({ flag, label, code, count, txtPath, yamlPath })
-  }
-  return sections
-}
+const MAX_SOURCES = 140
+const PREVIEW_MAX_BYTES = 65536
 
 function readLines(filePath: string): string[] {
   if (!fs.existsSync(filePath)) return []
@@ -68,31 +31,24 @@ function readLines(filePath: string): string[] {
     .filter((l) => l && !l.startsWith('#'))
 }
 
-function maskUrl(raw: string): string {
+function readFilePrefix(filePath: string, maxBytes: number): string {
+  const fd = fs.openSync(filePath, 'r')
   try {
-    const u = new URL(raw)
-    const maskedPath = u.pathname.length > 14 ? `${u.pathname.slice(0, 12)}•••` : u.pathname
-    return `${u.protocol}//${u.host}${maskedPath}${u.search ? '?•••' : ''}`
-  } catch {
-    return raw.slice(0, 20) + '•••'
+    const buf = Buffer.alloc(maxBytes)
+    const bytesRead = fs.readSync(fd, buf, 0, maxBytes, 0)
+    return buf.subarray(0, bytesRead).toString('utf-8')
+  } finally {
+    fs.closeSync(fd)
   }
 }
 
-function extractNodeNamesFromYaml(text: string, limit = 5): string[] {
-  const names: string[] = []
-  for (const raw of text.split(/\r?\n/)) {
-    const m = raw.match(/^\s*-\s*name:\s*(.+)$/)
-    if (m) {
-      const n = m[1].trim().replace(/^['"]|['"]$/g, '')
-      if (n && !n.includes('直连')) names.push(n)
-      if (names.length >= limit) break
-    }
-  }
-  return names
+function devRequest(reqUrl: string, headers: Record<string, string | string[] | undefined>): Request {
+  const headerValue = headers['x-sub-key']
+  return new Request(`http://127.0.0.1${reqUrl}`, {
+    headers: { 'X-Sub-Key': Array.isArray(headerValue) ? headerValue[0] || '' : String(headerValue || '') },
+  })
 }
 
-// B5: 本地 dev 插件在响应形状与文案上镜像 web/functions/api/*（summary/pool/preview）;
-// 生产环境不经过这里, 改动其中任一字段时请同步修改 functions 侧。
 function localDataPlugin(): Plugin {
   return {
     name: 'local-subhub-api',
@@ -100,34 +56,53 @@ function localDataPlugin(): Plugin {
       server.middlewares.use((req, res, next) => {
         const reqUrl = new URL(req.url || '/', 'http://127.0.0.1')
         const pathname = reqUrl.pathname
+        const subKey = (process.env.SUB_KEY || '').trim()
 
         if (pathname === '/api/summary') {
           try {
-            const readme = fs.readFileSync(path.join(FREESUB_ROOT, 'README.md'), 'utf-8')
-            const tables = parseReadmeTables(readme)
+            const readmePath = path.join(FREESUB_ROOT, 'README.md')
+            const readme = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, 'utf-8') : ''
             const healthPath = path.join(FREESUB_ROOT, 'output', 'sources_health.json')
-            const health = fs.existsSync(healthPath)
-              ? JSON.parse(fs.readFileSync(healthPath, 'utf-8'))
-              : { timestamp_utc: null, total_sources: 0, ok_sources: 0, failed_sources: 0, total_raw_unique: 0, sources: [] }
+            const healthRaw = fs.existsSync(healthPath) ? fs.readFileSync(healthPath, 'utf-8') : ''
+            const { health, ok: healthOk } = parseHealthPayload(healthRaw)
+            const readmeOk = Boolean(readme)
 
+            if (!readmeOk && !healthOk) {
+              res.statusCode = 502
+              res.setHeader('Content-Type', 'application/json; charset=utf-8')
+              res.setHeader('Cache-Control', 'private, no-store')
+              res.end(JSON.stringify({ error: 'All core upstream sources failed' }))
+              return
+            }
+
+            const tables = parseReadmeTables(readme)
             const totalMatch = readme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
             const resTotal = tables.residential.find((r) => r.code === 'ALL')?.count ?? 0
             const airportTotal = tables.airport.find((r) => r.code === 'ALL')?.count ?? 0
             const totalNodes = totalMatch ? Number(totalMatch[1]) : 0
 
             const aggDir = AGG_POOL_DIR
+            const aggFiles = ['subscribes.txt', 'valid-domains.txt', 'domains.txt', 'blocked-domains.txt']
+            const aggMissing = aggFiles.some((f) => !fs.existsSync(path.join(aggDir, f)))
             const aggCounts = {
               subscribes: readLines(path.join(aggDir, 'subscribes.txt')).length,
               validDomains: readLines(path.join(aggDir, 'valid-domains.txt')).length,
               domains: readLines(path.join(aggDir, 'domains.txt')).length,
               blocked: readLines(path.join(aggDir, 'blocked-domains.txt')).length,
             }
-            const pnhSource = (health.sources || []).find((s: { url?: string }) => (s.url || '').includes('ProxyNodeHub'))
+            const sources = Array.isArray(health.sources)
+              ? health.sources.filter((s) => s && typeof s === 'object' && !Array.isArray(s))
+              : []
+            const shownSources = sources.slice(0, MAX_SOURCES)
+            const degraded = !readmeOk || !healthOk || aggMissing
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', `public, max-age=${degraded ? 30 : 120}`)
             res.end(
               JSON.stringify({
                 mode: 'local-preview',
-                degraded: false,
+                degraded,
+                readmeOk,
+                healthOk,
                 updatedAt: health.timestamp_utc || null,
                 totals: {
                   nodes: totalNodes,
@@ -139,20 +114,18 @@ function localDataPlugin(): Plugin {
                   sourcesTotal: health.total_sources || 0,
                 },
                 aggregator: aggCounts,
-                pnh: {
-                  rawCount: pnhSource?.raw_count || 0,
-                  ok: Boolean(pnhSource?.ok ?? true),
-                  elapsedMs: pnhSource?.elapsed_ms || 0,
-                },
+                pnh: computePnh(sources),
                 tables,
-                sources: (health.sources || []).slice(0, 140),
-                keyProtected: false,
+                sources: shownSources,
+                sourcesTruncated: sources.length > shownSources.length,
+                keyProtected: Boolean(subKey),
               }),
             )
             return
           } catch (err) {
             res.statusCode = 500
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'private, no-store')
             res.end(JSON.stringify({ error: String(err) }))
             return
           }
@@ -160,85 +133,115 @@ function localDataPlugin(): Plugin {
 
         if (pathname === '/api/pool') {
           const tab = reqUrl.searchParams.get('tab') || 'valid'
+          const fileName = getPoolFileName(tab)
+          if (!fileName) {
+            res.statusCode = 400
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'public, max-age=10')
+            res.end(JSON.stringify({ error: 'Invalid tab' }))
+            return
+          }
           const aggDir = AGG_POOL_DIR
-          let items: Array<{ value: string; meta?: string; masked?: boolean }> = []
-          if (tab === 'valid') {
-            items = readLines(path.join(aggDir, 'valid-domains.txt')).map((v) => ({ value: v, meta: '健康产出' }))
-          } else if (tab === 'domains') {
-            items = readLines(path.join(aggDir, 'domains.txt')).map((line) => {
-              const [dom] = line.split('\t')
-              return { value: dom.trim(), meta: '待检候选' }
-            })
-          } else if (tab === 'blocked') {
-            items = readLines(path.join(aggDir, 'blocked-domains.txt')).map((line) => {
+          const filePath = path.join(aggDir, fileName)
+          if (!fs.existsSync(filePath)) {
+            res.statusCode = 502
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'private, no-store')
+            res.end(JSON.stringify({ error: 'Upstream HTTP 404' }))
+            return
+          }
+          const lines = readLines(filePath)
+          const unlocked = tab === 'subscribes' && isAuthorized(devRequest(req.url || '/', req.headers), { SUB_KEY: subKey }, true)
+          const MAX_ITEMS = 650
+          const items = lines.slice(0, MAX_ITEMS).map((line) => {
+            if (tab === 'valid') return { value: line, meta: '健康产出' }
+            if (tab === 'domains') return { value: line.split('\t')[0].trim(), meta: '待检候选' }
+            if (tab === 'blocked') {
               const [dom, dt] = line.split('\t')
               return { value: dom.trim(), meta: dt ? `冷却自 ${dt.trim()} (14d)` : '14d 冷却中' }
-            })
-          } else if (tab === 'subscribes') {
-            items = readLines(path.join(aggDir, 'subscribes.txt')).map((u) => ({
-              value: maskUrl(u),
-              meta: '已脱敏 (需 SUB_KEY)',
-              masked: true,
-            }))
-          }
-          const MAX_ITEMS = 650
-          const shownItems = items.slice(0, MAX_ITEMS)
+            }
+            return unlocked
+              ? { value: line, meta: '已解锁' }
+              : { value: maskUrl(line), meta: '已脱敏 (需 SUB_KEY)', masked: true }
+          })
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
-          res.end(JSON.stringify({
-            tab,
-            total: items.length,
-            shown: shownItems.length,
-            truncated: items.length > shownItems.length,
-            items: shownItems,
-            keyProtected: tab === 'subscribes',
-          }))
+          res.setHeader('Cache-Control', unlocked ? 'private, no-store' : 'public, max-age=300')
+          res.end(
+            JSON.stringify({
+              tab,
+              total: lines.length,
+              shown: items.length,
+              truncated: lines.length > items.length,
+              items,
+              keyProtected: tab === 'subscribes' && !unlocked,
+            }),
+          )
           return
         }
 
         if (pathname === '/api/preview') {
           const rel = (reqUrl.searchParams.get('file') || '').replace(/^\/+/, '')
-          if (!rel || !/^[a-zA-Z0-9._/-]+\.yaml$/.test(rel) || rel.includes('..')) {
+          if (!isValidPreviewPath(rel)) {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'public, max-age=10')
             res.end(JSON.stringify({ error: 'Invalid preview path' }))
             return
           }
           const outRoot = path.resolve(FREESUB_ROOT, 'output')
           const full = path.resolve(outRoot, rel)
-          if (!full.startsWith(outRoot + path.sep) || !fs.existsSync(full)) {
-            res.statusCode = 404
+          if (!full.startsWith(outRoot + path.sep)) {
+            res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
-            res.end(JSON.stringify({ error: 'File not found' }))
+            res.setHeader('Cache-Control', 'public, max-age=10')
+            res.end(JSON.stringify({ error: 'Invalid preview path' }))
             return
           }
-          const chunk = fs.readFileSync(full, 'utf-8').slice(0, 65536)
+          if (!fs.existsSync(full)) {
+            res.statusCode = 502
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'private, no-store')
+            res.end(JSON.stringify({ error: 'Upstream HTTP 404' }))
+            return
+          }
+          const chunk = readFilePrefix(full, PREVIEW_MAX_BYTES)
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', 'public, max-age=120')
           res.end(JSON.stringify({ file: rel, nodes: extractNodeNamesFromYaml(chunk, 8) }))
           return
         }
 
         if (pathname.startsWith('/sub/')) {
-          const subMap: Record<string, string> = {
-            '/sub/all.yaml': 'clash.yaml',
-            '/sub/all.txt': 'v2ray.txt',
-            '/sub/res.yaml': 'residential-clash.yaml',
-            '/sub/res.txt': 'residential.txt',
-            '/sub/airport.yaml': 'airport-clash.yaml',
-            '/sub/airport.txt': 'airport.txt',
-          }
-          let target = subMap[pathname]
-          if (!target) {
-            const mRes = pathname.match(/^\/sub\/res\/([A-Z]+)\.(txt|yaml)$/)
-            const mAir = pathname.match(/^\/sub\/airport\/([A-Z]+)\.(txt|yaml)$/)
-            const mCty = pathname.match(/^\/sub\/country\/([A-Z]+)\.(txt|yaml)$/)
-            if (mRes) target = mRes[2] === 'yaml' ? `residential-by-country/clash-${mRes[1]}.yaml` : `residential-by-country/${mRes[1]}.txt`
-            else if (mAir) target = mAir[2] === 'yaml' ? `airport-by-country/clash-${mAir[1]}.yaml` : `airport-by-country/${mAir[1]}.txt`
-            else if (mCty) target = mCty[2] === 'yaml' ? `by-country/clash-${mCty[1]}.yaml` : `by-country/${mCty[1]}.txt`
-          }
-          if (target) {
-            const full = path.join(FREESUB_ROOT, 'output', target)
+          const rel = pathname.slice('/sub/'.length)
+          const request = devRequest(req.url || '/', req.headers)
+          if (rel === 'raw/aggregator') {
+            if (!isAuthorized(request, { SUB_KEY: subKey }, true)) {
+              res.statusCode = 401
+              res.end('Unauthorized: configure SUB_KEY and pass X-Sub-Key or ?key=...')
+              return
+            }
+            const full = path.join(AGG_POOL_DIR, 'subscribes.txt')
             if (fs.existsSync(full)) {
-              res.setHeader('Content-Type', target.endsWith('.yaml') ? 'text/yaml; charset=utf-8' : 'text/plain; charset=utf-8')
+              res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+              res.setHeader('Cache-Control', 'private, no-store')
+              res.end(fs.readFileSync(full, 'utf-8'))
+              return
+            }
+            res.statusCode = 404
+            res.end('Not Found')
+            return
+          }
+          if (!isAuthorized(request, { SUB_KEY: subKey }, false)) {
+            res.statusCode = 401
+            res.end('Unauthorized')
+            return
+          }
+          const target = resolveSubTarget(rel)
+          if (target && target[0] === 'FreeProxy-sub') {
+            const full = path.join(FREESUB_ROOT, target[1])
+            if (fs.existsSync(full)) {
+              res.setHeader('Content-Type', target[1].endsWith('.yaml') ? 'text/yaml; charset=utf-8' : 'text/plain; charset=utf-8')
+              res.setHeader('Cache-Control', subKey ? 'private, no-store' : 'public, max-age=60')
               res.end(fs.readFileSync(full, 'utf-8'))
               return
             }

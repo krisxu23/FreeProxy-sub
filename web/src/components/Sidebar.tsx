@@ -93,7 +93,7 @@ export function Sidebar({ active, onChange, dark, onToggleTheme, updatedLabel, o
               <span className="font-mono text-[11px] tabular-nums text-[var(--ok)]">{updatedLabel}</span>
             </div>
             <div className="text-[10px] font-mono text-[var(--fg-subtle)]">
-              update 1h · airport 24h · CD
+              自动更新 · 机场池 · CD
             </div>
           </div>
 

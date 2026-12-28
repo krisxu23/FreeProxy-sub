@@ -14,8 +14,9 @@ Cloudflare Pages + Functions 统一控制台，聚合 `output/`（测活节点�
 
 | 变量名 | 说明 |
 | :--- | :--- |
-| `GH_OWNER` | 默认 `krisxu23` |
-| `SUB_KEY` | 设置后，`/sub/*` 订阅短链及 `/api/pool?tab=subscribes` 完整链接需携带 `?key=<SUB_KEY>`；`/sub/raw/aggregator` **始终强制校验** `SUB_KEY` |
+| `GH_OWNER` | Functions 运行时变量，默认 `krisxu23`；决定 API 从哪个 GitHub 仓库读取数据 |
+| `VITE_GH_OWNER` | 前端构建期变量，默认 `krisxu23`；决定页面里的 GitHub / jsDelivr / Raw 链接指向的 owner，fork 或改名部署时需与 `GH_OWNER` 保持一致 |
+| `SUB_KEY` | 设置后，`/sub/*` 订阅短链及 `/api/pool?tab=subscribes` 完整链接需携带 `X-Sub-Key: <SUB_KEY>` 请求头（推荐，避免口令进入 URL 日志/Referer），兼容 `?key=<SUB_KEY>` 查询参数；`/sub/raw/aggregator` **始终强制校验** `SUB_KEY` |
 | `GITHUB_TOKEN` | 以后仓库转为 Private 时填入（仅读权限），前端永远拿不到 Token |
 
 ## 本地开发预览
@@ -25,3 +26,5 @@ cd web
 npm install
 npm run dev
 ```
+
+本地预览默认监听 `http://127.0.0.1:4173`，`/api/*` 与 `/sub/*` 由 Vite 中间件复用 `functions/_shared.js` 的共享逻辑，行为与生产 Functions 保持一致。

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Check, Copy, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { toast } from 'sonner'
+import { copyText } from '../lib/clipboard'
 
 interface QrModalProps {
   title: string
@@ -21,7 +22,9 @@ export function QrModal({ title, url, onClose }: QrModalProps) {
   }, [onClose])
 
   const copy = async () => {
-    await navigator.clipboard.writeText(url)
+    if (!url) return
+    const ok = await copyText(url)
+    if (!ok) return
     setCopied(true)
     toast.success('已复制订阅链接')
     setTimeout(() => setCopied(false), 1600)

@@ -26,6 +26,8 @@ export interface SourceHealthItem {
 export interface SummaryData {
   mode: string
   degraded?: boolean
+  readmeOk?: boolean
+  healthOk?: boolean
   updatedAt: string | null
   totals: {
     nodes: number
@@ -53,6 +55,7 @@ export interface SummaryData {
     country: RegionRow[]
   }
   sources: SourceHealthItem[]
+  sourcesTruncated?: boolean
   keyProtected: boolean
 }
 
