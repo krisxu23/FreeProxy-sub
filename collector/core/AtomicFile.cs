@@ -14,7 +14,7 @@ public static class AtomicFile
 {
     public static void Write(string path, string content)
     {
-        var tmp = path + ".tmp";
+        var tmp = $"{path}.{Guid.NewGuid():N}.tmp";
         try
         {
             var dir = Path.GetDirectoryName(path);

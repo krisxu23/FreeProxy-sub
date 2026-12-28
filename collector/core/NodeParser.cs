@@ -46,30 +46,15 @@ public static class NodeParser
         @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls)://[^\s""'<>\\`]+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private const int MaxContentLength = 24 * 1024 * 1024;
+
     /// <summary>统计内容中的节点数 (支持 URI / Base64 / Clash YAML / sing-box JSON)</summary>
     public static int CountNodes(string? content)
     {
-        if (string.IsNullOrEmpty(content)) return 0;
+        if (string.IsNullOrEmpty(content) || content.Length > MaxContentLength) return 0;
         // Match YAML's printable-character boundary used by subs-check's Go parser.
         if (content.Any(c => char.IsControl(c) && c is not ('\t' or '\n' or '\r' or '\u0085'))) return 0;
-        var lines = SplitNodeLines(content);
-        if (lines.Count > 0) return lines.Count;
-        try
-        {
-            if (content.Length > 24 * 1024 * 1024) return 0;
-            var yaml = new YamlStream();
-            yaml.Load(new System.IO.StringReader(content));
-            if (yaml.Documents.Count != 1 || yaml.Documents[0].RootNode is not YamlMappingNode root ||
-                !root.Children.TryGetValue(new YamlScalarNode("proxies"), out var value) || value is not YamlSequenceNode proxies)
-                return 0;
-
-            return proxies.Children.OfType<YamlMappingNode>().Count(proxy =>
-                !string.IsNullOrWhiteSpace(YamlScalar(proxy, "name")) &&
-                !string.IsNullOrWhiteSpace(YamlScalar(proxy, "type")) &&
-                !string.IsNullOrWhiteSpace(YamlScalar(proxy, "server")) &&
-                int.TryParse(YamlScalar(proxy, "port"), out var port) && port is >= 1 and <= 65535);
-        }
-        catch (Exception ex) when (ex is YamlException or InvalidOperationException) { return 0; }
+        return SplitNodeLines(content).Count;
     }
 
     private static string? YamlScalar(YamlMappingNode node, string key) =>
@@ -83,17 +68,23 @@ public static class NodeParser
             ? seq.Children.OfType<YamlScalarNode>().FirstOrDefault()?.Value
             : null;
 
+    private static string? YamlSeqJoin(YamlMappingNode node, string key) =>
+        node.Children.TryGetValue(new YamlScalarNode(key), out var value) && value is YamlSequenceNode seq
+            ? string.Join(",", seq.Children.OfType<YamlScalarNode>().Select(s => s.Value).Where(v => !string.IsNullOrEmpty(v)))
+            : null;
+
     /// <summary>把文本拆成节点 URI 行列表 (自动处理 Base64 / Clash YAML / sing-box JSON / 内嵌 URI)</summary>
     public static List<string> SplitNodeLines(string content)
     {
         var result = new List<string>();
-        if (string.IsNullOrWhiteSpace(content)) return result;
+        if (string.IsNullOrWhiteSpace(content) || content.Length > MaxContentLength) return result;
         var text = content.Trim();
 
         // 1) 尝试解码整块 Base64
         if (!Protocols.Any(p => text.Contains(p, StringComparison.OrdinalIgnoreCase))
             && !text.Contains("proxies:", StringComparison.OrdinalIgnoreCase)
-            && !text.Contains("\"outbounds\"", StringComparison.OrdinalIgnoreCase))
+            && !text.Contains("\"outbounds\"", StringComparison.OrdinalIgnoreCase)
+            && LooksLikeBase64(text))
         {
             var decoded = TryDecodeBase64(text);
             if (decoded != null) text = decoded;
@@ -105,14 +96,14 @@ public static class NodeParser
             var line = rawLine.Trim();
             if (line.Length > 10 && Protocols.Any(p => line.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
             {
-                result.Add(line);
+                if (IsPlausibleNodeLine(line)) result.Add(line);
             }
             else if (line.Contains("://", StringComparison.Ordinal))
             {
                 foreach (Match m in InlineUriRegex.Matches(line))
                 {
                     var clean = m.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
-                    if (clean.Length > 12) result.Add(clean);
+                    if (clean.Length > 12 && IsPlausibleNodeLine(clean)) result.Add(clean);
                 }
             }
         }
@@ -140,7 +131,7 @@ public static class NodeParser
     private static List<string> ExtractClashUris(string content)
     {
         var list = new List<string>();
-        if (!content.Contains("proxies", StringComparison.OrdinalIgnoreCase)) return list;
+        if (content.Length > MaxContentLength || !content.Contains("proxies", StringComparison.OrdinalIgnoreCase)) return list;
         try
         {
             var yaml = new YamlStream();
@@ -162,10 +153,11 @@ public static class NodeParser
                 var frag = Uri.EscapeDataString(name);
                 var net = (YamlScalar(proxy, "network") ?? "tcp").Trim().ToLowerInvariant();
                 var tls = (YamlScalar(proxy, "tls") ?? "").Equals("true", StringComparison.OrdinalIgnoreCase);
-                var sni = YamlScalar(proxy, "servername") ?? YamlScalar(proxy, "sni");
+                var sni = YamlScalar(proxy, "servername");
+                if (string.IsNullOrEmpty(sni)) sni = YamlScalar(proxy, "sni");
                 var skipCert = (YamlScalar(proxy, "skip-cert-verify") ?? "").Equals("true", StringComparison.OrdinalIgnoreCase);
                 var fp = YamlScalar(proxy, "client-fingerprint");
-                var alpn = YamlSeqFirst(proxy, "alpn");
+                var alpn = YamlSeqJoin(proxy, "alpn");
 
                 string? path = null, host = null, svc = null;
                 if (net == "ws" && YamlMap(proxy, "ws-opts") is { } wsOpts)
@@ -182,14 +174,48 @@ public static class NodeParser
                     path = YamlScalar(h2Opts, "path");
                     host = YamlSeqFirst(h2Opts, "host");
                 }
+                else if (net == "httpupgrade" && YamlMap(proxy, "httpupgrade-opts") is { } huOpts)
+                {
+                    path = YamlScalar(huOpts, "path");
+                    host = YamlScalar(huOpts, "host");
+                    if (YamlMap(huOpts, "headers") is { } huHdrs)
+                        host ??= YamlScalar(huHdrs, "Host") ?? YamlScalar(huHdrs, "host");
+                }
+                else if (net is "xhttp" or "splithttp")
+                {
+                    var xOpts = YamlMap(proxy, "xhttp-opts") ?? YamlMap(proxy, "splithttp-opts");
+                    if (xOpts is not null)
+                    {
+                        path = YamlScalar(xOpts, "path");
+                        host = YamlScalar(xOpts, "host");
+                        if (YamlMap(xOpts, "headers") is { } xHdrs)
+                            host ??= YamlScalar(xHdrs, "Host") ?? YamlScalar(xHdrs, "host");
+                    }
+                }
 
                 if (type == "ss")
                 {
                     var cipher = YamlScalar(proxy, "cipher");
                     var pw = YamlScalar(proxy, "password");
                     if (string.IsNullOrEmpty(cipher) || string.IsNullOrEmpty(pw)) continue;
-                    var userinfo = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{cipher}:{pw}"));
-                    list.Add($"ss://{userinfo}@{hp}#{frag}");
+                    var userinfo = ToUrlSafeBase64($"{cipher}:{pw}");
+                    string? plugin = null;
+                    var pluginName = YamlScalar(proxy, "plugin");
+                    if (!string.IsNullOrEmpty(pluginName))
+                    {
+                        var sb = new StringBuilder(pluginName);
+                        if (YamlMap(proxy, "plugin-opts") is { } pluginOpts)
+                        {
+                            foreach (var kv in pluginOpts.Children)
+                            {
+                                if (kv.Key is YamlScalarNode ks && kv.Value is YamlScalarNode vs && !string.IsNullOrEmpty(vs.Value))
+                                    sb.Append(';').Append(ks.Value).Append('=').Append(vs.Value);
+                            }
+                        }
+                        plugin = sb.ToString();
+                    }
+                    var q = BuildQuery(new() { ["plugin"] = plugin });
+                    list.Add($"ss://{userinfo}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                 }
                 else if (type == "trojan")
                 {
@@ -307,10 +333,24 @@ public static class NodeParser
         return list;
     }
 
+    private static string ToUrlSafeBase64(string value) =>
+        Convert.ToBase64String(Encoding.UTF8.GetBytes(value)).Replace('+', '-').Replace('/', '_').TrimEnd('=');
+
+    private static string? JsonStr(JsonElement el, string name) =>
+        el.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    private static int? JsonInt(JsonElement el, string name)
+    {
+        if (!el.TryGetProperty(name, out var v)) return null;
+        if (v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i)) return i;
+        if (v.ValueKind == JsonValueKind.String && int.TryParse(v.GetString(), out var s)) return s;
+        return null;
+    }
+
     private static List<string> ExtractSingboxUris(string content)
     {
         var list = new List<string>();
-        if (!content.Contains("\"outbounds\"", StringComparison.OrdinalIgnoreCase)) return list;
+        if (content.Length > MaxContentLength || !content.Contains("\"outbounds\"", StringComparison.OrdinalIgnoreCase)) return list;
         try
         {
             using var doc = JsonDocument.Parse(content);
@@ -320,114 +360,118 @@ public static class NodeParser
             foreach (var ob in outbounds.EnumerateArray())
             {
                 if (ob.ValueKind != JsonValueKind.Object) continue;
-                var type = ob.TryGetProperty("type", out var tEl) ? tEl.GetString()?.ToLowerInvariant() : null;
-                var server = ob.TryGetProperty("server", out var sEl) ? sEl.GetString() : null;
-                var port = ob.TryGetProperty("server_port", out var pEl) && pEl.TryGetInt32(out var pv) ? pv : 0;
-                var tag = ob.TryGetProperty("tag", out var tagEl) ? tagEl.GetString() ?? "node" : "node";
-                if (string.IsNullOrEmpty(type) || string.IsNullOrEmpty(server) || port is < 1 or > 65535)
-                    continue;
-
-                var hp = FormatHostPort(server, port);
-                var frag = Uri.EscapeDataString(tag);
-
-                var hasTls = ob.TryGetProperty("tls", out var tlsEl) && tlsEl.ValueKind == JsonValueKind.Object &&
-                             tlsEl.TryGetProperty("enabled", out var enEl) && enEl.ValueKind == JsonValueKind.True;
-                var sni = hasTls && tlsEl.TryGetProperty("server_name", out var sniEl) ? sniEl.GetString() : null;
-                var insecure = hasTls && tlsEl.TryGetProperty("insecure", out var insEl) && insEl.ValueKind == JsonValueKind.True;
-                string? pbk = null, sid = null, fp = null;
-                if (hasTls && tlsEl.TryGetProperty("reality", out var realEl) && realEl.ValueKind == JsonValueKind.Object &&
-                    realEl.TryGetProperty("enabled", out var rEn) && rEn.ValueKind == JsonValueKind.True)
+                try
                 {
-                    pbk = realEl.TryGetProperty("public_key", out var pbkEl) ? pbkEl.GetString() : null;
-                    sid = realEl.TryGetProperty("short_id", out var sidEl) ? sidEl.GetString() : null;
-                }
-                if (hasTls && tlsEl.TryGetProperty("utls", out var utlsEl) && utlsEl.ValueKind == JsonValueKind.Object)
-                    fp = utlsEl.TryGetProperty("fingerprint", out var fpEl) ? fpEl.GetString() : null;
+                    var type = JsonStr(ob, "type")?.ToLowerInvariant();
+                    var server = JsonStr(ob, "server");
+                    var port = JsonInt(ob, "server_port") ?? 0;
+                    var tag = JsonStr(ob, "tag") ?? "node";
+                    if (string.IsNullOrEmpty(type) || string.IsNullOrEmpty(server) || port is < 1 or > 65535)
+                        continue;
 
-                var net = "tcp";
-                string? path = null, host = null, svc = null;
-                if (ob.TryGetProperty("transport", out var trEl) && trEl.ValueKind == JsonValueKind.Object)
-                {
-                    net = trEl.TryGetProperty("type", out var ttEl) ? ttEl.GetString() ?? "tcp" : "tcp";
-                    path = trEl.TryGetProperty("path", out var paEl) ? paEl.GetString() : null;
-                    svc = trEl.TryGetProperty("service_name", out var svEl) ? svEl.GetString() : null;
-                    if (trEl.TryGetProperty("headers", out var hEl) && hEl.ValueKind == JsonValueKind.Object &&
-                        hEl.TryGetProperty("Host", out var hhEl))
-                        host = hhEl.GetString();
-                }
+                    var hp = FormatHostPort(server, port);
+                    var frag = Uri.EscapeDataString(tag);
 
-                if (type == "shadowsocks")
-                {
-                    var method = ob.TryGetProperty("method", out var mEl) ? mEl.GetString() : null;
-                    var pw = ob.TryGetProperty("password", out var pwEl) ? pwEl.GetString() : null;
-                    if (string.IsNullOrEmpty(method) || string.IsNullOrEmpty(pw)) continue;
-                    var userinfo = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{method}:{pw}"));
-                    list.Add($"ss://{userinfo}@{hp}#{frag}");
-                }
-                else if (type == "trojan")
-                {
-                    var pw = ob.TryGetProperty("password", out var pwEl) ? pwEl.GetString() : null;
-                    if (string.IsNullOrEmpty(pw)) continue;
-                    var q = BuildQuery(new()
+                    JsonElement tlsEl = default;
+                    var hasTls = ob.TryGetProperty("tls", out tlsEl) && tlsEl.ValueKind == JsonValueKind.Object &&
+                                 tlsEl.TryGetProperty("enabled", out var enEl) && enEl.ValueKind == JsonValueKind.True;
+                    var sni = hasTls ? JsonStr(tlsEl, "server_name") : null;
+                    var insecure = hasTls && tlsEl.TryGetProperty("insecure", out var insEl) && insEl.ValueKind == JsonValueKind.True;
+                    string? pbk = null, sid = null, fp = null;
+                    if (hasTls && tlsEl.TryGetProperty("reality", out var realEl) && realEl.ValueKind == JsonValueKind.Object &&
+                        realEl.TryGetProperty("enabled", out var rEn) && rEn.ValueKind == JsonValueKind.True)
                     {
-                        ["sni"] = sni, ["type"] = net, ["path"] = path, ["host"] = host,
-                        ["serviceName"] = svc, ["allowInsecure"] = insecure ? "1" : null, ["fp"] = fp
-                    });
-                    list.Add($"trojan://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
-                }
-                else if (type == "vless")
-                {
-                    var uuid = ob.TryGetProperty("uuid", out var uEl) ? uEl.GetString() : null;
-                    if (string.IsNullOrEmpty(uuid)) continue;
-                    var flow = ob.TryGetProperty("flow", out var fEl) ? fEl.GetString() : null;
-                    var sec = !string.IsNullOrEmpty(pbk) ? "reality" : (hasTls ? "tls" : "none");
-                    var q = BuildQuery(new()
+                        pbk = JsonStr(realEl, "public_key");
+                        sid = JsonStr(realEl, "short_id");
+                    }
+                    if (hasTls && tlsEl.TryGetProperty("utls", out var utlsEl) && utlsEl.ValueKind == JsonValueKind.Object)
+                        fp = JsonStr(utlsEl, "fingerprint");
+
+                    var net = "tcp";
+                    string? path = null, host = null, svc = null;
+                    if (ob.TryGetProperty("transport", out var trEl) && trEl.ValueKind == JsonValueKind.Object)
                     {
-                        ["encryption"] = "none", ["security"] = sec, ["type"] = net, ["sni"] = sni,
-                        ["flow"] = flow, ["pbk"] = pbk, ["sid"] = sid, ["fp"] = fp,
-                        ["path"] = path, ["host"] = host, ["serviceName"] = svc,
-                        ["allowInsecure"] = insecure ? "1" : null
-                    });
-                    list.Add($"vless://{Uri.EscapeDataString(uuid)}@{hp}?{q}#{frag}");
-                }
-                else if (type == "vmess")
-                {
-                    var uuid = ob.TryGetProperty("uuid", out var uEl) ? uEl.GetString() : null;
-                    if (string.IsNullOrEmpty(uuid)) continue;
-                    var aid = ob.TryGetProperty("alter_id", out var aEl) ? aEl.GetInt32().ToString() : "0";
-                    var scy = ob.TryGetProperty("security", out var scEl) ? scEl.GetString() ?? "auto" : "auto";
-                    var obj = new Dictionary<string, string>
+                        net = JsonStr(trEl, "type") ?? "tcp";
+                        path = JsonStr(trEl, "path");
+                        svc = JsonStr(trEl, "service_name");
+                        if (trEl.TryGetProperty("headers", out var hEl) && hEl.ValueKind == JsonValueKind.Object)
+                            host = JsonStr(hEl, "Host") ?? JsonStr(hEl, "host");
+                    }
+
+                    if (type == "shadowsocks")
                     {
-                        ["v"] = "2", ["ps"] = tag, ["add"] = server, ["port"] = port.ToString(),
-                        ["id"] = uuid, ["aid"] = aid, ["scy"] = scy, ["net"] = net, ["type"] = "none",
-                        ["host"] = host ?? "", ["path"] = svc ?? path ?? "",
-                        ["tls"] = hasTls ? "tls" : "", ["sni"] = sni ?? ""
-                    };
-                    var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(obj)));
-                    list.Add($"vmess://{b64}");
+                        var method = JsonStr(ob, "method");
+                        var pw = JsonStr(ob, "password");
+                        if (string.IsNullOrEmpty(method) || string.IsNullOrEmpty(pw)) continue;
+                        var userinfo = ToUrlSafeBase64($"{method}:{pw}");
+                        list.Add($"ss://{userinfo}@{hp}#{frag}");
+                    }
+                    else if (type == "trojan")
+                    {
+                        var pw = JsonStr(ob, "password");
+                        if (string.IsNullOrEmpty(pw)) continue;
+                        var q = BuildQuery(new()
+                        {
+                            ["sni"] = sni, ["type"] = net, ["path"] = path, ["host"] = host,
+                            ["serviceName"] = svc, ["allowInsecure"] = insecure ? "1" : null, ["fp"] = fp
+                        });
+                        list.Add($"trojan://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
+                    }
+                    else if (type == "vless")
+                    {
+                        var uuid = JsonStr(ob, "uuid");
+                        if (string.IsNullOrEmpty(uuid)) continue;
+                        var flow = JsonStr(ob, "flow");
+                        var sec = !string.IsNullOrEmpty(pbk) ? "reality" : (hasTls ? "tls" : "none");
+                        var q = BuildQuery(new()
+                        {
+                            ["encryption"] = "none", ["security"] = sec, ["type"] = net, ["sni"] = sni,
+                            ["flow"] = flow, ["pbk"] = pbk, ["sid"] = sid, ["fp"] = fp,
+                            ["path"] = path, ["host"] = host, ["serviceName"] = svc,
+                            ["allowInsecure"] = insecure ? "1" : null
+                        });
+                        list.Add($"vless://{Uri.EscapeDataString(uuid)}@{hp}?{q}#{frag}");
+                    }
+                    else if (type == "vmess")
+                    {
+                        var uuid = JsonStr(ob, "uuid");
+                        if (string.IsNullOrEmpty(uuid)) continue;
+                        var aid = (JsonInt(ob, "alter_id") ?? 0).ToString();
+                        var scy = JsonStr(ob, "security") ?? "auto";
+                        var obj = new Dictionary<string, string>
+                        {
+                            ["v"] = "2", ["ps"] = tag, ["add"] = server, ["port"] = port.ToString(),
+                            ["id"] = uuid, ["aid"] = aid, ["scy"] = scy, ["net"] = net, ["type"] = "none",
+                            ["host"] = host ?? "", ["path"] = svc ?? path ?? "",
+                            ["tls"] = hasTls ? "tls" : "", ["sni"] = sni ?? ""
+                        };
+                        var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(obj)));
+                        list.Add($"vmess://{b64}");
+                    }
+                    else if (type == "hysteria2")
+                    {
+                        var pw = JsonStr(ob, "password");
+                        if (string.IsNullOrEmpty(pw)) continue;
+                        var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
+                        list.Add($"hy2://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
+                    }
+                    else if (type == "tuic")
+                    {
+                        var uuid = JsonStr(ob, "uuid");
+                        var pw = JsonStr(ob, "password");
+                        if (string.IsNullOrEmpty(uuid) || string.IsNullOrEmpty(pw)) continue;
+                        var q = BuildQuery(new() { ["sni"] = sni, ["allow_insecure"] = insecure ? "1" : null });
+                        list.Add($"tuic://{Uri.EscapeDataString(uuid)}:{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
+                    }
+                    else if (type == "anytls")
+                    {
+                        var pw = JsonStr(ob, "password");
+                        if (string.IsNullOrEmpty(pw)) continue;
+                        var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
+                        list.Add($"anytls://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
+                    }
                 }
-                else if (type == "hysteria2")
-                {
-                    var pw = ob.TryGetProperty("password", out var pwEl) ? pwEl.GetString() : null;
-                    if (string.IsNullOrEmpty(pw)) continue;
-                    var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
-                    list.Add($"hy2://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
-                }
-                else if (type == "tuic")
-                {
-                    var uuid = ob.TryGetProperty("uuid", out var uEl) ? uEl.GetString() : null;
-                    var pw = ob.TryGetProperty("password", out var pwEl) ? pwEl.GetString() : null;
-                    if (string.IsNullOrEmpty(uuid) || string.IsNullOrEmpty(pw)) continue;
-                    var q = BuildQuery(new() { ["sni"] = sni, ["allow_insecure"] = insecure ? "1" : null });
-                    list.Add($"tuic://{Uri.EscapeDataString(uuid)}:{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
-                }
-                else if (type == "anytls")
-                {
-                    var pw = ob.TryGetProperty("password", out var pwEl) ? pwEl.GetString() : null;
-                    if (string.IsNullOrEmpty(pw)) continue;
-                    var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
-                    list.Add($"anytls://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
-                }
+                catch { }
             }
         }
         catch { }
@@ -465,7 +509,8 @@ public static class NodeParser
             if (key is "allowinsecure" or "insecure" or "allow_insecure")
             {
                 key = "insecure";
-                val = val is "1" or "true" or "TRUE" or "True" ? "1" : "0";
+                var lowerVal = val.ToLowerInvariant();
+                val = lowerVal is "1" or "true" or "yes" or "on" ? "1" : "0";
             }
             else if (key is "sni" or "host" or "type" or "security" or "fp" or "alpn" or "obfs" or "congestion_control" or "udp_relay_mode" or "encryption" or "flow")
             {
@@ -502,6 +547,92 @@ public static class NodeParser
         return NodeKey.FromUtf8Hash(withoutFrag);
     }
 
+    private static bool HasValidHostPort(ReadOnlySpan<char> hp)
+    {
+        var slash = hp.IndexOf('/');
+        if (slash >= 0) hp = hp[..slash];
+        if (hp.IsEmpty) return false;
+        if (hp[0] == '[')
+        {
+            var close = hp.IndexOf(']');
+            if (close <= 1 || close + 2 >= hp.Length || hp[close + 1] != ':') return false;
+            return int.TryParse(hp[(close + 2)..], out var v6p) && v6p is >= 1 and <= 65535;
+        }
+        var colon = hp.LastIndexOf(':');
+        if (colon <= 0 || colon + 1 >= hp.Length) return false;
+        var host = hp[..colon];
+        if (host.IndexOfAny(" \t@/") >= 0) return false;
+        return int.TryParse(hp[(colon + 1)..], out var port) && port is >= 1 and <= 65535;
+    }
+
+    private static bool IsPlausibleNodeLine(string line)
+    {
+        if (line.Length <= 10) return false;
+        var schemeIdx = line.IndexOf("://", StringComparison.Ordinal);
+        if (schemeIdx <= 0) return false;
+        var proto = line[..schemeIdx].ToLowerInvariant();
+        var rest = line[(schemeIdx + 3)..];
+        var withoutFrag = rest.Split('#', 2)[0];
+        if (proto == "vmess")
+        {
+            var json = TryDecodeBase64(withoutFrag);
+            if (json is null || !json.TrimStart().StartsWith('{')) return false;
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                if (root.ValueKind != JsonValueKind.Object) return false;
+                if (!root.TryGetProperty("add", out var addEl) || addEl.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(addEl.GetString()))
+                    return false;
+                if (!root.TryGetProperty("port", out var portEl)) return false;
+                return portEl.ValueKind switch
+                {
+                    JsonValueKind.Number => portEl.TryGetInt32(out var pn) && pn is >= 1 and <= 65535,
+                    JsonValueKind.String => int.TryParse(portEl.GetString(), out var ps) && ps is >= 1 and <= 65535,
+                    _ => false
+                };
+            }
+            catch { return false; }
+        }
+        if (proto == "ssr")
+        {
+            var decoded = TryDecodeBase64(withoutFrag);
+            return decoded is not null && decoded.Contains(':');
+        }
+        if (proto == "ss")
+        {
+            var authPart = withoutFrag.Split('?', 2)[0];
+            var atIdx = authPart.LastIndexOf('@');
+            if (atIdx > 0) return HasValidHostPort(authPart.AsSpan(atIdx + 1));
+            var raw = SafeUnescape(authPart);
+            var dec = TryDecodeBase64(raw);
+            if ((dec is null || !dec.Contains('@')) && raw.Contains('/'))
+            {
+                var slash = raw.IndexOf('/');
+                if (slash > 0) dec = TryDecodeBase64(raw[..slash]);
+            }
+            if (dec is null) return false;
+            var dAt = dec.LastIndexOf('@');
+            return dAt > 0 && HasValidHostPort(dec.AsSpan(dAt + 1));
+        }
+        if (proto == "hysteria")
+        {
+            var qIdx = withoutFrag.IndexOf('?');
+            var hp = qIdx >= 0 ? withoutFrag[..qIdx] : withoutFrag;
+            var atIdx = hp.LastIndexOf('@');
+            if (atIdx >= 0) hp = hp[(atIdx + 1)..];
+            return HasValidHostPort(hp);
+        }
+        if (proto is "vless" or "trojan" or "hy2" or "hysteria2" or "tuic" or "anytls")
+        {
+            var qIdx = withoutFrag.IndexOf('?');
+            var authPart = qIdx >= 0 ? withoutFrag[..qIdx] : withoutFrag;
+            var atIdx = authPart.LastIndexOf('@');
+            return atIdx > 0 && HasValidHostPort(authPart.AsSpan(atIdx + 1));
+        }
+        return false;
+    }
+
     /// <summary>零网络开销 RFC 3986 结构合法性体检（用于 high-signal 分流，不影响 all-nodes 归档）。</summary>
     public static bool IsCleanNodeUri(string uri)
     {
@@ -512,24 +643,6 @@ public static class NodeParser
         var proto = withoutFrag[..schemeIdx].ToLowerInvariant();
         if (proto is "ssr" or "hysteria") return false;
         var rest = withoutFrag[(schemeIdx + 3)..];
-
-        static bool HasValidHostPort(ReadOnlySpan<char> hp)
-        {
-            var slash = hp.IndexOf('/');
-            if (slash >= 0) hp = hp[..slash];
-            if (hp.IsEmpty) return false;
-            if (hp[0] == '[')
-            {
-                var close = hp.IndexOf(']');
-                if (close <= 1 || close + 2 >= hp.Length || hp[close + 1] != ':') return false;
-                return int.TryParse(hp[(close + 2)..], out var v6p) && v6p is >= 1 and <= 65535;
-            }
-            var colon = hp.LastIndexOf(':');
-            if (colon <= 0 || colon + 1 >= hp.Length) return false;
-            var host = hp[..colon];
-            if (host.IndexOfAny(" \t@/") >= 0) return false;
-            return int.TryParse(hp[(colon + 1)..], out var port) && port is >= 1 and <= 65535;
-        }
 
         if (proto == "vmess")
         {
@@ -580,7 +693,13 @@ public static class NodeParser
                 if (colon <= 0 || colon + 1 >= cred.Length) return false;
                 return HasValidHostPort(authPart.AsSpan(atIdx + 1));
             }
-            var dec = TryDecodeBase64(SafeUnescape(authPart.Split('/')[0]));
+            var rawAuth = SafeUnescape(authPart);
+            var dec = TryDecodeBase64(rawAuth);
+            if ((dec is null || !dec.Contains('@')) && rawAuth.Contains('/'))
+            {
+                var slash = rawAuth.IndexOf('/');
+                if (slash > 0) dec = TryDecodeBase64(rawAuth[..slash]);
+            }
             if (dec is null) return false;
             var dAt = dec.LastIndexOf('@');
             if (dAt <= 0) return false;
@@ -685,7 +804,13 @@ public static class NodeParser
                 else
                 {
                     // Legacy ss://base64(method:password@host:port)
-                    var decoded = TryDecodeBase64(SafeUnescape(mainPart.Split('/')[0]));
+                    var rawMain = SafeUnescape(mainPart);
+                    var decoded = TryDecodeBase64(rawMain);
+                    if ((decoded is null || !decoded.Contains('@')) && rawMain.Contains('/'))
+                    {
+                        var slash = rawMain.IndexOf('/');
+                        if (slash > 0) decoded = TryDecodeBase64(rawMain[..slash]);
+                    }
                     if (decoded != null && decoded.Contains('@'))
                     {
                         var atIdx = decoded.LastIndexOf('@');
@@ -744,11 +869,25 @@ public static class NodeParser
         return (plain, b64, total, nodes.Count);
     }
 
+    public static bool LooksLikeBase64(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        var count = 0;
+        foreach (var c in text)
+        {
+            if (char.IsWhiteSpace(c)) continue;
+            if (!(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '+' or '/' or '=' or '-' or '_'))
+                return false;
+            count++;
+        }
+        return count >= 16 && count % 4 != 1;
+    }
+
     private static string? TryDecodeBase64(string s)
     {
         try
         {
-            s = s.Trim().Replace("-", "+").Replace("_", "/");
+            s = new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray()).Replace("-", "+").Replace("_", "/");
             if (s.Length == 0) return null;
             switch (s.Length % 4)
             {

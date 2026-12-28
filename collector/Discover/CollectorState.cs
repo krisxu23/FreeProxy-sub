@@ -69,14 +69,18 @@ public sealed class CollectorStateStore
                 {
                     state = loaded with
                     {
-                        Favorites = loaded.Favorites ?? [],
-                        History = loaded.History ?? [],
-                        SearchHistory = loaded.SearchHistory ?? []
+                        Favorites = (loaded.Favorites ?? []).Where(r => r is not null).ToArray(),
+                        History = (loaded.History ?? []).Where(h => h is not null).ToArray(),
+                        SearchHistory = (loaded.SearchHistory ?? []).Where(h => h is not null).ToArray()
                     };
                     return;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                try { File.Move(path, $"{path}.corrupt-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"); } catch { }
+                Console.Error.WriteLine($"[state] 读取 collector_state.json 失败，已重置：{ex.GetType().Name}: {ex.Message}");
+            }
         }
         state = new(defaults, null, [], []);
     }

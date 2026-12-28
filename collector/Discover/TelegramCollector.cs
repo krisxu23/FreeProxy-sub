@@ -128,10 +128,15 @@ internal static class TelegramCollector
         "nodes", "node", "/link", "token=", "b64", ".txt", ".yaml", ".yml"
     ];
 
-    private static readonly string[] SubBlockSubstrings =
+    private static readonly string[] BlockedSubHosts =
     [
-        "t.me/", "telegram.org", "telesco.pe", "youtu", "google.com", "twitter.com",
-        "x.com", "instagram.com", "facebook.com", "tiktok.com", "reddit.com", "discord",
+        "t.me", "telegram.org", "telesco.pe", "youtube.com", "youtu.be", "google.com",
+        "twitter.com", "x.com", "instagram.com", "facebook.com", "tiktok.com",
+        "reddit.com", "discord.com", "discord.gg"
+    ];
+
+    private static readonly string[] BlockedSubExtensions =
+    [
         ".apk", ".zip", ".rar", ".7z", ".mp4", ".mkv", ".avi", ".jpg", ".jpeg", ".png",
         ".gif", ".webp", ".svg", ".pdf", ".exe", ".msi", ".dmg", ".css", ".js"
     ];
@@ -144,8 +149,12 @@ internal static class TelegramCollector
         @"data-post=""[^/""]+/(\d+)""",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    private static readonly Regex MsgTextBlockRegex = new(
-        @"<div class=""tgme_widget_message_text[^""]*""[^>]*>(.*?)</div>",
+    private static readonly Regex MsgTextOpenRegex = new(
+        @"<div\b[^>]*\bclass\s*=\s*""[^""]*\btgme_widget_message_text\b[^""]*""[^>]*>",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex ScriptStyleRegex = new(
+        @"<(script|style)\b[^>]*>.*?</\1\s*>",
         RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
     private static readonly Regex CodeBlockRegex = new(
@@ -164,8 +173,20 @@ internal static class TelegramCollector
         @"(?<![A-Za-z0-9+/=_-])[A-Za-z0-9+/=_-]{80,}(?![A-Za-z0-9+/=_-])",
         RegexOptions.Compiled);
 
-    private static readonly Regex ForwardedHandleRegex = new(
-        @"tgme_widget_message_forwarded_from_name""[^>]*href=""https?://t\.me/([A-Za-z][A-Za-z0-9_]{4,31})(?:/|""|\?)",
+    private static readonly Regex AnchorTagRegex = new(
+        @"<a\b[^>]*>",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex HrefAttrRegex = new(
+        @"\bhref\s*=\s*""([^""]+)""",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex ClassAttrRegex = new(
+        @"\bclass\s*=\s*""([^""]*)""",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex TmeForwardHrefRegex = new(
+        @"^https?://t\.me/([A-Za-z][A-Za-z0-9_]{4,31})(?:/|$|\?)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex TmeMentionRegex = new(
@@ -180,8 +201,12 @@ internal static class TelegramCollector
         @"https://[^\s""'<>\\`)}\],;]+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private static readonly Regex HrefUrlRegex = new(
+        @"\bhref\s*=\s*[""'](https://[^""']+)[""']",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private static readonly Regex DocBlockRegex = new(
-        @"<a class=""tgme_widget_message_document_wrap""[^>]*href=""(https://[^""]+)""[^>]*>.*?tgme_widget_message_document_title""[^>]*>([^<]+)</div>.*?tgme_widget_message_document_extra""[^>]*>([^<]+)</div>",
+        @"<a\b(?=[^>]*\bclass\s*=\s*""[^""]*\btgme_widget_message_document_wrap\b[^""]*"")(?=[^>]*\bhref\s*=\s*""(https://[^""]+)"")[^>]*>.*?class\s*=\s*""[^""]*\btgme_widget_message_document_title\b[^""]*""[^>]*>([^<]+)</div>.*?class\s*=\s*""[^""]*\btgme_widget_message_document_extra\b[^""]*""[^>]*>([^<]+)</div>",
         RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
     private static readonly Regex DocSizeRegex = new(
@@ -255,7 +280,7 @@ internal static class TelegramCollector
             {
                 channels[ch] = new TgChannelRecord { Status = "active", Source = "builtin" };
             }
-            else if (rec.Status == "candidate")
+            else if (rec.Status == "candidate" && rec.LastOkEpoch == 0 && rec.LastFailEpoch == 0)
             {
                 rec.Status = "active";
                 rec.Source = "builtin";
@@ -276,7 +301,7 @@ internal static class TelegramCollector
                     if (string.IsNullOrEmpty(h) || !IsValidHandle(h)) continue;
                     if (!channels.ContainsKey(h))
                     {
-                        channels[h] = new TgChannelRecord { Status = "candidate", Source = "search" };
+                        channels[h] = new TgChannelRecord { Status = "candidate", Source = "seed" };
                         seedsAdded++;
                     }
                 }
@@ -304,14 +329,11 @@ internal static class TelegramCollector
             .ThenByDescending(kv => kv.Value.LastOkEpoch)
             .ToList();
         for (var i = MaxActivePool; i < active.Count; i++)
-        {
-            if (active[i].Value.Source != "builtin")
-                active[i].Value.Status = "candidate";
-        }
+            active[i].Value.Status = "candidate";
 
         var candidates = channels
             .Where(kv => kv.Value.Status == "candidate")
-            .OrderByDescending(kv => kv.Value.Source == "search" ? 1 : 0)
+            .OrderByDescending(kv => kv.Value.Source == "search" ? 2 : kv.Value.Source == "seed" ? 1 : 0)
             .ThenByDescending(kv => kv.Value.DensityScore)
             .ThenByDescending(kv => kv.Value.LastOkEpoch)
             .ToList();
@@ -337,8 +359,8 @@ internal static class TelegramCollector
             if (rec.Status == "cooldown")
             {
                 var ready = rec.FailStreak >= 3
-                    ? rec.LastFailEpoch < failCutoff
-                    : rec.LastOkEpoch < zeroCutoff;
+                    ? rec.LastFailEpoch > 0 && rec.LastFailEpoch < failCutoff
+                    : rec.LastOkEpoch > 0 && rec.LastOkEpoch < zeroCutoff;
                 if (ready)
                     rec.Status = rec.DensityScore > 0 ? "active" : "candidate";
             }
@@ -374,7 +396,7 @@ internal static class TelegramCollector
         var selectedTrial = channels
             .Where(kv => kv.Value.Status == "candidate")
             .OrderBy(kv => kv.Value.LastOkEpoch == 0 && kv.Value.LastFailEpoch == 0 ? 0 : 1)
-            .ThenByDescending(kv => kv.Value.Source == "search" ? 1 : 0)
+            .ThenByDescending(kv => kv.Value.Source == "search" ? 2 : kv.Value.Source == "seed" ? 1 : 0)
             .ThenByDescending(kv => kv.Value.DensityScore)
             .ThenBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
             .Take(trialLimit)
@@ -409,14 +431,106 @@ internal static class TelegramCollector
         return IncrementalBasePages;
     }
 
+    private static List<string> ExtractMsgTextBlocks(string html)
+    {
+        var blocks = new List<string>();
+        foreach (Match m in MsgTextOpenRegex.Matches(html))
+        {
+            var start = m.Index + m.Length;
+            var depth = 1;
+            var pos = start;
+            while (pos < html.Length)
+            {
+                var nextOpen = html.IndexOf("<div", pos, StringComparison.OrdinalIgnoreCase);
+                var nextClose = html.IndexOf("</div>", pos, StringComparison.OrdinalIgnoreCase);
+                if (nextClose < 0) break;
+                if (nextOpen >= 0 && nextOpen < nextClose)
+                {
+                    var after = nextOpen + 4;
+                    if (after >= html.Length || char.IsWhiteSpace(html[after]) || html[after] == '>' || html[after] == '/')
+                    {
+                        depth++;
+                        pos = after;
+                        continue;
+                    }
+                    pos = after;
+                    continue;
+                }
+                depth--;
+                if (depth == 0)
+                {
+                    blocks.Add(html[start..nextClose]);
+                    break;
+                }
+                pos = nextClose + 6;
+            }
+        }
+        return blocks;
+    }
+
+    private static bool LooksCompleteUri(string uri)
+    {
+        if (NodeParser.IsCleanNodeUri(uri)) return true;
+        var schemeIdx = uri.IndexOf("://", StringComparison.Ordinal);
+        if (schemeIdx <= 0) return false;
+        var proto = uri[..schemeIdx].ToLowerInvariant();
+        if (proto is "ssr" or "hysteria") return uri.Length > 20;
+        return false;
+    }
+
+    private static void AddCodeBlockUris(string inner, List<string> results)
+    {
+        foreach (Match cm in CodeBlockRegex.Matches(inner))
+        {
+            var codeText = WebUtility.HtmlDecode(HtmlTagRegex.Replace(HtmlBreakRegex.Replace(cm.Groups[1].Value, "\n"), ""));
+            string? current = null;
+            void Flush()
+            {
+                if (string.IsNullOrEmpty(current)) return;
+                foreach (Match um in TgUriRegex.Matches(current))
+                {
+                    var uri = um.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
+                    if (uri.Length > 12) results.Add(uri);
+                }
+                current = null;
+            }
+            foreach (var rawLine in codeText.Split('\n'))
+            {
+                var line = rawLine.Trim();
+                if (line.Length == 0) continue;
+                var lineUri = TgUriRegex.Match(line);
+                if (lineUri.Success && lineUri.Index == 0)
+                {
+                    Flush();
+                    current = line;
+                }
+                else if (current is not null && (!LooksCompleteUri(current) || line[0] is '&' or '?' or '#'))
+                {
+                    current += line;
+                }
+                else
+                {
+                    Flush();
+                    foreach (Match um in TgUriRegex.Matches(line))
+                    {
+                        var uri = um.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
+                        if (uri.Length > 12) results.Add(uri);
+                    }
+                }
+            }
+            Flush();
+        }
+    }
+
     internal static List<string> ExtractMessageNodes(string html)
     {
         var results = new List<string>();
-        var matches = MsgTextBlockRegex.Matches(html);
-        if (matches.Count == 0)
+        var blocks = ExtractMsgTextBlocks(html);
+        if (blocks.Count == 0)
         {
-            var decoded = WebUtility.HtmlDecode(html);
-            foreach (Match m in TgUriRegex.Matches(decoded))
+            var cleaned = ScriptStyleRegex.Replace(html, "");
+            var text = WebUtility.HtmlDecode(HtmlTagRegex.Replace(HtmlBreakRegex.Replace(cleaned, "\n"), ""));
+            foreach (Match m in TgUriRegex.Matches(text))
             {
                 var uri = m.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
                 if (uri.Length > 12) results.Add(uri);
@@ -424,29 +538,25 @@ internal static class TelegramCollector
             return results;
         }
 
-        foreach (Match bm in matches)
+        foreach (var inner in blocks)
         {
-            var inner = bm.Groups[1].Value;
-            // 1) 在 <pre>/<code> 内拼回被换行打断的长 URI
-            foreach (Match cm in CodeBlockRegex.Matches(inner))
-            {
-                var codeText = WebUtility.HtmlDecode(HtmlTagRegex.Replace(cm.Groups[1].Value, ""));
-                var compact = Regex.Replace(codeText, @"\s+", "");
-                foreach (Match um in TgUriRegex.Matches(compact))
-                {
-                    var uri = um.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
-                    if (uri.Length > 12) results.Add(uri);
-                }
-            }
+            // 1) 在 <pre>/<code> 内按行提取，并拼回被换行打断的长 URI
+            AddCodeBlockUris(inner, results);
 
             // 2) 正常清洗正文并调用 NodeParser.SplitNodeLines (覆盖 URI / 整块 Base64 / Clash YAML / sing-box JSON)
             var normalized = HtmlBreakRegex.Replace(inner, "\n");
             var plain = WebUtility.HtmlDecode(HtmlTagRegex.Replace(normalized, ""));
             if (plain.Length == 0) continue;
 
-            foreach (var line in NodeParser.SplitNodeLines(plain))
+            if (plain.Contains("://", StringComparison.Ordinal) ||
+                plain.Contains("proxies:", StringComparison.OrdinalIgnoreCase) ||
+                plain.Contains("\"outbounds\"", StringComparison.OrdinalIgnoreCase) ||
+                NodeParser.LooksLikeBase64(plain))
             {
-                if (line.Length > 12) results.Add(line);
+                foreach (var line in NodeParser.SplitNodeLines(plain))
+                {
+                    if (line.Length > 12) results.Add(line);
+                }
             }
 
             // 3) 补漏消息正文里嵌着的局域 Base64 块
@@ -484,16 +594,26 @@ internal static class TelegramCollector
     {
         var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (Match fm in ForwardedHandleRegex.Matches(html))
+        foreach (Match tag in AnchorTagRegex.Matches(html))
         {
+            var tagText = tag.Value;
+            var cm = ClassAttrRegex.Match(tagText);
+            if (!cm.Success || !cm.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Any(c => c.Equals("tgme_widget_message_forwarded_from_name", StringComparison.OrdinalIgnoreCase)))
+                continue;
+            var hm = HrefAttrRegex.Match(tagText);
+            if (!hm.Success) continue;
+            var href = WebUtility.HtmlDecode(hm.Groups[1].Value);
+            var fm = TmeForwardHrefRegex.Match(href);
+            if (!fm.Success) continue;
             var h = fm.Groups[1].Value;
             if (!h.Equals(selfHandle, StringComparison.OrdinalIgnoreCase) && IsValidHandle(h))
                 found.Add(h);
         }
 
-        foreach (Match bm in MsgTextBlockRegex.Matches(html))
+        foreach (var inner in ExtractMsgTextBlocks(html))
         {
-            var plain = WebUtility.HtmlDecode(HtmlTagRegex.Replace(HtmlBreakRegex.Replace(bm.Groups[1].Value, "\n"), ""));
+            var plain = WebUtility.HtmlDecode(HtmlTagRegex.Replace(HtmlBreakRegex.Replace(inner, "\n"), ""));
             var lower = plain.ToLowerInvariant();
             if (!ProxyContextKeywords.Any(k => lower.Contains(k, StringComparison.Ordinal)))
                 continue;
@@ -512,12 +632,15 @@ internal static class TelegramCollector
         var known = new HashSet<string>(StringComparer.Ordinal);
         var thirdParty = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (Match bm in MsgTextBlockRegex.Matches(html))
+        foreach (var inner in ExtractMsgTextBlocks(html))
         {
-            var plain = WebUtility.HtmlDecode(HtmlTagRegex.Replace(HtmlBreakRegex.Replace(bm.Groups[1].Value, "\n"), ""));
-            foreach (Match um in HttpsUrlRegex.Matches(plain))
+            var plain = WebUtility.HtmlDecode(HtmlTagRegex.Replace(HtmlBreakRegex.Replace(inner, "\n"), ""));
+            var candidates = new List<string>();
+            foreach (Match um in HttpsUrlRegex.Matches(plain)) candidates.Add(um.Value);
+            foreach (Match hm in HrefUrlRegex.Matches(inner)) candidates.Add(WebUtility.HtmlDecode(hm.Groups[1].Value));
+            foreach (var raw in candidates)
             {
-                var u = um.Value.TrimEnd('.', ',', ';', ')', ']', '>', '\'', '"', '`');
+                var u = raw.TrimEnd('.', ',', ';', ')', ']', '>', '\'', '"', '`', '}');
                 if (GitHubService.IsAllowedSubscription(u))
                     known.Add(u);
                 else if (IsAllowedTgSubUrl(u))
@@ -548,8 +671,10 @@ internal static class TelegramCollector
             return false;
         if (IPAddress.TryParse(host, out _)) return false;
 
+        if (BlockedSubHosts.Any(b => host == b || host.EndsWith("." + b, StringComparison.Ordinal))) return false;
+        var pathLower = uri.AbsolutePath.ToLowerInvariant();
+        if (BlockedSubExtensions.Any(ext => pathLower.EndsWith(ext, StringComparison.Ordinal))) return false;
         var lower = value.ToLowerInvariant();
-        if (SubBlockSubstrings.Any(b => lower.Contains(b, StringComparison.Ordinal))) return false;
         return SubShapeTokens.Any(tok => lower.Contains(tok, StringComparison.Ordinal));
     }
 
@@ -578,7 +703,15 @@ internal static class TelegramCollector
             var b = ip.GetAddressBytes();
             if (ip.IsIPv6LinkLocal || ip.IsIPv6Multicast || ip.IsIPv6SiteLocal) return false;
             if ((b[0] & 0xfe) == 0xfc) return false; // fc00::/7 ULA
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0d && b[3] == 0xb8) return false; // doc
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0d && b[3] == 0xb8) return false; // 2001:db8::/32 doc
+            if (b[0] == 0 && b[1] == 0 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0 && b[8] == 0 && b[9] == 0 && b[10] == 0 && b[11] == 0)
+                return false; // ::/96 IPv4-compatible
+            if (b[0] == 0x00 && b[1] == 0x64 && b[2] == 0xff && b[3] == 0x9b) return false; // 64:ff9b::/96 + 64:ff9b:1::/48 NAT64
+            if (b[0] == 0x20 && b[1] == 0x02) return false; // 2002::/16 6to4
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x00) return false; // 2001::/32 Teredo
+            if (b[0] == 0x01 && b[1] == 0x00 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0)
+                return false; // 100::/64 discard
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x10) return false; // 2001:10::/28 ORCHID
             return true;
         }
         return false;
@@ -589,6 +722,7 @@ internal static class TelegramCollector
         var handler = new SocketsHttpHandler
         {
             AllowAutoRedirect = false,
+            UseProxy = false,
             AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate | DecompressionMethods.Brotli,
             ConnectTimeout = TimeSpan.FromSeconds(5),
             ConnectCallback = async (context, ct) =>
@@ -601,17 +735,23 @@ internal static class TelegramCollector
                     throw new HttpRequestException("DNS resolution returned no addresses.");
                 if (addrs.Any(a => !IsPublicIpAddress(a)))
                     throw new HttpRequestException("Non-public IP blocked by SSRF policy.");
-                var socket = new Socket(addrs[0].AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-                try
+                Exception? lastError = null;
+                foreach (var addr in addrs)
                 {
-                    await socket.ConnectAsync(addrs[0], context.DnsEndPoint.Port, ct);
-                    return new NetworkStream(socket, ownsSocket: true);
+                    var socket = new Socket(addr.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+                    try
+                    {
+                        await socket.ConnectAsync(addr, context.DnsEndPoint.Port, ct);
+                        return new NetworkStream(socket, ownsSocket: true);
+                    }
+                    catch (Exception ex)
+                    {
+                        socket.Dispose();
+                        if (ct.IsCancellationRequested) throw;
+                        lastError = ex;
+                    }
                 }
-                catch
-                {
-                    socket.Dispose();
-                    throw;
-                }
+                throw lastError ?? new HttpRequestException("All resolved addresses failed to connect.");
             }
         };
         var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(timeoutSec) };
@@ -626,8 +766,11 @@ internal static class TelegramCollector
         for (var hop = 0; hop <= 2; hop++)
         {
             if (!validator(current)) return null;
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            if (client.Timeout != Timeout.InfiniteTimeSpan) timeoutCts.CancelAfter(client.Timeout);
+            var token = timeoutCts.Token;
             using var req = new HttpRequestMessage(HttpMethod.Get, current);
-            using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, token);
             var code = (int)resp.StatusCode;
             if (code is 301 or 302 or 303 or 307 or 308)
             {
@@ -640,13 +783,13 @@ internal static class TelegramCollector
             if (!resp.IsSuccessStatusCode) return null;
             if (resp.Content.Headers.ContentLength is long cl && cl > maxBytes) return null;
 
-            await using var stream = await resp.Content.ReadAsStreamAsync(ct);
+            await using var stream = await resp.Content.ReadAsStreamAsync(token);
             using var ms = new MemoryStream(Math.Min(maxBytes, 65536));
             var buf = new byte[16384];
             var total = 0;
             while (true)
             {
-                var n = await stream.ReadAsync(buf, ct);
+                var n = await stream.ReadAsync(buf, token);
                 if (n <= 0) break;
                 total += n;
                 if (total > maxBytes) return null;
@@ -734,11 +877,14 @@ internal static class TelegramCollector
         var stopAll = 0;
         var backedOff = 0;
         var docBudget = 0;
+        var failedSampleCount = 0;
+        var thirdPartySubCount = 0;
+        var bfsCount = 0;
 
         void RecordFailure(string ch, string reason)
         {
             Interlocked.Increment(ref failCount);
-            if (failedSamples.Count < 20)
+            if (Interlocked.Increment(ref failedSampleCount) <= 20)
                 failedSamples.Enqueue($"{ch}: {reason}");
         }
 
@@ -790,6 +936,7 @@ internal static class TelegramCollector
                 var hitPageCap = false;
                 var spamFlag = false;
                 var noPostsSeen = false;
+                var page429 = false;
 
                 for (var page = 0; page < maxPages; page++)
                 {
@@ -838,25 +985,33 @@ internal static class TelegramCollector
 
                     if (statusCode == 404)
                     {
-                        lock (channels)
+                        if (page == 0)
                         {
-                            rec.FailStreak++;
-                            rec.LastFailEpoch = nowEpoch;
-                            rec.LastError = "HTTP 404";
-                            rec.Status = rec.FailStreak >= 2 && rec.Source != "builtin" ? "dead" : (rec.FailStreak >= 3 ? "cooldown" : rec.Status);
+                            lock (channels)
+                            {
+                                rec.FailStreak++;
+                                rec.LastFailEpoch = nowEpoch;
+                                rec.LastError = "HTTP 404";
+                                rec.Status = rec.FailStreak >= 2 && rec.Source != "builtin" ? "dead" : (rec.FailStreak >= 3 ? "cooldown" : rec.Status);
+                            }
+                            RecordFailure(ch, "HTTP 404");
+                            return;
                         }
-                        RecordFailure(ch, "HTTP 404");
-                        return;
+                        break;
                     }
                     if (statusCode == 429)
                     {
                         lock (channels)
                         {
+                            rec.FailStreak++;
                             rec.LastFailEpoch = nowEpoch;
                             rec.LastError = "HTTP 429";
+                            if (rec.FailStreak >= 3) rec.Status = "cooldown";
                         }
                         RecordFailure(ch, "HTTP 429");
-                        return;
+                        if (page == 0) return;
+                        page429 = true;
+                        break;
                     }
                     if (html is null)
                     {
@@ -901,23 +1056,27 @@ internal static class TelegramCollector
                         }
                         foreach (var u in tSubs)
                         {
-                            if (thirdPartySubs.Count < TgSubExpandMaxUrls && thirdPartySubs.TryAdd(u, 1))
-                                subCountThisCh++;
+                            if (Interlocked.Increment(ref thirdPartySubCount) <= TgSubExpandMaxUrls)
+                            {
+                                if (thirdPartySubs.TryAdd(u, 1)) subCountThisCh++;
+                                else Interlocked.Decrement(ref thirdPartySubCount);
+                            }
+                            else Interlocked.Decrement(ref thirdPartySubCount);
                         }
                     }
 
                     // A2: t.me 引用自举扩散
-                    if (bfsDiscovered.Count < TgBfsMaxNewPerRound)
+                    foreach (var bh in ExtractBfsHandles(html, ch))
                     {
-                        foreach (var bh in ExtractBfsHandles(html, ch))
+                        lock (channels)
                         {
-                            lock (channels)
-                            {
-                                if (channels.ContainsKey(bh)) continue;
-                            }
-                            if (bfsDiscovered.Count < TgBfsMaxNewPerRound)
-                                bfsDiscovered.TryAdd(bh, 1);
+                            if (channels.ContainsKey(bh)) continue;
                         }
+                        if (Interlocked.Increment(ref bfsCount) <= TgBfsMaxNewPerRound)
+                        {
+                            if (!bfsDiscovered.TryAdd(bh, 1)) Interlocked.Decrement(ref bfsCount);
+                        }
+                        else Interlocked.Decrement(ref bfsCount);
                     }
 
                     // B1: 小体积文本/配置附件
@@ -981,9 +1140,9 @@ internal static class TelegramCollector
 
                 lock (channels)
                 {
-                    rec.FailStreak = 0;
+                    if (!page429) rec.FailStreak = 0;
                     rec.LastOkEpoch = nowEpoch;
-                    rec.LastError = "";
+                    rec.LastError = page429 ? "HTTP 429" : "";
                     rec.LastRaw = collected.Count;
                     rec.LastSubLinks = subCountThisCh;
                     rec.LastPagesScanned = pagesScanned;
@@ -1142,10 +1301,14 @@ internal static class TelegramCollector
         // 1) SSRF / IP 校验
         Assert(IsPublicIpAddress(IPAddress.Parse("1.1.1.1")), "1.1.1.1 should be public");
         Assert(IsPublicIpAddress(IPAddress.Parse("2606:4700:4700::1111")), "CF v6 should be public");
-        foreach (var badIp in new[] { "127.0.0.1", "10.0.0.5", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "::1", "fe80::1", "fc00::1", "::ffff:127.0.0.1" })
+        foreach (var badIp in new[] { "127.0.0.1", "10.0.0.5", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "::1", "fe80::1", "fc00::1", "::ffff:127.0.0.1", "::127.0.0.1", "64:ff9b::127.0.0.1", "2002:7f00:1::", "2001::1", "100::1", "2001:10::1" })
             Assert(!IsPublicIpAddress(IPAddress.Parse(badIp)), $"{badIp} must be blocked");
 
         Assert(IsAllowedTgSubUrl("https://example.org/api/v1/client/subscribe?token=abc"), "valid sub URL should pass");
+        Assert(IsAllowedTgSubUrl("https://example.org/config.json"), "json sub URL should pass");
+        Assert(IsAllowedTgSubUrl("https://box.com/sub"), "box.com sub URL should pass");
+        Assert(!IsAllowedTgSubUrl("https://example.org/app.js"), ".js should be blocked");
+        Assert(!IsAllowedTgSubUrl("https://x.com/sub"), "x.com should be blocked");
         foreach (var badUrl in new[] {
             "http://example.org/sub",
             "https://example.org:8443/sub",
@@ -1184,6 +1347,148 @@ internal static class TelegramCollector
         var extracted = ExtractMessageNodes(sampleMsgHtml);
         Assert(extracted.Any(x => x.Contains("198.51.100.2:443", StringComparison.Ordinal)), "wrapped pre URI missing");
         Assert(extracted.Any(x => x.Contains("198.51.100.1:443", StringComparison.Ordinal)), "base64 block URI missing");
+
+        // 3b) 多条 URI 的 <pre> 不合并；换行 URI 不产出截断垃圾
+        var multiPreHtml = """
+            <div class="tgme_widget_message_text"><pre>vless://11111111-1111-1111-1111-111111111111@198.51.100.1:443?security=tls#a
+            vless://22222222-2222-2222-2222-222222222222@198.51.100.2:443?security=tls#b</pre></div>
+            """;
+        var multi = ExtractMessageNodes(multiPreHtml);
+        Assert(multi.Any(x => x.Contains("198.51.100.1:443?security=tls#a", StringComparison.Ordinal)), "multi pre first URI missing");
+        Assert(multi.Any(x => x.Contains("198.51.100.2:443?security=tls#b", StringComparison.Ordinal)), "multi pre second URI missing");
+        Assert(!multi.Any(x => x.Contains("198.51.100.1:443", StringComparison.Ordinal) && x.Contains("vless://2222", StringComparison.Ordinal)), "multi pre URIs merged");
+
+        var wrappedHtml = """
+            <div class="tgme_widget_message_text"><pre>vless://33333333-3333-3333-3333-333333333333@
+            198.51.100.3:443?security=tls#wrapped3</pre></div>
+            """;
+        var wrapped = ExtractMessageNodes(wrappedHtml);
+        Assert(wrapped.Any(x => x.Contains("198.51.100.3:443", StringComparison.Ordinal)), "wrapped pre URI missing");
+        Assert(!wrapped.Any(x => x.Trim() == "vless://33333333-3333-3333-3333-333333333333@"), "truncated URI leaked");
+        Assert(NodeParser.SplitNodeLines("vless://33333333-3333-3333-3333-333333333333@").Count == 0, "truncated URI should be dropped");
+
+        // 3c) 换行 Base64 订阅可解码
+        var b64Text = Convert.ToBase64String(Encoding.UTF8.GetBytes("vless://11111111-1111-1111-1111-111111111111@198.51.100.1:443#a"));
+        var wrappedB64 = b64Text[..76] + "\n" + b64Text[76..];
+        Assert(NodeParser.SplitNodeLines(wrappedB64).Any(x => x.Contains("198.51.100.1:443", StringComparison.Ordinal)), "wrapped base64 decode failed");
+
+        // 3d) 嵌套 div 不截断正文；href-only 链接可提取；兜底忽略 script
+        var nestedHtml = """<div class="tgme_widget_message_text"><blockquote><div>vless://44444444-4444-4444-4444-444444444444@198.51.100.4:443#nested</div></blockquote></div>""";
+        Assert(ExtractMessageNodes(nestedHtml).Any(x => x.Contains("198.51.100.4:443", StringComparison.Ordinal)), "nested div message truncated");
+        var hrefHtml = """<div class="tgme_widget_message_text"><a href="https://example.org/api/v1/client/subscribe?token=abc">click</a></div>""";
+        var (_, thirdHref) = ExtractSubUrls(hrefHtml);
+        Assert(thirdHref.Contains("https://example.org/api/v1/client/subscribe?token=abc"), "href-only sub URL missing");
+        var braceHtml = """<div class="tgme_widget_message_text">https://example.org/api/v1/client/subscribe?token=abc}</div>""";
+        var (_, thirdBrace) = ExtractSubUrls(braceHtml);
+        Assert(thirdBrace.Contains("https://example.org/api/v1/client/subscribe?token=abc"), "trailing brace not trimmed");
+        var fallbackHtml = """<html><script>var x="vless://66666666-6666-6666-6666-666666666666@198.51.100.7:443#script";</script><body>no message</body></html>""";
+        Assert(!ExtractMessageNodes(fallbackHtml).Any(x => x.Contains("198.51.100.7:443", StringComparison.Ordinal)), "script URI leaked in fallback");
+
+        // 3e) 转发来源 class 追加/属性乱序仍可识别
+        var classHtml = """<a href="https://t.me/GoodFwdChannel/12" class="js-something tgme_widget_message_forwarded_from_name extra">x</a>""";
+        Assert(ExtractBfsHandles(classHtml, "SelfChannel").Contains("GoodFwdChannel", StringComparer.OrdinalIgnoreCase), "forwarded handle with extra class/attr order missing");
+
+        // 3f) NodeParser: legacy ss 含 /、sing-box 非数字 alter_id、Clash 扩展字段、insecure 归一化
+        var legacySs = "ss://" + Convert.ToBase64String(Encoding.UTF8.GetBytes("aes-256-gcm:pa?ssword@example.com:443")) + "#legacy";
+        Assert(NodeParser.IsCleanNodeUri(legacySs), "legacy ss with / should be clean");
+        Assert(NodeParser.GetDedupKey(legacySs)?.Contains("example.com:443", StringComparison.Ordinal) == true, "legacy ss dedup key missing host");
+
+        var singbox = """{"outbounds":[{"type":"vmess","server":"198.51.100.1","server_port":443,"uuid":"11111111-1111-1111-1111-111111111111","alter_id":"0","tag":"a"},{"type":"vless","server":"198.51.100.2","server_port":443,"uuid":"22222222-2222-2222-2222-222222222222","tag":"b"}]}""";
+        Assert(NodeParser.SplitNodeLines(singbox).Count == 2, "singbox outbounds should both parse");
+
+        var clashYaml = """
+            proxies:
+              - name: vless-hu
+                type: vless
+                server: 198.51.100.5
+                port: 443
+                uuid: 55555555-5555-5555-5555-555555555555
+                tls: true
+                servername: ""
+                sni: sni.example.com
+                alpn: [h2, http/1.1]
+                network: httpupgrade
+                httpupgrade-opts:
+                  path: /hu
+                  headers:
+                    Host: hu.example.com
+              - name: ss-plugin
+                type: ss
+                server: 198.51.100.6
+                port: 443
+                cipher: aes-256-gcm
+                password: pass
+                plugin: obfs
+                plugin-opts:
+                  mode: tls
+                  host: obfs.example.com
+            """;
+        var clashLines = NodeParser.SplitNodeLines(clashYaml);
+        Assert(clashLines.Any(x => x.StartsWith("vless://", StringComparison.Ordinal) && x.Contains("type=httpupgrade", StringComparison.Ordinal) && x.Contains("path=%2Fhu", StringComparison.Ordinal) && x.Contains("host=hu.example.com", StringComparison.Ordinal) && x.Contains("sni=sni.example.com", StringComparison.Ordinal) && x.Contains("alpn=h2%2Chttp%2F1.1", StringComparison.Ordinal)), "clash httpupgrade/alpn/sni extraction mismatch");
+        var ssLine = clashLines.FirstOrDefault(x => x.StartsWith("ss://", StringComparison.Ordinal));
+        Assert(ssLine is not null && ssLine.Contains("plugin=obfs", StringComparison.Ordinal), "clash ss plugin missing");
+        var ssUserinfo = ssLine is null ? "" : ssLine[5..ssLine.IndexOf('@')];
+        Assert(!ssUserinfo.Contains('/') && !ssUserinfo.Contains('+') && !ssUserinfo.Contains('='), "ss userinfo not URL-safe");
+
+        var insecure1 = NodeParser.GetDedupKey("vless://11111111-1111-1111-1111-111111111111@198.51.100.1:443?security=tls&allowInsecure=True");
+        var insecure2 = NodeParser.GetDedupKey("vless://11111111-1111-1111-1111-111111111111@198.51.100.1:443?security=tls&allowInsecure=tRuE");
+        Assert(insecure1 is not null && insecure1 == insecure2, "insecure normalization mismatch");
+
+        var snellYaml = """
+            proxies:
+              - name: snell
+                type: snell
+                server: 198.51.100.8
+                port: 443
+            """;
+        Assert(NodeParser.CountNodes(snellYaml) == 0, "unsupported clash type should count 0");
+
+        // 3g) 种子来源/冷却/机器人判定
+        var seedChannels = new Dictionary<string, TgChannelRecord>(StringComparer.OrdinalIgnoreCase);
+        var seedFile = Path.Combine(Path.GetTempPath(), $"tg_seeds_selftest_{Guid.NewGuid():N}.json");
+        File.WriteAllText(seedFile, """{"channels":[{"handle":"seed_channel"}]}""");
+        try { SyncSeeds(seedChannels, new Dictionary<string, long>(), seedFile); } finally { File.Delete(seedFile); }
+        Assert(seedChannels.TryGetValue("seed_channel", out var seedRec) && seedRec.Source == "seed", "seed source mismatch");
+        var cooledBuiltin = new Dictionary<string, TgChannelRecord>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["v2rayng_org"] = new TgChannelRecord { Status = "candidate", Source = "builtin", LastOkEpoch = 100 }
+        };
+        SyncSeeds(cooledBuiltin, new Dictionary<string, long>(), null);
+        Assert(cooledBuiltin["v2rayng_org"].Status == "candidate", "analyzed builtin candidate must not be promoted");
+        var cooldownCh = new Dictionary<string, TgChannelRecord>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["zero_epoch"] = new TgChannelRecord { Status = "cooldown", FailStreak = 3, LastFailEpoch = 0 }
+        };
+        var (act2, tri2) = SelectRoundTargets(cooldownCh, 10000);
+        Assert(!act2.Contains("zero_epoch") && !tri2.Contains("zero_epoch"), "cooldown with epoch 0 must not be ready");
+        Assert(!GitHubAnalyzer.IsBotCommit(new GitHubCommit { Commit = new CommitDetail { Author = new GitAuthor { Name = "faction" }, Message = "update" }, Author = new GitHubUser { Login = "faction" } }), "human with action substring misclassified as bot");
+        Assert(GitHubAnalyzer.IsBotCommit(new GitHubCommit { Commit = new CommitDetail { Author = new GitAuthor { Name = "github-actions[bot]" }, Message = "update" }, Author = new GitHubUser { Login = "github-actions[bot]" } }), "github-actions bot not detected");
+
+        // 3h) 损坏状态/特征库可恢复，原子写无残留 tmp
+        var tempDir = Path.Combine(Path.GetTempPath(), $"collector_selftest_{Guid.NewGuid():N}");
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            File.WriteAllText(Path.Combine(tempDir, "features.json"), "{bad");
+            var lib = new FeatureLibrary(tempDir);
+            Assert(lib.Get("x") is null, "corrupt feature library should reset");
+            Assert(Directory.GetFiles(tempDir, "features.json.corrupt-*").Length == 1, "corrupt feature library backup missing");
+
+            File.WriteAllText(Path.Combine(tempDir, "collector_state.json"), "{bad");
+            var store = new CollectorStateStore(tempDir, new DiscoverySettings());
+            Assert(store.State.Settings.RepoCount == 10, "corrupt collector state should reset to defaults");
+            Assert(Directory.GetFiles(tempDir, "collector_state.json.corrupt-*").Length == 1, "corrupt collector state backup missing");
+
+            var atomicPath = Path.Combine(tempDir, "atomic.txt");
+            AtomicFile.Write(atomicPath, "one");
+            AtomicFile.Write(atomicPath, "two");
+            Assert(File.ReadAllText(atomicPath) == "two", "atomic file content mismatch");
+            Assert(Directory.GetFiles(tempDir, "*.tmp").Length == 0, "atomic file left tmp behind");
+        }
+        finally
+        {
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
 
         // 4) 分级缓存 + 轮换限额
         Assert(ComputeRollingCap(new TgChannelRecord { LastUniqueNew = 250 }) == RollingCapHigh, "high cap mismatch");
