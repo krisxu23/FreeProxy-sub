@@ -72,14 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 (机场) ⚡166.6M R57
-  server: 93.177.115.54
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡162.5M R48
+- name: 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini·机场) ⚡146.3M R48
   server: 212.227.41.13
   port: 443
   udp: true
@@ -92,27 +85,19 @@ proxies:
     short-id: a9e2c0f421a8e8b0
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 03 (机场) ⚡102.5M R64
-  server: 93.177.115.99
-  port: 19999
+- name: 🇪🇸 西班牙 (Spain) 02 (机场) ⚡79.3M R69
+  server: 154.62.226.179
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 04 (机场) ⚡96.8M R68
-  server: 93.177.115.81
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 05 (机场) ⚡94.3M R69
-  server: 93.177.115.90
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: f357b6d2-3b94-4f7e-9427-e17738544c7c
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SXEvAlWSpx8VROCOaaExX_U8UIvs7yzGVgJ1yssN9lA
+    short-id: e2632df1b15fa649
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -170,11 +155,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 (机场) ⚡166.6M R57
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡162.5M R48
-  - 🇪🇸 西班牙 (Spain) 03 (机场) ⚡102.5M R64
-  - 🇪🇸 西班牙 (Spain) 04 (机场) ⚡96.8M R68
-  - 🇪🇸 西班牙 (Spain) 05 (机场) ⚡94.3M R69
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini·机场) ⚡146.3M R48
+  - 🇪🇸 西班牙 (Spain) 02 (机场) ⚡79.3M R69
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,7 +259,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡162.5M R48
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini·机场) ⚡146.3M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -291,7 +273,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡162.5M R48
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini·机场) ⚡146.3M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -301,11 +283,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 (机场) ⚡166.6M R57
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡162.5M R48
-  - 🇪🇸 西班牙 (Spain) 03 (机场) ⚡102.5M R64
-  - 🇪🇸 西班牙 (Spain) 04 (机场) ⚡96.8M R68
-  - 🇪🇸 西班牙 (Spain) 05 (机场) ⚡94.3M R69
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini·机场) ⚡146.3M R48
+  - 🇪🇸 西班牙 (Spain) 02 (机场) ⚡79.3M R69
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -319,11 +298,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 (机场) ⚡166.6M R57
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡162.5M R48
-  - 🇪🇸 西班牙 (Spain) 03 (机场) ⚡102.5M R64
-  - 🇪🇸 西班牙 (Spain) 04 (机场) ⚡96.8M R68
-  - 🇪🇸 西班牙 (Spain) 05 (机场) ⚡94.3M R69
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini·机场) ⚡146.3M R48
+  - 🇪🇸 西班牙 (Spain) 02 (机场) ⚡79.3M R69
 rule-providers:
   private:
     type: http
