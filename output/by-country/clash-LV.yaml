@@ -72,26 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡134.4M
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡71.1M
   server: 188.130.154.46.nip.io
   port: 7341
   udp: true
   type: ss
   cipher: chacha20-ietf-poly1305
   password: lDN3-HvU52AWpjQj0Di21PUQO2CA5C2_
-- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡89.3M
-  server: lit.subnexus.top
-  port: 443
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡51.4M
+  server: 188.130.154.46
+  port: 7341
   udp: true
-  type: vless
-  uuid: a19f042a-2749-4fee-a7d6-78e1c49e18b4
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: BCT9lRPyKMKCzRlNi9Kr56TFetpXkh5cfp7AQL7u8gI
-    short-id: cffdc8f42e1f181e
-  servername: www.cloudflare.com
-  client-fingerprint: chrome
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: lDN3-HvU52AWpjQj0Di21PUQO2CA5C2_
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -146,8 +140,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡134.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡89.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡71.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡51.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,8 +241,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡134.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡89.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡71.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡51.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -262,8 +256,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡134.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡89.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡71.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡51.4M
 rule-providers:
   private:
     type: http
