@@ -72,66 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇮 芬兰 (Finland) 01 ⚡192.0M R49
-  server: 77.221.138.243
-  port: 443
-  udp: true
-  type: vless
-  uuid: 0bb8b560-b056-4245-8b9d-231a0a78c54b
-  tls: true
-  servername: vip.freevpn.cloudns.biz
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /0bb8b560-b056-4245-8b9d-231a0a78c54b
-    headers:
-      Host: vip.freevpn.cloudns.biz
-- name: 🇫🇮 芬兰 (Finland) 02 ⚡171.5M
-  server: 107.149.35.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇫🇮 芬兰 (Finland) 03 ⚡171.0M
-  server: 107.149.35.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 04 ⚡157.5M
-  server: 107.149.35.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇮 芬兰 (Finland) 05 (机场) ⚡146.3M
-  server: 65.109.219.49
-  port: 443
-  udp: true
-  type: vless
-  uuid: fc27b8cf-e2d4-4e72-a6bb-b87c73476257
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 5jZHFhjZlqvsukF_WDvL5JRukrPOyqQb144NbPJdjV4
-    short-id: e0a9a29791b649a4
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 06 ⚡93.2M
+- name: 🇫🇮 芬兰 (Finland) 01 ⚡167.1M
   server: 107.149.35.7
   port: 52014
   udp: true
@@ -143,8 +84,15 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇫🇮 芬兰 (Finland) 07 ⚡86.9M R43
+  client-fingerprint: random
+- name: 🇫🇮 芬兰 (Finland) 02 ⚡150.3M
+  server: 107.149.35.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇮 芬兰 (Finland) 03 ⚡110.5M R43
   server: 66.151.34.234
   port: 443
   udp: true
@@ -156,7 +104,7 @@ proxies:
     short-id: '92'
   servername: 5post-gate.x5.ru
   client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 08 ⚡79.4M
+- name: 🇫🇮 芬兰 (Finland) 04 ⚡110.3M
   server: 107.149.35.6
   port: 11371
   udp: true
@@ -167,16 +115,9 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 09 ⚡68.9M
-  server: 107.149.35.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇮 芬兰 (Finland) 10 ⚡50.3M
-  server: 107.149.35.15
-  port: 11371
+- name: 🇫🇮 芬兰 (Finland) 05 ⚡93.7M
+  server: 107.149.35.17
+  port: 1270
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -185,6 +126,33 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇫🇮 芬兰 (Finland) 06 ⚡88.1M
+  server: 107.149.35.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇫🇮 芬兰 (Finland) 07 ⚡80.0M
+  server: 107.149.35.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇮 芬兰 (Finland) 08 ⚡35.0M R42
+  server: 213.176.92.148
+  port: 40647
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: DgMywXKqojHXeuXY8hOJaYGPFcjweCIJeD5cdg/cUUY=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -239,16 +207,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇮 芬兰 (Finland) 01 ⚡192.0M R49
-  - 🇫🇮 芬兰 (Finland) 02 ⚡171.5M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡171.0M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡157.5M
-  - 🇫🇮 芬兰 (Finland) 05 (机场) ⚡146.3M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡93.2M
-  - 🇫🇮 芬兰 (Finland) 07 ⚡86.9M R43
-  - 🇫🇮 芬兰 (Finland) 08 ⚡79.4M
-  - 🇫🇮 芬兰 (Finland) 09 ⚡68.9M
-  - 🇫🇮 芬兰 (Finland) 10 ⚡50.3M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡167.1M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡150.3M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡110.5M R43
+  - 🇫🇮 芬兰 (Finland) 04 ⚡110.3M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡93.7M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡88.1M
+  - 🇫🇮 芬兰 (Finland) 07 ⚡80.0M
+  - 🇫🇮 芬兰 (Finland) 08 ⚡35.0M R42
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -348,16 +314,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇮 芬兰 (Finland) 01 ⚡192.0M R49
-  - 🇫🇮 芬兰 (Finland) 02 ⚡171.5M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡171.0M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡157.5M
-  - 🇫🇮 芬兰 (Finland) 05 (机场) ⚡146.3M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡93.2M
-  - 🇫🇮 芬兰 (Finland) 07 ⚡86.9M R43
-  - 🇫🇮 芬兰 (Finland) 08 ⚡79.4M
-  - 🇫🇮 芬兰 (Finland) 09 ⚡68.9M
-  - 🇫🇮 芬兰 (Finland) 10 ⚡50.3M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡167.1M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡150.3M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡110.5M R43
+  - 🇫🇮 芬兰 (Finland) 04 ⚡110.3M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡93.7M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡88.1M
+  - 🇫🇮 芬兰 (Finland) 07 ⚡80.0M
+  - 🇫🇮 芬兰 (Finland) 08 ⚡35.0M R42
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -371,16 +335,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇮 芬兰 (Finland) 01 ⚡192.0M R49
-  - 🇫🇮 芬兰 (Finland) 02 ⚡171.5M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡171.0M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡157.5M
-  - 🇫🇮 芬兰 (Finland) 05 (机场) ⚡146.3M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡93.2M
-  - 🇫🇮 芬兰 (Finland) 07 ⚡86.9M R43
-  - 🇫🇮 芬兰 (Finland) 08 ⚡79.4M
-  - 🇫🇮 芬兰 (Finland) 09 ⚡68.9M
-  - 🇫🇮 芬兰 (Finland) 10 ⚡50.3M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡167.1M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡150.3M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡110.5M R43
+  - 🇫🇮 芬兰 (Finland) 04 ⚡110.3M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡93.7M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡88.1M
+  - 🇫🇮 芬兰 (Finland) 07 ⚡80.0M
+  - 🇫🇮 芬兰 (Finland) 08 ⚡35.0M R42
 rule-providers:
   private:
     type: http

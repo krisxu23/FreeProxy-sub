@@ -72,50 +72,62 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇨 塞舌尔 (Seychelles) 01 ⚡134.5M
-  server: 188.114.98.0
+- name: 🇸🇨 塞舌尔 (Seychelles) 01 ⚡161.9M
+  server: singapore.com
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr
+- name: 🇸🇨 塞舌尔 (Seychelles) 02 ⚡118.2M
+  server: 172.66.44.200
   port: 443
   udp: true
   type: vless
-  uuid: 9921b176-e013-4b66-adc3-a6bc33c3ab7d
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
   tls: true
-  servername: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
+  servername: K9-85J.paGEs.Dev
   skip-cert-verify: false
-  client-fingerprint: chrome
+  client-fingerprint: randomized
   network: ws
   ws-opts:
-    path: /8a3c663fe6311479?ed=2560
+    path: /1WWzkWgNslKTcceU
     headers:
-      Host: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
-- name: 🇸🇨 塞舌尔 (Seychelles) 02 ⚡90.2M
-  server: 188.114.97.6
-  port: 443
+      Host: k9-85j.pages.dev
+- name: 🇸🇨 塞舌尔 (Seychelles) 03 ⚡114.0M
+  server: 172.66.44.124
+  port: 8443
   udp: true
   type: vless
   uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
   tls: true
   servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
   skip-cert-verify: false
+  client-fingerprint: firefox
   network: ws
   ws-opts:
-    path: /9BozNyvQ8VdRvsYX?ed=2560
+    path: /9BozNyvQ8VdRvsYX?ed=2560fp=randomized
     headers:
       Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-- name: 🇸🇨 塞舌尔 (Seychelles) 03 ⚡80.9M
-  server: fans.liverpool.qzz.io
-  port: 2053
+- name: 🇸🇨 塞舌尔 (Seychelles) 04 ⚡101.4M
+  server: courses.mftplus.qzz.io
+  port: 2096
   udp: true
   type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
+  uuid: b9ede7a5-5b4b-4aee-ac37-2c307e587e47
   tls: true
-  servername: FaNs.livErpoOl.qZZ.io
+  servername: courses.mftplus.qzz.io
   skip-cert-verify: false
-  client-fingerprint: safari
+  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    path: /eyJqdW5rIjoidVkzQm1ROUg4dyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
     headers:
-      Host: fans.liverpool.qzz.io
+      Host: courses.mftplus.qzz.io
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -170,9 +182,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡134.5M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡90.2M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡80.9M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡161.9M
+  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡118.2M
+  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡114.0M
+  - 🇸🇨 塞舌尔 (Seychelles) 04 ⚡101.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -272,9 +285,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡134.5M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡90.2M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡80.9M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡161.9M
+  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡118.2M
+  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡114.0M
+  - 🇸🇨 塞舌尔 (Seychelles) 04 ⚡101.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -288,9 +302,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡134.5M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡90.2M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡80.9M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡161.9M
+  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡118.2M
+  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡114.0M
+  - 🇸🇨 塞舌尔 (Seychelles) 04 ⚡101.4M
 rule-providers:
   private:
     type: http
