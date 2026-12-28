@@ -12,6 +12,7 @@ import re
 import socket
 import ssl
 import string
+import threading
 import time
 import zlib
 import urllib
@@ -198,51 +199,96 @@ def remark(source: dict[str, object], defeat: int = 0, discovered: bool = True) 
         source["origin"] = Origin.TEMPORARY.name
 
 
-def _is_dns_resolution_failure(url: str) -> bool:
-    try:
-        from urlvalidator import SAFE_PORTS, isurl
+def _is_public_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return not (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_reserved
+        or ip.is_unspecified
+        or not ip.is_global
+    )
 
-        if not isurl(url):
-            return False
-        parsed = urllib.parse.urlparse(url)
-        if parsed.scheme.lower() not in ("http", "https") or parsed.username or parsed.password:
-            return False
-        host = (parsed.hostname or "").strip().lower().strip(".")
-        if not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
-            return False
-        try:
-            ipaddress.ip_address(host)
-            return False
-        except ValueError:
-            pass
-        port = parsed.port or (443 if parsed.scheme.lower() == "https" else 80)
-        if port not in SAFE_PORTS:
-            return False
+
+def _resolve_host_bounded(host: str, port: int, timeout: float = 5.0) -> list[str] | None:
+    result: list[str] = []
+    error: list[BaseException] = []
+
+    def worker() -> None:
         try:
             infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-        except (socket.gaierror, OSError, UnicodeError):
-            return True
-        if not infos:
-            return True
-        for info in infos:
+            result.extend(str(info[4][0]) for info in infos)
+        except BaseException as exc:
+            error.append(exc)
+
+    thread = threading.Thread(target=worker, daemon=True)
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive() or error or not result:
+        return None
+    return result
+
+
+def _fallback_check_url_safety(url: str) -> tuple[bool, str]:
+    try:
+        import urlvalidator
+
+        if not urlvalidator.isurl(url):
+            return False, "unsafe"
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme.lower() not in ("http", "https") or parsed.username or parsed.password:
+            return False, "unsafe"
+        host = (parsed.hostname or "").strip().lower().strip(".")
+        if not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+            return False, "unsafe"
+        try:
+            port = parsed.port
+        except ValueError:
+            return False, "unsafe"
+        if port is None:
+            port = 443 if parsed.scheme.lower() == "https" else 80
+        if not 1 <= port <= 65535:
+            return False, "unsafe"
+        safe_ports = getattr(urlvalidator, "SAFE_PORTS", None)
+        if safe_ports is not None and port not in safe_ports:
+            return False, "unsafe"
+        try:
+            ip = ipaddress.ip_address(host)
+            return (True, "ok") if _is_public_ip(ip) else (False, "unsafe")
+        except ValueError:
+            pass
+        addresses = _resolve_host_bounded(host, port)
+        if addresses is None:
+            return False, "dns_error"
+        for address in addresses:
             try:
-                ip = ipaddress.ip_address(info[4][0])
+                if not _is_public_ip(ipaddress.ip_address(address)):
+                    return False, "unsafe"
             except ValueError:
-                return False
-            if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
-                ip = ip.ipv4_mapped
-            if (
-                ip.is_private
-                or ip.is_loopback
-                or ip.is_link_local
-                or ip.is_multicast
-                or ip.is_reserved
-                or ip.is_unspecified
-            ):
-                return False
-        return True
+                return False, "unsafe"
+        return True, "ok"
     except Exception:
-        return False
+        return False, "unsafe"
+
+
+def _check_url_safety(url: str) -> tuple[bool, str]:
+    try:
+        import urlvalidator
+
+        fn = getattr(urlvalidator, "check_url_safety", None)
+        if callable(fn):
+            allowed, reason = fn(url)
+            return bool(allowed), str(reason)
+    except Exception:
+        pass
+    return _fallback_check_url_safety(url)
+
+
+def _is_dns_resolution_failure(url: str) -> bool:
+    return _check_url_safety(url)[1] == "dns_error"
 
 
 def check_status(
@@ -273,9 +319,9 @@ def check_status(
         logger.debug(f"[Validate] skip suspicious url: {utils.mask(url)}")
         return False, True
 
-    from urlvalidator import is_safe_public_url
-    if not is_safe_public_url(url):
-        if _is_dns_resolution_failure(url):
+    allowed, reason = _check_url_safety(url)
+    if not allowed:
+        if reason == "dns_error":
             logger.debug(f"[Validate] transient dns failure: {utils.mask(url)}")
             if retry > 1:
                 time.sleep(0.5)
@@ -315,16 +361,10 @@ def check_status(
         if raw is None:
             return False, True
 
-        try:
-            content = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            return False, True
+        content = raw.decode("utf-8", errors="ignore")
 
         if len(content) < 32:
             return False, False
-
-        if utils.isb64encode(content):
-            return is_expired(header=subscription, remain=remain, spare_time=spare_time, tolerance=tolerance)
 
         if _looks_like_subscription(raw) == "yes":
             return is_expired(header=subscription, remain=remain, spare_time=spare_time, tolerance=tolerance)
@@ -504,7 +544,13 @@ def _read_subscription_body(
             decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
         if decompressor is not None:
             try:
-                chunk = decompressor.decompress(chunk)
+                remaining = max(0, limit - len(buf))
+                chunk = decompressor.decompress(chunk, remaining)
+                while decompressor.unconsumed_tail and len(chunk) < remaining:
+                    more = decompressor.decompress(decompressor.unconsumed_tail, remaining - len(chunk))
+                    if not more:
+                        break
+                    chunk += more
             except Exception:
                 try:
                     response.close()
@@ -606,6 +652,9 @@ def _looks_like_subscription(data: bytes) -> str:
                 decoded,
                 re.M | re.I,
             )
+            or re.search(r"^\[(?:Proxy|Proxy Group|Rule|General|Replica)\]", decoded, re.M | re.I)
+            or "MANAGED-CONFIG" in decoded[:500].upper()
+            or decoded.startswith("#!")
             or (decoded.startswith("{") and re.search(r'"(outbounds|inbounds|proxies|server|protocol|dns)"', decoded))
         ):
             return "yes"

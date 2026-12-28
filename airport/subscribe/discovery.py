@@ -249,9 +249,18 @@ def _extract_direct_sub_candidates_from_html(content: str) -> list[str]:
 
 def probe_direct_sub_url(url: str) -> bool:
     """Validate that a TG-posted direct link is an alive, unexpired, non-exhausted real subscription."""
-    from urlvalidator import is_safe_public_url
-    if not is_safe_public_url(url):
-        return False
+    from crawl.helpers import _check_url_safety
+
+    allowed, reason = _check_url_safety(url)
+    if not allowed:
+        if reason == "dns_error":
+            time.sleep(0.5)
+            allowed, reason = _check_url_safety(url)
+        if not allowed:
+            if reason == "dns_error":
+                logger.warning(f"[DirectSub] transient dns failure, keep candidate: {utils.mask(url)}")
+                return True
+            return False
     req = urllib.request.Request(
         url,
         headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},
@@ -272,8 +281,14 @@ def probe_direct_sub_url(url: str) -> bool:
                 used = kv.get("upload", 0) + kv.get("download", 0)
                 if total > 0 and used >= total * 0.98:
                     return False
-            body = resp.read(65536)
-            return pool_helpers.is_subscription_body(body, resp.headers.get("content-encoding") or "")
+            body = resp.read(2 * 1024 * 1024)
+            encoding = resp.headers.get("content-encoding") or ""
+            decode_fn = getattr(pool_helpers, "decode_response", None)
+            if callable(decode_fn):
+                _, decoded_ok = decode_fn(body, encoding)
+                if not decoded_ok:
+                    return True
+            return pool_helpers.is_subscription_body(body, encoding)
     except Exception:
         return False
 
@@ -742,6 +757,13 @@ class DomainValidator:
     def validate(self, url: str, allow_gmail_alias: bool = False, skip_captcha: bool = False) -> tuple[bool, str]:
         try:
             if not url:
+                return False, ""
+            from urlvalidator import isurl
+
+            if not isurl(url):
+                return False, ""
+            domain = utils.extract_domain(url, include_protocal=True)
+            if not domain or not domain.startswith(("http://", "https://")):
                 return False, ""
 
             requirement = AirPort.get_register_require(domain=url, default=False)

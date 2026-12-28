@@ -315,7 +315,8 @@ class AirPort:
             recaptcha = data.get("is_recaptcha", 0) != 0
             whitelist = data.get("email_whitelist_suffix", [])
             if isinstance(whitelist, str):
-                whitelist = [whitelist]
+                stripped = whitelist.strip()
+                whitelist = [stripped] if stripped else []
             elif isinstance(whitelist, (list, tuple, set)):
                 whitelist = [str(item).strip() for item in whitelist if isinstance(item, str) and item.strip()]
             else:
@@ -459,13 +460,27 @@ class AirPort:
                         new_ref = utils.extract_domain(new_reg, include_protocal=True)
                         if new_ref:
                             self.ref = new_ref
-                            marker = "/passport/auth/register"
-                            if marker in new_reg:
-                                prefix_path = new_reg.split(marker, maxsplit=1)[0]
-                                if prefix_path.startswith(self.ref):
-                                    derived = prefix_path[len(self.ref) :]
-                                    if derived:
-                                        self.api_prefix = derived if derived.endswith("/") else derived + "/"
+                            if "/api?scheme=" in new_reg:
+                                self.api_prefix = "/api?scheme="
+                            else:
+                                marker = "/passport/auth/register"
+                                if marker in new_reg:
+                                    prefix_path = new_reg.split(marker, maxsplit=1)[0]
+                                    derived = prefix_path[len(self.ref) :] if prefix_path.startswith(self.ref) else ""
+                                    self.api_prefix = derived if derived.endswith("/") else derived + "/"
+                                    if not derived:
+                                        self.api_prefix = "/"
+                                else:
+                                    path = urllib.parse.urlparse(new_reg).path
+                                    for suffix in ("/passport/auth/register", "/auth/register", "/register"):
+                                        if path.endswith(suffix):
+                                            prefix = path[: -len(suffix)]
+                                            self.api_prefix = (
+                                                prefix + "/" if prefix and not prefix.endswith("/") else (prefix or "/")
+                                            )
+                                            break
+                                    else:
+                                        self.api_prefix = "/"
                             self.fetch = f"{self.ref}{self.api_prefix}user/server/fetch"
                             self.send_email = f"{self.ref}{self.api_prefix}passport/comm/sendEmailVerify"
                             self.headers["Referer"] = self.ref + "/"
@@ -487,6 +502,10 @@ class AirPort:
             return "", ""
 
     def _plan_fetch_ok(self, cookies: str, authorization: str, retry: int) -> bool:
+        if not cookies and not authorization:
+            return False
+        if not utils.isblank(self.coupon):
+            return False
         url = f"{self.ref}{utils.get_subpath(self.api_prefix)}user/plan/fetch"
         headers = renewal.generate_headers(domain=self.ref, cookies=cookies, authorization=authorization)
         content = utils.http_get(url=url, headers=headers, retry=retry)
@@ -496,7 +515,24 @@ class AirPort:
             payload = json.loads(content)
         except Exception:
             return False
-        return isinstance(payload, dict) and isinstance(payload.get("data"), list)
+        if not isinstance(payload, dict):
+            return False
+        data = payload.get("data")
+        if not isinstance(data, list):
+            return False
+        packages = getattr(renewal, "PACKAGE_DURATION_ORDER", None) or getattr(renewal, "PACKAGES", ())
+        for plan in data:
+            if not isinstance(plan, dict):
+                continue
+            planid = plan.get("id", -1)
+            for package in packages:
+                price = plan.get(package, None)
+                try:
+                    if renewal.isfree(planid=str(planid), package=package, price=price, discount=None):
+                        return False
+                except Exception:
+                    continue
+        return True
 
     def order_plan(
         self,
@@ -621,7 +657,7 @@ class AirPort:
 
         if not rr.verify:
             email_suffixs = [
-                item
+                item.strip()
                 for item in dict.fromkeys(rr.whitelist if rr.whitelist else EMAILS_DOMAINS)
                 if isinstance(item, str) and item.strip()
             ]

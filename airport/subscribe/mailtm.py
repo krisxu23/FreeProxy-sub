@@ -75,6 +75,9 @@ class TemporaryMail(object):
                 return ("sig", getattr(message, "subject", ""), (getattr(message, "text", "") or "")[:200])
 
             messages = self.get_messages(account=account) or []
+            if not messages and time.time() < endtime:
+                time.sleep(min(sleep, 1))
+                messages = self.get_messages(account=account) or []
             baseline = {key_of(message) for message in messages}
             new_messages = []
 
@@ -239,6 +242,7 @@ class RootSh(TemporaryMail):
                         content = utils.http_get(url=url, headers=headers)
                         messages.append(
                             Message(
+                                id=str(mail[4]),
                                 sender=sender,
                                 to={account.address: account.address},
                                 subject=subject,
@@ -677,7 +681,7 @@ class MOAKT(TemporaryMail):
             content = utils.http_get(url=url, headers=self.headers)
             if not content:
                 continue
-            messages.append(Message(text=content, html=content))
+            messages.append(Message(id=mail, text=content, html=content))
         return messages
 
     def delete_account(self, account: Account) -> bool:
@@ -717,7 +721,8 @@ class Emailnator(TemporaryMail):
 
     def _get_xsrf_token(self, retry: int = 3) -> tuple[str, str]:
         cookies, xsrf_token, count = "", "", 1
-        while (not cookies or not xsrf_token) and count <= retry:
+        has_session = False
+        while (not xsrf_token or not has_session) and count <= retry:
             count += 1
             try:
                 request = urllib.request.Request(url=self.api_address, headers=self.headers)
@@ -729,6 +734,7 @@ class Emailnator(TemporaryMail):
                 for name, value in pairs:
                     if name in ("XSRF-TOKEN", "gmailnator_session") and value:
                         cookie_map[name] = value.strip()
+                has_session = "gmailnator_session" in cookie_map
                 xsrf_token = urllib.parse.unquote(
                     cookie_map.get("XSRF-TOKEN", ""), encoding="utf8", errors="replace"
                 )
@@ -742,7 +748,7 @@ class Emailnator(TemporaryMail):
         if retry <= 0:
             return None
         cookie, xsrf_token = self._get_xsrf_token(retry=retry)
-        if not cookie or not xsrf_token:
+        if not cookie or not xsrf_token or "gmailnator_session=" not in cookie:
             logger.error(
                 f"[EmailnatorError] cannot create account because cannot get cookies or xsrf_token or archieved max retry, domain: {self.api_address}"
             )

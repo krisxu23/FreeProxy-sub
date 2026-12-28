@@ -110,7 +110,10 @@ class ObjectNode:
             return default
         if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
             node.fail("must be a number")
-        value = float(node.value)
+        try:
+            value = float(node.value)
+        except OverflowError:
+            node.fail("must be a finite number")
         if not math.isfinite(value):
             node.fail("must be a finite number")
         if minimum is not None and value < minimum:
