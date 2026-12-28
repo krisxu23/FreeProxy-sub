@@ -204,25 +204,54 @@ jobs:
           set -euo pipefail
           mkdir -p output/airport-pool
           is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no assets match|no release'; }
-          if ! rel_err="$(gh release view airport-pool 2>&1 >/dev/null)"; then
-            if is_not_found "$rel_err"; then
-              echo "Release airport-pool not found; falling back to repo snapshot"
-            else
-              echo "::error::Failed to query Release airport-pool: $rel_err" >&2
-              exit 1
+          release_ok=0
+          release_missing=0
+          for attempt in 1 2 3; do
+            if rel_err="$(gh release view airport-pool 2>&1 >/dev/null)"; then
+              release_ok=1
+              break
             fi
-          else
+            if is_not_found "$rel_err"; then
+              release_missing=1
+              echo "Release airport-pool not found; falling back to repo snapshot"
+              break
+            fi
+            echo "[!] gh release view airport-pool failed (attempt ${attempt}/3): $rel_err"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+          done
+          if [ "$release_ok" = "0" ] && [ "$release_missing" = "0" ]; then
+            echo "::warning::Failed to query Release airport-pool after 3 attempts; falling back to repo snapshot"
+          fi
+          if [ "$release_ok" = "1" ]; then
             TMP_DIR="$(mktemp -d)"
             trap 'rm -rf "$TMP_DIR"' EXIT
-            if ! err="$(gh release download airport-pool -p subscribes.txt -D "$TMP_DIR" --clobber 2>&1)"; then
-              if is_not_found "$err"; then
-                echo "skip missing subscribes.txt (fallback to repo snapshot)"
+            DOWNLOADED=()
+            for f in subscribes.txt valid-domains.txt domains.txt blocked-domains.txt; do
+              status="failed"
+              for attempt in 1 2 3; do
+                if err="$(gh release download airport-pool -p "$f" -D "$TMP_DIR" --clobber 2>&1)"; then
+                  status="ok"
+                  break
+                fi
+                if is_not_found "$err"; then
+                  status="missing"
+                  break
+                fi
+                echo "[!] gh release download $f failed (attempt ${attempt}/3): $err"
+                if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+              done
+              if [ "$status" = "ok" ]; then
+                DOWNLOADED+=("$f")
+              elif [ "$status" = "missing" ]; then
+                echo "skip missing $f (fallback to repo snapshot)"
               else
-                echo "::error::Failed to download subscribes.txt from Release airport-pool: $err" >&2
-                exit 1
+                echo "::warning::Failed to download $f from Release airport-pool after 3 attempts; keeping repo snapshot"
               fi
-            else
-              mv -f "$TMP_DIR/subscribes.txt" output/airport-pool/subscribes.txt
+            done
+            if [ "${#DOWNLOADED[@]}" -gt 0 ]; then
+              for f in "${DOWNLOADED[@]}"; do
+                if [ -f "$TMP_DIR/$f" ]; then mv -f "$TMP_DIR/$f" output/airport-pool/; fi
+              done
             fi
           fi
 
@@ -243,13 +272,16 @@ jobs:
           FREESUB_AIRPORT_SOURCE_URLS: ${{ secrets.FREESUB_AIRPORT_SOURCE_URLS }}
 
       - name: Upload Prepared Shards
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: prepare-shards
           path: |
             runtime/shards/
             output/sources_health.json
+            output/last_run_status.json
           retention-days: 1
+          if-no-files-found: ignore
 
   probe-shard:
     needs: [prepare]
@@ -296,6 +328,7 @@ jobs:
           path: |
             runtime/results/result-${{ matrix.shard }}.json.gz
             runtime/results/result-${{ matrix.shard }}.json.gz.meta.json
+            output/last_run_status.json
           retention-days: 1
           if-no-files-found: ignore
 
@@ -333,6 +366,64 @@ jobs:
           pattern: probe-result-*
           path: runtime/results
           merge-multiple: false
+
+      - name: Restore airport-pool state from Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p output/airport-pool
+          is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no assets match|no release'; }
+          release_ok=0
+          release_missing=0
+          for attempt in 1 2 3; do
+            if rel_err="$(gh release view airport-pool 2>&1 >/dev/null)"; then
+              release_ok=1
+              break
+            fi
+            if is_not_found "$rel_err"; then
+              release_missing=1
+              echo "Release airport-pool not found; falling back to repo snapshot"
+              break
+            fi
+            echo "[!] gh release view airport-pool failed (attempt ${attempt}/3): $rel_err"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+          done
+          if [ "$release_ok" = "0" ] && [ "$release_missing" = "0" ]; then
+            echo "::warning::Failed to query Release airport-pool after 3 attempts; falling back to repo snapshot"
+          fi
+          if [ "$release_ok" = "1" ]; then
+            TMP_DIR="$(mktemp -d)"
+            trap 'rm -rf "$TMP_DIR"' EXIT
+            DOWNLOADED=()
+            for f in subscribes.txt valid-domains.txt domains.txt blocked-domains.txt; do
+              status="failed"
+              for attempt in 1 2 3; do
+                if err="$(gh release download airport-pool -p "$f" -D "$TMP_DIR" --clobber 2>&1)"; then
+                  status="ok"
+                  break
+                fi
+                if is_not_found "$err"; then
+                  status="missing"
+                  break
+                fi
+                echo "[!] gh release download $f failed (attempt ${attempt}/3): $err"
+                if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+              done
+              if [ "$status" = "ok" ]; then
+                DOWNLOADED+=("$f")
+              elif [ "$status" = "missing" ]; then
+                echo "skip missing $f (fallback to repo snapshot)"
+              else
+                echo "::warning::Failed to download $f from Release airport-pool after 3 attempts; keeping repo snapshot"
+              fi
+            done
+            if [ "${#DOWNLOADED[@]}" -gt 0 ]; then
+              for f in "${DOWNLOADED[@]}"; do
+                if [ -f "$TMP_DIR/$f" ]; then mv -f "$TMP_DIR/$f" output/airport-pool/; fi
+              done
+            fi
+          fi
 
       - name: Merge, Deduplicate, AI Unlock & Export
         run: python scripts/main_v2.py --stage merge --shard-dir runtime/shards --results-dir runtime/results

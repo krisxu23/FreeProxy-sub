@@ -507,6 +507,6 @@ rules:
   - RULE-SET,google_ip,Google
   - RULE-SET,telegram_ip,Telegram
   - RULE-SET,steam_ip,Steam
-  - MATCH,漏网之鱼
-  # 当代理 UDP 流量没有匹配上支持 UDP 的节点时，会继续往 MATCH 后面匹配，内核默认行为是 DIRECT，此处做拒绝处理
+  # 拒绝未匹配到具体规则的 UDP 流量（必须位于 MATCH 之前，MATCH 之后的规则不可达）
   - NETWORK,UDP,REJECT
+  - MATCH,漏网之鱼
