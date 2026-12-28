@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡124.9M
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡69.7M
   server: 168.113.187.116
   port: 443
   udp: true
@@ -82,22 +82,7 @@ proxies:
   tls: true
   servername: files.vpvi.store
   skip-cert-verify: false
-  client-fingerprint: firefox
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡111.2M
-  server: video.vkimages.io
-  port: 443
-  udp: true
-  type: vless
-  uuid: c9a0a299-74fe-4c48-ac70-5e8395ada0b2
-  tls: true
-  reality-opts:
-    public-key: 8h8t5eBWL9oERK7xWHQLFJE5j6sZdgNDQAs3EGnNbho
-    short-id: b76dcf9e1183fe1b
-  servername: video.vkimages.io
   client-fingerprint: edge
-  network: grpc
-  grpc-opts:
-    grpc-service-name: grpc-yandex
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -152,8 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡124.9M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡111.2M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡69.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,8 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡124.9M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡111.2M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡69.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,8 +251,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡124.9M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡111.2M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡69.7M
 rule-providers:
   private:
     type: http
