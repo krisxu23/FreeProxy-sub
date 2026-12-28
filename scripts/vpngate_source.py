@@ -26,7 +26,6 @@ import requests
 
 VPNGATE_API_URLS = (
     "https://www.vpngate.net/api/iphone/",
-    "http://www.vpngate.net/api/iphone/",
 )
 VPNGATE_MIRROR_URL = (
     "https://raw.githubusercontent.com/fdciabdul/Vpngate-Scraper-API/main/json/data.json"
@@ -43,7 +42,7 @@ _VPNGATE_REGISTRY: dict[str, dict] = {}
 
 def safe_token(val: str) -> bool:
     """仅允许安全标量字符进入 YAML，拒绝换行/引号/控制字符注入。"""
-    return bool(val) and bool(_TOKEN_RE.match(str(val)))
+    return bool(val) and bool(_TOKEN_RE.fullmatch(str(val)))
 
 
 def parse_ovpn_safe(b64_text: str) -> dict | None:
@@ -64,15 +63,17 @@ def parse_ovpn_safe(b64_text: str) -> dict | None:
             return None
         return body
 
-    remote = re.search(r"^remote\s+(\S+)\s+(\d+)", cfg, re.M)
+    remote = re.search(r"^\s*remote\s+(\S+)\s+(\d+)", cfg, re.M)
     if not remote:
         return None
     server = remote.group(1).strip()
+    if server.startswith("[") and server.endswith("]"):
+        server = server[1:-1]
     port = int(remote.group(2))
     if not (1 <= port <= 65535) or not safe_token(server):
         return None
 
-    proto_m = re.search(r"^proto\s+(\w+)", cfg, re.M)
+    proto_m = re.search(r"^\s*proto\s+(\w+)", cfg, re.M)
     proto = proto_m.group(1).lower() if proto_m else "tcp"
     if proto.startswith("tcp"):
         proto = "tcp"
@@ -81,8 +82,8 @@ def parse_ovpn_safe(b64_text: str) -> dict | None:
     else:
         return None
 
-    cipher_m = re.search(r"^cipher\s+(\S+)", cfg, re.M)
-    auth_m = re.search(r"^auth\s+(\S+)", cfg, re.M)
+    cipher_m = re.search(r"^\s*cipher\s+(\S+)", cfg, re.M)
+    auth_m = re.search(r"^\s*auth\s+(\S+)", cfg, re.M)
     cipher = cipher_m.group(1).strip() if cipher_m else "AES-128-CBC"
     auth = auth_m.group(1).strip().upper() if auth_m else "SHA1"
     if not safe_token(cipher) or not safe_token(auth):
@@ -104,24 +105,40 @@ def parse_ovpn_safe(b64_text: str) -> dict | None:
     }
 
 
+def _as_str(val) -> str:
+    return val.strip() if isinstance(val, str) else ""
+
+
+def _pick(row: dict, *keys):
+    for k in keys:
+        if k in row and row[k] is not None:
+            return row[k]
+    return None
+
+
 def _parse_csv_rows(text: str) -> list[dict]:
-    lines = [ln for ln in text.splitlines() if ln and not ln.startswith("*")]
+    lines = []
+    for ln in text.splitlines():
+        ln = ln.lstrip("\ufeff").strip()
+        if ln and not ln.startswith("*"):
+            lines.append(ln)
     if not lines:
         return []
     if lines[0].startswith("#"):
         lines[0] = lines[0][1:]
     rows = []
     for r in csv.DictReader(io.StringIO("\n".join(lines))):
-        b64 = (r.get("OpenVPN_ConfigData_Base64") or "").strip()
-        if not b64 or not r.get("IP"):
+        b64 = _as_str(r.get("OpenVPN_ConfigData_Base64"))
+        ip = _as_str(r.get("IP"))
+        if not b64 or not ip:
             continue
         rows.append({
-            "host": (r.get("HostName") or "").strip(),
-            "ip": (r.get("IP") or "").strip(),
+            "host": _as_str(r.get("HostName")),
+            "ip": ip,
             "score": _to_int(r.get("Score"), 0),
             "ping": _to_int(r.get("Ping"), 9999),
             "speed": _to_int(r.get("Speed"), 0),
-            "country_short": (r.get("CountryShort") or "").strip().upper(),
+            "country_short": _as_str(r.get("CountryShort")).upper(),
             "config_b64": b64,
         })
     return rows
@@ -133,17 +150,17 @@ def _parse_mirror_json(data) -> list[dict]:
     for r in items or []:
         if not isinstance(r, dict):
             continue
-        b64 = (r.get("OpenVPN_ConfigData_Base64") or r.get("config_b64") or "").strip()
-        ip = (r.get("IP") or r.get("ip") or "").strip()
+        b64 = _as_str(_pick(r, "OpenVPN_ConfigData_Base64", "config_b64"))
+        ip = _as_str(_pick(r, "IP", "ip"))
         if not b64 or not ip:
             continue
         rows.append({
-            "host": (r.get("HostName") or r.get("host") or "").strip(),
+            "host": _as_str(_pick(r, "HostName", "host")),
             "ip": ip,
-            "score": _to_int(r.get("Score") or r.get("score"), 0),
-            "ping": _to_int(r.get("Ping") or r.get("ping"), 9999),
-            "speed": _to_int(r.get("Speed") or r.get("speed"), 0),
-            "country_short": (r.get("CountryShort") or r.get("country_short") or "").strip().upper(),
+            "score": _to_int(_pick(r, "Score", "score"), 0),
+            "ping": _to_int(_pick(r, "Ping", "ping"), 9999),
+            "speed": _to_int(_pick(r, "Speed", "speed"), 0),
+            "country_short": _as_str(_pick(r, "CountryShort", "country_short")).upper(),
             "config_b64": b64,
         })
     return rows
@@ -158,28 +175,42 @@ def _to_int(val, default: int) -> int:
 
 def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 20) -> tuple[list[dict], str]:
     """优先拉取 VPN Gate 官方 API，失败时回退 GitHub 镜像。"""
+    own_session = session is None
     sess = session or requests.Session()
     headers = {"User-Agent": "Mozilla/5.0"}
-
-    for url in VPNGATE_API_URLS:
-        try:
-            r = sess.get(url, headers=headers, timeout=timeout)
-            if r.status_code == 200 and "OpenVPN_ConfigData_Base64" in r.text:
-                rows = _parse_csv_rows(r.text)
-                if rows:
-                    return rows, url
-        except Exception:
-            continue
-
     try:
-        r = sess.get(VPNGATE_MIRROR_URL, headers=headers, timeout=timeout)
-        if r.status_code == 200:
-            rows = _parse_mirror_json(r.json())
-            if rows:
-                return rows, VPNGATE_MIRROR_URL
-    except Exception:
-        pass
-    return [], "none"
+        for url in VPNGATE_API_URLS:
+            try:
+                r = sess.get(url, headers=headers, timeout=timeout)
+                if r.status_code == 200 and "OpenVPN_ConfigData_Base64" in r.text:
+                    rows = _parse_csv_rows(r.text)
+                    if rows:
+                        return rows, url
+            except Exception:
+                continue
+
+        try:
+            r = sess.get(VPNGATE_MIRROR_URL, headers=headers, timeout=timeout)
+            if r.status_code == 200:
+                rows = _parse_mirror_json(r.json())
+                if rows:
+                    return rows, VPNGATE_MIRROR_URL
+        except Exception:
+            pass
+        return [], "none"
+    finally:
+        if own_session:
+            try:
+                sess.close()
+            except Exception:
+                pass
+
+
+def _safe_int(val, default: int = 0) -> int:
+    try:
+        return int(val)
+    except (TypeError, ValueError):
+        return default
 
 
 def load_vpngate_state(state_path: str) -> dict:
@@ -189,9 +220,18 @@ def load_vpngate_state(state_path: str) -> dict:
         try:
             with open(state_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            return data if isinstance(data, dict) else {}
         except Exception:
             return {}
+        if not isinstance(data, dict):
+            return {}
+        cleaned = {}
+        for k, v in data.items():
+            if isinstance(k, str) and isinstance(v, dict):
+                cleaned[k] = {
+                    "alive_count": _safe_int(v.get("alive_count", 0)),
+                    "last_seen": _safe_int(v.get("last_seen", 0)),
+                }
+        return cleaned
 
 
 def update_vpngate_state(state_path: str, alive_keys: list[str], ttl_days: int = 14) -> None:
@@ -224,11 +264,11 @@ def update_vpngate_state(state_path: str, alive_keys: list[str], ttl_days: int =
         for k in alive_set:
             prev = cleaned.get(k) or {}
             cleaned[k] = {
-                "alive_count": int(prev.get("alive_count", 0)) + 1,
+                "alive_count": _safe_int(prev.get("alive_count", 0)) + 1,
                 "last_seen": now,
             }
 
-        os.makedirs(os.path.dirname(state_path), exist_ok=True)
+        os.makedirs(os.path.dirname(state_path) or ".", exist_ok=True)
         tmp = f"{state_path}.tmp.{os.getpid()}"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(cleaned, f, ensure_ascii=False, indent=2)
@@ -237,9 +277,8 @@ def update_vpngate_state(state_path: str, alive_keys: list[str], ttl_days: int =
 
 def make_vpngate_uri(ovpn: dict, country_hint: str = "") -> str:
     """生成稳定唯一 URI 并注册解析后的安全 OpenVPN outbound。"""
-    digest = hashlib.sha1(
-        f"{ovpn['server']}:{ovpn['port']}:{ovpn['proto']}:{ovpn['cipher']}:{ovpn['ca'][:80]}".encode("utf-8")
-    ).hexdigest()[:12]
+    digest_src = "\x00".join(str(ovpn.get(k) or "") for k in ("server", "port", "proto", "cipher", "auth", "ca", "cert", "key"))
+    digest = hashlib.sha1(digest_src.encode("utf-8")).hexdigest()[:12]
     uri = (
         f"vpngate://{ovpn['server']}:{ovpn['port']}"
         f"?proto={ovpn['proto']}&cc={urllib.parse.quote(country_hint)}&id={digest}"
@@ -259,6 +298,9 @@ def make_vpngate_uri(ovpn: dict, country_hint: str = "") -> str:
     }
     with _REGISTRY_LOCK:
         _VPNGATE_REGISTRY[uri] = outbound
+        if len(_VPNGATE_REGISTRY) > 5000:
+            for old_k in list(_VPNGATE_REGISTRY.keys())[:len(_VPNGATE_REGISTRY) - 4000]:
+                _VPNGATE_REGISTRY.pop(old_k, None)
     return uri
 
 
@@ -276,9 +318,10 @@ def fetch_vpngate_uris(
     state_path: str | None = None,
     target_countries: tuple[str, ...] = DEFAULT_TARGET_COUNTRIES,
     max_candidates: int = DEFAULT_MAX_CANDIDATES,
+    timeout: int = 20,
 ) -> tuple[list[str], str]:
     """拉取并筛选 VPN Gate 非共享志愿节点，返回 (vpngate:// URI 列表, 数据源 URL)。"""
-    rows, source_url = fetch_vpngate_rows(session=session)
+    rows, source_url = fetch_vpngate_rows(session=session, timeout=timeout)
     if not rows:
         return [], source_url
 
@@ -305,12 +348,15 @@ def fetch_vpngate_uris(
 
         uri = make_vpngate_uri(ovpn, country_hint=cc)
         state_key = f"{ovpn['server']}:{ovpn['port']}:{ovpn['proto']}"
-        alive_count = int((state.get(state_key) or {}).get("alive_count", 0))
+        st_ent = state.get(state_key)
+        alive_count = _safe_int(st_ent.get("alive_count", 0)) if isinstance(st_ent, dict) else 0
+        ping_val = row.get("ping")
+        ping_val = 9999 if ping_val is None else _to_int(ping_val, 9999)
         parsed_items.append((
             -alive_count,
             country_rank.get(cc, 999),
-            -int(row.get("score") or 0),
-            int(row.get("ping") or 9999),
+            -_to_int(row.get("score"), 0),
+            ping_val,
             uri,
         ))
 
