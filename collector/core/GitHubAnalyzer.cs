@@ -64,10 +64,10 @@ public static class GitHubAnalyzer
         var name = (c.Commit?.Author?.Name ?? "").ToLowerInvariant();
         var login = (c.Author?.Login ?? "").ToLowerInvariant();
         var msg = (c.Commit?.Message ?? "").ToLowerInvariant();
-        var botKeys = new[] { "github-actions", "[bot]", "actions-user", "dependabot", "renovate", "cron" };
+        var botKeys = new[] { "github-actions", "[bot]", "actions-user", "dependabot", "renovate" };
         if (botKeys.Any(k => name.Contains(k) || login.Contains(k))) return true;
-        if (name.Contains("action") || login.Contains("action")) return true;
-        if (msg.Contains("cron") || msg.Contains("github actions")) return true;
+        if (name == "github-actions[bot]" || login.EndsWith("[bot]", StringComparison.Ordinal)) return true;
+        if (msg.Contains("github actions", StringComparison.Ordinal) || msg.Contains("scheduled workflow", StringComparison.Ordinal)) return true;
         return false;
     }
 
@@ -76,7 +76,7 @@ public static class GitHubAnalyzer
         return commits
             .Select(c => c.Commit?.Author?.Date)
             .Where(d => !string.IsNullOrEmpty(d))
-            .Select(d => DateTime.TryParse(d, out var dt) ? dt.Date : (DateTime?)null)
+            .Select(d => DateTime.TryParse(d, System.Globalization.CultureInfo.InvariantCulture, GitHubDateStyles, out var dt) ? dt.Date : (DateTime?)null)
             .Where(d => d.HasValue)
             .Select(d => d!.Value)
             .Distinct()

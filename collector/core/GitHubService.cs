@@ -69,8 +69,12 @@ public class GitHubService : IDisposable
             CurrentProxy = results.FirstOrDefault(p => p.LatencyMs >= 0)
                 ?? throw new HttpRequestException("直连和固定镜像均未通过测试。");
         }
-        else CurrentProxy = name.Length == 0 ? null : PublicMirrors.FirstOrDefault(p => p.Name == name)
-            ?? throw new ArgumentException("不支持该下载镜像。");
+        else
+        {
+            if (string.IsNullOrEmpty(name)) CurrentProxy = null;
+            else CurrentProxy = PublicMirrors.FirstOrDefault(p => p.Name == name)
+                ?? throw new ArgumentException("不支持该下载镜像。");
+        }
     }
 
     public static async Task<List<ProxyMirror>> TestPublicMirrorsAsync(CancellationToken ct = default,
@@ -149,7 +153,7 @@ public class GitHubService : IDisposable
             using var resp = await _httpApi.GetAsync($"{ApiBase}/repos/{fullName}/commits?since={since}&per_page=100", ct);
             resp.EnsureSuccessStatusCode();
             var json = await resp.Content.ReadAsStringAsync(ct);
-            return JsonSerializer.Deserialize<List<GitHubCommit>>(json) ?? throw new JsonException("Missing commit array.");
+            return JsonSerializer.Deserialize(json, CoreJsonContext.Default.ListGitHubCommit) ?? throw new JsonException("Missing commit array.");
     }
 
     // ── REST: 获取仓库文件树 ──
@@ -212,7 +216,7 @@ public class GitHubService : IDisposable
                 proxy.LatencyMs = -2;  // HTTP 错误
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             proxy.LatencyMs = -1;  // 取消
         }
@@ -300,7 +304,7 @@ public class GitHubService : IDisposable
             // raw.githubusercontent.com/{owner}/{repo}/{branch}/{path} → {prefix}gh/{owner}/{repo}@{branch}/{path}
             var rest = rawUrl[RawBaseLen.Length..];
             var parts = rest.Split(new[] { '/' }, 4);
-            if (parts.Length == 4)
+            if (parts.Length == 4 && !parts[2].Contains("%2F", StringComparison.OrdinalIgnoreCase))
                 return $"{proxy.Prefix}gh/{parts[0]}/{parts[1]}@{parts[2]}/{parts[3]}";
             return null;
         }

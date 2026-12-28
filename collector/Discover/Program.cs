@@ -32,8 +32,6 @@ internal static class Program
     private const string ReleaseBase = "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/";
 
     private static readonly byte[] CacheMagic = [(byte)'P', (byte)'N', (byte)'S', (byte)'C'];
-    private static readonly object LogGate = new();
-    private static readonly List<LogEntry> Entries = new();
     private static readonly JsonSerializerOptions PrettyJson = new() { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new() { WriteIndented = false };
 
@@ -102,10 +100,10 @@ internal static class Program
 
     private static void Log(string message)
     {
-        var entry = new LogEntry(DateTimeOffset.UtcNow, message);
-        lock (LogGate) Entries.Add(entry);
-        Console.WriteLine($"[{entry.At:yyyy-MM-dd HH:mm:ss}] {message}");
+        Console.WriteLine($"[{DateTimeOffset.UtcNow:yyyy-MM-dd HH:mm:ss}] {message}");
     }
+
+    private static string TempPath(string path) => $"{path}.{Guid.NewGuid():N}.tmp";
 
     private static async Task<int> Main(string[] args)
     {
@@ -152,7 +150,7 @@ internal static class Program
         }
 
         var store = new CollectorStateStore(stateDir, new DiscoverySettings());
-        if (store.State.History.Any(h => h.Logs.Length > 0))
+        if (store.State.History.Any(h => h.Logs is { Length: > 0 }))
         {
             store.ClearLogs();
             Log("已一次性清理 state.json 中遗留的历史运行日志。");
@@ -168,21 +166,21 @@ internal static class Program
         try
         {
             var settings = store.State.Settings;
-            var repoCount = settings.RepoCount;
+            var repoCount = Math.Clamp(settings.RepoCount, 1, 3000);
             var repoCountRaw = Environment.GetEnvironmentVariable("PROXYNODEHUB_REPO_COUNT");
             if (int.TryParse(repoCountRaw, out var repoCountOverride) && repoCountOverride is >= 1 and <= 3000)
             {
                 repoCount = repoCountOverride;
                 Log($"每轮仓库数覆盖为 {repoCount}（环境变量 PROXYNODEHUB_REPO_COUNT）。");
             }
-            var concurrency = settings.AnalysisConcurrency;
+            var concurrency = Math.Clamp(settings.AnalysisConcurrency, 1, 24);
             var concRaw = Environment.GetEnvironmentVariable("PROXYNODEHUB_CONCURRENCY");
             if (int.TryParse(concRaw, out var concOverride) && concOverride is >= 1 and <= 24)
             {
                 concurrency = concOverride;
                 Log($"分析并发度覆盖为 {concurrency}（环境变量 PROXYNODEHUB_CONCURRENCY）。");
             }
-            await github.ConfigurePublicMirrorAsync(settings.DownloadMirror, CancellationToken.None);
+            await github.ConfigurePublicMirrorAsync(settings.DownloadMirror ?? "", CancellationToken.None);
             var exclusions = CollectorStateStore.ExplorationExclusions(store.State, started);
 
             features.BeginBatch();
@@ -365,9 +363,9 @@ internal static class Program
                 var loaded = JsonSerializer.Deserialize<SourceRegistry>(gz);
                 if (loaded is not null)
                 {
-                    loaded.Subscriptions ??= new(StringComparer.Ordinal);
-                    loaded.TgCursors ??= new(StringComparer.Ordinal);
-                    loaded.TgChannels ??= new(StringComparer.OrdinalIgnoreCase);
+                    loaded.Subscriptions = new Dictionary<string, SubHealthRecord>(loaded.Subscriptions ?? new Dictionary<string, SubHealthRecord>(), StringComparer.Ordinal);
+                    loaded.TgCursors = new Dictionary<string, long>(loaded.TgCursors ?? new Dictionary<string, long>(), StringComparer.OrdinalIgnoreCase);
+                    loaded.TgChannels = new Dictionary<string, TgChannelRecord>(loaded.TgChannels ?? new Dictionary<string, TgChannelRecord>(), StringComparer.OrdinalIgnoreCase);
                     Log($"已加载 source_registry.json.gz (v{loaded.Version})：{loaded.Subscriptions.Count} 条订阅元数据，{loaded.TgCursors.Count} 条旧游标，{loaded.TgChannels.Count} 个 TG 频道。");
                     return loaded;
                 }
@@ -395,11 +393,19 @@ internal static class Program
             .Where(kv => Math.Max(kv.Value.LastOkEpoch, kv.Value.LastFailEpoch) >= cutoff)
             .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
 
-        var tmpGz = registryGzPath + ".tmp";
-        using (var fs = new FileStream(tmpGz, FileMode.Create, FileAccess.Write, FileShare.None))
-        using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
-            JsonSerializer.Serialize(gz, reg, CompactJson);
-        File.Move(tmpGz, registryGzPath, overwrite: true);
+        var tmpGz = TempPath(registryGzPath);
+        try
+        {
+            using (var fs = new FileStream(tmpGz, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
+                JsonSerializer.Serialize(gz, reg, CompactJson);
+            File.Move(tmpGz, registryGzPath, overwrite: true);
+        }
+        catch
+        {
+            try { if (File.Exists(tmpGz)) File.Delete(tmpGz); } catch { }
+            throw;
+        }
 
         // 在仓库 state/ 仅保留轻量化失败冷却表（不含 ETag），方便向后兼容。
         try
@@ -471,24 +477,32 @@ internal static class Program
                 }
             }
         }
-        var tmp = path + ".tmp";
-        using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-        using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
-        using (var bw = new BinaryWriter(gz, Encoding.UTF8))
+        var tmp = TempPath(path);
+        try
         {
-            bw.Write(CacheMagic);
-            bw.Write(2);
-            bw.Write(stringTable.Count);
-            foreach (var s in stringTable) bw.Write(s);
-            bw.Write(items.Length);
-            foreach (var (url, lines) in items)
+            using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
+            using (var bw = new BinaryWriter(gz, Encoding.UTF8))
             {
-                bw.Write(url);
-                bw.Write(lines.Count);
-                foreach (var line in lines) bw.Write(stringIds[line]);
+                bw.Write(CacheMagic);
+                bw.Write(2);
+                bw.Write(stringTable.Count);
+                foreach (var s in stringTable) bw.Write(s);
+                bw.Write(items.Length);
+                foreach (var (url, lines) in items)
+                {
+                    bw.Write(url);
+                    bw.Write(lines.Count);
+                    foreach (var line in lines) bw.Write(stringIds[line]);
+                }
             }
+            File.Move(tmp, path, overwrite: true);
         }
-        File.Move(tmp, path, overwrite: true);
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            throw;
+        }
     }
 
     private static HashSet<NodeKey> LoadSeenKeys(string path)
@@ -520,30 +534,48 @@ internal static class Program
 
     private static async Task SaveSeenKeysAsync(string path, List<UniqueEntry> ordered)
     {
-        var tmp = path + ".tmp";
-        await using var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None);
-        await using var gz = new GZipStream(fs, CompressionLevel.Fastest);
-        var buf = new byte[16];
-        foreach (var e in ordered)
+        var tmp = TempPath(path);
+        try
         {
-            BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(0, 8), e.Key.Hi);
-            BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(8, 8), e.Key.Lo);
-            await gz.WriteAsync(buf);
+            await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+            await using (var gz = new GZipStream(fs, CompressionLevel.Fastest))
+            {
+                var buf = new byte[16];
+                foreach (var e in ordered)
+                {
+                    BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(0, 8), e.Key.Hi);
+                    BinaryPrimitives.WriteUInt64BigEndian(buf.AsSpan(8, 8), e.Key.Lo);
+                    await gz.WriteAsync(buf);
+                }
+            }
+            File.Move(tmp, path, overwrite: true);
         }
-        File.Move(tmp, path, overwrite: true);
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            throw;
+        }
     }
 
     private static async Task WriteGzipLinesAsync(string path, IEnumerable<string> lines)
     {
-        var tmp = path + ".tmp";
-        await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-        await using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
-        await using (var sw = new StreamWriter(gz, new UTF8Encoding(false)))
+        var tmp = TempPath(path);
+        try
         {
-            foreach (var line in lines)
-                await sw.WriteLineAsync(line);
+            await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+            await using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
+            await using (var sw = new StreamWriter(gz, new UTF8Encoding(false)))
+            {
+                foreach (var line in lines)
+                    await sw.WriteLineAsync(line);
+            }
+            File.Move(tmp, path, overwrite: true);
         }
-        File.Move(tmp, path, overwrite: true);
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            throw;
+        }
     }
 
     private static readonly string[] MetaSkipExtensions =
@@ -552,7 +584,7 @@ internal static class Program
     private static readonly string[] MetaSkipSubstrings =
         { "geosite", "geoip", "rules-dat", "clash-rules", "acl4ssr", "warning-list", "telegramcidr", "adblock", "/rule/", "/rules/" };
 
-    private static List<string> ExtractMetaSubUrls(string content, HashSet<string> existingUrls)
+    private static List<string> ExtractMetaSubUrls(string content, ConcurrentDictionary<string, byte> existingUrls)
     {
         var discovered = new List<string>();
         if (content.Length > 2 * 1024 * 1024) return discovered;
@@ -565,7 +597,7 @@ internal static class Program
             var lower = u.ToLowerInvariant();
             if (MetaSkipExtensions.Any(ext => lower.EndsWith(ext, StringComparison.Ordinal))) continue;
             if (MetaSkipSubstrings.Any(sub => lower.Contains(sub, StringComparison.Ordinal))) continue;
-            if (existingUrls.Add(u))
+            if (existingUrls.TryAdd(u, 0))
                 discovered.Add(u);
             if (discovered.Count >= 50) break;
         }
@@ -605,8 +637,8 @@ internal static class Program
         for (var i = 0; i < ShardCount; i++) shards[i] = new DedupShard();
         var sourceYield = new ConcurrentDictionary<string, SourceYieldRecord>(StringComparer.Ordinal);
         var metaQueue = new ConcurrentQueue<string>();
-        var metaSeen = new HashSet<string>(urlSet, StringComparer.Ordinal);
-        var metaGate = new object();
+        var metaSeen = new ConcurrentDictionary<string, byte>(StringComparer.Ordinal);
+        foreach (var u in urlSet) metaSeen.TryAdd(u, 0);
         long totalRaw = 0;
         long totalUnique = 0;
         var okCount = 0;
@@ -698,7 +730,7 @@ internal static class Program
         var tgSeedsPath = TelegramCollector.ResolveSeedsPath();
         var tgTask = TelegramCollector.FetchAllAsync(registry.TgChannels, registry.TgCursors, tgSeedsPath, Log, ct);
 
-        async Task ProcessUrlAsync(string url, bool allowMetaExpand)
+        async Task<List<string>?> ProcessUrlAsync(string url, bool allowMetaExpand)
         {
             await limit.WaitAsync(ct);
             try
@@ -706,14 +738,13 @@ internal static class Program
                 List<string>? lines = null;
                 string? etag = null;
                 string? lastMod = null;
-                if (contentCache.TryRemove(url, out var cachedContent))
+                if (SubscriptionFinder.TryTakeCachedContent(contentCache, url, out var cachedContent))
                 {
                     Interlocked.Increment(ref memCacheHits);
                     lines = NodeParser.SplitNodeLines(cachedContent);
                     if (allowMetaExpand)
                     {
-                        List<string> extra;
-                        lock (metaGate) extra = ExtractMetaSubUrls(cachedContent, metaSeen);
+                        var extra = ExtractMetaSubUrls(cachedContent, metaSeen);
                         foreach (var eu in extra)
                         {
                             if (Interlocked.Increment(ref metaExpanded) <= MetaExpandMaxUrls)
@@ -754,8 +785,7 @@ internal static class Program
                         lines = NodeParser.SplitNodeLines(res.Content);
                         if (allowMetaExpand)
                         {
-                            List<string> extra;
-                            lock (metaGate) extra = ExtractMetaSubUrls(res.Content, metaSeen);
+                            var extra = ExtractMetaSubUrls(res.Content, metaSeen);
                             foreach (var eu in extra)
                             {
                                 if (Interlocked.Increment(ref metaExpanded) <= MetaExpandMaxUrls)
@@ -777,6 +807,7 @@ internal static class Program
                 MarkOk(url, etag, lastMod);
                 AddLines(url, lines);
                 Interlocked.Increment(ref okCount);
+                return lines;
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or InvalidOperationException or UriFormatException or OperationCanceledException)
@@ -784,6 +815,7 @@ internal static class Program
                 MarkFail(url, ex.Message);
                 Interlocked.Increment(ref skipped);
                 Log($"跳过无法使用的订阅 {url}：{ex.Message}");
+                return null;
             }
             finally { limit.Release(); }
         }
@@ -807,9 +839,7 @@ internal static class Program
         var tgKnownSubs = new List<string>();
         foreach (var u in tg.KnownHostSubUrls)
         {
-            bool added;
-            lock (metaGate) added = metaSeen.Add(u);
-            if (added && tgKnownSubs.Count < TelegramCollector.TgSubExpandMaxUrls)
+            if (metaSeen.TryAdd(u, 0) && tgKnownSubs.Count < TelegramCollector.TgSubExpandMaxUrls)
                 tgKnownSubs.Add(u);
         }
         var tgSubOk = 0;
@@ -818,8 +848,8 @@ internal static class Program
             Log($"TG 帖子发现 {tgKnownSubs.Count} 条代码托管订阅 URL，并入并发管线拉取...");
             await Task.WhenAll(tgKnownSubs.Select(async u =>
             {
-                await ProcessUrlAsync(u, allowMetaExpand: false);
-                if (nextSourceCache.TryGetValue(u, out var gotLines) && gotLines.Count > 0)
+                var gotLines = await ProcessUrlAsync(u, allowMetaExpand: false);
+                if (gotLines is { Count: > 0 })
                 {
                     Interlocked.Increment(ref tgSubOk);
                     lock (tgFreshBag) tgFreshBag.AddRange(gotLines);
@@ -880,6 +910,8 @@ internal static class Program
             nextSourceCache[src] = mergedTg;
             var chUniqueNew = AddLines(src, mergedTg);
             tgUniqueNewTotal += chUniqueNew;
+            if (tg.RoundStats.TryGetValue(ch, out var roundStat))
+                tg.RoundStats[ch] = roundStat with { UniqueNew = chUniqueNew };
             if (tg.FreshNodes.TryGetValue(src, out var freshLines))
                 tgFreshBag.AddRange(freshLines);
 
@@ -909,6 +941,37 @@ internal static class Program
                     chRec.DensityScore,
                     chRec.Status));
             }
+        }
+        var channelsWithNodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var key in tg.ChannelNodes.Keys)
+            channelsWithNodes.Add(key.StartsWith("tg://", StringComparison.Ordinal) ? key[5..] : key);
+        foreach (var (ch, _) in tg.RoundStats)
+        {
+            if (channelsWithNodes.Contains(ch)) continue;
+            TgChannelRecord? chRec;
+            lock (registry.TgChannels)
+                registry.TgChannels.TryGetValue(ch, out chRec);
+            if (chRec is null) continue;
+            lock (registry.TgChannels)
+            {
+                chRec.LastUniqueNew = 0;
+                chRec.ZeroNewStreak++;
+                chRec.DensityScore = TelegramCollector.ComputeDensityScore(chRec.DensityScore, 0, 0, chRec.LastSubLinks);
+                chRec.RollingCap = TelegramCollector.ComputeRollingCap(chRec);
+                if (chRec.ZeroNewStreak >= 8 && chRec.LastRaw == 0 && chRec.Source != "builtin")
+                    chRec.Status = "cooldown";
+                if (chRec.LastPostId > 0)
+                    registry.TgCursors[ch] = chRec.LastPostId;
+            }
+            tgTopStats.Add(new TgTopChannelItem(
+                ch,
+                0,
+                0,
+                chRec.LastSubLinks,
+                chRec.LastPagesScanned,
+                chRec.HitPageCap,
+                chRec.DensityScore,
+                chRec.Status));
         }
         // 保留本轮无新帖的活跃频道滚动缓存，避免增量模式丢失近期有效节点。
         foreach (var (src, oldTg) in prevSourceCache)
@@ -954,9 +1017,6 @@ internal static class Program
         if (allEntries.Count == 0)
             throw new InvalidDataException("所有订阅下载与频道抓取均未产出可用节点，未覆盖结果。");
 
-        SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
-        SaveSourceCache(sourceCacheGzPath, nextSourceCache);
-
         // 确定性排序：多源共振频次降序 → 16B NodeKey 升序
         var ordered = allEntries
             .OrderByDescending(e => e.SeenCount)
@@ -983,6 +1043,9 @@ internal static class Program
             WriteGzipLinesAsync(Path.Combine(outputDir, "subscriptions.txt.gz"), compatList),
             WriteGzipLinesAsync(Path.Combine(outputDir, "hot.txt.gz"), hotList),
             SaveSeenKeysAsync(seenKeysGzPath, ordered));
+
+        SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
+        SaveSourceCache(sourceCacheGzPath, nextSourceCache);
 
         var topSources = sourceYield.Values
             .OrderByDescending(s => s.UniqueNew)

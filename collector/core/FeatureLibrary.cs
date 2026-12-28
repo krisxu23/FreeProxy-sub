@@ -74,12 +74,22 @@ public sealed class FeatureLibrary
         if (_loaded) return;
         if (File.Exists(LibPath))
         {
-            _features = JsonSerializer.Deserialize<Dictionary<string, RepoFeature>>(File.ReadAllText(LibPath), JsonOptions)
-                ?? throw new InvalidDataException("Invalid feature library.");
-            foreach (var f in _features.Values)
+            try
             {
-                if (f.KnownSubPaths is { Count: > 1 })
-                    f.KnownSubPaths = f.KnownSubPaths.Distinct(StringComparer.Ordinal).ToList();
+                var loaded = JsonSerializer.Deserialize<Dictionary<string, RepoFeature>>(File.ReadAllText(LibPath), JsonOptions);
+                _features = loaded?.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value) ?? new Dictionary<string, RepoFeature>();
+                foreach (var f in _features.Values)
+                {
+                    f.KnownSubPaths ??= new();
+                    if (f.KnownSubPaths.Count > 1)
+                        f.KnownSubPaths = f.KnownSubPaths.Distinct(StringComparer.Ordinal).ToList();
+                }
+            }
+            catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                try { File.Move(LibPath, $"{LibPath}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}"); } catch { }
+                Console.Error.WriteLine($"[features] 读取 features.json 失败，已重置：{ex.GetType().Name}: {ex.Message}");
+                _features = new();
             }
         }
         _loaded = true;
@@ -124,7 +134,7 @@ public sealed class FeatureLibrary
         lock (gate)
         {
             EnsureLoaded();
-            return _features.Values.Where(f => f.IsReliable && f.KnownSubPaths.Count > 0).Select(Copy).ToList();
+            return _features.Values.Where(f => f.IsReliable && f.KnownSubPaths is { Count: > 0 }).Select(Copy).ToList();
         }
     }
 }
@@ -171,7 +181,7 @@ public static class RepoClassifier
             SubscriptionFinder.IsCandidateNodeFile(f));
 
         // 检查 README 内容
-        string readmeLower = (readmeContent ?? "").ToLower();
+        string readmeLower = (readmeContent ?? "").ToLowerInvariant();
 
         bool hasNodeKeywords = NodeRepoKeywords.Any(k => readmeLower.Contains(k));
         bool hasNotNodeKeywords = NotNodeKeywords.Any(k => readmeLower.Contains(k));
@@ -192,7 +202,7 @@ public static class RepoClassifier
         {
             // 检查是否有链接列表特征
             var linkFiles = fileTree.Where(f =>
-                f.ToLower().Contains("sub") || f.ToLower().Contains("link")).ToList();
+                f.ToLowerInvariant().Contains("sub") || f.ToLowerInvariant().Contains("link")).ToList();
             if (linkFiles.Count > 0) return RepoCategory.LinkAggregator;
             return RepoCategory.IndirectRef;
         }
@@ -233,7 +243,7 @@ public static partial class SubscriptionFinder
     /// <summary>判断文件是否可能是节点文件</summary>
     public static bool IsCandidateNodeFile(string path)
     {
-        var lower = path.ToLower();
+        var lower = path.ToLowerInvariant();
 
         // 排除
         if (ExcludePatterns.Any(p => lower.Contains(p))) return false;

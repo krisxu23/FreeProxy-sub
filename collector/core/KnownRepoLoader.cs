@@ -36,17 +36,23 @@ public static class KnownRepoLoader
         {
             if (_cache != null) return _cache;
             var next = new Dictionary<string, List<KnownRepoEntry>>(StringComparer.OrdinalIgnoreCase);
-            var config = JsonSerializer.Deserialize(File.ReadAllText(ConfigPath), CoreJsonContext.Default.KnownRepoConfig)
-                ?? throw new InvalidDataException("Invalid known repository configuration.");
-            foreach (var entry in config.known_repos)
+            try
             {
-                if (string.IsNullOrEmpty(entry.full_name)) continue;
-                if (!next.TryGetValue(entry.full_name, out var list))
+                var config = JsonSerializer.Deserialize(File.ReadAllText(ConfigPath), CoreJsonContext.Default.KnownRepoConfig);
+                foreach (var entry in config?.known_repos ?? new List<KnownRepoEntry>())
                 {
-                    list = new List<KnownRepoEntry>();
-                    next[entry.full_name] = list;
+                    if (entry is null || string.IsNullOrEmpty(entry.full_name)) continue;
+                    if (!next.TryGetValue(entry.full_name, out var list))
+                    {
+                        list = new List<KnownRepoEntry>();
+                        next[entry.full_name] = list;
+                    }
+                    list.Add(entry);
                 }
-                list.Add(entry);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+            {
+                Console.Error.WriteLine($"[known_repos] 读取 known_repos.json 失败，按空配置继续：{ex.GetType().Name}: {ex.Message}");
             }
             return _cache = next;
         }

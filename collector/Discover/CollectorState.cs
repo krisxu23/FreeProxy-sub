@@ -67,16 +67,38 @@ public sealed class CollectorStateStore
                 var loaded = JsonSerializer.Deserialize<CollectorState>(File.ReadAllText(path), JsonOptions);
                 if (loaded is not null && loaded.Settings is not null)
                 {
+                    var current = loaded.Current;
+                    if (current is not null)
+                    {
+                        var repos = (current.Repositories ?? []).Where(r => r is not null).ToArray();
+                        foreach (var r in repos)
+                        {
+                            r.FullName ??= "";
+                            r.Links ??= new();
+                            r.Links = r.Links.Where(l => l is not null).ToList();
+                            foreach (var l in r.Links) l.Url ??= "";
+                        }
+                        current = current with
+                        {
+                            Repositories = repos,
+                            Subscriptions = (current.Subscriptions ?? []).Where(u => u is not null).ToArray()
+                        };
+                    }
                     state = loaded with
                     {
-                        Favorites = loaded.Favorites ?? [],
-                        History = loaded.History ?? [],
-                        SearchHistory = loaded.SearchHistory ?? []
+                        Current = current,
+                        Favorites = (loaded.Favorites ?? []).Where(r => r is not null).ToArray(),
+                        History = (loaded.History ?? []).Where(h => h is not null).ToArray(),
+                        SearchHistory = (loaded.SearchHistory ?? []).Where(h => h is not null).ToArray()
                     };
                     return;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                try { File.Move(path, $"{path}.corrupt-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"); } catch { }
+                Console.Error.WriteLine($"[state] 读取 collector_state.json 失败，已重置：{ex.GetType().Name}: {ex.Message}");
+            }
         }
         state = new(defaults, null, [], []);
     }
@@ -112,16 +134,18 @@ public sealed class CollectorStateStore
             {
                 if (merge && current is not null)
                 {
-                    var replacements = snapshot.Repositories.ToDictionary(r => r.FullName, StringComparer.OrdinalIgnoreCase);
-                    var untouched = current.Repositories.Where(r => !replacements.ContainsKey(r.FullName)).ToArray();
-                    var replacedUrls = current.Repositories
-                        .Where(r => replacements.ContainsKey(r.FullName))
-                        .SelectMany(r => r.Links).Select(l => l.Url).ToHashSet(StringComparer.Ordinal);
-                    var untouchedUrls = untouched.SelectMany(r => r.Links).Select(l => l.Url).ToHashSet(StringComparer.Ordinal);
-                    var repos = untouched.Concat(snapshot.Repositories).OrderByDescending(r => r.Score).ToArray();
-                    var subs = current.Subscriptions
-                        .Where(u => !replacedUrls.Contains(u) || untouchedUrls.Contains(u))
-                        .Concat(snapshot.Subscriptions)
+                    var snapshotRepos = (snapshot.Repositories ?? []).Where(r => r is not null).ToArray();
+                    var replacements = snapshotRepos.ToDictionary(r => r.FullName ?? "", StringComparer.OrdinalIgnoreCase);
+                    var currentRepos = (current.Repositories ?? []).Where(r => r is not null).ToArray();
+                    var untouched = currentRepos.Where(r => !replacements.ContainsKey(r.FullName ?? "")).ToArray();
+                    var replacedUrls = currentRepos
+                        .Where(r => replacements.ContainsKey(r.FullName ?? ""))
+                        .SelectMany(r => r.Links ?? []).Where(l => l is not null).Select(l => l.Url ?? "").ToHashSet(StringComparer.Ordinal);
+                    var untouchedUrls = untouched.SelectMany(r => r.Links ?? []).Where(l => l is not null).Select(l => l.Url ?? "").ToHashSet(StringComparer.Ordinal);
+                    var repos = untouched.Concat(snapshotRepos).OrderByDescending(r => r.Score).ToArray();
+                    var subs = (current.Subscriptions ?? [])
+                        .Where(u => u is not null && (!replacedUrls.Contains(u) || untouchedUrls.Contains(u)))
+                        .Concat((snapshot.Subscriptions ?? []).Where(u => u is not null))
                         .Distinct(StringComparer.Ordinal)
                         .ToArray();
                     current = snapshot with { Repositories = repos, Subscriptions = subs };
@@ -134,14 +158,14 @@ public sealed class CollectorStateStore
             var slimRun = run with { Logs = [] };
             var memory = (searched ?? [])
                 .Select(n => new SearchMemory(n, run.FinishedAt))
-                .Concat(state.SearchHistory)
-                .Where(h => h.SearchedAt >= run.FinishedAt.AddDays(-30))
+                .Concat(state.SearchHistory ?? [])
+                .Where(h => h is not null && h.SearchedAt >= run.FinishedAt.AddDays(-30))
                 .DistinctBy(h => h.FullName, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
             var next = state with
             {
                 Current = current,
-                History = new[] { slimRun }.Concat(state.History.Take(19)).ToArray(),
+                History = new[] { slimRun }.Concat((state.History ?? []).Where(h => h is not null).Take(19)).ToArray(),
                 SearchHistory = memory
             };
             AtomicFile.Write(path, JsonSerializer.Serialize(next, JsonOptions));

@@ -25,6 +25,25 @@ public static partial class SubscriptionFinder
     /// Layer 5: README 订阅链接解析
     /// Layer 6: 兜底候选
     /// </summary>
+    private const int ContentCacheMaxEntries = 4000;
+    private const long ContentCacheMaxBytes = 512L * 1024 * 1024;
+    private static int _contentCacheEntries;
+    private static long _contentCacheBytes;
+
+    public static bool TryTakeCachedContent(
+        System.Collections.Concurrent.ConcurrentDictionary<string, string> cache, string url, out string content)
+    {
+        if (cache.TryRemove(url, out var removed))
+        {
+            content = removed;
+            Interlocked.Decrement(ref _contentCacheEntries);
+            Interlocked.Add(ref _contentCacheBytes, -(long)removed.Length * 2);
+            return true;
+        }
+        content = "";
+        return false;
+    }
+
     public static async Task<List<SubscriptionLink>> FindLinksAsync(
         GitHubService github, string fullName, CancellationToken ct = default,
         Action<string>? log = null, string branch = "main", FeatureLibrary? library = null,
@@ -34,8 +53,24 @@ public static partial class SubscriptionFinder
         void Log(string msg) => log?.Invoke(msg);
         static void CacheContent(System.Collections.Concurrent.ConcurrentDictionary<string, string>? cache, string url, string content)
         {
-            if (cache is not null && cache.Count < 4000 && content.Length <= 8 * 1024 * 1024)
-                cache.TryAdd(url, content);
+            if (cache is null || content.Length > 8 * 1024 * 1024) return;
+            var bytes = (long)content.Length * 2;
+            if (Interlocked.Increment(ref _contentCacheEntries) > ContentCacheMaxEntries)
+            {
+                Interlocked.Decrement(ref _contentCacheEntries);
+                return;
+            }
+            if (Interlocked.Add(ref _contentCacheBytes, bytes) > ContentCacheMaxBytes)
+            {
+                Interlocked.Add(ref _contentCacheBytes, -bytes);
+                Interlocked.Decrement(ref _contentCacheEntries);
+                return;
+            }
+            if (!cache.TryAdd(url, content))
+            {
+                Interlocked.Add(ref _contentCacheBytes, -bytes);
+                Interlocked.Decrement(ref _contentCacheEntries);
+            }
         }
 
         var links = new List<SubscriptionLink>();
@@ -59,7 +94,7 @@ public static partial class SubscriptionFinder
             {
                 var url = BuildUrl(fullName, path, branch);
                 var content = await github.GetUrlAsync(url, ct);
-                if (string.IsNullOrEmpty(content) || content.Length < 50) continue;
+                if (string.IsNullOrEmpty(content) || content.Length < 16) continue;
                 var count = NodeParser.CountNodes(content);
                 if (count > 0)
                 {
@@ -138,14 +173,14 @@ public static partial class SubscriptionFinder
             var l3Links = new List<SubscriptionLink>();
             using var l3Semaphore = new SemaphoreSlim(4, 4);
             var l3Tasks = candidates
-                .Where(path => !links.Any(l => l.Name == path))
+                .Where(path => !links.Any(l => l.Name == path && l.IsAnalyzed && l.NodeCount > 0))
                 .Select(async path =>
                 {
                     await l3Semaphore.WaitAsync(ct);
                     try
                     {
                         var content = await github.GetRawFileAsync(fullName, path, branch, ct);
-                        if (string.IsNullOrEmpty(content) || content.Length < 50) return null;
+                        if (string.IsNullOrEmpty(content) || content.Length < 16) return null;
                         var count = NodeParser.CountNodes(content);
                         if (count <= 0) return null;
                         var url = BuildUrl(fullName, path, branch);
@@ -180,14 +215,14 @@ public static partial class SubscriptionFinder
         var l4Links = new List<SubscriptionLink>();
         using var l4Semaphore = new SemaphoreSlim(4, 4);
         var l4Tasks = CommonPaths
-            .Where(path => !links.Any(l => l.Name == path))
+            .Where(path => !links.Any(l => l.Name == path && l.IsAnalyzed && l.NodeCount > 0))
             .Select(async path =>
             {
                 await l4Semaphore.WaitAsync(ct);
                 try
                 {
                     var content = await github.GetRawFileAsync(fullName, path, branch, ct);
-                    if (string.IsNullOrEmpty(content) || content.Length < 50) return null;
+                    if (string.IsNullOrEmpty(content) || content.Length < 16) return null;
                     var count = NodeParser.CountNodes(content);
                     if (count <= 0) return null;
                     var url = BuildUrl(fullName, path, branch);
@@ -209,7 +244,7 @@ public static partial class SubscriptionFinder
         if (links.Any(l => l.NodeCount > 0))
         {
             feature.KnownSubPaths = links.Where(l => l.NodeCount > 0)
-                .Select(l => l.Name).ToList();
+                .Select(l => l.Name).Distinct(StringComparer.Ordinal).ToList();
             feature.TotalNodes = links.Max(l => l.NodeCount);
             feature.IsReliable = true;
             library.Save(feature);
@@ -223,7 +258,7 @@ public static partial class SubscriptionFinder
             Log($"│  [L5] README 中找到 {readmeLinks.Count} 个有效链接");
         foreach (var link in readmeLinks)
         {
-            if (links.Any(l => l.Url == link.Url)) continue;
+            if (links.Any(l => l.Url == link.Url && l.IsAnalyzed && l.NodeCount > 0)) continue;
             links.Add(link);
             if (links.Count >= 60) break;
         }
@@ -272,16 +307,17 @@ public static partial class SubscriptionFinder
         GitHubService github, string? readme, CancellationToken ct)
     {
         var result = new List<SubscriptionLink>();
-        if (string.IsNullOrEmpty(readme) || readme.Length < 50) return result;
+        if (string.IsNullOrEmpty(readme) || readme.Length < 16) return result;
 
         var regex = new Regex(
             @"https://(?:raw\.githubusercontent\.com|gist\.githubusercontent\.com|(?:cdn|fastly|testingcf)\.jsdelivr\.net|gitlab\.com|codeberg\.org)/[^\s\)\]""'<>,;]+",
             RegexOptions.IgnoreCase);
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var candidates = new List<(string Url, string Path)>();
         foreach (Match match in regex.Matches(readme))
         {
-            if (seen.Count >= 60) break;
+            if (candidates.Count >= 60) break;
             var url = match.Value.TrimEnd('.', ')', '`');
             if (!GitHubService.IsAllowedSubscription(url) || !seen.Add(url)) continue;
 
@@ -292,27 +328,38 @@ public static partial class SubscriptionFinder
                 ? string.Join('/', rawPath.Split('/', 4).Skip(3))
                 : rawPath;
             if (string.IsNullOrEmpty(path) || IsNonNodeFile(path)) continue;
-
-            var content = await github.GetUrlAsync(url, ct);
-            if (string.IsNullOrEmpty(content) || content.Length < 50) continue;
-
-            var count = NodeParser.CountNodes(content);
-            if (count <= 0) continue;
-
-            result.Add(new SubscriptionLink
-            {
-                Name = path,
-                Url = url, Type = DetectType(path),
-                NodeCount = count, IsValid = true, IsAnalyzed = true
-            });
+            candidates.Add((url, path));
         }
 
+        using var semaphore = new SemaphoreSlim(4, 4);
+        var tasks = candidates.Select(async candidate =>
+        {
+            await semaphore.WaitAsync(ct);
+            try
+            {
+                var content = await github.GetUrlAsync(candidate.Url, ct);
+                if (string.IsNullOrEmpty(content) || content.Length < 16) return null;
+
+                var count = NodeParser.CountNodes(content);
+                if (count <= 0) return null;
+
+                return new SubscriptionLink
+                {
+                    Name = candidate.Path,
+                    Url = candidate.Url, Type = DetectType(candidate.Path),
+                    NodeCount = count, IsValid = true, IsAnalyzed = true
+                };
+            }
+            finally { semaphore.Release(); }
+        });
+        var fetched = await Task.WhenAll(tasks);
+        result.AddRange(fetched.Where(x => x != null).Cast<SubscriptionLink>());
         return result;
     }
 
     private static bool IsNonNodeFile(string path)
     {
-        var lower = path.ToLower();
+        var lower = path.ToLowerInvariant();
         return lower.EndsWith(".png") || lower.EndsWith(".jpg") || lower.EndsWith(".gif") ||
                lower.EndsWith(".svg") || lower.EndsWith(".ico") || lower.EndsWith(".md") ||
                lower.EndsWith(".lock") || lower.EndsWith(".sum") || lower.EndsWith(".mod") ||
@@ -323,7 +370,7 @@ public static partial class SubscriptionFinder
 
     private static string DetectType(string path)
     {
-        var lower = path.ToLower();
+        var lower = path.ToLowerInvariant();
         if (lower.Contains("clash")) return "Clash";
         if (lower.Contains("singbox") || lower.Contains("sing-box")) return "Singbox";
         return "Base64";
