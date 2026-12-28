@@ -72,19 +72,29 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡248.5M
-  server: 188.241.16.211
+- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡141.0M R63
+  server: 172.64.147.22
   port: 443
   udp: true
   type: vless
-  uuid: 9e5ca10a-8a82-4479-80de-c4f6045ff888
-  flow: xtls-rprx-vision
+  uuid: 507753ba-d5f4-4f42-94f1-050b3400410f
   tls: true
-  reality-opts:
-    public-key: LlFiL8hk33yWWUgW_mTrTizRE4VD4TQV8sKuRXiIYB4
-    short-id: 737ab3e088bc33c4
-  servername: www.ubuntu.com
+  servername: god.god-3490e3.workers.dev
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /?ed=2048
+    headers:
+      Host: god.god-3490e3.workers.dev
+- name: 🇲🇾 马来西亚 (Malaysia) 02 ⚡80.4M R66
+  server: 47.250.135.244
+  port: 10000
+  udp: true
+  type: vmess
+  uuid: aedc66b8-99d7-4a21-8310-61870e7f870d
+  alterId: 0
+  cipher: auto
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +149,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡248.5M
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡141.0M R63
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡80.4M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +250,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡248.5M
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡141.0M R63
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡80.4M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +265,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡248.5M
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡141.0M R63
+  - 🇲🇾 马来西亚 (Malaysia) 02 ⚡80.4M R66
 rule-providers:
   private:
     type: http
