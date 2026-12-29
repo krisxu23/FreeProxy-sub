@@ -1833,8 +1833,16 @@ class Round3FixesTest(unittest.TestCase):
         resp_br = FakeResponse(b"fake-br", headers=[("Content-Encoding", "br")])
         with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
              mock.patch.object(utils, "safe_urlopen", return_value=resp_br), \
+             mock.patch.object(helpers, "_brotli_module", return_value=None), \
              mock.patch.object(utils, "_decompress_brotli_limited", return_value=body):
             self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (True, False))
+
+        brotli_mod = helpers._brotli_module()
+        if brotli_mod is not None:
+            resp_br_real = FakeResponse(brotli_mod.compress(body), headers=[("Content-Encoding", "br")])
+            with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+                 mock.patch.object(utils, "safe_urlopen", return_value=resp_br_real):
+                self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (True, False))
 
     def test_extract_long_token_keeps_query(self):
         token = "a" * 70

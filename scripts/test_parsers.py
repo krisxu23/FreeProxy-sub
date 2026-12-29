@@ -1706,22 +1706,26 @@ def _phase20():
                 return status != "ok"
             _node20c = {"raw": _alive20["raw"], "net_type": "datacenter", "proto": "vless", "country": "US", "outbound": _ob20,
                         "server": "1.2.3.4", "port": 443, "latency_ms": 50, "speed_mbps": 30}
-            with _patch20.object(mv, "OUTPUT_DIR", _out20), \
-                 _patch20.object(mv, "RESIDENTIAL_STATE_PATH", _os20.path.join(_td20, "state.json")), \
-                 _patch20.object(mv, "ensure_directories", return_value=None), \
-                 _patch20.object(mv, "setup_environment", return_value=None), \
-                 _patch20.object(mv, "_write_run_status_file", side_effect=_status20d), \
-                 _patch20.object(mv, "chain_retest", side_effect=lambda r, deadline_ts=None: r), \
-                 _patch20.object(mv, "classify_and_export", return_value=([_node20c], [_node20c], [])), \
-                 _patch20.object(mv, "load_previous_export_count", return_value=0), \
-                 _patch20.object(mv, "load_filter_policy", return_value={"policy_version": mv.FILTER_POLICY_VERSION}), \
-                 _patch20.object(mv, "check_shrink_guard", return_value=(False, "")), \
-                 _patch20.object(mv, "export_all", return_value=(1, 0, 0)), \
-                 _patch20.object(mv, "save_filter_policy", return_value=None), \
-                 _patch20.object(mv, "update_residential_state", return_value=0), \
-                 _patch20.object(mv, "verify_output_artifacts", return_value=[]), \
-                 _patch20.object(mv, "update_readme", return_value=None), \
-                 _patch20.object(mv, "_write_atomic_json", return_value=None):
+            with _ctx20.ExitStack() as _es20:
+                for _cm20 in (
+                    _patch20.object(mv, "OUTPUT_DIR", _out20),
+                    _patch20.object(mv, "RESIDENTIAL_STATE_PATH", _os20.path.join(_td20, "state.json")),
+                    _patch20.object(mv, "ensure_directories", return_value=None),
+                    _patch20.object(mv, "setup_environment", return_value=None),
+                    _patch20.object(mv, "_write_run_status_file", side_effect=_status20d),
+                    _patch20.object(mv, "chain_retest", side_effect=lambda r, deadline_ts=None: r),
+                    _patch20.object(mv, "classify_and_export", return_value=([_node20c], [_node20c], [])),
+                    _patch20.object(mv, "load_previous_export_count", return_value=0),
+                    _patch20.object(mv, "load_filter_policy", return_value={"policy_version": mv.FILTER_POLICY_VERSION}),
+                    _patch20.object(mv, "check_shrink_guard", return_value=(False, "")),
+                    _patch20.object(mv, "export_all", return_value=(1, 0, 0)),
+                    _patch20.object(mv, "save_filter_policy", return_value=None),
+                    _patch20.object(mv, "update_residential_state", return_value=0),
+                    _patch20.object(mv, "verify_output_artifacts", return_value=[]),
+                    _patch20.object(mv, "update_readme", return_value=None),
+                    _patch20.object(mv, "_write_atomic_json", return_value=None),
+                ):
+                    _es20.enter_context(_cm20)
                 try:
                     mv.run_stage_merge(_sd20, _rd20)
                     raise AssertionError("merge ok status failure should raise")
