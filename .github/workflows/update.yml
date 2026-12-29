@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
 
       - name: Set up .NET 10
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
@@ -108,11 +110,13 @@ jobs:
               src="runtime/collector_work/output/$f"
               if [ ! -f "$src" ]; then
                 echo "::warning::Collector output missing: $f"
+                rm -f "runtime/collector/$f"
                 COPY_FAILED=1
                 continue
               fi
               if ! cp -f "$src" "runtime/collector/$f"; then
                 echo "::warning::Failed to copy collector output: $f"
+                rm -f "runtime/collector/$f"
                 COPY_FAILED=1
               fi
             done
@@ -125,6 +129,9 @@ jobs:
           fi
           if [ "$COLLECTOR_OK" != "1" ]; then
             is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no assets match|no release'; }
+            for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
+              rm -f "runtime/collector/$f"
+            done
             for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
               status="failed"
               for attempt in 1 2 3; do
@@ -145,6 +152,15 @@ jobs:
                 echo "::warning::Failed to download $f from Release collector-state after 3 attempts; continuing without it"
               fi
             done
+            PRESENT=""
+            for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
+              if [ -f "runtime/collector/$f" ]; then PRESENT="$PRESENT $f"; fi
+            done
+            if [ -n "$PRESENT" ]; then
+              echo "::warning::Collector fallback using cached Release pools (fresh=false):$PRESENT"
+            else
+              echo "::warning::Collector fallback produced no pools (fresh=false); prepare will rely on remote sources"
+            fi
             echo "fresh=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -220,6 +236,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -328,6 +346,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -377,6 +397,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -502,6 +524,17 @@ jobs:
               echo "[!] git fetch failed (attempt ${attempt}/3)"
               sleep $((attempt * 5))
               continue
+            fi
+            echo "[*] origin/main commits since checkout:"
+            git log --oneline HEAD..origin/main || true
+            UPSTREAM_FILES="$(git diff --name-only HEAD...origin/main 2>/dev/null | sort -u || true)"
+            LOCAL_FILES="$(git diff --name-only HEAD~1 HEAD 2>/dev/null | sort -u || true)"
+            if [ -n "$UPSTREAM_FILES" ] && [ -n "$LOCAL_FILES" ]; then
+              OVERLAP="$(comm -12 <(printf '%s\n' "$UPSTREAM_FILES") <(printf '%s\n' "$LOCAL_FILES") || true)"
+              if [ -n "$OVERLAP" ]; then
+                echo "::warning::Files changed both locally and on origin/main; -X theirs will keep this run's version:"
+                printf '%s\n' "$OVERLAP"
+              fi
             fi
             if ! git rebase -X theirs origin/main; then
               git rebase --abort || true
