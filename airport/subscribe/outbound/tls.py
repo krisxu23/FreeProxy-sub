@@ -32,15 +32,26 @@ def verify_reality_opts(item: dict[str, object], required: bool = False) -> bool
         return not required
 
     reality_opts = item.get("reality-opts", {})
-    if not reality_opts or type(reality_opts) != dict:
+    if reality_opts is None or reality_opts == {}:
+        item.pop("reality-opts", None)
+        return True
+    if type(reality_opts) != dict:
         return False
-    if "public-key" not in reality_opts or type(reality_opts["public-key"]) != str:
+    if "public-key" not in reality_opts or reality_opts.get("public-key") in ("", None):
+        item.pop("reality-opts", None)
+        return True
+    if type(reality_opts["public-key"]) != str:
         return False
 
     content = utils.trim(reality_opts["public-key"])
+    if not content:
+        item.pop("reality-opts", None)
+        return True
     if not verify_reality_public_key(content):
         return False
     reality_opts["public-key"] = content
+    if "support-x25519mlkem768" in reality_opts and type(reality_opts["support-x25519mlkem768"]) != bool:
+        return False
 
     if "short-id" not in reality_opts:
         return True
@@ -108,7 +119,7 @@ def verify_optional_str_dict(item: dict[str, object], field: str, required_keys:
                 return False
             if isinstance(value, int):
                 version = value
-            elif isinstance(value, str) and value.strip().isdigit():
+            elif isinstance(value, str) and value.strip().isascii() and value.strip().isdigit():
                 version = int(value.strip())
             else:
                 return False
@@ -120,3 +131,85 @@ def verify_optional_str_dict(item: dict[str, object], field: str, required_keys:
             return False
         opts[key] = value.strip()
     return _verify_opt_extra_fields(opts)
+
+
+def _verify_optional_str_field(opts: dict[str, object], key: str, required: bool = False) -> bool:
+    if key not in opts:
+        return not required
+    value = opts.get(key)
+    if not isinstance(value, str) or not value.strip():
+        return False
+    opts[key] = value.strip()
+    return True
+
+
+def verify_shadow_tls_opts(item: dict[str, object], field: str = "shadow-tls-opts") -> bool:
+    if field not in item:
+        return True
+    opts = item.get(field)
+    if type(opts) != dict or not opts:
+        return False
+    if not _verify_optional_str_field(opts, "password", required=True):
+        return False
+    if "host" in opts and not _verify_optional_str_field(opts, "host"):
+        return False
+    version = opts.get("version")
+    if version is None:
+        version_value = 2
+    elif isinstance(version, bool):
+        return False
+    elif isinstance(version, int):
+        version_value = version
+    elif isinstance(version, str) and version.strip().isascii() and version.strip().isdigit():
+        version_value = int(version.strip())
+    else:
+        return False
+    if version_value == 0:
+        version_value = 2
+    if not 1 <= version_value <= 3:
+        return False
+    opts["version"] = version_value
+    return _verify_opt_extra_fields(opts)
+
+
+def verify_restls_opts(item: dict[str, object], field: str = "restls-opts") -> bool:
+    if field not in item:
+        return True
+    opts = item.get(field)
+    if type(opts) != dict or not opts:
+        return False
+    if not _verify_optional_str_field(opts, "password", required=True):
+        return False
+    for key in ("host", "version-hint", "restls-script"):
+        if key in opts and not _verify_optional_str_field(opts, key):
+            return False
+    return _verify_opt_extra_fields(opts)
+
+
+def verify_jls_opts(item: dict[str, object], field: str = "jls-opts") -> bool:
+    if field not in item:
+        return True
+    opts = item.get(field)
+    if type(opts) != dict or not opts:
+        return False
+    for key in ("username", "password"):
+        if not _verify_optional_str_field(opts, key, required=True):
+            return False
+    if "host" in opts and not _verify_optional_str_field(opts, "host"):
+        return False
+    return _verify_opt_extra_fields(opts)
+
+
+def verify_security_modes(item: dict[str, object], require_tls: bool = False) -> bool:
+    if not verify_shadow_tls_opts(item):
+        return False
+    if not verify_restls_opts(item):
+        return False
+    if not verify_jls_opts(item):
+        return False
+    active = sum(1 for field in ("reality-opts", "shadow-tls-opts", "restls-opts", "jls-opts") if field in item)
+    if active > 1:
+        return False
+    if require_tls and active and item.get("tls") is not True:
+        return False
+    return True

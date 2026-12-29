@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_non_negative_number
-from .tls import verify_optional_str_dict
+from .common import ensure_bool, ensure_non_negative_number, ensure_str
+from .tls import verify_security_modes
 
 
 class AnyTLSVerifier(OutboundVerifier):
@@ -15,10 +15,11 @@ class AnyTLSVerifier(OutboundVerifier):
         for field in ("idle-session-check-interval", "idle-session-timeout", "min-idle-session"):
             if not ensure_non_negative_number(item, field):
                 return False
-        if not verify_optional_str_dict(item, "shadow-tls-opts", ("host", "password", "version")):
+        if not ensure_bool(item, "disable-reuse"):
             return False
-        if not verify_optional_str_dict(item, "restls-opts", ("host", "password", "version-hint")):
-            return False
-        if not verify_optional_str_dict(item, "jls-opts", ("host", "username", "password")):
+        for field in ("client-metadata", "certificate", "private-key"):
+            if not ensure_str(item, field):
+                return False
+        if not verify_security_modes(item, require_tls=False):
             return False
         return True

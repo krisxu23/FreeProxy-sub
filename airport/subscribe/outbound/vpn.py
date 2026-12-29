@@ -4,9 +4,16 @@ from __future__ import annotations
 
 import base64
 import ipaddress
+import re
 
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_integer, wrap
+from .common import (
+    ensure_bool,
+    ensure_integer,
+    verify_bbr_profile,
+    verify_congestion_controller,
+    wrap,
+)
 
 OPENVPN_PROTOS = ("", "udp", "tcp")
 OPENVPN_CIPHERS = (
@@ -41,35 +48,195 @@ def _valid_base64_key(value: object, expected_len: int | None = None) -> bool:
     return True
 
 
-def _normalize_cidr_field(item: dict[str, object], field: str, version: int) -> bool | None:
+def _normalize_cidr_field(item: dict[str, object], field: str) -> bool | None:
     if field not in item:
         return None
     value = item[field]
     if isinstance(value, str):
-        items = [part.strip() for part in value.split(",") if part.strip()]
+        text = value.strip()
+        if not text or "," in text:
+            return False
+        items = [text]
     elif isinstance(value, list):
-        items = [part.strip() for part in value if isinstance(part, str) and part.strip()]
+        if len(value) != 1 or not isinstance(value[0], str) or not value[0].strip():
+            return False
+        items = [value[0].strip()]
     else:
         return False
-    if not items:
+    try:
+        ipaddress.ip_network(items[0], strict=False)
+    except ValueError:
         return False
-    for text in items:
-        try:
-            network = ipaddress.ip_network(text, strict=False)
-        except ValueError:
-            return False
-        if network.version != version:
-            return False
-    item[field] = ",".join(items)
+    item[field] = items[0]
     return True
 
 
-def _validate_local_addresses(item: dict[str, object]) -> bool:
-    ip_state = _normalize_cidr_field(item, "ip", 4)
-    ipv6_state = _normalize_cidr_field(item, "ipv6", 6)
+def _validate_local_addresses(item: dict[str, object], required: bool = True) -> bool:
+    ip_state = _normalize_cidr_field(item, "ip")
+    ipv6_state = _normalize_cidr_field(item, "ipv6")
     if ip_state is False or ipv6_state is False:
         return False
+    if not required:
+        return True
     return ip_state is not None or ipv6_state is not None
+
+
+def _verify_ip_stack(item: dict[str, object]) -> bool:
+    if "ip-stack" not in item:
+        return True
+    stack = item.get("ip-stack")
+    if type(stack) != dict:
+        return False
+    if "mode" in stack:
+        mode = wrap(stack.get("mode", "")).lower()
+        if mode not in ("", "auto", "gvisor", "mips"):
+            return False
+        if mode:
+            stack["mode"] = mode
+        else:
+            stack.pop("mode", None)
+    if "congestion-controller" in stack:
+        controller = wrap(stack.get("congestion-controller", "")).lower()
+        if controller not in ("", "cubic", "reno", "bbr", "bbr3"):
+            return False
+        if controller:
+            stack["congestion-controller"] = controller
+        else:
+            stack.pop("congestion-controller", None)
+    return True
+
+
+def _der_read_tlv(data: bytes, offset: int) -> tuple[int, bytes, int] | None:
+    if offset >= len(data):
+        return None
+    tag = data[offset]
+    offset += 1
+    if offset >= len(data):
+        return None
+    first = data[offset]
+    offset += 1
+    if first < 0x80:
+        length = first
+    else:
+        count = first & 0x7F
+        if count == 0 or count > 4 or offset + count > len(data):
+            return None
+        length = int.from_bytes(data[offset : offset + count], "big")
+        offset += count
+    if offset + length > len(data):
+        return None
+    return tag, data[offset : offset + length], offset + length
+
+
+def _der_items(value: bytes) -> list[tuple[int, bytes]] | None:
+    items = []
+    offset = 0
+    while offset < len(value):
+        item = _der_read_tlv(value, offset)
+        if item is None:
+            return None
+        tag, item_value, offset = item
+        items.append((tag, item_value))
+    return items
+
+
+def _der_sequence(data: bytes) -> list[tuple[int, bytes]] | None:
+    parsed = _der_read_tlv(data, 0)
+    if parsed is None:
+        return None
+    tag, value, end = parsed
+    if tag != 0x30 or end != len(data):
+        return None
+    return _der_items(value)
+
+
+def _valid_ec_private_key_der(raw: bytes) -> bool:
+    items = _der_sequence(raw)
+    if not items or len(items) < 2:
+        return False
+    if items[0][0] != 0x02 or items[0][1] != b"\x01":
+        return False
+    if items[1][0] != 0x04 or not items[1][1]:
+        return False
+    for tag, value in items[2:]:
+        if tag == 0xA0:
+            if not value or value[0] != 0x06:
+                return False
+        elif tag == 0xA1:
+            if not value or value[0] != 0x03:
+                return False
+        else:
+            return False
+    return True
+
+
+def _valid_ec_public_key_der(raw: bytes) -> bool:
+    items = _der_sequence(raw)
+    if not items or len(items) != 2:
+        return False
+    if items[0][0] != 0x30 or items[1][0] != 0x03:
+        return False
+    algorithm = _der_items(items[0][1])
+    if not algorithm or len(algorithm) < 1 or len(algorithm) > 2:
+        return False
+    if algorithm[0][0] != 0x06 or algorithm[0][1] != bytes.fromhex("2a8648ce3d0201"):
+        return False
+    if len(algorithm) == 2 and algorithm[1][0] != 0x06:
+        return False
+    bit_string = items[1][1]
+    if len(bit_string) < 2 or bit_string[0] != 0:
+        return False
+    return True
+
+
+def _valid_ec_der_key(value: object, private: bool) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        raw = base64.b64decode(value.strip(), validate=True)
+    except Exception:
+        return False
+    if not raw:
+        return False
+    return _valid_ec_private_key_der(raw) if private else _valid_ec_public_key_der(raw)
+
+
+_PEM_RE = re.compile(
+    r"-----BEGIN ([A-Za-z0-9 _-]+)-----\s*([A-Za-z0-9+/=\s]+?)\s*-----END \1-----"
+)
+
+
+def _pem_block(value: object, labels: tuple[str, ...]) -> bytes | None:
+    if not isinstance(value, str):
+        return None
+    match = _PEM_RE.search(value)
+    if not match:
+        return None
+    label = match.group(1).strip()
+    if label not in labels:
+        return None
+    try:
+        raw = base64.b64decode(re.sub(r"\s+", "", match.group(2)), validate=True)
+    except Exception:
+        return None
+    return raw or None
+
+
+def _is_pem_certificate(value: object) -> bool:
+    return _pem_block(value, ("CERTIFICATE", "TRUSTED CERTIFICATE", "X509 CERTIFICATE")) is not None
+
+
+def _is_pem_private_key(value: object) -> bool:
+    return _pem_block(value, ("PRIVATE KEY", "RSA PRIVATE KEY", "EC PRIVATE KEY", "OPENSSH PRIVATE KEY")) is not None
+
+
+def _is_openvpn_static_key(value: object) -> bool:
+    return _pem_block(value, ("OpenVPN Static key V1",)) is not None
+
+
+def _is_openvpn_tls_crypt_v2_key(value: object) -> bool:
+    raw = _pem_block(value, ("OpenVPN tls-crypt-v2 client key",))
+    return raw is not None and len(raw) > 256
 
 
 class WireGuardVerifier(OutboundVerifier):
@@ -90,6 +257,32 @@ class WireGuardVerifier(OutboundVerifier):
         item["private-key"] = wrap(private_key)
         if not _validate_local_addresses(item):
             return False
+        if not _verify_ip_stack(item):
+            return False
+        for field in ("workers", "mtu", "persistent-keepalive"):
+            if field in item:
+                if not ensure_integer(item, field) or item[field] < 0:
+                    return False
+                if field == "mtu" and item[field] > 65535:
+                    return False
+        if not ensure_bool(item, "remote-dns-resolve"):
+            return False
+        if "dns" in item:
+            dns = item.get("dns")
+            if not isinstance(dns, list) or not all(isinstance(part, str) and part.strip() for part in dns):
+                return False
+            item["dns"] = [part.strip() for part in dns]
+        if "amnezia-wg-option" in item:
+            amnezia = item.get("amnezia-wg-option")
+            if type(amnezia) != dict:
+                return False
+            for key in ("jc", "jmin", "jmax", "s1", "s2", "h1", "h2", "h3", "h4"):
+                if key in amnezia:
+                    if not ensure_integer(amnezia, key) or amnezia[key] < 0:
+                        return False
+            for key in ("i1", "i2", "i3", "i4", "i5"):
+                if key in amnezia and not isinstance(amnezia[key], str):
+                    return False
         if "reserved" in item:
             reserved = item.get("reserved")
             if not isinstance(reserved, (list, tuple)) or len(reserved) != 3:
@@ -101,6 +294,8 @@ class WireGuardVerifier(OutboundVerifier):
                 values.append(value)
             item["reserved"] = values
         peers = item.get("peers")
+        if "peers" in item and not isinstance(peers, list):
+            return False
         if isinstance(peers, list) and peers:
             for peer in peers:
                 if type(peer) != dict:
@@ -109,6 +304,30 @@ class WireGuardVerifier(OutboundVerifier):
                 if not _valid_base64_key(public_key, 32):
                     return False
                 peer["public-key"] = wrap(public_key)
+                if "pre-shared-key" in peer:
+                    psk = peer.get("pre-shared-key")
+                    if not isinstance(psk, str):
+                        return False
+                    psk = psk.strip()
+                    if not psk:
+                        peer.pop("pre-shared-key", None)
+                    else:
+                        if not _valid_base64_key(psk, 32):
+                            return False
+                        peer["pre-shared-key"] = psk
+                if "reserved" in peer:
+                    reserved = peer.get("reserved")
+                    if not isinstance(reserved, (list, tuple)) or len(reserved) != 3:
+                        return False
+                    values = []
+                    for value in reserved:
+                        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 255:
+                            return False
+                        values.append(value)
+                    peer["reserved"] = values
+                if "persistent-keepalive" in peer:
+                    if not ensure_integer(peer, "persistent-keepalive") or peer["persistent-keepalive"] < 0:
+                        return False
                 allowed_ips = peer.get("allowed-ips")
                 if not isinstance(allowed_ips, list) or not allowed_ips:
                     return False
@@ -152,10 +371,17 @@ class OpenVPNVerifier(OutboundVerifier):
     mihomo_only = True
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
-        if not wrap(item.get("ca", "")):
+        if not _is_pem_certificate(item.get("ca")):
             return False
         if "proto" in item:
             proto = wrap(item.get("proto", "")).lower()
+            proto = {
+                "tcp-client": "tcp",
+                "tcp4": "tcp",
+                "tcp6": "tcp",
+                "udp4": "udp",
+                "udp6": "udp",
+            }.get(proto, proto)
             if proto not in OPENVPN_PROTOS:
                 return False
             item["proto"] = proto
@@ -165,7 +391,7 @@ class OpenVPNVerifier(OutboundVerifier):
                 return False
             item["cipher"] = cipher
         if "auth" in item:
-            auth = wrap(item.get("auth", "")).upper()
+            auth = wrap(item.get("auth", "")).upper().replace("-", "")
             if auth not in OPENVPN_AUTH:
                 return False
             item["auth"] = auth
@@ -174,10 +400,46 @@ class OpenVPNVerifier(OutboundVerifier):
             if comp_lzo not in OPENVPN_COMP:
                 return False
             item["comp-lzo"] = comp_lzo
-
-        has_user = bool(wrap(item.get("username", "")) and wrap(item.get("password", "")))
-        has_cert = bool(wrap(item.get("cert", "")) and wrap(item.get("key", "")))
-        return has_user or has_cert
+        if "dev" in item:
+            dev = wrap(item.get("dev", "")).lower()
+            if dev and dev != "tun":
+                return False
+            if not dev:
+                item.pop("dev", None)
+        if "key-direction" in item:
+            direction = item.get("key-direction")
+            if not isinstance(direction, str) or direction not in ("", "0", "1"):
+                return False
+        tls_fields = [
+            field
+            for field in ("tls-auth", "tls-crypt", "tls-crypt-v2")
+            if field in item and wrap(item.get(field, ""))
+        ]
+        if len(tls_fields) > 1:
+            return False
+        for field in tls_fields:
+            value = item.get(field)
+            if field == "tls-crypt-v2":
+                if not _is_openvpn_tls_crypt_v2_key(value):
+                    return False
+            elif not _is_openvpn_static_key(value):
+                return False
+        for field in ("ping", "ping-restart"):
+            if field in item:
+                if not ensure_integer(item, field) or item[field] <= 0:
+                    return False
+        for field in ("tran-window", "handshake-timeout"):
+            if field in item:
+                if not ensure_integer(item, field) or item[field] < 0:
+                    return False
+        if not _verify_ip_stack(item):
+            return False
+        has_cert_fields = "cert" in item or "key" in item
+        if has_cert_fields:
+            if not _is_pem_certificate(item.get("cert")) or not _is_pem_private_key(item.get("key")):
+                return False
+        has_user = bool(wrap(item.get("username", "")))
+        return has_user or has_cert_fields
 
     def auth_field(self, item: dict[str, object]) -> str | None:
         if wrap(item.get("password", "")):
@@ -201,12 +463,10 @@ class MasqueVerifier(OutboundVerifier):
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
         private_key = item.get("private-key")
         public_key = item.get("public-key")
-        if not _valid_base64_key(private_key) or not _valid_base64_key(public_key):
+        if not _valid_ec_der_key(private_key, private=True) or not _valid_ec_der_key(public_key, private=False):
             return False
         item["private-key"] = wrap(private_key)
         item["public-key"] = wrap(public_key)
-        if not _validate_local_addresses(item):
-            return False
         network = wrap(item.get("network", ""))
         if network not in MASQUE_NETWORKS:
             return False
@@ -214,14 +474,28 @@ class MasqueVerifier(OutboundVerifier):
             item["network"] = network
         else:
             item.pop("network", None)
+        if not _validate_local_addresses(item, required=network != "h3-l4proxy"):
+            return False
+        if not _verify_ip_stack(item):
+            return False
         if "handshake-timeout" in item:
             if not ensure_integer(item, "handshake-timeout") or item["handshake-timeout"] < 0:
                 return False
-        if "ip-stack" in item:
-            stack = wrap(item.get("ip-stack", "")).lower()
-            if stack not in MASQUE_IP_STACKS:
+        if "mtu" in item:
+            if not ensure_integer(item, "mtu") or not 0 <= item["mtu"] <= 65535:
                 return False
-            item["ip-stack"] = stack
+        if "cwnd" in item:
+            if not ensure_integer(item, "cwnd") or item["cwnd"] < 0:
+                return False
+        if not verify_congestion_controller(item) or not verify_bbr_profile(item):
+            return False
+        if not ensure_bool(item, "remote-dns-resolve"):
+            return False
+        if "dns" in item:
+            dns = item.get("dns")
+            if not isinstance(dns, list) or not all(isinstance(part, str) and part.strip() for part in dns):
+                return False
+            item["dns"] = [part.strip() for part in dns]
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import utils
 from .base import OutboundVerifier, VerifyContext
-from .tls import verify_reality_opts
+from .tls import verify_reality_opts, verify_security_modes
 from .transport import (
     normalize_httpupgrade,
     verify_grpc_opts,
@@ -60,7 +60,7 @@ class VmessVerifier(OutboundVerifier):
             value = int(alter_id)
         elif isinstance(alter_id, str):
             text = alter_id.strip()
-            if not text or not text.isdigit():
+            if not text or not text.isascii() or not text.isdigit():
                 return False
             value = int(text)
         else:
@@ -84,6 +84,8 @@ class VmessVerifier(OutboundVerifier):
             if not verify_mekya_opts(item, network):
                 return False
             if not verify_reality_opts(item):
+                return False
+            if not verify_security_modes(item, require_tls=True):
                 return False
         else:
             item.pop("reality-opts", None)

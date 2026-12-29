@@ -79,6 +79,18 @@ PACKAGE_DURATION_ORDER = (
     "month_price",
 )
 
+RENEWAL_RESPONSE_LIMIT = 8 * 1024 * 1024
+RENEWAL_RESPONSE_TIMEOUT = 30
+
+
+def _read_response_text(response: object) -> str:
+    data = utils.read_response_limited(
+        response,
+        RENEWAL_RESPONSE_LIMIT,
+        deadline=time.monotonic() + RENEWAL_RESPONSE_TIMEOUT,
+    )
+    return data.decode("UTF8", errors="replace")
+
 
 def _to_float(value: object, default: float | None = 0.0) -> float | None:
     if isinstance(value, bool):
@@ -180,7 +192,7 @@ def login(
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
-        body = response.read().decode("UTF8", errors="replace")
+        body = _read_response_text(response)
 
         cookies, authorization = "", ""
         if response.getcode() == 200:
@@ -226,7 +238,7 @@ def order(
         return None
 
     try:
-        body = response.read().decode("UTF8", errors="replace")
+        body = _read_response_text(response)
         if response.getcode() == 200:
             try:
                 result = json.loads(body)
@@ -246,10 +258,10 @@ def fetch(url: str, headers: dict[str, str], retry: int = 3) -> str:
         request = urllib.request.Request(url, headers=headers, method="GET")
         response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
         if response.getcode() != 200:
-            logger.info(response.read().decode("UTF8"))
+            logger.info(_read_response_text(response))
             return None
 
-        data = json.loads(response.read().decode("UTF8"))
+        data = json.loads(_read_response_text(response))
         # trade_nos = [x["trade_no"] for x in data if x["type"] == 2]
         for item in data["data"]:
             if item["status"] == 0:
@@ -286,7 +298,7 @@ def payment(
         return False
 
     try:
-        body = response.read().decode("UTF8", errors="replace")
+        body = _read_response_text(response)
         if response.getcode() == 200:
             try:
                 result = json.loads(body)
@@ -332,10 +344,10 @@ def checkout(
 
         data = {}
         if response.getcode() == 200:
-            result = json.loads(response.read().decode("UTF8"))
+            result = json.loads(_read_response_text(response))
             data = result.get("data", {})
         else:
-            logger.info(response.read().decode("UTF8"))
+            logger.info(_read_response_text(response))
 
         return data
     except Exception:
@@ -446,7 +458,7 @@ def close_ticket(
 
     try:
         if response.getcode() == 200:
-            content = response.read().decode("UTF8", errors="replace")
+            content = _read_response_text(response)
             try:
                 return _truthy_flag(json.loads(content).get("data", False))
             except Exception:
@@ -538,7 +550,7 @@ def submit_ticket(
 
     try:
         if response.getcode() == 200:
-            content = response.read().decode("UTF8", errors="replace")
+            content = _read_response_text(response)
             try:
                 return _truthy_flag(json.loads(content).get("data", False))
             except Exception:
@@ -710,7 +722,7 @@ def get_subscribe_info(
             expired_days = -1
         reset_day = _to_int(data.get("reset_day", 365), 365)
         reset_day = 365 if reset_day < 0 else reset_day
-        used = _to_float(data.get("d", 0), 0.0) or 0.0
+        used = (_to_float(data.get("u", 0), 0.0) or 0.0) + (_to_float(data.get("d", 0), 0.0) or 0.0)
         trafficflow = _to_float(data.get("transfer_enable", 1), 1.0) or 0.0
         used_rate = 0.00 if trafficflow <= 0 else round(used / trafficflow, 2)
 
@@ -795,6 +807,7 @@ def flow(
             payload["coupon_code"] = coupon
         if not payment(payment_url, payload, headers, retry, jsonify):
             return False
+        return True
     if reset:
         package = "reset_price"
     else:

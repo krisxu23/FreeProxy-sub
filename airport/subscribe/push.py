@@ -103,7 +103,11 @@ class PushTo(object):
         if cached is not None:
             return cached
         try:
-            data = response.read()
+            data = utils.read_response_limited(
+                response,
+                8 * 1024 * 1024,
+                deadline=time.monotonic() + 30,
+            )
         except Exception:
             data = b""
         self._last_body = data
@@ -154,7 +158,11 @@ class PushTo(object):
                 if isinstance(e, urllib.error.HTTPError):
                     code = getattr(e, "code", None)
                     try:
-                        message = e.read().decode("utf-8", errors="replace")
+                        message = utils.read_response_limited(
+                            e,
+                            8 * 1024 * 1024,
+                            deadline=time.monotonic() + 30,
+                        ).decode("utf-8", errors="replace")
                     except Exception:
                         message = "cannot read error messgae from response"
                     logger.error(

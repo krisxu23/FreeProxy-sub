@@ -5,11 +5,14 @@ from __future__ import annotations
 
 import base64
 import datetime
+import json
 import os
 import re
 import urllib.parse
 import uuid
 import zlib
+
+import yaml
 
 from logger import logger
 
@@ -19,8 +22,8 @@ _NODE_SCHEME_RE = re.compile(r"(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|tuic|a
 _CLASH_PROXIES_RE = re.compile(r"^[ \t]*proxies[ \t]*:", re.M)
 _EMPTY_PROXIES_RE = re.compile(r"proxies\s*:\s*\[\s*\]", re.I)
 NOTICE_STUB_RE = re.compile(
-    r"(?:旧服务器.*停运|停止运营|公告[：:]|请及时联系|已迁移|官网地址|联系[：:]?\s*\+?v|"
-    r"剩余流量|距离下次重置|套餐到期|过期时间|if it times out.*maintenance|"
+    r"(?:旧服务器[^\n]{0,100}停运|停止运营|公告[：:]|请及时联系|已迁移|官网地址|联系[：:]?\s*\+?v|"
+    r"剩余流量|距离下次重置|套餐到期|过期时间|if it times out[^\n]{0,100}maintenance|"
     r"please try refreshing your subscription)",
     re.I,
 )
@@ -38,13 +41,20 @@ def _decompress_zlib_limited(data: bytes, wbits: int, max_output: int) -> bytes:
         limit = max_output + 1 - len(out)
         if limit <= 0:
             raise _DecodeTooLarge
-        chunk = decompressor.decompress(remaining, limit)
+        try:
+            chunk = decompressor.decompress(remaining, limit)
+        except zlib.error:
+            if out:
+                return bytes(out[:max_output])
+            raise
         out.extend(chunk)
         if len(out) > max_output or decompressor.unconsumed_tail:
             raise _DecodeTooLarge
         try:
             tail = decompressor.flush(max_output + 1 - len(out))
         except zlib.error:
+            if out:
+                return bytes(out[:max_output])
             tail = b""
         out.extend(tail)
         if len(out) > max_output:
@@ -181,6 +191,18 @@ def _yaml_scalar(value: str) -> str:
 
 
 def _extract_flow_proxy_names(text: str) -> list[str]:
+    try:
+        data = yaml.safe_load(text)
+    except Exception:
+        data = None
+    if isinstance(data, list):
+        names = []
+        for item in data:
+            if isinstance(item, dict) and item.get("name") is not None:
+                names.append(str(item.get("name")))
+        return names
+    if isinstance(data, dict) and data.get("name") is not None:
+        return [str(data.get("name"))]
     names = []
     for match in re.finditer(r"(?:^|[{,])\s*\{?\s*name\s*:\s*([^,}\]]+)", text):
         value = _yaml_scalar(match.group(1))
@@ -189,14 +211,62 @@ def _extract_flow_proxy_names(text: str) -> list[str]:
     return names
 
 
-def clash_proxy_names(text: str) -> list[str] | None:
-    if not text:
+def _flow_depth(text: str) -> int:
+    depth = 0
+    quote = ""
+    escaped = False
+    for ch in text:
+        if quote:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = ""
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+        elif ch in "[{":
+            depth += 1
+        elif ch in "]}":
+            depth -= 1
+    return depth
+
+
+def _clash_proxy_names_yaml(text: str) -> list[str] | None:
+    try:
+        data = yaml.safe_load(text)
+    except Exception:
         return None
+    if not isinstance(data, dict) or "proxies" not in data:
+        return None
+    proxies = data.get("proxies")
+    if not isinstance(proxies, list):
+        return []
+    names = []
+    for item in proxies:
+        if isinstance(item, dict) and item.get("name") is not None:
+            names.append(str(item.get("name")))
+    return names
+
+
+def _clash_proxy_names_scan(text: str) -> list[str] | None:
     names: list[str] = []
     found = False
     in_proxies = False
     proxies_indent = 0
+    item_key_indent: int | None = None
+    flow_buffer = ""
+    flow_depth = 0
     for raw_line in text.splitlines():
+        if flow_depth > 0:
+            flow_buffer += "\n" + raw_line
+            flow_depth += _flow_depth(raw_line)
+            if flow_depth <= 0:
+                names.extend(_extract_flow_proxy_names(flow_buffer))
+                flow_buffer = ""
+                flow_depth = 0
+            continue
         if not in_proxies:
             match = re.match(r"^([ \t]*)proxies[ \t]*:(.*)$", raw_line)
             if match:
@@ -205,7 +275,12 @@ def clash_proxy_names(text: str) -> list[str] | None:
                 proxies_indent = len(match.group(1))
                 rest = match.group(2).strip()
                 if rest.startswith(("[", "{")):
-                    names.extend(_extract_flow_proxy_names(rest))
+                    flow_buffer = rest
+                    flow_depth = _flow_depth(rest)
+                    if flow_depth <= 0:
+                        names.extend(_extract_flow_proxy_names(flow_buffer))
+                        flow_buffer = ""
+                        flow_depth = 0
             continue
         line = raw_line.strip()
         if not line or line.startswith("#"):
@@ -213,16 +288,40 @@ def clash_proxy_names(text: str) -> list[str] | None:
         indent = len(raw_line) - len(raw_line.lstrip(" \t"))
         if indent <= proxies_indent and not line.startswith("-"):
             break
-        match = re.match(r"^(?:-\s*)?name\s*:\s*(.*)$", line)
-        if match:
-            value = _yaml_scalar(match.group(1))
-            if value:
-                names.append(value)
+        if line.startswith("-"):
+            item_key_indent = indent + 2
+            rest = line[1:].strip()
+            if rest.startswith(("{", "[")):
+                flow_buffer = rest
+                flow_depth = _flow_depth(rest)
+                if flow_depth <= 0:
+                    names.extend(_extract_flow_proxy_names(flow_buffer))
+                    flow_buffer = ""
+                    flow_depth = 0
+                continue
+            match = re.match(r"^name\s*:\s*(.*)$", rest)
+            if match:
+                value = _yaml_scalar(match.group(1))
+                if value:
+                    names.append(value)
             continue
-        flow = re.match(r"^-\s*\{(.*)\}\s*$", line)
-        if flow:
-            names.extend(_extract_flow_proxy_names(flow.group(1)))
+        if item_key_indent is not None and indent == item_key_indent:
+            match = re.match(r"^name\s*:\s*(.*)$", line)
+            if match:
+                value = _yaml_scalar(match.group(1))
+                if value:
+                    names.append(value)
     return names if found else None
+
+
+def clash_proxy_names(text: str) -> list[str] | None:
+    if not text:
+        return None
+    if len(text) <= 65536:
+        names = _clash_proxy_names_yaml(text)
+        if names is not None:
+            return names
+    return _clash_proxy_names_scan(text)
 
 
 def _has_real_clash_proxy(text: str) -> bool:
@@ -230,6 +329,53 @@ def _has_real_clash_proxy(text: str) -> bool:
     if names is None:
         return not _EMPTY_PROXIES_RE.search(text)
     return any(name.strip() and not NOTICE_STUB_RE.search(name) for name in names)
+
+
+def _vmess_notice(line: str) -> bool:
+    if not line.lower().startswith("vmess://"):
+        return False
+    payload = line[len("vmess://") :].split("#", 1)[0].strip()
+    if not payload:
+        return False
+    try:
+        compact = re.sub(r"\s+", "", payload)
+        pad = "=" * ((4 - len(compact) % 4) % 4)
+        decoded = base64.b64decode(compact.replace("-", "+").replace("_", "/") + pad).decode(
+            "utf-8", errors="ignore"
+        )
+        data = json.loads(decoded)
+    except Exception:
+        return False
+    if not isinstance(data, dict):
+        return False
+    for field in ("ps", "add"):
+        value = data.get(field)
+        if isinstance(value, str) and NOTICE_STUB_RE.search(value):
+            return True
+    return False
+
+
+def is_notice_uri(line: str) -> bool:
+    text = (line or "").strip()
+    if not text:
+        return False
+    if NOTICE_STUB_RE.search(text) or NOTICE_STUB_RE.search(urllib.parse.unquote(text)):
+        return True
+    return _vmess_notice(text)
+
+
+def is_real_uri_line(line: str) -> bool:
+    text = (line or "").strip()
+    if not _NODE_SCHEME_RE.match(text):
+        return False
+    return not is_notice_uri(text)
+
+
+def has_real_uri_node(text: str) -> bool:
+    for line in (text or "").splitlines():
+        if is_real_uri_line(line):
+            return True
+    return False
 
 
 def is_subscription_body(data: bytes, content_encoding: str = "") -> bool:
@@ -240,7 +386,7 @@ def is_subscription_body(data: bytes, content_encoding: str = "") -> bool:
     if _CLASH_PROXIES_RE.search(text):
         return _has_real_clash_proxy(text)
     if _NODE_SCHEME_RE.search(text):
-        return True
+        return has_real_uri_node(text)
     # Try Base64-encoded node list (tolerate truncated preview by trimming to multiple of 4)
     compact = re.sub(r"\s+", "", text)
     if len(compact) >= 24 and re.fullmatch(r"[A-Za-z0-9+/=_-]+", compact):
@@ -250,7 +396,7 @@ def is_subscription_body(data: bytes, content_encoding: str = "") -> bool:
                 "utf-8", errors="ignore"
             )
             if _NODE_SCHEME_RE.search(decoded):
-                return True
+                return has_real_uri_node(decoded)
             if _CLASH_PROXIES_RE.search(decoded):
                 return _has_real_clash_proxy(decoded)
         except Exception:

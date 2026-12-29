@@ -6,8 +6,8 @@ import base64
 import re
 
 from .base import OutboundVerifier, VerifyContext
-from .common import wrap
-from .tls import verify_reality_opts
+from .common import ensure_integer, wrap
+from .tls import verify_reality_opts, verify_security_modes
 from .transport import (
     normalize_httpupgrade,
     verify_grpc_opts,
@@ -38,10 +38,22 @@ def verify_vless_encryption(encryption: str) -> bool:
     ):
         return False
 
+    key_count = 0
+    padding_index = 0
+    max_padding = 0
     for key in parts[3:]:
         if not key or not re.fullmatch(r"[A-Za-z0-9_-]+", key):
             return False
         if len(key) < VLESS_MLKEM_X25519_PLUS_PADDING_LIMIT:
+            pieces = key.split("-")
+            if len(pieces) < 3 or any(not piece or not re.fullmatch(r"[0-9]+", piece) for piece in pieces[:3]):
+                return False
+            y0, y1, y2 = int(pieces[0]), int(pieces[1]), int(pieces[2])
+            if padding_index == 0 and (y0 < 100 or y1 < 35 or y2 < 35):
+                return False
+            if padding_index % 2 == 0:
+                max_padding += max(y1, y2)
+            padding_index += 1
             continue
 
         try:
@@ -52,7 +64,10 @@ def verify_vless_encryption(encryption: str) -> bool:
 
         if len(decoded) not in VLESS_MLKEM_X25519_PLUS_KEY_SIZES:
             return False
+        key_count += 1
 
+    if key_count == 0 or max_padding > 65553:
+        return False
     return True
 
 
@@ -78,7 +93,9 @@ class VlessVerifier(OutboundVerifier):
 
         if "flow" in item:
             flow = wrap(item.get("flow", ""))
-            if flow:
+            if not flow or len(flow) < 16:
+                item.pop("flow", None)
+            else:
                 # mihomo truncates flow to 16 chars, so vision-udp443 is valid
                 if flow[:16] != VLESS_VISION_FLOW:
                     return False
@@ -94,6 +111,13 @@ class VlessVerifier(OutboundVerifier):
             return False
         if not verify_reality_opts(item):
             return False
+        if not verify_security_modes(item, require_tls=True):
+            return False
+        if "max-receive-buffer-per-stream" in item:
+            if not ensure_integer(item, "max-receive-buffer-per-stream"):
+                return False
+            if not 0 <= item["max-receive-buffer-per-stream"] <= 2147483647:
+                return False
         if not verify_xhttp_opts(item, network):
             return False
         return True

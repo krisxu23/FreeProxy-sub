@@ -56,11 +56,11 @@ def assign_sites(
         if len(subscribe) >= 2:
             subscribe = list(dict.fromkeys(subscribe))
 
+        accounts = site.renew.accounts if site.renew else []
         count = min(max(1, int(site.count)), 10)
-        if subscribe:
-            count = len(subscribe)
-        if site.renew and site.renew.accounts:
-            count = len(site.renew.accounts)
+        if subscribe or accounts:
+            count = max(len(subscribe), len(accounts), 1)
+        jobs = site.renew.jobs(coupon=site.coupon, api_prefix=site.api_prefix) if site.renew else []
 
         source = site.origin
         if not source:
@@ -73,49 +73,46 @@ def assign_sites(
             continue
 
         if site.nodes.uris or site.nodes.proxies:
-            task = TaskConfig(
-                name=name,
-                taskid=0,
-                domain=domain,
-                nodes=NodeInput(
-                    subscribe=list(subscribe),
-                    uris=list(site.nodes.uris),
-                    proxies=list(site.nodes.proxies),
-                ),
-                index=-1,
-                retry=retry,
-                max_rate=site.max_rate,
-                bin_name=bin_name,
-                renew=(
-                    site.renew.jobs(coupon=site.coupon, api_prefix=site.api_prefix)[0]
-                    if site.renew and site.renew.accounts
-                    else None
-                ),
-                rename=site.rename,
-                exclude=site.exclude,
-                include=site.include,
-                check_alive=site.check_alive,
-                coupon=site.coupon,
-                require_tls=site.require_tls,
-                ignore_default_exclude=site.ignore_default_exclude,
-                allow_gmail_alias=allow_gmail_alias,
-                skip_captcha=site.skip_captcha,
-                special_protocols=special_protocols,
-                invite_code=site.invite_code,
-                api_prefix=site.api_prefix,
-            )
-            existing = workflow.find_existing(tasks=tasks, task=task)
-            if existing is not None:
-                workflow.exists(tasks=tasks, task=task)
-                _register_push_targets(grouped, groups, site.push_to, existing.taskid, name)
-                continue
-            globalid += 1
-            task.taskid = globalid
-            tasks.append(task)
-            _register_push_targets(grouped, groups, site.push_to, globalid, name)
+            renew_jobs = jobs if jobs else [None]
+            for renew in renew_jobs:
+                task = TaskConfig(
+                    name=name,
+                    taskid=0,
+                    domain=domain,
+                    nodes=NodeInput(
+                        subscribe=list(subscribe),
+                        uris=list(site.nodes.uris),
+                        proxies=list(site.nodes.proxies),
+                    ),
+                    index=-1,
+                    retry=retry,
+                    max_rate=site.max_rate,
+                    bin_name=bin_name,
+                    renew=renew,
+                    rename=site.rename,
+                    exclude=site.exclude,
+                    include=site.include,
+                    check_alive=site.check_alive,
+                    coupon=site.coupon,
+                    require_tls=site.require_tls,
+                    ignore_default_exclude=site.ignore_default_exclude,
+                    allow_gmail_alias=allow_gmail_alias,
+                    skip_captcha=site.skip_captcha,
+                    special_protocols=special_protocols,
+                    invite_code=site.invite_code,
+                    api_prefix=site.api_prefix,
+                )
+                existing = workflow.find_existing(tasks=tasks, task=task)
+                if existing is not None:
+                    workflow.exists(tasks=tasks, task=task)
+                    _register_push_targets(grouped, groups, site.push_to, existing.taskid, name)
+                    continue
+                globalid += 1
+                task.taskid = globalid
+                tasks.append(task)
+                _register_push_targets(grouped, groups, site.push_to, globalid, name)
             continue
 
-        jobs = site.renew.jobs(coupon=site.coupon, api_prefix=site.api_prefix) if site.renew else []
         for index in range(count):
             sub = subscribe[index] if index < len(subscribe) else ""
             renew = jobs[index] if index < len(jobs) else None

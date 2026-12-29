@@ -162,12 +162,7 @@ _PROXY_SCHEMES = (
     "vless://", "vmess://", "trojan://", "ss://", "ssr://",
     "hysteria2://", "hy2://", "tuic://", "anytls://",
 )
-_NOTICE_STUB_RE = re.compile(
-    r"(?:旧服务器.*停运|停止运营|公告[：:]|请及时联系|已迁移|官网地址|联系[：:]?\s*\+?v|"
-    r"剩余流量|距离下次重置|套餐到期|过期时间|if it times out.*maintenance|"
-    r"please try refreshing your subscription)",
-    re.I,
-)
+_NOTICE_STUB_RE = pool_helpers.NOTICE_STUB_RE
 
 
 def _check_subscription_nodes(text: str) -> tuple[bool, str]:
@@ -217,12 +212,8 @@ def _check_subscription_nodes(text: str) -> tuple[bool, str]:
         return True, "ok"  # 预览截断或非标准格式交由测活环节处理
     real_count = 0
     for ln in lines:
-        frag = urllib.parse.unquote(ln.split("#", 1)[-1]) if "#" in ln else ""
-        if frag and _NOTICE_STUB_RE.search(frag):
-            continue
-        if "if it times out" in ln.lower() or "please try refreshing" in ln.lower():
-            continue
-        real_count += 1
+        if pool_helpers.is_real_uri_line(ln):
+            real_count += 1
     if real_count == 0:
         return False, "notice_only_stub"
     return True, "ok"
@@ -277,7 +268,8 @@ def check_sub_health(url: str) -> tuple[bool, str]:
             url,
             headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},
         )
-        with utils.safe_urlopen(req, timeout=12, context=utils.CTX) as resp:
+        deadline = time.monotonic() + 12
+        with utils.safe_urlopen(req, timeout=max(1, deadline - time.monotonic()), context=utils.CTX) as resp:
             if resp.status != 200:
                 return False, f"HTTP {resp.status}"
             ui = (resp.headers.get("subscription-userinfo") or "").strip()
@@ -292,7 +284,7 @@ def check_sub_health(url: str) -> tuple[bool, str]:
                 used = kv.get("upload", 0) + kv.get("download", 0)
                 if total > 0 and used >= total * 0.98:
                     return False, f"quota_exhausted({used * 100 // total}%)"
-            body = resp.read(2 * 1024 * 1024)
+            body = utils.read_response_limited(resp, 2 * 1024 * 1024, deadline=deadline)
             text, decode_status = pool_helpers.decode_response_ex(
                 body, resp.headers.get("content-encoding") or ""
             )
@@ -311,11 +303,15 @@ def check_sub_health(url: str) -> tuple[bool, str]:
         return False, f"HTTP {e.code}"
     except ssl.SSLCertVerificationError:
         return False, "ssl_cert_error"
+    except utils._DeadlineExceeded:
+        return True, "transient_timeout"
     except urllib.error.URLError as e:
         if isinstance(e.reason, ssl.SSLCertVerificationError):
             return False, "ssl_cert_error"
         if "SSRF blocked" in str(e):
             return False, "unsafe_url"
+        if "DNS resolution failed" in str(e):
+            return True, "transient_dns"
         return True, "transient_net"
     except (socket.timeout, TimeoutError, ConnectionError, OSError, http.client.HTTPException):
         return True, "transient_net"

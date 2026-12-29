@@ -21,12 +21,15 @@ HYSTERIA_PROTOCOLS = ("udp", "wechat-video", "faketcp")
 HYSTERIA2_OBFS = ("salamander", "gecko")
 
 
+HYSTERIA_TRAFFIC_RE = re.compile(r"^[0-9]+(?:\s*[KMGT]?[Bb]ps)?$")
+
+
 def _traffic_positive(value: object) -> bool:
-    text = wrap(value).lower()
-    match = re.match(r"^(\d+(?:\.\d+)?)(?:\s*)?([kmgt]?bps)?$", text)
-    if not match:
+    text = wrap(value)
+    if not HYSTERIA_TRAFFIC_RE.fullmatch(text):
         return False
-    return float(match.group(1)) > 0
+    match = re.match(r"^([0-9]+)", text)
+    return bool(match and int(match.group(1)) > 0)
 
 
 class HysteriaVerifier(OutboundVerifier):
@@ -39,10 +42,21 @@ class HysteriaVerifier(OutboundVerifier):
                 return False
             if not verify_traffic(item, field) or not _traffic_positive(item.get(field)):
                 return False
-        for field in ("ca", "ca-str", "auth-str", "auth_str", "obfs"):
+        if "auth_str" in item:
+            alias = item.get("auth_str")
+            if not isinstance(alias, str):
+                return False
+            if not wrap(item.get("auth-str", "")) and wrap(alias):
+                item["auth-str"] = alias
+            item.pop("auth_str", None)
+        for field in ("ca", "ca-str", "auth-str", "obfs"):
             if not ensure_str(item, field):
                 return False
-        for field in ("disable_mtu_discovery", "fast-open"):
+        if "disable_mtu_discovery" in item:
+            if "disable-mtu-discovery" not in item:
+                item["disable-mtu-discovery"] = item["disable_mtu_discovery"]
+            item.pop("disable_mtu_discovery", None)
+        for field in ("disable-mtu-discovery", "fast-open"):
             if not ensure_bool(item, field):
                 return False
         if "protocol" in item:
@@ -50,15 +64,24 @@ class HysteriaVerifier(OutboundVerifier):
             if protocol not in HYSTERIA_PROTOCOLS:
                 return False
             item["protocol"] = protocol
+        if "obfs-protocol" in item:
+            obfs_protocol = wrap(item.get("obfs-protocol", ""))
+            if not obfs_protocol:
+                item.pop("obfs-protocol", None)
+            elif obfs_protocol not in HYSTERIA_PROTOCOLS:
+                return False
+            else:
+                item["obfs-protocol"] = obfs_protocol
         if "auth" in item:
             auth = wrap(item.get("auth", ""))
             if not auth:
-                return False
-            try:
-                base64.b64decode(auth, validate=True)
-            except Exception:
-                return False
-            item["auth"] = auth
+                item.pop("auth", None)
+            else:
+                try:
+                    base64.b64decode(auth, validate=True)
+                except Exception:
+                    return False
+                item["auth"] = auth
         if "ports" in item and not parse_port_ranges(item.get("ports")):
             return False
         if not verify_hop_interval(item, allow_range=False):
@@ -71,8 +94,6 @@ class HysteriaVerifier(OutboundVerifier):
     def auth_field(self, item: dict[str, object]) -> str | None:
         if wrap(item.get("auth-str", "")):
             return "auth-str"
-        if wrap(item.get("auth_str", "")):
-            return "auth_str"
         if wrap(item.get("auth", "")):
             return "auth"
         return "auth-str"

@@ -122,6 +122,35 @@ def _is_public_ip_obj(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool
 DNS_TIMEOUT = 5.0
 SAFE_PORTS = frozenset(range(1, 65536))
 _LOCAL_CONTROLLER_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+_RESOLVE_LOCAL = threading.local()
+
+
+def _cache_resolved_addresses(url: str, addresses: list[str]) -> None:
+    cache = getattr(_RESOLVE_LOCAL, "cache", None)
+    if cache is None:
+        cache = {}
+        _RESOLVE_LOCAL.cache = cache
+    if len(cache) >= 32:
+        cache.clear()
+    cache[url] = tuple(addresses)
+
+
+def get_resolved_addresses(url: str) -> list[str] | None:
+    cache = getattr(_RESOLVE_LOCAL, "cache", None)
+    if not cache:
+        return None
+    addresses = cache.get(url)
+    return list(addresses) if addresses is not None else None
+
+
+def is_allowed_ip(address: str, allow_local_controller: bool = False) -> bool:
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return False
+    if _is_public_ip_obj(ip):
+        return True
+    return bool(allow_local_controller and ip.is_loopback)
 
 
 def _resolve_host(host: str, port: int, timeout: float = DNS_TIMEOUT) -> list[str] | None:
@@ -144,56 +173,66 @@ def _resolve_host(host: str, port: int, timeout: float = DNS_TIMEOUT) -> list[st
     return result
 
 
+def resolve_safe_addresses(url: str, allow_local_controller: bool = False) -> tuple[bool, str, list[str]]:
+    """Validate URL and return the exact resolved addresses to pin the connection to."""
+    if not isurl(url):
+        return False, "unsafe", []
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() not in ("http", "https") or parsed.username or parsed.password:
+        return False, "unsafe", []
+    host = (parsed.hostname or "").strip().lower().strip(".")
+    if not host:
+        return False, "unsafe", []
+    try:
+        port = parsed.port
+    except ValueError:
+        return False, "unsafe", []
+    if port is None:
+        port = 443 if parsed.scheme.lower() == "https" else 80
+    if not 1 <= port <= 65535:
+        return False, "unsafe", []
+
+    if host in _LOCAL_CONTROLLER_HOSTS:
+        if not allow_local_controller:
+            return False, "unsafe", []
+        addresses = _resolve_host(host, port)
+        if addresses is None:
+            return False, "dns_error", []
+        unique = list(dict.fromkeys(addresses))
+        _cache_resolved_addresses(url, unique)
+        return True, "ok", unique
+    if host.endswith((".localhost", ".local", ".internal")):
+        return False, "unsafe", []
+
+    try:
+        ip = ipaddress.ip_address(host)
+        if _is_public_ip_obj(ip) or (allow_local_controller and ip.is_loopback):
+            addresses = [str(ip)]
+            _cache_resolved_addresses(url, addresses)
+            return True, "ok", addresses
+        return False, "unsafe", []
+    except ValueError:
+        pass
+
+    addresses = _resolve_host(host, port)
+    if addresses is None:
+        return False, "dns_error", []
+    unique = list(dict.fromkeys(addresses))
+    for address in unique:
+        if not is_allowed_ip(address, allow_local_controller=allow_local_controller):
+            return False, "unsafe", []
+    _cache_resolved_addresses(url, unique)
+    return True, "ok", unique
+
+
 def check_url_safety(url: str, allow_local_controller: bool = False) -> tuple[bool, str]:
     """Return (allowed, reason) where reason is 'ok', 'unsafe', or 'dns_error'.
 
     DNS resolution failures are reported separately from unsafe targets so callers can treat them as
     transient network errors instead of permanently pruning subscriptions.
     """
-    if not isurl(url):
-        return False, "unsafe"
-    parsed = urllib.parse.urlparse(url)
-    if parsed.scheme.lower() not in ("http", "https") or parsed.username or parsed.password:
-        return False, "unsafe"
-    host = (parsed.hostname or "").strip().lower().strip(".")
-    if not host:
-        return False, "unsafe"
-    try:
-        port = parsed.port
-    except ValueError:
-        return False, "unsafe"
-    if port is None:
-        port = 443 if parsed.scheme.lower() == "https" else 80
-    if not 1 <= port <= 65535:
-        return False, "unsafe"
-
-    if host in _LOCAL_CONTROLLER_HOSTS:
-        if allow_local_controller:
-            return True, "ok"
-        return False, "unsafe"
-    if host.endswith((".localhost", ".local", ".internal")):
-        return False, "unsafe"
-
-    try:
-        ip = ipaddress.ip_address(host)
-        if _is_public_ip_obj(ip):
-            return True, "ok"
-        if allow_local_controller and ip.is_loopback:
-            return True, "ok"
-        return False, "unsafe"
-    except ValueError:
-        pass
-
-    addresses = _resolve_host(host, port)
-    if addresses is None:
-        return False, "dns_error"
-    for address in addresses:
-        try:
-            if not _is_public_ip_obj(ipaddress.ip_address(address)):
-                return False, "unsafe"
-        except ValueError:
-            return False, "unsafe"
-    return True, "ok"
+    allowed, reason, _ = resolve_safe_addresses(url, allow_local_controller=allow_local_controller)
+    return allowed, reason
 
 
 def is_safe_public_url(url: str, allow_local_controller: bool = False) -> bool:

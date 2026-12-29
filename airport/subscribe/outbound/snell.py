@@ -60,6 +60,8 @@ class SnellVerifier(OutboundVerifier):
             psk = item.get("psk")
             if not isinstance(psk, str):
                 return False
+            psk = psk.strip()
+            item["psk"] = psk
             psk_len = len(psk.encode("utf-8"))
             if psk_len < 12 or psk_len > 255:
                 return False
@@ -110,22 +112,44 @@ class SnellVerifier(OutboundVerifier):
             obfs_opts.pop("mode", None)
             return True
 
+        if "alpn" in obfs_opts:
+            alpn = obfs_opts.get("alpn")
+            if type(alpn) != list or not all(isinstance(part, str) and part.strip() for part in alpn):
+                return False
+            obfs_opts["alpn"] = [part.strip() for part in alpn]
+        for key in ("skip-cert-verify", "force-tls12"):
+            if key in obfs_opts and type(obfs_opts[key]) != bool:
+                return False
+        for key in ("fingerprint", "sni", "servername", "certificate", "private-key", "restls-script"):
+            if key in obfs_opts:
+                value = obfs_opts.get(key)
+                if not isinstance(value, str) or not value.strip():
+                    return False
+                obfs_opts[key] = value.strip()
+
         if mode == "shadow-tls":
-            if not _non_empty_str(obfs_opts, "host") or not _non_empty_str(obfs_opts, "password"):
+            if "host" in obfs_opts and not _non_empty_str(obfs_opts, "host"):
+                return False
+            if not _non_empty_str(obfs_opts, "password"):
                 return False
             version_value = obfs_opts.get("version")
-            if isinstance(version_value, bool) or version_value is None:
+            if version_value is None:
+                shadow_version = 2
+            elif isinstance(version_value, bool):
                 return False
-            if isinstance(version_value, int):
+            elif isinstance(version_value, int):
                 shadow_version = version_value
-            elif isinstance(version_value, str) and version_value.strip().isdigit():
+            elif isinstance(version_value, str) and version_value.strip().isascii() and version_value.strip().isdigit():
                 shadow_version = int(version_value.strip())
             else:
                 return False
+            if shadow_version == 0:
+                shadow_version = 2
             if not 1 <= shadow_version <= 3:
                 return False
             obfs_opts["version"] = shadow_version
-            obfs_opts["host"] = str(obfs_opts["host"]).strip()
+            if "host" in obfs_opts:
+                obfs_opts["host"] = str(obfs_opts["host"]).strip()
             obfs_opts["password"] = str(obfs_opts["password"]).strip()
         elif mode == "restls":
             if not all(_non_empty_str(obfs_opts, key) for key in ("host", "password", "version-hint")):

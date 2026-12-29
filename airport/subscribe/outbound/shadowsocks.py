@@ -7,6 +7,7 @@ import re
 
 import utils
 from .base import OutboundVerifier, VerifyContext
+from .common import ensure_bool, ensure_integer
 
 COMMON_SS_SUPPORTED_CIPHERS = [
     "aes-128-gcm",
@@ -104,6 +105,39 @@ def verify_ss_2022_password(cipher: str, password: str) -> bool:
     return True
 
 
+def _verify_plugin_common(opts: dict[str, object]) -> bool:
+    for key in ("skip-cert-verify", "force-tls12", "tls", "mux", "v2ray-http-upgrade", "v2ray-http-upgrade-fast-open"):
+        if key in opts and type(opts[key]) != bool:
+            return False
+    if "alpn" in opts:
+        alpn = opts.get("alpn")
+        if type(alpn) != list or not all(isinstance(part, str) and part.strip() for part in alpn):
+            return False
+        opts["alpn"] = [part.strip() for part in alpn]
+    for key in ("fingerprint", "sni", "servername", "certificate", "private-key", "restls-script", "crypt"):
+        if key in opts:
+            value = opts.get(key)
+            if not isinstance(value, str) or not value.strip():
+                return False
+            opts[key] = value.strip()
+    if "headers" in opts:
+        headers = opts.get("headers")
+        if type(headers) != dict:
+            return False
+        for key, value in headers.items():
+            if not isinstance(key, str) or not isinstance(value, str):
+                return False
+    if "ech-opts" in opts:
+        ech = opts.get("ech-opts")
+        if type(ech) != dict:
+            return False
+        if "enable" in ech and type(ech["enable"]) != bool:
+            return False
+        if "config" in ech and type(ech["config"]) != str:
+            return False
+    return True
+
+
 class ShadowsocksVerifier(OutboundVerifier):
     type_name = "ss"
 
@@ -114,6 +148,13 @@ class ShadowsocksVerifier(OutboundVerifier):
 
         if item["cipher"] in MIHOMO_SS_SUPPORTED_CIPHERS_SALT_LEN:
             if not verify_ss_2022_password(item["cipher"], str(item.get("password", ""))):
+                return False
+        if not ensure_bool(item, "udp-over-tcp"):
+            return False
+        if "udp-over-tcp-version" in item:
+            if not ensure_integer(item, "udp-over-tcp-version"):
+                return False
+            if item["udp-over-tcp-version"] not in (0, 1, 2):
                 return False
 
         plugin = item.get("plugin", "")
@@ -144,32 +185,57 @@ class ShadowsocksVerifier(OutboundVerifier):
             plugin_opts["mode"] = mode
         elif "mode" in plugin_opts:
             plugin_opts.pop("mode", None)
+        if not _verify_plugin_common(plugin_opts):
+            return False
         if plugin == "jls":
             return all(_require_str(k) for k in ("host", "username", "password"))
         if plugin == "restls":
             return all(_require_str(k) for k in ("host", "password", "version-hint"))
         if plugin == "shadow-tls":
-            if not all(_require_str(k) for k in ("host", "password")):
+            if "host" in plugin_opts and not _require_str("host"):
+                return False
+            if not _require_str("password"):
                 return False
             version = plugin_opts.get("version")
-            if isinstance(version, bool) or version is None:
+            if version is None:
+                version_value = 2
+            elif isinstance(version, bool):
                 return False
-            if isinstance(version, int):
+            elif isinstance(version, int):
                 version_value = version
-            elif isinstance(version, str) and version.strip().isdigit():
+            elif isinstance(version, str) and version.strip().isascii() and version.strip().isdigit():
                 version_value = int(version.strip())
             else:
                 return False
+            if version_value == 0:
+                version_value = 2
             if not 1 <= version_value <= 3:
                 return False
             plugin_opts["version"] = version_value
             return True
         if plugin == "kcptun":
-            return _require_str("key")
+            if not _require_str("key"):
+                return False
+            for key in ("mtu", "tti", "uplink-capacity", "downlink-capacity", "write-buffer", "read-buffer", "seed"):
+                if key in plugin_opts:
+                    if not ensure_integer(plugin_opts, key) or plugin_opts[key] < 0:
+                        return False
+            if "congestion" in plugin_opts and not _require_str("congestion"):
+                return False
+            return True
         if plugin == "obfs":
-            return mode in ("tls", "http")
+            if mode not in ("tls", "http"):
+                return False
+            if "host" in plugin_opts and not _require_str("host"):
+                return False
+            return True
         if plugin in ("v2ray-plugin", "gost-plugin"):
-            return mode == "websocket"
+            if mode != "websocket":
+                return False
+            for key in ("host", "path"):
+                if key in plugin_opts and not _require_str(key):
+                    return False
+            return True
         return False
 
 

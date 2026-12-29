@@ -5,7 +5,22 @@ from __future__ import annotations
 from .base import OutboundVerifier, VerifyContext
 from .common import wrap
 from .shadowsocks import MIHOMO_SS_SUPPORTED_CIPHERS
-from .tls import verify_reality_opts
+
+TROJAN_SS_UNSUPPORTED = {
+    "none",
+    "aes-128-gcm-siv",
+    "aes-256-gcm-siv",
+    "lea-128-gcm",
+    "lea-192-gcm",
+    "lea-256-gcm",
+    "rabbit128-poly1305",
+    "aegis-128l",
+    "aegis-256",
+    "aez-384",
+    "deoxys-ii-256-128",
+}
+TROJAN_SS_CIPHERS = tuple(c for c in MIHOMO_SS_SUPPORTED_CIPHERS if c not in TROJAN_SS_UNSUPPORTED)
+from .tls import verify_reality_opts, verify_security_modes
 from .transport import normalize_httpupgrade, verify_grpc_opts, verify_ws_opts
 
 
@@ -27,6 +42,8 @@ class TrojanVerifier(OutboundVerifier):
         if ctx.is_mihomo:
             if not verify_reality_opts(item):
                 return False
+            if not verify_security_modes(item, require_tls=False):
+                return False
         else:
             item.pop("reality-opts", None)
 
@@ -45,10 +62,12 @@ class TrojanVerifier(OutboundVerifier):
                 return False
             if enabled:
                 password = ss_opts.get("password", "")
-                method = wrap(ss_opts.get("method", ""))
+                method = wrap(ss_opts.get("method", "")).lower()
                 if not isinstance(password, str) or not password:
                     return False
-                if method not in MIHOMO_SS_SUPPORTED_CIPHERS:
+                if not method:
+                    method = "aes-128-gcm"
+                if method not in TROJAN_SS_CIPHERS:
                     return False
                 ss_opts["method"] = method
         return True

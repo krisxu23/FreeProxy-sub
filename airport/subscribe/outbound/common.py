@@ -9,7 +9,7 @@ import utils
 
 BOOL_FIELDS = ("udp", "tls", "skip-cert-verify", "tfo", "mptcp")
 IP_VERSIONS = ("dual", "ipv4", "ipv6", "ipv4-prefer", "ipv6-prefer")
-CONGESTION_CONTROLLERS = ("cubic", "bbr", "new_reno")
+CONGESTION_CONTROLLERS = ("cubic", "bbr", "new_reno", "bbr_meta_v1", "bbr_meta_v2", "reno", "bbr3")
 BBR_PROFILES = ("", "standard", "conservative", "aggressive")
 TRAFFIC_PATTERN = re.compile(r"^\d+(\.\d+)?(\s+)?([kmgt]?bps)?$", re.I)
 SHA256_FINGERPRINT_PATTERN = re.compile(r"^[0-9a-f]{64}$")
@@ -79,7 +79,7 @@ def _parse_port(port: object) -> int | None:
         value = int(port)
     elif isinstance(port, str):
         text = port.strip()
-        if not text or not text.isdigit():
+        if not text or not text.isascii() or not text.isdigit():
             return None
         value = int(text)
     else:
@@ -104,9 +104,12 @@ def check_ports(port: object, ranges: object, protocol: str) -> bool:
     return _has_concrete_port_range(ranges)
 
 
+UINT64_MAX = 2**64 - 1
+
+
 def _parse_uint_bound(text: str, max_value: int | None = None) -> int | None:
     value = text.strip().strip("[]").strip()
-    if not re.fullmatch(r"\d+", value):
+    if not re.fullmatch(r"[0-9]+", value):
         return None
     number = int(value)
     if max_value is not None and number > max_value:
@@ -122,7 +125,13 @@ def _has_concrete_port_range(ranges: object) -> bool:
 
 
 def parse_port_ranges(ranges: object) -> bool:
-    text = wrap(ranges)
+    if ranges is None or isinstance(ranges, bool) or not isinstance(ranges, (str, int, float)):
+        return False
+    if isinstance(ranges, float):
+        if ranges != ranges or ranges in (float("inf"), float("-inf")) or not ranges.is_integer():
+            return False
+        ranges = int(ranges)
+    text = str(ranges).strip()
     if not text or text == "*":
         return True
 
@@ -258,6 +267,7 @@ def quote_numeric_fields(item: dict[str, object], fields: tuple[str, ...]) -> No
         if isinstance(value, str):
             value = value.strip()
             if not value:
+                item.pop(field, None)
                 continue
             item[field] = value
         if utils.is_number(item[field]):
@@ -392,12 +402,12 @@ def verify_hop_interval(item: dict[str, object], allow_range: bool = True) -> bo
     if isinstance(value, bool):
         return False
     if isinstance(value, int):
-        if value < 0:
+        if value < 0 or value > UINT64_MAX:
             return False
         item["hop-interval"] = str(value) if allow_range else value
         return True
     if isinstance(value, float):
-        if not value.is_integer() or value < 0:
+        if not value.is_integer() or value < 0 or value > UINT64_MAX:
             return False
         item["hop-interval"] = str(int(value)) if allow_range else int(value)
         return True
@@ -409,22 +419,25 @@ def verify_hop_interval(item: dict[str, object], allow_range: bool = True) -> bo
             item["hop-interval"] = ""
             return True
         return False
-    if re.fullmatch(r"\d+", text):
-        item["hop-interval"] = text if allow_range else int(text)
+    if re.fullmatch(r"[0-9]+", text):
+        number = _parse_uint_bound(text, UINT64_MAX)
+        if number is None:
+            return False
+        item["hop-interval"] = str(number) if allow_range else number
         return True
     if not allow_range:
         return False
     if "-" in text:
         parts = text.split("-", maxsplit=1)
-        start = _parse_uint_bound(parts[0])
-        end = _parse_uint_bound(parts[1])
+        start = _parse_uint_bound(parts[0], UINT64_MAX)
+        end = _parse_uint_bound(parts[1], UINT64_MAX)
         if start is None or end is None:
             return False
         if start > end:
             start, end = end, start
         item["hop-interval"] = f"{start}-{end}"
         return True
-    number = _parse_uint_bound(text)
+    number = _parse_uint_bound(text, UINT64_MAX)
     if number is None:
         return False
     item["hop-interval"] = str(number)

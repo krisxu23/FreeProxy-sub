@@ -6,6 +6,7 @@
 import json
 import os
 import re
+from copy import deepcopy
 from dataclasses import dataclass, field
 
 import pool_helpers
@@ -175,6 +176,22 @@ def _node_signature(nodes: NodeInput) -> tuple[tuple[str, ...], tuple[str, ...],
     return subs, uris, proxies
 
 
+def _renew_signature(job: RenewJob | None) -> tuple[object, ...] | None:
+    if job is None:
+        return None
+    account = job.account
+    return (
+        utils.trim(account.email) if account else "",
+        account.password if account else "",
+        job.plan_id,
+        utils.trim(job.package),
+        job.method,
+        utils.trim(job.coupon_code),
+        utils.trim(job.api_prefix),
+        bool(job.enable),
+    )
+
+
 def find_existing(tasks: list[TaskConfig], task: TaskConfig) -> TaskConfig | None:
     if not isinstance(task, TaskConfig):
         logger.error(f"[DedupError] need type 'TaskConfig' but got type '{type(task)}'")
@@ -183,8 +200,11 @@ def find_existing(tasks: list[TaskConfig], task: TaskConfig) -> TaskConfig | Non
         return None
 
     left = _node_signature(task.nodes)
+    left_renew = _renew_signature(task.renew)
     empty = ((), (), ())
     for item in tasks:
+        if _renew_signature(item.renew) != left_renew:
+            continue
         right = _node_signature(item.nodes)
         if left != empty or right != empty:
             if left == right:
@@ -221,6 +241,8 @@ def _subscribe_key(site: SiteConfig) -> str | list[str]:
 def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
     def judge_exists(raw: SiteConfig, target: SiteConfig) -> bool:
         if raw.renew or target.renew:
+            if (raw.renew is None) != (target.renew is None):
+                return False
             if utils.trim(raw.domain) != utils.trim(target.domain):
                 return False
             ra = {a.email for a in (raw.renew.accounts if raw.renew else []) if a.email}
@@ -269,6 +291,21 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
                     item.exclude = "|".join([item.exclude, site.exclude]).removeprefix("|")
                 if site.include:
                     item.include = "|".join([item.include, site.include]).removeprefix("|")
+                if site.renew and item.renew:
+                    existing_emails = {a.email for a in item.renew.accounts}
+                    for account in site.renew.accounts:
+                        if account.email in existing_emails:
+                            continue
+                        item.renew.accounts.append(deepcopy(account))
+                        existing_emails.add(account.email)
+                    if item.renew.plan_id is None and site.renew.plan_id is not None:
+                        item.renew.plan_id = site.renew.plan_id
+                    if not utils.trim(item.renew.package) and utils.trim(site.renew.package):
+                        item.renew.package = site.renew.package
+                    if item.renew.method is None and site.renew.method is not None:
+                        item.renew.method = site.renew.method
+                    if not utils.trim(item.renew.coupon_code) and utils.trim(site.renew.coupon_code):
+                        item.renew.coupon_code = site.renew.coupon_code
                 if not site.nodes.uris and not site.nodes.proxies and not item.nodes.uris and not item.nodes.proxies:
                     merged_subs = sorted(set(item.nodes.subscribe_list()) | set(site.nodes.subscribe_list()))
                     if merged_subs:
@@ -347,6 +384,7 @@ def refresh(
                 sites.append(item)
                 continue
             expire = Origin.get_expire(source)
+            item.errors += 1
             if item.errors < expire and not item.debut:
                 item.debut = False
                 sites.append(item)

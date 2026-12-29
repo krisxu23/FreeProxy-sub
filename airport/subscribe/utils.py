@@ -6,6 +6,7 @@
 import functools
 import gzip
 import http.client
+import ipaddress
 import multiprocessing
 import os
 import platform
@@ -30,7 +31,14 @@ from concurrent import futures
 
 from logger import logger
 from tqdm import tqdm
-from urlvalidator import check_url_safety, is_safe_public_url, isurl
+from urlvalidator import (
+    check_url_safety,
+    get_resolved_addresses,
+    is_allowed_ip,
+    is_safe_public_url,
+    isurl,
+    resolve_safe_addresses,
+)
 
 CTX = ssl.create_default_context()
 DEFAULT_HTTP_MAX_DECOMPRESSED = 64 * 1024 * 1024
@@ -38,17 +46,164 @@ DEFAULT_HTTP_MAX_RAW = 64 * 1024 * 1024
 COMPRESSED_READ_LIMIT = 16 * 1024 * 1024
 
 
-def _validate_url_with_retry(
+def _resolve_url_with_retry(
     url: str, allow_local_controller: bool = False, attempts: int = 3, delay: float = 0.1
-) -> tuple[bool, str]:
+) -> tuple[bool, str, list[str]]:
     reason = "dns_error"
     for attempt in range(max(1, attempts)):
         allowed, reason = check_url_safety(url, allow_local_controller=allow_local_controller)
-        if allowed or reason != "dns_error":
-            return allowed, reason
+        if allowed:
+            addresses = get_resolved_addresses(url)
+            if addresses:
+                return True, "ok", addresses
+            allowed2, reason2, resolved = resolve_safe_addresses(
+                url, allow_local_controller=allow_local_controller
+            )
+            if allowed2:
+                return True, "ok", resolved
+            return False, reason2, []
+        if reason != "dns_error":
+            return False, reason, []
         if attempt + 1 < attempts:
             time.sleep(delay * (attempt + 1))
-    return False, reason
+    return False, reason, []
+
+
+def _validate_url_with_retry(
+    url: str, allow_local_controller: bool = False, attempts: int = 3, delay: float = 0.1
+) -> tuple[bool, str]:
+    allowed, reason, _ = _resolve_url_with_retry(
+        url, allow_local_controller=allow_local_controller, attempts=attempts, delay=delay
+    )
+    return allowed, reason
+
+
+_PIN_LOCAL = threading.local()
+
+
+def _pin_key(url: str) -> tuple[str, str, int]:
+    parsed = urllib.parse.urlsplit(url)
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or "").lower()
+    port = parsed.port or (443 if scheme == "https" else 80)
+    return scheme, host, port
+
+
+def _set_pin(url: str, addresses: list[str], allow_local_controller: bool) -> None:
+    if not addresses:
+        return
+    _PIN_LOCAL.pin = (_pin_key(url), tuple(addresses), allow_local_controller)
+
+
+def _get_pin(url: str) -> tuple[tuple[str, ...], bool] | None:
+    pin = getattr(_PIN_LOCAL, "pin", None)
+    if not pin or pin[0] != _pin_key(url):
+        return None
+    return pin[1], pin[2]
+
+
+def _clear_pin() -> None:
+    _PIN_LOCAL.pin = None
+    _PIN_LOCAL.connection_pin = None
+
+
+def _connect_pinned(
+    addresses: tuple[str, ...] | list[str],
+    port: int,
+    timeout: float,
+    source_address: tuple[str, int] | None,
+    allow_local_controller: bool,
+) -> socket.socket:
+    last_error: OSError | None = None
+    for address in addresses:
+        sock: socket.socket | None = None
+        try:
+            ip = ipaddress.ip_address(address)
+            family = socket.AF_INET6 if ip.version == 6 else socket.AF_INET
+            sock = socket.socket(family, socket.SOCK_STREAM)
+            sock.settimeout(timeout)
+            if source_address:
+                sock.bind(source_address)
+            sock.connect((address, port))
+            peer = sock.getpeername()[0]
+            if not is_allowed_ip(peer, allow_local_controller=allow_local_controller):
+                raise OSError("blocked non-public peer")
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            return sock
+        except OSError as exc:
+            last_error = exc
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+    raise last_error or OSError("connection failed")
+
+
+def _current_connection_pin() -> tuple[tuple[str, ...], bool]:
+    pin = getattr(_PIN_LOCAL, "connection_pin", None)
+    if not pin:
+        raise OSError("missing pinned DNS address")
+    return pin
+
+
+class _PinnedHTTPConnection(http.client.HTTPConnection):
+    def connect(self) -> None:
+        addresses, allow_local = _current_connection_pin()
+        self.sock = _connect_pinned(addresses, self.port, self.timeout, self.source_address, allow_local)
+        if self._tunnel_host:
+            self._tunnel()
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    def connect(self) -> None:
+        addresses, allow_local = _current_connection_pin()
+        sock = _connect_pinned(addresses, self.port, self.timeout, self.source_address, allow_local)
+        self.sock = sock
+        if self._tunnel_host:
+            self._tunnel()
+        server_hostname = self._tunnel_host or self.host
+        self.sock = self._context.wrap_socket(self.sock, server_hostname=server_hostname)
+
+
+def _prepare_pin(req: urllib.request.Request, allow_local_controller: bool) -> None:
+    url = req.full_url
+    pin = _get_pin(url)
+    if pin is None:
+        allowed, reason, addresses = _resolve_url_with_retry(
+            url, allow_local_controller=allow_local_controller
+        )
+        if not allowed:
+            if reason == "dns_error":
+                raise urllib.error.URLError(f"DNS resolution failed: {hide(url)}")
+            raise urllib.error.URLError(f"SSRF blocked unsafe URL: {hide(url)}")
+        _set_pin(url, addresses, allow_local_controller)
+        pin = (tuple(addresses), allow_local_controller)
+    _PIN_LOCAL.connection_pin = pin
+
+
+class _PinnedHTTPHandler(urllib.request.HTTPHandler):
+    def __init__(self, allow_local_controller: bool = False):
+        super().__init__()
+        self.allow_local_controller = allow_local_controller
+
+    def http_open(self, req):
+        _prepare_pin(req, self.allow_local_controller)
+        return self.do_open(_PinnedHTTPConnection, req)
+
+
+class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    def __init__(self, context: ssl.SSLContext | None = None, allow_local_controller: bool = False):
+        super().__init__(context=context or CTX)
+        self.allow_local_controller = allow_local_controller
+
+    def https_open(self, req):
+        _prepare_pin(req, self.allow_local_controller)
+        return self.do_open(
+            _PinnedHTTPSConnection,
+            req,
+            context=self._context,
+        )
 
 
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -64,7 +219,12 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
             if reason == "dns_error":
                 raise urllib.error.URLError(f"DNS resolution failed for redirect target: {hide(newurl)}")
             raise urllib.error.URLError(f"SSRF blocked redirect target: {hide(newurl)}")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        addresses = get_resolved_addresses(newurl) or []
+        _set_pin(newurl, addresses, self.allow_local_controller)
+        result = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if result is None:
+            _clear_pin()
+        return result
 
 
 _OPENER_LOCAL = threading.local()
@@ -83,11 +243,18 @@ def _build_safe_opener(
         return opener
 
     handlers: list[urllib.request.BaseHandler] = [
-        urllib.request.HTTPSHandler(context=context or CTX),
         _SafeRedirectHandler(allow_local_controller=allow_local_controller),
     ]
     if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
         handlers.append(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
+        handlers.append(urllib.request.HTTPHandler())
+        handlers.append(urllib.request.HTTPSHandler(context=context or CTX))
+    else:
+        handlers.append(urllib.request.ProxyHandler({}))
+        handlers.append(_PinnedHTTPHandler(allow_local_controller=allow_local_controller))
+        handlers.append(
+            _PinnedHTTPSHandler(context=context or CTX, allow_local_controller=allow_local_controller)
+        )
     opener = urllib.request.build_opener(*handlers)
     if len(cache) >= 16:
         cache.clear()
@@ -108,9 +275,14 @@ def safe_urlopen(
         if reason == "dns_error":
             raise urllib.error.URLError(f"DNS resolution failed: {hide(target_url)}")
         raise urllib.error.URLError(f"SSRF blocked unsafe URL: {hide(target_url)}")
-    return _build_safe_opener(
-        proxy=proxy, context=context, allow_local_controller=allow_local_controller
-    ).open(request_or_url, timeout=timeout)
+    addresses = get_resolved_addresses(target_url) or []
+    _set_pin(target_url, addresses, allow_local_controller)
+    try:
+        return _build_safe_opener(
+            proxy=proxy, context=context, allow_local_controller=allow_local_controller
+        ).open(request_or_url, timeout=timeout)
+    finally:
+        _clear_pin()
 
 
 USER_AGENT = (
@@ -158,13 +330,20 @@ def _decompress_zlib_limited(data: bytes, wbits: int, max_output: int) -> bytes:
         limit = max_output + 1 - len(out)
         if limit <= 0:
             return bytes(out[:max_output])
-        chunk = decompressor.decompress(remaining, limit)
+        try:
+            chunk = decompressor.decompress(remaining, limit)
+        except zlib.error:
+            if out:
+                return bytes(out[:max_output])
+            raise
         out.extend(chunk)
         if len(out) > max_output or decompressor.unconsumed_tail:
             return bytes(out[:max_output])
         try:
             tail = decompressor.flush(max_output + 1 - len(out))
         except zlib.error:
+            if out:
+                return bytes(out[:max_output])
             tail = b""
         out.extend(tail)
         if len(out) > max_output:
@@ -268,6 +447,60 @@ def _decode_http_content(
     return raw.decode("utf-8", errors="replace")
 
 
+class _DeadlineExceeded(Exception):
+    pass
+
+
+def _set_response_timeout(response: object, timeout: float) -> None:
+    try:
+        sock = response.fp.raw._sock  # type: ignore[attr-defined]
+    except Exception:
+        try:
+            sock = response.fp._sock  # type: ignore[attr-defined]
+        except Exception:
+            return
+    try:
+        sock.settimeout(max(0.001, timeout))
+    except Exception:
+        pass
+
+
+def read_response_limited(
+    response: object,
+    limit: int,
+    deadline: float | None = None,
+    chunk_size: int = 65536,
+    use_read1: bool = True,
+) -> bytes:
+    if limit <= 0:
+        return b""
+    read1 = getattr(response, "read1", None) if use_read1 else None
+    out = bytearray()
+    if callable(read1):
+        while len(out) < limit:
+            if deadline is not None:
+                remaining_time = deadline - time.monotonic()
+                if remaining_time <= 0:
+                    raise _DeadlineExceeded
+                _set_response_timeout(response, remaining_time)
+            size = min(max(1, chunk_size), limit - len(out))
+            chunk = read1(size)
+            if not chunk:
+                break
+            out.extend(chunk)
+        return bytes(out[:limit])
+    if deadline is not None:
+        remaining_time = deadline - time.monotonic()
+        if remaining_time <= 0:
+            raise _DeadlineExceeded
+        _set_response_timeout(response, remaining_time)
+    chunk = response.read(limit)  # type: ignore[attr-defined]
+    if chunk:
+        out.extend(chunk[:limit])
+    return bytes(out)
+
+
+
 def http_get(
     url: str,
     headers: dict[str, str] | None = None,
@@ -279,7 +512,9 @@ def http_get(
     trace: bool = False,
     max_size: int | None = None,
     allow_local_controller: bool = False,
+    deadline: float | None = None,
 ) -> str:
+    original_url = url
     allowed, safety = _validate_url_with_retry(url, allow_local_controller=allow_local_controller)
     if not allowed:
         if safety == "dns_error":
@@ -296,6 +531,8 @@ def http_get(
 
     interval = max(0, interval)
     timeout = max(1, timeout)
+    if deadline is None:
+        deadline = time.monotonic() + timeout * max(1, retry)
     length = None if max_size is None or max_size <= 0 else max_size
 
     url = encoding_url(url=url)
@@ -303,72 +540,88 @@ def http_get(
         data = urllib.parse.urlencode(params)
         url = f"{url}&{data}" if "?" in url else f"{url}?{data}"
 
+    addresses = get_resolved_addresses(original_url) or []
+    if addresses:
+        _set_pin(url, addresses, allow_local_controller)
     opener = _build_safe_opener(proxy, allow_local_controller=allow_local_controller)
     decompress_limit = length if length is not None else DEFAULT_HTTP_MAX_DECOMPRESSED
-    for attempt in range(retry):
-        try:
-            request = urllib.request.Request(url=url, headers=headers)
-            with opener.open(request, timeout=timeout) as response:
-                status_code = response.getcode()
-                response_headers = getattr(response, "headers", None)
-                content_encoding = (response_headers.get("Content-Encoding") or "").lower() if response_headers else ""
-                content_type = (response_headers.get("Content-Type") or "") if response_headers else ""
-                raw_limit = length if length is not None else DEFAULT_HTTP_MAX_RAW
-                if length is None and any(enc in content_encoding for enc in ("gzip", "deflate", "br")):
-                    raw_limit = COMPRESSED_READ_LIMIT
-                raw = response.read(raw_limit)
-                is_compressed = (
-                    raw[:2] == b"\x1f\x8b"
-                    or "gzip" in content_encoding
-                    or "deflate" in content_encoding
-                    or "br" in content_encoding
-                )
-                if is_compressed:
-                    cap = COMPRESSED_READ_LIMIT if length is None else max(COMPRESSED_READ_LIMIT, length)
-                    remaining = max(0, cap - len(raw))
-                    if remaining:
-                        more = response.read(remaining)
-                        if more:
-                            raw += more
-                    if length is None and len(raw) > COMPRESSED_READ_LIMIT:
-                        raw = raw[:COMPRESSED_READ_LIMIT]
-            content = _decode_http_content(
-                raw, content_encoding, content_type, max_output=decompress_limit
-            )
-            if length is not None:
-                content = content[:length]
-            if status_code != 200:
-                if trace:
-                    logger.error(f"request failed, url: {hide(url)}, code: {status_code}, message: {content}")
-                return ""
-            return content
-        except urllib.error.HTTPError as e:
-            if trace:
-                logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
+    try:
+        for attempt in range(retry):
+            if time.monotonic() >= deadline:
+                break
             try:
-                message = e.read(COMPRESSED_READ_LIMIT).decode("utf-8", errors="replace")
-            except Exception:
-                message = "unknown error"
-            finally:
+                request = urllib.request.Request(url=url, headers=headers)
+                with opener.open(request, timeout=timeout) as response:
+                    status_code = response.getcode()
+                    response_headers = getattr(response, "headers", None)
+                    content_encoding = (
+                        (response_headers.get("Content-Encoding") or "").lower() if response_headers else ""
+                    )
+                    content_type = (response_headers.get("Content-Type") or "") if response_headers else ""
+                    raw_limit = length if length is not None else DEFAULT_HTTP_MAX_RAW
+                    if length is None and any(enc in content_encoding for enc in ("gzip", "deflate", "br")):
+                        raw_limit = COMPRESSED_READ_LIMIT
+                    raw = read_response_limited(response, raw_limit, deadline=deadline)
+                    is_compressed = (
+                        raw[:2] == b"\x1f\x8b"
+                        or "gzip" in content_encoding
+                        or "deflate" in content_encoding
+                        or "br" in content_encoding
+                    )
+                    if is_compressed:
+                        cap = COMPRESSED_READ_LIMIT if length is None else max(COMPRESSED_READ_LIMIT, length)
+                        remaining = max(0, cap - len(raw))
+                        if remaining:
+                            more = read_response_limited(response, remaining, deadline=deadline)
+                            if more:
+                                raw += more
+                        if length is None and len(raw) > COMPRESSED_READ_LIMIT:
+                            raw = raw[:COMPRESSED_READ_LIMIT]
+                content = _decode_http_content(
+                    raw, content_encoding, content_type, max_output=decompress_limit
+                )
+                if length is not None:
+                    content = content[:length]
+                if status_code != 200:
+                    if trace:
+                        logger.error(f"request failed, url: {hide(url)}, code: {status_code}, message: {content}")
+                    return ""
+                return content
+            except _DeadlineExceeded:
+                break
+            except urllib.error.HTTPError as e:
+                if trace:
+                    logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
                 try:
-                    e.close()
+                    message = read_response_limited(
+                        e, COMPRESSED_READ_LIMIT, deadline=deadline, use_read1=False
+                    ).decode("utf-8", errors="replace")
                 except Exception:
-                    pass
-            if not (e.code in (408, 429) or 500 <= e.code < 600):
+                    message = "unknown error"
+                finally:
+                    try:
+                        e.close()
+                    except Exception:
+                        pass
+                if not (e.code in (408, 429) or 500 <= e.code < 600):
+                    return ""
+            except urllib.error.URLError as e:
+                if not isinstance(e.reason, (socket.timeout, TimeoutError, ssl.SSLError, ConnectionError, OSError)):
+                    return ""
+            except (socket.timeout, TimeoutError, ConnectionError, ssl.SSLError, OSError, http.client.HTTPException):
+                pass
+            except Exception:
+                if trace:
+                    logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
                 return ""
-        except urllib.error.URLError as e:
-            if not isinstance(e.reason, (socket.timeout, TimeoutError, ssl.SSLError, ConnectionError, OSError)):
-                return ""
-        except (socket.timeout, TimeoutError, ConnectionError, ssl.SSLError, OSError, http.client.HTTPException):
-            pass
-        except Exception:
-            if trace:
-                logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
-            return ""
-        if attempt + 1 < retry:
-            delay = interval if interval > 0 else min(0.5 * (2**attempt), 4)
-            if delay > 0:
-                time.sleep(delay)
+            if attempt + 1 < retry:
+                delay = interval if interval > 0 else min(0.5 * (2**attempt), 4)
+                if delay > 0:
+                    if time.monotonic() + delay >= deadline:
+                        break
+                    time.sleep(delay)
+    finally:
+        _clear_pin()
 
     logger.debug(f"achieves max retry, url={hide(url=url)}")
     return ""

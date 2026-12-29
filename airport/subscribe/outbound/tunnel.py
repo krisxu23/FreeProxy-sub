@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from .base import OutboundVerifier, VerifyContext
 from .common import (
+    ensure_bool,
+    ensure_integer,
+    ensure_str,
     quote_numeric_fields,
     verify_bbr_profile,
     verify_congestion_controller,
@@ -19,8 +22,32 @@ class TrustTunnelVerifier(OutboundVerifier):
         if not wrap(item.get("username", "")):
             return False
         quote_numeric_fields(item, ("username",))
+        if not ensure_str(item, "password"):
+            return False
+        for field in ("quic", "health-check"):
+            if not ensure_bool(item, field):
+                return False
+        for field in ("max-connections", "min-streams", "max-streams", "cwnd"):
+            if field in item:
+                if not ensure_integer(item, field) or item[field] < 0:
+                    return False
         if not verify_congestion_controller(item) or not verify_bbr_profile(item):
             return False
+        if "quic" in item:
+            alpn = item.get("alpn")
+            values = [part.strip().lower() for part in alpn] if isinstance(alpn, list) else []
+            if item["quic"] is True and "h3" not in values:
+                return False
+            if item["quic"] is False and "h2" not in values:
+                return False
+        if "ech-opts" in item:
+            ech = item.get("ech-opts")
+            if type(ech) != dict:
+                return False
+            if "enable" in ech and type(ech["enable"]) != bool:
+                return False
+            if "config" in ech and type(ech["config"]) != str:
+                return False
         return True
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
@@ -32,7 +59,38 @@ class GostRelayVerifier(OutboundVerifier):
     mihomo_only = True
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
+        for field in ("username", "password"):
+            if field not in item:
+                continue
+            value = item.get(field)
+            if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+                return False
+            if isinstance(value, str):
+                value = value.strip()
+                if not value:
+                    item.pop(field, None)
+                    continue
+                item[field] = value
         quote_numeric_fields(item, ("username", "password"))
+        for field in ("forward", "ws", "mux", "tls", "skip-cert-verify"):
+            if not ensure_bool(item, field):
+                return False
+        for field in ("sni", "name-cert-verify", "fingerprint", "certificate", "private-key", "client-fingerprint"):
+            if not ensure_str(item, field):
+                return False
+        if "ws-opts" in item:
+            ws_opts = item.get("ws-opts")
+            if type(ws_opts) != dict:
+                return False
+            if "path" in ws_opts and type(ws_opts["path"]) != str:
+                return False
+            if "headers" in ws_opts:
+                headers = ws_opts.get("headers")
+                if type(headers) != dict:
+                    return False
+                for key, value in headers.items():
+                    if not isinstance(key, str) or not isinstance(value, str):
+                        return False
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:

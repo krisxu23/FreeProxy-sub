@@ -5,6 +5,7 @@ from __future__ import annotations
 from .base import OutboundVerifier, VerifyContext
 from .common import (
     ensure_bool,
+    ensure_integer,
     ensure_non_negative_number,
     is_valid_ip,
     quote_numeric_fields,
@@ -37,9 +38,9 @@ class TuicVerifier(OutboundVerifier):
         password = wrap(item.get("password", ""))
 
         if token:
-            if uuid or password:
-                return False
             item["token"] = token
+            item.pop("uuid", None)
+            item.pop("password", None)
         elif uuid:
             if not password:
                 return False
@@ -86,6 +87,20 @@ class ShadowQuicVerifier(OutboundVerifier):
         if not wrap(item.get("username", "")):
             return False
         quote_numeric_fields(item, ("username",))
+        for field in ("udp-over-stream", "zero-rtt", "disable-mtu-discovery"):
+            if not ensure_bool(item, field):
+                return False
+        for field in (
+            "keep-alive-interval",
+            "cwnd",
+            "recv-window-conn",
+            "recv-window",
+            "max-datagram-frame-size",
+            "max-open-streams",
+        ):
+            if field in item:
+                if not ensure_integer(item, field) or item[field] < 0:
+                    return False
         if not verify_congestion_controller(item) or not verify_bbr_profile(item):
             return False
         if not verify_traffic(item, "up") or not verify_traffic(item, "down"):

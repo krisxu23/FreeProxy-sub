@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import utils
-from .common import wrap
+from .common import ensure_bool, ensure_integer, wrap
 
 # mihomo ParseRange uses strconv.Atoi
 XHTTP_RANGE_MAX = 2**63 - 1
@@ -188,6 +188,10 @@ def verify_grpc_opts(item: dict[str, object], network: str) -> bool:
         return False
     if "grpc-service-name" in grpc_opts and type(grpc_opts["grpc-service-name"]) != str:
         return False
+    for key in ("ping-interval", "max-connections", "min-streams", "max-streams"):
+        if key in grpc_opts:
+            if not ensure_integer(grpc_opts, key) or grpc_opts[key] < 0:
+                return False
     return True
 
 
@@ -234,6 +238,26 @@ def verify_h2_opts(item: dict[str, object], network: str) -> bool:
     return True
 
 
+def _verify_mkcp_fields(opts: dict[str, object]) -> bool:
+    for key in ("mtu", "tti", "uplink-capacity", "downlink-capacity", "write-buffer", "read-buffer"):
+        if key in opts:
+            if not ensure_integer(opts, key) or not 0 <= opts[key] <= 2**32 - 1:
+                return False
+    if "congestion" in opts and not ensure_bool(opts, "congestion"):
+        return False
+    if "seed" in opts and type(opts.get("seed")) != str:
+        return False
+    if "header" in opts:
+        if opts.get("header") is None:
+            opts.pop("header", None)
+        else:
+            header = wrap(opts.get("header", ""))
+            if header not in MKCP_HEADERS:
+                return False
+            opts["header"] = header
+    return True
+
+
 def verify_mkcp_opts(item: dict[str, object], network: str) -> bool:
     if "mkcp-opts" not in item:
         return True
@@ -243,15 +267,7 @@ def verify_mkcp_opts(item: dict[str, object], network: str) -> bool:
     mkcp_opts = item.get("mkcp-opts", {})
     if type(mkcp_opts) != dict:
         return False
-    if "header" in mkcp_opts:
-        if mkcp_opts.get("header") is None:
-            mkcp_opts.pop("header", None)
-        else:
-            header = wrap(mkcp_opts.get("header", ""))
-            if header not in MKCP_HEADERS:
-                return False
-            mkcp_opts["header"] = header
-    return True
+    return _verify_mkcp_fields(mkcp_opts)
 
 
 def verify_mekya_opts(item: dict[str, object], network: str) -> bool:
@@ -265,8 +281,23 @@ def verify_mekya_opts(item: dict[str, object], network: str) -> bool:
         return False
     if "url" in mekya_opts and type(mekya_opts["url"]) != str:
         return False
-    if "kcp" in mekya_opts and type(mekya_opts["kcp"]) != dict:
-        return False
+    if "kcp" in mekya_opts:
+        kcp = mekya_opts.get("kcp")
+        if type(kcp) != dict or not _verify_mkcp_fields(kcp):
+            return False
+    for key in (
+        "h2-pool-size",
+        "max-write-delay",
+        "max-request-size",
+        "polling-interval-initial",
+        "max-write-size",
+        "max-write-duration-ms",
+        "max-simultaneous-write-connection",
+        "packet-writing-buffer",
+    ):
+        if key in mekya_opts:
+            if not ensure_integer(mekya_opts, key) or mekya_opts[key] < 0:
+                return False
     return True
 
 
@@ -297,13 +328,14 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
         if type(headers) != dict:
             return False
         for key, value in headers.items():
-            if not isinstance(key, str):
+            if not isinstance(key, str) or not isinstance(value, str):
                 return False
-            if isinstance(value, str):
-                continue
-            if isinstance(value, list) and all(isinstance(part, str) for part in value):
-                continue
+    if "session-table" in xhttp_opts:
+        table = xhttp_opts.get("session-table")
+        if not isinstance(table, str) or not table.isascii():
             return False
+    if xhttp_opts.get("mode") == "stream-one" and "download-settings" in xhttp_opts:
+        return False
 
     for key in XHTTP_RANGE_FIELDS:
         min_positive = key == "session-length"
