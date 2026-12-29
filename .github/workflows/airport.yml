@@ -363,13 +363,46 @@ jobs:
             printf '\n' >> "$NOTES_FILE"
             cat output/airport-pool/merge-notes.txt >> "$NOTES_FILE"
           fi
-          if rel_err="$(gh release view airport-pool 2>&1 >/dev/null)"; then
-            gh release upload airport-pool "${FILES[@]}" --clobber
-            gh release edit airport-pool --title "$TITLE" --notes-file "$NOTES_FILE"
-          elif printf '%s' "$rel_err" | grep -qiE 'not found|HTTP 404|no release'; then
-            gh release create airport-pool "${FILES[@]}" --title "$TITLE" --notes-file "$NOTES_FILE" --latest=false
+          is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no release'; }
+          gh_retry() {
+            local desc="$1"; shift
+            local attempt
+            for attempt in 1 2 3; do
+              if "$@"; then return 0; fi
+              echo "[!] ${desc} failed (attempt ${attempt}/3)"
+              if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+            done
+            return 1
+          }
+          rel_status="failed"
+          for attempt in 1 2 3; do
+            if rel_err="$(gh release view airport-pool 2>&1 >/dev/null)"; then
+              rel_status="ok"
+              break
+            fi
+            if is_not_found "$rel_err"; then
+              rel_status="missing"
+              break
+            fi
+            echo "[!] gh release view airport-pool failed (attempt ${attempt}/3): $rel_err"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+          done
+          if [ "$rel_status" = "ok" ]; then
+            if ! gh_retry "gh release upload airport-pool" gh release upload airport-pool "${FILES[@]}" --clobber; then
+              echo "::error::Failed to upload assets to Release airport-pool after 3 attempts" >&2
+              exit 1
+            fi
+            if ! gh_retry "gh release edit airport-pool" gh release edit airport-pool --title "$TITLE" --notes-file "$NOTES_FILE"; then
+              echo "::error::Failed to edit Release airport-pool after 3 attempts" >&2
+              exit 1
+            fi
+          elif [ "$rel_status" = "missing" ]; then
+            if ! gh_retry "gh release create airport-pool" gh release create airport-pool "${FILES[@]}" --title "$TITLE" --notes-file "$NOTES_FILE" --latest=false; then
+              echo "::error::Failed to create Release airport-pool after 3 attempts" >&2
+              exit 1
+            fi
           else
-            echo "::error::Failed to query Release airport-pool: $rel_err" >&2
+            echo "::error::Failed to query Release airport-pool after 3 attempts: $rel_err" >&2
             exit 1
           fi
           rm -f "$NOTES_FILE"

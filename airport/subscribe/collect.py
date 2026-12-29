@@ -69,10 +69,16 @@ def _allocate_port() -> int:
         return int(sock.getsockname()[1])
 
 
+_MAX_TEXT_FILE_BYTES = 16 * 1024 * 1024
+
+
 def _read_text_file(path: str) -> str:
     try:
+        size = os.path.getsize(path)
+        if size > _MAX_TEXT_FILE_BYTES:
+            logger.warning(f"file too large, truncated: {path}, size: {size}")
         with open(path, "rb") as handle:
-            raw = handle.read()
+            raw = handle.read(_MAX_TEXT_FILE_BYTES)
     except OSError as e:
         logger.warning(f"failed to read file {path}: {e}")
         return ""
@@ -351,343 +357,346 @@ def aggregate(args: argparse.Namespace) -> None:
         workflow.cleanup(workspace, ["config.yaml"])
         workflow.cleanup(os.path.join(PATH, "subconverter"), ["generate.ini"])
 
-    subscribes_file = "subscribes.txt"
-    access_token = utils.trim(args.key)
-    username, gist_id = parse_gist_link(args.gist)
+    try:
+        subscribes_file = "subscribes.txt"
+        access_token = utils.trim(args.key)
+        username, gist_id = parse_gist_link(args.gist)
 
-    tasks = assign(
-        bin_name=subconverter_bin,
-        domains_file="domains.txt",
-        overwrite=args.overwrite,
-        pages=args.pages,
-        allow_gmail_alias=args.easygoing,
-        display=display,
-        num_threads=args.num,
-        refresh=args.refresh,
-        skip_captcha=args.skip_captcha,
-        username=username,
-        gist_id=gist_id,
-        access_token=access_token,
-        subscribes_file=subscribes_file,
-        customize_link=args.custom_sites,
-        skip_discover=args.skip_discover,
-        discover_only=args.discover_only,
-        skip_existing_subs=args.skip_existing_subs,
-        shard_index=args.shard_index,
-        shard_count=args.shard_count,
-        retry=args.retry,
-    )
+        tasks = assign(
+            bin_name=subconverter_bin,
+            domains_file="domains.txt",
+            overwrite=args.overwrite,
+            pages=args.pages,
+            allow_gmail_alias=args.easygoing,
+            display=display,
+            num_threads=args.num,
+            refresh=args.refresh,
+            skip_captcha=args.skip_captcha,
+            username=username,
+            gist_id=gist_id,
+            access_token=access_token,
+            subscribes_file=subscribes_file,
+            customize_link=args.custom_sites,
+            skip_discover=args.skip_discover,
+            discover_only=args.discover_only,
+            skip_existing_subs=args.skip_existing_subs,
+            shard_index=args.shard_index,
+            shard_count=args.shard_count,
+            retry=args.retry,
+        )
 
-    if args.discover_only:
-        domains_path = os.path.join(DATA_BASE, "domains.txt")
-        if not args.no_push and gist_id and access_token and os.path.exists(domains_path):
-            content = utils.trim(_read_text_file(domains_path))
-            if content:
-                push_client = push.PushToGist(token=access_token)
-                item = StorageItem(gist_id=gist_id, filename="domains.txt")
-                ok = push_client.push_to(
-                    content="",
-                    item=item,
-                    payload={"files": {"domains.txt": {"content": content, "filename": "domains.txt"}}},
-                    group="discover",
-                )
-                logger.info(f"upload domains.txt to gist: {ok}")
-        sys.exit(0)
+        if args.discover_only:
+            domains_path = os.path.join(DATA_BASE, "domains.txt")
+            if not args.no_push and gist_id and access_token and os.path.exists(domains_path):
+                content = utils.trim(_read_text_file(domains_path))
+                if content:
+                    push_client = push.PushToGist(token=access_token)
+                    item = StorageItem(gist_id=gist_id, filename="domains.txt")
+                    ok = push_client.push_to(
+                        content="",
+                        item=item,
+                        payload={"files": {"domains.txt": {"content": content, "filename": "domains.txt"}}},
+                        group="discover",
+                    )
+                    logger.info(f"upload domains.txt to gist: {ok}")
+            sys.exit(0)
 
-    if not tasks:
-        logger.error("cannot found any valid config, exit")
-        sys.exit(0)
+        if not tasks:
+            logger.error("cannot found any valid config, exit")
+            sys.exit(0)
 
-    # 已有订阅已经做过过期检查，无需再测
-    old_subscriptions = set()
-    for task in tasks:
-        old_subscriptions.update(task.nodes.subscribe_list())
+        # 已有订阅已经做过过期检查，无需再测
+        old_subscriptions = set()
+        for task in tasks:
+            old_subscriptions.update(task.nodes.subscribe_list())
 
-    logger.info(f"start generate subscribes information, tasks: {len(tasks)}")
-    generate_conf = os.path.join(PATH, "subconverter", "generate.ini")
-    if os.path.exists(generate_conf) and os.path.isfile(generate_conf):
-        os.remove(generate_conf)
+        logger.info(f"start generate subscribes information, tasks: {len(tasks)}")
+        generate_conf = os.path.join(PATH, "subconverter", "generate.ini")
+        if os.path.exists(generate_conf) and os.path.isfile(generate_conf):
+            os.remove(generate_conf)
 
-    results = pipeline.execute_tasks(tasks, num_threads=args.threads)
-    proxies = list(itertools.chain.from_iterable([x[1] for x in results if x]))
+        results = pipeline.execute_tasks(tasks, num_threads=args.threads)
+        proxies = list(itertools.chain.from_iterable([x[1] for x in results if x]))
 
-    if len(proxies) == 0:
-        logger.error("exit because cannot fetch any proxy node")
-        sys.exit(0)
+        if len(proxies) == 0:
+            logger.error("exit because cannot fetch any proxy node")
+            sys.exit(0)
 
-    nodes = []
+        nodes = []
 
-    if args.skip:
-        nodes = clash.filter_proxies(proxies).get("proxies", [])
-    else:
-        binpath = os.path.join(workspace, clash_bin)
-        confif_file = "config.yaml"
-        controller_port = _allocate_port()
-        mixed_port = _allocate_port()
-        for _ in range(5):
-            if mixed_port != controller_port:
-                break
-            mixed_port = _allocate_port()
-        if mixed_port == controller_port:
-            mixed_port = controller_port + 1 if controller_port < 65535 else controller_port - 1
-        controller = f"127.0.0.1:{controller_port}"
-        supports_ports = False
-        try:
-            parameters = inspect.signature(clash.generate_config).parameters
-            supports_ports = ("controller" in parameters and "mixed_port" in parameters) or any(
-                item.kind == inspect.Parameter.VAR_KEYWORD for item in parameters.values()
-            )
-        except (TypeError, ValueError):
-            supports_ports = False
-        if supports_ports:
-            proxies = clash.generate_config(
-                workspace,
-                list(proxies),
-                confif_file,
-                controller=controller,
-                mixed_port=mixed_port,
-            )
+        if args.skip:
+            nodes = clash.filter_proxies(proxies).get("proxies", [])
         else:
-            proxies = clash.generate_config(workspace, list(proxies), confif_file)
-            controller = clash.EXTERNAL_CONTROLLER
-
-        # 可执行权限
-        try:
-            utils.chmod(binpath)
-        except Exception as e:
-            logger.error(f"cannot prepare clash binary {binpath}: {e}")
-            cleanup_workspace()
-            sys.exit(1)
-
-        logger.info(f"startup clash now, workspace: {workspace}, config: {confif_file}")
-        try:
-            process = subprocess.Popen(
-                [
-                    binpath,
-                    "-d",
-                    workspace,
-                    "-f",
-                    os.path.join(workspace, confif_file),
-                ],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-        except Exception as e:
-            logger.error(f"cannot start clash process: {e}")
-            cleanup_workspace()
-            sys.exit(1)
-        logger.info(f"clash start success, begin check proxies, num: {len(proxies)}")
-
-        try:
-            host, _, port = controller.partition(":")
-            deadline = time.monotonic() + 15
-            ready = False
-            while time.monotonic() < deadline:
-                if process.poll() is not None:
+            binpath = os.path.join(workspace, clash_bin)
+            confif_file = "config.yaml"
+            controller_port = _allocate_port()
+            mixed_port = _allocate_port()
+            for _ in range(5):
+                if mixed_port != controller_port:
                     break
-                try:
-                    with socket.create_connection((host, int(port)), timeout=0.5):
-                        ready = True
-                        break
-                except (OSError, ValueError):
-                    time.sleep(0.2)
-            if not ready:
-                logger.warning("clash external controller not ready before timeout")
+                mixed_port = _allocate_port()
+            if mixed_port == controller_port:
+                mixed_port = controller_port + 1 if controller_port < 65535 else controller_port - 1
+            controller = f"127.0.0.1:{controller_port}"
+            supports_ports = False
+            try:
+                parameters = inspect.signature(clash.generate_config).parameters
+                supports_ports = ("controller" in parameters and "mixed_port" in parameters) or any(
+                    item.kind == inspect.Parameter.VAR_KEYWORD for item in parameters.values()
+                )
+            except (TypeError, ValueError):
+                supports_ports = False
+            if supports_ports:
+                proxies = clash.generate_config(
+                    workspace,
+                    list(proxies),
+                    confif_file,
+                    controller=controller,
+                    mixed_port=mixed_port,
+                )
+            else:
+                proxies = clash.generate_config(workspace, list(proxies), confif_file)
+                controller = clash.EXTERNAL_CONTROLLER
 
-            params = [
-                [p, controller, 5000, args.url, args.delay, False]
-                for p in proxies
-                if isinstance(p, dict)
+            # 可执行权限
+            try:
+                utils.chmod(binpath)
+            except Exception as e:
+                logger.error(f"cannot prepare clash binary {binpath}: {e}")
+                cleanup_workspace()
+                sys.exit(1)
+
+            logger.info(f"startup clash now, workspace: {workspace}, config: {confif_file}")
+            try:
+                process = subprocess.Popen(
+                    [
+                        binpath,
+                        "-d",
+                        workspace,
+                        "-f",
+                        os.path.join(workspace, confif_file),
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            except Exception as e:
+                logger.error(f"cannot start clash process: {e}")
+                cleanup_workspace()
+                sys.exit(1)
+            logger.info(f"clash start success, begin check proxies, num: {len(proxies)}")
+
+            try:
+                host, _, port = controller.partition(":")
+                deadline = time.monotonic() + 15
+                ready = False
+                while time.monotonic() < deadline:
+                    if process.poll() is not None:
+                        break
+                    try:
+                        with socket.create_connection((host, int(port)), timeout=0.5):
+                            ready = True
+                            break
+                    except (OSError, ValueError):
+                        time.sleep(0.2)
+                if not ready:
+                    logger.warning("clash external controller not ready before timeout")
+
+                params = [
+                    [p, controller, 5000, args.url, args.delay, False]
+                    for p in proxies
+                    if isinstance(p, dict)
+                ]
+
+                masks = utils.multi_thread_run(
+                    func=clash.check,
+                    tasks=params,
+                    num_threads=args.num,
+                    show_progress=display,
+                )
+            finally:
+                try:
+                    process.terminate()
+                    process.wait(timeout=5)
+                except Exception:
+                    try:
+                        process.kill()
+                        process.wait(timeout=3)
+                    except Exception:
+                        logger.error("terminate clash process error")
+
+            nodes = [
+                proxies[i]
+                for i in range(len(proxies))
+                if masks and i < len(masks) and masks[i]
             ]
 
-            masks = utils.multi_thread_run(
-                func=clash.check,
-                tasks=params,
+        if len(nodes) <= 0:
+            logger.error("cannot fetch any proxy")
+            cleanup_workspace()
+            sys.exit(0)
+
+        subscriptions = set()
+        for p in proxies:
+            if not isinstance(p, dict):
+                continue
+            # 移除无用的标记
+            p.pop("liveness", None)
+
+            sub = p.pop("sub", "")
+            if sub:
+                subscriptions.add(sub)
+        for p in nodes:
+            if not isinstance(p, dict):
+                continue
+            p.pop("liveness", None)
+            p.pop("sub", None)
+
+        data = {"proxies": nodes}
+        urls = list(subscriptions)
+        source = "proxies.yaml"
+
+        # 如果文件夹不存在则创建
+        os.makedirs(DATA_BASE, exist_ok=True)
+
+        # 分片模式：导出原始代理与订阅清单，跳过单分片 subconverter 与 Gist 上传
+        if args.dump_raw:
+            extra_subs_path = os.path.join(DATA_BASE, "subscribes-extra.txt")
+            if os.path.exists(extra_subs_path):
+                subscriptions.update(
+                    ln.strip()
+                    for ln in _read_text_file(extra_subs_path).splitlines()
+                    if ln.strip().startswith(("http://", "https://"))
+                )
+            urls = sorted(subscriptions)
+            raw_path = os.path.join(DATA_BASE, "raw-proxies.yaml")
+            with open(raw_path, "w+", encoding="utf8") as f:
+                yaml.add_representer(clash.QuotedStr, clash.quoted_scalar)
+                yaml.dump(data, f, allow_unicode=True)
+            utils.write_file(filename=os.path.join(DATA_BASE, subscribes_file), lines=urls)
+            domains = sorted({pool_helpers.normalize_domain(x) for x in urls if pool_helpers.normalize_domain(x)})
+            utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains)
+            logger.info(f"dump-raw finished: {len(nodes)} proxies, {len(urls)} subscribes -> {DATA_BASE}")
+            cleanup_workspace()
+            return
+
+        supplier = os.path.join(PATH, "subconverter", source)
+        if os.path.exists(supplier) and os.path.isfile(supplier):
+            os.remove(supplier)
+
+        with open(supplier, "w+", encoding="utf8") as f:
+            yaml.add_representer(clash.QuotedStr, clash.quoted_scalar)
+            yaml.dump(data, f, allow_unicode=True)
+
+        if os.path.exists(generate_conf) and os.path.isfile(generate_conf):
+            os.remove(generate_conf)
+
+        targets, records = [], {}
+        for target in args.targets:
+            target = utils.trim(target).lower()
+            convert_name = f'convert_{target.replace("&", "_").replace("=", "_")}'
+
+            filename = subconverter.get_filename(target=target)
+            list_only = False if target == "v2ray" or target == "mixed" or "ss" in target else not args.all
+            targets.append((convert_name, filename, target, list_only, args.ignore_default_filters))
+
+        for t in targets:
+            success = subconverter.generate_conf(generate_conf, t[0], source, t[1], t[2], True, t[3], t[4])
+            if not success:
+                logger.error(f"cannot generate subconverter config file for target: {t[2]}")
+                continue
+
+            if subconverter.convert(binname=subconverter_bin, artifact=t[0]):
+                filepath = os.path.join(DATA_BASE, t[1])
+                source_file = os.path.join(PATH, "subconverter", t[1])
+                if not os.path.exists(source_file):
+                    logger.error(f"converted artifact not found: {source_file}")
+                    continue
+                try:
+                    shutil.move(source_file, filepath)
+                except OSError as e:
+                    logger.error(f"cannot move converted artifact {source_file} -> {filepath}: {e}")
+                    continue
+
+                records[t[1]] = filepath
+
+        if len(records) > 0:
+            os.remove(supplier)
+        else:
+            logger.error(f"all targets convert failed, you can view the temporary file: {supplier}")
+            cleanup_workspace()
+            sys.exit(1)
+
+        logger.info(f"found {len(nodes)} proxies, save it to {list(records.values())}")
+
+        life, traffic = max(0, args.life), max(0, args.flow)
+        if life > 0 or traffic > 0:
+            # 过滤出新的订阅并检查剩余流量和过期时间是否满足要求
+            new_subscriptions = [x for x in urls if x not in old_subscriptions]
+
+            tasks = [[x, 2, traffic, life, 0, False] for x in new_subscriptions]
+            results = utils.multi_thread_run(
+                func=check_status,
+                tasks=tasks,
                 num_threads=args.num,
                 show_progress=display,
             )
-        finally:
-            try:
-                process.terminate()
-                process.wait(timeout=5)
-            except Exception:
-                try:
-                    process.kill()
-                    process.wait(timeout=3)
-                except Exception:
-                    logger.error("terminate clash process error")
 
-        nodes = [
-            proxies[i]
-            for i in range(len(proxies))
-            if masks and i < len(masks) and masks[i]
-        ]
+            total = len(urls)
 
-    if len(nodes) <= 0:
-        logger.error("cannot fetch any proxy")
-        cleanup_workspace()
-        sys.exit(0)
+            # 筛选出为符合要求的订阅
+            urls = [
+                new_subscriptions[i]
+                for i in range(len(new_subscriptions))
+                if results and i < len(results) and _keep_subscription(results[i])
+            ]
+            discard = len(tasks) - len(urls)
 
-    subscriptions = set()
-    for p in proxies:
-        if not isinstance(p, dict):
-            continue
-        # 移除无用的标记
-        p.pop("liveness", None)
+            # 合并新老订阅
+            urls.extend(list(old_subscriptions))
 
-        sub = p.pop("sub", "")
-        if sub:
-            subscriptions.add(sub)
-    for p in nodes:
-        if not isinstance(p, dict):
-            continue
-        p.pop("liveness", None)
-        p.pop("sub", None)
+            logger.info(f"filter subscriptions finished, total: {total}, found: {len(urls)}, discard: {discard}")
 
-    data = {"proxies": nodes}
-    urls = list(subscriptions)
-    source = "proxies.yaml"
-
-    # 如果文件夹不存在则创建
-    os.makedirs(DATA_BASE, exist_ok=True)
-
-    # 分片模式：导出原始代理与订阅清单，跳过单分片 subconverter 与 Gist 上传
-    if args.dump_raw:
-        extra_subs_path = os.path.join(DATA_BASE, "subscribes-extra.txt")
-        if os.path.exists(extra_subs_path):
-            subscriptions.update(
-                ln.strip()
-                for ln in _read_text_file(extra_subs_path).splitlines()
-                if ln.strip().startswith(("http://", "https://"))
-            )
-        urls = sorted(subscriptions)
-        raw_path = os.path.join(DATA_BASE, "raw-proxies.yaml")
-        with open(raw_path, "w+", encoding="utf8") as f:
-            yaml.add_representer(clash.QuotedStr, clash.quoted_scalar)
-            yaml.dump(data, f, allow_unicode=True)
+        urls = sorted(set(urls))
         utils.write_file(filename=os.path.join(DATA_BASE, subscribes_file), lines=urls)
         domains = sorted({pool_helpers.normalize_domain(x) for x in urls if pool_helpers.normalize_domain(x)})
+
+        # 保存实际可使用的网站列表
         utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains)
-        logger.info(f"dump-raw finished: {len(nodes)} proxies, {len(urls)} subscribes -> {DATA_BASE}")
+
+        # 如有必要，上传至 Gist
+        if not args.no_push and gist_id and access_token:
+            files, item = {}, StorageItem(gist_id=gist_id, filename=list(records.keys())[0])
+
+            for k, v in records.items():
+                if os.path.exists(v) and os.path.isfile(v):
+                    lines = utils.trim(_read_text_file(v))
+                    if lines:
+                        files[k] = {"content": lines, "filename": k}
+
+            if urls:
+                files[subscribes_file] = {"content": "\n".join(urls), "filename": subscribes_file}
+
+            domains_path = os.path.join(DATA_BASE, "domains.txt")
+            if os.path.exists(domains_path) and os.path.isfile(domains_path):
+                dom_text = utils.trim(_read_text_file(domains_path))
+                if dom_text:
+                    files["domains.txt"] = {"content": dom_text, "filename": "domains.txt"}
+
+            if files:
+                push_client = push.PushToGist(token=access_token)
+
+                # 上传
+                success = push_client.push_to(content="", item=item, payload={"files": files}, group="collect")
+                if success:
+                    logger.info(f"upload proxies and subscriptions to gist successed")
+                else:
+                    logger.error(f"upload proxies and subscriptions to gist failed")
+
+        # 清理工作空间
         cleanup_workspace()
-        return
 
-    supplier = os.path.join(PATH, "subconverter", source)
-    if os.path.exists(supplier) and os.path.isfile(supplier):
-        os.remove(supplier)
-
-    with open(supplier, "w+", encoding="utf8") as f:
-        yaml.add_representer(clash.QuotedStr, clash.quoted_scalar)
-        yaml.dump(data, f, allow_unicode=True)
-
-    if os.path.exists(generate_conf) and os.path.isfile(generate_conf):
-        os.remove(generate_conf)
-
-    targets, records = [], {}
-    for target in args.targets:
-        target = utils.trim(target).lower()
-        convert_name = f'convert_{target.replace("&", "_").replace("=", "_")}'
-
-        filename = subconverter.get_filename(target=target)
-        list_only = False if target == "v2ray" or target == "mixed" or "ss" in target else not args.all
-        targets.append((convert_name, filename, target, list_only, args.ignore_default_filters))
-
-    for t in targets:
-        success = subconverter.generate_conf(generate_conf, t[0], source, t[1], t[2], True, t[3], t[4])
-        if not success:
-            logger.error(f"cannot generate subconverter config file for target: {t[2]}")
-            continue
-
-        if subconverter.convert(binname=subconverter_bin, artifact=t[0]):
-            filepath = os.path.join(DATA_BASE, t[1])
-            source_file = os.path.join(PATH, "subconverter", t[1])
-            if not os.path.exists(source_file):
-                logger.error(f"converted artifact not found: {source_file}")
-                continue
-            try:
-                shutil.move(source_file, filepath)
-            except OSError as e:
-                logger.error(f"cannot move converted artifact {source_file} -> {filepath}: {e}")
-                continue
-
-            records[t[1]] = filepath
-
-    if len(records) > 0:
-        os.remove(supplier)
-    else:
-        logger.error(f"all targets convert failed, you can view the temporary file: {supplier}")
+    finally:
         cleanup_workspace()
-        sys.exit(1)
-
-    logger.info(f"found {len(nodes)} proxies, save it to {list(records.values())}")
-
-    life, traffic = max(0, args.life), max(0, args.flow)
-    if life > 0 or traffic > 0:
-        # 过滤出新的订阅并检查剩余流量和过期时间是否满足要求
-        new_subscriptions = [x for x in urls if x not in old_subscriptions]
-
-        tasks = [[x, 2, traffic, life, 0, False] for x in new_subscriptions]
-        results = utils.multi_thread_run(
-            func=check_status,
-            tasks=tasks,
-            num_threads=args.num,
-            show_progress=display,
-        )
-
-        total = len(urls)
-
-        # 筛选出为符合要求的订阅
-        urls = [
-            new_subscriptions[i]
-            for i in range(len(new_subscriptions))
-            if results and i < len(results) and _keep_subscription(results[i])
-        ]
-        discard = len(tasks) - len(urls)
-
-        # 合并新老订阅
-        urls.extend(list(old_subscriptions))
-
-        logger.info(f"filter subscriptions finished, total: {total}, found: {len(urls)}, discard: {discard}")
-
-    urls = sorted(set(urls))
-    utils.write_file(filename=os.path.join(DATA_BASE, subscribes_file), lines=urls)
-    domains = sorted({pool_helpers.normalize_domain(x) for x in urls if pool_helpers.normalize_domain(x)})
-
-    # 保存实际可使用的网站列表
-    utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains)
-
-    # 如有必要，上传至 Gist
-    if not args.no_push and gist_id and access_token:
-        files, item = {}, StorageItem(gist_id=gist_id, filename=list(records.keys())[0])
-
-        for k, v in records.items():
-            if os.path.exists(v) and os.path.isfile(v):
-                lines = utils.trim(_read_text_file(v))
-                if lines:
-                    files[k] = {"content": lines, "filename": k}
-
-        if urls:
-            files[subscribes_file] = {"content": "\n".join(urls), "filename": subscribes_file}
-
-        domains_path = os.path.join(DATA_BASE, "domains.txt")
-        if os.path.exists(domains_path) and os.path.isfile(domains_path):
-            dom_text = utils.trim(_read_text_file(domains_path))
-            if dom_text:
-                files["domains.txt"] = {"content": dom_text, "filename": "domains.txt"}
-
-        if files:
-            push_client = push.PushToGist(token=access_token)
-
-            # 上传
-            success = push_client.push_to(content="", item=item, payload={"files": files}, group="collect")
-            if success:
-                logger.info(f"upload proxies and subscriptions to gist successed")
-            else:
-                logger.error(f"upload proxies and subscriptions to gist failed")
-
-    # 清理工作空间
-    cleanup_workspace()
-
 
 class CustomHelpFormatter(argparse.HelpFormatter):
     def _format_action_invocation(self, action: argparse.Action) -> str:

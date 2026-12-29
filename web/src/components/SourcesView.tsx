@@ -56,7 +56,9 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
 
   const filteredPool = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return (poolData?.items || []).filter((it) => !q || it.value.toLowerCase().includes(q) || (it.meta || '').toLowerCase().includes(q))
+    return (poolData?.items || []).filter(
+      (it) => !q || String(it.value ?? '').toLowerCase().includes(q) || String(it.meta ?? '').toLowerCase().includes(q),
+    )
   }, [poolData, query])
 
   const validSources = useMemo(
@@ -67,17 +69,21 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
   const sortedSources = useMemo(() => {
     const q = query.trim().toLowerCase()
     return [...validSources]
-      .filter((s) => (!onlyFailed || !s.ok) && (!q || (s.url || '').toLowerCase().includes(q) || (s.error || '').toLowerCase().includes(q)))
+      .filter((s) => {
+        if (onlyFailed && s.ok) return false
+        if (!q) return true
+        return String(s.url ?? '').toLowerCase().includes(q) || String(s.error ?? '').toLowerCase().includes(q)
+      })
       .sort((a, b) => {
-        if (sortBy === 'elapsed') return (b.elapsed_ms || 0) - (a.elapsed_ms || 0)
+        if (sortBy === 'elapsed') return Number(b.elapsed_ms || 0) - Number(a.elapsed_ms || 0)
         if (sortBy === 'status') return Number(a.ok) - Number(b.ok)
-        return (b.raw_count || 0) - (a.raw_count || 0)
+        return Number(b.raw_count || 0) - Number(a.raw_count || 0)
       })
   }, [validSources, onlyFailed, query, sortBy])
 
-  const maxElapsed = useMemo(() => Math.max(500, ...validSources.map((s) => s.elapsed_ms || 0)), [validSources])
+  const maxElapsed = useMemo(() => Math.max(500, ...validSources.map((s) => Number(s.elapsed_ms) || 0)), [validSources])
   const poolMax = Math.max(1, data.aggregator.domains, data.aggregator.blocked, data.aggregator.subscribes, data.aggregator.validDomains)
-  const unlocked = poolData?.tab === 'subscribes' && poolData.keyProtected === false && Boolean(globalSubKey)
+  const unlocked = poolData?.tab === 'subscribes' && poolData.masked === false && Boolean(globalSubKey)
 
   return (
     <div className="space-y-5 fade-in">
@@ -308,12 +314,16 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
                 {sortedSources.map((s, idx) => {
-                  const latPct = Math.max(4, Math.min(100, Math.round(((s.elapsed_ms || 0) / maxElapsed) * 100)))
-                  const latColor = (s.elapsed_ms || 0) > 8000 ? 'var(--bad)' : (s.elapsed_ms || 0) > 3000 ? 'var(--warn)' : 'var(--ok)'
+                  const urlText = String(s.url ?? '')
+                  const errorText = String(s.error ?? '')
+                  const elapsed = Number(s.elapsed_ms) || 0
+                  const rawCount = Number(s.raw_count)
+                  const latPct = Math.max(4, Math.min(100, Math.round((elapsed / maxElapsed) * 100)))
+                  const latColor = elapsed > 8000 ? 'var(--bad)' : elapsed > 3000 ? 'var(--warn)' : 'var(--ok)'
                   return (
-                    <tr key={`${s.url || ''}-${idx}`} className="hover:bg-[var(--surface-hover)] transition-colors">
-                      <td className="py-2.5 px-4 font-mono max-w-[360px] truncate" title={s.url || ''}>
-                        {s.url || '—'}
+                    <tr key={`${urlText}-${idx}`} className="hover:bg-[var(--surface-hover)] transition-colors">
+                      <td className="py-2.5 px-4 font-mono max-w-[360px] truncate" title={urlText}>
+                        {urlText || '—'}
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">
                         {s.ok ? (
@@ -322,14 +332,16 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
                           </span>
                         ) : (
                           <span className="inline-flex rounded-full bg-[var(--bad-soft)] text-[var(--bad)] px-2 py-0.5 font-medium">
-                            {s.error || `HTTP ${s.status_code || '?'}`}
+                            {errorText || `HTTP ${s.status_code || '?'}`}
                           </span>
                         )}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono tabular-nums font-medium">{(s.raw_count ?? 0).toLocaleString()}</td>
+                      <td className="py-2.5 px-4 text-right font-mono tabular-nums font-medium">
+                        {(Number.isFinite(rawCount) ? rawCount : 0).toLocaleString()}
+                      </td>
                       <td className="py-2.5 px-4">
                         <div className="flex items-center justify-end gap-2">
-                          <span className="font-mono tabular-nums text-[var(--fg-subtle)]">{s.elapsed_ms ?? 0}ms</span>
+                          <span className="font-mono tabular-nums text-[var(--fg-subtle)]">{elapsed}ms</span>
                           <div className="hidden sm:block h-1.5 w-12 rounded-full bg-[var(--surface-muted)] overflow-hidden">
                             <div className="h-full rounded-full" style={{ width: `${latPct}%`, backgroundColor: latColor }} />
                           </div>

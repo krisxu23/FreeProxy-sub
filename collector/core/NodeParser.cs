@@ -47,7 +47,7 @@ public static class NodeParser
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex MarkdownSuffixRegex = new(
-        @"\]\((?:[a-z][a-z0-9+.-]*:)?//",
+        @"\]\((?:[a-z][a-z0-9+.-]*:|//|[a-z0-9][a-z0-9.-]*\.[a-z]{2,})",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private const int MaxContentLength = 24 * 1024 * 1024;
@@ -58,11 +58,12 @@ public static class NodeParser
         var md = MarkdownSuffixRegex.Match(raw);
         if (md.Success) raw = raw[..md.Index];
         if (raw.Length == 0) return raw;
-        var hasQueryOrFrag = raw.Contains('?') || raw.Contains('#');
+        var hasQuery = raw.Contains('?');
+        var hasFrag = raw.Contains('#');
         if (raw[^1] == ']')
         {
             var hasOpen = raw.Contains('[');
-            if (wrapped || (!hasOpen && !hasQueryOrFrag))
+            if (wrapped || (!hasOpen && !hasQuery && !hasFrag))
                 raw = raw[..^1];
         }
         else if (raw[^1] == '}')
@@ -70,8 +71,23 @@ public static class NodeParser
             if (wrapped || (!raw.Contains('{') && !raw.Contains('?')))
                 raw = raw[..^1];
         }
-        if (!hasQueryOrFrag)
-            raw = raw.TrimEnd('.', ',', ';', '\'', '"', ')');
+        if (!hasFrag)
+        {
+            if (hasQuery)
+            {
+                raw = raw.TrimEnd('.', ',', ';');
+                if (raw.Length > 0 && raw[^1] == ')' && (wrapped || !raw.Contains('(')))
+                    raw = raw.TrimEnd(')');
+            }
+            else
+            {
+                raw = raw.TrimEnd('.', ',', ';', '\'', '"', ')');
+            }
+        }
+        else if (raw.Length > 0 && raw[^1] == ')' && (wrapped || !raw.Contains('(')))
+        {
+            raw = raw[..^1];
+        }
         return raw;
     }
 
@@ -124,7 +140,7 @@ public static class NodeParser
             if (line.Length <= 10 || !line.Contains("://", StringComparison.Ordinal)) continue;
             foreach (Match m in InlineUriRegex.Matches(line))
             {
-                var wrapped = m.Index > 0 && line[m.Index - 1] is '[' or '{';
+                var wrapped = m.Index > 0 && line[m.Index - 1] is '[' or '{' or '(';
                 var clean = TrimNodeUri(m.Value, wrapped);
                 if (clean.Length > 12 && IsPlausibleNodeLine(clean)) result.Add(clean);
             }
@@ -841,7 +857,7 @@ public static class NodeParser
                 }
                 var cred = atIdx >= 0 ? SafeUnescape(rest[..atIdx]) : "";
                 var query = hostQIdx >= 0 ? NormalizeQuery(hostAndQuery[(hostQIdx + 1)..]) : "";
-                if (!hostPort.Contains(':')) return null;
+                if (!HasValidHostPort(hostPort)) return null;
                 return $"{proto}|{hostPort.ToLowerInvariant()}|{ShortHash($"{cred}|{query}")}";
             }
 

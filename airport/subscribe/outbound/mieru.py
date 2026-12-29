@@ -20,11 +20,68 @@ MIERU_HANDSHAKE = ("", "HANDSHAKE_STANDARD", "HANDSHAKE_NO_WAIT")
 
 
 def _valid_port_range(text: str) -> bool:
-    match = re.fullmatch(r"([0-9]+)-([0-9]+)(?:-[0-9]+)*", text)
+    match = re.match(r"^\s*([+-]?[0-9]+)-([+-]?[0-9]+)", text)
     if not match:
         return False
     begin, end = int(match.group(1)), int(match.group(2))
     return 1 <= begin <= end <= 65535
+
+
+def _valid_protobuf(data: bytes) -> bool:
+    index = 0
+    size = len(data)
+    while index < size:
+        shift = 0
+        tag = 0
+        while True:
+            if index >= size or shift > 63:
+                return False
+            byte = data[index]
+            index += 1
+            tag |= (byte & 0x7F) << shift
+            if not (byte & 0x80):
+                break
+            shift += 7
+        field_number = tag >> 3
+        wire_type = tag & 7
+        if field_number <= 0:
+            return False
+        if wire_type == 0:
+            shift = 0
+            while True:
+                if index >= size or shift > 63:
+                    return False
+                byte = data[index]
+                index += 1
+                if not (byte & 0x80):
+                    break
+                shift += 7
+        elif wire_type == 1:
+            if index + 8 > size:
+                return False
+            index += 8
+        elif wire_type == 2:
+            shift = 0
+            length = 0
+            while True:
+                if index >= size or shift > 63:
+                    return False
+                byte = data[index]
+                index += 1
+                length |= (byte & 0x7F) << shift
+                if not (byte & 0x80):
+                    break
+                shift += 7
+            if length < 0 or index + length > size:
+                return False
+            index += length
+        elif wire_type == 5:
+            if index + 4 > size:
+                return False
+            index += 4
+        else:
+            return False
+    return True
 
 
 class MieruVerifier(OutboundVerifier):
@@ -67,6 +124,8 @@ class MieruVerifier(OutboundVerifier):
                 if not decoded or len(decoded) > 4096:
                     return False
                 if base64.b64encode(decoded).decode("ascii") != pattern:
+                    return False
+                if not _valid_protobuf(decoded):
                     return False
                 item["traffic-pattern"] = pattern
         if not wrap(item.get("username", "")):

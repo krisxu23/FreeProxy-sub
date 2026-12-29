@@ -9,6 +9,7 @@ interface CommandPaletteProps {
   open: boolean
   data: SummaryData
   linkMode: LinkMode
+  subKey: string
   dark: boolean
   onClose: () => void
   onNavigate: (view: ViewId, subTab?: string) => void
@@ -28,6 +29,7 @@ export function CommandPalette({
   open,
   data,
   linkMode,
+  subKey,
   dark,
   onClose,
   onNavigate,
@@ -46,7 +48,7 @@ export function CommandPalette({
   }, [open])
 
   const copySub = async (label: string, cat: 'all' | 'residential' | 'airport' | 'country', row: RegionRow | null) => {
-    const url = buildSubUrl(cat, row, 'yaml', linkMode)
+    const url = buildSubUrl(cat, row, 'yaml', linkMode, subKey)
     if (!url) {
       toast.error('订阅链接暂不可用，请稍后重试')
       return
@@ -69,15 +71,15 @@ export function CommandPalette({
     const airAll = data.tables.airport.find((r) => r.code === 'ALL') || null
     const quickSubs: CommandItem[] = [
       { id: 'copy-all', group: '一键复制订阅', label: '🚀 全部测活节点总池 (Clash)', meta: `${data.totals.nodes} 节点`, icon: Copy, action: () => copySub('全部节点总池', 'all', null) },
-      ...(resAll && buildSubUrl('residential', resAll, 'yaml', linkMode)
+      ...(resAll && buildSubUrl('residential', resAll, 'yaml', linkMode, subKey)
         ? [{ id: 'copy-res', group: '一键复制订阅', label: '🏠 全部家宽合计 (Clash)', meta: `${data.totals.residential} 节点`, icon: Home, action: () => copySub('全部家宽合计', 'residential', resAll) }]
         : []),
-      ...(airAll && buildSubUrl('airport', airAll, 'yaml', linkMode)
+      ...(airAll && buildSubUrl('airport', airAll, 'yaml', linkMode, subKey)
         ? [{ id: 'copy-air', group: '一键复制订阅', label: '🛫 全部机场合计 (Clash)', meta: `${data.totals.airport} 节点`, icon: Plane, action: () => copySub('全部机场合计', 'airport', airAll) }]
         : []),
     ]
     const resRows: CommandItem[] = data.tables.residential
-      .filter((r) => r.code !== 'ALL' && buildSubUrl('residential', r, 'yaml', linkMode))
+      .filter((r) => r.code !== 'ALL' && buildSubUrl('residential', r, 'yaml', linkMode, subKey))
       .map((r) => ({
         id: `res-${r.code}`,
         group: '家宽地区订阅',
@@ -87,7 +89,7 @@ export function CommandPalette({
         action: () => copySub(`${r.flag} ${r.label} 家宽`, 'residential', r),
       }))
     const ctyRows: CommandItem[] = data.tables.country
-      .filter((r) => buildSubUrl('country', r, 'yaml', linkMode))
+      .filter((r) => buildSubUrl('country', r, 'yaml', linkMode, subKey))
       .map((r) => ({
         id: `cty-${r.code}`,
         group: '全部国家订阅',
@@ -97,7 +99,7 @@ export function CommandPalette({
         action: () => copySub(`${r.flag} ${r.label}`, 'country', r),
       }))
     return [...navs, ...quickSubs, ...resRows, ...ctyRows]
-  }, [data, dark, linkMode])
+  }, [data, dark, linkMode, subKey])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

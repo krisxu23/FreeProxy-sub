@@ -57,6 +57,7 @@ export interface SummaryData {
   }
   sources: SourceHealthItem[]
   sourcesTruncated?: boolean
+  // 是否在部署环境配置了 SUB_KEY（/api/summary 契约，与 /api/pool 的 masked 不同）
   keyProtected: boolean
 }
 
@@ -66,5 +67,6 @@ export interface PoolResponse {
   shown?: number
   truncated?: boolean
   items: Array<{ value: string; meta?: string; masked?: boolean }>
-  keyProtected: boolean
+  // 本次响应中的 subscribes 链接是否被脱敏（/api/pool 契约）
+  masked: boolean
 }

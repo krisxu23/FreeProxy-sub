@@ -416,6 +416,8 @@ def unclosed_ticket(domain: str, headers: dict[str, str], api_prefix: str = "") 
             if _to_int(ticket.get("status", 0), 0) == 0:
                 tid = _to_int(ticket.get("id", -1), -1)
                 timestamp = _to_int(ticket.get("updated_at", -1), -1)
+                if timestamp > 1_000_000_000_000:
+                    timestamp //= 1000
                 subject = str(ticket.get("subject", "") or "")
                 break
 
@@ -493,7 +495,7 @@ def submit_ticket(
     subject = ticket.get("subject", "")
     message = ticket.get("message", "")
     level = ticket.get("level", 1)
-    level = level if level in [1, 2, 3] else 1
+    level = level if not isinstance(level, bool) and level in (1, 2, 3) else 1
 
     if utils.isblank(subject) or utils.isblank(message):
         logger.info(f"[TicketError] skip submit ticket because subject or message is empty, domain: {domain}")
@@ -503,10 +505,15 @@ def submit_ticket(
 
     # check last unclosed ticket
     tid, timestamp, title = unclosed_ticket(domain=domain, headers=headers, api_prefix=api_prefix)
-    if tid > 0 and timestamp > 0:
+    if tid > 0:
+        if timestamp > 1_000_000_000_000:
+            timestamp //= 1000
         # do not submit ticket if there are unclosed tickets in the last three days
-        if time.time() - timestamp < 259200:
-            date = datetime.fromtimestamp(timestamp)
+        if timestamp > 0 and time.time() - timestamp < 259200:
+            try:
+                date = datetime.fromtimestamp(timestamp)
+            except (OSError, OverflowError, ValueError):
+                date = timestamp
             logger.info(
                 f"[TicketInfo] don't submit a ticket because found an unclosed ticket in the last three days, domain: {domain}, tid: {tid}, subject: {title}, time: {date}"
             )
@@ -763,6 +770,7 @@ def flow(
     retry: int = 3,
     cookies: str = "",
     authorization: str = "",
+    detail: dict | None = None,
 ) -> bool:
     domain = domain.strip()
     regex = "(?i)^(https?:\\/\\/)?(www.)?([^\\/]+\\.[^.]*$)"
@@ -807,6 +815,9 @@ def flow(
             payload["coupon_code"] = coupon
         if not payment(payment_url, payload, headers, retry, jsonify):
             return False
+        if detail is not None:
+            detail["paid_pending"] = True
+            detail["trade_no"] = trade_no
         return True
     if reset:
         package = "reset_price"
@@ -921,6 +932,7 @@ def add_traffic_flow(domain: str, job: RenewJob, jsonify: bool = False) -> str:
         }
 
         renew = job.enable
+        reset_detail = {}
         if renew and subscribe.reset_enable and subscribe.used_rate >= 0.8:
             success = flow(
                 domain=domain,
@@ -928,6 +940,7 @@ def add_traffic_flow(domain: str, job: RenewJob, jsonify: bool = False) -> str:
                 reset=True,
                 cookies=cookies,
                 authorization=authorization,
+                detail=reset_detail,
             )
             logger.info("reset {}, domain: {}".format("success" if success else "fail", domain))
         else:
@@ -936,7 +949,12 @@ def add_traffic_flow(domain: str, job: RenewJob, jsonify: bool = False) -> str:
             )
 
         subscribe.renew_enable = subscribe.renew_enable and not utils.isblank(package)
-        if (
+        if reset_detail.get("paid_pending"):
+            # reset flow 已支付遗留待支付订单, 不再创建/支付新续期订单, 避免重复续期/重复扣款
+            logger.info(
+                f"skip renew traffic plan because pending order already paid by reset flow, domain: {domain}, trade_no: {reset_detail.get('trade_no', '')}"
+            )
+        elif (
             renew
             and subscribe.renew_enable
             and (subscribe.expired_days <= 5 or (not subscribe.reset_enable and subscribe.used_rate >= 0.8))

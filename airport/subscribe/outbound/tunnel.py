@@ -10,6 +10,7 @@ from .common import (
     quote_numeric_fields,
     verify_bbr_profile,
     verify_congestion_controller,
+    verify_ech_opts,
     wrap,
 )
 
@@ -40,14 +41,11 @@ class TrustTunnelVerifier(OutboundVerifier):
                 return False
             if item["quic"] is False and "h2" not in values:
                 return False
-        if "ech-opts" in item:
-            ech = item.get("ech-opts")
-            if type(ech) != dict:
+        for field in ("client-fingerprint", "name-cert-verify", "certificate", "private-key"):
+            if field in item and type(item[field]) != str:
                 return False
-            if "enable" in ech and type(ech["enable"]) != bool:
-                return False
-            if "config" in ech and type(ech["config"]) != str:
-                return False
+        if not verify_ech_opts(item):
+            return False
         return True
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:

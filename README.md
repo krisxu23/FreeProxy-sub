@@ -331,6 +331,16 @@ npm run dev
 
 ---
 
+## 本地抓取环境变量
+
+| 环境变量 | 作用 |
+| :--- | :--- |
+| `FREESUB_ALLOW_REMOTE_PROXY` | 设为 `1` 允许使用非回环 HTTP/SOCKS 代理（局域网/远程代理，如 `192.168.x.x:7890`）；默认仅放行 `127.0.0.1`/`::1`/`localhost` |
+| `FRONT_PROXY` | 测活前置代理地址，支持 `socks5://user:pass@host:port`；日志中的凭据会自动脱敏 |
+| `TRACE_ENABLE` | 设为 `true` 输出调试追踪日志 |
+
+---
+
 ## 📄 许可协议（MITNC-1.1）
 
 本项目原创部分采用 **[MIT + No Capture License (`MITNC-1.1`)](./LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.1`，Copyright (c) 2026 Krisxu）：

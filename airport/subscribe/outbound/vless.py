@@ -6,7 +6,7 @@ import base64
 import re
 
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_integer, wrap
+from .common import ensure_bool, ensure_integer, verify_ech_opts, wrap
 from .tls import verify_reality_opts, verify_security_modes
 from .transport import (
     normalize_httpupgrade,
@@ -101,6 +101,20 @@ class VlessVerifier(OutboundVerifier):
                     return False
                 item["flow"] = VLESS_VISION_FLOW
 
+        for field in ("packet-addr", "xudp"):
+            if not ensure_bool(item, field):
+                return False
+        for field in ("packet-encoding", "name-cert-verify", "certificate", "private-key", "client-fingerprint"):
+            if field in item and type(item[field]) != str:
+                return False
+        if "ws-headers" in item:
+            ws_headers = item.get("ws-headers")
+            if type(ws_headers) != dict or not all(
+                isinstance(key, str) and isinstance(value, str) for key, value in ws_headers.items()
+            ):
+                return False
+        if not verify_ech_opts(item):
+            return False
         if not verify_ws_opts(item, network):
             return False
         if not verify_grpc_opts(item, network):

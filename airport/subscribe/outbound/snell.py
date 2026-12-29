@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import utils
 from .base import OutboundVerifier, VerifyContext
-from .common import wrap
+from .common import ensure_bool, verify_ech_opts, wrap
 
 SNELL_OBFS_MODES = ("", "http", "tls", "shadow-tls", "restls", "jls")
 CLASH_SNELL_OBFS_MODES = ("", "http", "tls")
@@ -70,6 +70,10 @@ class SnellVerifier(OutboundVerifier):
         if version < 3:
             item.pop("udp", None)
 
+        if not ensure_bool(item, "reuse"):
+            return False
+        if "client-fingerprint" in item and type(item.get("client-fingerprint")) != str:
+            return False
         if "mode" in item:
             mode_v6 = wrap(item.get("mode", ""))
             if version != 6:
@@ -120,15 +124,26 @@ class SnellVerifier(OutboundVerifier):
         for key in ("skip-cert-verify", "force-tls12"):
             if key in obfs_opts and type(obfs_opts[key]) != bool:
                 return False
-        for key in ("fingerprint", "sni", "servername", "certificate", "private-key", "restls-script"):
+        for key in (
+            "fingerprint",
+            "sni",
+            "servername",
+            "certificate",
+            "private-key",
+            "restls-script",
+            "name-cert-verify",
+            "client-fingerprint",
+        ):
             if key in obfs_opts:
                 value = obfs_opts.get(key)
                 if not isinstance(value, str) or not value.strip():
                     return False
                 obfs_opts[key] = value.strip()
+        if not verify_ech_opts(obfs_opts):
+            return False
 
         if mode == "shadow-tls":
-            if "host" in obfs_opts and not _non_empty_str(obfs_opts, "host"):
+            if not _non_empty_str(obfs_opts, "host"):
                 return False
             if not _non_empty_str(obfs_opts, "password"):
                 return False

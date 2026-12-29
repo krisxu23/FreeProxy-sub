@@ -103,14 +103,6 @@ class SudokuVerifier(OutboundVerifier):
                 return int(text)
             return None
 
-        for field in ("padding-min", "padding-max"):
-            if field in item:
-                value = _int_value(item[field])
-                if value is None or value < 0 or value > 100:
-                    return False
-                item[field] = value
-        if "padding-min" in item and "padding-max" in item and item["padding-min"] > item["padding-max"]:
-            return False
         if "padding-rate" in item:
             value = item.get("padding-rate")
             if isinstance(value, bool):
@@ -192,15 +184,24 @@ class SudokuVerifier(OutboundVerifier):
             table = item.get("custom-table")
             if not isinstance(table, str):
                 return False
-            if table.strip():
-                item["custom-table"] = table.strip()
+            table = table.strip()
+            if table:
+                if not re.fullmatch(r"[xpv]{4,}", table):
+                    return False
+                item["custom-table"] = table
             else:
                 item.pop("custom-table", None)
         if "custom-tables" in item:
             tables = item.get("custom-tables")
             if not isinstance(tables, list) or not all(isinstance(part, str) and part.strip() for part in tables):
                 return False
-            item["custom-tables"] = [part.strip() for part in tables]
+            normalized_tables = []
+            for part in tables:
+                part = part.strip()
+                if not re.fullmatch(r"[xpv]{4,}", part):
+                    return False
+                normalized_tables.append(part)
+            item["custom-tables"] = normalized_tables
         if "httpmask" in item:
             httpmask = item.get("httpmask")
             if type(httpmask) != dict:
@@ -215,45 +216,51 @@ class SudokuVerifier(OutboundVerifier):
                     return False
                 host = host.strip()
                 if host:
+                    if "/" in host:
+                        return False
                     httpmask["host"] = host
                 else:
                     httpmask.pop("host", None)
-            if "mode" in httpmask:
-                if httpmask.get("mode") is None:
-                    httpmask.pop("mode", None)
-                else:
-                    mode = wrap(httpmask.get("mode", "")).lower()
-                    if mode not in HTTPMASK_MODES:
-                        return False
-                    if is_v2 and mode:
-                        return False
-                    if mode:
-                        httpmask["mode"] = mode
-                    else:
+            disabled = httpmask.get("disable") is True
+            if not disabled:
+                if "mode" in httpmask:
+                    if httpmask.get("mode") is None:
                         httpmask.pop("mode", None)
-            if "path-root" in httpmask:
-                root = httpmask.get("path-root")
-                if not isinstance(root, str):
-                    return False
-                if not root.strip():
-                    httpmask.pop("path-root", None)
-                else:
-                    normalized = _valid_path_root(root)
-                    if normalized is None:
+                    else:
+                        mode = wrap(httpmask.get("mode", "")).lower()
+                        if mode not in HTTPMASK_MODES:
+                            return False
+                        if is_v2 and mode:
+                            return False
+                        if mode:
+                            httpmask["mode"] = mode
+                        else:
+                            httpmask.pop("mode", None)
+                if "path-root" in httpmask:
+                    root = httpmask.get("path-root")
+                    if not isinstance(root, str):
                         return False
-                    if is_v2:
+                    if not root.strip():
+                        httpmask.pop("path-root", None)
+                    else:
+                        normalized = _valid_path_root(root)
+                        if normalized is None:
+                            return False
+                        if is_v2:
+                            return False
+                        httpmask["path-root"] = normalized
+                if "multiplex" in httpmask:
+                    multiplex = wrap(httpmask.get("multiplex", "")).lower()
+                    if multiplex not in SUDOKU_MULTIPLEX:
                         return False
-                    httpmask["path-root"] = normalized
-            if "multiplex" in httpmask:
-                multiplex = wrap(httpmask.get("multiplex", "")).lower()
-                if multiplex not in SUDOKU_MULTIPLEX:
-                    return False
-                if is_v2 and multiplex:
-                    return False
-                if multiplex:
-                    httpmask["multiplex"] = multiplex
-                else:
-                    httpmask.pop("multiplex", None)
+                    if is_v2 and multiplex:
+                        return False
+                    if multiplex:
+                        httpmask["multiplex"] = multiplex
+                    else:
+                        httpmask.pop("multiplex", None)
+            if is_v2 and item.get("udp-mode") == "force" and httpmask.get("tls") is not True:
+                return False
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:

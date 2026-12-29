@@ -147,8 +147,11 @@ def verify_shadow_tls_opts(item: dict[str, object], field: str = "shadow-tls-opt
     if field not in item:
         return True
     opts = item.get(field)
-    if type(opts) != dict or not opts:
+    if type(opts) != dict:
         return False
+    if not opts:
+        item.pop(field, None)
+        return True
     if not _verify_optional_str_field(opts, "password", required=True):
         return False
     if "host" in opts and not _verify_optional_str_field(opts, "host"):
@@ -176,8 +179,11 @@ def verify_restls_opts(item: dict[str, object], field: str = "restls-opts") -> b
     if field not in item:
         return True
     opts = item.get(field)
-    if type(opts) != dict or not opts:
+    if type(opts) != dict:
         return False
+    if not opts:
+        item.pop(field, None)
+        return True
     if not _verify_optional_str_field(opts, "password", required=True):
         return False
     for key in ("host", "version-hint", "restls-script"):
@@ -200,6 +206,28 @@ def verify_jls_opts(item: dict[str, object], field: str = "jls-opts") -> bool:
     return _verify_opt_extra_fields(opts)
 
 
+def verify_tlsmirror_opts(item: dict[str, object], field: str = "tlsmirror-opts") -> bool:
+    if field not in item:
+        return True
+    opts = item.get(field)
+    if type(opts) != dict:
+        return False
+    if not opts:
+        item.pop(field, None)
+        return True
+    for key in ("primary-key", "primary-key-id"):
+        if key in opts and type(opts[key]) != str:
+            return False
+    return True
+
+
+def verify_tls_string_fields(item: dict[str, object], fields: tuple[str, ...]) -> bool:
+    for field in fields:
+        if field in item and type(item[field]) != str:
+            return False
+    return True
+
+
 def verify_security_modes(item: dict[str, object], require_tls: bool = False) -> bool:
     if not verify_shadow_tls_opts(item):
         return False
@@ -207,7 +235,13 @@ def verify_security_modes(item: dict[str, object], require_tls: bool = False) ->
         return False
     if not verify_jls_opts(item):
         return False
-    active = sum(1 for field in ("reality-opts", "shadow-tls-opts", "restls-opts", "jls-opts") if field in item)
+    if not verify_tlsmirror_opts(item):
+        return False
+    active = sum(
+        1
+        for field in ("reality-opts", "shadow-tls-opts", "restls-opts", "jls-opts", "tlsmirror-opts")
+        if field in item
+    )
     if active > 1:
         return False
     if require_tls and active and item.get("tls") is not True:

@@ -7,7 +7,7 @@ import re
 
 import utils
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_bool, ensure_integer
+from .common import ensure_bool, ensure_integer, verify_ech_opts
 
 COMMON_SS_SUPPORTED_CIPHERS = [
     "aes-128-gcm",
@@ -114,7 +114,17 @@ def _verify_plugin_common(opts: dict[str, object]) -> bool:
         if type(alpn) != list or not all(isinstance(part, str) and part.strip() for part in alpn):
             return False
         opts["alpn"] = [part.strip() for part in alpn]
-    for key in ("fingerprint", "sni", "servername", "certificate", "private-key", "restls-script", "crypt"):
+    for key in (
+        "fingerprint",
+        "sni",
+        "servername",
+        "certificate",
+        "private-key",
+        "restls-script",
+        "crypt",
+        "name-cert-verify",
+        "client-fingerprint",
+    ):
         if key in opts:
             value = opts.get(key)
             if not isinstance(value, str) or not value.strip():
@@ -127,14 +137,8 @@ def _verify_plugin_common(opts: dict[str, object]) -> bool:
         for key, value in headers.items():
             if not isinstance(key, str) or not isinstance(value, str):
                 return False
-    if "ech-opts" in opts:
-        ech = opts.get("ech-opts")
-        if type(ech) != dict:
-            return False
-        if "enable" in ech and type(ech["enable"]) != bool:
-            return False
-        if "config" in ech and type(ech["config"]) != str:
-            return False
+    if not verify_ech_opts(opts):
+        return False
     return True
 
 
@@ -150,6 +154,10 @@ class ShadowsocksVerifier(OutboundVerifier):
             if not verify_ss_2022_password(item["cipher"], str(item.get("password", ""))):
                 return False
         if not ensure_bool(item, "udp-over-tcp"):
+            return False
+        if "client-fingerprint" in item and type(item.get("client-fingerprint")) != str:
+            return False
+        if not verify_ech_opts(item):
             return False
         if "udp-over-tcp-version" in item:
             if not ensure_integer(item, "udp-over-tcp-version"):
@@ -192,7 +200,7 @@ class ShadowsocksVerifier(OutboundVerifier):
         if plugin == "restls":
             return all(_require_str(k) for k in ("host", "password", "version-hint"))
         if plugin == "shadow-tls":
-            if "host" in plugin_opts and not _require_str("host"):
+            if not _require_str("host"):
                 return False
             if not _require_str("password"):
                 return False
@@ -216,12 +224,35 @@ class ShadowsocksVerifier(OutboundVerifier):
         if plugin == "kcptun":
             if not _require_str("key"):
                 return False
-            for key in ("mtu", "tti", "uplink-capacity", "downlink-capacity", "write-buffer", "read-buffer", "seed"):
+            for key in ("crypt", "mode"):
+                if key in plugin_opts and not _require_str(key):
+                    return False
+            for key in (
+                "conn",
+                "autoexpire",
+                "scavengettl",
+                "ratelimit",
+                "sndwnd",
+                "rcvwnd",
+                "datashard",
+                "parityshard",
+                "dscp",
+                "interval",
+                "resend",
+                "nc",
+                "sockbuf",
+                "smuxver",
+                "smuxbuf",
+                "framesize",
+                "streambuf",
+                "keepalive",
+            ):
                 if key in plugin_opts:
                     if not ensure_integer(plugin_opts, key) or plugin_opts[key] < 0:
                         return False
-            if "congestion" in plugin_opts and not _require_str("congestion"):
-                return False
+            for key in ("nocomp", "acknodelay", "nodelay"):
+                if key in plugin_opts and type(plugin_opts[key]) != bool:
+                    return False
             return True
         if plugin == "obfs":
             if mode not in ("tls", "http"):

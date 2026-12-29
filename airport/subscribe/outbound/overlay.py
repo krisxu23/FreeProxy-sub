@@ -6,8 +6,32 @@ import os
 import re
 
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_bool, ensure_integer, wrap
+from .common import ensure_bool, ensure_integer, ensure_str, wrap
 from .vpn import _verify_ip_stack
+
+
+def _is_safe_relative_path(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    if not text or os.path.isabs(text):
+        return False
+    if "\\" in text or ":" in text or text.startswith("/"):
+        return False
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        return False
+    parts = [part for part in text.split("/") if part not in ("", ".")]
+    return bool(parts) and all(part != ".." for part in parts)
+
+
+def _verify_str_list(item: dict[str, object], field: str) -> bool:
+    if field not in item:
+        return True
+    values = item.get(field)
+    if not isinstance(values, list) or not all(isinstance(part, str) and part.strip() for part in values):
+        return False
+    item[field] = [part.strip() for part in values]
+    return True
 
 
 class EasyTierVerifier(OutboundVerifier):
@@ -17,8 +41,45 @@ class EasyTierVerifier(OutboundVerifier):
     require_port = False
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
-        if "network-name" in item and not isinstance(item.get("network-name"), str):
+        for field in (
+            "network-name",
+            "network-secret",
+            "hostname",
+            "ipv4",
+            "instance-name",
+            "state-dir",
+            "encryption-algorithm",
+            "tld-dns-zone",
+            "local-private-key",
+            "local-public-key",
+        ):
+            if not ensure_str(item, field):
+                return False
+        if "state-dir" in item and not _is_safe_relative_path(item.get("state-dir")):
             return False
+        for field in (
+            "dhcp",
+            "no-listener",
+            "accept-dns",
+            "enable-exit-node",
+            "enable-encryption",
+            "private-mode",
+            "latency-first",
+            "disable-p2p",
+            "enable-kcp-proxy",
+            "disable-kcp-input",
+            "enable-quic-proxy",
+            "disable-quic-input",
+            "secure-mode",
+        ):
+            if not ensure_bool(item, field):
+                return False
+        if "mtu" in item:
+            if not ensure_integer(item, "mtu") or not 0 <= item["mtu"] <= 65535:
+                return False
+        for field in ("mapped-listeners", "exit-nodes", "proxy-networks"):
+            if not _verify_str_list(item, field):
+                return False
         peers = item.get("peers")
         listeners = item.get("listeners")
         if peers is not None:
@@ -31,7 +92,7 @@ class EasyTierVerifier(OutboundVerifier):
             ):
                 return False
             item["listeners"] = [listener.strip() for listener in listeners]
-        return bool(peers or listeners)
+        return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:
         return None
@@ -47,10 +108,18 @@ class TailscaleVerifier(OutboundVerifier):
     require_port = False
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
+        for field in ("hostname", "auth-key", "control-url", "state-dir", "exit-node"):
+            if not ensure_str(item, field):
+                return False
+        if "state-dir" in item and not _is_safe_relative_path(item.get("state-dir")):
+            return False
+        for field in ("ephemeral", "accept-routes", "exit-node-allow-lan-access"):
+            if not ensure_bool(item, field):
+                return False
         if "advertise-tags" in item:
             tags = item.get("advertise-tags")
             if not isinstance(tags, list) or not all(
-                isinstance(tag, str) and re.fullmatch(r"tag:[A-Za-z0-9][A-Za-z0-9-]*", tag.strip())
+                isinstance(tag, str) and re.fullmatch(r"tag:[A-Za-z][A-Za-z0-9-]*", tag.strip())
                 for tag in tags
             ):
                 return False
@@ -74,18 +143,29 @@ class ZeroTierVerifier(OutboundVerifier):
         network = item.get("network")
         if not isinstance(network, str) or not re.fullmatch(r"[0-9a-fA-F]{16}", network):
             return False
+        if network.strip() == "0" * 16:
+            return False
         item["network"] = network.lower()
         if "identity-secret" in item:
             secret = item.get("identity-secret")
-            if not isinstance(secret, str) or not re.fullmatch(r"[0-9a-fA-F]{128}", secret.strip()):
+            if not isinstance(secret, str):
+                return False
+            parts = secret.strip().split(":")
+            if (
+                len(parts) != 4
+                or not re.fullmatch(r"[0-9a-fA-F]{10}", parts[0])
+                or parts[1] != "0"
+                or not re.fullmatch(r"[0-9a-fA-F]{128}", parts[2])
+                or not re.fullmatch(r"[0-9a-fA-F]{128}", parts[3])
+            ):
                 return False
             item["identity-secret"] = secret.strip()
         if "mtu" in item:
-            if not ensure_integer(item, "mtu") or (item["mtu"] != 0 and not 1280 <= item["mtu"] <= 65535):
+            if not ensure_integer(item, "mtu") or (item["mtu"] != 0 and not 1280 <= item["mtu"] <= 10000):
                 return False
         if "physical-mtu" in item:
             if not ensure_integer(item, "physical-mtu") or (
-                item["physical-mtu"] != 0 and not 576 <= item["physical-mtu"] <= 65535
+                item["physical-mtu"] != 0 and not 510 <= item["physical-mtu"] <= 10324
             ):
                 return False
         if "planet" in item:
@@ -94,6 +174,8 @@ class ZeroTierVerifier(OutboundVerifier):
                 return False
             planet = planet.strip()
             if planet:
+                if not _is_safe_relative_path(planet):
+                    return False
                 if not os.path.isfile(planet) or os.path.getsize(planet) <= 0:
                     return False
                 item["planet"] = planet
@@ -104,6 +186,7 @@ class ZeroTierVerifier(OutboundVerifier):
             if not isinstance(orbit, list):
                 return False
             normalized = []
+            seen_worlds = set()
             for entry in orbit:
                 if type(entry) != dict:
                     return False
@@ -111,8 +194,16 @@ class ZeroTierVerifier(OutboundVerifier):
                 seed = entry.get("seed")
                 if not isinstance(world, str) or not re.fullmatch(r"[0-9a-fA-F]{16}", world.strip()):
                     return False
+                if world.strip() == "0" * 16:
+                    return False
                 if not isinstance(seed, str) or not re.fullmatch(r"[0-9a-fA-F]{10}", seed.strip()):
                     return False
+                if seed.strip() == "0" * 10:
+                    return False
+                world_key = world.strip().lower()
+                if world_key in seen_worlds:
+                    return False
+                seen_worlds.add(world_key)
                 normalized.append({"world": world.strip(), "seed": seed.strip()})
             item["orbit"] = normalized
         if "tcp-fallback-mode" in item:
@@ -123,19 +214,34 @@ class ZeroTierVerifier(OutboundVerifier):
                 item["tcp-fallback-mode"] = mode
             else:
                 item.pop("tcp-fallback-mode", None)
+        if "tcp-fallback-relay" in item:
+            relay = item.get("tcp-fallback-relay")
+            if not isinstance(relay, str):
+                return False
+            relay = relay.strip()
+            if relay:
+                match = re.fullmatch(r"(\[[0-9a-fA-F:]+\]|[^:\s]+):([0-9]+)", relay)
+                if not match or not 1 <= int(match.group(2)) <= 65535:
+                    return False
+                item["tcp-fallback-relay"] = relay
+            else:
+                item.pop("tcp-fallback-relay", None)
         if "remote-trace-target" in item:
             target = item.get("remote-trace-target")
             if not isinstance(target, str):
                 return False
             target = target.strip()
             if target:
-                if not re.fullmatch(r"[0-9]{10}", target):
+                if not re.fullmatch(r"[0-9a-fA-F]{10}", target) or target == "0" * 10:
                     return False
                 item["remote-trace-target"] = target
             else:
                 item.pop("remote-trace-target", None)
         if "remote-trace-level" in item:
-            if not ensure_integer(item, "remote-trace-level") or not 0 <= item["remote-trace-level"] <= 4:
+            if not ensure_integer(item, "remote-trace-level") or not 0 <= item["remote-trace-level"] <= 30:
+                return False
+        if "state-dir" in item:
+            if not _is_safe_relative_path(item.get("state-dir")):
                 return False
         if not _verify_ip_stack(item):
             return False
@@ -147,10 +253,14 @@ class ZeroTierVerifier(OutboundVerifier):
             if not isinstance(dns, list) or not all(isinstance(part, str) and part.strip() for part in dns):
                 return False
             item["dns"] = [part.strip() for part in dns]
-        for field in ("primary-port", "secondary-port"):
-            if field in item:
-                if not ensure_integer(item, field) or not 0 <= item[field] <= 65535:
-                    return False
+        if "primary-port" in item:
+            if not ensure_integer(item, "primary-port") or not 0 <= item["primary-port"] <= 65535:
+                return False
+        if "secondary-port" in item:
+            if not ensure_integer(item, "secondary-port") or not -1 <= item["secondary-port"] <= 65535:
+                return False
+        if item.get("primary-port", 0) != 0 and item.get("primary-port") == item.get("secondary-port"):
+            return False
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:

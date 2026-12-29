@@ -9,6 +9,7 @@ interface SubscriptionsViewProps {
   data: SummaryData
   initialTab?: 'all' | 'residential' | 'airport' | 'country'
   linkMode: LinkMode
+  subKey: string
   onLinkModeChange: (mode: LinkMode) => void
   onOpenQr: (title: string, url: string) => void
   onOpenPreview: (title: string, yamlPath: string) => void
@@ -25,6 +26,7 @@ export function SubscriptionsView({
   data,
   initialTab = 'residential',
   linkMode,
+  subKey,
   onLinkModeChange,
   onOpenQr,
   onOpenPreview,
@@ -91,7 +93,7 @@ export function SubscriptionsView({
   )
 
   const copyRow = async (item: (typeof rows)[number], key: string) => {
-    const url = buildSubUrl(item.category, item.row, format, linkMode)
+    const url = buildSubUrl(item.category, item.row, format, linkMode, subKey)
     if (!url) {
       toast.error('订阅链接暂不可用，请稍后重试')
       return
@@ -190,7 +192,7 @@ export function SubscriptionsView({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {rows.map((item) => {
             const key = `${item.category}-${item.row?.code || 'ALL'}`
-            const url = buildSubUrl(item.category, item.row, format, linkMode)
+            const url = buildSubUrl(item.category, item.row, format, linkMode, subKey)
             const isCopied = copiedId === key
             return (
               <div key={key} className="hero-surface p-5 flex flex-col justify-between gap-4">
@@ -252,7 +254,7 @@ export function SubscriptionsView({
             ) : (
               rows.map((item) => {
                 const key = `m-${item.category}-${item.row?.code || 'ALL'}-${item.title}`
-                const url = buildSubUrl(item.category, item.row, format, linkMode)
+                const url = buildSubUrl(item.category, item.row, format, linkMode, subKey)
                 const isCopied = copiedId === key
                 return (
                   <div
@@ -328,7 +330,7 @@ export function SubscriptionsView({
                 ) : (
                   rows.map((item) => {
                     const key = `${item.category}-${item.row?.code || 'ALL'}-${item.title}`
-                    const url = buildSubUrl(item.category, item.row, format, linkMode)
+                    const url = buildSubUrl(item.category, item.row, format, linkMode, subKey)
                     const isCopied = copiedId === key
                     const pct = Math.max(4, Math.min(100, Math.round((item.count / maxCount) * 100)))
                     return (

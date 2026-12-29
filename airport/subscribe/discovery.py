@@ -319,6 +319,7 @@ def probe_direct_sub_url(url: str) -> bool:
         headers={"User-Agent": f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"},
     )
     try:
+        deadline = time.monotonic() + 12
         with utils.safe_urlopen(req, timeout=12, context=utils.CTX) as resp:
             if resp.status != 200:
                 return False
@@ -336,12 +337,16 @@ def probe_direct_sub_url(url: str) -> bool:
                     return False
             from crawl.helpers import decompress_limited, read_response_limited
 
-            body = read_response_limited(resp, 2 * 1024 * 1024)
+            body = read_response_limited(resp, 2 * 1024 * 1024, deadline=deadline)
             encoding = resp.headers.get("content-encoding") or ""
             decoded, status = decompress_limited(body, encoding, 4 * 1024 * 1024)
             if status == "invalid":
-                return False
-            if status == "plain":
+                from crawl.helpers import _looks_like_subscription
+
+                if _looks_like_subscription(body) != "yes":
+                    return False
+                decoded = body
+            elif status == "plain":
                 decoded = body
             return pool_helpers.is_subscription_body(decoded, "")
     except Exception:
@@ -572,7 +577,7 @@ class TelegramSource(AirportSource):
         available = max(1, (cursor - 1) // 20 + 1)
         page_num = min(page_num, available + 1)
         before_values = [cursor - 20 * i for i in range(page_num - 1)]
-        before_values = [value for value in before_values if value > 0]
+        before_values = [value for value in before_values if value > 1]
         logger.info(f"[TelegramCrawl] starting crawl from telegram, channel: {self.channel}, pages: {len(before_values) + 1}")
         return [url] + [f"{url}?before={value}" for value in before_values]
 
@@ -742,12 +747,13 @@ class BackendResolver:
                 from crawl.helpers import decompress_limited, read_response_limited
 
                 request = urllib.request.Request(url=url, headers=utils.DEFAULT_HTTP_HEADERS, method="GET")
+                deadline = time.monotonic() + 6
                 with utils.safe_urlopen(request, timeout=6, context=utils.CTX) as response:
                     word = "" if not suffix else (suffix if suffix.startswith("/") else "/" + suffix)
                     if word and not utils.trim(response.geturl()).endswith(word):
                         return True, ""
 
-                    raw = read_response_limited(response, 2 * 1024 * 1024)
+                    raw = read_response_limited(response, 2 * 1024 * 1024, deadline=deadline)
                     encoding = response.getheader("Content-Encoding") or ""
                     decoded, status = decompress_limited(raw, encoding, 2 * 1024 * 1024)
                     if status == "invalid":
@@ -767,7 +773,7 @@ class BackendResolver:
             except urllib.error.URLError as exc:
                 reason = exc.reason if exc.reason is not None else exc
                 text = str(reason)
-                if isinstance(reason, socket.gaierror) or "DNS resolution failed" in text or "SSRF blocked" in text or "unsafe" in text.lower():
+                if isinstance(reason, socket.gaierror) or "DNS resolution failed" in text or "SSRF blocked" in text:
                     return False, ""
             except Exception:
                 pass
@@ -827,7 +833,9 @@ class BackendResolver:
 
 
 class DomainValidator:
-    def validate(self, url: str, allow_gmail_alias: bool = False, skip_captcha: bool = False) -> tuple[bool, str]:
+    def validate(
+        self, url: str, allow_gmail_alias: bool = False, skip_captcha: bool = False, api_prefix: str = ""
+    ) -> tuple[bool, str]:
         try:
             if not url:
                 return False, ""
@@ -845,7 +853,7 @@ class DomainValidator:
             if not allowed and reason != "dns_error":
                 return False, ""
 
-            requirement = AirPort.get_register_require(domain=url, default=False)
+            requirement = AirPort.get_register_require(domain=url, default=False, api_prefix=api_prefix)
             whitelist = airport._normalize_whitelist(requirement.whitelist)
             blocked = (
                 requirement.invite
@@ -989,7 +997,10 @@ class AirportCollector:
             if record.source:
                 current.source = record.source
         records = list(merged.values())
-        tasks = [[record.domain, self.options.allow_gmail_alias, self.options.skip_captcha] for record in records]
+        tasks = [
+            [record.domain, self.options.allow_gmail_alias, self.options.skip_captcha, record.api_prefix]
+            for record in records
+        ]
         results = utils.multi_thread_run(
             func=self.validator.validate,
             tasks=tasks,
@@ -1003,7 +1014,7 @@ class AirportCollector:
             accepted, api_prefix = result or (False, "")
             if not accepted:
                 continue
-            record.api_prefix = api_prefix or ""
+            record.api_prefix = api_prefix or record.api_prefix
             available[record.domain] = record
 
         logger.info(f"[AirPortCollector] finished collect airport, availables: {len(available)}")

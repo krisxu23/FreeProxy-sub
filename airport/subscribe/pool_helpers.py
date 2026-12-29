@@ -18,8 +18,8 @@ from logger import logger
 
 DEFAULT_BLOCK_TTL_DAYS = 14
 DEFAULT_MAX_DECODE_BYTES = 16 * 1024 * 1024
-_NODE_SCHEME_RE = re.compile(r"(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|tuic|anytls)://[^\s<\"']+", re.I)
-_CLASH_PROXIES_RE = re.compile(r"^[ \t]*proxies[ \t]*:", re.M)
+_NODE_SCHEME_RE = re.compile(r"(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|hysteria|tuic|anytls|socks5)://[^\s<\"']+", re.I)
+_CLASH_PROXIES_RE = re.compile(r"^\ufeff?[ \t]*proxies[ \t]*:", re.M)
 _EMPTY_PROXIES_RE = re.compile(r"proxies\s*:\s*\[\s*\]", re.I)
 NOTICE_STUB_RE = re.compile(
     r"(?:旧服务器[^\n]{0,100}停运|停止运营|公告[：:]|请及时联系|已迁移|官网地址|联系[：:]?\s*\+?v|"
@@ -31,6 +31,12 @@ NOTICE_STUB_RE = re.compile(
 
 class _DecodeTooLarge(Exception):
     pass
+
+
+class _DecodePartial(Exception):
+    def __init__(self, data: bytes):
+        super().__init__("partial compressed stream")
+        self.partial = data
 
 
 def _decompress_zlib_limited(data: bytes, wbits: int, max_output: int) -> bytes:
@@ -45,7 +51,7 @@ def _decompress_zlib_limited(data: bytes, wbits: int, max_output: int) -> bytes:
             chunk = decompressor.decompress(remaining, limit)
         except zlib.error:
             if out:
-                return bytes(out[:max_output])
+                raise _DecodePartial(bytes(out[:max_output]))
             raise
         out.extend(chunk)
         if len(out) > max_output or decompressor.unconsumed_tail:
@@ -54,11 +60,15 @@ def _decompress_zlib_limited(data: bytes, wbits: int, max_output: int) -> bytes:
             tail = decompressor.flush(max_output + 1 - len(out))
         except zlib.error:
             if out:
-                return bytes(out[:max_output])
+                raise _DecodePartial(bytes(out[:max_output]))
             tail = b""
         out.extend(tail)
         if len(out) > max_output:
             raise _DecodeTooLarge
+        if not decompressor.eof:
+            if out:
+                raise _DecodePartial(bytes(out[:max_output]))
+            raise zlib.error("truncated compressed stream")
         if wbits != 16 + zlib.MAX_WBITS:
             break
         unused = decompressor.unused_data
@@ -150,6 +160,11 @@ def decode_response_ex(
             raw = decompressed
     except _DecodeTooLarge:
         return "", "too_large"
+    except _DecodePartial as e:
+        fallback = e.partial.decode("utf-8", errors="ignore")
+        if _looks_like_subscription_or_html(fallback):
+            return fallback, "partial"
+        return "", "decode_error"
     except Exception:
         fallback = raw.decode("utf-8", errors="ignore")
         if _looks_like_subscription_or_html(fallback):
@@ -190,25 +205,139 @@ def _yaml_scalar(value: str) -> str:
     return re.split(r"\s+#", value, maxsplit=1)[0].strip()
 
 
-def _extract_flow_proxy_names(text: str) -> list[str]:
-    try:
-        data = yaml.safe_load(text)
-    except Exception:
-        data = None
-    if isinstance(data, list):
-        names = []
-        for item in data:
-            if isinstance(item, dict) and item.get("name") is not None:
-                names.append(str(item.get("name")))
-        return names
-    if isinstance(data, dict) and data.get("name") is not None:
-        return [str(data.get("name"))]
-    names = []
-    for match in re.finditer(r"(?:^|[{,])\s*\{?\s*name\s*:\s*([^,}\]]+)", text):
-        value = _yaml_scalar(match.group(1))
-        if value:
-            names.append(value)
+_FLOW_PARSE_LIMIT = 65536
+
+
+def _flow_top_level_names(text: str) -> list[str]:
+    names: list[str] = []
+    stack: list[str] = []
+    quote = ""
+    escaped = False
+    i = 0
+    n = len(text)
+    expect_key = False
+    while i < n:
+        ch = text[i]
+        if quote:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = ""
+            i += 1
+            continue
+        if ch == "#":
+            while i < n and text[i] not in "\r\n":
+                i += 1
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+            i += 1
+            continue
+        if ch in "[{":
+            stack.append(ch)
+            expect_key = ch == "{"
+            i += 1
+            continue
+        if ch in "]}":
+            if stack:
+                stack.pop()
+            expect_key = False
+            i += 1
+            continue
+        if stack and stack[-1] == "{":
+            if ch == ",":
+                expect_key = True
+                i += 1
+                continue
+            if ch == ":":
+                expect_key = False
+                i += 1
+                continue
+            if expect_key and ch not in " \t\r\n":
+                j = i
+                q = ""
+                esc = False
+                while j < n:
+                    c = text[j]
+                    if q:
+                        if esc:
+                            esc = False
+                        elif c == "\\":
+                            esc = True
+                        elif c == q:
+                            q = ""
+                    elif c in ("'", '"'):
+                        q = c
+                    elif c in ":,{}[]\r\n":
+                        break
+                    j += 1
+                key = _yaml_scalar(text[i:j])
+                k = j
+                while k < n and text[k] in " \t\r\n":
+                    k += 1
+                if k < n and text[k] == ":" and key == "name":
+                    v = k + 1
+                    while v < n and text[v] in " \t\r\n":
+                        v += 1
+                    q = ""
+                    esc = False
+                    depth = 0
+                    v_end = v
+                    while v_end < n:
+                        c = text[v_end]
+                        if q:
+                            if esc:
+                                esc = False
+                            elif c == "\\":
+                                esc = True
+                            elif c == q:
+                                q = ""
+                        elif c in ("'", '"'):
+                            q = c
+                        elif c in "[{":
+                            depth += 1
+                        elif c in "]}":
+                            if depth == 0:
+                                break
+                            depth -= 1
+                        elif c == "," and depth == 0:
+                            break
+                        elif c == "#" and depth == 0 and (v_end == v or text[v_end - 1] in " \t"):
+                            break
+                        v_end += 1
+                    value = _yaml_scalar(text[v:v_end])
+                    qualified = len(stack) == 1 or (len(stack) == 2 and stack[0] == "[")
+                    if qualified and value:
+                        names.append(value)
+                    i = v_end
+                    expect_key = False
+                    continue
+                i = j
+                continue
+            i += 1
+            continue
+        i += 1
     return names
+
+
+def _extract_flow_proxy_names(text: str) -> list[str]:
+    text = text.lstrip("\ufeff")
+    if len(text) <= _FLOW_PARSE_LIMIT:
+        try:
+            data = yaml.safe_load(text)
+        except Exception:
+            data = None
+        if isinstance(data, list):
+            names = []
+            for item in data:
+                if isinstance(item, dict) and item.get("name") is not None:
+                    names.append(str(item.get("name")))
+            return names
+        if isinstance(data, dict) and data.get("name") is not None:
+            return [str(data.get("name"))]
+    return _flow_top_level_names(text)
 
 
 def _flow_depth(text: str) -> int:
@@ -224,6 +353,8 @@ def _flow_depth(text: str) -> int:
             elif ch == quote:
                 quote = ""
             continue
+        if ch == "#":
+            break
         if ch in ("'", '"'):
             quote = ch
         elif ch in "[{":
@@ -255,6 +386,7 @@ def _clash_proxy_names_scan(text: str) -> list[str] | None:
     found = False
     in_proxies = False
     proxies_indent = 0
+    item_indent: int | None = None
     item_key_indent: int | None = None
     flow_buffer = ""
     flow_depth = 0
@@ -289,8 +421,14 @@ def _clash_proxy_names_scan(text: str) -> list[str] | None:
         if indent <= proxies_indent and not line.startswith("-"):
             break
         if line.startswith("-"):
-            item_key_indent = indent + 2
-            rest = line[1:].strip()
+            if item_indent is None:
+                item_indent = indent
+            if indent != item_indent:
+                continue
+            rest = line[1:]
+            offset = len(rest) - len(rest.lstrip(" \t"))
+            item_key_indent = indent + 1 + offset
+            rest = rest.strip()
             if rest.startswith(("{", "[")):
                 flow_buffer = rest
                 flow_depth = _flow_depth(rest)
@@ -311,12 +449,15 @@ def _clash_proxy_names_scan(text: str) -> list[str] | None:
                 value = _yaml_scalar(match.group(1))
                 if value:
                     names.append(value)
+    if flow_depth > 0 and flow_buffer:
+        names.extend(_extract_flow_proxy_names(flow_buffer))
     return names if found else None
 
 
 def clash_proxy_names(text: str) -> list[str] | None:
     if not text:
         return None
+    text = text.lstrip("\ufeff")
     if len(text) <= 65536:
         names = _clash_proxy_names_yaml(text)
         if names is not None:
@@ -365,10 +506,19 @@ def is_notice_uri(line: str) -> bool:
 
 
 def is_real_uri_line(line: str) -> bool:
-    text = (line or "").strip()
+    text = (line or "").lstrip("\ufeff").strip()
     if not _NODE_SCHEME_RE.match(text):
         return False
     return not is_notice_uri(text)
+
+
+def has_subscription_shape(text: str) -> bool:
+    if not text:
+        return False
+    if _CLASH_PROXIES_RE.search(text) or _NODE_SCHEME_RE.search(text):
+        return True
+    compact = re.sub(r"\s+", "", text)
+    return len(compact) >= 8 and bool(re.fullmatch(r"[A-Za-z0-9+/=_-]+", compact))
 
 
 def has_real_uri_node(text: str) -> bool:
@@ -380,8 +530,8 @@ def has_real_uri_node(text: str) -> bool:
 
 def is_subscription_body(data: bytes, content_encoding: str = "") -> bool:
     """Strictly verify that HTTP response bytes contain real proxy subscription content."""
-    text = decode_response_preview(data, content_encoding).strip()
-    if len(text) < 20 or is_html_body(text):
+    text = decode_response_preview(data, content_encoding).lstrip("\ufeff").strip()
+    if not text or is_html_body(text):
         return False
     if _CLASH_PROXIES_RE.search(text):
         return _has_real_clash_proxy(text)
@@ -389,7 +539,7 @@ def is_subscription_body(data: bytes, content_encoding: str = "") -> bool:
         return has_real_uri_node(text)
     # Try Base64-encoded node list (tolerate truncated preview by trimming to multiple of 4)
     compact = re.sub(r"\s+", "", text)
-    if len(compact) >= 24 and re.fullmatch(r"[A-Za-z0-9+/=_-]+", compact):
+    if len(compact) >= 8 and re.fullmatch(r"[A-Za-z0-9+/=_-]+", compact):
         sample = compact[: (len(compact) // 4) * 4]
         try:
             decoded = base64.b64decode(sample.replace("-", "+").replace("_", "/"), validate=False).decode(

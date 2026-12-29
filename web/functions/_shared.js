@@ -296,6 +296,48 @@ export function parseHealthPayload(raw) {
   }
 }
 
+// FREE-73-N01: health 源条目字段类型归一化, 前端搜索/渲染始终拿到字符串与布尔
+export function normalizeSourceItem(source) {
+  const s = source && typeof source === 'object' ? source : {}
+  const url = typeof s.url === 'string' ? s.url : s.url === null || s.url === undefined ? '' : String(s.url)
+  const error = s.error === null || s.error === undefined ? '' : typeof s.error === 'string' ? s.error : String(s.error)
+  const rawCount = Number(s.raw_count)
+  const elapsedMs = Number(s.elapsed_ms)
+  const statusCode = s.status_code === null || s.status_code === undefined ? null : Number(s.status_code)
+  return {
+    ...s,
+    url,
+    ok: s.ok === true,
+    error: error || null,
+    raw_count: Number.isFinite(rawCount) && rawCount >= 0 ? rawCount : 0,
+    elapsed_ms: Number.isFinite(elapsedMs) && elapsedMs >= 0 ? elapsedMs : 0,
+    status_code: Number.isFinite(statusCode) ? statusCode : null,
+  }
+}
+
+// FREE-73-N05: health 顶层计数字段统一归一化为有限非负整数;
+// 字段缺失或非有限值(如 1e999 -> Infinity)时按 sources 列表回退, 避免序列化成 null 或降级阈值失效
+export function normalizeHealthCounts(health, sources) {
+  const list = Array.isArray(sources) ? sources : []
+  const nonNegInt = (value, fallback) => {
+    if (value === null || value === undefined || value === '') return fallback
+    const n = Number(value)
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback
+  }
+  const failedFromList = list.filter((s) => s && s.ok !== true).length
+  const okFromList = list.filter((s) => s && s.ok === true).length
+  const rawFromList = list.reduce((sum, s) => {
+    const n = Number(s && s.raw_count)
+    return sum + (Number.isFinite(n) && n > 0 ? n : 0)
+  }, 0)
+  return {
+    failedSources: nonNegInt(health?.failed_sources, failedFromList),
+    totalSources: nonNegInt(health?.total_sources, list.length),
+    okSources: nonNegInt(health?.ok_sources, okFromList),
+    rawUnique: nonNegInt(health?.total_raw_unique, rawFromList),
+  }
+}
+
 export const POOL_FILE_MAP = Object.freeze({
   valid: 'valid-domains.txt',
   domains: 'domains.txt',
@@ -349,4 +391,18 @@ export function jsonResponse(payload, status = 200, maxAge = 60, isPrivate = fal
     ...extraHeaders,
   }
   return new Response(JSON.stringify(payload), { status, headers })
+}
+
+// FREE-73-N03: /api/* 统一暴露 ACAO, 但带 X-Sub-Key 头的跨域请求会触发预检,
+// 需要显式 OPTIONS 处理, 否则浏览器在预检阶段就会拦下请求
+export function corsPreflightResponse() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'X-Sub-Key, Content-Type',
+      'Access-Control-Max-Age': '86400',
+    },
+  })
 }

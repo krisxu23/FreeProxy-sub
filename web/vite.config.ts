@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
 import {
   computePnh,
+  corsPreflightResponse,
   extractNodeNamesFromYaml,
   getPoolFileName,
   isAuthorized,
@@ -13,6 +14,8 @@ import {
   isValidPreviewPath,
   maskUrl,
   MAX_SOURCES,
+  normalizeHealthCounts,
+  normalizeSourceItem,
   parseHealthPayload,
   parseReadmeTables,
   resolveSubTarget,
@@ -59,6 +62,14 @@ function localDataPlugin(): Plugin {
         const pathname = reqUrl.pathname
         const subKey = (process.env.SUB_KEY || '').trim()
 
+        if (req.method === 'OPTIONS' && pathname.startsWith('/api/')) {
+          const preflight = corsPreflightResponse()
+          res.statusCode = preflight.status
+          preflight.headers.forEach((value, key) => res.setHeader(key, value))
+          res.end()
+          return
+        }
+
         if (pathname === '/api/summary') {
           try {
             const readmePath = path.join(FREESUB_ROOT, 'README.md')
@@ -93,12 +104,15 @@ function localDataPlugin(): Plugin {
               blocked: readLines(path.join(aggDir, 'blocked-domains.txt')).length,
             }
             const sources = Array.isArray(health.sources)
-              ? health.sources.filter((s) => s && typeof s === 'object' && !Array.isArray(s))
+              ? health.sources
+                  .filter((s) => s && typeof s === 'object' && !Array.isArray(s))
+                  .map(normalizeSourceItem)
               : []
             const shownSources = sources.slice(0, MAX_SOURCES)
             const pnh = computePnh(sources)
-            const failedSources = Number(health.failed_sources) || 0
-            const totalSources = Number(health.total_sources) || 0
+            const counts = normalizeHealthCounts(health, sources)
+            const failedSources = counts.failedSources
+            const totalSources = counts.totalSources
             const collectorSources = sources.filter((s) => isCollectorSourceUrl(s.url))
             const collectorDegraded = healthOk && collectorSources.length > 0 && pnh.ok === false
             const sourcesDegraded =
@@ -119,8 +133,8 @@ function localDataPlugin(): Plugin {
                   nodes: totalNodes,
                   residential: resTotal,
                   airport: airportTotal,
-                  rawUnique: Number(health.total_raw_unique) || 0,
-                  sourcesOk: Number(health.ok_sources) || 0,
+                  rawUnique: counts.rawUnique,
+                  sourcesOk: counts.okSources,
                   sourcesFailed: failedSources,
                   sourcesTotal: totalSources,
                 },
@@ -196,7 +210,7 @@ function localDataPlugin(): Plugin {
               shown: items.length,
               truncated: lines.length > items.length,
               items,
-              keyProtected: isSubscribes && !unlocked,
+              masked: isSubscribes && !unlocked,
             }),
           )
           return

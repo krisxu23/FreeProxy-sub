@@ -10,9 +10,11 @@ from .common import (
     ensure_bool,
     ensure_integer,
     ensure_str,
-    parse_port_ranges,
+    normalize_ports_field,
     verify_bbr_profile,
+    verify_ech_opts,
     verify_hop_interval,
+    verify_strict_traffic,
     verify_traffic,
     wrap,
 )
@@ -40,7 +42,7 @@ class HysteriaVerifier(OutboundVerifier):
         for field in ("up", "down"):
             if field not in item:
                 return False
-            if not verify_traffic(item, field) or not _traffic_positive(item.get(field)):
+            if not verify_strict_traffic(item, field) or not _traffic_positive(item.get(field)):
                 return False
         if "auth_str" in item:
             alias = item.get("auth_str")
@@ -49,9 +51,15 @@ class HysteriaVerifier(OutboundVerifier):
             if not wrap(item.get("auth-str", "")) and wrap(alias):
                 item["auth-str"] = alias
             item.pop("auth_str", None)
-        for field in ("ca", "ca-str", "auth-str", "obfs"):
+        for field in ("ca", "ca-str", "auth-str", "obfs", "name-cert-verify", "certificate", "private-key"):
             if not ensure_str(item, field):
                 return False
+        if not verify_ech_opts(item):
+            return False
+        for field in ("up-speed", "down-speed"):
+            if field in item:
+                if not ensure_integer(item, field) or item[field] < 0:
+                    return False
         if "disable_mtu_discovery" in item:
             if "disable-mtu-discovery" not in item:
                 item["disable-mtu-discovery"] = item["disable_mtu_discovery"]
@@ -61,6 +69,8 @@ class HysteriaVerifier(OutboundVerifier):
                 return False
         if "protocol" in item:
             protocol = wrap(item.get("protocol", ""))
+            if not protocol:
+                protocol = "udp"
             if protocol not in HYSTERIA_PROTOCOLS:
                 return False
             item["protocol"] = protocol
@@ -82,9 +92,9 @@ class HysteriaVerifier(OutboundVerifier):
                 except Exception:
                     return False
                 item["auth"] = auth
-        if "ports" in item and not parse_port_ranges(item.get("ports")):
+        if not normalize_ports_field(item):
             return False
-        if not verify_hop_interval(item, allow_range=False):
+        if not verify_hop_interval(item, allow_range=False, max_value=2**63 - 1):
             return False
         for field in ("recv_window_conn", "recv-window-conn", "recv_window", "recv-window"):
             if not ensure_integer(item, field):
@@ -108,15 +118,38 @@ class Hysteria2Verifier(OutboundVerifier):
     mihomo_only = True
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
-        if not verify_traffic(item, "up") or not verify_traffic(item, "down"):
+        if not verify_strict_traffic(item, "up") or not verify_strict_traffic(item, "down"):
             return False
-        for field in ("ca", "ca-str", "obfs-password"):
+        for field in ("ca", "ca-str", "obfs-password", "name-cert-verify", "certificate", "private-key"):
             if not ensure_str(item, field):
                 return False
-        if "ports" in item and not parse_port_ranges(item.get("ports")):
+        if not verify_ech_opts(item):
+            return False
+        if not normalize_ports_field(item):
             return False
         if not verify_hop_interval(item) or not verify_bbr_profile(item):
             return False
+        for field in (
+            "cwnd",
+            "handshake-timeout",
+            "obfs-min-packet-size",
+            "obfs-max-packet-size",
+            "udp-mtu",
+            "initial-stream-receive-window",
+            "max-stream-receive-window",
+            "initial-connection-receive-window",
+            "max-connection-receive-window",
+        ):
+            if field in item:
+                if not ensure_integer(item, field) or item[field] < 0:
+                    return False
+        if "realm-opts" in item:
+            realm = item.get("realm-opts")
+            if type(realm) != dict:
+                return False
+            for key, value in realm.items():
+                if not isinstance(key, str) or not isinstance(value, (str, int, float)) or isinstance(value, bool):
+                    return False
 
         obfs = wrap(item.get("obfs", ""))
         if obfs:
@@ -128,3 +161,6 @@ class Hysteria2Verifier(OutboundVerifier):
         elif "obfs" in item:
             item.pop("obfs", None)
         return True
+
+    def auth_field(self, item: dict[str, object]) -> str | None:
+        return "password" if wrap(item.get("password", "")) else None

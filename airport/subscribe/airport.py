@@ -200,6 +200,9 @@ class NoRedirHandler(urllib.request.HTTPRedirectHandler):
         return fp
 
     http_error_301 = http_error_302
+    http_error_303 = http_error_302
+    http_error_307 = http_error_302
+    http_error_308 = http_error_302
 
 
 def issspanel(domain: str) -> bool:
@@ -208,6 +211,9 @@ def issspanel(domain: str) -> bool:
             return -1
 
         try:
+            allowed, _ = utils._validate_url_with_retry(url)
+            if not allowed:
+                return -2
             opener = urllib.request.build_opener(NoRedirHandler)
             opener.addheaders = [("User-Agent", utils.USER_AGENT)]
             with opener.open(fullurl=url, timeout=10) as response:
@@ -286,11 +292,9 @@ class AirPort:
             self.registed = True
             self.send_email = ""
         else:
-            self.fetch = f"{site}{self.api_prefix}user/server/fetch"
             self.registed = False
-            self.send_email = f"{site}{self.api_prefix}passport/comm/sendEmailVerify"
-            self.reg = f"{site}{self.api_prefix}passport/auth/register"
             self.ref = site
+            self._rebuild_endpoints()
         self.name = name
         self.rename = rename
         self.exclude = exclude
@@ -307,6 +311,11 @@ class AirPort:
         self.password = ""
         self.available = True
 
+    def _rebuild_endpoints(self, reg_url: str | None = None) -> None:
+        self.fetch = f"{self.ref}{self.api_prefix}user/server/fetch"
+        self.send_email = f"{self.ref}{self.api_prefix}passport/comm/sendEmailVerify"
+        self.reg = reg_url or f"{self.ref}{self.api_prefix}passport/auth/register"
+
     @staticmethod
     def get_register_require(
         domain: str,
@@ -320,43 +329,44 @@ class AirPort:
 
         api_prefix = utils.trim(api_prefix)
         subpath = utils.get_subpath(api_prefix)
+        prefixes = [api_prefix]
+        if not api_prefix or subpath != ANOTHER_API_PREFIX:
+            prefixes.append(ANOTHER_API_PREFIX)
 
-        content = utils.http_get(
-            url=f"{domain}{subpath}guest/comm/config",
-            retry=2,
-            proxy=proxy,
-        )
-        if not _is_json_object(content) and (not api_prefix or subpath != ANOTHER_API_PREFIX):
-            api_prefix = ANOTHER_API_PREFIX
-
-            logger.debug(f"[QueryError] try to explore another register require, domain: {domain}")
-            content = utils.http_get(url=f"{domain}{api_prefix}guest/comm/config", retry=2, proxy=proxy)
-
-        content = utils.trim(content).lstrip("\ufeff")
-        if not (content.startswith("{") and content.endswith("}")):
-            logger.debug(f"[QueryError] cannot get register require, domain: {domain}")
-            return RegisterRequire(verify=default, invite=default, recaptcha=default)
-
-        try:
-            payload = json.loads(content)
-            data = payload.get("data", {}) if isinstance(payload, dict) else {}
-            if not isinstance(data, dict):
-                data = {}
+        for idx, candidate in enumerate(prefixes):
+            content = utils.http_get(
+                url=f"{domain}{candidate}guest/comm/config",
+                retry=2,
+                proxy=proxy,
+            )
+            content = utils.trim(content).lstrip("\ufeff")
+            payload = None
+            if content.startswith("{") and content.endswith("}"):
+                try:
+                    parsed = json.loads(content)
+                    if isinstance(parsed, dict) and isinstance(parsed.get("data"), dict):
+                        payload = parsed
+                except Exception:
+                    payload = None
+            if payload is None:
+                if idx + 1 < len(prefixes):
+                    logger.debug(f"[QueryError] try to explore another register require, domain: {domain}")
+                continue
+            data = payload["data"]
             need_verify = _bool_flag(data.get("is_email_verify", 0))
             invite_force = _bool_flag(data.get("is_invite_force", 0))
             recaptcha = _bool_flag(data.get("is_recaptcha", 0))
             whitelist = _normalize_whitelist(data.get("email_whitelist_suffix", []))
-
             return RegisterRequire(
                 verify=need_verify,
                 invite=invite_force,
                 recaptcha=recaptcha,
                 whitelist=whitelist,
-                api_prefix=api_prefix,
+                api_prefix=candidate,
             )
 
-        except:
-            return RegisterRequire(verify=default, invite=default, recaptcha=default)
+        logger.debug(f"[QueryError] cannot get register require, domain: {domain}")
+        return RegisterRequire(verify=default, invite=default, recaptcha=default)
 
     def sen_email_verify(self, email: str, retry: int = 3) -> bool:
         if not email.strip() or retry <= 0:
@@ -376,7 +386,7 @@ class AirPort:
             with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
                 if not response or response.getcode() != 200:
                     return False
-                payload = json.loads(response.read())
+                payload = json.loads(utils.read_response_limited(response, 2 * 1024 * 1024))
             return _bool_flag(payload.get("data", False) if isinstance(payload, dict) else False)
         except:
             return self.sen_email_verify(email=email, retry=retry - 1)
@@ -420,7 +430,7 @@ class AirPort:
                 self.password = password
 
                 cookies = utils.extract_cookie(utils.set_cookie_headers(response))  # B8: 全部 Set-Cookie 头
-                body_raw = response.read()
+                body_raw = utils.read_response_limited(response, 2 * 1024 * 1024)
             try:
                 payload = json.loads(body_raw)
                 data = payload.get("data", {}) if isinstance(payload, dict) else {}
@@ -513,8 +523,7 @@ class AirPort:
                                             break
                                     else:
                                         self.api_prefix = "/"
-                            self.fetch = f"{self.ref}{self.api_prefix}user/server/fetch"
-                            self.send_email = f"{self.ref}{self.api_prefix}passport/comm/sendEmailVerify"
+                            self._rebuild_endpoints(reg_url=new_reg)
                             self.headers["Referer"] = self.ref + "/"
                             self.headers["Origin"] = self.ref
                             self.headers["Host"] = utils.extract_domain(self.ref)
@@ -641,7 +650,7 @@ class AirPort:
             with utils.safe_urlopen(request, timeout=5, context=utils.CTX) as response:
                 if response.getcode() != 200:
                     return proxies
-                datas = json.loads(response.read())["data"]
+                datas = json.loads(utils.read_response_limited(response, 2 * 1024 * 1024))["data"]
             for item in datas:
                 if float(item.get("rate", "1.0")) > rate:
                     proxies.append(item.get("name"))
@@ -685,7 +694,10 @@ class AirPort:
             return "", ""
 
         # API地址前缀
-        self.api_prefix = rr.api_prefix or self.api_prefix
+        new_prefix = rr.api_prefix or self.api_prefix
+        if new_prefix != self.api_prefix:
+            self.api_prefix = new_prefix
+            self._rebuild_endpoints()
 
         register_all = os.environ.get("REGISTER_ALL_MAILBOXES", "1").strip() not in ("0", "false", "False")
 
@@ -813,10 +825,11 @@ class AirPort:
                 from crawl.helpers import decompress_limited, read_response_limited
 
                 request = urllib.request.Request(url=url, headers=headers)
+                deadline = time.monotonic() + 120
                 with utils.safe_urlopen(request, timeout=120, context=utils.CTX) as response:
                     if response.getcode() != 200:
                         return ""
-                    raw = read_response_limited(response, limit)
+                    raw = read_response_limited(response, limit, deadline=deadline)
                     encoding = response.getheader("Content-Encoding") or ""
                     decoded, status = decompress_limited(raw, encoding, limit)
                     if status == "invalid":
@@ -1162,8 +1175,11 @@ class AirPort:
 
             document = ""
             try:
-                with open(clash_file, "r", encoding="utf8", errors="ignore") as reader:
-                    document = reader.read()
+                if os.path.getsize(clash_file) > 16 * 1024 * 1024:
+                    logger.error(f"converted file too large, artifact: {artifact}")
+                else:
+                    with open(clash_file, "r", encoding="utf8", errors="ignore") as reader:
+                        document = reader.read(16 * 1024 * 1024 + 1)[: 16 * 1024 * 1024]
             except OSError as e:
                 # B13: subconverter 未产出文件时按空结果处理, 不再抛 FileNotFoundError
                 logger.error(f"cannot read converted file, artifact: {artifact}, message: {e}")

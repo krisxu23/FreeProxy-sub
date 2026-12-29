@@ -54,7 +54,10 @@ def _normalize_uri_scheme(uri: str) -> str:
 
 
 def _extract_query_urls(url: str) -> list[str]:
-    parsed = urllib.parse.urlparse(url.replace("&amp;", "&"))
+    try:
+        parsed = urllib.parse.urlparse(url.replace("&amp;", "&"))
+    except ValueError:
+        return []
     urls: list[str] = []
     for part in parsed.query.split("&"):
         if "=" not in part:
@@ -63,6 +66,10 @@ def _extract_query_urls(url: str) -> list[str]:
         if urllib.parse.unquote(key) == "url":
             urls.append(urllib.parse.unquote(value))
     return urls
+
+
+_FULLWIDTH_TAIL = "\uff0c\u3002\uff1b\uff1a\uff01\uff1f\u3001\uff09\u3011\u300b\u300d\u300f\u2026"
+_INCLUDE_URL_RE = re.compile(r"https?://[^\s\"'<>()\[\]{}`" + _FULLWIDTH_TAIL + r"]+", re.I)
 
 
 def extract_subscribes(
@@ -93,10 +100,16 @@ def extract_subscribes(
         found = re.findall(pattern, content, flags=re.I)
         if include:
             try:
-                for token in re.findall(r"https?://[^\s\"'<>()\[\]{}`,;|]+", content, flags=re.I):
-                    candidate = token.rstrip(".,;)]}")
-                    if candidate and re.search(include, candidate, flags=re.I):
-                        found.append(candidate)
+                for token in _INCLUDE_URL_RE.findall(content):
+                    for candidate in re.split(r"(?<=[,;|])(?=\s*https?://)", token, flags=re.I):
+                        candidate = candidate.strip().rstrip(".,;)]}" + _FULLWIDTH_TAIL)
+                        if not candidate:
+                            continue
+                        valid = utils.isurl(candidate)
+                        if not valid and re.match(r"^https?://[^\s/]+", candidate, flags=re.I):
+                            valid = True
+                        if valid and re.search(include, candidate, flags=re.I):
+                            found.append(candidate)
             except Exception as e:
                 logger.error(f"[ExtractError] maybe pattern include exists some problems, include: {include}, error: {e}")
 
@@ -114,25 +127,39 @@ def extract_subscribes(
         if reversed:
             found.reverse()
 
-        seen = []
+        seen = set()
         for sub in found:
             items = [sub]
-            urls = _extract_query_urls(sub)
+            from_query = False
+            try:
+                urls = _extract_query_urls(sub)
+            except Exception:
+                urls = []
             if urls:
                 items = []
+                from_query = True
                 for url in urls:
-                    for x in url.split("|"):
+                    for x in re.split(r"[|,]", url):
                         if not utils.isurl(x):
                             if include_nodes and re.match(PROTOCOL_REGEX, x, flags=re.I):
                                 uris.append(_normalize_uri_scheme(x.rstrip(".,;)]}")))
                             continue
                         items.append(x)
 
+            try:
+                outer_included = bool(not include or re.search(include, sub, flags=re.I))
+            except Exception:
+                outer_included = True
+
             for link in items:
                 link = html.unescape(link)
-                link = re.sub(r"\\/|\/", "/", link, flags=re.I).strip().rstrip(".,;)]}")
+                link = re.sub(r"\\/|\/", "/", link, flags=re.I).strip().rstrip(".,;)]}" + _FULLWIDTH_TAIL)
                 try:
-                    if include and not re.search(include, link, flags=re.I):
+                    urllib.parse.urlparse(link)
+                except ValueError:
+                    continue
+                try:
+                    if include and not (from_query and outer_included) and not re.search(include, link, flags=re.I):
                         continue
                     if exclude and re.search(exclude, link, flags=re.I):
                         continue
@@ -145,7 +172,7 @@ def extract_subscribes(
                     continue
                 if link in seen:
                     continue
-                seen.append(link)
+                seen.add(link)
                 result.items.append(
                     SubItem(
                         url=link,

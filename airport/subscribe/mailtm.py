@@ -45,6 +45,32 @@ class Account:
     id: str = ""
 
 
+_MAX_MAIL_RESPONSE_BYTES = 2 * 1024 * 1024
+
+
+def _read_bounded(response, limit: int = _MAX_MAIL_RESPONSE_BYTES) -> bytes:
+    try:
+        return utils.read_response_limited(response, limit)
+    except Exception:
+        try:
+            return response.read(limit)
+        except Exception:
+            return b""
+
+
+def _decode_body(body: bytes) -> str:
+    if not body:
+        return ""
+    try:
+        return body.decode("utf-8")
+    except Exception:
+        pass
+    try:
+        return gzip.decompress(body).decode("utf-8", errors="ignore")
+    except Exception:
+        return body.decode("utf-8", errors="ignore")
+
+
 class TemporaryMail(object):
     """temporary mails collctions: https://www.cnblogs.com/perfectdata/p/15902582.html"""
 
@@ -77,30 +103,37 @@ class TemporaryMail(object):
                 return ("sig", getattr(message, "subject", ""), (getattr(message, "text", "") or "")[:200])
 
             messages = self.get_messages(account=account) or []
-            while not getattr(self, "_last_fetch_ok", True) and time.time() < endtime:
+            first_ok = bool(getattr(self, "_last_fetch_ok", True))
+            while not first_ok and time.time() < endtime:
                 time.sleep(min(sleep, 1))
+                if time.time() >= endtime:
+                    break
                 messages = self.get_messages(account=account) or []
-            if not messages and not getattr(self, "_last_fetch_ok", True):
+                first_ok = bool(getattr(self, "_last_fetch_ok", True))
+            if not first_ok and not messages:
                 return None
-            baseline = {key_of(message) for message in messages}
-            new_messages = []
+            baseline = {key_of(message) for message in messages} if first_ok else set()
+            new_messages = [
+                message
+                for message in messages
+                if not getattr(message, "failed", False) and key_of(message) not in baseline
+            ]
+            if new_messages:
+                return new_messages[0]
 
-            while True:
+            while time.time() < endtime:
+                remaining = endtime - time.time()
+                time.sleep(max(0.0, min(sleep, remaining)))
                 messages = self.get_messages(account=account) or []
                 new_messages = [
                     message
                     for message in messages
                     if not getattr(message, "failed", False) and key_of(message) not in baseline
                 ]
-                if new_messages or time.time() >= endtime:
-                    break
+                if new_messages:
+                    return new_messages[0]
 
-                time.sleep(sleep)
-
-            if not new_messages:
-                return None
-
-            return new_messages[0]
+            return None
         except:
             logger.error(f"cannot get any message from address: {account.address}")
             return None
@@ -157,7 +190,7 @@ class RootSh(TemporaryMail):
             try:
                 request = urllib.request.Request(url=self.api_address, headers=self.headers)
                 with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
-                    content = response.read()
+                    content = _read_bounded(response)
                     self.headers["Cookie"] = utils.extract_cookie(utils.set_cookie_headers(response))
                 try:
                     content = str(content, encoding="utf8")
@@ -195,7 +228,7 @@ class RootSh(TemporaryMail):
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
             with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
                 status = response.getcode()
-                body = response.read()
+                body = _read_bounded(response)
         except Exception:
             return self.get_account(retry=retry - 1)
 
@@ -207,7 +240,7 @@ class RootSh(TemporaryMail):
             )
             return None
         try:
-            payload = json.loads(body)
+            payload = json.loads(_decode_body(body))
         except Exception as e:
             logger.error(f"[MailTMError] invalid json response, domain: {self.api_address}, error: {e}")
             return None
@@ -241,7 +274,7 @@ class RootSh(TemporaryMail):
                         f"[MailTMError] cannot get mail list from domain: {self.api_address}, email: {account.address}"
                     )
                     return []
-                data = json.loads(response.read())
+                data = json.loads(_decode_body(_read_bounded(response)))
                 success = data.get("success", "false")
                 if success is True or str(success).lower() == "true":
                     emails = data.get("mail", [])
@@ -292,7 +325,7 @@ class RootSh(TemporaryMail):
 
             with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
                 if response.getcode() == 200:
-                    success = json.loads(response.read()).get("success", "false")
+                    success = json.loads(_decode_body(_read_bounded(response))).get("success", "false")
                     return success is True or str(success).lower() == "true"
                 logger.info(f"[MailTMError] delete account {account.address} failed")
                 return False
@@ -509,7 +542,7 @@ class MailTM(TemporaryMail):
                     with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
                         status = response.getcode()
                         if status in (200, 201):
-                            body = response.read()
+                            body = _read_bounded(response)
             else:
                 request = urllib.request.Request(
                     url=f"{self.api_address}/{endpoint}",
@@ -520,7 +553,7 @@ class MailTM(TemporaryMail):
                 with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
                     status = response.getcode()
                     if status in (200, 201):
-                        body = response.read()
+                        body = _read_bounded(response)
         except urllib.error.HTTPError as e:
             try:
                 e.close()
@@ -825,7 +858,7 @@ class Emailnator(TemporaryMail):
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
             with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
                 status = response.getcode()
-                body = response.read()
+                body = _read_bounded(response)
         except Exception:
             return self.get_account(retry=retry - 1)
 
@@ -907,7 +940,7 @@ class Emailnator(TemporaryMail):
             with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
                 content = ""
                 if response.getcode() == 200:
-                    content = response.read()
+                    content = _read_bounded(response)
                     try:
                         content = str(content, encoding="utf8")
                     except:
@@ -996,7 +1029,7 @@ class MailDrop(TemporaryMail):
         headers = {"Content-Type": "application/json", "User-Agent": utils.USER_AGENT}
         req = urllib.request.Request(self.api_address, data=payload, headers=headers, method="POST")
         with utils.safe_urlopen(req, timeout=10, context=utils.CTX) as resp:
-            return json.loads(resp.read().decode("utf8", errors="ignore"))
+            return json.loads(_decode_body(_read_bounded(resp)))
 
     def get_account(self, retry: int = 3) -> Account:
         user = utils.random_chars(random.randint(8, 12), punctuation=False).lower()

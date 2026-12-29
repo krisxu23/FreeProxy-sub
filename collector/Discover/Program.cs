@@ -93,6 +93,7 @@ internal static class Program
         public Dictionary<string, SubHealthRecord> Subscriptions { get; set; } = new(StringComparer.Ordinal);
         public Dictionary<string, long> TgCursors { get; set; } = new(StringComparer.Ordinal);
         public Dictionary<string, TgChannelRecord> TgChannels { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, byte> DerivedSubscriptions { get; set; } = new(StringComparer.Ordinal);
     }
 
     private sealed class SourceYieldRecord
@@ -214,6 +215,7 @@ internal static class Program
             try
             {
                 using var budget = new CancellationTokenSource(TimeSpan.FromMinutes(30));
+                budget.Token.Register(() => Log("发现阶段达到 30 分钟预算，提前收尾并保留已产出结果。"));
                 snapshot = await DiscoverAsync(github, settings, repoCount, concurrency, features, exclusions, contentCache, searched.Add, budget.Token);
             }
             finally
@@ -248,6 +250,7 @@ internal static class Program
         if (urls.Length == 0) throw new InvalidDataException("没有可发布的订阅。");
 
         using var exportBudget = new CancellationTokenSource(TimeSpan.FromMinutes(22));
+        exportBudget.Token.Register(() => Log("导出阶段达到 22 分钟预算，提前收尾。"));
         var merged = await MergeAndExportAsync(
             github, urls, subHealthPath, registryGzPath, sourceCacheGzPath, seenKeysGzPath,
             outputDir, contentCache, exportBudget.Token);
@@ -413,6 +416,43 @@ internal static class Program
         _ => 0
     };
 
+    private static Dictionary<string, byte> NormalizeDerivedSubscriptions(Dictionary<string, byte>? source)
+    {
+        var result = new Dictionary<string, byte>(StringComparer.Ordinal);
+        if (source is null) return result;
+        foreach (var (key, _) in source)
+        {
+            if (string.IsNullOrEmpty(key) || !GitHubService.IsAllowedSubscription(key)) continue;
+            result[key] = 0;
+        }
+        return result;
+    }
+
+    internal static List<string> MergeSubscriptionUrls(string[] urls, Dictionary<string, byte>? derived)
+    {
+        var result = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var u in urls)
+        {
+            if (!string.IsNullOrEmpty(u) && seen.Add(u)) result.Add(u);
+        }
+        if (derived is not null)
+        {
+            foreach (var u in derived.Keys.OrderBy(k => k, StringComparer.Ordinal))
+            {
+                if (!string.IsNullOrEmpty(u) && GitHubService.IsAllowedSubscription(u) && seen.Add(u))
+                    result.Add(u);
+            }
+        }
+        return result;
+    }
+
+    private static string NormalizeTgStatus(string? status) => status switch
+    {
+        "active" or "candidate" or "cooldown" or "dead" => status,
+        _ => "dead"
+    };
+
     private static Dictionary<string, TgChannelRecord> NormalizeTgChannels(Dictionary<string, TgChannelRecord>? source)
     {
         var result = new Dictionary<string, TgChannelRecord>(StringComparer.OrdinalIgnoreCase);
@@ -420,6 +460,7 @@ internal static class Program
         foreach (var (key, value) in source)
         {
             if (string.IsNullOrEmpty(key) || value is null) continue;
+            value.Status = NormalizeTgStatus(value.Status);
             if (!result.TryGetValue(key, out var existing))
             {
                 result[key] = value;
@@ -467,6 +508,7 @@ internal static class Program
                     loaded.Subscriptions = NormalizeSubscriptions(loaded.Subscriptions);
                     loaded.TgCursors = NormalizeTgCursors(loaded.TgCursors);
                     loaded.TgChannels = NormalizeTgChannels(loaded.TgChannels);
+                    loaded.DerivedSubscriptions = NormalizeDerivedSubscriptions(loaded.DerivedSubscriptions);
                     Log($"已加载 source_registry.json.gz (v{loaded.Version})：{loaded.Subscriptions.Count} 条订阅元数据，{loaded.TgCursors.Count} 条旧游标，{loaded.TgChannels.Count} 个 TG 频道。");
                     return loaded;
                 }
@@ -492,6 +534,9 @@ internal static class Program
         var cutoff = nowEpoch - 30L * 86400;
         reg.Subscriptions = reg.Subscriptions
             .Where(kv => Math.Max(kv.Value.LastOkEpoch, kv.Value.LastFailEpoch) >= cutoff)
+            .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+        reg.DerivedSubscriptions = (reg.DerivedSubscriptions ?? new Dictionary<string, byte>(StringComparer.Ordinal))
+            .Where(kv => reg.Subscriptions.ContainsKey(kv.Key))
             .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
 
         var tmpGz = TempPath(registryGzPath);
@@ -724,10 +769,12 @@ internal static class Program
         var nextSourceCache = new ConcurrentDictionary<string, List<string>>(StringComparer.Ordinal);
         var healthGate = new object();
 
-        var urlSet = new HashSet<string>(urls, StringComparer.Ordinal);
+        var rootUrlSet = new HashSet<string>(urls, StringComparer.Ordinal);
+        var allUrls = MergeSubscriptionUrls(urls, registry.DerivedSubscriptions);
+        var urlSet = new HashSet<string>(allUrls, StringComparer.Ordinal);
         var activeUrls = new List<string>();
         var cooledCount = 0;
-        foreach (var u in urls)
+        foreach (var u in allUrls)
         {
             if (registry.Subscriptions.TryGetValue(u, out var rec) &&
                 rec.FailStreak >= SubFailThreshold && rec.LastFailEpoch >= cooldownCutoff)
@@ -746,6 +793,8 @@ internal static class Program
         var metaQueue = new ConcurrentQueue<string>();
         var metaSeen = new ConcurrentDictionary<string, byte>(StringComparer.Ordinal);
         foreach (var u in urlSet) metaSeen.TryAdd(u, 0);
+        var derivedSubs = new ConcurrentDictionary<string, byte>(StringComparer.Ordinal);
+        foreach (var u in registry.DerivedSubscriptions.Keys) derivedSubs.TryAdd(u, 0);
         long totalRaw = 0;
         long totalUnique = 0;
         var okCount = 0;
@@ -857,7 +906,10 @@ internal static class Program
                         foreach (var eu in extra)
                         {
                             if (Interlocked.Increment(ref metaExpanded) <= MetaExpandMaxUrls)
+                            {
                                 metaQueue.Enqueue(eu);
+                                derivedSubs.TryAdd(eu, 0);
+                            }
                         }
                     }
                 }
@@ -898,7 +950,10 @@ internal static class Program
                             foreach (var eu in extra)
                             {
                                 if (Interlocked.Increment(ref metaExpanded) <= MetaExpandMaxUrls)
+                                {
                                     metaQueue.Enqueue(eu);
+                                    derivedSubs.TryAdd(eu, 0);
+                                }
                             }
                         }
                     }
@@ -929,7 +984,7 @@ internal static class Program
             finally { limit.Release(); }
         }
 
-        await Task.WhenAll(activeUrls.Select(u => ProcessUrlAsync(u, allowMetaExpand: true)));
+        await Task.WhenAll(activeUrls.Select(u => ProcessUrlAsync(u, allowMetaExpand: rootUrlSet.Contains(u))));
 
         // Meta 聚合索引 BFS 深度 1 递归拉取（如 twj0/subseek 等订阅目录）
         var expandedBatch = new List<string>();
@@ -1095,19 +1150,25 @@ internal static class Program
                 TgChannelRecord? chRec;
                 lock (registry.TgChannels)
                     registry.TgChannels.TryGetValue(ch, out chRec);
-                if (chRec is not null && chRec.Status == "dead") continue;
+                if (chRec is null || chRec.Status == "dead") continue;
                 var cap = chRec is not null ? TelegramCollector.ComputeRollingCap(chRec) : TelegramCollector.RollingCapMid;
                 var trimmed = oldTg.Count > cap ? oldTg.Take(cap).ToList() : oldTg;
                 nextSourceCache[src] = trimmed;
                 AddLines(src, trimmed, emptyNewSet, 0);
             }
         }
-        // 同步 registry.TgCursors 供向后兼容
+        // 同步 registry.TgCursors 供向后兼容；裁剪已移除频道的残留游标，避免下一轮被 legacy 迁移复活
         // 同期校验：避免未使用的 TG 内部变量产生 CS0219 / CS8602 警告
         registry.Version = 2;
-        foreach (var (ch, rec) in registry.TgChannels)
+        lock (registry.TgChannels)
         {
-            if (rec.LastPostId > 0) registry.TgCursors[ch] = rec.LastPostId;
+            var validCursors = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (ch, rec) in registry.TgChannels)
+            {
+                if (rec.LastPostId > 0) validCursors[ch] = rec.LastPostId;
+            }
+            registry.TgCursors = validCursors;
+            registry.DerivedSubscriptions = new Dictionary<string, byte>(derivedSubs, StringComparer.Ordinal);
         }
 
         // 仅保留本轮 TG 新抓节点（不含滚动旧缓存），用于下游 prepare 优先队列

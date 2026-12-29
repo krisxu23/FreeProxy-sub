@@ -1,6 +1,18 @@
-import { extractNodeNamesFromYaml, fetchUpstreamText, getOwner, isValidPreviewPath, jsonResponse, rawGitHubUrl } from '../_shared.js'
+import {
+  corsPreflightResponse,
+  extractNodeNamesFromYaml,
+  fetchUpstreamText,
+  getOwner,
+  isValidPreviewPath,
+  jsonResponse,
+  rawGitHubUrl,
+} from '../_shared.js'
 
 const PREVIEW_MAX_BYTES = 65536
+
+export async function onRequestOptions() {
+  return corsPreflightResponse()
+}
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url)

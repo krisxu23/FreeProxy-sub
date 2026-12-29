@@ -18,9 +18,9 @@ import {
   parseReadmeTables,
   resolveSubTarget,
 } from '../functions/_shared.js'
-import { onRequestGet as summaryGet } from '../functions/api/summary.js'
-import { onRequestGet as poolGet } from '../functions/api/pool.js'
-import { onRequestGet as previewGet } from '../functions/api/preview.js'
+import { onRequestGet as summaryGet, onRequestOptions as summaryOptions } from '../functions/api/summary.js'
+import { onRequestGet as poolGet, onRequestOptions as poolOptions } from '../functions/api/pool.js'
+import { onRequestGet as previewGet, onRequestOptions as previewOptions } from '../functions/api/preview.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(__dirname, '..', '..')
@@ -487,6 +487,69 @@ test('summary handler normalizes numeric health fields', async () => {
   })
 })
 
+test('summary handler normalizes non-string source fields for frontend rendering', async () => {
+  const health = JSON.stringify({
+    failed_sources: 1,
+    total_sources: 1,
+    sources: [{ url: 123, error: 500, ok: false, raw_count: 'x', elapsed_ms: 'y', status_code: 'oops' }],
+  })
+  await withFetch(summaryFetch({ readme: realReadme, health }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.equal(typeof body.sources[0].url, 'string')
+    assert.equal(body.sources[0].url, '123')
+    assert.equal(typeof body.sources[0].error, 'string')
+    assert.equal(body.sources[0].error, '500')
+    assert.equal(body.sources[0].raw_count, 0)
+    assert.equal(body.sources[0].elapsed_ms, 0)
+    assert.equal(body.sources[0].status_code, null)
+  })
+})
+
+test('summary handler falls back to source list when count fields are missing or non-finite', async () => {
+  const missing = JSON.stringify({
+    sources: Array.from({ length: 5 }, (_, i) => ({
+      url: `https://example.com/${i}`,
+      ok: false,
+      raw_count: 1,
+      elapsed_ms: 1,
+    })),
+  })
+  await withFetch(summaryFetch({ readme: realReadme, health: missing }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.totals.sourcesFailed, 5)
+    assert.equal(body.totals.sourcesTotal, 5)
+    assert.equal(body.totals.sourcesOk, 0)
+    assert.equal(body.sourcesDegraded, true)
+    assert.equal(body.degraded, true)
+  })
+  const infinite =
+    '{"total_sources":1e999,"ok_sources":1e999,"failed_sources":1e999,"total_raw_unique":1e999,' +
+    '"sources":[{"url":"collector://hot.txt.gz","ok":true,"raw_count":10,"elapsed_ms":1}]}'
+  await withFetch(summaryFetch({ readme: realReadme, health: infinite }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(Number.isFinite(body.totals.rawUnique), true)
+    assert.equal(Number.isFinite(body.totals.sourcesOk), true)
+    assert.equal(Number.isFinite(body.totals.sourcesTotal), true)
+    assert.equal(Number.isFinite(body.totals.sourcesFailed), true)
+    assert.equal(body.totals.rawUnique, 10)
+    assert.equal(body.totals.sourcesOk, 1)
+    assert.equal(body.totals.sourcesTotal, 1)
+    assert.equal(body.totals.sourcesFailed, 0)
+  })
+})
+
+test('api handlers answer CORS preflight for X-Sub-Key requests', async () => {
+  for (const options of [summaryOptions, poolOptions, previewOptions]) {
+    const res = await options()
+    assert.equal(res.status, 204)
+    assert.equal(res.headers.get('access-control-allow-origin'), '*')
+    assert.equal(res.headers.get('access-control-allow-methods'), 'GET, OPTIONS')
+    assert.ok((res.headers.get('access-control-allow-headers') || '').includes('X-Sub-Key'))
+  }
+})
+
 test('pool handler rejects prototype tab and masks/unlocks subscribes', async () => {
   await withFetch(
     async () => new Response('a.com\nb.com\n', { status: 200 }),
@@ -502,7 +565,8 @@ test('pool handler rejects prototype tab and masks/unlocks subscribes', async ()
       assert.equal(valid.headers.get('vary'), null)
       const validBody = await valid.json()
       assert.equal(validBody.items.length, 2)
-      assert.equal(validBody.keyProtected, false)
+      assert.equal(validBody.masked, false)
+      assert.equal('keyProtected' in validBody, false)
     },
   )
   await withFetch(
@@ -513,7 +577,8 @@ test('pool handler rejects prototype tab and masks/unlocks subscribes', async ()
       assert.equal(masked.headers.get('vary'), 'X-Sub-Key')
       assert.equal(masked.headers.get('access-control-allow-origin'), '*')
       const maskedBody = await masked.json()
-      assert.equal(maskedBody.keyProtected, true)
+      assert.equal(maskedBody.masked, true)
+      assert.equal('keyProtected' in maskedBody, false)
       assert.equal(maskedBody.items[0].masked, true)
       assert.equal(maskedBody.items[0].value, 'https://example.com/•••')
 
@@ -525,20 +590,20 @@ test('pool handler rejects prototype tab and masks/unlocks subscribes', async ()
       assert.equal(unlocked.headers.get('vary'), 'X-Sub-Key')
       assert.equal(unlocked.headers.get('access-control-allow-origin'), '*')
       const unlockedBody = await unlocked.json()
-      assert.equal(unlockedBody.keyProtected, false)
+      assert.equal(unlockedBody.masked, false)
       assert.equal(unlockedBody.items[0].value, 'https://example.com/sub/abcdef123456')
 
       const queryUnlocked = await poolGet({
         request: new Request('https://example.com/api/pool?tab=subscribes&key=secret'),
         env: { SUB_KEY: 'secret' },
       })
-      assert.equal((await queryUnlocked.json()).keyProtected, false)
+      assert.equal((await queryUnlocked.json()).masked, false)
 
       const wrong = await poolGet({
         request: new Request('https://example.com/api/pool?tab=subscribes', { headers: { 'X-Sub-Key': 'wrong' } }),
         env: { SUB_KEY: 'secret' },
       })
-      assert.equal((await wrong.json()).keyProtected, true)
+      assert.equal((await wrong.json()).masked, true)
     },
   )
 })

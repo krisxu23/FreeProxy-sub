@@ -41,6 +41,12 @@ _SUBSCRIPTION_URL_RE = re.compile(
 _STRONG_PROTOCOL_RE = re.compile(
     r"^(?:vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5|ssh)://\S{10,}", re.I
 )
+_STRICT_SUB_URL_RE = re.compile(
+    r"(?i)(?:/api/v1/client/subscribe(?:[/?#]|$)|/subscribe(?:[/?#]|$)|/sub\?(?:[^\s]*&)?target=|/link/[a-z0-9]{4,}(?:[/?#]|$)|/s/[a-z0-9]{16,}(?:[/?#]|$))"
+)
+_PROXY_ENDPOINT_RE = re.compile(
+    r"^(?:(?:https?|socks5h?|socks4a?|socks4)://)?(?:[^\s:/@]+(?::[^\s:/@]*)?@)?(?:\[[0-9a-fA-F:]+\]|[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?):(\d{1,5})/?$"
+)
 
 
 _REJECT_CONTENT_TYPE_PREFIXES = (
@@ -120,16 +126,31 @@ def _is_gzip_url(url: str) -> bool:
     )
 
 
-def read_response_limited(response, limit: int) -> bytes:
-    chunks = []
-    total = 0
-    while total < limit:
-        chunk = response.read(min(65536, limit - total))
+def read_response_limited(response, limit: int, deadline: float | None = None) -> bytes:
+    if limit <= 0:
+        return b""
+    read1 = getattr(response, "read1", None)
+    out = bytearray()
+    while len(out) < limit:
+        if deadline is not None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            utils._set_response_timeout(response, remaining)
+
+        size = min(65536, limit - len(out))
+        try:
+            chunk = read1(size) if callable(read1) else response.read(size)
+        except (socket.timeout, TimeoutError):
+            if out:
+                break
+            raise
+        except (OSError, HTTPException):
+            break
         if not chunk:
             break
-        chunks.append(chunk)
-        total += len(chunk)
-    return b"".join(chunks)
+        out.extend(chunk)
+    return bytes(out[:limit])
 
 
 def _decompress_stream(data: bytes, wbits: int, limit: int) -> tuple[bytes, str]:
@@ -287,7 +308,8 @@ def load_records(pushtool: PushTo | None, item: StorageItem | None) -> dict[str,
     try:
         url = pushtool.raw_url(item=item) or ""
         content = ""
-        if not url.startswith(utils.FILEPATH_PROTOCAL):
+        is_local = url.startswith(utils.FILEPATH_PROTOCAL)
+        if not is_local:
             content = utils.http_get(url=url)
         else:
             file = url[len(utils.FILEPATH_PROTOCAL) :]
@@ -296,14 +318,17 @@ def load_records(pushtool: PushTo | None, item: StorageItem | None) -> dict[str,
                 if os.path.getsize(file) > limit:
                     logger.error(f"[CrawlError] local records file too large: {file}")
                     return {}
-                with open(file, "r", encoding="utf8") as reader:
+                with open(file, "r", encoding="utf-8-sig") as reader:
                     content = reader.read()
         if utils.isblank(content):
             return {}
-        data = json.loads(content)
+        data = json.loads((content or "").lstrip("\ufeff"))
         return data if isinstance(data, dict) else {}
     except Exception:
-        logger.error("[CrawlError] load old subscriptions from remote error")
+        if locals().get("is_local"):
+            logger.error("[CrawlError] load old subscriptions from local file error")
+        else:
+            logger.error("[CrawlError] load old subscriptions from remote error")
         return {}
 
 
@@ -431,6 +456,7 @@ def check_status(
     spare_time: float = 0,
     tolerance: float = 0,
     connectable: bool = False,
+    _deadline: float | None = None,
 ) -> tuple[bool, bool]:
     """
     url: subscription link
@@ -465,12 +491,13 @@ def check_status(
                     spare_time=spare_time,
                     tolerance=tolerance,
                     connectable=connectable,
+                    _deadline=_deadline,
                 )
             return False, connectable
         logger.debug(f"[Validate] skip non-public url: {utils.mask(url)}")
         return False, True
 
-    deadline = time.monotonic() + _VALIDATE_DEADLINE
+    deadline = _deadline if _deadline is not None else time.monotonic() + _VALIDATE_DEADLINE
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         return False, True
@@ -501,9 +528,9 @@ def check_status(
         return False, True
     except urllib.error.HTTPError as e:
         try:
-            raw = e.read(4096)
+            raw = read_response_limited(e, 4096, deadline=deadline)
             encoding = (e.headers.get("Content-Encoding") if e.headers else "") or ""
-            if raw and ("gzip" in encoding.lower() or "deflate" in encoding.lower()):
+            if raw and encoding:
                 try:
                     decoded, status = decompress_limited(raw, encoding, 4096)
                     if status != "invalid":
@@ -532,6 +559,7 @@ def check_status(
                     spare_time=spare_time,
                     tolerance=tolerance,
                     connectable=connectable,
+                    _deadline=deadline,
                 )
             return False, False
 
@@ -544,6 +572,7 @@ def check_status(
             spare_time=spare_time,
             tolerance=tolerance,
             connectable=connectable,
+            _deadline=deadline,
         )
     except Exception as e:
         logger.debug(f"[Validate] unexpected error for {utils.mask(url)}: {e}")
@@ -659,6 +688,25 @@ def _should_reject_response(response: HTTPResponse | None, url: str = "") -> boo
     return False
 
 
+def _brotli_module():
+    try:
+        import brotli
+        return brotli
+    except Exception:
+        pass
+    try:
+        import brotlicffi as brotli
+        return brotli
+    except Exception:
+        return None
+
+
+class _DecodeError(Exception):
+    def __init__(self, partial: bytes = b""):
+        super().__init__("decode error")
+        self.partial = partial
+
+
 def _read_subscription_body(
     response: HTTPResponse | None,
     deadline: float | None = None,
@@ -668,24 +716,100 @@ def _read_subscription_body(
     if response is None:
         return None
     start = time.monotonic()
+    limit = _VALIDATE_UNIDENTIFIED_BYTES
+    raw_limit = limit * 8
+    read1 = getattr(response, "read1", None)
     buf = bytearray()
     raw_buf = bytearray()
     pending = b""
-    limit = _VALIDATE_UNIDENTIFIED_BYTES
     verdict = "maybe"
-    encoding = (content_encoding or "").lower()
-    brotli_encoded = "br" in encoding
-    decompressor = None
-    if "gzip" in encoding:
-        decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
-    elif "deflate" in encoding:
-        decompressor = zlib.decompressobj()
+
+    encodings = [e.strip().lower() for e in (content_encoding or "").split(",") if e.strip()]
+    chain: list[list] = []
+    fallback_br = False
+    for enc in reversed(encodings):
+        if enc in ("gzip", "x-gzip"):
+            chain.append(["gzip", zlib.decompressobj(16 + zlib.MAX_WBITS)])
+        elif enc == "deflate":
+            chain.append(["deflate", zlib.decompressobj()])
+        elif enc in ("br", "brotli"):
+            mod = _brotli_module()
+            if mod is None:
+                fallback_br = True
+                chain = []
+                break
+            try:
+                chain.append(["br", mod.Decompressor()])
+            except Exception:
+                fallback_br = True
+                chain = []
+                break
+        else:
+            fallback_br = True
+            chain = []
+            break
 
     def close_response() -> None:
         try:
             response.close()
         except Exception:
             pass
+
+    def classify_and_return(data: bytes) -> bytes | None:
+        v = _looks_like_subscription(data)
+        close_response()
+        return None if v == "no" else data
+
+    def read_chunk(size: int) -> bytes | None:
+        if deadline is not None:
+            remaining_time = deadline - time.monotonic()
+            if remaining_time <= 0:
+                return None
+            utils._set_response_timeout(response, remaining_time)
+        try:
+            if callable(read1):
+                return read1(size)
+            return response.read(size)
+        except (socket.timeout, TimeoutError, OSError, HTTPException):
+            return None
+
+    def decode_chain(data: bytes) -> bytes:
+        cur = data
+        for entry in chain:
+            kind, dec = entry
+            if not cur:
+                return b""
+            if kind == "br":
+                try:
+                    cur = dec.process(cur)
+                except Exception as exc:
+                    raise _DecodeError(bytes(buf)) from exc
+                continue
+            out = bytearray()
+            while cur and len(out) < limit:
+                dec = entry[1]
+                try:
+                    piece = dec.decompress(cur, limit - len(out))
+                except Exception as exc:
+                    raise _DecodeError(bytes(out)) from exc
+                if piece:
+                    out.extend(piece)
+                if dec.unconsumed_tail:
+                    tail = dec.unconsumed_tail
+                    if tail == cur and not piece:
+                        raise _DecodeError(bytes(out))
+                    cur = tail
+                    continue
+                if dec.eof:
+                    cur = dec.unused_data
+                    wbits = 16 + zlib.MAX_WBITS if kind == "gzip" else zlib.MAX_WBITS
+                    entry[1] = zlib.decompressobj(wbits)
+                    if cur:
+                        continue
+                    break
+                break
+            cur = bytes(out[:limit])
+        return cur
 
     while len(buf) < limit:
         now = time.monotonic()
@@ -697,9 +821,8 @@ def _read_subscription_body(
             return b""
 
         to_read = min(_VALIDATE_CHUNK_SIZE, limit - len(buf))
-        try:
-            chunk = response.read(to_read)
-        except (socket.timeout, TimeoutError, OSError, HTTPException):
+        chunk = read_chunk(to_read)
+        if chunk is None:
             close_response()
             return b""
 
@@ -712,13 +835,13 @@ def _read_subscription_body(
                 return None
             break
 
-        if len(raw_buf) < limit:
-            raw_buf.extend(chunk[: limit - len(raw_buf)])
-        if brotli_encoded:
-            if len(raw_buf) >= limit:
-                break
-            continue
-        if decompressor is None and len(buf) == 0:
+        if len(raw_buf) < raw_limit:
+            raw_buf.extend(chunk[: raw_limit - len(raw_buf)])
+        if fallback_br:
+            if len(raw_buf) < raw_limit:
+                continue
+            break
+        if not chain and len(buf) == 0:
             if pending:
                 chunk = pending + chunk
                 pending = b""
@@ -726,68 +849,45 @@ def _read_subscription_body(
                 pending = chunk
                 continue
             if chunk[:2] == b"\x1f\x8b":
-                decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+                chain = [["gzip", zlib.decompressobj(16 + zlib.MAX_WBITS)]]
 
-        if decompressor is not None:
-            try:
-                remaining = max(0, limit - len(buf))
-                out = bytearray()
-                data = chunk
-                while data and len(out) < remaining:
-                    piece = decompressor.decompress(data, remaining - len(out))
-                    out.extend(piece)
-                    if decompressor.unconsumed_tail:
-                        tail = decompressor.unconsumed_tail
-                        if len(tail) == len(data) and not piece:
-                            break
-                        data = tail
-                        continue
-                    if decompressor.eof:
-                        unused = decompressor.unused_data
-                        if unused:
-                            decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
-                            data = unused
-                            continue
-                    break
-                chunk = bytes(out)
-            except Exception:
-                if "deflate" in encoding and not buf:
-                    try:
-                        raw_decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
-                        raw_out = raw_decompressor.decompress(bytes(raw_buf[:limit]), limit)
-                        if raw_out:
-                            buf.extend(raw_out[:limit])
-                            verdict = _looks_like_subscription(bytes(buf))
-                            if verdict == "no":
-                                close_response()
-                                return None
-                            if verdict == "yes":
-                                close_response()
-                                return bytes(buf)
-                        decompressor = raw_decompressor
-                        continue
-                    except Exception:
-                        pass
-                decompressor = None
-                if out:
-                    buf.extend(out[: limit - len(buf)])
-                if buf:
+        try:
+            out = decode_chain(chunk) if chain else chunk
+        except _DecodeError as exc:
+            if encodings == ["deflate"] and not buf:
+                raw_dec = zlib.decompressobj(-zlib.MAX_WBITS)
+                try:
+                    raw_out = raw_dec.decompress(bytes(raw_buf[:limit]), limit)
+                except Exception:
+                    raw_out = b""
+                if raw_out:
+                    buf.extend(raw_out[:limit])
                     verdict = _looks_like_subscription(bytes(buf))
-                    close_response()
-                    return None if verdict == "no" else bytes(buf)
-                buf = bytearray(raw_buf[:limit])
-                verdict = _looks_like_subscription(bytes(buf))
-                if verdict == "no":
-                    close_response()
-                    return None
-                if verdict == "yes":
-                    close_response()
-                    return bytes(buf)
-                continue
-            if not chunk:
-                continue
-
-        buf.extend(chunk[: limit - len(buf)])
+                    if verdict == "no":
+                        close_response()
+                        return None
+                    if verdict == "yes":
+                        close_response()
+                        return bytes(buf)
+                    chain = [["deflate", raw_dec]]
+                    continue
+            if buf:
+                return classify_and_return(bytes(buf))
+            if exc.partial:
+                return classify_and_return(exc.partial[:limit])
+            buf = bytearray(raw_buf[:limit])
+            chain = []
+            verdict = _looks_like_subscription(bytes(buf))
+            if verdict == "no":
+                close_response()
+                return None
+            if verdict == "yes":
+                close_response()
+                return bytes(buf)
+            continue
+        if not out:
+            continue
+        buf.extend(out[: limit - len(buf)])
 
         if verdict != "yes":
             verdict = _looks_like_subscription(bytes(buf))
@@ -798,24 +898,23 @@ def _read_subscription_body(
                 close_response()
                 return bytes(buf)
 
-    if brotli_encoded:
+    if fallback_br:
         if not raw_buf:
             close_response()
             return None
+        decoded = None
         try:
             decoded = utils._decompress_brotli_limited(bytes(raw_buf), limit)
         except Exception:
             decoded = None
-        if decoded is None:
+        if not decoded:
             decoded = bytes(raw_buf)
         if not decoded:
             close_response()
             return None
-        verdict = _looks_like_subscription(decoded)
-        close_response()
-        return None if verdict == "no" else decoded
+        return classify_and_return(decoded)
 
-    if verdict != "yes" and len(buf) >= _VALIDATE_UNIDENTIFIED_BYTES:
+    if verdict != "yes" and len(buf) >= limit:
         try:
             extra = response.read(1)
         except Exception:
@@ -825,6 +924,7 @@ def _read_subscription_body(
             return None
 
     return bytes(buf)
+
 
 def _classify_subscription_text(text: str) -> str:
     sample_text = text.lstrip("\ufeff \t\r\n")
@@ -859,12 +959,16 @@ def _classify_subscription_text(text: str) -> str:
     ]
     if lines and any(_STRONG_PROTOCOL_RE.match(ln) for ln in lines):
         return "yes"
-    if (
-        lines
-        and all(airport.AirPort.check_protocol(ln) for ln in lines)
-        and any(_SUBSCRIPTION_URL_RE.search(ln) for ln in lines)
-    ):
-        return "yes"
+    if lines and all(airport.AirPort.check_protocol(ln) for ln in lines):
+        all_endpoints = all(
+            m is not None and 1 <= int(m.group(1)) <= 65535 for m in (_PROXY_ENDPOINT_RE.match(ln) for ln in lines)
+        )
+        if all_endpoints and (len(lines) >= 2 or any("://" in ln for ln in lines)):
+            return "yes"
+        if len(lines) >= 2 and any(_SUBSCRIPTION_URL_RE.search(ln) for ln in lines):
+            return "yes"
+        if len(lines) == 1 and _STRICT_SUB_URL_RE.search(lines[0]):
+            return "yes"
 
     non_comment = "\n".join(lines)
     if _HTML_TAG_RE.search(non_comment[:2048]):

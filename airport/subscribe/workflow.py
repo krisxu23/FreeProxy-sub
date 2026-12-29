@@ -176,6 +176,29 @@ def _node_signature(nodes: NodeInput) -> tuple[tuple[str, ...], tuple[str, ...],
     return subs, uris, proxies
 
 
+def _ticket_signature(ticket) -> tuple[object, ...] | None:
+    if ticket is None:
+        return None
+    if isinstance(ticket, dict):
+        get = ticket.get
+    else:
+        def get(key, default=None):
+            return getattr(ticket, key, default)
+    return (
+        bool(get("enable", True)),
+        bool(get("auto_reset", False)),
+        utils.trim(str(get("subject", "") or "")),
+        str(get("message", "") or ""),
+        get("level", 1),
+    )
+
+
+def _account_signature(account) -> tuple[object, ...]:
+    if account is None:
+        return ("", "", None)
+    return (utils.trim(account.email), account.password, _ticket_signature(account.ticket))
+
+
 def _renew_signature(job: RenewJob | None) -> tuple[object, ...] | None:
     if job is None:
         return None
@@ -183,6 +206,7 @@ def _renew_signature(job: RenewJob | None) -> tuple[object, ...] | None:
     return (
         utils.trim(account.email) if account else "",
         account.password if account else "",
+        _ticket_signature(account.ticket) if account else None,
         job.plan_id,
         utils.trim(job.package),
         job.method,
@@ -292,12 +316,28 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
                 if site.include:
                     item.include = "|".join([item.include, site.include]).removeprefix("|")
                 if site.renew and item.renew:
-                    existing_emails = {a.email for a in item.renew.accounts}
+                    existing_by_sig = {_account_signature(a): a for a in item.renew.accounts}
+                    existing_by_email = {}
+                    for a in item.renew.accounts:
+                        existing_by_email.setdefault(utils.trim(a.email), a)
                     for account in site.renew.accounts:
-                        if account.email in existing_emails:
+                        sig = _account_signature(account)
+                        same = existing_by_sig.get(sig)
+                        if same is not None:
+                            continue
+                        same_email = existing_by_email.get(utils.trim(account.email))
+                        if same_email is not None:
+                            if same_email.password == account.password:
+                                if same_email.ticket is None and account.ticket is not None:
+                                    same_email.ticket = deepcopy(account.ticket)
+                                    existing_by_sig[_account_signature(same_email)] = same_email
+                                    continue
+                            item.renew.accounts.append(deepcopy(account))
+                            existing_by_sig[sig] = item.renew.accounts[-1]
                             continue
                         item.renew.accounts.append(deepcopy(account))
-                        existing_emails.add(account.email)
+                        existing_by_sig[sig] = item.renew.accounts[-1]
+                        existing_by_email[utils.trim(account.email)] = item.renew.accounts[-1]
                     if item.renew.plan_id is None and site.renew.plan_id is not None:
                         item.renew.plan_id = site.renew.plan_id
                     if not utils.trim(item.renew.package) and utils.trim(site.renew.package):
@@ -306,10 +346,20 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
                         item.renew.method = site.renew.method
                     if not utils.trim(item.renew.coupon_code) and utils.trim(site.renew.coupon_code):
                         item.renew.coupon_code = site.renew.coupon_code
-                if not site.nodes.uris and not site.nodes.proxies and not item.nodes.uris and not item.nodes.proxies:
-                    merged_subs = sorted(set(item.nodes.subscribe_list()) | set(site.nodes.subscribe_list()))
-                    if merged_subs:
-                        item.nodes.subscribe = merged_subs[0] if len(merged_subs) == 1 else merged_subs
+                merged_subs = sorted(set(item.nodes.subscribe_list()) | set(site.nodes.subscribe_list()))
+                if merged_subs:
+                    item.nodes.subscribe = merged_subs[0] if len(merged_subs) == 1 else merged_subs
+                seen_uris = set(str(u) for u in item.nodes.uris)
+                for uri in site.nodes.uris:
+                    if str(uri) not in seen_uris:
+                        item.nodes.uris.append(deepcopy(uri))
+                        seen_uris.add(str(uri))
+                seen_proxies = {json.dumps(p, sort_keys=True, ensure_ascii=False, default=str) for p in item.nodes.proxies}
+                for proxy in site.nodes.proxies:
+                    sig_p = json.dumps(proxy, sort_keys=True, ensure_ascii=False, default=str)
+                    if sig_p not in seen_proxies:
+                        item.nodes.proxies.append(deepcopy(proxy))
+                        seen_proxies.add(sig_p)
                 break
         if not found:
             items.append(site)

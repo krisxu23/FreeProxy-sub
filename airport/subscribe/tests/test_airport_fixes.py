@@ -1471,7 +1471,7 @@ class VpngateFixesTest(unittest.TestCase):
             "127.0.0.1",
         ):
             self.assertFalse(self.vgs._is_public_server(host), host)
-        self.assertTrue(self.vgs._is_public_server("example.com"))
+        self.assertFalse(self.vgs._is_public_server("example.com"))
         self.assertTrue(self.vgs._is_public_server("1.2.3.4"))
 
     def test_pick_int_skips_invalid_values(self):
@@ -1489,7 +1489,7 @@ class Round3FixesTest(unittest.TestCase):
             def __init__(self):
                 self.calls = []
 
-            def validate(self, domain, allow_gmail_alias, skip_captcha):
+            def validate(self, domain, allow_gmail_alias, skip_captcha, api_prefix=""):
                 self.calls.append(domain)
                 return True, "/api/v1/"
 

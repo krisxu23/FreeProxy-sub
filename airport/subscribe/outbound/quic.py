@@ -11,7 +11,8 @@ from .common import (
     quote_numeric_fields,
     verify_bbr_profile,
     verify_congestion_controller,
-    verify_traffic,
+    verify_ech_opts,
+    verify_strict_traffic,
     wrap,
 )
 
@@ -48,17 +49,27 @@ class TuicVerifier(OutboundVerifier):
         else:
             return False
 
-        for field in ("disable-sni", "reduce-rtt", "fast-open"):
+        for field in ("disable-sni", "reduce-rtt", "fast-open", "disable-mtu-discovery", "udp-over-stream"):
             if not ensure_bool(item, field):
                 return False
         for field in ("heartbeat-interval", "request-timeout", "max-udp-relay-packet-size", "max-open-streams"):
             if not ensure_non_negative_number(item, field):
                 return False
+        for field in ("cwnd", "recv-window-conn", "recv-window", "max-datagram-frame-size"):
+            if field in item:
+                if not ensure_integer(item, field) or item[field] < 0:
+                    return False
+        if "udp-over-stream-version" in item:
+            if not ensure_integer(item, "udp-over-stream-version") or item["udp-over-stream-version"] not in (0, 1, 2):
+                return False
+        for field in ("name-cert-verify", "certificate", "private-key"):
+            if field in item and type(item[field]) != str:
+                return False
+        if not verify_ech_opts(item):
+            return False
         if "udp-relay-mode" in item:
             relay_mode = wrap(item.get("udp-relay-mode", ""))
             if relay_mode:
-                if relay_mode not in TUIC_UDP_RELAY_MODES:
-                    return False
                 item["udp-relay-mode"] = relay_mode
             else:
                 item.pop("udp-relay-mode", None)
@@ -103,7 +114,9 @@ class ShadowQuicVerifier(OutboundVerifier):
                     return False
         if not verify_congestion_controller(item) or not verify_bbr_profile(item):
             return False
-        if not verify_traffic(item, "up") or not verify_traffic(item, "down"):
+        if not verify_strict_traffic(item, "up") or not verify_strict_traffic(item, "down"):
+            return False
+        if not verify_ech_opts(item):
             return False
         if "quic-versions" in item:
             versions = item.get("quic-versions")

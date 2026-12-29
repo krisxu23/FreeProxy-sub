@@ -160,13 +160,13 @@ def _collect_shard_lines(
 
 _PROXY_SCHEMES = (
     "vless://", "vmess://", "trojan://", "ss://", "ssr://",
-    "hysteria2://", "hy2://", "tuic://", "anytls://",
+    "hysteria2://", "hy2://", "hysteria://", "tuic://", "anytls://", "socks5://",
 )
 _NOTICE_STUB_RE = pool_helpers.NOTICE_STUB_RE
 
 
 def _check_subscription_nodes(text: str) -> tuple[bool, str]:
-    stripped = (text or "").strip()
+    stripped = (text or "").lstrip("\ufeff").strip()
 
     def _check_clash(candidate: str) -> tuple[bool, str] | None:
         names = pool_helpers.clash_proxy_names(candidate)
@@ -292,11 +292,14 @@ def check_sub_health(url: str) -> tuple[bool, str]:
                 return True, "transient_decode_too_large"
             if decode_status != "ok":
                 return True, "transient_decode_error"
-            if not text or len(text.strip()) < 20:
+            stripped = (text or "").lstrip("\ufeff").strip()
+            if not stripped:
                 return False, "empty_body"
-            if pool_helpers.is_html_body(text):
+            if pool_helpers.is_html_body(stripped):
                 return False, "not_subscription_html"
-            return _check_subscription_nodes(text)
+            if len(stripped) < 20 and not pool_helpers.has_subscription_shape(stripped):
+                return False, "empty_body"
+            return _check_subscription_nodes(stripped)
     except urllib.error.HTTPError as e:
         if e.code in (408, 429) or 500 <= e.code < 600:
             return True, f"transient_http_{e.code}"

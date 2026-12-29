@@ -285,6 +285,7 @@ export default function App() {
                 <OverviewView
                   data={data}
                   linkMode={linkMode}
+                  subKey={subKey}
                   onLinkModeChange={setLinkMode}
                   onNavigate={handleNavigate}
                   onOpenQr={(title, url) => setQrState({ title, url })}
@@ -298,6 +299,7 @@ export default function App() {
                   data={data}
                   initialTab={subTab}
                   linkMode={linkMode}
+                  subKey={subKey}
                   onLinkModeChange={setLinkMode}
                   onOpenQr={(title, url) => setQrState({ title, url })}
                   onOpenPreview={openPreview}
@@ -325,6 +327,7 @@ export default function App() {
           open={cmdOpen}
           data={data}
           linkMode={linkMode}
+          subKey={subKey}
           dark={dark}
           onClose={() => setCmdOpen(false)}
           onNavigate={handleNavigate}

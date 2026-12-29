@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import utils
 from .base import OutboundVerifier, VerifyContext
+from .common import ensure_bool, verify_ech_opts, wrap
 from .tls import verify_reality_opts, verify_security_modes
 from .transport import (
     normalize_httpupgrade,
@@ -45,8 +46,10 @@ class VmessVerifier(OutboundVerifier):
             return False
 
         ciphers = VMESS_CIPHERS + ["zero"] if ctx.is_mihomo else VMESS_CIPHERS
-        if item.get("cipher") not in ciphers:
+        cipher = wrap(item.get("cipher", "")).lower()
+        if cipher not in ciphers:
             return False
+        item["cipher"] = cipher
         if "alterId" not in item:
             return False
         alter_id = item.get("alterId")
@@ -78,6 +81,14 @@ class VmessVerifier(OutboundVerifier):
         if "grpc-opts" in item:
             if not verify_grpc_opts(item, network):
                 return False
+        for field in ("packet-addr", "xudp", "global-padding", "authenticated-length"):
+            if not ensure_bool(item, field):
+                return False
+        for field in ("packet-encoding", "name-cert-verify", "certificate", "private-key", "client-fingerprint"):
+            if field in item and type(item[field]) != str:
+                return False
+        if not verify_ech_opts(item):
+            return False
         if ctx.is_mihomo:
             if not verify_mkcp_opts(item, network):
                 return False
@@ -86,6 +97,10 @@ class VmessVerifier(OutboundVerifier):
             if not verify_reality_opts(item):
                 return False
             if not verify_security_modes(item, require_tls=True):
+                return False
+            if network in ("mkcp", "kcp") and any(
+                field in item for field in ("shadow-tls-opts", "restls-opts", "jls-opts")
+            ):
                 return False
         else:
             item.pop("reality-opts", None)

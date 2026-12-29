@@ -1,4 +1,17 @@
-import { fetchAirportPoolText, getOwner, getPoolFileName, isAuthorized, jsonResponse, maskUrl, readNonEmptyLines } from '../_shared.js'
+import {
+  corsPreflightResponse,
+  fetchAirportPoolText,
+  getOwner,
+  getPoolFileName,
+  isAuthorized,
+  jsonResponse,
+  maskUrl,
+  readNonEmptyLines,
+} from '../_shared.js'
+
+export async function onRequestOptions() {
+  return corsPreflightResponse()
+}
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url)
@@ -33,7 +46,7 @@ export async function onRequestGet({ request, env }) {
         shown: items.length,
         truncated: lines.length > items.length,
         items,
-        keyProtected: isSubscribes && !unlocked,
+        masked: isSubscribes && !unlocked,
       },
       200,
       isSubscribes ? 0 : 300,

@@ -888,10 +888,10 @@ def _phase18():
         for _bad18 in ("127.0.0.1", "10.0.0.1", "192.168.1.1", "169.254.1.1", "0.0.0.0", "224.0.0.1",
                        "[::1]", "[fe80::1]", "[2001:db8::1]", "localhost", "foo.local", "foo.internal"):
             assert vgs.parse_ovpn_safe(_b64_18.b64encode(_ovpn18_text(_bad18).encode()).decode()) is None, _bad18
-        with _patch18.object(vgs, "_resolve_public_host", return_value=True):
-            for _good18, _srv18 in (("1.2.3.4", "1.2.3.4"), ("[2606:4700:4700::1111]", "2606:4700:4700::1111"), ("vpn.example.com", "vpn.example.com")):
-                _p18 = vgs.parse_ovpn_safe(_b64_18.b64encode(_ovpn18_text(_good18).encode()).decode())
-                assert _p18 and _p18["server"] == _srv18, _good18
+        for _good18, _srv18 in (("1.2.3.4", "1.2.3.4"), ("[2606:4700:4700::1111]", "2606:4700:4700::1111")):
+            _p18 = vgs.parse_ovpn_safe(_b64_18.b64encode(_ovpn18_text(_good18).encode()).decode())
+            assert _p18 and _p18["server"] == _srv18, _good18
+        assert vgs.parse_ovpn_safe(_b64_18.b64encode(_ovpn18_text("vpn.example.com").encode()).decode()) is None
         assert vgs._pick_str({"a": 0, "b": "x"}, "a", "b") == "x"
         assert vgs._pick({"a": "", "b": 0}, "a", "b") == 0
         _rows18b = vgs._parse_mirror_json([{"OpenVPN_ConfigData_Base64": 0, "config_b64": "YWJj", "IP": "1.2.3.4",
@@ -1349,13 +1349,23 @@ def _phase20():
         mv._assert_public_peer(_Resp20(), "https://example.com/x", {"ip": "127.0.0.1", "proxy": True}, url_validated=True)
         with _patch20.object(mv, "_is_safe_public_url", return_value=True):
             mv._assert_public_peer(_Resp20(), "https://example.com/x", {"ip": "127.0.0.1", "proxy": True})
+        class _RemoteSocksConn20:
+            host = "example.com"
+            port = 443
+            _socks_options = {"proxy_host": "10.0.0.1", "proxy_port": 1080}
+        class _RawRemote20:
+            _connection = _RemoteSocksConn20()
+        class _RespRemote20:
+            raw = _RawRemote20()
+            def close(self):
+                pass
         try:
-            mv._assert_public_peer(_Resp20(), "https://example.com/x", {"ip": "10.0.0.1", "proxy": True}, url_validated=True)
+            mv._assert_public_peer(_RespRemote20(), "https://example.com/x", {"ip": "10.0.0.1", "proxy": True}, url_validated=True)
             raise AssertionError("remote proxy must be blocked")
         except ValueError:
             pass
         with _patch20.dict(_os20.environ, {"FREESUB_ALLOW_REMOTE_PROXY": "1"}):
-            mv._assert_public_peer(_Resp20(), "https://example.com/x", {"ip": "10.0.0.1", "proxy": True}, url_validated=True)
+            mv._assert_public_peer(_RespRemote20(), "https://example.com/x", {"ip": "10.0.0.1", "proxy": True}, url_validated=True)
         _adapter20 = mv._PeerRecordingHTTPAdapter()
         _mgr20 = _adapter20.proxy_manager_for("socks5://127.0.0.1:1080")
         assert _mgr20.pool_classes_by_scheme["http"].__name__ == "_PeerSOCKSHTTPConnectionPool"
@@ -1817,10 +1827,14 @@ def _phase20():
             _t0_20b = _time20.monotonic()
             assert vgs._resolve_public_host("slow.example.test", timeout=0.02) is False
             assert _time20.monotonic() - _t0_20b < 0.15
-        with _patch20.object(vgs, "_resolve_public_host", return_value=False):
-            assert vgs._is_public_server("vpn.example.test") is False
         with _patch20.object(vgs, "_resolve_public_host", return_value=True):
-            assert vgs._is_public_server("vpn.example.test") is True
+            assert vgs._is_public_server("vpn.example.test") is False
+        assert vgs._is_public_server("1.2.3.4") is True
+        with _patch20.object(vgs.socket, "getaddrinfo", side_effect=_slow_dns20):
+            assert vgs._resolve_public_host("slow2.example.test", timeout=0.02) is False
+            _t0_20c = _time20.monotonic()
+            assert vgs._resolve_public_host("slow2.example.test", timeout=0.5) is False
+            assert _time20.monotonic() - _t0_20c < 0.1
 
         # FREE-61-N07/N08: OpenVPN 默认 UDP + 端口边界
         _p20 = vgs.parse_ovpn_safe(_ovpn20(proto=None))
@@ -1893,6 +1907,338 @@ def _phase20():
         print("  ✅ 阶段20 全部断言通过 (FREE-55/56/57/61 第三轮复审修复回归)")
     except Exception as e:
         FAIL.append(f"[PHASE20] {type(e).__name__}: {e}")
+    finally:
+        try:
+            vgs._VPNGATE_REGISTRY.clear()
+            vgs._DNS_CACHE.clear()
+            mv._PEER_RECORD.by_host = {}
+            mv._PEER_RECORD.request = None
+            mv._PEER_RECORD.last = None
+        except Exception:
+            pass
+
+
+def _phase21():
+    print()
+    print("=" * 70)
+    print("阶段21: 2026-12-29 第四轮复审 scripts/airport 修复回归 (FREE-65/66/67/69)")
+    print("=" * 70)
+    try:
+        from unittest.mock import patch as _patch21
+        import contextlib as _ctx21
+        import io as _io21
+        import os as _os21
+        import sys as _sys21
+        import socket as _socket21
+        import threading as _th21
+        import time as _time21
+        import json as _json21
+        import base64 as _b64_21
+
+        # ---------- FREE-65-N03: FRONT_PROXY 日志脱敏 ----------
+        assert "supersecret" not in mv._mask_proxy_url("socks5://user:supersecret@127.0.0.1:1080")
+        assert "user" not in mv._mask_proxy_url("socks5://user:supersecret@127.0.0.1:1080")
+        for _key21 in ("_FRONT_INVALID", "_FRONT_ENABLED"):
+            mv._PRINTED_ONCE.discard(_key21)
+        _buf21 = _io21.StringIO()
+        with _patch21.dict(_os21.environ, {"FRONT_PROXY": "bad://user:supersecret@host:1"}):
+            with _ctx21.redirect_stdout(_buf21):
+                assert mv._resolve_front_proxy() == (None, "")
+        assert "supersecret" not in _buf21.getvalue()
+        with _patch21.dict(_os21.environ, {"FRONT_PROXY": "socks5://user:supersecret@127.0.0.1:1080"}):
+            with _ctx21.redirect_stdout(_buf21):
+                _fo21 = mv._resolve_front_proxy()
+                assert _fo21[0] is not None
+                _relay21, _rname21 = mv._resolve_test_relay()
+                assert _relay21 is not None and _rname21 == "front-proxy"
+        assert "supersecret" not in _buf21.getvalue()
+        # 无效 URL 解析异常路径同样脱敏
+        assert "supersecret" not in mv._mask_proxy_url("bad://user:supersecret@host:notaport")
+
+        # ---------- FREE-65-N04: /path?query 首个 query 参数 ----------
+        _ob21 = mv.parse_node_uri("vless://u@a.com:443/foo?security=tls&sni=a.com#n")[0]
+        assert _ob21.get("tls", {}).get("enabled") is True and _ob21["tls"]["server_name"] == "a.com"
+        _ob21b = mv.parse_node_uri("trojan://pw@a.com:443/foo?sni=other.com&allowInsecure=1#n")[0]
+        assert _ob21b["tls"]["server_name"] == "other.com" and _ob21b["tls"]["insecure"] is True
+        _ob21c = mv.parse_node_uri("hy2://pw@a.com:443/foo?sni=other.com&insecure=1#n")[0]
+        assert _ob21c["tls"]["server_name"] == "other.com"
+        # 值内 '?' 不被误截断
+        assert mv._query_dict("path=/ws?ed=2560&security=tls") == {"path": "/ws?ed=2560", "security": "tls"}
+
+        # ---------- FREE-65-N09/N10: DNS 信号量释放 + prefilter 畸形候选 ----------
+        _sem21 = _th21.Semaphore(1)
+        _sem21.acquire()
+        # 直接验证 start 失败时释放槽位
+        _sem21.release()
+        class _BadThread21:
+            def __init__(self, *a, **k):
+                pass
+            def start(self):
+                raise RuntimeError("cannot start")
+            def join(self, timeout=None):
+                pass
+            def is_alive(self):
+                return False
+        with _patch21.object(mv.threading, "Thread", _BadThread21):
+            assert mv._getaddrinfo_timeout("example.com", timeout=0.01, sem=_sem21) == []
+        assert _sem21.acquire(timeout=0.1) is True
+        _sem21.release()
+        # 超时不永久占用槽位
+        _sem21b = _th21.Semaphore(1)
+        def _slow_dns21(*a, **k):
+            _time21.sleep(0.6)
+            return [(mv.socket.AF_INET, mv.socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+        with _patch21.object(mv.socket, "getaddrinfo", side_effect=_slow_dns21):
+            assert mv._getaddrinfo_timeout("slow.example", timeout=0.05, sem=_sem21b) == []
+            assert _sem21b.acquire(timeout=0.1) is True
+            _sem21b.release()
+        with _patch21.object(mv, "_open_openasn_db", return_value=None), \
+             _patch21.object(mv, "_load_extra_residential_asns", return_value=set()), \
+             _patch21.object(mv, "resolve_hosts", return_value=[]):
+            _res21 = mv.prefilter_candidates([
+                ("raw", {}, "1.2.3.4", 443),
+                ([], {}, "1.2.3.4", 443, "vless"),
+                ("raw2", "bad", "1.2.3.4", 443, "openvpn"),
+            ])
+        assert len(_res21) == 3
+
+        # ---------- FREE-65-N01: socks5h 域名目标端到端抓取不被误杀 ----------
+        _srv21 = _socket21.socket(_socket21.AF_INET, _socket21.SOCK_STREAM)
+        _srv21.bind(("127.0.0.1", 0))
+        _srv21.listen(8)
+        _srv_port21 = _srv21.getsockname()[1]
+        _stop21 = _th21.Event()
+        def _socks_handler21(conn):
+            try:
+                conn.settimeout(3)
+                head = conn.recv(2)
+                if len(head) < 2 or head[0] != 5:
+                    return
+                nm = head[1]
+                if nm:
+                    conn.recv(nm)
+                conn.sendall(b"\x05\x00")
+                req = conn.recv(4)
+                if len(req) < 4:
+                    return
+                atyp = req[3]
+                if atyp == 1:
+                    conn.recv(4)
+                elif atyp == 3:
+                    ln = conn.recv(1)[0]
+                    if ln:
+                        conn.recv(ln)
+                elif atyp == 4:
+                    conn.recv(16)
+                else:
+                    return
+                conn.recv(2)
+                conn.sendall(b"\x05\x00\x00\x01\x7f\x00\x00\x01\x00\x50")
+                data = b""
+                while b"\r\n\r\n" not in data and len(data) < 65536:
+                    chunk = conn.recv(4096)
+                    if not chunk:
+                        break
+                    data += chunk
+                conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+            except Exception:
+                pass
+            finally:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+        def _socks_accept21():
+            _srv21.settimeout(0.2)
+            while not _stop21.is_set():
+                try:
+                    c, _ = _srv21.accept()
+                except _socket21.timeout:
+                    continue
+                except OSError:
+                    break
+                _th21.Thread(target=_socks_handler21, args=(c,), daemon=True).start()
+        _thr21 = _th21.Thread(target=_socks_accept21, daemon=True)
+        _thr21.start()
+        try:
+            _proxy21 = f"socks5h://127.0.0.1:{_srv_port21}"
+            with _patch21.dict(_os21.environ, {"HTTP_PROXY": _proxy21, "HTTPS_PROXY": _proxy21,
+                                               "NO_PROXY": "", "no_proxy": ""}), \
+                 _patch21.object(mv, "_is_safe_public_url", return_value=True):
+                mv._clear_peer_request()
+                _resp21 = mv.http_get("http://foo.example/ok", timeout=5)
+                assert _resp21.status_code == 200 and _resp21.text == "ok"
+                _rec21 = mv._get_peer_record("http://foo.example/ok")
+                assert not _rec21 or _rec21.get("proxy") is True
+        finally:
+            _stop21.set()
+            try:
+                _srv21.close()
+            except Exception:
+                pass
+        # SOCKS 对端记录/读取应取代理地址, 目标另存 target_ip
+        class _Sock21:
+            def __init__(self, peer):
+                self._peer = peer
+            def getpeername(self):
+                return self._peer
+        class _ConnS21:
+            host = "foo.example"
+            port = 80
+            _socks_options = {"proxy_host": "127.0.0.1", "proxy_port": 1080}
+            proxy = None
+        mv._PEER_RECORD.last = None
+        mv._PEER_RECORD.by_host = {}
+        mv._PEER_RECORD.request = None
+        mv._record_connection_peer(_ConnS21(), _Sock21(("foo.example", 80)), via_proxy=True)
+        _rec21b = mv._PEER_RECORD.last
+        assert _rec21b["ip"] == "127.0.0.1" and _rec21b.get("target_ip") == "foo.example" and _rec21b["proxy"] is True
+        class _RawS21:
+            _connection = _ConnS21()
+        class _RespS21:
+            raw = _RawS21()
+            def close(self):
+                pass
+        assert mv._response_peer_ip(_RespS21(), None) == "127.0.0.1"
+        # 远程代理访问公网目标也必须受 FREESUB_ALLOW_REMOTE_PROXY 约束
+        class _ConnR21:
+            host = "example.com"
+            port = 443
+            _socks_options = {"proxy_host": "8.8.8.8", "proxy_port": 1080}
+            proxy = None
+        class _RawR21:
+            _connection = _ConnR21()
+        class _RespR21:
+            raw = _RawR21()
+            def close(self):
+                pass
+        with _patch21.dict(_os21.environ, {"FREESUB_ALLOW_REMOTE_PROXY": ""}):
+            try:
+                mv._assert_public_peer(_RespR21(), "https://example.com/x",
+                                       {"ip": "8.8.8.8", "proxy": True}, url_validated=True)
+                raise AssertionError("remote socks proxy must be blocked by default")
+            except ValueError:
+                pass
+
+        # ---------- FREE-66-N01/N02: chain_retest 批次隔离 ----------
+        _relay21 = {"raw": "vless://relay@9.9.9.9:443?security=tls#relay", "alive": True, "is_stalled": False,
+                    "mitm_risk": False, "exit_ip": "9.9.9.9", "exit_asn_online": 999, "latency_ms": 10,
+                    "udp_ok": False, "server": "9.9.9.9", "port": 443, "proto": "vless",
+                    "outbound": {"type": "vless", "server": "9.9.9.9", "server_port": 443, "uuid": "relay",
+                                 "tls": {"enabled": True}}}
+        def _mk21(raw, srv):
+            return {"raw": raw, "alive": True, "is_stalled": False, "mitm_risk": False, "exit_ip": srv,
+                    "ippure_checked": True, "net_type": "residential", "confidence": 90,
+                    "server": srv, "port": 443, "proto": "vless",
+                    "outbound": {"type": "vless", "server": srv, "server_port": 443, "uuid": raw,
+                                 "tls": {"enabled": True}}}
+        _c1 = _mk21("vless://u1@1.1.1.1:443?security=tls#r1", "1.1.1.1")
+        _c2 = _mk21("vless://u2@1.1.1.2:443?security=tls#r2", "1.1.1.2")
+        def _fake_race21(batch, chain_relay=None, fast_liveness=False, tested_out=None):
+            raw = batch[0][0]
+            if tested_out is not None:
+                tested_out.add(raw)
+            if raw.endswith("#r1"):
+                return []
+            if tested_out is not None:
+                for _i in range(400):
+                    tested_out.add(f"noise-{_i}")
+                    _time21.sleep(0.001)
+            return []
+        with _patch21.object(mv, "BATCH_PROBES_SIZE", 1), \
+             _patch21.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")), \
+             _patch21.object(mv, "_open_openasn_db", return_value=None), \
+             _patch21.object(mv, "test_batch_nodes", _fake_race21):
+            mv.chain_retest([_c1, _c2, _relay21])
+        assert _c1.get("_chain_failed") and _c2.get("_chain_failed")
+        _c3 = _mk21("vless://u3@1.1.1.3:443?security=tls#r3", "1.1.1.3")
+        _c4 = _mk21("vless://u4@1.1.1.4:443?security=tls#r4", "1.1.1.4")
+        def _fake_fail21(batch, chain_relay=None, fast_liveness=False, tested_out=None):
+            raw = batch[0][0]
+            if tested_out is not None:
+                tested_out.add(raw)
+            if raw.endswith("#r3"):
+                raise RuntimeError("batch failed")
+            return []
+        with _patch21.object(mv, "BATCH_PROBES_SIZE", 1), \
+             _patch21.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")), \
+             _patch21.object(mv, "_open_openasn_db", return_value=None), \
+             _patch21.object(mv, "test_batch_nodes", _fake_fail21):
+            mv.chain_retest([_c3, _c4, _relay21])
+        assert not _c3.get("_chain_failed") and _c4.get("_chain_failed")
+
+        # ---------- FREE-67-N01 / N04: meta null + main 终态写入失败 ----------
+        import gzip as _gz21
+        import tempfile as _tempfile21
+        with _tempfile21.TemporaryDirectory() as _td21:
+            _shard_dir = _os21.path.join(_td21, "shards")
+            _res_dir = _os21.path.join(_shard_dir, "results")
+            _os21.makedirs(_res_dir, exist_ok=True)
+            _meta21 = {"shard_count": None, "raw_count": 0, "parse_fail": 0, "deduped_count": 0}
+            with _gz21.open(_os21.path.join(_shard_dir, "meta.json.gz"), "wt", encoding="utf-8") as _f21:
+                _json21.dump(_meta21, _f21)
+            with _gz21.open(_os21.path.join(_res_dir, "result-0.json.gz"), "wt", encoding="utf-8") as _f21:
+                _json21.dump([], _f21)
+            with _patch21.object(mv, "_write_run_status_file", return_value=True) as _w21, \
+                 _patch21.object(mv, "ensure_directories", return_value=None), \
+                 _patch21.object(mv, "setup_environment", return_value=None):
+                try:
+                    mv.run_stage_merge(_shard_dir, _shard_dir)
+                    raise AssertionError("null shard_count must be rejected")
+                except Exception:
+                    pass
+                assert any("aborted_corrupt_meta" in str(c) for c in _w21.call_args_list)
+
+        _writes21 = []
+        def _impl21():
+            return mv._write_main_terminal("ok")
+        with _patch21.object(mv, "_write_run_status_file", side_effect=lambda *a, **k: _writes21.append(a) or False), \
+             _patch21.object(mv, "_main_impl", _impl21):
+            try:
+                mv.main()
+                raise AssertionError("main with failed terminal writes must raise")
+            except RuntimeError:
+                pass
+        assert len(_writes21) >= 2
+
+        # ---------- FREE-69-N06: reset+renew 待支付订单单次扣款 ----------
+        _air_dir21 = _os21.path.join(BASEDIR, "airport", "subscribe")
+        if _air_dir21 not in _sys21.path:
+            _sys21.path.insert(0, _air_dir21)
+        import renewal as _renewal21
+        from config.models import RenewJob as _RJ21, RenewAccount as _RA21
+        _job21 = _RJ21(account=_RA21(email="a@x.com", password="p"), plan_id=1, package="month_price",
+                       method=1, enable=True)
+        _info21 = _renewal21.SubscribeInfo(plan_id=1, renew_enable=True, reset_enable=True, used_rate=0.9,
+                                           expired_days=2, package="month_price", sub_url="u", reset_day=30)
+        _calls21 = []
+        def _fake_flow21(domain, params, reset=False, retry=3, cookies="", authorization="", detail=None):
+            _calls21.append(reset)
+            if reset and detail is not None:
+                detail["paid_pending"] = True
+                detail["trade_no"] = "TRADE_PENDING"
+            return True
+        with _patch21.object(_renewal21, "get_cookies", return_value=("c=1", "")), \
+             _patch21.object(_renewal21, "get_subscribe_info", return_value=_info21), \
+             _patch21.object(_renewal21, "flow", side_effect=_fake_flow21):
+            assert _renewal21.add_traffic_flow("https://example.com", _job21) == "u"
+        assert _calls21 == [True], _calls21
+        _info21b = _renewal21.SubscribeInfo(plan_id=1, renew_enable=True, reset_enable=True, used_rate=0.9,
+                                            expired_days=2, package="month_price", sub_url="u", reset_day=30)
+        _calls21b = []
+        def _fake_flow21b(domain, params, reset=False, retry=3, cookies="", authorization="", detail=None):
+            _calls21b.append(reset)
+            return True
+        with _patch21.object(_renewal21, "get_cookies", return_value=("c=1", "")), \
+             _patch21.object(_renewal21, "get_subscribe_info", return_value=_info21b), \
+             _patch21.object(_renewal21, "flow", side_effect=_fake_flow21b):
+            assert _renewal21.add_traffic_flow("https://example.com", _job21) == "u"
+        assert _calls21b == [True, False], _calls21b
+
+        print("  ✅ 阶段21 全部断言通过 (第四轮复审批次1回归)")
+    except Exception as e:
+        FAIL.append(f"[PHASE21] {type(e).__name__}: {e}")
+
 
 def run_test():
     print("=" * 70)
@@ -4168,6 +4514,7 @@ def run_test():
     _phase18()
     _phase19()
     _phase20()
+    _phase21()
 
     print()
     print("=" * 70)

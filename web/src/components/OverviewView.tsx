@@ -32,6 +32,7 @@ import { PipelineBanner } from './PipelineBanner'
 interface OverviewViewProps {
   data: SummaryData
   linkMode: LinkMode
+  subKey: string
   onLinkModeChange: (mode: LinkMode) => void
   onNavigate: (view: ViewId, subTab?: string) => void
   onOpenQr: (title: string, url: string) => void
@@ -42,6 +43,7 @@ interface OverviewViewProps {
 export function OverviewView({
   data,
   linkMode,
+  subKey,
   onLinkModeChange,
   onNavigate,
   onOpenQr,
@@ -79,7 +81,7 @@ export function OverviewView({
         : item.category === 'residential'
           ? tables.residential.find((r) => r.code === 'ALL') || null
           : tables.airport.find((r) => r.code === 'ALL') || null
-    return buildSubUrl(item.category, row, item.format, linkMode)
+    return buildSubUrl(item.category, row, item.format, linkMode, subKey)
   }
 
   const copyQuick = async (item: (typeof quickItems)[number]) => {
@@ -97,7 +99,7 @@ export function OverviewView({
 
   return (
     <div className="space-y-6 fade-in">
-      <PipelineBanner data={data} linkMode={linkMode} onNavigate={onNavigate} onOpenCommand={onOpenCommand} />
+      <PipelineBanner data={data} linkMode={linkMode} subKey={subKey} onNavigate={onNavigate} onOpenCommand={onOpenCommand} />
 
       {/* Spotlight KPI Grid */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

@@ -9,17 +9,18 @@ import { AnimatedNumber } from './AnimatedNumber'
 interface PipelineBannerProps {
   data: SummaryData
   linkMode: LinkMode
+  subKey: string
   onNavigate: (view: ViewId, subTab?: string) => void
   onOpenCommand: () => void
 }
 
-export function PipelineBanner({ data, linkMode, onNavigate, onOpenCommand }: PipelineBannerProps) {
+export function PipelineBanner({ data, linkMode, subKey, onNavigate, onOpenCommand }: PipelineBannerProps) {
   const [copied, setCopied] = useState(false)
   const { totals, aggregator, pnh } = data
   const healthPct = totals.sourcesTotal > 0 ? Math.round((totals.sourcesOk / totals.sourcesTotal) * 100) : 0
 
   const copyMaster = async () => {
-    const url = buildSubUrl('all', null, 'yaml', linkMode)
+    const url = buildSubUrl('all', null, 'yaml', linkMode, subKey)
     if (!url) {
       toast.error('订阅链接暂不可用，请稍后重试')
       return

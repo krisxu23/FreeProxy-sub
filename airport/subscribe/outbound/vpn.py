@@ -63,11 +63,23 @@ def _normalize_cidr_field(item: dict[str, object], field: str) -> bool | None:
         items = [value[0].strip()]
     else:
         return False
-    try:
-        ipaddress.ip_network(items[0], strict=False)
-    except ValueError:
-        return False
-    item[field] = items[0]
+    text = items[0]
+    if "/" in text:
+        prefix = text.rsplit("/", 1)[1]
+        if not prefix.isascii() or not prefix.isdigit():
+            return False
+        try:
+            network = ipaddress.ip_network(text, strict=False)
+        except ValueError:
+            return False
+        if int(prefix) > network.max_prefixlen:
+            return False
+    else:
+        try:
+            ipaddress.ip_network(text, strict=False)
+        except ValueError:
+            return False
+    item[field] = text
     return True
 
 
@@ -150,24 +162,75 @@ def _der_sequence(data: bytes) -> list[tuple[int, bytes]] | None:
     return _der_items(value)
 
 
+_EC_CURVE_OIDS = {
+    bytes.fromhex("2a8648ce3d030107"): (
+        32,
+        int("ffffffff00000001000000000000000000000000ffffffffffffffffffffffff", 16),
+        int("5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b", 16),
+    ),
+    bytes.fromhex("2b81040022"): (
+        48,
+        int("fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff", 16),
+        int("b3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aef", 16),
+    ),
+    bytes.fromhex("2b81040023"): (
+        66,
+        (1 << 521) - 1,
+        int("0051953eb9618e1c9a1f929a21a0b68540eea2da725b99b315f3b8b489918ef109e156193951ec7e937b1652c0bd3bb1bf073573df883d2c34f1ef451fd46b503f00", 16),
+    ),
+}
+
+
+def _ec_point_valid(point: bytes, curve: tuple[int, int, int]) -> bool:
+    if not point:
+        return False
+    coord_len, prime, coefficient = curve
+    if point[0] == 0x04:
+        if len(point) != 1 + 2 * coord_len:
+            return False
+        x = int.from_bytes(point[1 : 1 + coord_len], "big")
+        y = int.from_bytes(point[1 + coord_len :], "big")
+        if x >= prime or y >= prime:
+            return False
+        return (y * y - (x * x * x - 3 * x + coefficient)) % prime == 0
+    if point[0] in (0x02, 0x03):
+        return len(point) == 1 + coord_len
+    return False
+
+
 def _valid_ec_private_key_der(raw: bytes) -> bool:
     items = _der_sequence(raw)
-    if not items or len(items) < 2:
+    if not items or len(items) < 3:
         return False
     if items[0][0] != 0x02 or items[0][1] != b"\x01":
         return False
-    if items[1][0] != 0x04 or not items[1][1]:
+    if items[1][0] != 0x04 or not items[1][1] or not any(items[1][1]):
         return False
+    curve = None
+    seen_params = False
     for tag, value in items[2:]:
         if tag == 0xA0:
-            if not value or value[0] != 0x06:
+            if seen_params:
                 return False
+            parsed = _der_read_tlv(value, 0)
+            if parsed is None or parsed[0] != 0x06 or parsed[2] != len(value):
+                return False
+            curve = _EC_CURVE_OIDS.get(parsed[1])
+            if curve is None:
+                return False
+            seen_params = True
         elif tag == 0xA1:
-            if not value or value[0] != 0x03:
+            parsed = _der_read_tlv(value, 0)
+            if parsed is None or parsed[0] != 0x03 or parsed[2] != len(value):
+                return False
+            bit_string = parsed[1]
+            if len(bit_string) < 2 or bit_string[0] != 0:
+                return False
+            if curve is not None and not _ec_point_valid(bit_string[1:], curve):
                 return False
         else:
             return False
-    return True
+    return seen_params
 
 
 def _valid_ec_public_key_der(raw: bytes) -> bool:
@@ -177,16 +240,19 @@ def _valid_ec_public_key_der(raw: bytes) -> bool:
     if items[0][0] != 0x30 or items[1][0] != 0x03:
         return False
     algorithm = _der_items(items[0][1])
-    if not algorithm or len(algorithm) < 1 or len(algorithm) > 2:
+    if not algorithm or len(algorithm) != 2:
         return False
     if algorithm[0][0] != 0x06 or algorithm[0][1] != bytes.fromhex("2a8648ce3d0201"):
         return False
-    if len(algorithm) == 2 and algorithm[1][0] != 0x06:
+    if algorithm[1][0] != 0x06:
+        return False
+    curve = _EC_CURVE_OIDS.get(algorithm[1][1])
+    if curve is None:
         return False
     bit_string = items[1][1]
     if len(bit_string) < 2 or bit_string[0] != 0:
         return False
-    return True
+    return _ec_point_valid(bit_string[1:], curve)
 
 
 def _valid_ec_der_key(value: object, private: bool) -> bool:
@@ -231,7 +297,13 @@ def _is_pem_private_key(value: object) -> bool:
 
 
 def _is_openvpn_static_key(value: object) -> bool:
-    return _pem_block(value, ("OpenVPN Static key V1",)) is not None
+    if not isinstance(value, str):
+        return False
+    match = _PEM_RE.search(value)
+    if not match or match.group(1).strip() != "OpenVPN Static key V1":
+        return False
+    body = re.sub(r"\s+", "", match.group(2))
+    return bool(re.fullmatch(r"[0-9a-fA-F]{512}", body))
 
 
 def _is_openvpn_tls_crypt_v2_key(value: object) -> bool:
@@ -272,27 +344,78 @@ class WireGuardVerifier(OutboundVerifier):
             if not isinstance(dns, list) or not all(isinstance(part, str) and part.strip() for part in dns):
                 return False
             item["dns"] = [part.strip() for part in dns]
+        if "refresh-server-ip-interval" in item:
+            if not ensure_integer(item, "refresh-server-ip-interval") or item["refresh-server-ip-interval"] < 0:
+                return False
         if "amnezia-wg-option" in item:
             amnezia = item.get("amnezia-wg-option")
             if type(amnezia) != dict:
                 return False
-            for key in ("jc", "jmin", "jmax", "s1", "s2", "h1", "h2", "h3", "h4"):
+            for key in ("jc", "jmin", "jmax", "s1", "s2", "s3", "s4", "version", "itime", "j1", "j2", "j3"):
                 if key in amnezia:
                     if not ensure_integer(amnezia, key) or amnezia[key] < 0:
+                        return False
+            for key in ("h1", "h2", "h3", "h4"):
+                if key in amnezia:
+                    value = amnezia.get(key)
+                    if isinstance(value, bool):
+                        return False
+                    if isinstance(value, int):
+                        if value < 0 or value > 2**32 - 1:
+                            return False
+                    elif isinstance(value, str):
+                        text = value.strip()
+                        if not re.fullmatch(r"[0-9]+(?:-[0-9]+)?", text):
+                            return False
+                        bounds = [int(part) for part in text.split("-")]
+                        if any(bound < 0 or bound > 2**32 - 1 for bound in bounds):
+                            return False
+                        amnezia[key] = text
+                    else:
                         return False
             for key in ("i1", "i2", "i3", "i4", "i5"):
                 if key in amnezia and not isinstance(amnezia[key], str):
                     return False
+            for key in (
+                "content-padding-addition",
+                "rekey-after-time",
+                "rekey-timeout",
+                "reject-after-time",
+                "keepalive-timeout",
+                "max-handshake-attempts",
+            ):
+                if key in amnezia:
+                    if not ensure_integer(amnezia, key) or amnezia[key] < 0:
+                        return False
+            for key in ("random-trailers", "disable-cookies"):
+                if key in amnezia and type(amnezia[key]) != bool:
+                    return False
+            if "header-protection-key" in amnezia:
+                hp_key = amnezia.get("header-protection-key")
+                if not isinstance(hp_key, str) or not hp_key.strip():
+                    return False
+                try:
+                    raw_hp = base64.b64decode(hp_key.strip(), validate=True)
+                except Exception:
+                    return False
+                if not raw_hp:
+                    return False
+                amnezia["header-protection-key"] = hp_key.strip()
         if "reserved" in item:
             reserved = item.get("reserved")
-            if not isinstance(reserved, (list, tuple)) or len(reserved) != 3:
+            if not isinstance(reserved, (list, tuple)):
                 return False
-            values = []
-            for value in reserved:
-                if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 255:
+            if reserved:
+                if len(reserved) != 3:
                     return False
-                values.append(value)
-            item["reserved"] = values
+                values = []
+                for value in reserved:
+                    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 255:
+                        return False
+                    values.append(value)
+                item["reserved"] = values
+            else:
+                item["reserved"] = []
         peers = item.get("peers")
         if "peers" in item and not isinstance(peers, list):
             return False
@@ -379,6 +502,8 @@ class OpenVPNVerifier(OutboundVerifier):
                 "tcp-client": "tcp",
                 "tcp4": "tcp",
                 "tcp6": "tcp",
+                "tcp4-client": "tcp",
+                "tcp6-client": "tcp",
                 "udp4": "udp",
                 "udp6": "udp",
             }.get(proto, proto)
@@ -426,12 +551,39 @@ class OpenVPNVerifier(OutboundVerifier):
                 return False
         for field in ("ping", "ping-restart"):
             if field in item:
-                if not ensure_integer(item, field) or item[field] <= 0:
+                if not ensure_integer(item, field) or item[field] < 0:
                     return False
         for field in ("tran-window", "handshake-timeout"):
             if field in item:
                 if not ensure_integer(item, field) or item[field] < 0:
                     return False
+                if field == "tran-window" and item[field] > (2**63 - 1) // 10**9:
+                    return False
+        if "data-ciphers" in item:
+            ciphers = item.get("data-ciphers")
+            if not isinstance(ciphers, list) or not all(isinstance(part, str) and part.strip() for part in ciphers):
+                return False
+            item["data-ciphers"] = [part.strip() for part in ciphers]
+        if "data-ciphers-fallback" in item and type(item.get("data-ciphers-fallback")) != str:
+            return False
+        if "peer-info" in item:
+            peer_info = item.get("peer-info")
+            if type(peer_info) != dict or not all(
+                isinstance(key, str) and isinstance(value, str) for key, value in peer_info.items()
+            ):
+                return False
+        if "mtu" in item:
+            if not ensure_integer(item, "mtu") or item["mtu"] < 0:
+                return False
+        if not ensure_bool(item, "remote-dns-resolve"):
+            return False
+        for field in ("username", "password"):
+            if field in item:
+                value = item.get(field)
+                if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+                    return False
+                if isinstance(value, str):
+                    item[field] = value.strip()
         if not _verify_ip_stack(item):
             return False
         has_cert_fields = "cert" in item or "key" in item
@@ -491,6 +643,9 @@ class MasqueVerifier(OutboundVerifier):
             return False
         if not ensure_bool(item, "remote-dns-resolve"):
             return False
+        for field in ("uri", "name-cert-verify"):
+            if field in item and type(item[field]) != str:
+                return False
         if "dns" in item:
             dns = item.get("dns")
             if not isinstance(dns, list) or not all(isinstance(part, str) and part.strip() for part in dns):

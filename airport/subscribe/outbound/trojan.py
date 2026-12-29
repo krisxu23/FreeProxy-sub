@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .base import OutboundVerifier, VerifyContext
-from .common import wrap
+from .common import verify_ech_opts, wrap
 from .shadowsocks import MIHOMO_SS_SUPPORTED_CIPHERS
 
 TROJAN_SS_UNSUPPORTED = {
@@ -35,6 +35,11 @@ class TrojanVerifier(OutboundVerifier):
         # Trojan outbound no longer has flow; drop leftover XTLS values
         item.pop("flow", None)
 
+        for field in ("name-cert-verify", "certificate", "private-key", "client-fingerprint"):
+            if field in item and type(item[field]) != str:
+                return False
+        if not verify_ech_opts(item):
+            return False
         if not verify_ws_opts(item, network):
             return False
         if not verify_grpc_opts(item, network):

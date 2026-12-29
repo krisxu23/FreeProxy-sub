@@ -904,7 +904,7 @@ def test_free8_36_37_38_39_40_41_42_43_44_45_46_47_48_49_50_51_52_53_54_55_56_57
     assert verify(x) is True and "obfs-opts" not in x
     x = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "obfs-opts": {"mode": None}}
     assert verify(x) is True and "obfs-opts" not in x
-    assert verify({"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k", "padding-min": 2.9, "padding-max": 2.1}) is False
+    assert verify({"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k", "padding-min": 2.9, "padding-max": 2.1}) is True
     x = {"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k", "httpmask": {"mode": None}}
     assert verify(x) is True and "mode" not in x["httpmask"]
     for sid in ("ab cd", "  ", "abc", "00" * 9):
@@ -912,7 +912,8 @@ def test_free8_36_37_38_39_40_41_42_43_44_45_46_47_48_49_50_51_52_53_54_55_56_57
     assert verify_reality_opts({"reality-opts": {"public-key": "SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc", "short-id": "0123abcd"}}) is True
     assert verify_optional_str_dict({"shadow-tls-opts": {}}, "shadow-tls-opts", ("host", "password", "version")) is False
     assert verify_optional_str_dict({"shadow-tls-opts": {"host": "a", "password": "p", "version": 3}}, "shadow-tls-opts", ("host", "password", "version")) is True
-    assert verify({"type": "anytls", "name": "n", "server": "a.com", "port": 443, "password": "p", "shadow-tls-opts": {}}) is False
+    x = {"type": "anytls", "name": "n", "server": "a.com", "port": 443, "password": "p", "shadow-tls-opts": {}}
+    assert verify(x) is True and "shadow-tls-opts" not in x
     assert verify_ws_opts({"ws-opts": {}}, "ws") is True
     assert verify_http_opts({"http-opts": {"headers": {"X-A": "b"}}}, "http") is False
     assert verify_h2_opts({"h2-opts": {"path": 123}}, "h2") is False
@@ -2417,7 +2418,7 @@ def test_free60_n01_n02_n03_n04_n05_validation():
     assert verify(dict(mieru, **{"port": "", "port-range": "1000-2000-3000"})) is True
     assert verify(dict(mieru, **{"port-range": ["1000-2000"]})) is False
     assert verify(dict(mieru, **{"traffic-pattern": "bad"})) is False
-    valid_pattern = base64.b64encode(b"pattern").decode()
+    valid_pattern = base64.b64encode(b"\x08\x01").decode()
     assert verify(dict(mieru, **{"traffic-pattern": valid_pattern})) is True
 
     assert parse_port_ranges([443]) is False
@@ -2477,7 +2478,7 @@ def test_free60_n06_n07_vpn_validation():
     assert verify(dict(ovpn, ca="not a pem")) is False
     assert verify(dict(ovpn, dev="tap")) is False
     assert verify(dict(ovpn, **{"key-direction": "2"})) is False
-    static_key = "-----BEGIN OpenVPN Static key V1-----\n" + base64.b64encode(b"k" * 256).decode() + "\n-----END OpenVPN Static key V1-----"
+    static_key = "-----BEGIN OpenVPN Static key V1-----\n" + ("ab" * 256) + "\n-----END OpenVPN Static key V1-----"
     assert verify(dict(ovpn, **{"tls-auth": static_key})) is True
     assert verify(dict(ovpn, **{"tls-auth": static_key, "tls-crypt": static_key})) is False
     v2_key = "-----BEGIN OpenVPN tls-crypt-v2 client key-----\n" + base64.b64encode(b"v" * 300).decode() + "\n-----END OpenVPN tls-crypt-v2 client key-----"
@@ -2576,13 +2577,24 @@ def test_free60_n11_n12_n13_n14_n15_validation():
 
     ssh = {"type": "ssh", "name": "n", "server": "a.com", "port": 22, "username": "u", "password": "p"}
     assert verify(dict(ssh, **{"private-key": "abc"})) is False
-    pem = "-----BEGIN OPENSSH PRIVATE KEY-----\n" + base64.b64encode(b"key").decode() + "\n-----END OPENSSH PRIVATE KEY-----"
+    ssh_str = lambda part: len(part).to_bytes(4, "big") + part
+    ed_host = ssh_str(b"ssh-ed25519") + ssh_str(b"\x00" * 32)
+    openssh_raw = (
+        b"openssh-key-v1\x00"
+        + ssh_str(b"none")
+        + ssh_str(b"none")
+        + ssh_str(b"")
+        + (1).to_bytes(4, "big")
+        + ssh_str(ed_host)
+        + ssh_str(b"\x00" * 8)
+    )
+    pem = "-----BEGIN OPENSSH PRIVATE KEY-----\n" + base64.b64encode(openssh_raw).decode() + "\n-----END OPENSSH PRIVATE KEY-----"
     assert verify(dict(ssh, **{"private-key": pem})) is True
     assert verify(dict(ssh, **{"host-key": ["bad"]})) is False
-    good_host = "ssh-ed25519 " + base64.b64encode(b"hostkey").decode()
+    good_host = "ssh-ed25519 " + base64.b64encode(ed_host).decode()
     assert verify(dict(ssh, **{"host-key": [good_host]})) is True
     alias = {"type": "ssh", "name": "n", "server": "a.com", "port": 22, "username": "u", "private_key": pem}
-    assert verify(alias) is False
+    assert verify(alias) is True and "private_key" not in alias and alias["private-key"] == pem
 
     ss = {
         "type": "ss",
@@ -2655,13 +2667,16 @@ def test_free60_n11_n12_n13_n14_n15_validation():
     assert verify(dict(ts, **{"advertise-tags": ["tag:server"]})) is True
     zt = {"type": "zerotier", "name": "n", "network": "0123456789abcdef"}
     assert verify(dict(zt, **{"identity-secret": "bad"})) is False
-    assert verify(dict(zt, **{"identity-secret": "a" * 128})) is True
+    assert verify(dict(zt, **{"identity-secret": "a" * 128})) is False
+    zt_secret = "0123456789:0:" + "a" * 128 + ":" + "b" * 128
+    assert verify(dict(zt, **{"identity-secret": zt_secret})) is True
     assert verify(dict(zt, mtu=100)) is False
     assert verify(dict(zt, **{"planet": "missing-file"})) is False
     assert verify(dict(zt, orbit="bad")) is False
     assert verify(dict(zt, **{"tcp-fallback-mode": "bad"})) is False
     assert verify(dict(zt, **{"remote-trace-target": "bad"})) is False
-    assert verify(dict(zt, **{"remote-trace-level": 5})) is False
+    assert verify(dict(zt, **{"remote-trace-level": 5})) is True
+    assert verify(dict(zt, **{"remote-trace-level": 31})) is False
     assert verify(dict(zt, **{"ip-stack": {"mode": "bad"}})) is False
 
 
@@ -2669,7 +2684,8 @@ def test_free60_n11_n12_n13_n14_n15_validation():
 def test_free60_n17_n18_n19_n20_n21_misc():
     data = gzip.compress(b"hello") + b"\x1f\x8b\x00\x00"
     assert utils._decompress_http_content(data, "gzip") == b"hello"
-    assert pool_helpers.decode_response_ex(data, "gzip") == ("hello", "ok")
+    _text, _status = pool_helpers.decode_response_ex(data, "gzip")
+    assert _status != "ok"
 
     hy = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "up": "10 Mbps", "down": "10 Mbps"}
     x = dict(hy, **{"auth-str": "", "auth_str": "secret"})
@@ -2694,6 +2710,162 @@ def test_free60_n17_n18_n19_n20_n21_misc():
     assert verify(x) is True and "username" not in x and x["password"] == "p"
     x = dict(gost, username=123)
     assert verify(x) is True and x["username"] == "123"
+
+
+
+@register
+def test_free70_n01_n19_outbound_validation():
+    zt = {"type": "zerotier", "name": "n", "network": "0123456789abcdef"}
+    assert verify(dict(zt, **{"identity-secret": "0123456789:0:" + "a" * 128 + ":" + "b" * 128})) is True
+    assert verify(dict(zt, **{"identity-secret": "a" * 128})) is False
+    assert verify(dict(zt, **{"remote-trace-target": "a09acf0233"})) is True
+    assert verify(dict(zt, **{"remote-trace-target": "0000000000"})) is False
+    assert verify(dict(zt, mtu=20000)) is False
+    assert verify(dict(zt, **{"physical-mtu": 510})) is True
+    assert verify(dict(zt, **{"remote-trace-level": 10})) is True
+    assert verify(dict(zt, **{"secondary-port": -1})) is True
+    assert verify(dict(zt, **{"primary-port": 9993, "secondary-port": 9993})) is False
+    assert verify(dict(zt, **{"tcp-fallback-relay": "bad"})) is False
+    assert verify(dict(zt, **{"tcp-fallback-relay": "1.2.3.4:9993"})) is True
+    assert verify(dict(zt, planet="C:/Windows/win.ini")) is False
+    assert verify(dict(zt, orbit=[{"world": "0" * 16, "seed": "0123456789"}])) is False
+    assert verify(dict(zt, orbit=[{"world": "0123456789abcdef", "seed": "0123456789"}, {"world": "0123456789abcdef", "seed": "012345678a"}])) is False
+    assert verify(dict(zt, network="0" * 16)) is False
+    assert verify(dict(zt, **{"state-dir": "../../evil"})) is False
+
+    cert = "-----BEGIN CERTIFICATE-----\nTUlJQ2VnSUpBTUlC\n-----END CERTIFICATE-----"
+    ovpn = {"type": "openvpn", "name": "n", "server": "a.com", "port": 1194, "ca": cert, "username": "u"}
+    fake_key = "-----BEGIN OpenVPN Static key V1-----\n" + base64.b64encode(b"k" * 256).decode() + "\n-----END OpenVPN Static key V1-----"
+    assert verify(dict(ovpn, **{"tls-auth": fake_key})) is False
+    assert verify(dict(ovpn, **{"data-ciphers": "AES-128-GCM"})) is False
+    assert verify(dict(ovpn, **{"peer-info": "x"})) is False
+    assert verify(dict(ovpn, mtu="abc")) is False
+    assert verify(dict(ovpn, **{"remote-dns-resolve": "yes"})) is False
+    assert verify(dict(ovpn, password=True)) is False
+    assert verify(dict(ovpn, ping=0)) is True
+    assert verify(dict(ovpn, **{"tran-window": 10**18})) is False
+    assert verify(dict(ovpn, proto="tcp4-client")) is True
+
+    priv = "MHcCAQEEIJGC1IS7Ap2DY3LrhmfyVzaekJJHELSQXiQW4q0YF06boAoGCCqGSM49AwEHoUQDQgAEttmG8v8UZiLslV+nwUjmCPUlclt/vADti9+kUyCM0f21h6r37s8u/sd1M96GKdr1Ty51knoF7bgLBJN8WQm9hw=="
+    pub = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEttmG8v8UZiLslV+nwUjmCPUlclt/vADti9+kUyCM0f21h6r37s8u/sd1M96GKdr1Ty51knoF7bgLBJN8WQm9hw=="
+    masque = {"type": "masque", "name": "n", "server": "a.com", "port": 443, "private-key": priv, "public-key": pub, "ip": "10.0.0.2/32"}
+    assert verify(dict(masque, **{"ip": "10.0.0.0/255.255.255.0"})) is False
+    assert verify(dict(masque, uri=True)) is False
+    assert verify(dict(masque, **{"name-cert-verify": True})) is False
+    bad_priv = base64.b64encode(bytes.fromhex("3006020101040100")).decode()
+    assert verify(dict(masque, **{"private-key": bad_priv})) is False
+
+    ss = {"type": "ss", "name": "n", "server": "a.com", "port": 443, "cipher": "aes-128-gcm", "password": "p"}
+    assert verify(dict(ss, plugin="shadow-tls", **{"plugin-opts": {"password": "p"}})) is False
+    assert verify(dict(ss, plugin="kcptun", **{"plugin-opts": {"key": "k", "conn": "abc"}})) is False
+    assert verify(dict(ss, plugin="kcptun", **{"plugin-opts": {"key": "k", "seed": "abc"}})) is True
+    assert verify(dict(ss, **{"client-fingerprint": True})) is False
+    assert verify(dict(ss, plugin="v2ray-plugin", **{"plugin-opts": {"mode": "websocket", "name-cert-verify": True}})) is False
+    assert verify(dict(ss, plugin="v2ray-plugin", **{"plugin-opts": {"mode": "websocket", "ech-opts": {"enable": True, "config": "!!!"}}})) is False
+    snell = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p"}
+    assert verify(dict(snell, reuse="yes")) is False
+    assert verify(dict(snell, **{"client-fingerprint": True})) is False
+    assert verify(dict(snell, **{"obfs-opts": {"mode": "shadow-tls", "password": "p"}})) is False
+
+    uuid = "b831381d-6324-4d53-ad4f-8cda48b30811"
+    vmess = {"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": uuid, "alterId": 0, "cipher": "AUTO", "network": "tcp"}
+    x = dict(vmess)
+    assert verify(x) is True and x["cipher"] == "auto"
+    assert verify(dict(vmess, **{"tlsmirror-opts": {"primary-key": "abc"}})) is False
+    assert verify(dict(vmess, network="mkcp", tls=True, **{"shadow-tls-opts": {"password": "p"}})) is False
+    assert verify(dict(vmess, **{"global-padding": "yes"})) is False
+    assert verify(dict(vmess, **{"packet-encoding": True})) is False
+
+    vless = {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": uuid}
+    assert verify(dict(vless, **{"packet-addr": "yes"})) is False
+    assert verify(dict(vless, **{"ws-headers": "x"})) is False
+    assert verify(dict(vless, certificate=True)) is False
+    trojan = {"type": "trojan", "name": "n", "server": "a.com", "port": 443, "password": "p"}
+    assert verify(dict(trojan, **{"name-cert-verify": True})) is False
+    anytls = {"type": "anytls", "name": "n", "server": "a.com", "port": 443, "password": "p"}
+    assert verify(dict(anytls, **{"client-fingerprint": True})) is False
+    assert verify(dict(anytls, **{"ech-opts": "x"})) is False
+    assert verify(dict(anytls, **{"reality-opts": {"public-key": "SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc"}, "shadow-tls-opts": {"password": "p"}})) is True
+
+    tuic = {"type": "tuic", "name": "n", "server": "a.com", "port": 443, "uuid": uuid, "password": "p"}
+    assert verify(dict(tuic, **{"udp-over-stream-version": 5})) is False
+    assert verify(dict(tuic, cwnd="abc")) is False
+    assert verify(dict(tuic, **{"ech-opts": {"enable": True, "config": "!!!"}})) is False
+    assert verify(dict(tuic, token="t", uuid="bad")) is True
+    assert verify(dict(tuic, **{"udp-relay-mode": "x"})) is True
+
+    hy2 = {"type": "hysteria2", "name": "n", "server": "a.com", "port": 443}
+    assert verify(dict(hy2)) is True
+    assert verify(dict(hy2, up="100 mbps")) is False
+    assert verify(dict(hy2, cwnd="abc")) is False
+    assert verify(dict(hy2, **{"handshake-timeout": "x"})) is False
+    assert verify(dict(hy2, **{"realm-opts": "x"})) is False
+    x = dict(hy2, ports=443.0)
+    assert verify(x) is True and x["ports"] == "443"
+    hy = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "p", "up": "10 Mbps", "down": "10 Mbps"}
+    x = dict(hy, protocol="")
+    assert verify(x) is True and x["protocol"] == "udp"
+    assert verify(dict(hy, **{"hop-interval": str(2**64 - 1)})) is False
+
+    mieru = {"type": "mieru", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p"}
+    assert verify(dict(mieru, **{"traffic-pattern": "aGVsbG8="})) is False
+    assert verify(dict(mieru, **{"port": "", "port-range": "1000-2000abc"})) is True
+    assert verify(dict(mieru, **{"port": "", "port-range": "+1000-2000"})) is True
+
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "abc"}})) is False
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "abc", "session-length": "1-2"}})) is False
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"download-settings": {"tls": "yes"}}})) is False
+    assert verify(dict(vless, network="grpc", **{"grpc-opts": {"grpc-user-agent": True}})) is False
+    assert verify(dict(vmess, network="http", **{"http-opts": {"method": True}})) is False
+
+    sudoku = {"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k"}
+    assert verify(dict(sudoku, **{"custom-table": "zzzz"})) is False
+    v2_key = base64.urlsafe_b64encode(b"k" * 32).decode().rstrip("=")
+    v2_server = base64.urlsafe_b64encode(b"s" * 32).decode().rstrip("=")
+    v2 = dict(sudoku, key=v2_key, **{"server-key": v2_server})
+    assert verify(dict(v2, **{"httpmask": {"host": "a/b"}})) is False
+    assert verify(dict(v2, **{"udp-mode": "force", "httpmask": {"tls": False}})) is False
+    assert verify(dict(v2, **{"httpmask": {"disable": True, "mode": "stream"}})) is True
+    assert verify(dict(sudoku, **{"padding-min": 200})) is True
+
+    wg_priv = base64.b64encode(b"a" * 32).decode()
+    wg_pub = base64.b64encode(b"b" * 32).decode()
+    wg = {"type": "wireguard", "name": "n", "private-key": wg_priv, "ip": "10.0.0.2/32", "peers": [{"public-key": wg_pub, "allowed-ips": ["0.0.0.0/0"]}]}
+    assert verify(dict(wg, **{"amnezia-wg-option": {"h1": "100-200"}})) is True
+    assert verify(dict(wg, **{"amnezia-wg-option": {"s3": "abc"}})) is False
+    assert verify(dict(wg, **{"amnezia-wg-option": {"header-protection-key": "!!!"}})) is False
+    assert verify(dict(wg, ip="10.0.0.0/255.255.255.0")) is False
+    assert verify(dict(wg, **{"refresh-server-ip-interval": "abc"})) is False
+    assert verify(dict(wg, reserved=[])) is True
+
+    assert verify({"type": "easytier", "name": "n"}) is True
+    assert verify({"type": "easytier", "name": "n", "mtu": "abc"}) is False
+    assert verify({"type": "easytier", "name": "n", "state-dir": "../../evil"}) is False
+    ts = {"type": "tailscale", "name": "n"}
+    assert verify(dict(ts, hostname=True)) is False
+    assert verify(dict(ts, **{"state-dir": "../../evil"})) is False
+    assert verify(dict(ts, **{"advertise-tags": ["tag:1abc"]})) is False
+
+    ssh = {"type": "ssh", "name": "n", "server": "a.com", "port": 22, "username": "u", "password": "p"}
+    pem = "-----BEGIN OPENSSH PRIVATE KEY-----" + chr(10) + base64.b64encode(b"openssh-key-v1\x00" + b"\x00" * 32).decode() + chr(10) + "-----END OPENSSH PRIVATE KEY-----"
+    assert verify(dict(ssh, **{"private-key": pem, "password": True})) is False
+    assert verify(dict(ssh, **{"private-key": pem, "private-key-passphrase": True})) is False
+    assert verify(dict(ssh, **{"host-key-algorithms": "ssh-rsa"})) is False
+    fake_pem = "-----BEGIN OPENSSH PRIVATE KEY-----" + chr(10) + "AAAA" + chr(10) + "-----END OPENSSH PRIVATE KEY-----"
+    assert verify(dict(ssh, **{"private-key": fake_pem})) is False
+    generic_fake_pem = "-----BEGIN PRIVATE KEY-----" + chr(10) + "AAAA" + chr(10) + "-----END PRIVATE KEY-----"
+    assert verify(dict(ssh, **{"private-key": generic_fake_pem})) is False
+    assert verify(dict(ssh, **{"host-key": ["ssh-rsa AAAA"]})) is False
+    assert verify(dict(ssh, **{"host-key": ["ssh-rsa AAAAB3NzaC1yc2EAAA=="]})) is False
+    assert verify(dict(ssh, **{"private-key": "C:/Windows/win.ini"})) is False
+
+    tt = {"type": "trusttunnel", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p"}
+    assert verify(dict(tt, **{"client-fingerprint": True})) is False
+    assert verify(dict(tt, **{"ech-opts": {"enable": True, "config": "!!!"}})) is False
+    x = {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": uuid, "tls": True, "shadow-tls-opts": {}}
+    assert verify(x) is True and "shadow-tls-opts" not in x
+    x = {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": uuid, "tls": True, "restls-opts": {}}
+    assert verify(x) is True and "restls-opts" not in x
 
 
 def main():

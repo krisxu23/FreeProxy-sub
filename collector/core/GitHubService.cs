@@ -334,34 +334,46 @@ public class GitHubService : IDisposable
             var proxied = BuildProxiedUrl(url, mirror);
             if (proxied is not null) fetchUrl = proxied;
         }
-        try
+
+        async Task<ConditionalFetchResult?> TryFetchConditionalAsync(string target)
         {
-            using var req = new HttpRequestMessage(HttpMethod.Get, fetchUrl);
-            if (!string.IsNullOrWhiteSpace(etag))
-                req.Headers.TryAddWithoutValidation("If-None-Match", etag);
-            if (!string.IsNullOrWhiteSpace(lastModified))
-                req.Headers.TryAddWithoutValidation("If-Modified-Since", lastModified);
-            using var resp = await _httpRaw.SendAsync(req, ct);
-            if (resp.StatusCode == System.Net.HttpStatusCode.NotModified)
-                return new(null, etag, lastModified, true);
-            if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
-                return new(null, null, null, false);
-            resp.EnsureSuccessStatusCode();
-            var content = await resp.Content.ReadAsStringAsync(ct);
-            var newEtag = resp.Headers.ETag?.ToString();
-            var newMod = resp.Content.Headers.LastModified?.ToString("R");
-            return new(content, newEtag, newMod, false);
+            try
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, target);
+                if (!string.IsNullOrWhiteSpace(etag))
+                    req.Headers.TryAddWithoutValidation("If-None-Match", etag);
+                if (!string.IsNullOrWhiteSpace(lastModified))
+                    req.Headers.TryAddWithoutValidation("If-Modified-Since", lastModified);
+                using var resp = await _httpRaw.SendAsync(req, ct);
+                if (resp.StatusCode == System.Net.HttpStatusCode.NotModified)
+                    return new(null, etag, lastModified, true);
+                if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
+                    return new(null, null, null, false);
+                resp.EnsureSuccessStatusCode();
+                var content = await resp.Content.ReadAsStringAsync(ct);
+                var newEtag = resp.Headers.ETag?.ToString();
+                var newMod = resp.Content.Headers.LastModified?.ToString("R");
+                return new(content, newEtag, newMod, false);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidOperationException or UriFormatException or IOException)
+            {
+                Interlocked.Increment(ref failedDownloads);
+                Trace.TraceWarning("Conditional subscription download failed: {0}", ex.GetType().Name);
+                return null;
+            }
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+
+        if (!string.Equals(fetchUrl, url, StringComparison.Ordinal))
         {
-            throw;
+            var mirrorResult = await TryFetchConditionalAsync(fetchUrl);
+            if (mirrorResult is not null && (mirrorResult.NotModified || mirrorResult.Content is not null))
+                return mirrorResult;
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidOperationException or UriFormatException or IOException)
-        {
-            Interlocked.Increment(ref failedDownloads);
-            Trace.TraceWarning("Conditional subscription download failed: {0}", ex.GetType().Name);
-            return new(null, null, null, false);
-        }
+        return await TryFetchConditionalAsync(url) ?? new(null, null, null, false);
     }
 
     private async Task<string?> TryGetAsync(string url, CancellationToken ct)

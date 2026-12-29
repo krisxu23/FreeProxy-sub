@@ -1,16 +1,23 @@
 import {
   computePnh,
+  corsPreflightResponse,
   fetchAirportPoolText,
   fetchUpstreamText,
   getOwner,
   isCollectorSourceUrl,
   jsonResponse,
   MAX_SOURCES,
+  normalizeHealthCounts,
+  normalizeSourceItem,
   parseHealthPayload,
   parseReadmeTables,
   rawGitHubUrl,
   readNonEmptyLines,
 } from '../_shared.js'
+
+export async function onRequestOptions() {
+  return corsPreflightResponse()
+}
 
 export async function onRequestGet({ env }) {
   const owner = getOwner(env)
@@ -40,12 +47,15 @@ export async function onRequestGet({ env }) {
   const tables = parseReadmeTables(readme)
   const totalMatch = readme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
   const sources = Array.isArray(health.sources)
-    ? health.sources.filter((s) => s && typeof s === 'object' && !Array.isArray(s))
+    ? health.sources
+        .filter((s) => s && typeof s === 'object' && !Array.isArray(s))
+        .map(normalizeSourceItem)
     : []
   const shownSources = sources.slice(0, MAX_SOURCES)
   const pnh = computePnh(sources)
-  const failedSources = Number(health.failed_sources) || 0
-  const totalSources = Number(health.total_sources) || 0
+  const counts = normalizeHealthCounts(health, sources)
+  const failedSources = counts.failedSources
+  const totalSources = counts.totalSources
   const collectorSources = sources.filter((s) => isCollectorSourceUrl(s.url))
   const collectorDegraded = healthOk && collectorSources.length > 0 && pnh.ok === false
   const sourcesDegraded =
@@ -64,8 +74,8 @@ export async function onRequestGet({ env }) {
         nodes: totalMatch ? Number(totalMatch[1]) : 0,
         residential: tables.residential.find((r) => r.code === 'ALL')?.count ?? 0,
         airport: tables.airport.find((r) => r.code === 'ALL')?.count ?? 0,
-        rawUnique: Number(health.total_raw_unique) || 0,
-        sourcesOk: Number(health.ok_sources) || 0,
+        rawUnique: counts.rawUnique,
+        sourcesOk: counts.okSources,
         sourcesFailed: failedSources,
         sourcesTotal: totalSources,
       },

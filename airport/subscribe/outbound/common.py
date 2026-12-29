@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import ipaddress
 import re
 
@@ -12,6 +13,7 @@ IP_VERSIONS = ("dual", "ipv4", "ipv6", "ipv4-prefer", "ipv6-prefer")
 CONGESTION_CONTROLLERS = ("cubic", "bbr", "new_reno", "bbr_meta_v1", "bbr_meta_v2", "reno", "bbr3")
 BBR_PROFILES = ("", "standard", "conservative", "aggressive")
 TRAFFIC_PATTERN = re.compile(r"^\d+(\.\d+)?(\s+)?([kmgt]?bps)?$", re.I)
+STRICT_TRAFFIC_PATTERN = re.compile(r"^[0-9]+(?:\s*[KMGT]?[Bb]ps)?$")
 SHA256_FINGERPRINT_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -188,7 +190,8 @@ def check_optional_port(item: dict[str, object], protocol: str) -> bool:
 
 def check_common_optional(item: dict[str, object]) -> bool:
     if "uuid" in item and not utils.verify_uuid(item.get("uuid")):
-        return False
+        if not (utils.trim(str(item.get("type", ""))).lower() == "tuic" and wrap(item.get("token", ""))):
+            return False
 
     for attribute in ["servername", "sni"]:
         if attribute in item and type(item[attribute]) != str:
@@ -347,6 +350,60 @@ def is_valid_ip(text: str) -> bool:
         return False
 
 
+def verify_strict_traffic(item: dict[str, object], field: str) -> bool:
+    if field not in item:
+        return True
+
+    traffic = item.get(field, "")
+    if traffic is None or (isinstance(traffic, str) and traffic.strip().lower() == "null"):
+        item.pop(field)
+        return True
+
+    if utils.is_number(traffic):
+        traffic = str(traffic)
+    text = utils.trim(traffic)
+    if not STRICT_TRAFFIC_PATTERN.fullmatch(text):
+        return False
+    item[field] = text
+    return True
+
+
+def verify_ech_opts(item: dict[str, object], field: str = "ech-opts") -> bool:
+    if field not in item:
+        return True
+    ech = item.get(field)
+    if type(ech) != dict:
+        return False
+    if "enable" in ech and type(ech["enable"]) != bool:
+        return False
+    for key in ("config", "query-server-name"):
+        if key in ech and type(ech[key]) != str:
+            return False
+    if ech.get("enable") is True and isinstance(ech.get("config"), str) and ech["config"].strip():
+        try:
+            base64.b64decode(ech["config"].strip(), validate=True)
+        except Exception:
+            return False
+    return True
+
+
+def normalize_ports_field(item: dict[str, object]) -> bool:
+    if "ports" not in item:
+        return True
+    ranges = item.get("ports")
+    if not parse_port_ranges(ranges):
+        return False
+    if isinstance(ranges, bool):
+        return False
+    if isinstance(ranges, float):
+        item["ports"] = str(int(ranges))
+    elif isinstance(ranges, int):
+        item["ports"] = str(ranges)
+    elif isinstance(ranges, str):
+        item["ports"] = ranges.strip()
+    return True
+
+
 def verify_traffic(item: dict[str, object], field: str) -> bool:
     if field not in item:
         return True
@@ -392,7 +449,7 @@ def verify_bbr_profile(item: dict[str, object]) -> bool:
     return True
 
 
-def verify_hop_interval(item: dict[str, object], allow_range: bool = True) -> bool:
+def verify_hop_interval(item: dict[str, object], allow_range: bool = True, max_value: int = UINT64_MAX) -> bool:
     if "hop-interval" not in item:
         return True
     value = item.get("hop-interval")
@@ -402,12 +459,12 @@ def verify_hop_interval(item: dict[str, object], allow_range: bool = True) -> bo
     if isinstance(value, bool):
         return False
     if isinstance(value, int):
-        if value < 0 or value > UINT64_MAX:
+        if value < 0 or value > max_value:
             return False
         item["hop-interval"] = str(value) if allow_range else value
         return True
     if isinstance(value, float):
-        if not value.is_integer() or value < 0 or value > UINT64_MAX:
+        if not value.is_integer() or value < 0 or value > max_value:
             return False
         item["hop-interval"] = str(int(value)) if allow_range else int(value)
         return True
@@ -420,7 +477,7 @@ def verify_hop_interval(item: dict[str, object], allow_range: bool = True) -> bo
             return True
         return False
     if re.fullmatch(r"[0-9]+", text):
-        number = _parse_uint_bound(text, UINT64_MAX)
+        number = _parse_uint_bound(text, max_value)
         if number is None:
             return False
         item["hop-interval"] = str(number) if allow_range else number
@@ -429,15 +486,15 @@ def verify_hop_interval(item: dict[str, object], allow_range: bool = True) -> bo
         return False
     if "-" in text:
         parts = text.split("-", maxsplit=1)
-        start = _parse_uint_bound(parts[0], UINT64_MAX)
-        end = _parse_uint_bound(parts[1], UINT64_MAX)
+        start = _parse_uint_bound(parts[0], max_value)
+        end = _parse_uint_bound(parts[1], max_value)
         if start is None or end is None:
             return False
         if start > end:
             start, end = end, start
         item["hop-interval"] = f"{start}-{end}"
         return True
-    number = _parse_uint_bound(text, UINT64_MAX)
+    number = _parse_uint_bound(text, max_value)
     if number is None:
         return False
     item["hop-interval"] = str(number)

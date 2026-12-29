@@ -3,7 +3,14 @@
 from __future__ import annotations
 
 import utils
-from .common import ensure_bool, ensure_integer, wrap
+from .common import ensure_bool, ensure_integer, verify_ech_opts, wrap
+from .tls import (
+    verify_jls_opts,
+    verify_reality_opts,
+    verify_restls_opts,
+    verify_security_modes,
+    verify_shadow_tls_opts,
+)
 
 # mihomo ParseRange uses strconv.Atoi
 XHTTP_RANGE_MAX = 2**63 - 1
@@ -188,6 +195,8 @@ def verify_grpc_opts(item: dict[str, object], network: str) -> bool:
         return False
     if "grpc-service-name" in grpc_opts and type(grpc_opts["grpc-service-name"]) != str:
         return False
+    if "grpc-user-agent" in grpc_opts and type(grpc_opts["grpc-user-agent"]) != str:
+        return False
     for key in ("ping-interval", "max-connections", "min-streams", "max-streams"):
         if key in grpc_opts:
             if not ensure_integer(grpc_opts, key) or grpc_opts[key] < 0:
@@ -208,6 +217,8 @@ def verify_http_opts(item: dict[str, object], network: str) -> bool:
         path = http_opts.get("path")
         if type(path) != list or not all(isinstance(part, str) for part in path):
             return False
+    if "method" in http_opts and type(http_opts["method"]) != str:
+        return False
     if "headers" in http_opts:
         headers = http_opts.get("headers", {})
         if not isinstance(headers, dict):
@@ -301,6 +312,108 @@ def verify_mekya_opts(item: dict[str, object], network: str) -> bool:
     return True
 
 
+XHTTP_BOOL_FIELDS = ("no-grpc-header", "x-padding-obfs-mode")
+XHTTP_STR_FIELDS = (
+    "x-padding-key",
+    "x-padding-header",
+    "x-padding-placement",
+    "x-padding-method",
+    "uplink-http-method",
+    "session-placement",
+    "session-key",
+    "seq-placement",
+    "seq-key",
+    "uplink-data-placement",
+    "uplink-data-key",
+)
+XHTTP_PREDEFINED_TABLES = ("uuid", "hex", "base36", "alphanum", "alpha", "num", "alphabet")
+
+
+def _verify_xhttp_download_settings(settings: object) -> bool:
+    if type(settings) != dict:
+        return False
+    for key in (
+        "path",
+        "host",
+        "server",
+        "name-cert-verify",
+        "fingerprint",
+        "certificate",
+        "private-key",
+        "servername",
+        "client-fingerprint",
+    ):
+        if key in settings and type(settings[key]) != str:
+            return False
+    for key in ("tls", "skip-cert-verify"):
+        if key in settings and type(settings[key]) != bool:
+            return False
+    if "port" in settings:
+        if not ensure_integer(settings, "port") or not 1 <= settings["port"] <= 65535:
+            return False
+    if "max-receive-buffer-per-stream" in settings:
+        if not ensure_integer(settings, "max-receive-buffer-per-stream") or settings["max-receive-buffer-per-stream"] < 0:
+            return False
+    if "headers" in settings:
+        headers = settings.get("headers")
+        if type(headers) != dict or not all(
+            isinstance(key, str) and isinstance(value, str) for key, value in headers.items()
+        ):
+            return False
+    if "alpn" in settings:
+        alpn = settings.get("alpn")
+        if type(alpn) != list or not all(isinstance(part, str) and part.strip() for part in alpn):
+            return False
+        settings["alpn"] = [part.strip() for part in alpn]
+    if not verify_ech_opts(settings):
+        return False
+    if not verify_shadow_tls_opts(settings):
+        return False
+    if not verify_restls_opts(settings):
+        return False
+    if not verify_jls_opts(settings):
+        return False
+    if not verify_reality_opts(settings):
+        return False
+    if not verify_security_modes(settings, require_tls=True):
+        return False
+    if "reuse-settings" in settings and not verify_xhttp_reuse_settings(settings.get("reuse-settings")):
+        return False
+    return True
+
+
+def _verify_xhttp_session_table(xhttp_opts: dict[str, object]) -> bool:
+    table = xhttp_opts.get("session-table")
+    if not isinstance(table, str) or not table.isascii():
+        return False
+    if not table or table.lower() in XHTTP_PREDEFINED_TABLES:
+        return True
+    length = 16
+    if "session-length" in xhttp_opts:
+        raw_length = xhttp_opts.get("session-length")
+        if isinstance(raw_length, int) and not isinstance(raw_length, bool):
+            length = raw_length
+        elif isinstance(raw_length, str):
+            try:
+                length = int(raw_length.split("-", 1)[0])
+            except ValueError:
+                return False
+        else:
+            return False
+    if length <= 0:
+        return False
+    base = len(table)
+    if base <= 1:
+        return False
+    threshold = 2 << 30
+    room = 1
+    for _ in range(length):
+        room *= base
+        if room >= threshold:
+            return True
+    return False
+
+
 def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
     if "xhttp-opts" not in item:
         return True
@@ -330,9 +443,14 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
         for key, value in headers.items():
             if not isinstance(key, str) or not isinstance(value, str):
                 return False
-    if "session-table" in xhttp_opts:
-        table = xhttp_opts.get("session-table")
-        if not isinstance(table, str) or not table.isascii():
+    for key in XHTTP_BOOL_FIELDS:
+        if key in xhttp_opts and type(xhttp_opts[key]) != bool:
+            return False
+    for key in XHTTP_STR_FIELDS:
+        if key in xhttp_opts and type(xhttp_opts[key]) != str:
+            return False
+    if "max-receive-buffer-per-stream" in xhttp_opts:
+        if not ensure_integer(xhttp_opts, "max-receive-buffer-per-stream") or xhttp_opts["max-receive-buffer-per-stream"] < 0:
             return False
     if xhttp_opts.get("mode") == "stream-one" and "download-settings" in xhttp_opts:
         return False
@@ -343,15 +461,12 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
         if not apply_xhttp_range_field(xhttp_opts, key, min_positive=min_positive, max_positive=max_positive):
             return False
 
+    if "session-table" in xhttp_opts and not _verify_xhttp_session_table(xhttp_opts):
+        return False
     if "reuse-settings" in xhttp_opts and not verify_xhttp_reuse_settings(xhttp_opts.get("reuse-settings")):
         return False
     if "download-settings" in xhttp_opts:
-        download_settings = xhttp_opts.get("download-settings")
-        if type(download_settings) != dict:
-            return False
-        if "reuse-settings" in download_settings and not verify_xhttp_reuse_settings(
-            download_settings.get("reuse-settings")
-        ):
+        if not _verify_xhttp_download_settings(xhttp_opts.get("download-settings")):
             return False
     return True
 

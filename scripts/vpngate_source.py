@@ -51,7 +51,7 @@ def safe_token(val: str) -> bool:
     return bool(val) and bool(_TOKEN_RE.fullmatch(str(val)))
 
 
-def _resolve_public_host(host: str, timeout: float = 3.0) -> bool:
+def _resolve_public_host(host: str, timeout: float = 3.0, deadline: float | None = None) -> bool:
     h = str(host or "").strip().strip("[]").lower().rstrip(".")
     if not h:
         return False
@@ -60,6 +60,13 @@ def _resolve_public_host(host: str, timeout: float = 3.0) -> bool:
         ent = _DNS_CACHE.get(h)
         if ent and ent[0] > now:
             return ent[1]
+    if deadline is not None:
+        remaining = deadline - time.time()
+        if remaining <= 0:
+            return False
+        timeout = min(float(timeout), remaining)
+    if timeout <= 0:
+        return False
     result = {"ok": False, "done": False}
 
     def _run():
@@ -95,6 +102,8 @@ def _resolve_public_host(host: str, timeout: float = 3.0) -> bool:
     t.start()
     t.join(timeout)
     if t.is_alive():
+        with _DNS_CACHE_LOCK:
+            _DNS_CACHE[h] = (now + min(_DNS_CACHE_TTL, 30.0), False)
         return False
     ok = bool(result["done"] and result["ok"])
     with _DNS_CACHE_LOCK:
@@ -108,7 +117,7 @@ def _resolve_public_host(host: str, timeout: float = 3.0) -> bool:
 
 
 def _is_public_server(server: str) -> bool:
-    """拒绝私有/回环/链路本地/未指定/多播/保留 IP 字面量与本地域名。"""
+    """只接受公网 IP 字面量，拒绝私有/回环/链路本地/未指定/多播/保留地址与所有域名。"""
     host = str(server or "").strip().strip("[]").lower().rstrip(".")
     if not host:
         return False
@@ -125,7 +134,7 @@ def _is_public_server(server: str) -> bool:
     try:
         ip_obj = ipaddress.ip_address(host)
     except ValueError:
-        return (not ip_like) and _resolve_public_host(host)
+        return False
     if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
         ip_obj = ip_obj.ipv4_mapped
     return bool(ip_obj.is_global) and not (
@@ -297,7 +306,19 @@ def _to_int(val, default: int) -> int:
         return default
 
 
-def _read_response_text_limited(r, max_bytes: int = MAX_VPNGATE_RESPONSE_BYTES) -> str:
+def _set_response_socket_timeout(r, timeout: float) -> None:
+    try:
+        raw = getattr(r, "raw", None)
+        fp = getattr(raw, "_fp", None)
+        sock = getattr(getattr(getattr(fp, "fp", None), "raw", None), "_sock", None)
+        if sock is not None:
+            sock.settimeout(max(0.001, float(timeout)))
+    except Exception:
+        pass
+
+
+def _read_response_text_limited(r, max_bytes: int = MAX_VPNGATE_RESPONSE_BYTES,
+                                deadline: float | None = None) -> str:
     headers = getattr(r, "headers", None) or {}
     cl = headers.get("Content-Length") if hasattr(headers, "get") else None
     if cl is not None:
@@ -311,6 +332,11 @@ def _read_response_text_limited(r, max_bytes: int = MAX_VPNGATE_RESPONSE_BYTES) 
     if callable(iter_content):
         buf = bytearray()
         for chunk in iter_content(chunk_size=65536):
+            if deadline is not None:
+                remaining = deadline - time.time()
+                if remaining <= 0:
+                    raise TimeoutError("VPN Gate response deadline exceeded")
+                _set_response_socket_timeout(r, remaining)
             if not chunk:
                 continue
             if isinstance(chunk, str):
@@ -327,10 +353,27 @@ def _read_response_text_limited(r, max_bytes: int = MAX_VPNGATE_RESPONSE_BYTES) 
     return text
 
 
-def _read_response_json_limited(r, max_bytes: int = MAX_VPNGATE_RESPONSE_BYTES):
+def _read_response_json_limited(r, max_bytes: int = MAX_VPNGATE_RESPONSE_BYTES,
+                                deadline: float | None = None):
     if callable(getattr(r, "iter_content", None)):
-        return json.loads(_read_response_text_limited(r, max_bytes))
-    return r.json()
+        return json.loads(_read_response_text_limited(r, max_bytes, deadline=deadline))
+    if deadline is not None and time.time() >= deadline:
+        raise TimeoutError("VPN Gate response deadline exceeded")
+    raw = getattr(r, "raw", None)
+    read = getattr(raw, "read", None)
+    if callable(read):
+        data = read(max_bytes + 1)
+        if isinstance(data, str):
+            data = data.encode("utf-8")
+        if len(data) > max_bytes:
+            raise ValueError("VPN Gate response too large")
+        return json.loads(bytes(data).decode("utf-8", errors="replace"))
+    text = getattr(r, "text", "")
+    if not isinstance(text, str):
+        text = str(text or "")
+    if len(text.encode("utf-8", errors="ignore")) > max_bytes:
+        raise ValueError("VPN Gate response too large")
+    return json.loads(text)
 
 
 def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 20,
@@ -357,7 +400,7 @@ def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 2
                 r = sess.get(url, headers=headers, timeout=rt, stream=True)
                 try:
                     if r.status_code == 200:
-                        text = _read_response_text_limited(r)
+                        text = _read_response_text_limited(r, deadline=deadline)
                         if "OpenVPN_ConfigData_Base64" in text:
                             rows = _parse_csv_rows(text)
                             if rows:
@@ -376,7 +419,7 @@ def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 2
             r = sess.get(VPNGATE_MIRROR_URL, headers=headers, timeout=rt, stream=True)
             try:
                 if r.status_code == 200:
-                    rows = _parse_mirror_json(_read_response_json_limited(r))
+                    rows = _parse_mirror_json(_read_response_json_limited(r, deadline=deadline))
                     if rows:
                         return rows, VPNGATE_MIRROR_URL
             finally:
@@ -406,7 +449,7 @@ def load_vpngate_state(state_path: str) -> dict:
         if not os.path.isfile(state_path):
             return {}
         try:
-            with open(state_path, "r", encoding="utf-8") as f:
+            with open(state_path, "r", encoding="utf-8-sig") as f:
                 data = json.load(f)
         except Exception:
             return {}
@@ -430,7 +473,7 @@ def update_vpngate_state(state_path: str, alive_keys: list[str], ttl_days: int =
         state = {}
         if os.path.isfile(state_path):
             try:
-                with open(state_path, "r", encoding="utf-8") as f:
+                with open(state_path, "r", encoding="utf-8-sig") as f:
                     raw = json.load(f)
                 if isinstance(raw, dict):
                     state = raw

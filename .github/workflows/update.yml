@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: write  # 下载/上传 collector-state Release 需要写权限
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60  # 覆盖 collector 内部 30m 发现 + 22m 导出预算及构建/恢复/上传余量
     steps:
       - name: Checkout Code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -41,35 +41,68 @@ jobs:
           set -euo pipefail
           mkdir -p runtime/collector_work/state runtime/collector_work/output runtime/collector
           is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no assets match|no release'; }
-          if ! rel_err="$(gh release view collector-state 2>&1 >/dev/null)"; then
-            if is_not_found "$rel_err"; then
-              echo "Release collector-state not found; starting with empty state"
-            else
-              echo "::error::Failed to query Release collector-state: $rel_err" >&2
-              exit 1
+          rel_status="failed"
+          for attempt in 1 2 3; do
+            if rel_err="$(gh release view collector-state 2>&1 >/dev/null)"; then
+              rel_status="ok"
+              break
             fi
+            if is_not_found "$rel_err"; then
+              rel_status="missing"
+              break
+            fi
+            echo "[!] gh release view collector-state failed (attempt ${attempt}/3): $rel_err"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+          done
+          if [ "$rel_status" = "missing" ]; then
+            echo "Release collector-state not found; starting with empty state"
+          elif [ "$rel_status" != "ok" ]; then
+            echo "::error::Failed to query Release collector-state after 3 attempts: $rel_err" >&2
+            exit 1
           else
             TMP_DIR="$(mktemp -d)"
             trap 'rm -rf "$TMP_DIR"' EXIT
             mkdir -p "$TMP_DIR/output" "$TMP_DIR/state"
             for f in source_registry.json.gz source_cache.bin.gz seen_keys.bin.gz; do
-              if ! err="$(gh release download collector-state -p "$f" -D "$TMP_DIR/output" --clobber 2>&1)"; then
-                if is_not_found "$err"; then
-                  echo "skip missing $f"
-                else
-                  echo "::error::Failed to download $f from Release collector-state: $err" >&2
-                  exit 1
+              dl_status="failed"
+              for attempt in 1 2 3; do
+                if err="$(gh release download collector-state -p "$f" -D "$TMP_DIR/output" --clobber 2>&1)"; then
+                  dl_status="ok"
+                  break
                 fi
+                if is_not_found "$err"; then
+                  dl_status="missing"
+                  break
+                fi
+                echo "[!] gh release download $f failed (attempt ${attempt}/3): $err"
+                if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+              done
+              if [ "$dl_status" = "missing" ]; then
+                echo "skip missing $f"
+              elif [ "$dl_status" != "ok" ]; then
+                echo "::error::Failed to download $f from Release collector-state after 3 attempts: $err" >&2
+                exit 1
               fi
             done
             for f in features.json collector_state.json sub_health.json; do
-              if ! err="$(gh release download collector-state -p "$f" -D "$TMP_DIR/state" --clobber 2>&1)"; then
-                if is_not_found "$err"; then
-                  echo "skip missing $f"
-                else
-                  echo "::error::Failed to download $f from Release collector-state: $err" >&2
-                  exit 1
+              dl_status="failed"
+              for attempt in 1 2 3; do
+                if err="$(gh release download collector-state -p "$f" -D "$TMP_DIR/state" --clobber 2>&1)"; then
+                  dl_status="ok"
+                  break
                 fi
+                if is_not_found "$err"; then
+                  dl_status="missing"
+                  break
+                fi
+                echo "[!] gh release download $f failed (attempt ${attempt}/3): $err"
+                if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+              done
+              if [ "$dl_status" = "missing" ]; then
+                echo "skip missing $f"
+              elif [ "$dl_status" != "ok" ]; then
+                echo "::error::Failed to download $f from Release collector-state after 3 attempts: $err" >&2
+                exit 1
               fi
             done
             for f in "$TMP_DIR"/output/*; do
@@ -217,13 +250,46 @@ jobs:
             '- `seen_keys.bin.gz` / `source_registry.json.gz` / `source_cache.bin.gz` / `features.json` / `collector_state.json` / `sub_health.json`' \
             > "$NOTES_FILE"
           if [ "${#EXISTING[@]}" -gt 0 ]; then
-            if rel_err="$(gh release view collector-state 2>&1 >/dev/null)"; then
-              gh release upload collector-state "${EXISTING[@]}" --clobber
-              gh release edit collector-state --title "$TITLE" --notes-file "$NOTES_FILE"
-            elif printf '%s' "$rel_err" | grep -qiE 'not found|HTTP 404|no release'; then
-              gh release create collector-state "${EXISTING[@]}" --title "$TITLE" --notes-file "$NOTES_FILE" --latest=false
+            is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no release'; }
+            gh_retry() {
+              local desc="$1"; shift
+              local attempt
+              for attempt in 1 2 3; do
+                if "$@"; then return 0; fi
+                echo "[!] ${desc} failed (attempt ${attempt}/3)"
+                if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+              done
+              return 1
+            }
+            rel_status="failed"
+            for attempt in 1 2 3; do
+              if rel_err="$(gh release view collector-state 2>&1 >/dev/null)"; then
+                rel_status="ok"
+                break
+              fi
+              if is_not_found "$rel_err"; then
+                rel_status="missing"
+                break
+              fi
+              echo "[!] gh release view collector-state failed (attempt ${attempt}/3): $rel_err"
+              if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+            done
+            if [ "$rel_status" = "ok" ]; then
+              if ! gh_retry "gh release upload collector-state" gh release upload collector-state "${EXISTING[@]}" --clobber; then
+                echo "::error::Failed to upload assets to Release collector-state after 3 attempts" >&2
+                exit 1
+              fi
+              if ! gh_retry "gh release edit collector-state" gh release edit collector-state --title "$TITLE" --notes-file "$NOTES_FILE"; then
+                echo "::error::Failed to edit Release collector-state after 3 attempts" >&2
+                exit 1
+              fi
+            elif [ "$rel_status" = "missing" ]; then
+              if ! gh_retry "gh release create collector-state" gh release create collector-state "${EXISTING[@]}" --title "$TITLE" --notes-file "$NOTES_FILE" --latest=false; then
+                echo "::error::Failed to create Release collector-state after 3 attempts" >&2
+                exit 1
+              fi
             else
-              echo "::error::Failed to query Release collector-state: $rel_err" >&2
+              echo "::error::Failed to query Release collector-state after 3 attempts: $rel_err" >&2
               exit 1
             fi
           fi
