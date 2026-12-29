@@ -372,7 +372,7 @@ public static class NodeParser
         return list;
     }
 
-    private static bool IsMissingOrFakeCred(string? value) =>
+    private static bool IsMissingOrFakeCred([System.Diagnostics.CodeAnalysis.NotNullWhen(false)] string? value) =>
         string.IsNullOrWhiteSpace(value) || value.Trim().Equals("null", StringComparison.OrdinalIgnoreCase);
 
     private static string ToUrlSafeBase64(string value) =>
