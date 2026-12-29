@@ -103,13 +103,47 @@ jobs:
             COLLECTOR_OK=0
           fi
           if [ "$COLLECTOR_OK" = "1" ]; then
+            COPY_FAILED=0
             for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
-              [ -f "runtime/collector_work/output/$f" ] && cp -f "runtime/collector_work/output/$f" "runtime/collector/$f"
+              src="runtime/collector_work/output/$f"
+              if [ ! -f "$src" ]; then
+                echo "::warning::Collector output missing: $f"
+                COPY_FAILED=1
+                continue
+              fi
+              if ! cp -f "$src" "runtime/collector/$f"; then
+                echo "::warning::Failed to copy collector output: $f"
+                COPY_FAILED=1
+              fi
             done
-            echo "fresh=true" >> "$GITHUB_OUTPUT"
-          else
+            if [ "$COPY_FAILED" = "0" ]; then
+              echo "fresh=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::Collector pool copy incomplete; falling back to cached Release pools"
+              COLLECTOR_OK=0
+            fi
+          fi
+          if [ "$COLLECTOR_OK" != "1" ]; then
+            is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no assets match|no release'; }
             for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
-              gh release download collector-state -p "$f" -D runtime/collector --clobber 2>/dev/null || true
+              status="failed"
+              for attempt in 1 2 3; do
+                if err="$(gh release download collector-state -p "$f" -D runtime/collector --clobber 2>&1)"; then
+                  status="ok"
+                  break
+                fi
+                if is_not_found "$err"; then
+                  status="missing"
+                  break
+                fi
+                echo "[!] gh release download $f failed (attempt ${attempt}/3): $err"
+                if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
+              done
+              if [ "$status" = "missing" ]; then
+                echo "skip missing $f (collector fallback)"
+              elif [ "$status" != "ok" ]; then
+                echo "::warning::Failed to download $f from Release collector-state after 3 attempts; continuing without it"
+              fi
             done
             echo "fresh=false" >> "$GITHUB_OUTPUT"
           fi

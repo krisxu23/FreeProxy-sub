@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -83,7 +85,7 @@ jobs:
           COMMIT_DATE: ${{ steps.check.outputs.commit_date }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request
+          import json, os, re, urllib.request
           from datetime import datetime, timezone
 
           sha = os.environ["NEW_SHA"]
@@ -92,18 +94,34 @@ jobs:
               "Config/mihomoConfigLite.yaml": "config/myclash/mihomoConfigLite.yaml",
               "Config/concordConfigLite.yaml": "config/myclash/concordConfigLite.yaml",
           }
+          MATCH_RE = re.compile(r"^\s*-\s*MATCH\s*,\s*漏网之鱼\s*(?:#.*)?$", re.I)
+          UDP_REJECT_RE = re.compile(r"^\s*-\s*NETWORK\s*,\s*UDP\s*,\s*REJECT\s*(?:#.*)?$", re.I)
+
           def normalize_udp_reject(text: str) -> str:
               lines = text.splitlines(keepends=True)
-              match_idx = next((i for i, ln in enumerate(lines) if ln.strip() == "- MATCH,漏网之鱼"), None)
-              udp_idx = next((i for i, ln in enumerate(lines) if ln.strip() == "- NETWORK,UDP,REJECT"), None)
+              match_idx = next((i for i, ln in enumerate(lines) if MATCH_RE.match(ln.rstrip("\r\n"))), None)
+              udp_idx = next((i for i, ln in enumerate(lines) if UDP_REJECT_RE.match(ln.rstrip("\r\n"))), None)
+              if match_idx is None:
+                  generic_match = next((i for i, ln in enumerate(lines) if re.match(r"^\s*-\s*MATCH\s*,", ln, re.I)), None)
+                  if generic_match is not None:
+                      for ln in lines[generic_match + 1:]:
+                          stripped = ln.strip()
+                          if stripped.startswith("-") and "NETWORK" in stripped.upper() and "UDP" in stripped.upper() and "REJECT" in stripped.upper():
+                              raise SystemExit(f"Unrecognized MATCH rule, cannot normalize UDP reject order: {lines[generic_match].strip()}")
+                  return text
               if match_idx is None or udp_idx is None or udp_idx < match_idx:
+                  if match_idx is not None:
+                      for ln in lines[match_idx + 1:]:
+                          stripped = ln.strip()
+                          if stripped.startswith("-") and "NETWORK" in stripped.upper() and "UDP" in stripped.upper() and "REJECT" in stripped.upper():
+                              raise SystemExit(f"Unrecognized UDP reject rule after MATCH, cannot normalize: {stripped}")
                   return text
               block_start = udp_idx
               if udp_idx > 0 and lines[udp_idx - 1].lstrip().startswith("#"):
                   block_start = udp_idx - 1
               block = lines[block_start:udp_idx + 1]
               del lines[block_start:udp_idx + 1]
-              match_idx = next(i for i, ln in enumerate(lines) if ln.strip() == "- MATCH,漏网之鱼")
+              match_idx = next(i for i, ln in enumerate(lines) if MATCH_RE.match(ln.rstrip("\r\n")))
               newline = "\r\n" if "\r\n" in text else "\n"
               normalized_block = []
               for ln in block:
@@ -113,6 +131,21 @@ jobs:
                       normalized_block.append(ln)
               lines[match_idx:match_idx] = normalized_block
               return "".join(lines)
+
+          PRIVATE_IP_NO_RESOLVE_RE = re.compile(r"^\s*-\s*RULE-SET\s*,\s*private_ip\s*,\s*DIRECT\s*,\s*no-resolve\s*(?:#.*)?$", re.I)
+          PRIVATE_IP_PLAIN_RE = re.compile(r"^\s*-\s*RULE-SET\s*,\s*private_ip\s*,\s*DIRECT\s*(?:#.*)?$", re.I)
+
+          def normalize_private_ip_duplicate(text: str) -> str:
+              lines = text.splitlines(keepends=True)
+              first_no_resolve = next((i for i, ln in enumerate(lines) if PRIVATE_IP_NO_RESOLVE_RE.match(ln.rstrip("\r\n"))), None)
+              if first_no_resolve is None:
+                  return text
+              kept = []
+              for i, ln in enumerate(lines):
+                  if i > first_no_resolve and PRIVATE_IP_PLAIN_RE.match(ln.rstrip("\r\n")):
+                      continue
+                  kept.append(ln)
+              return "".join(kept)
 
           os.makedirs("config/myclash", exist_ok=True)
           for remote_path, local_path in files.items():
@@ -124,9 +157,9 @@ jobs:
               if len(content) < 1024:
                   raise SystemExit(f"Downloaded file unexpectedly small: {remote_path} ({len(content)} bytes)")
               text = content.decode("utf-8")
-              normalized = normalize_udp_reject(text)
+              normalized = normalize_private_ip_duplicate(normalize_udp_reject(text))
               if normalized != text:
-                  print(f"Normalized UDP reject rule order in {local_path}")
+                  print(f"Normalized template rules in {local_path}")
                   content = normalized.encode("utf-8")
               with open(local_path, "wb") as f:
                   f.write(content)
