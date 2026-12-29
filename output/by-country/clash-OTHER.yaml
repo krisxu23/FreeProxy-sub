@@ -1,5 +1,5 @@
 mixed-port: 7890
-allow-lan: true
+allow-lan: false
 bind-address: '*'
 ipv6: true
 mode: rule
@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡101.0M
+- name: 🌐 其他地区 (Other) 01 ⚡128.0M
   server: 81.163.22.114
   port: 443
   udp: true
@@ -81,6 +81,40 @@ proxies:
   tls: true
   servername: oecxdhvdfbmwptoldi.fcloudservices.lat
   skip-cert-verify: false
+- name: 🌐 其他地区 (Other) 02 ⚡126.8M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 03 ⚡115.7M
+  server: edge.bookmai.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 04 ⚡104.9M
+  server: 9.247.23.209
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -135,7 +169,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡101.0M
+  - 🌐 其他地区 (Other) 01 ⚡128.0M
+  - 🌐 其他地区 (Other) 02 ⚡126.8M
+  - 🌐 其他地区 (Other) 03 ⚡115.7M
+  - 🌐 其他地区 (Other) 04 ⚡104.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -235,7 +272,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡101.0M
+  - 🌐 其他地区 (Other) 01 ⚡128.0M
+  - 🌐 其他地区 (Other) 02 ⚡126.8M
+  - 🌐 其他地区 (Other) 03 ⚡115.7M
+  - 🌐 其他地区 (Other) 04 ⚡104.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -249,7 +289,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡101.0M
+  - 🌐 其他地区 (Other) 01 ⚡128.0M
+  - 🌐 其他地区 (Other) 02 ⚡126.8M
+  - 🌐 其他地区 (Other) 03 ⚡115.7M
+  - 🌐 其他地区 (Other) 04 ⚡104.9M
 rule-providers:
   private:
     type: http
