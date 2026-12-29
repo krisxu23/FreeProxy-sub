@@ -72,13 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇿🇦 南非 (South Africa) 01 ⚡101.3M
-  server: 217.217.207.18
-  port: 19999
+- name: 🇨🇱 智利 (Chile) 01 (机场) ⚡24.5M
+  server: 130.94.104.132
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: 8380a294-f800-4fa1-aa02-fdaaf1e60316
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: H_NDltkkoiXHN7v6zYSlt3lCIUetCY_Bxx9V3Saf83s
+    short-id: fc3c7dcee5b06c3b
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇿🇦 南非 (South Africa) 01 ⚡101.3M
+  - 🇨🇱 智利 (Chile) 01 (机场) ⚡24.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇿🇦 南非 (South Africa) 01 ⚡101.3M
+  - 🇨🇱 智利 (Chile) 01 (机场) ⚡24.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇿🇦 南非 (South Africa) 01 ⚡101.3M
+  - 🇨🇱 智利 (Chile) 01 (机场) ⚡24.5M
 rule-providers:
   private:
     type: http

@@ -72,7 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡157.0M R53
+- name: 🇵🇱 波兰 (Poland) 01 ⚡173.6M
+  server: 84.20.4.84
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇵🇱 波兰 (Poland) 02 ⚡159.3M
   server: 192.144.78.239
   port: 8443
   udp: true
@@ -82,13 +93,25 @@ proxies:
   skip-cert-verify: false
   obfs: salamander
   obfs-password: 7a8263d549b8c5dad3c00054d088653e
-- name: 🇵🇱 波兰 (Poland) 02 ⚡130.0M
+- name: 🇵🇱 波兰 (Poland) 03 ⚡132.9M
   server: 84.20.4.84
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 04 ⚡124.2M R40
+  server: 54.37.136.194
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 371e3b92-fffd-425f-9184-4da999e4d87f
+  tls: true
+  reality-opts:
+    public-key: pm3ipyg_kGjvoIz3_y1nm4BnrknM6JevsjKPv9kgWw8
+    short-id: c11f8da39d01266b
+  servername: www.apple.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -143,8 +166,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡157.0M R53
-  - 🇵🇱 波兰 (Poland) 02 ⚡130.0M
+  - 🇵🇱 波兰 (Poland) 01 ⚡173.6M
+  - 🇵🇱 波兰 (Poland) 02 ⚡159.3M
+  - 🇵🇱 波兰 (Poland) 03 ⚡132.9M
+  - 🇵🇱 波兰 (Poland) 04 ⚡124.2M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -244,8 +269,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡157.0M R53
-  - 🇵🇱 波兰 (Poland) 02 ⚡130.0M
+  - 🇵🇱 波兰 (Poland) 01 ⚡173.6M
+  - 🇵🇱 波兰 (Poland) 02 ⚡159.3M
+  - 🇵🇱 波兰 (Poland) 03 ⚡132.9M
+  - 🇵🇱 波兰 (Poland) 04 ⚡124.2M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,8 +286,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡157.0M R53
-  - 🇵🇱 波兰 (Poland) 02 ⚡130.0M
+  - 🇵🇱 波兰 (Poland) 01 ⚡173.6M
+  - 🇵🇱 波兰 (Poland) 02 ⚡159.3M
+  - 🇵🇱 波兰 (Poland) 03 ⚡132.9M
+  - 🇵🇱 波兰 (Poland) 04 ⚡124.2M R40
 rule-providers:
   private:
     type: http
