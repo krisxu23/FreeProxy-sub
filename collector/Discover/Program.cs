@@ -410,7 +410,7 @@ internal static class Program
         "candidate" => 2,
         "cooldown" => 1,
         "dead" => 0,
-        _ => 1
+        _ => 0
     };
 
     private static Dictionary<string, TgChannelRecord> NormalizeTgChannels(Dictionary<string, TgChannelRecord>? source)
@@ -431,6 +431,8 @@ internal static class Program
                 ? value : existing;
             var other = ReferenceEquals(chosen, value) ? existing : value;
             chosen.LastPostId = Math.Max(chosen.LastPostId, other.LastPostId);
+            chosen.LastOkEpoch = Math.Max(chosen.LastOkEpoch, other.LastOkEpoch);
+            chosen.LastFailEpoch = Math.Max(chosen.LastFailEpoch, other.LastFailEpoch);
             chosen.FailStreak = Math.Max(chosen.FailStreak, other.FailStreak);
             chosen.ZeroNewStreak = Math.Max(chosen.ZeroNewStreak, other.ZeroNewStreak);
             chosen.LastRaw = Math.Max(chosen.LastRaw, other.LastRaw);

@@ -256,7 +256,11 @@ public class GitHubService : IDisposable
                 var mirror = PublicMirrors.FirstOrDefault(p => p.Name == CurrentProxy.Name)
                     ?? throw new InvalidDataException("Unsupported public download mirror.");
                 var proxied = BuildProxiedUrl(url, mirror);
-                if (proxied is not null) return await TryGetAsync(proxied, ct);
+                if (proxied is not null)
+                {
+                    var content = await TryGetAsync(proxied, ct);
+                    if (content is not null) return content;
+                }
             }
             return await TryGetAsync(url, ct);
         }

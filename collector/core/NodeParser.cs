@@ -46,29 +46,33 @@ public static class NodeParser
         @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls)://[^\s""'<>\\`]+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private static readonly Regex MarkdownSuffixRegex = new(
+        @"\]\((?:[a-z][a-z0-9+.-]*:)?//",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private const int MaxContentLength = 24 * 1024 * 1024;
 
     public static string TrimNodeUri(string raw, bool wrapped = false)
     {
         if (string.IsNullOrEmpty(raw)) return raw;
-        var mdHttp = raw.IndexOf("](http://", StringComparison.OrdinalIgnoreCase);
-        var mdHttps = raw.IndexOf("](https://", StringComparison.OrdinalIgnoreCase);
-        var md = mdHttp < 0 ? mdHttps : mdHttps < 0 ? mdHttp : Math.Min(mdHttp, mdHttps);
-        if (md >= 0) raw = raw[..md];
+        var md = MarkdownSuffixRegex.Match(raw);
+        if (md.Success) raw = raw[..md.Index];
         if (raw.Length == 0) return raw;
+        var hasQueryOrFrag = raw.Contains('?') || raw.Contains('#');
         if (raw[^1] == ']')
         {
             var hasOpen = raw.Contains('[');
-            var hasQueryOrFrag = raw.Contains('?') || raw.Contains('#');
             if (wrapped || (!hasOpen && !hasQueryOrFrag))
                 raw = raw[..^1];
         }
         else if (raw[^1] == '}')
         {
-            if (wrapped || !raw.Contains('{'))
+            if (wrapped || (!raw.Contains('{') && !raw.Contains('?')))
                 raw = raw[..^1];
         }
-        return raw.TrimEnd('.', ',', ';', '\'', '"', ')');
+        if (!hasQueryOrFrag)
+            raw = raw.TrimEnd('.', ',', ';', '\'', '"', ')');
+        return raw;
     }
 
     /// <summary>统计内容中的节点数 (支持 URI / Base64 / Clash YAML / sing-box JSON)</summary>
@@ -811,12 +815,14 @@ public static class NodeParser
                 var hostPort = hostQIdx >= 0 ? hostAndQuery[..hostQIdx] : hostAndQuery;
                 var slashIdx = hostPort.IndexOf('/');
                 if (slashIdx >= 0) hostPort = hostPort[..slashIdx];
-                if ((atIdx < 0 || !HasValidHostPort(hostPort)) && qIdx >= 0)
+                if (!HasValidHostPort(hostPort) && qIdx >= 0)
                 {
                     for (var search = qIdx; ;)
                     {
                         var candidateAt = rest.IndexOf('@', search);
                         if (candidateAt < 0) break;
+                        if (rest.AsSpan(qIdx, candidateAt - qIdx).Contains('='))
+                            break;
                         var after = rest[(candidateAt + 1)..];
                         var nextQ = after.IndexOf('?');
                         var hp = nextQ >= 0 ? after[..nextQ] : after;
