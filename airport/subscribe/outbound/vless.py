@@ -64,6 +64,11 @@ class VlessVerifier(OutboundVerifier):
         encryption = wrap(item.get("encryption", ""))
         if not verify_vless_encryption(encryption):
             return False
+        if "encryption" in item:
+            if encryption:
+                item["encryption"] = encryption
+            else:
+                item.pop("encryption", None)
 
         network = normalize_httpupgrade(item)
         if not network:

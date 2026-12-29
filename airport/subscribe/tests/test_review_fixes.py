@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 import urllib.error
+import urllib.request
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import MagicMock, patch
@@ -59,6 +60,7 @@ from outbound.common import (
     finalize_auth,
     normalize_name,
     normalize_server,
+    parse_port_ranges,
     quote_numeric_fields,
     verify_bbr_profile,
     verify_congestion_controller,
@@ -333,14 +335,14 @@ def test_free7_13_flat_corrupt_and_extra_shards():
         flat = os.path.join(td, "flat")
         os.makedirs(flat)
         open(os.path.join(flat, "subscribes.txt"), "wb").write(b"\xff\xfe\x00bad")
-        lines, missing, corrupt, corrupt_files, extra = merge_shards._collect_shard_lines(flat, 2)
+        lines, missing, corrupt, corrupt_files, extra, missing_files = merge_shards._collect_shard_lines(flat, 2)
         assert corrupt_files and missing == [0, 1]
         sh = os.path.join(td, "sh")
         os.makedirs(os.path.join(sh, "shard-0"))
         os.makedirs(os.path.join(sh, "shard-4"))
         open(os.path.join(sh, "shard-0", "subscribes.txt"), "w").write("https://a.example.com/s\n")
         open(os.path.join(sh, "shard-4", "subscribes.txt"), "w").write("https://b.example.com/s\n")
-        lines, missing, corrupt, corrupt_files, extra = merge_shards._collect_shard_lines(sh, 2)
+        lines, missing, corrupt, corrupt_files, extra, missing_files = merge_shards._collect_shard_lines(sh, 2)
         assert extra == ["4"] and missing == [1]
         assert ["https://b.example.com/s"] in lines["subscribes.txt"]
 
@@ -470,7 +472,7 @@ def test_free7_18_19_20_clash_pipeline_cleanup():
     assert proc.terminated is True and result == [{"name": "a"}]
     with tempfile.TemporaryDirectory() as td:
         open(os.path.join(td, "config.yaml"), "w").write("x")
-        workflow.cleanup(td, [])
+        workflow.cleanup(td)
         assert not os.path.exists(os.path.join(td, "config.yaml"))
     checks, nochecks = workflow.liveness_fillter([{"name": "a", "sub": "s", "liveness": True}])
     assert checks == [{"name": "a"}] and nochecks == []
@@ -611,7 +613,7 @@ def test_free7_34_35_36_37_38_39_misc():
             assert pipeline.convert_proxies([{"name": "a"}], "bin", td, "src.yaml", "out.yaml", "art", "clash") == "proxies: []"
             assert os.listdir(td) == []
     # 37 payment strict bool
-    for data, expected in [("yes", False), (True, True), (1, True), (False, False)]:
+    for data, expected in [("yes", True), (True, True), (1, True), (False, False)]:
         body = json.dumps({"data": data}).encode()
         with patch.object(utils, "safe_urlopen", return_value=FakeResponse(200, body)):
             assert renewal.payment("https://example.com", {}, {}, retry=1) is expected
@@ -685,7 +687,7 @@ def test_free8_01_02_03_05_07_10_11_12_13_16_18_19_utils():
     assert utils.encoding_url("https://example.com/テスト/😀?q=a+b&c=中&a=") == (
         "https://example.com/%E3%83%86%E3%82%B9%E3%83%88/%F0%9F%98%80?q=a+b&c=%E4%B8%AD&a="
     )
-    assert utils.hide("https://user:pass@example.com/sub/abcdef123?token=secret") == "https://example.com/sub/abc***?***"
+    assert utils.hide("https://user:pass@example.com/sub/abcdef123?token=secret") == "https://example.com/***/abc***?***"
     assert utils.hide("abcdefghijklmnop") == "***"
     assert utils.extract_domain("https://example.com?x=1") == "example.com"
     assert utils.extract_domain("https://example.com#frag") == "example.com"
@@ -819,7 +821,7 @@ def test_free8_36_37_38_39_40_41_42_43_44_45_46_47_48_49_50_51_52_53_54_55_56_57
     x = {"type": "http", "name": "n", "server": "a.com", "port": 80, "username": 0, "password": 0}
     assert verify(x) is True and x["username"] == "0" and x["password"] == "0"
     assert verify({"type": "http", "name": "n", "server": "a.com", "port": 80, "username": True}) is False
-    x = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "", "auth_str": "secret"}
+    x = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "", "auth_str": "secret", "up": "10 Mbps", "down": "10 Mbps"}
     assert verify(x) is True
     x = {"type": "mieru", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p", "transport": "tcp"}
     assert verify(x) is True and x["transport"] == "TCP"
@@ -938,10 +940,13 @@ def test_free8_36_37_38_39_40_41_42_43_44_45_46_47_48_49_50_51_52_53_54_55_56_57
     assert verify({"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "alterId": 0.5, "cipher": "auto"}) is False
     x = {"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "alterId": 0, "cipher": "auto", "network": "grpc", "grpc-opts": {"grpc-service-name": "s"}}
     assert verify(x, False) is True
+    wg_priv = base64.b64encode(b"a" * 32).decode()
+    wg_pub = base64.b64encode(b"b" * 32).decode()
+    wg_pub2 = base64.b64encode(b"c" * 32).decode()
     for allowed in ("1.2.3.4/32", [], ["1.2.3.4/32"]):
-        assert verify({"type": "wireguard", "name": "n", "private-key": "priv", "peers": [{"public-key": "pub", "allowed-ips": allowed}]}) is (allowed == ["1.2.3.4/32"])
-    wg1 = {"type": "wireguard", "name": "n", "private-key": "priv", "peers": [{"public-key": "pub", "allowed-ips": ["1.2.3.4/32"]}]}
-    wg2 = {"type": "wireguard", "name": "n", "private-key": "priv", "peers": [{"public-key": "pub2", "allowed-ips": ["1.2.3.4/32"]}]}
+        assert verify({"type": "wireguard", "name": "n", "private-key": wg_priv, "ip": "10.0.0.2/32", "peers": [{"public-key": wg_pub, "allowed-ips": allowed}]}) is (allowed == ["1.2.3.4/32"])
+    wg1 = {"type": "wireguard", "name": "n", "private-key": wg_priv, "ip": "10.0.0.2/32", "peers": [{"public-key": wg_pub, "allowed-ips": ["1.2.3.4/32"]}]}
+    wg2 = {"type": "wireguard", "name": "n", "private-key": wg_priv, "ip": "10.0.0.2/32", "peers": [{"public-key": wg_pub2, "allowed-ips": ["1.2.3.4/32"]}]}
     assert get_verifier("wireguard").duplicate_key(wg1) != get_verifier("wireguard").duplicate_key(wg2)
 
 
@@ -1101,7 +1106,7 @@ def test_free28_n16_non_numeric_extra_shard():
         os.makedirs(os.path.join(sh, "shard-abc"))
         open(os.path.join(sh, "shard-0", "subscribes.txt"), "w").write("https://a.example.com/s\n")
         open(os.path.join(sh, "shard-abc", "subscribes.txt"), "w").write("https://b.example.com/s\n")
-        lines, missing, corrupt, corrupt_files, extra = merge_shards._collect_shard_lines(sh, 1)
+        lines, missing, corrupt, corrupt_files, extra, missing_files = merge_shards._collect_shard_lines(sh, 1)
         assert extra == ["abc"] and missing == []
         assert ["https://b.example.com/s"] in lines["subscribes.txt"]
 
@@ -1112,7 +1117,7 @@ def test_free29_n01_n02_mask_hide_credentials():
         "https://example.com/sub/***?token=***"
     )
     assert utils.mask("https://example.com/sub/abcdef?token=abcdef") == "https://example.com/sub/***?token=***"
-    assert utils.hide("https://example.com/sub/abcde") == "https://example.com/sub/***"
+    assert utils.hide("https://example.com/sub/abcde") == "https://example.com/***/***"
 
 
 @register
@@ -1243,7 +1248,7 @@ def test_free29_n10_openvpn_normalize():
 
 @register
 def test_free29_n11_ensure_integer():
-    base = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "p"}
+    base = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "p", "up": "10 Mbps", "down": "10 Mbps"}
     assert verify(dict(base, recv_window_conn="1.5")) is False
     x = dict(base, recv_window_conn="2")
     assert verify(x) is True and x["recv_window_conn"] == 2
@@ -1259,6 +1264,475 @@ def test_free29_n12_opener_cache_context():
         utils._build_safe_opener("", ssl.create_default_context())
     assert len(utils._OPENER_LOCAL.cache) <= 16
 
+
+
+# ------------------------- FREE-39 -------------------------
+
+
+@register
+def test_free39_n01_n02_decode_limits_and_fallback():
+    bomb = gzip.compress(b"0" * (2 * 1024 * 1024))
+    text, reason = pool_helpers.decode_response_ex(bomb, "gzip", max_output=1024)
+    assert text == "" and reason == "too_large"
+    assert pool_helpers.decode_response(bomb, "gzip", max_output=1024) == ("", False)
+    body = b"proxies:\n  - name: node1\n    type: ss\n    server: 1.2.3.4\n    port: 443\n    cipher: aes-128-gcm\n    password: x\n"
+    text, reason = pool_helpers.decode_response_ex(body, "gzip")
+    assert reason == "ok" and "proxies:" in text
+    text, reason = pool_helpers.decode_response_ex(b"<html><body>hello</body></html>", "deflate")
+    assert reason == "ok" and "<html>" in text
+    text, reason = pool_helpers.decode_response_ex(b"\x00\x01\x02not compressed", "gzip")
+    assert text == "" and reason == "decode_error"
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        utils, "safe_urlopen", return_value=FakeResponse(200, body, {"content-encoding": "gzip"})
+    ):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (True, "ok")
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        utils, "safe_urlopen", return_value=FakeResponse(200, b"\x00\x01\x02not compressed", {"content-encoding": "gzip"})
+    ):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (True, "transient_decode_error")
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        utils, "safe_urlopen", return_value=FakeResponse(200, body, {"content-encoding": "gzip"})
+    ), patch.object(pool_helpers, "decode_response_ex", return_value=("", "too_large")):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (True, "transient_decode_too_large")
+
+
+@register
+def test_free39_n03_n15_workflow_node_signature_dedup():
+    t1 = workflow.TaskConfig(name="a", bin_name="b", domain="x.com", index=1, nodes=NodeInput(subscribe="https://x.com/s"))
+    t2 = workflow.TaskConfig(name="a", bin_name="b", domain="x.com", index=1, nodes=NodeInput(uris=["vless://u1@x.com:443#a"]))
+    t3 = workflow.TaskConfig(name="a", bin_name="b", domain="x.com", index=1, nodes=NodeInput(uris=["vless://u1@x.com:443#a"]))
+    assert workflow.find_existing([t1], t2) is None
+    assert workflow.find_existing([t2], t3) is t2
+    s1 = SiteConfig(name="a", domain="https://a.example.com", nodes=NodeInput(subscribe=["https://x.com/s1", "https://x.com/s2"]))
+    s2 = SiteConfig(name="a", domain="https://a.example.com", nodes=NodeInput(subscribe=["https://x.com/s2", "https://x.com/s1"]))
+    s3 = SiteConfig(name="a", domain="https://a.example.com", nodes=NodeInput(subscribe=["https://x.com/s1", "https://x.com/s3"]))
+    assert len(workflow.merge_config([s1, s2])) == 1
+    assert len(workflow.merge_config([s1, s3])) == 2
+    u1 = SiteConfig(name="a", domain="https://a.example.com", nodes=NodeInput(uris=["vless://u1@x.com:443#a"]))
+    u2 = SiteConfig(name="a", domain="https://a.example.com", nodes=NodeInput(uris=["vless://u2@x.com:443#a"]))
+    u3 = SiteConfig(name="a", domain="https://a.example.com", nodes=NodeInput(uris=["vless://u1@x.com:443#a"]))
+    assert len(workflow.merge_config([u1, u2])) == 2
+    assert len(workflow.merge_config([u1, u3])) == 1
+
+
+@register
+def test_free39_n04_n05_clash_yaml_and_domain():
+    notice = "proxies:\n  - name: 剩余流量 100G\n    type: ss\n    server: 1.2.3.4\n    port: 1\n    cipher: aes-128-gcm\n    password: x\n"
+    real = "proxies:\n  - name: node1\n    type: ss\n    server: 1.2.3.4\n    port: 443\n    cipher: aes-128-gcm\n    password: x\n"
+    assert pool_helpers.is_subscription_body(notice.encode(), "") is False
+    assert pool_helpers.is_subscription_body(b"proxies: []\n" + b"#" * 30, "") is False
+    assert pool_helpers.is_subscription_body(real.encode(), "") is True
+    assert merge_shards._check_subscription_nodes(notice) == (False, "notice_only_stub")
+    assert merge_shards._check_subscription_nodes("proxies: []\n" + "#" * 30) == (False, "empty_proxies")
+    assert merge_shards._check_subscription_nodes(real) == (True, "ok")
+    assert pool_helpers._parse_domain("www.com")[1] == "www.com"
+    assert pool_helpers._parse_domain("www.info")[1] == "www.info"
+    assert pool_helpers._parse_domain("www.example.com")[1] == "example.com"
+
+
+@register
+def test_free39_n06_n07_n08_n09_cleanup_env_transient_shards():
+    with tempfile.TemporaryDirectory() as td:
+        for name in ("config.yaml", "raw-proxies.yaml", "generate.ini"):
+            open(os.path.join(td, name), "w").write("x")
+        workflow.cleanup(td, [])
+        assert all(os.path.exists(os.path.join(td, name)) for name in ("config.yaml", "raw-proxies.yaml", "generate.ini"))
+        workflow.cleanup(td)
+        assert not any(os.path.exists(os.path.join(td, name)) for name in ("config.yaml", "raw-proxies.yaml", "generate.ini"))
+    with patch.dict(os.environ, {"TRANSIENT_PRUNE_THRESHOLD": ""}):
+        assert merge_shards._env_int("TRANSIENT_PRUNE_THRESHOLD", 5) == 5
+    with patch.dict(os.environ, {"TRANSIENT_PRUNE_THRESHOLD": "abc"}):
+        assert merge_shards._env_int("TRANSIENT_PRUNE_THRESHOLD", 5) == 5
+    with patch.dict(os.environ, {"TRANSIENT_PRUNE_THRESHOLD": "7"}):
+        assert merge_shards._env_int("TRANSIENT_PRUNE_THRESHOLD", 5) == 7
+    with tempfile.TemporaryDirectory() as td:
+        repo = os.path.join(td, "repo")
+        data = os.path.join(td, "data")
+        shards = os.path.join(td, "shards")
+        out = os.path.join(repo, "output", "airport-pool")
+        os.makedirs(out)
+        os.makedirs(data)
+        os.makedirs(os.path.join(shards, "shard-0"))
+        open(os.path.join(shards, "shard-0", "subscribes.txt"), "w", encoding="utf8").write("https://a.example.com/s\n")
+        open(os.path.join(out, "transient-failures.json"), "w", encoding="utf8").write(
+            json.dumps({"https://a.com/s": {"count": 2}})
+        )
+        with patch.object(merge_shards, "REPO_ROOT", repo), patch.object(merge_shards, "DATA_BASE", data), patch.object(
+            sys, "argv", ["merge_shards.py", "--shards-dir", shards, "--shard-count", "1", "--skip-health-check", "--no-push"]
+        ):
+            merge_shards.main()
+        transient = json.loads(open(os.path.join(out, "transient-failures.json"), encoding="utf8").read())
+        assert transient == {"https://a.com/s": {"count": 2}}
+        report = json.loads(open(os.path.join(out, "merge-report.json"), encoding="utf8").read())
+        assert report["partial_shards"] is True
+        assert "shard-0/valid-domains.txt" in report["missing_files"]
+        lines, missing, corrupt, corrupt_files, extra, missing_files = merge_shards._collect_shard_lines(shards, 1)
+        assert missing == [] and "shard-0/valid-domains.txt" in missing_files
+
+
+@register
+def test_free39_n10_n11_n12_n13_n14_n16_misc():
+    for value in ("true", "1", "yes", " TRUE ", "Yes"):
+        assert renewal._truthy_flag(value) is True
+    for value in ("false", "0", "no", "", None):
+        assert renewal._truthy_flag(value) is False
+    assert subconverter._is_safe_relative_path("a\x00b") is False
+    assert subconverter._is_safe_relative_path("a\nb") is False
+    with tempfile.TemporaryDirectory() as td:
+        assert pipeline.convert_proxies([{"name": "a"}], "bin", td, "a\x00b", "out.yaml", "art", "clash") == ""
+        assert pipeline.convert_proxies([{"name": "a"}], "bin", td, "src.yaml", "out\x00.yaml", "art", "clash") == ""
+    checks, nochecks = workflow.liveness_fillter([{"name": "a", "liveness": True, "sub": "s", "_source_sub": "https://secret"}])
+    assert checks == [{"name": "a"}] and nochecks == []
+    filtered = clash.filter_proxies([{"name": "a", "type": "http", "server": "1.1.1.1", "port": 80, "_source_sub": "https://secret"}])
+    assert filtered["proxies"] and all("_source_sub" not in p for p in filtered["proxies"])
+    with tempfile.TemporaryDirectory() as td:
+        ws = os.path.join(td, "ws")
+        os.makedirs(ws)
+        for bad in ("../escape.yaml", "a/b.yaml", "a\\b.yaml", "..", ".", "", "a\x00b"):
+            try:
+                clash.generate_config(ws, [], bad)
+                raise AssertionError(f"accepted invalid filename {bad!r}")
+            except ValueError:
+                pass
+        assert os.listdir(td) == ["ws"]
+        clash.generate_config(ws, [], "config.yaml")
+        assert os.path.exists(os.path.join(ws, "config.yaml"))
+    assert renewal._decode_account_field(base64.b64encode(b"user@example.com").decode(), "email", "example.com") == "user@example.com"
+    assert renewal._decode_account_field("user@example.com", "email", "example.com") == "user@example.com"
+    captured = {}
+
+    def fake_cookies(**kwargs):
+        captured.update(kwargs)
+        return {}, ""
+
+    with patch.object(renewal, "get_cookies", side_effect=fake_cookies), patch.object(renewal, "get_subscribe_info", return_value=None):
+        job = RenewJob(account=RenewAccount(email="user@example.com", password="plainpass"))
+        assert renewal.add_traffic_flow("https://example.com", job) == ""
+    assert captured["username"] == "user@example.com" and captured["password"] == "plainpass"
+
+    class BadResponse(FakeResponse):
+        def read(self, size=None):
+            raise RuntimeError("weird")
+
+    with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+        utils, "safe_urlopen", return_value=BadResponse()
+    ):
+        assert merge_shards.check_sub_health("https://example.com/sub") == (True, "transient_check_error")
+
+
+# ------------------------- FREE-40 -------------------------
+
+
+@register
+def test_free40_n01_http_decompress_limit():
+    bomb = gzip.compress(b"A" * (2 * 1024 * 1024))
+    assert utils._decode_http_content(bomb, "gzip", "text/plain", max_output=1024) == "A" * 1024
+    assert len(utils._decompress_http_content(bomb, "gzip", max_output=512)) == 512
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Encoding", "gzip")
+            self.end_headers()
+            self.wfile.write(bomb)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        assert utils.http_get(f"http://127.0.0.1:{port}/", max_size=128, allow_local_controller=True) == "A" * 128
+    finally:
+        server.shutdown()
+
+
+@register
+def test_free40_n02_n03_n04_hysteria_mieru_normalization():
+    hy2 = {
+        "type": "hysteria2",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "password": "p",
+        "obfs": " salamander ",
+        "obfs-password": "x",
+        "bbr-profile": " standard ",
+        "ip-version": " dual ",
+    }
+    assert verify(hy2) is True
+    assert hy2["obfs"] == "salamander" and hy2["bbr-profile"] == "standard" and hy2["ip-version"] == "dual"
+    hy1 = {
+        "type": "hysteria",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "auth-str": "p",
+        "up": "10 Mbps",
+        "down": "10 Mbps",
+        "protocol": " udp ",
+    }
+    assert verify(hy1) is True and hy1["protocol"] == "udp"
+    assert verify({"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "p"}) is False
+    assert verify({"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "p", "up": "0", "down": "10 Mbps"}) is False
+    assert verify(
+        {
+            "type": "hysteria",
+            "name": "n",
+            "server": "a.com",
+            "port": 443,
+            "auth-str": "p",
+            "up": "10 Mbps",
+            "down": "10 Mbps",
+            "hop-interval": "10-20",
+        }
+    ) is False
+    x = {
+        "type": "hysteria",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "auth-str": "p",
+        "up": "10 Mbps",
+        "down": "10 Mbps",
+        "hop-interval": "30",
+    }
+    assert verify(x) is True and x["hop-interval"] == 30
+    auth = base64.b64encode(b"user:pass").decode()
+    x = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth": auth, "up": "10 Mbps", "down": "10 Mbps"}
+    assert verify(x) is True and x["auth"] == auth
+    assert verify(
+        {
+            "type": "hysteria",
+            "name": "n",
+            "server": "a.com",
+            "port": 443,
+            "auth": "not base64!",
+            "up": "10 Mbps",
+            "down": "10 Mbps",
+        }
+    ) is False
+    x = {"type": "mieru", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p"}
+    assert verify(x) is True and x["transport"] == "TCP"
+    x = {
+        "type": "mieru",
+        "name": "n",
+        "server": "a.com",
+        "port": "",
+        "port-range": "1000-2000",
+        "username": "u",
+        "password": "p",
+        "transport": " tcp ",
+        "multiplexing": " MULTIPLEXING_OFF ",
+        "handshake-mode": " HANDSHAKE_STANDARD ",
+    }
+    assert verify(x) is True
+    assert "port" not in x and x["transport"] == "TCP"
+    assert x["multiplexing"] == "MULTIPLEXING_OFF" and x["handshake-mode"] == "HANDSHAKE_STANDARD"
+
+
+@register
+def test_free40_n05_n06_vpn_trojan_validation():
+    key = base64.b64encode(b"a" * 32).decode()
+    peer_key = base64.b64encode(b"b" * 32).decode()
+    wg = {
+        "type": "wireguard",
+        "name": "n",
+        "private-key": key,
+        "ip": "10.0.0.2/32",
+        "peers": [{"public-key": peer_key, "allowed-ips": ["0.0.0.0/0"]}],
+    }
+    assert verify(dict(wg)) is True
+    assert verify(dict(wg, **{"private-key": "k"})) is False
+    assert verify({k: v for k, v in wg.items() if k != "ip"}) is False
+    assert verify(dict(wg, **{"reserved": [1, 2]})) is False
+    assert verify(dict(wg, **{"reserved": [1, 2, 3]})) is True
+    assert verify(dict(wg, peers=[{"public-key": peer_key, "allowed-ips": ["bad"]}])) is False
+    masque = {
+        "type": "masque",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "private-key": key,
+        "public-key": peer_key,
+        "ip": "10.0.0.2/32",
+    }
+    assert verify(dict(masque)) is True
+    assert verify(dict(masque, **{"private-key": "k"})) is False
+    assert verify({k: v for k, v in masque.items() if k != "ip"}) is False
+    assert verify(dict(masque, **{"handshake-timeout": -1})) is False
+    assert verify(dict(masque, **{"ip-stack": "bad"})) is False
+    x = dict(masque, **{"network": " quic ", "handshake-timeout": 0, "ip-stack": " gvisor "})
+    assert verify(x) is True and x["network"] == "quic" and x["ip-stack"] == "gvisor"
+    base = {"type": "trojan", "name": "n", "server": "a.com", "port": 443, "password": "p"}
+    assert verify(dict(base, **{"ss-opts": {"enabled": True}})) is False
+    assert verify(dict(base, **{"ss-opts": {"enabled": True, "password": "x", "method": "BAD"}})) is False
+    assert verify(dict(base, **{"ss-opts": {"enabled": "yes"}})) is False
+    assert verify(dict(base, **{"ss-opts": {"enabled": False, "password": 123}})) is False
+    x = dict(base, **{"ss-opts": {"enabled": True, "password": "x", "method": " aes-128-gcm "}})
+    assert verify(x) is True and x["ss-opts"]["method"] == "aes-128-gcm"
+
+
+@register
+def test_free40_n07_snell_validation():
+    base = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p"}
+    assert verify(dict(base, **{"obfs-opts": {"mode": "shadow-tls"}})) is False
+    assert verify(dict(base, **{"obfs-opts": {"mode": "restls"}})) is False
+    assert verify(dict(base, **{"obfs-opts": {"mode": "jls"}})) is False
+    x = dict(base, **{"obfs-opts": {"mode": "shadow-tls", "host": " h ", "password": " p ", "version": "3"}})
+    assert verify(x) is True and x["obfs-opts"] == {"mode": "shadow-tls", "host": "h", "password": "p", "version": 3}
+    x = dict(base, **{"obfs-opts": {"mode": "restls", "host": "h", "password": "p", "version-hint": "v"}})
+    assert verify(x) is True
+    x = dict(base, **{"obfs-opts": {"mode": "jls", "host": "h", "username": "u", "password": "p"}})
+    assert verify(x) is True
+    assert verify(dict(base, **{"obfs-opts": {"mode": "shadow-tls", "host": "h", "password": "p", "version": 3}}), False) is False
+    assert verify(dict(base, **{"obfs-opts": {"mode": " tls "}}), False) is True
+    x = dict(base, version=6, mode=" unshaped ")
+    assert verify(x) is True and x["mode"] == "unshaped"
+    assert verify(dict(base, version=6, mode="bad")) is False
+
+
+@register
+def test_free40_n08_n09_n10_ports_hop_traffic():
+    x = {
+        "type": "hysteria2",
+        "name": "n",
+        "server": "a.com",
+        "password": "p",
+        "port": "",
+        "ports": "1000-2000",
+        "up": "10 Mbps",
+        "down": "10 Mbps",
+    }
+    assert verify(x) is True and "port" not in x
+    x = {
+        "type": "wireguard",
+        "name": "n",
+        "port": "",
+        "private-key": base64.b64encode(b"a" * 32).decode(),
+        "ip": "10.0.0.2/32",
+        "peers": [{"public-key": base64.b64encode(b"b" * 32).decode(), "allowed-ips": ["0.0.0.0/0"]}],
+    }
+    assert verify(x) is True and "port" not in x
+    x = {"type": "easytier", "name": "n", "port": "", "network-name": "net", "peers": [{"uri": "tcp://a"}]}
+    assert verify(x) is True and "port" not in x
+    hy2 = {"type": "hysteria2", "name": "n", "server": "a.com", "port": 443, "password": "p"}
+    for bad in ("10.0", "1e2", 30.5):
+        assert verify(dict(hy2, **{"hop-interval": bad})) is False
+    x = dict(hy2, **{"hop-interval": ""})
+    assert verify(x) is True and x["hop-interval"] == ""
+    x = dict(hy2, **{"hop-interval": 30})
+    assert verify(x) is True and x["hop-interval"] == "30"
+    x = dict(hy2, **{"hop-interval": " 10-20 "})
+    assert verify(x) is True and x["hop-interval"] == "10-20"
+    x = {"up": 0}
+    assert verify_traffic(x, "up") is True and x["up"] == "0"
+    x = {"up": " 10 Mbps "}
+    assert verify_traffic(x, "up") is True and x["up"] == "10 Mbps"
+    x = dict(hy2, up=0)
+    assert verify(x) is True and x["up"] == "0"
+    hy1 = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "p", "up": "10 Mbps", "down": "10 Mbps"}
+    assert verify(dict(hy1, up="0")) is False
+
+
+@register
+def test_free40_n11_n12_n13_n14_utils_mask_hide_dotenv_br():
+    assert utils.mask("example.com/sub?token=secret123456") == "***"
+    assert utils.mask("token=secret123456") == "***"
+    assert utils.mask("not a url") == "***"
+    assert utils.hide("https://example.com/sub/abc") == "https://example.com/***/***"
+    assert utils.hide("https://example.com/a/b/c") == "https://example.com/***/***/***"
+    assert utils.hide("https://example.com/abcdef/abcde") == "https://example.com/abc***/***"
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, ".env")
+        open(path, "wb").write(b"\xff\xfeA=1\n")
+        utils.load_dotenv(path)
+    with patch.dict(sys.modules, {"brotli": None, "brotlicffi": None}):
+        assert utils._decompress_http_content(b"\x1b\x00compressed", "br") == b""
+        assert utils._decode_http_content(b"\x1b\x00compressed", "br", "text/plain") == ""
+    assert utils._decompress_http_content(b"\x1f\x8bnotgzip", "gzip") == b""
+    assert utils._decompress_http_content(b"plain text", "gzip") == b"plain text"
+
+
+@register
+def test_free40_n15_n16_n17_n18_n19_n20_outbound_utils():
+    uuid = "b831381d-6324-4d53-ad4f-8cda48b30811"
+    vless = {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": uuid}
+    assert verify(dict(vless, alpn=["h2", None])) is False
+    assert verify(dict(vless, alpn=[123])) is False
+    assert verify(dict(vless, alpn=[])) is False
+    x = dict(vless, alpn=[" h2 ", "http/1.1"])
+    assert verify(x) is True and x["alpn"] == ["h2", "http/1.1"]
+    ws = dict(vless, network="ws")
+    assert verify(dict(ws, **{"ws-opts": {"v2ray-http-upgrade": "yes"}})) is False
+    assert verify(dict(ws, **{"ws-opts": {"v2ray-http-upgrade-fast-open": 1}})) is False
+    assert verify(dict(ws, **{"ws-opts": {"max-early-data": -1}})) is False
+    assert verify(dict(ws, **{"ws-opts": {"max-early-data": "2048"}})) is False
+    assert verify(dict(ws, **{"ws-opts": {"early-data-header-name": 123}})) is False
+    x = dict(
+        ws,
+        **{
+            "ws-opts": {
+                "v2ray-http-upgrade": True,
+                "v2ray-http-upgrade-fast-open": False,
+                "max-early-data": 2048,
+                "early-data-header-name": "Sec-WebSocket-Protocol",
+            }
+        },
+    )
+    assert verify(x) is True
+    x = {"shadow-tls-opts": {"host": " h ", "password": " p ", "version": "3"}}
+    assert verify_optional_str_dict(x, "shadow-tls-opts", ("host", "password", "version")) is True
+    assert x["shadow-tls-opts"] == {"host": "h", "password": "p", "version": 3}
+    assert (
+        verify_optional_str_dict(
+            {"shadow-tls-opts": {"host": "h", "password": "p", "version": 3, "skip-cert-verify": "yes"}},
+            "shadow-tls-opts",
+            ("host", "password", "version"),
+        )
+        is False
+    )
+    x = {"shadow-tls-opts": {"host": "h", "password": "p", "version": 3, "skip-cert-verify": True, "alpn": [" h2 "], "sni": " s "}}
+    assert verify_optional_str_dict(x, "shadow-tls-opts", ("host", "password", "version")) is True
+    assert x["shadow-tls-opts"]["alpn"] == ["h2"] and x["shadow-tls-opts"]["sni"] == "s"
+    x = {
+        "type": "anytls",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "password": "p",
+        "shadow-tls-opts": {"host": " h ", "password": " p ", "version": 3},
+    }
+    assert verify(x) is True and x["shadow-tls-opts"]["host"] == "h"
+    x = {"bbr-profile": " standard "}
+    assert verify_bbr_profile(x) is True and x["bbr-profile"] == "standard"
+    x = {"bbr-profile": " "}
+    assert verify_bbr_profile(x) is True and "bbr-profile" not in x
+    assert parse_port_ranges("") is True
+    assert parse_port_ranges("*") is True
+    assert parse_port_ranges("1000-2000,") is True
+    assert parse_port_ranges("1000-2000,,3000") is True
+    assert parse_port_ranges(",".join(["1000"] * 28)) is True
+    assert parse_port_ranges(",".join(["1000"] * 29)) is False
+    assert parse_port_ranges("1000-") is False
+    handler = utils._SafeRedirectHandler(allow_local_controller=True)
+    assert handler.allow_local_controller is True
+    captured = {}
+
+    def fake_validate(url, allow_local_controller=False):
+        captured["flag"] = allow_local_controller
+        return True, "ok"
+
+    req = urllib.request.Request("https://example.com")
+    with patch.object(utils, "_validate_url_with_retry", side_effect=fake_validate):
+        redirected = handler.redirect_request(req, None, 302, "Found", {}, "https://example.com/new")
+    assert captured["flag"] is True and redirected.full_url == "https://example.com/new"
+    opener_true = utils._build_safe_opener("", allow_local_controller=True)
+    opener_false = utils._build_safe_opener("", allow_local_controller=False)
+    assert opener_true is not opener_false
+    handlers = [h for h in opener_true.handlers if isinstance(h, utils._SafeRedirectHandler)]
+    assert handlers and handlers[0].allow_local_controller is True
 
 def main():
     failed = []

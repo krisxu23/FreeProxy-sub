@@ -7,6 +7,13 @@ from .base import OutboundVerifier, VerifyContext
 from .common import wrap
 
 SNELL_OBFS_MODES = ("", "http", "tls", "shadow-tls", "restls", "jls")
+CLASH_SNELL_OBFS_MODES = ("", "http", "tls")
+SNELL_V6_MODES = ("default", "unshaped", "unsafe-raw")
+
+
+def _non_empty_str(opts: dict[str, object], key: str) -> bool:
+    value = opts.get(key)
+    return isinstance(value, str) and bool(value.strip())
 
 
 class SnellVerifier(OutboundVerifier):
@@ -39,6 +46,12 @@ class SnellVerifier(OutboundVerifier):
         if version < 3:
             item.pop("udp", None)
 
+        if version >= 6 and "mode" in item:
+            mode_v6 = wrap(item.get("mode", ""))
+            if mode_v6 not in SNELL_V6_MODES:
+                return False
+            item["mode"] = mode_v6
+
         if "obfs-opts" not in item:
             return True
 
@@ -56,7 +69,43 @@ class SnellVerifier(OutboundVerifier):
             obfs_opts.pop("mode", None)
             return True
         mode = wrap(mode)
-        return mode in SNELL_OBFS_MODES
+        allowed_modes = SNELL_OBFS_MODES if ctx.is_mihomo else CLASH_SNELL_OBFS_MODES
+        if mode not in allowed_modes:
+            return False
+        if mode:
+            obfs_opts["mode"] = mode
+        else:
+            obfs_opts.pop("mode", None)
+            return True
+
+        if mode == "shadow-tls":
+            if not _non_empty_str(obfs_opts, "host") or not _non_empty_str(obfs_opts, "password"):
+                return False
+            version_value = obfs_opts.get("version")
+            if isinstance(version_value, bool) or version_value is None:
+                return False
+            if isinstance(version_value, int):
+                shadow_version = version_value
+            elif isinstance(version_value, str) and version_value.strip().isdigit():
+                shadow_version = int(version_value.strip())
+            else:
+                return False
+            if not 1 <= shadow_version <= 3:
+                return False
+            obfs_opts["version"] = shadow_version
+            obfs_opts["host"] = str(obfs_opts["host"]).strip()
+            obfs_opts["password"] = str(obfs_opts["password"]).strip()
+        elif mode == "restls":
+            if not all(_non_empty_str(obfs_opts, key) for key in ("host", "password", "version-hint")):
+                return False
+            for key in ("host", "password", "version-hint"):
+                obfs_opts[key] = str(obfs_opts[key]).strip()
+        elif mode == "jls":
+            if not all(_non_empty_str(obfs_opts, key) for key in ("host", "username", "password")):
+                return False
+            for key in ("host", "username", "password"):
+                obfs_opts[key] = str(obfs_opts[key]).strip()
+        return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:
         return "psk"

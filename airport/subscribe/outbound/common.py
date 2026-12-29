@@ -104,17 +104,23 @@ def check_ports(port: object, ranges: object, protocol: str) -> bool:
 
 def parse_port_ranges(ranges: object) -> bool:
     text = wrap(ranges)
-    if not text:
-        return False
+    if not text or text == "*":
+        return True
 
-    nums = re.split(r"/|,", text)
-    if not nums:
+    nums = [num.strip() for num in re.split(r"/|,", text)]
+    nums = [num for num in nums if num]
+    if len(nums) > 28:
         return False
 
     for num in nums:
+        if num == "*":
+            continue
         start, end = num, num
         if "-" in num:
-            start, end = num.split("-", maxsplit=1)
+            parts = num.split("-", maxsplit=1)
+            start, end = parts[0].strip(), parts[1].strip()
+            if not start or not end:
+                return False
         try:
             start, end = int(start), int(end)
             if start <= 0 or start > 65535 or end <= 0 or end > 65535 or start > end:
@@ -130,6 +136,7 @@ def _normalize_port(item: dict[str, object]) -> None:
         return
     value = item.get("port")
     if value is None or (isinstance(value, str) and not value.strip()):
+        item.pop("port", None)
         return
     parsed = _parse_port(value)
     if parsed is not None:
@@ -144,9 +151,13 @@ def check_required_port(item: dict[str, object], protocol: str) -> bool:
 
 
 def check_optional_port(item: dict[str, object], protocol: str) -> bool:
-    if "port" not in item or item.get("port") in (None, ""):
+    if "port" not in item:
         return True
-    if not check_ports(item.get("port", ""), item.get("ports", None), protocol):
+    value = item.get("port")
+    if value is None or (isinstance(value, str) and not value.strip()):
+        item.pop("port", None)
+        return True
+    if not check_ports(value, item.get("ports", None), protocol):
         return False
     _normalize_port(item)
     return True
@@ -165,12 +176,21 @@ def check_common_optional(item: dict[str, object]) -> bool:
             return False
 
     if "ip-version" in item:
-        version = utils.trim(str(item.get("ip-version", "")))
-        if version and version not in IP_VERSIONS:
-            return False
+        version = wrap(item.get("ip-version", ""))
+        if version:
+            if version not in IP_VERSIONS:
+                return False
+            item["ip-version"] = version
+        else:
+            item.pop("ip-version", None)
 
-    if "alpn" in item and type(item["alpn"]) != list:
-        return False
+    if "alpn" in item:
+        alpn = item.get("alpn")
+        if type(alpn) != list or not alpn:
+            return False
+        if not all(isinstance(part, str) and part.strip() for part in alpn):
+            return False
+        item["alpn"] = [part.strip() for part in alpn]
 
     return True
 
@@ -312,11 +332,13 @@ def verify_traffic(item: dict[str, object], field: str) -> bool:
         item.pop(field)
         return True
 
-    if traffic and utils.is_number(traffic):
+    if utils.is_number(traffic):
         traffic = str(traffic)
-        item[field] = traffic
-
-    return bool(TRAFFIC_PATTERN.match(utils.trim(traffic)))
+    text = utils.trim(traffic)
+    if not TRAFFIC_PATTERN.match(text):
+        return False
+    item[field] = text
+    return True
 
 
 def verify_congestion_controller(item: dict[str, object]) -> bool:
@@ -337,27 +359,54 @@ def verify_bbr_profile(item: dict[str, object]) -> bool:
         item.pop("bbr-profile", None)
         return True
     profile = wrap(value)
-    return profile in BBR_PROFILES
+    if profile not in BBR_PROFILES:
+        return False
+    if profile:
+        item["bbr-profile"] = profile
+    else:
+        item.pop("bbr-profile", None)
+    return True
 
 
-def verify_hop_interval(item: dict[str, object]) -> bool:
+def verify_hop_interval(item: dict[str, object], allow_range: bool = True) -> bool:
     if "hop-interval" not in item:
         return True
     value = item.get("hop-interval")
-    if utils.is_number(value):
-        return float(value) >= 0
-
-    text = wrap(value)
-    if not text or "," in text:
+    if value is None:
+        item.pop("hop-interval", None)
+        return True
+    if isinstance(value, bool):
         return False
-    if "-" not in text:
+    if isinstance(value, int):
+        if value < 0:
+            return False
+        item["hop-interval"] = str(value) if allow_range else value
+        return True
+    if isinstance(value, float):
+        if not value.is_integer() or value < 0:
+            return False
+        item["hop-interval"] = str(int(value)) if allow_range else int(value)
+        return True
+    if not isinstance(value, str):
         return False
-    start, end = text.split("-", maxsplit=1)
-    try:
-        start, end = float(start), float(end)
-        return start > 0 and end >= start
-    except Exception:
+    text = value.strip()
+    if not text:
+        if allow_range:
+            item["hop-interval"] = ""
+            return True
         return False
+    if re.fullmatch(r"\d+", text):
+        item["hop-interval"] = text if allow_range else int(text)
+        return True
+    if not allow_range:
+        return False
+    if re.fullmatch(r"\d+-\d+", text):
+        start, end = (int(part) for part in text.split("-", maxsplit=1))
+        if start <= 0 or end < start:
+            return False
+        item["hop-interval"] = text
+        return True
+    return False
 
 
 def endpoint_key(item: dict[str, object]) -> str:

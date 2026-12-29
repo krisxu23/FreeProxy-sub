@@ -22,7 +22,10 @@ class MieruVerifier(OutboundVerifier):
     require_port = False
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
-        has_port = "port" in item and item.get("port") not in (None, "")
+        port_value = item.get("port")
+        if isinstance(port_value, str) and not port_value.strip():
+            item.pop("port", None)
+        has_port = "port" in item and item.get("port") is not None
         has_range = bool(wrap(item.get("port-range", "")))
         if has_port == has_range:
             return False
@@ -35,12 +38,23 @@ class MieruVerifier(OutboundVerifier):
         transport = wrap(item.get("transport", "TCP")).upper() or "TCP"
         if transport not in MIERU_TRANSPORTS:
             return False
-        if "transport" in item:
-            item["transport"] = transport
-        if "multiplexing" in item and wrap(item.get("multiplexing", "")) not in MIERU_MULTIPLEXING:
-            return False
-        if "handshake-mode" in item and wrap(item.get("handshake-mode", "")) not in MIERU_HANDSHAKE:
-            return False
+        item["transport"] = transport
+        if "multiplexing" in item:
+            multiplexing = wrap(item.get("multiplexing", ""))
+            if multiplexing not in MIERU_MULTIPLEXING:
+                return False
+            if multiplexing:
+                item["multiplexing"] = multiplexing
+            else:
+                item.pop("multiplexing", None)
+        if "handshake-mode" in item:
+            handshake = wrap(item.get("handshake-mode", ""))
+            if handshake not in MIERU_HANDSHAKE:
+                return False
+            if handshake:
+                item["handshake-mode"] = handshake
+            else:
+                item.pop("handshake-mode", None)
         return True
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:

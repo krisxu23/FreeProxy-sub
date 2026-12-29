@@ -33,6 +33,8 @@ from tqdm import tqdm
 from urlvalidator import check_url_safety, is_safe_public_url, isurl
 
 CTX = ssl.create_default_context()
+DEFAULT_HTTP_MAX_DECOMPRESSED = 64 * 1024 * 1024
+COMPRESSED_READ_LIMIT = 16 * 1024 * 1024
 
 
 def _validate_url_with_retry(
@@ -49,8 +51,14 @@ def _validate_url_with_retry(
 
 
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, allow_local_controller: bool = False):
+        super().__init__()
+        self.allow_local_controller = allow_local_controller
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        allowed, reason = _validate_url_with_retry(newurl)
+        allowed, reason = _validate_url_with_retry(
+            newurl, allow_local_controller=self.allow_local_controller
+        )
         if not allowed:
             if reason == "dns_error":
                 raise urllib.error.URLError(f"DNS resolution failed for redirect target: {hide(newurl)}")
@@ -61,19 +69,21 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
 _OPENER_LOCAL = threading.local()
 
 
-def _build_safe_opener(proxy: str = "", context: ssl.SSLContext | None = None) -> urllib.request.OpenerDirector:
+def _build_safe_opener(
+    proxy: str = "", context: ssl.SSLContext | None = None, allow_local_controller: bool = False
+) -> urllib.request.OpenerDirector:
     cache = getattr(_OPENER_LOCAL, "cache", None)
     if cache is None:
         cache = {}
         _OPENER_LOCAL.cache = cache
-    key = (proxy, context)
+    key = (proxy, context, allow_local_controller)
     opener = cache.get(key)
     if opener is not None:
         return opener
 
     handlers: list[urllib.request.BaseHandler] = [
         urllib.request.HTTPSHandler(context=context or CTX),
-        _SafeRedirectHandler(),
+        _SafeRedirectHandler(allow_local_controller=allow_local_controller),
     ]
     if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
         handlers.append(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
@@ -89,14 +99,17 @@ def safe_urlopen(
     timeout: float = 10,
     proxy: str = "",
     context: ssl.SSLContext | None = None,
+    allow_local_controller: bool = False,
 ):
     target_url = request_or_url.full_url if isinstance(request_or_url, urllib.request.Request) else str(request_or_url)
-    allowed, reason = _validate_url_with_retry(target_url)
+    allowed, reason = _validate_url_with_retry(target_url, allow_local_controller=allow_local_controller)
     if not allowed:
         if reason == "dns_error":
             raise urllib.error.URLError(f"DNS resolution failed: {hide(target_url)}")
         raise urllib.error.URLError(f"SSRF blocked unsafe URL: {hide(target_url)}")
-    return _build_safe_opener(proxy=proxy, context=context).open(request_or_url, timeout=timeout)
+    return _build_safe_opener(
+        proxy=proxy, context=context, allow_local_controller=allow_local_controller
+    ).open(request_or_url, timeout=timeout)
 
 
 USER_AGENT = (
@@ -136,39 +149,91 @@ def random_chars(length: int, punctuation: bool = False) -> str:
     return "".join(secrets.choice(pool) for _ in range(length))
 
 
-def _decompress_http_content(data: bytes, content_encoding: str = "") -> bytes:
-    encoding = (content_encoding or "").lower()
+def _decompress_zlib_limited(data: bytes, wbits: int, max_output: int) -> bytes:
+    decompressor = zlib.decompressobj(wbits)
+    out = decompressor.decompress(data, max_output + 1)
+    if len(out) > max_output or decompressor.unconsumed_tail:
+        return out[:max_output]
     try:
-        if "gzip" in encoding or data[:2] == b"\x1f\x8b":
+        tail = decompressor.flush(max_output + 1 - len(out))
+    except zlib.error:
+        tail = b""
+    out += tail
+    return out[:max_output]
+
+
+def _looks_like_text(data: bytes) -> bool:
+    sample = data[:512]
+    if not sample:
+        return False
+    try:
+        text = sample.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return all(ch.isprintable() or ch in "\r\n\t" for ch in text)
+
+
+def _decompress_brotli_limited(data: bytes, max_output: int) -> bytes | None:
+    module = None
+    try:
+        import brotli as module  # type: ignore
+    except ImportError:
+        try:
+            import brotlicffi as module  # type: ignore
+        except ImportError:
+            return None
+    decompressor_cls = getattr(module, "Decompressor", None)
+    if decompressor_cls is not None:
+        decompressor = decompressor_cls()
+        out = bytearray()
+        for offset in range(0, len(data), 65536):
+            out.extend(decompressor.process(data[offset : offset + 65536]))
+            if len(out) > max_output:
+                return bytes(out[:max_output])
+        return bytes(out)
+    result = module.decompress(data)
+    return result[:max_output]
+
+
+def _decompress_http_content(
+    data: bytes, content_encoding: str = "", max_output: int = DEFAULT_HTTP_MAX_DECOMPRESSED
+) -> bytes:
+    encoding = (content_encoding or "").lower()
+    if "gzip" in encoding or data[:2] == b"\x1f\x8b":
+        try:
+            return _decompress_zlib_limited(data, 16 + zlib.MAX_WBITS, max_output)
+        except Exception as e:
+            logger.warning(f"gzip decompress failed: {e}")
+            return data[:max_output] if _looks_like_text(data) else b""
+    if "deflate" in encoding:
+        try:
+            return _decompress_zlib_limited(data, zlib.MAX_WBITS, max_output)
+        except Exception:
             try:
-                return gzip.decompress(data)
-            except Exception:
-                decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
-                return decompressor.decompress(data) + decompressor.flush()
-        if "deflate" in encoding:
-            try:
-                return zlib.decompress(data)
-            except Exception:
-                return zlib.decompress(data, -zlib.MAX_WBITS)
-        if "br" in encoding:
-            try:
-                import brotli  # type: ignore
-
-                return brotli.decompress(data)
-            except ImportError:
-                try:
-                    import brotlicffi  # type: ignore
-
-                    return brotlicffi.decompress(data)
-                except ImportError:
-                    return data
-    except Exception:
-        return data
-    return data
+                return _decompress_zlib_limited(data, -zlib.MAX_WBITS, max_output)
+            except Exception as e:
+                logger.warning(f"deflate decompress failed: {e}")
+                return data[:max_output] if _looks_like_text(data) else b""
+    if "br" in encoding:
+        try:
+            decompressed = _decompress_brotli_limited(data, max_output)
+        except Exception as e:
+            logger.warning(f"brotli decompress failed: {e}")
+            return data[:max_output] if _looks_like_text(data) else b""
+        if decompressed is None:
+            logger.warning("brotli decoder unavailable; cannot decode br response")
+            return b""
+        return decompressed
+    return data[:max_output]
 
 
-def _decode_http_content(data: bytes, content_encoding: str = "", content_type: str = "") -> str:
-    raw = _decompress_http_content(data, content_encoding)
+def _decode_http_content(
+    data: bytes,
+    content_encoding: str = "",
+    content_type: str = "",
+    max_output: int = DEFAULT_HTTP_MAX_DECOMPRESSED,
+) -> str:
+    raw = _decompress_http_content(data, content_encoding, max_output=max_output)
     encodings: list[str] = []
     match = re.search(r"charset\s*=\s*[\"']?([A-Za-z0-9._-]+)", content_type or "", re.I)
     if match:
@@ -219,7 +284,8 @@ def http_get(
         data = urllib.parse.urlencode(params)
         url = f"{url}&{data}" if "?" in url else f"{url}?{data}"
 
-    opener = _build_safe_opener(proxy)
+    opener = _build_safe_opener(proxy, allow_local_controller=allow_local_controller)
+    decompress_limit = length if length is not None else DEFAULT_HTTP_MAX_DECOMPRESSED
     for attempt in range(retry):
         try:
             request = urllib.request.Request(url=url, headers=headers)
@@ -235,10 +301,14 @@ def http_get(
                     or "deflate" in content_encoding
                     or "br" in content_encoding
                 ):
-                    more = response.read(16 * 1024 * 1024)
-                    if more:
-                        raw += more
-            content = _decode_http_content(raw, content_encoding, content_type)
+                    remaining = max(0, COMPRESSED_READ_LIMIT - len(raw))
+                    if remaining:
+                        more = response.read(remaining)
+                        if more:
+                            raw += more
+            content = _decode_http_content(
+                raw, content_encoding, content_type, max_output=decompress_limit
+            )
             if length is not None:
                 content = content[:length]
             if status_code != 200:
@@ -557,7 +627,7 @@ def load_dotenv(enviroment: str = ".env") -> None:
                 k, v = parsed
                 if k and v:
                     os.environ.setdefault(k, v)
-    except OSError as e:
+    except (OSError, UnicodeDecodeError) as e:
         logger.warning(f"failed to load environment file {filename}: {e}")
 
 
@@ -585,7 +655,7 @@ def hide(url: str) -> str:
         netloc = f"{host}:{port}" if port else host
         segs = p.path.split("/")
         masked_segs = [
-            f"{seg[:3]}***" if len(seg) >= 6 else ("***" if len(seg) >= 4 else seg)
+            f"{seg[:3]}***" if len(seg) >= 6 else ("***" if seg else "")
             for seg in segs
         ]
         query = "?***" if p.query else ""
@@ -602,7 +672,7 @@ def mask(url: str) -> str:
     try:
         parse_result = urllib.parse.urlparse(url=url)
         if not parse_result.scheme or not parse_result.netloc:
-            return url
+            return "***"
         host = parse_result.hostname or ""
         if ":" in host and not host.startswith("["):
             host = f"[{host}]"
@@ -639,7 +709,7 @@ def mask(url: str) -> str:
         )
     except Exception:
         logger.error(f"invalid url: {url}")
-        return url
+        return "***"
 
 
 def verify_uuid(text: str) -> bool:

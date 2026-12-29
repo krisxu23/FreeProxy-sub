@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .base import OutboundVerifier, VerifyContext
 from .common import wrap
+from .shadowsocks import MIHOMO_SS_SUPPORTED_CIPHERS
 from .tls import verify_reality_opts
 from .transport import normalize_httpupgrade, verify_grpc_opts, verify_ws_opts
 
@@ -33,4 +34,19 @@ class TrojanVerifier(OutboundVerifier):
             ss_opts = item.get("ss-opts")
             if type(ss_opts) != dict:
                 return False
+            enabled = ss_opts.get("enabled", False)
+            if type(enabled) != bool:
+                return False
+            if "password" in ss_opts and type(ss_opts["password"]) != str:
+                return False
+            if "method" in ss_opts and type(ss_opts["method"]) != str:
+                return False
+            if enabled:
+                password = ss_opts.get("password", "")
+                method = wrap(ss_opts.get("method", ""))
+                if not isinstance(password, str) or not password.strip():
+                    return False
+                if method not in MIHOMO_SS_SUPPORTED_CIPHERS:
+                    return False
+                ss_opts["method"] = method
         return True

@@ -5,70 +5,123 @@ from __future__ import annotations
 
 import base64
 import datetime
-import gzip
 import os
 import re
 import urllib.parse
 import uuid
 import zlib
 
+import yaml
+
 from logger import logger
 
 DEFAULT_BLOCK_TTL_DAYS = 14
+DEFAULT_MAX_DECODE_BYTES = 16 * 1024 * 1024
 _NODE_SCHEME_RE = re.compile(r"(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|tuic|anytls)://[^\s<\"']+", re.I)
 _CLASH_PROXIES_RE = re.compile(r"^\s*proxies\s*:", re.M)
+_EMPTY_PROXIES_RE = re.compile(r"proxies\s*:\s*\[\s*\]", re.I)
+NOTICE_STUB_RE = re.compile(
+    r"(?:旧服务器.*停运|停止运营|公告[：:]|请及时联系|已迁移|官网地址|联系[：:]?\s*\+?v|"
+    r"剩余流量|距离下次重置|套餐到期|过期时间|if it times out.*maintenance|"
+    r"please try refreshing your subscription)",
+    re.I,
+)
 
 
-def _decompress_gzip(data: bytes) -> bytes:
+class _DecodeTooLarge(Exception):
+    pass
+
+
+def _decompress_zlib_limited(data: bytes, wbits: int, max_output: int) -> bytes:
+    decompressor = zlib.decompressobj(wbits)
+    out = decompressor.decompress(data, max_output + 1)
+    if len(out) > max_output or decompressor.unconsumed_tail:
+        raise _DecodeTooLarge
     try:
-        return gzip.decompress(data)
-    except Exception:
-        # Tolerate truncated previews: decompress as much as possible from the partial stream.
-        decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
-        return decompressor.decompress(data) + decompressor.flush()
+        tail = decompressor.flush(max_output + 1 - len(out))
+    except zlib.error:
+        tail = b""
+    out += tail
+    if len(out) > max_output:
+        raise _DecodeTooLarge
+    return out
 
 
-def _decompress_deflate(data: bytes) -> bytes:
+def _decompress_gzip(data: bytes, max_output: int = DEFAULT_MAX_DECODE_BYTES) -> bytes:
+    return _decompress_zlib_limited(data, 16 + zlib.MAX_WBITS, max_output)
+
+
+def _decompress_deflate(data: bytes, max_output: int = DEFAULT_MAX_DECODE_BYTES) -> bytes:
     try:
-        return zlib.decompress(data)
-    except Exception:
-        return zlib.decompress(data, -zlib.MAX_WBITS)
+        return _decompress_zlib_limited(data, zlib.MAX_WBITS, max_output)
+    except _DecodeTooLarge:
+        raise
+    except zlib.error:
+        return _decompress_zlib_limited(data, -zlib.MAX_WBITS, max_output)
 
 
-def _decompress_brotli(data: bytes) -> bytes | None:
+def _decompress_brotli(data: bytes, max_output: int = DEFAULT_MAX_DECODE_BYTES) -> bytes | None:
+    module = None
     try:
-        import brotli  # type: ignore
-
-        return brotli.decompress(data)
+        import brotli as module  # type: ignore
     except ImportError:
         try:
-            import brotlicffi  # type: ignore
-
-            return brotlicffi.decompress(data)
+            import brotlicffi as module  # type: ignore
         except ImportError:
             return None
+    decompressor_cls = getattr(module, "Decompressor", None)
+    if decompressor_cls is not None:
+        decompressor = decompressor_cls()
+        out = bytearray()
+        for offset in range(0, len(data), 65536):
+            out.extend(decompressor.process(data[offset : offset + 65536]))
+            if len(out) > max_output:
+                raise _DecodeTooLarge
+        return bytes(out)
+    result = module.decompress(data)
+    if len(result) > max_output:
+        raise _DecodeTooLarge
+    return result
 
 
-def decode_response(data: bytes, content_encoding: str = "") -> tuple[str, bool]:
-    """Decode response bytes according to Content-Encoding; return (text, decoded_ok)."""
+def _looks_like_subscription_or_html(text: str) -> bool:
+    return bool(_CLASH_PROXIES_RE.search(text) or _NODE_SCHEME_RE.search(text) or is_html_body(text))
+
+
+def decode_response_ex(
+    data: bytes, content_encoding: str = "", max_output: int = DEFAULT_MAX_DECODE_BYTES
+) -> tuple[str, str]:
     if not data:
-        return "", True
+        return "", "ok"
     raw = data
     encoding = (content_encoding or "").lower()
     try:
         if "gzip" in encoding or raw[:2] == b"\x1f\x8b":
-            raw = _decompress_gzip(raw)
+            raw = _decompress_gzip(raw, max_output)
         elif "deflate" in encoding:
-            raw = _decompress_deflate(raw)
+            raw = _decompress_deflate(raw, max_output)
         elif "br" in encoding:
-            decompressed = _decompress_brotli(raw)
+            decompressed = _decompress_brotli(raw, max_output)
             if decompressed is None:
                 logger.warning("brotli decoder unavailable; skipping br response validation")
-                return raw.decode("utf-8", errors="ignore"), True
+                return raw.decode("utf-8", errors="ignore"), "ok"
             raw = decompressed
+    except _DecodeTooLarge:
+        return "", "too_large"
     except Exception:
-        return "", False
-    return raw.decode("utf-8", errors="ignore"), True
+        fallback = raw.decode("utf-8", errors="ignore")
+        if _looks_like_subscription_or_html(fallback):
+            return fallback, "ok"
+        return "", "decode_error"
+    return raw.decode("utf-8", errors="ignore"), "ok"
+
+
+def decode_response(
+    data: bytes, content_encoding: str = "", max_output: int = DEFAULT_MAX_DECODE_BYTES
+) -> tuple[str, bool]:
+    """Decode response bytes according to Content-Encoding; return (text, decoded_ok)."""
+    text, reason = decode_response_ex(data, content_encoding, max_output=max_output)
+    return text, reason == "ok"
 
 
 def decode_response_preview(data: bytes, content_encoding: str = "") -> str:
@@ -83,12 +136,42 @@ def is_html_body(text: str) -> bool:
     )
 
 
+def clash_proxy_names(text: str) -> list[str] | None:
+    if not text or not _CLASH_PROXIES_RE.search(text):
+        return None
+    try:
+        data = yaml.safe_load(text)
+    except Exception:
+        return None
+    if not isinstance(data, dict):
+        return None
+    proxies = data.get("proxies")
+    if not isinstance(proxies, list):
+        return []
+    names = []
+    for proxy in proxies:
+        if isinstance(proxy, dict):
+            name = proxy.get("name")
+            if isinstance(name, str):
+                names.append(name)
+    return names
+
+
+def _has_real_clash_proxy(text: str) -> bool:
+    names = clash_proxy_names(text)
+    if names is None:
+        return not _EMPTY_PROXIES_RE.search(text)
+    return any(name.strip() and not NOTICE_STUB_RE.search(name) for name in names)
+
+
 def is_subscription_body(data: bytes, content_encoding: str = "") -> bool:
     """Strictly verify that HTTP response bytes contain real proxy subscription content."""
     text = decode_response_preview(data, content_encoding).strip()
     if len(text) < 20 or is_html_body(text):
         return False
-    if _CLASH_PROXIES_RE.search(text) or _NODE_SCHEME_RE.search(text):
+    if _CLASH_PROXIES_RE.search(text):
+        return _has_real_clash_proxy(text)
+    if _NODE_SCHEME_RE.search(text):
         return True
     # Try Base64-encoded node list (tolerate truncated preview by trimming to multiple of 4)
     compact = re.sub(r"\s+", "", text)
@@ -98,8 +181,10 @@ def is_subscription_body(data: bytes, content_encoding: str = "") -> bool:
             decoded = base64.b64decode(sample.replace("-", "+").replace("_", "/"), validate=False).decode(
                 "utf-8", errors="ignore"
             )
-            if _NODE_SCHEME_RE.search(decoded) or _CLASH_PROXIES_RE.search(decoded):
+            if _NODE_SCHEME_RE.search(decoded):
                 return True
+            if _CLASH_PROXIES_RE.search(decoded):
+                return _has_real_clash_proxy(decoded)
         except Exception:
             pass
     return False
@@ -122,7 +207,9 @@ def _parse_domain(raw: str) -> tuple[str, str, int | None] | None:
         if not host or "." not in host:
             return None
         if host.startswith("www.") and len(host) > 6:
-            host = host[4:]
+            candidate = host[4:]
+            if "." in candidate:
+                host = candidate
         port = p.port
         if port in (80, 443):
             port = None

@@ -109,6 +109,8 @@ def _truthy_flag(value: object) -> bool:
         return value
     if isinstance(value, (int, float)):
         return value == 1
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "1", "yes")
     return False
 
 
@@ -834,13 +836,27 @@ def flow(
     return success
 
 
+def _decode_account_field(value: str, field: str, domain: str) -> str:
+    if not value:
+        return ""
+    text = str(value)
+    try:
+        decoded = base64.b64decode(text, validate=True).decode("utf-8")
+        if decoded and decoded.isprintable():
+            return decoded
+    except Exception:
+        pass
+    logger.warning(f"[RenewalWarning] {field} is not base64, using plaintext, domain: {domain}")
+    return text
+
+
 def add_traffic_flow(domain: str, job: RenewJob, jsonify: bool = False) -> str:
     if not domain or not isinstance(job, RenewJob) or not job.account:
         logger.error("[RenewalError] invalidate arguments")
         return ""
     try:
-        email = base64.b64decode(job.account.email).decode() if job.account.email else ""
-        password = base64.b64decode(job.account.password).decode() if job.account.password else ""
+        email = _decode_account_field(job.account.email, "email", domain)
+        password = _decode_account_field(job.account.password, "password", domain)
         if utils.isblank(email) or utils.isblank(password):
             logger.info(f"[RenewalError] email or password cannot be empty, domain: {domain}")
             return ""

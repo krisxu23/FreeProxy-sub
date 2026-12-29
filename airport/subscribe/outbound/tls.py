@@ -66,6 +66,25 @@ def verify_reality_opts(item: dict[str, object], required: bool = False) -> bool
     return True
 
 
+def _verify_opt_extra_fields(opts: dict[str, object]) -> bool:
+    if "skip-cert-verify" in opts and type(opts["skip-cert-verify"]) != bool:
+        return False
+    if "alpn" in opts:
+        alpn = opts.get("alpn")
+        if type(alpn) != list or not alpn:
+            return False
+        if not all(isinstance(part, str) and part.strip() for part in alpn):
+            return False
+        opts["alpn"] = [part.strip() for part in alpn]
+    for key in ("fingerprint", "sni", "servername"):
+        if key in opts:
+            value = opts.get(key)
+            if not isinstance(value, str) or not value.strip():
+                return False
+            opts[key] = value.strip()
+    return True
+
+
 def verify_optional_str_dict(item: dict[str, object], field: str, required_keys: tuple[str, ...] = ()) -> bool:
     if field not in item:
         return True
@@ -75,10 +94,11 @@ def verify_optional_str_dict(item: dict[str, object], field: str, required_keys:
     if not required_keys:
         if not opts:
             return False
-        for value in opts.values():
+        for key, value in list(opts.items()):
             if not isinstance(value, str) or not value.strip():
                 return False
-        return True
+            opts[key] = value.strip()
+        return _verify_opt_extra_fields(opts)
     for key in required_keys:
         if key not in opts:
             return False
@@ -98,4 +118,5 @@ def verify_optional_str_dict(item: dict[str, object], field: str, required_keys:
             continue
         if not isinstance(value, str) or not value.strip():
             return False
-    return True
+        opts[key] = value.strip()
+    return _verify_opt_extra_fields(opts)

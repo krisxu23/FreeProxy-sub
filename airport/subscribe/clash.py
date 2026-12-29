@@ -46,6 +46,16 @@ def generate_config(
     controller: str = "",
     mixed_port: int = 0,
 ) -> list[dict[str, object]]:
+    if (
+        not isinstance(filename, str)
+        or not filename
+        or filename in (".", "..")
+        or "/" in filename
+        or "\\" in filename
+        or os.path.basename(filename) != filename
+        or any(ord(ch) < 32 or ord(ch) == 127 for ch in filename)
+    ):
+        raise ValueError(f"invalid config filename: {filename!r}")
     os.makedirs(path, exist_ok=True)
     external_config = filter_proxies(proxies)
     config = {
@@ -100,7 +110,7 @@ def filter_proxies(proxies: list[dict[str, object]]) -> dict[str, object]:
 
     # B6: 在浅拷贝上排序/去重/改名, 不修改调用方传入的列表与节点字典
     proxies = [
-        dict(p)
+        {k: v for k, v in p.items() if k != "_source_sub"}
         for p in proxies
         if isinstance(p, dict) and isinstance(p.get("name"), str) and p.get("name", "").strip()
     ]

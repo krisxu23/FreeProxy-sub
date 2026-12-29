@@ -22,12 +22,30 @@ class SudokuVerifier(OutboundVerifier):
         if not wrap(item.get("key", "")):
             return False
         quote_numeric_fields(item, ("key",))
-        if "aead-method" in item and wrap(item.get("aead-method", "")) not in SUDOKU_AEAD:
-            return False
-        if "table-type" in item and wrap(item.get("table-type", "")) not in SUDOKU_TABLES:
-            return False
-        if "multiplex" in item and wrap(item.get("multiplex", "")) not in SUDOKU_MULTIPLEX:
-            return False
+        if "aead-method" in item:
+            aead = wrap(item.get("aead-method", ""))
+            if aead not in SUDOKU_AEAD:
+                return False
+            if aead:
+                item["aead-method"] = aead
+            else:
+                item.pop("aead-method", None)
+        if "table-type" in item:
+            table = wrap(item.get("table-type", ""))
+            if table not in SUDOKU_TABLES:
+                return False
+            if table:
+                item["table-type"] = table
+            else:
+                item.pop("table-type", None)
+        if "multiplex" in item:
+            multiplex = wrap(item.get("multiplex", ""))
+            if multiplex not in SUDOKU_MULTIPLEX:
+                return False
+            if multiplex:
+                item["multiplex"] = multiplex
+            else:
+                item.pop("multiplex", None)
         def _int_value(value: object) -> int | None:
             if isinstance(value, bool):
                 return None
@@ -59,8 +77,14 @@ class SudokuVerifier(OutboundVerifier):
             if "mode" in httpmask:
                 if httpmask.get("mode") is None:
                     httpmask.pop("mode", None)
-                elif wrap(httpmask.get("mode", "")) not in HTTPMASK_MODES:
-                    return False
+                else:
+                    mode = wrap(httpmask.get("mode", ""))
+                    if mode not in HTTPMASK_MODES:
+                        return False
+                    if mode:
+                        httpmask["mode"] = mode
+                    else:
+                        httpmask.pop("mode", None)
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:

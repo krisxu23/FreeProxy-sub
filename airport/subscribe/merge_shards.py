@@ -27,6 +27,14 @@ REPO_ROOT = os.path.dirname(PATH)
 DATA_BASE = os.path.join(PATH, "data")
 
 
+def _env_int(name: str, default: int) -> int:
+    try:
+        text = utils.trim(os.environ.get(name, ""))
+        return int(text) if text else default
+    except (TypeError, ValueError):
+        return default
+
+
 def parse_gist_link(link: str) -> tuple[str, str]:
     words = utils.trim(link).split("/", maxsplit=1)
     if len(words) != 2:
@@ -71,13 +79,14 @@ _SHARD_FILES = ("subscribes.txt", "subscribes-extra.txt", "valid-domains.txt", "
 
 def _collect_shard_lines(
     shards_dir: str, shard_count: int
-) -> tuple[dict[str, list[list[str]]], list[int], list[int], list[str], list[str]]:
+) -> tuple[dict[str, list[list[str]]], list[int], list[int], list[str], list[str], list[str]]:
     """R2-04: 收集分片文件内容, 对缺失/损坏分片计数后继续合并。"""
     lines_by_name: dict[str, list[list[str]]] = {name: [] for name in _SHARD_FILES}
     missing: list[int] = []
     corrupt: list[int] = []
     corrupt_files: list[str] = []
     extra_shards: list[str] = []
+    missing_files: list[str] = []
 
     def _load_file(fp: str, shard_idx: int | None) -> bool:
         lines, ok = _safe_read_lines(fp)
@@ -108,7 +117,12 @@ def _collect_shard_lines(
             if not os.path.isdir(d):
                 missing.append(i)
                 continue
-            present = [name for name in _SHARD_FILES if os.path.isfile(os.path.join(d, name))]
+            present = []
+            for name in _SHARD_FILES:
+                if os.path.isfile(os.path.join(d, name)):
+                    present.append(name)
+                else:
+                    missing_files.append(f"shard-{i}/{name}")
             if not present:
                 missing.append(i)
                 continue
@@ -130,7 +144,7 @@ def _collect_shard_lines(
             for name in _SHARD_FILES:
                 for fp in sorted(glob.glob(os.path.join(extra_dir, "**", name), recursive=True)):
                     _load_file(fp, None)
-        return lines_by_name, missing, corrupt, corrupt_files, extra_shards
+        return lines_by_name, missing, corrupt, corrupt_files, extra_shards, missing_files
 
     # 兼容扁平目录 (非 shard-N 布局): 递归读取, 无法映射到分片编号
     found_any = False
@@ -140,7 +154,7 @@ def _collect_shard_lines(
                 found_any = True
     if not found_any:
         missing = list(range(shard_count))
-    return lines_by_name, missing, corrupt, corrupt_files, extra_shards
+    return lines_by_name, missing, corrupt, corrupt_files, extra_shards, missing_files
 
 
 _PROXY_SCHEMES = (
@@ -158,6 +172,15 @@ _NOTICE_STUB_RE = re.compile(
 def _check_subscription_nodes(text: str) -> tuple[bool, str]:
     stripped = (text or "").strip()
     if "proxies:" in stripped[:2000].lower():
+        names = pool_helpers.clash_proxy_names(stripped)
+        if names is not None:
+            if not names:
+                return False, "empty_proxies"
+            if not any(name.strip() and not _NOTICE_STUB_RE.search(name) for name in names):
+                return False, "notice_only_stub"
+            return True, "ok"
+        if re.search(r"proxies\s*:\s*\[\s*\]", stripped, re.I):
+            return False, "empty_proxies"
         return True, "ok"
     candidate = stripped
     lowered = candidate.lower()
@@ -256,9 +279,13 @@ def check_sub_health(url: str) -> tuple[bool, str]:
                 if total > 0 and used >= total * 0.98:
                     return False, f"quota_exhausted({used * 100 // total}%)"
             body = resp.read(2 * 1024 * 1024)
-            text, decoded_ok = pool_helpers.decode_response(body, resp.headers.get("content-encoding") or "")
-            if not decoded_ok:
-                return False, "decode_error"
+            text, decode_status = pool_helpers.decode_response_ex(
+                body, resp.headers.get("content-encoding") or ""
+            )
+            if decode_status == "too_large":
+                return True, "transient_decode_too_large"
+            if decode_status != "ok":
+                return True, "transient_decode_error"
             if not text or len(text.strip()) < 20:
                 return False, "empty_body"
             if pool_helpers.is_html_body(text):
@@ -280,7 +307,7 @@ def check_sub_health(url: str) -> tuple[bool, str]:
         return True, "transient_net"
     except Exception as e:
         logger.warning(f"check sub health error, url: {utils.hide(url)}, error: {e}")
-        return False, "check_error"
+        return True, "transient_check_error"
 
 
 def main() -> None:
@@ -296,7 +323,7 @@ def main() -> None:
     parser.add_argument(
         "--transient-max-fails",
         type=int,
-        default=int(os.environ.get("TRANSIENT_PRUNE_THRESHOLD", "5")),
+        default=_env_int("TRANSIENT_PRUNE_THRESHOLD", 5),
         help="连续 N 轮 5xx/429/网络错误后剪除订阅 (跨轮计数持久化到 transient-failures.json)",
     )
     args = parser.parse_args()
@@ -308,14 +335,14 @@ def main() -> None:
     token = utils.trim(args.key)
 
     shard_count = max(1, args.shard_count)
-    shard_lines, missing_shards, corrupt_shards, corrupt_files, extra_shards = _collect_shard_lines(
+    shard_lines, missing_shards, corrupt_shards, corrupt_files, extra_shards, missing_files = _collect_shard_lines(
         args.shards_dir, shard_count
     )
-    if missing_shards or corrupt_shards or corrupt_files or extra_shards:
+    if missing_shards or corrupt_shards or corrupt_files or extra_shards or missing_files:
         logger.warning(
             f"partial shards: {shard_count - len(missing_shards) - len(corrupt_shards)}/{shard_count} usable "
-            f"(missing={missing_shards}, corrupt={corrupt_shards}, corrupt_files={corrupt_files}, extra={extra_shards}) "
-            "— continuing merge"
+            f"(missing={missing_shards}, corrupt={corrupt_shards}, corrupt_files={corrupt_files}, "
+            f"extra={extra_shards}, missing_files={missing_files}) — continuing merge"
         )
 
     merged_subs: set[str] = set()
@@ -404,7 +431,7 @@ def main() -> None:
             logger.info(f"transient subscribes kept with failure counts (prune at {max_fails}): {len(new_transient)}")
         _save_transient_state(transient_path, new_transient)
         sorted_subs = kept
-    if not sorted_subs:
+    if not sorted_subs and not args.skip_health_check:
         _save_transient_state(transient_path, {})
 
     # Cap duplicate subscriptions per domain to prevent single dead airports from bloating the pool
@@ -491,7 +518,8 @@ def main() -> None:
         "corrupt_shards": sorted(corrupt_shards),
         "corrupt_files": sorted(corrupt_files),
         "extra_shards": sorted(extra_shards),
-        "partial_shards": bool(missing_shards or corrupt_shards or corrupt_files or extra_shards),
+        "missing_files": sorted(missing_files),
+        "partial_shards": bool(missing_shards or corrupt_shards or corrupt_files or extra_shards or missing_files),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     pool_helpers.atomic_write_text(
@@ -499,7 +527,7 @@ def main() -> None:
         json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
     )
     notes_path = os.path.join(repo_output, "merge-notes.txt")
-    if missing_shards or corrupt_shards or corrupt_files or extra_shards:
+    if missing_shards or corrupt_shards or corrupt_files or extra_shards or missing_files:
         parts = []
         if missing_shards:
             parts.append("缺失 shard " + ", ".join(str(x) for x in sorted(missing_shards)))
@@ -509,6 +537,8 @@ def main() -> None:
             parts.append("损坏文件 " + ", ".join(os.path.basename(x) for x in sorted(corrupt_files)))
         if extra_shards:
             parts.append("额外 shard " + ", ".join(str(x) for x in sorted(extra_shards)))
+        if missing_files:
+            parts.append("缺失文件 " + ", ".join(sorted(missing_files)))
         pool_helpers.atomic_write_text(
             notes_path,
             f"- ⚠️ 本轮缺片（共 {shard_count} 分片）：" + "；".join(parts) + "\n",

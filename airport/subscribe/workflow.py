@@ -128,6 +128,7 @@ def liveness_fillter(proxies: list[dict[str, object]]) -> tuple[list[dict[str, o
         item = dict(p)
         liveness = item.pop("liveness", True)
         item.pop("sub", "")
+        item.pop("_source_sub", None)
         if liveness:
             checks.append(item)
         else:
@@ -143,7 +144,7 @@ def cleanup(filepath: str = "", filenames: list[str] | None = None) -> None:
     if not filepath:
         return
 
-    names = filenames or list(DEFAULT_CLEANUP_FILES)
+    names = list(DEFAULT_CLEANUP_FILES) if filenames is None else filenames
     for name in names:
         filename = os.path.join(filepath, name)
         if not os.path.exists(filename) or os.path.isdir(filename):
@@ -165,6 +166,15 @@ def dedup_task(tasks: list[TaskConfig]) -> list[TaskConfig]:
     return items
 
 
+def _node_signature(nodes: NodeInput) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    subs = tuple(sorted(nodes.subscribe_list()))
+    uris = tuple(sorted(str(uri) for uri in nodes.uris))
+    proxies = tuple(
+        sorted(json.dumps(proxy, sort_keys=True, ensure_ascii=False, default=str) for proxy in nodes.proxies)
+    )
+    return subs, uris, proxies
+
+
 def find_existing(tasks: list[TaskConfig], task: TaskConfig) -> TaskConfig | None:
     if not isinstance(task, TaskConfig):
         logger.error(f"[DedupError] need type 'TaskConfig' but got type '{type(task)}'")
@@ -172,10 +182,11 @@ def find_existing(tasks: list[TaskConfig], task: TaskConfig) -> TaskConfig | Non
     if not tasks:
         return None
 
-    left = sorted(task.nodes.subscribe_list())
+    left = _node_signature(task.nodes)
+    empty = ((), (), ())
     for item in tasks:
-        right = sorted(item.nodes.subscribe_list())
-        if left:
+        right = _node_signature(item.nodes)
+        if left != empty or right != empty:
             if left == right:
                 return item
         elif task.domain == item.domain and task.index == item.index:
@@ -217,14 +228,19 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
             if ra and ta:
                 return bool(ra & ta)
             return not ra and not ta
-        rsubs = raw.nodes.subscribe_list()
-        tsubs = target.nodes.subscribe_list()
-        rsub = rsubs[0] if rsubs else ""
+        r_sig = _node_signature(raw.nodes)
+        t_sig = _node_signature(target.nodes)
+        if r_sig[1] or r_sig[2] or t_sig[1] or t_sig[2]:
+            return r_sig == t_sig
+        rsubs = list(r_sig[0])
+        tsubs = list(t_sig[0])
         if not tsubs:
-            if rsub:
+            if rsubs:
                 return False
             return utils.trim(raw.domain) == utils.trim(target.domain)
-        return rsub in tsubs
+        if not rsubs:
+            return False
+        return all(sub in tsubs for sub in rsubs)
 
     if not sites:
         return []
@@ -237,10 +253,6 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
         sub = _subscribe_key(site)
         if isinstance(sub, str):
             site.nodes.subscribe = sub
-
-        if isinstance(sub, list):
-            items.append(site)
-            continue
 
         found = False
         for item in items:

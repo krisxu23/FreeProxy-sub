@@ -23,6 +23,8 @@ def _is_safe_relative_path(value: str) -> bool:
     """B12: 仅接受纯相对路径 (POSIX 语义): 拒绝 ..、绝对路径、反斜杠、Windows 盘符 (C:foo) 与冒号。"""
     if not value or "\\" in value or ":" in value or value.startswith("/"):
         return False
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        return False
     try:
         p = PurePosixPath(value)
     except (TypeError, ValueError):

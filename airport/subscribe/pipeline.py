@@ -286,15 +286,19 @@ def convert_proxies(
     if not subconverter._is_safe_relative_path(source_file) or not subconverter._is_safe_relative_path(dest_file):
         logger.error(f"rejected unsafe convert path, source: {source_file!r}, dest: {dest_file!r}")
         return ""
-    workspace_root = os.path.realpath(workspace)
-    filepath = os.path.realpath(os.path.join(workspace_root, source_file))
-    generate_conf = os.path.realpath(os.path.join(workspace_root, "generate.ini"))
-    converted = os.path.realpath(os.path.join(workspace_root, dest_file))
     try:
+        workspace_root = os.path.realpath(workspace)
+        filepath = os.path.realpath(os.path.join(workspace_root, source_file))
+        generate_conf = os.path.realpath(os.path.join(workspace_root, "generate.ini"))
+        converted = os.path.realpath(os.path.join(workspace_root, dest_file))
         for path in (filepath, generate_conf, converted):
             if os.path.commonpath([workspace_root, path]) != workspace_root:
                 logger.error(f"rejected convert path escaping workspace: {path}")
                 return ""
+    except (OSError, ValueError) as e:
+        logger.error(f"rejected invalid convert path, source: {source_file!r}, dest: {dest_file!r}, error: {e}")
+        return ""
+    try:
         os.makedirs(workspace_root, exist_ok=True)
         tmp = f"{filepath}.tmp.{os.getpid()}.{uuid.uuid4().hex[:8]}"
         try:

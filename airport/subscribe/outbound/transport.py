@@ -165,6 +165,15 @@ def verify_ws_opts(item: dict[str, object], network: str) -> bool:
         for key, value in headers.items():
             if not isinstance(key, str) or not isinstance(value, str):
                 return False
+    for field in ("v2ray-http-upgrade", "v2ray-http-upgrade-fast-open"):
+        if field in ws_opts and type(ws_opts[field]) != bool:
+            return False
+    if "max-early-data" in ws_opts:
+        value = ws_opts.get("max-early-data")
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            return False
+    if "early-data-header-name" in ws_opts and type(ws_opts["early-data-header-name"]) != str:
+        return False
     return True
 
 
@@ -318,6 +327,8 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
 def normalize_httpupgrade(item: dict[str, object]) -> str:
     network = wrap(item.get("network", ""))
     if network != "httpupgrade":
+        if network:
+            item["network"] = network
         return network
 
     item["network"] = "ws"
