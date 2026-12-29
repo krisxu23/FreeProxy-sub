@@ -503,7 +503,7 @@ jobs:
               sleep $((attempt * 5))
               continue
             fi
-            if ! git rebase origin/main; then
+            if ! git rebase -X theirs origin/main; then
               git rebase --abort || true
               sleep $((attempt * 5))
               continue
