@@ -541,7 +541,8 @@ internal static class Program
             {
                 var bytes = ReadGzipBounded(registryGzPath, 128L * 1024 * 1024);
                 if (bytes is null) return new SourceRegistry();
-                var loaded = JsonSerializer.Deserialize<SourceRegistry>(bytes);
+                using var ms = new MemoryStream(bytes, writable: false);
+                var loaded = JsonSerializer.Deserialize<SourceRegistry>(ms);
                 if (loaded is not null)
                 {
                     loaded.Subscriptions = NormalizeSubscriptions(loaded.Subscriptions);
