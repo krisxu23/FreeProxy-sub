@@ -72,14 +72,35 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡135.0M
+- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡139.8M
   server: 147.136.86.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡99.7M
+- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡136.1M R50
+  server: 158.173.142.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡125.9M
+  server: 164.37.216.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡111.9M
+  server: 217.119.143.11
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡106.5M
   server: 155.117.215.9
   port: 19999
   udp: true
@@ -140,8 +161,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡135.0M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡99.7M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡139.8M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡136.1M R50
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡125.9M
+  - 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡111.9M
+  - 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡106.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -241,8 +265,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
   - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡135.0M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡99.7M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡139.8M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡136.1M R50
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡125.9M
+  - 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡111.9M
+  - 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡106.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -256,8 +283,11 @@ proxy-groups:
   hidden: true
   name: 新加坡-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡135.0M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡99.7M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡139.8M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡136.1M R50
+  - 🇸🇬 新加坡 (Singapore) 03 (机场) ⚡125.9M
+  - 🇸🇬 新加坡 (Singapore) 04 (机场) ⚡111.9M
+  - 🇸🇬 新加坡 (Singapore) 05 (机场) ⚡106.5M
 rule-providers:
   private:
     type: http
@@ -447,7 +477,6 @@ rules:
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
 - RULE-SET,cn_ip,直连
-- RULE-SET,private_ip,DIRECT
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam

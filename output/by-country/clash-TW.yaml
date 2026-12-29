@@ -72,66 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT+Gemini) ⚡366.9M
-  server: 159.60.146.82
-  port: 443
+- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡129.7M
+  server: rab2ygv1nm.luoyun2.com
+  port: 11881
   udp: true
-  type: vless
-  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
-  tls: true
-  servername: flow-vault-hiizyn.pages.dev
+  type: anytls
+  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
+  sni: rab2ygv1nm.luoyun2.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /ws?ip=159.60.146.82:443
-    headers:
-      Host: flow-vault-hiizyn.pages.dev
-- name: 🇨🇦 加拿大 (Canada) 02 (家宽·广播·GPT+Gemini) ⚡162.2M
-  server: 104.21.209.174
-  port: 443
-  udp: true
-  type: vless
-  uuid: 92720ee3-27b3-4204-ad2f-d5c8570a4404
-  tls: true
-  servername: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /0df6c30383d404f8
-    headers:
-      Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
-- name: 🇨🇦 加拿大 (Canada) 03 (家宽·广播·GPT+Gemini) ⚡153.1M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
-  tls: true
-  servername: flow-vault-hiizyn.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /ws?ip=159.60.146.82:443
-    headers:
-      Host: flow-vault-hiizyn.pages.dev
-- name: 🇨🇦 加拿大 (Canada) 04 (家宽·广播·GPT) ⚡180.9M ⚠TLS
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: bb2a729c-6185-4170-8769-6f5b9f64d5b8
-  tls: true
-  servername: cloud-sync-3d1512-gw.maziarkish.workers.dev
-  skip-cert-verify: true
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /11290579a72cdb4e
-    headers:
-      Host: cloud-sync-3d1512-gw.maziarkish.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -165,10 +113,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
-  - 其他节点
-  - 其他节点-自动选择
+  - 台湾
+  - 台湾-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -178,8 +124,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
-  - 其他节点
+  - 台湾
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -189,10 +134,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT+Gemini) ⚡366.9M
-  - 🇨🇦 加拿大 (Canada) 02 (家宽·广播·GPT+Gemini) ⚡162.2M
-  - 🇨🇦 加拿大 (Canada) 03 (家宽·广播·GPT+Gemini) ⚡153.1M
-  - 🇨🇦 加拿大 (Canada) 04 (家宽·广播·GPT) ⚡180.9M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡129.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -217,8 +159,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
-  - 其他节点
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,8 +188,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
-  - 其他节点
+  - 台湾
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -271,8 +211,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
-  - 其他节点
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -291,14 +230,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  name: 台湾
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
-  - 家宽节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT+Gemini) ⚡366.9M
-  - 🇨🇦 加拿大 (Canada) 02 (家宽·广播·GPT+Gemini) ⚡162.2M
-  - 🇨🇦 加拿大 (Canada) 03 (家宽·广播·GPT+Gemini) ⚡153.1M
-  - 🇨🇦 加拿大 (Canada) 04 (家宽·广播·GPT) ⚡180.9M ⚠TLS
+  - 台湾-自动选择
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡129.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -310,42 +246,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 家宽节点-自动选择
+  name: 台湾-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT+Gemini) ⚡366.9M
-  - 🇨🇦 加拿大 (Canada) 02 (家宽·广播·GPT+Gemini) ⚡162.2M
-  - 🇨🇦 加拿大 (Canada) 03 (家宽·广播·GPT+Gemini) ⚡153.1M
-  - 🇨🇦 加拿大 (Canada) 04 (家宽·广播·GPT) ⚡180.9M ⚠TLS
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
-  proxies:
-  - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT+Gemini) ⚡366.9M
-  - 🇨🇦 加拿大 (Canada) 02 (家宽·广播·GPT+Gemini) ⚡162.2M
-  - 🇨🇦 加拿大 (Canada) 03 (家宽·广播·GPT+Gemini) ⚡153.1M
-  - 🇨🇦 加拿大 (Canada) 04 (家宽·广播·GPT) ⚡180.9M ⚠TLS
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 其他节点-自动选择
-  proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (家宽·广播·GPT+Gemini) ⚡366.9M
-  - 🇨🇦 加拿大 (Canada) 02 (家宽·广播·GPT+Gemini) ⚡162.2M
-  - 🇨🇦 加拿大 (Canada) 03 (家宽·广播·GPT+Gemini) ⚡153.1M
-  - 🇨🇦 加拿大 (Canada) 04 (家宽·广播·GPT) ⚡180.9M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡129.7M
 rule-providers:
   private:
     type: http
@@ -535,7 +438,6 @@ rules:
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
 - RULE-SET,cn_ip,直连
-- RULE-SET,private_ip,DIRECT
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam

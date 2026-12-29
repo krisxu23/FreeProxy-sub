@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡232.2M
+- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡251.1M
   server: 98.142.252.155
   port: 443
   udp: true
@@ -85,25 +85,28 @@ proxies:
     short-id: 4798be7de4e76503
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡117.5M
-  server: 188.221.171.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡100.6M
-  server: 188.221.171.18
+- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡237.9M R65
+  server: 89.222.112.204
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡72.8M
+- name: 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡127.8M R50
+  server: 89.222.112.203
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡122.5M R44
+  server: 89.222.112.197
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡106.9M
   server: 5.149.254.13
   port: 443
   udp: true
@@ -116,9 +119,27 @@ proxies:
     short-id: 992550e8bb0f53a6
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡61.0M
+- name: 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡65.5M
   server: 188.221.171.15
   port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡62.7M
+  server: 188.221.171.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡60.4M
+  server: 188.221.171.17
+  port: 1270
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -181,11 +202,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡232.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡117.5M
-  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡100.6M
-  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡72.8M
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡61.0M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡251.1M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡237.9M R65
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡127.8M R50
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡122.5M R44
+  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡106.9M
+  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡65.5M
+  - 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡62.7M
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡60.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -285,11 +309,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡232.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡117.5M
-  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡100.6M
-  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡72.8M
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡61.0M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡251.1M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡237.9M R65
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡127.8M R50
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡122.5M R44
+  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡106.9M
+  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡65.5M
+  - 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡62.7M
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡60.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -303,11 +330,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡232.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡117.5M
-  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡100.6M
-  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡72.8M
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡61.0M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡251.1M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡237.9M R65
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡127.8M R50
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡122.5M R44
+  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡106.9M
+  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡65.5M
+  - 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡62.7M
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡60.4M
 rule-providers:
   private:
     type: http
@@ -497,7 +527,6 @@ rules:
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
 - RULE-SET,cn_ip,直连
-- RULE-SET,private_ip,DIRECT
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam

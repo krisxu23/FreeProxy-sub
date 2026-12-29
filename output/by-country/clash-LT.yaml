@@ -72,13 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇳 MN 01 ⚡87.6M R67
-  server: synctech.129890981988.top
-  port: 50040
+- name: 🇱🇹 立陶宛 (Lithuania) 01 ⚡112.5M
+  server: 157.22.192.234
+  port: 443
   udp: true
-  type: ss
-  cipher: 2022-blake3-aes-128-gcm
-  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:MDQ0OWY2NTItOTlkZS00MA==
+  type: vless
+  uuid: d96d4e3a-a2ff-4f63-979e-632b79d16fcb
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 0QKHNeUlTml7kO4c7nGYQTs8za2_lG1S4m3aRcR0yWg
+    short-id: 14b06766e0c1d3b2
+  servername: www.lamoda.ru
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇳 MN 01 ⚡87.6M R67
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡112.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇳 MN 01 ⚡87.6M R67
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡112.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇳 MN 01 ⚡87.6M R67
+  - 🇱🇹 立陶宛 (Lithuania) 01 ⚡112.5M
 rule-providers:
   private:
     type: http
@@ -437,7 +443,6 @@ rules:
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
 - RULE-SET,cn_ip,直连
-- RULE-SET,private_ip,DIRECT
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam

@@ -72,18 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇰 丹麦 (Denmark) 01 ⚡103.6M
-  server: 149.88.109.2
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇰 丹麦 (Denmark) 02 ⚡102.6M R64
+- name: 🇩🇰 丹麦 (Denmark) 01 ⚡226.5M R64
   server: 31.77.118.15
   port: 11371
   udp: true
@@ -94,7 +83,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇩🇰 丹麦 (Denmark) 03 ⚡87.2M R64
+- name: 🇩🇰 丹麦 (Denmark) 02 ⚡208.8M R64
+  server: 31.77.118.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇰 丹麦 (Denmark) 03 ⚡157.7M R64
   server: 31.77.118.16
   port: 52014
   udp: true
@@ -107,17 +107,6 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇩🇰 丹麦 (Denmark) 04 ⚡59.4M R64
-  server: 31.77.118.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -172,10 +161,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇰 丹麦 (Denmark) 01 ⚡103.6M
-  - 🇩🇰 丹麦 (Denmark) 02 ⚡102.6M R64
-  - 🇩🇰 丹麦 (Denmark) 03 ⚡87.2M R64
-  - 🇩🇰 丹麦 (Denmark) 04 ⚡59.4M R64
+  - 🇩🇰 丹麦 (Denmark) 01 ⚡226.5M R64
+  - 🇩🇰 丹麦 (Denmark) 02 ⚡208.8M R64
+  - 🇩🇰 丹麦 (Denmark) 03 ⚡157.7M R64
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -275,10 +263,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇰 丹麦 (Denmark) 01 ⚡103.6M
-  - 🇩🇰 丹麦 (Denmark) 02 ⚡102.6M R64
-  - 🇩🇰 丹麦 (Denmark) 03 ⚡87.2M R64
-  - 🇩🇰 丹麦 (Denmark) 04 ⚡59.4M R64
+  - 🇩🇰 丹麦 (Denmark) 01 ⚡226.5M R64
+  - 🇩🇰 丹麦 (Denmark) 02 ⚡208.8M R64
+  - 🇩🇰 丹麦 (Denmark) 03 ⚡157.7M R64
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -292,10 +279,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇰 丹麦 (Denmark) 01 ⚡103.6M
-  - 🇩🇰 丹麦 (Denmark) 02 ⚡102.6M R64
-  - 🇩🇰 丹麦 (Denmark) 03 ⚡87.2M R64
-  - 🇩🇰 丹麦 (Denmark) 04 ⚡59.4M R64
+  - 🇩🇰 丹麦 (Denmark) 01 ⚡226.5M R64
+  - 🇩🇰 丹麦 (Denmark) 02 ⚡208.8M R64
+  - 🇩🇰 丹麦 (Denmark) 03 ⚡157.7M R64
 rule-providers:
   private:
     type: http
@@ -485,7 +471,6 @@ rules:
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
 - RULE-SET,cn_ip,直连
-- RULE-SET,private_ip,DIRECT
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam

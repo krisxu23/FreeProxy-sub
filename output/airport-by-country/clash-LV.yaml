@@ -72,19 +72,32 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇬 尼日利亚 (Nigeria) 01 (家宽·原生·GPT+Gemini) ⚡116.0M
-  server: 41.73.0.100
-  port: 30002
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT+Gemini·机场) ⚡180.1M
+  server: 46.28.64.160
+  port: 443
   udp: true
   type: vless
-  uuid: 593e6509-248a-4d3f-920d-a6bdd4392578
+  uuid: 351955cd-fcd8-437a-85fa-1e8f223aa662
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: Ytkb0JZAlJT4zYZIuxxvrw2dRNxFZlCXMsJtDaIHAzk
-    short-id: aa54ec35c3f0edd3
-  servername: www.microsoft.com
-  client-fingerprint: firefox
+    public-key: UdORWupnFMb9iXNe961xx4QrCuVwuEg9XCkLOE5eRSg
+    short-id: 532e18d89700dc9b
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡70.4M
+  server: 195.123.208.230
+  port: 443
+  udp: true
+  type: vless
+  uuid: 703403ba-a2e8-48b4-9bb2-1afaa39694a6
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: AeXSoF7BJ5RmBfZ7VMvR1RbjFMDTR4cflSTTEiis5WM
+    short-id: 0487227ce0c90d69
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,7 +155,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇬 尼日利亚 (Nigeria) 01 (家宽·原生·GPT+Gemini) ⚡116.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT+Gemini·机场) ⚡180.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡70.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +259,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇳🇬 尼日利亚 (Nigeria) 01 (家宽·原生·GPT+Gemini) ⚡116.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT+Gemini·机场) ⚡180.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡70.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +274,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇳🇬 尼日利亚 (Nigeria) 01 (家宽·原生·GPT+Gemini) ⚡116.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT+Gemini·机场) ⚡180.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡70.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +285,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇬 尼日利亚 (Nigeria) 01 (家宽·原生·GPT+Gemini) ⚡116.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT+Gemini·机场) ⚡180.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡70.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +300,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇬 尼日利亚 (Nigeria) 01 (家宽·原生·GPT+Gemini) ⚡116.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT+Gemini·机场) ⚡180.1M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡70.4M
 rule-providers:
   private:
     type: http
@@ -473,7 +491,6 @@ rules:
 - RULE-SET,steam,Steam
 - RULE-SET,geolocation-!cn,默认代理
 - RULE-SET,cn_ip,直连
-- RULE-SET,private_ip,DIRECT
 - RULE-SET,google_ip,Google
 - RULE-SET,telegram_ip,Telegram
 - RULE-SET,steam_ip,Steam
