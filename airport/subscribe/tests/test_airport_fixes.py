@@ -1720,8 +1720,8 @@ class Round3FixesTest(unittest.TestCase):
                     skip_existing_subs=False,
                     display=False,
                 )
-            urls = tasks[0].nodes.subscribe_list() if tasks else []
-            self.assertIn("https://a.example.com/sub", urls)
+            urls = {url for task in tasks for url in task.nodes.subscribe_list()}
+            self.assertEqual(urls, {"https://a.example.com/sub", "https://b.example.com/sub"})
 
     def test_assign_empty_local_domains_falls_back_to_repo(self):
         with tempfile.TemporaryDirectory() as td:
