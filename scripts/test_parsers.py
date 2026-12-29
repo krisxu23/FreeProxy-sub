@@ -170,6 +170,102 @@ def _phase18():
         except ValueError:
             pass
         assert _r18_ns.closed is True
+
+        # P0: 302 空体响应 raw._connection=None 时使用连接阶段记录的对端 IP
+        _p0_host = "p0-redirect.example"
+        _p0_url = f"https://{_p0_host}/release.zip"
+        _p0_redir = f"https://{_p0_host}/redirect"
+        class _P0Sock:
+            def getpeername(self):
+                return ("93.184.216.34", 443)
+        class _P0Conn:
+            host = _p0_host
+            port = 443
+            proxy = None
+        class _P0Raw:
+            _connection = None
+            def __init__(self, body=b""):
+                self._body = body
+            def read1(self, n, decode_content=True):
+                b, self._body = self._body, b""
+                return b
+        class _P0Resp:
+            def __init__(self, status, headers=None, body=b""):
+                self.status_code = status
+                self.headers = headers or {}
+                self.raw = _P0Raw(body)
+                self.content = b""
+                self.closed = False
+            def close(self):
+                self.closed = True
+        class _P0Sess:
+            def __init__(self):
+                self.calls = 0
+            def get(self, url, **kwargs):
+                self.calls += 1
+                if self.calls == 1:
+                    return _P0Resp(302, {"Location": _p0_url})
+                return _P0Resp(200, {}, b"payload")
+        with _patch18.object(mv, "_PEER_RECORD", _types18.SimpleNamespace()),              _patch18.object(mv, "_is_safe_public_url", return_value=True),              _patch18.object(mv, "get_direct_session", return_value=_P0Sess()):
+            mv._set_peer_request(_p0_url)
+            mv._record_connection_peer(_P0Conn(), _P0Sock())
+            _p0_rec = mv._get_peer_record(_p0_url)
+            assert _p0_rec and _p0_rec["ip"] == "93.184.216.34" and _p0_rec["proxy"] is False
+            _p0_sess = mv.get_direct_session()
+            _p0_r = mv.http_get(_p0_redir, timeout=5)
+            assert _p0_r.status_code == 200 and _p0_r._content == b"payload"
+            assert _p0_sess.calls == 2
+
+        # P0: 代理连接对端为代理 IP 时不按代理 IP 拦截，回退 URL 级校验
+        class _P0ProxySock:
+            def getpeername(self):
+                return ("127.0.0.1", 7890)
+        class _P0ProxyConn:
+            host = "127.0.0.1"
+            port = 7890
+            proxy = object()
+        class _P0ProxyResp:
+            raw = None
+            closed = False
+            def close(self):
+                self.closed = True
+        with _patch18.object(mv, "_PEER_RECORD", _types18.SimpleNamespace()):
+            mv._set_peer_request(_p0_url)
+            mv._record_connection_peer(_P0ProxyConn(), _P0ProxySock())
+            _p0_prec = mv._get_peer_record(_p0_url)
+            assert _p0_prec and _p0_prec["proxy"] is True
+            _p0_pr = _P0ProxyResp()
+            with _patch18.object(mv, "_is_safe_public_url", return_value=True):
+                mv._assert_public_peer(_p0_pr, _p0_url, _p0_prec)
+            assert _p0_pr.closed is False
+            _p0_pr2 = _P0ProxyResp()
+            with _patch18.object(mv, "_is_safe_public_url", return_value=False):
+                try:
+                    mv._assert_public_peer(_p0_pr2, _p0_url, _p0_prec)
+                    raise AssertionError("proxy private peer with unsafe URL must fail closed")
+                except ValueError:
+                    pass
+            assert _p0_pr2.closed is True
+
+        # P0: 直连私有对端仍拦截
+        class _P0PrivSock:
+            def getpeername(self):
+                return ("127.0.0.1", 443)
+        class _P0PrivConn:
+            host = _p0_host
+            port = 443
+            proxy = None
+        with _patch18.object(mv, "_PEER_RECORD", _types18.SimpleNamespace()):
+            mv._set_peer_request(_p0_url)
+            mv._record_connection_peer(_P0PrivConn(), _P0PrivSock())
+            _p0_priv = _P0ProxyResp()
+            try:
+                mv._assert_public_peer(_p0_priv, _p0_url, mv._get_peer_record(_p0_url))
+                raise AssertionError("private direct peer must fail closed")
+            except ValueError:
+                pass
+            assert _p0_priv.closed is True
+
         for _p18 in (2052, 2082, 2086, 2095, 8443):
             assert mv._is_safe_public_url(f"https://8.8.8.8:{_p18}/sub") is True, _p18
         assert mv._is_safe_public_url("https://8.8.8.8:12345/sub") is False

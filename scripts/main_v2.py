@@ -47,6 +47,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COM
 
 try:
     import requests
+    import urllib3
     import yaml
     import maxminddb
 except ImportError as e:
@@ -507,6 +508,132 @@ def b64_decode(data: str) -> str:
 # ══════════════════════════════════════════════════════════════════
 
 _THREAD_LOCAL = threading.local()
+_PEER_RECORD = threading.local()
+
+
+def _record_connection_peer(conn, sock) -> None:
+    try:
+        peer = sock.getpeername()
+        ip = str(peer[0]) if peer else ""
+    except Exception:
+        ip = ""
+    if not ip:
+        return
+    try:
+        host = str(getattr(conn, "host", "") or "").lower()
+        port = int(getattr(conn, "port", 0) or 0)
+        rec = {"ip": ip, "proxy": bool(getattr(conn, "proxy", None)), "host": host, "port": port}
+        _PEER_RECORD.last = rec
+        by_host = getattr(_PEER_RECORD, "by_host", None)
+        if by_host is None:
+            by_host = {}
+            _PEER_RECORD.by_host = by_host
+        if host:
+            by_host[(host, port)] = rec
+        req = getattr(_PEER_RECORD, "request", None)
+        if req:
+            by_host[(req[0], req[1])] = rec
+    except Exception:
+        pass
+
+
+def _set_peer_request(url: str) -> None:
+    try:
+        parsed = urllib.parse.urlparse((url or "").strip())
+        host = (parsed.hostname or "").lower()
+        port = parsed.port
+        if port is None:
+            port = 443 if (parsed.scheme or "").lower() == "https" else 80
+        _PEER_RECORD.request = (host, int(port))
+    except Exception:
+        _PEER_RECORD.request = None
+
+
+def _get_peer_record(url: str):
+    try:
+        parsed = urllib.parse.urlparse((url or "").strip())
+        host = (parsed.hostname or "").lower()
+        port = parsed.port
+        if port is None:
+            port = 443 if (parsed.scheme or "").lower() == "https" else 80
+        by_host = getattr(_PEER_RECORD, "by_host", None)
+        if by_host:
+            rec = by_host.get((host, int(port)))
+            if rec:
+                return rec
+        last = getattr(_PEER_RECORD, "last", None)
+        if last and last.get("host") == host and int(last.get("port") or 0) == int(port):
+            return last
+    except Exception:
+        pass
+    return None
+
+
+class _PeerRecordingHTTPConnection(urllib3.connection.HTTPConnection):
+    def _new_conn(self):
+        sock = super()._new_conn()
+        _record_connection_peer(self, sock)
+        return sock
+
+
+class _PeerRecordingHTTPSConnection(urllib3.connection.HTTPSConnection):
+    def _new_conn(self):
+        sock = super()._new_conn()
+        _record_connection_peer(self, sock)
+        return sock
+
+
+class _PeerRecordingHTTPConnectionPool(urllib3.connectionpool.HTTPConnectionPool):
+    ConnectionCls = _PeerRecordingHTTPConnection
+
+
+class _PeerRecordingHTTPSConnectionPool(urllib3.connectionpool.HTTPSConnectionPool):
+    ConnectionCls = _PeerRecordingHTTPSConnection
+
+
+_PEER_POOL_CLASSES = {
+    "http": _PeerRecordingHTTPConnectionPool,
+    "https": _PeerRecordingHTTPSConnectionPool,
+}
+
+
+class _PeerRecordingPoolManager(urllib3.PoolManager):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.pool_classes_by_scheme = dict(_PEER_POOL_CLASSES)
+
+
+class _PeerRecordingProxyManager(urllib3.ProxyManager):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.pool_classes_by_scheme = dict(_PEER_POOL_CLASSES)
+
+
+class _PeerRecordingHTTPAdapter(requests.adapters.HTTPAdapter):
+    def init_poolmanager(self, connections, maxsize, block=False, **pool_kwargs):
+        self._pool_connections = connections
+        self._pool_maxsize = maxsize
+        self._pool_block = block
+        self.poolmanager = _PeerRecordingPoolManager(
+            num_pools=connections, maxsize=maxsize, block=block, **pool_kwargs
+        )
+
+    def proxy_manager_for(self, proxy, **proxy_kwargs):
+        if proxy in self.proxy_manager:
+            return self.proxy_manager[proxy]
+        if proxy.lower().startswith("socks"):
+            return super().proxy_manager_for(proxy, **proxy_kwargs)
+        proxy_headers = self.proxy_headers(proxy)
+        manager = self.proxy_manager[proxy] = _PeerRecordingProxyManager(
+            proxy_url=proxy,
+            proxy_headers=proxy_headers,
+            num_pools=self._pool_connections,
+            maxsize=self._pool_maxsize,
+            block=self._pool_block,
+            **proxy_kwargs,
+        )
+        return manager
+
 
 def get_direct_session() -> requests.Session:
     """线程隔离的直连 Session (抓订阅源/下载数据库/IP情报/Scamalytics)"""
@@ -515,6 +642,8 @@ def get_direct_session() -> requests.Session:
         sess = requests.Session()
         sess.trust_env = True
         sess.headers.update({"User-Agent": USER_AGENT, "Accept": "*/*"})
+        sess.mount("http://", _PeerRecordingHTTPAdapter())
+        sess.mount("https://", _PeerRecordingHTTPAdapter())
         _THREAD_LOCAL.direct_session = sess
     return sess
 
@@ -532,6 +661,8 @@ def get_probe_session() -> requests.Session:
 DIRECT_SESSION = requests.Session()
 DIRECT_SESSION.trust_env = True
 DIRECT_SESSION.headers.update({"User-Agent": USER_AGENT, "Accept": "*/*"})
+DIRECT_SESSION.mount("http://", _PeerRecordingHTTPAdapter())
+DIRECT_SESSION.mount("https://", _PeerRecordingHTTPAdapter())
 
 PROBE_SESSION = requests.Session()
 PROBE_SESSION.trust_env = False
@@ -627,7 +758,18 @@ def _response_socket(r):
         return None
 
 
-def _response_peer_ip(r) -> str:
+def _response_via_proxy(r) -> bool:
+    try:
+        raw = getattr(r, "raw", None)
+        conn = getattr(raw, "_connection", None)
+        if conn is not None and getattr(conn, "proxy", None):
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def _response_peer_ip(r, peer_record=None) -> str:
     try:
         sock = _response_socket(r)
         if sock is not None:
@@ -636,11 +778,15 @@ def _response_peer_ip(r) -> str:
                 return str(peer[0])
     except Exception:
         pass
+    if isinstance(peer_record, dict):
+        ip = peer_record.get("ip")
+        if ip:
+            return str(ip)
     return ""
 
 
-def _assert_public_peer(r, url: str) -> None:
-    peer = _response_peer_ip(r)
+def _assert_public_peer(r, url: str, peer_record=None) -> None:
+    peer = _response_peer_ip(r, peer_record)
     if not peer:
         try:
             r.close()
@@ -652,6 +798,9 @@ def _assert_public_peer(r, url: str) -> None:
     except ValueError:
         ok = False
     if not ok:
+        via_proxy = _response_via_proxy(r) or bool(isinstance(peer_record, dict) and peer_record.get("proxy"))
+        if via_proxy and _is_safe_public_url(url):
+            return
         try:
             r.close()
         except Exception:
@@ -754,11 +903,12 @@ def http_get(url: str, timeout: int = 15, headers: dict = None, max_bytes: int =
             if rem <= 0:
                 raise TimeoutError(f"http_get deadline exceeded: {cur_url[:80]}")
             req_timeout = max(0.1, min(float(timeout), rem))
+        _set_peer_request(cur_url)
         r = sess.get(cur_url, timeout=req_timeout, headers=h, stream=True, allow_redirects=False)
         with _ACTIVE_HTTP_LOCK:
             _ACTIVE_HTTP_RESPONSES.add(r)
         try:
-            _assert_public_peer(r, cur_url)
+            _assert_public_peer(r, cur_url, _get_peer_record(cur_url))
             if r.status_code in (301, 302, 303, 307, 308):
                 loc = r.headers.get("Location") or ""
                 r.close()
@@ -886,9 +1036,10 @@ def download_file(url: str, dest: str, timeout: int = 300, retries: int = 3,
                 for _hop in range(4):
                     if not _is_safe_public_url(cur_dl):
                         raise ValueError(f"SSRF blocked download URL: {cur_dl[:80]}")
+                    _set_peer_request(cur_dl)
                     r = get_direct_session().get(cur_dl, timeout=timeout, stream=True,
                                                  allow_redirects=False, headers={"Accept": "*/*"})
-                    _assert_public_peer(r, cur_dl)
+                    _assert_public_peer(r, cur_dl, _get_peer_record(cur_dl))
                     if r.status_code in (301, 302, 303, 307, 308):
                         loc = r.headers.get("Location") or ""
                         r.close()
