@@ -72,21 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡84.3M
-  server: 104.18.231.170
-  port: 8443
+- name: 🇬🇧 英国 (United Kingdom) 01 (家宽·广播) ⚡45.9M
+  server: 194.164.31.175
+  port: 443
   udp: true
   type: vless
-  uuid: 9983627b-bb13-483d-b789-05024496a239
+  uuid: 3c82bbe9-ad4c-4c13-a0d7-da693881b02f
+  flow: xtls-rprx-vision
   tls: true
-  servername: tjc.ensf.top
-  skip-cert-verify: false
+  reality-opts:
+    public-key: Vihf0PrVFBwFQKhh5j25gjHFrU9OPjJAuvVcxPSmZ3E
+    short-id: a8f46df4
+  servername: apple.com
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /api/v1/tjc_payment_intent
-    headers:
-      Host: tjc.ensf.top
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -144,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡84.3M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播) ⚡45.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +245,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡84.3M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播) ⚡45.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,7 +259,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡84.3M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播) ⚡45.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,7 +269,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡84.3M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播) ⚡45.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -285,7 +283,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡84.3M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播) ⚡45.9M
 rule-providers:
   private:
     type: http
