@@ -72,32 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡232.1M
-  server: 136.176.200.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡155.7M
-  server: 136.176.200.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇯🇵 日本 (Japan) 03 (机场) ⚡138.0M R69
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡138.7M R69
   server: 149.88.103.207
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇯🇵 日本 (Japan) 04 (机场) ⚡57.1M R53
+- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡57.4M R53
   server: 96.62.214.20
   port: 443
   udp: true
@@ -110,6 +92,21 @@ proxies:
     short-id: 4c9c63a5f4c30175
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 03 (机场) ⚡35.6M
+  server: 199.237.101.119
+  port: 10038
+  udp: true
+  type: vless
+  uuid: bc427bea-8cf1-4831-9879-79055c9cd743
+  tls: true
+  servername: 9-7u3b6e.wzkija0v0du4yhk6jfyfafml3nh22kne.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /@Marisa_kristi
+    headers:
+      Host: 9-7u3b6e.wzkija0v0du4yhk6jfyfafml3nh22kne.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -164,10 +161,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡232.1M
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡155.7M
-  - 🇯🇵 日本 (Japan) 03 (机场) ⚡138.0M R69
-  - 🇯🇵 日本 (Japan) 04 (机场) ⚡57.1M R53
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡138.7M R69
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡57.4M R53
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡35.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,10 +263,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡232.1M
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡155.7M
-  - 🇯🇵 日本 (Japan) 03 (机场) ⚡138.0M R69
-  - 🇯🇵 日本 (Japan) 04 (机场) ⚡57.1M R53
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡138.7M R69
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡57.4M R53
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡35.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,10 +279,9 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡232.1M
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡155.7M
-  - 🇯🇵 日本 (Japan) 03 (机场) ⚡138.0M R69
-  - 🇯🇵 日本 (Japan) 04 (机场) ⚡57.1M R53
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡138.7M R69
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡57.4M R53
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡35.6M
 rule-providers:
   private:
     type: http

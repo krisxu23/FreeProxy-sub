@@ -72,21 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇨 塞舌尔 (Seychelles) 01 ⚡136.5M
-  server: 188.114.98.0
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡180.8M R40
+  server: trn27.mobileemdad.top
   port: 443
   udp: true
   type: vless
-  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  uuid: a7eb93fe-4515-4e37-b30a-d78fa5265ecb
+  flow: xtls-rprx-vision
   tls: true
-  servername: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /vl/D1utewa490l8iCymueVABy77F5t
-    headers:
-      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+  reality-opts:
+    public-key: PjR-SM4fOm2fY4mTqWoqZDRyxontvpailM0gBqUxlUQ
+    short-id: 08
+  servername: delivery.mp.microsoft.com
+  client-fingerprint: ios
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -141,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡136.5M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡180.8M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -241,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡136.5M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡180.8M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡136.5M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡180.8M R40
 rule-providers:
   private:
     type: http

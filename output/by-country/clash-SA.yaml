@@ -72,23 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇲 亚美尼亚 (Armenia) 01 ⚡158.1M
-  server: 188.114.98.0
+- name: 🇸🇦 沙特 (Saudi Arabia) 01 ⚡207.6M
+  server: 185.253.118.245
   port: 443
   udp: true
   type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  uuid: a08a6704-b6c0-4893-bdf2-da13f935e58f
+  flow: xtls-rprx-vision
   tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /9BozNyvQ8VdRvsYX
-    headers:
-      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
+  reality-opts:
+    public-key: kZW07oEpyKVyNC17AFRYRxpBNMIl4dvg0cke2jWVdmw
+    short-id: cd62f7ddf72a2dcc
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -143,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡158.1M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡207.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -243,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡158.1M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡207.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡158.1M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡207.6M
 rule-providers:
   private:
     type: http
