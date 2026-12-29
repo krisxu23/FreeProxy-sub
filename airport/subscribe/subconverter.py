@@ -147,7 +147,7 @@ def generate_conf(
         return False
 
 
-def convert(binname: str, artifact: str = "") -> bool:
+def convert(binname: str, artifact: str = "", cwd: str | None = None) -> bool:
     # B12: 只接受 subconverter 目录下的纯文件名, 拒绝路径分隔符/.. (os.path.join 可被绝对路径或 .. 逃逸)
     if not binname or not isinstance(binname, str) or os.path.basename(binname) != binname or binname in (".", ".."):
         logger.error(f"rejected unsafe subconverter binary name: {binname!r}")
@@ -168,7 +168,7 @@ def convert(binname: str, artifact: str = "") -> bool:
             args.append(artifact)
 
         with CONVERT_LOCK:
-            success, _ = utils.cmd(args, timeout=60)
+            success, _ = utils.cmd(args, timeout=60, cwd=cwd)
         return success
     except Exception as e:
         logger.error(f"subconverter execution failed, binary: {binpath}, error: {e}")

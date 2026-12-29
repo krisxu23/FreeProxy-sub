@@ -132,17 +132,24 @@ class ShadowsocksVerifier(OutboundVerifier):
         if type(plugin_opts) != dict:
             return False
 
-        def _non_empty_str(key: str) -> bool:
+        def _require_str(key: str) -> bool:
             value = plugin_opts.get(key)
-            return isinstance(value, str) and bool(value.strip())
+            if not isinstance(value, str) or not value.strip():
+                return False
+            plugin_opts[key] = value.strip()
+            return True
 
-        mode = plugin_opts.get("mode", "")
+        mode = utils.trim(plugin_opts.get("mode", ""))
+        if mode:
+            plugin_opts["mode"] = mode
+        elif "mode" in plugin_opts:
+            plugin_opts.pop("mode", None)
         if plugin == "jls":
-            return all(_non_empty_str(k) for k in ("host", "username", "password"))
+            return all(_require_str(k) for k in ("host", "username", "password"))
         if plugin == "restls":
-            return all(_non_empty_str(k) for k in ("host", "password", "version-hint"))
+            return all(_require_str(k) for k in ("host", "password", "version-hint"))
         if plugin == "shadow-tls":
-            if not all(_non_empty_str(k) for k in ("host", "password")):
+            if not all(_require_str(k) for k in ("host", "password")):
                 return False
             version = plugin_opts.get("version")
             if isinstance(version, bool) or version is None:
@@ -158,7 +165,7 @@ class ShadowsocksVerifier(OutboundVerifier):
             plugin_opts["version"] = version_value
             return True
         if plugin == "kcptun":
-            return _non_empty_str("key")
+            return _require_str("key")
         if plugin == "obfs":
             return mode in ("tls", "http")
         if plugin in ("v2ray-plugin", "gost-plugin"):

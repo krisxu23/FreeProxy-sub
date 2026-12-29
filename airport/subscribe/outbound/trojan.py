@@ -37,14 +37,16 @@ class TrojanVerifier(OutboundVerifier):
             enabled = ss_opts.get("enabled", False)
             if type(enabled) != bool:
                 return False
-            if "password" in ss_opts and type(ss_opts["password"]) != str:
-                return False
+            if "password" in ss_opts:
+                if type(ss_opts["password"]) != str:
+                    return False
+                ss_opts["password"] = ss_opts["password"].strip()
             if "method" in ss_opts and type(ss_opts["method"]) != str:
                 return False
             if enabled:
                 password = ss_opts.get("password", "")
                 method = wrap(ss_opts.get("method", ""))
-                if not isinstance(password, str) or not password.strip():
+                if not isinstance(password, str) or not password:
                     return False
                 if method not in MIHOMO_SS_SUPPORTED_CIPHERS:
                     return False

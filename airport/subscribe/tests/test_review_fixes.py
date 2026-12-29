@@ -5,6 +5,7 @@ import base64
 import datetime
 import gzip
 import http.client
+import io
 import json
 import os
 import ssl
@@ -603,7 +604,7 @@ def test_free7_34_35_36_37_38_39_misc():
             open(kw["filepath"], "w").write("x")
             return True
 
-        def fake_conv(binname, artifact=""):
+        def fake_conv(binname, artifact="", cwd=None):
             open(os.path.join(td, "out.yaml"), "w").write("proxies: []")
             return True
 
@@ -894,8 +895,8 @@ def test_free8_36_37_38_39_40_41_42_43_44_45_46_47_48_49_50_51_52_53_54_55_56_57
     ssr1 = {"type": "ssr", "name": "n", "server": "a.com", "port": 443, "cipher": "aes-128-cfb", "password": "p1", "obfs": "plain", "protocol": "origin"}
     ssr2 = dict(ssr1, password="p2")
     assert get_verifier("ssr").duplicate_key(ssr1) != get_verifier("ssr").duplicate_key(ssr2)
-    assert verify({"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "version": 6}, True) is True
-    assert verify({"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "version": 6}, False) is False
+    assert verify({"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "0123456789ab", "version": 6}, True) is True
+    assert verify({"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "0123456789ab", "version": 6}, False) is False
     assert verify({"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "version": 4}, False) is False
     x = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p", "obfs-opts": {}}
     assert verify(x) is True and "obfs-opts" not in x
@@ -1576,7 +1577,7 @@ def test_free40_n05_n06_vpn_trojan_validation():
 
 @register
 def test_free40_n07_snell_validation():
-    base = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p"}
+    base = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "0123456789ab"}
     assert verify(dict(base, **{"obfs-opts": {"mode": "shadow-tls"}})) is False
     assert verify(dict(base, **{"obfs-opts": {"mode": "restls"}})) is False
     assert verify(dict(base, **{"obfs-opts": {"mode": "jls"}})) is False
@@ -1661,7 +1662,8 @@ def test_free40_n15_n16_n17_n18_n19_n20_outbound_utils():
     vless = {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": uuid}
     assert verify(dict(vless, alpn=["h2", None])) is False
     assert verify(dict(vless, alpn=[123])) is False
-    assert verify(dict(vless, alpn=[])) is False
+    x = dict(vless, alpn=[])
+    assert verify(x) is True and x["alpn"] == []
     x = dict(vless, alpn=[" h2 ", "http/1.1"])
     assert verify(x) is True and x["alpn"] == ["h2", "http/1.1"]
     ws = dict(vless, network="ws")
@@ -1733,6 +1735,375 @@ def test_free40_n15_n16_n17_n18_n19_n20_outbound_utils():
     assert opener_true is not opener_false
     handlers = [h for h in opener_true.handlers if isinstance(h, utils._SafeRedirectHandler)]
     assert handlers and handlers[0].allow_local_controller is True
+
+
+# ------------------------- FREE-49 (12-29 r2) -------------------------
+
+
+@register
+def test_free49_n02_required_shard_files():
+    with tempfile.TemporaryDirectory() as td:
+        sh = os.path.join(td, "sh")
+        os.makedirs(os.path.join(sh, "shard-0"))
+        open(os.path.join(sh, "shard-0", "subscribes.txt"), "w", encoding="utf8").write("https://a.example.com/s\n")
+        open(os.path.join(sh, "shard-0", "valid-domains.txt"), "w", encoding="utf8").write("https://a.example.com\n")
+        lines, missing, corrupt, corrupt_files, extra, missing_files = merge_shards._collect_shard_lines(sh, 1)
+        assert missing == [] and corrupt == [] and extra == [] and missing_files == []
+        os.remove(os.path.join(sh, "shard-0", "valid-domains.txt"))
+        lines, missing, corrupt, corrupt_files, extra, missing_files = merge_shards._collect_shard_lines(sh, 1)
+        assert missing_files == ["shard-0/valid-domains.txt"]
+    with tempfile.TemporaryDirectory() as td:
+        repo = os.path.join(td, "repo")
+        data = os.path.join(td, "data")
+        shards = os.path.join(td, "shards")
+        out = os.path.join(repo, "output", "airport-pool")
+        os.makedirs(out)
+        os.makedirs(data)
+        os.makedirs(os.path.join(shards, "shard-0"))
+        open(os.path.join(shards, "shard-0", "subscribes.txt"), "w", encoding="utf8").write("https://a.example.com/s\n")
+        open(os.path.join(shards, "shard-0", "valid-domains.txt"), "w", encoding="utf8").write("https://a.example.com\n")
+        with patch.object(merge_shards, "REPO_ROOT", repo), patch.object(merge_shards, "DATA_BASE", data), patch.object(
+            sys, "argv", ["merge_shards.py", "--shards-dir", shards, "--shard-count", "1", "--skip-health-check", "--no-push"]
+        ):
+            merge_shards.main()
+        report = json.loads(open(os.path.join(out, "merge-report.json"), encoding="utf8").read())
+        assert report["partial_shards"] is False and report["missing_files"] == []
+        assert not os.path.exists(os.path.join(out, "merge-notes.txt"))
+
+
+@register
+def test_free49_n03_n04_clash_yaml_scan_and_notice_variants():
+    nodes = "\n".join(
+        f"  - name: node{i}\n    type: ss\n    server: 1.2.3.4\n    port: 443\n    cipher: aes-128-gcm\n    password: x"
+        for i in range(15000)
+    )
+    big = "proxies:\n" + nodes + "\n"
+    start = time.perf_counter()
+    names = pool_helpers.clash_proxy_names(big)
+    elapsed = time.perf_counter() - start
+    assert len(names) == 15000 and names[0] == "node0" and names[-1] == "node14999"
+    assert elapsed < 2.0
+    assert merge_shards._check_subscription_nodes(big) == (True, "ok")
+    notice = "旧服务器已停运，请及时联系客服处理，感谢您的支持与理解。"
+    assert merge_shards._check_subscription_nodes(notice) == (False, "notice_only_stub")
+    assert pool_helpers.is_subscription_body(notice.encode(), "") is False
+    clash_notice = "proxies:\n  - name: 剩余流量 100G\n    type: ss\n    server: 1.2.3.4\n    port: 1\n    cipher: aes-128-gcm\n    password: x\n"
+    encoded = base64.b64encode(clash_notice.encode()).decode()
+    assert merge_shards._check_subscription_nodes(encoded) == (False, "notice_only_stub")
+    assert pool_helpers.is_subscription_body(encoded.encode(), "") is False
+    assert merge_shards._check_subscription_nodes("#" * 2100 + "\n" + clash_notice) == (False, "notice_only_stub")
+    invalid_yaml = "proxies:\n\t- name: 剩余流量 100G\n\t  type: ss\n"
+    assert merge_shards._check_subscription_nodes(invalid_yaml) == (False, "notice_only_stub")
+    real_clash = "proxies:\n  - name: node1\n    type: ss\n    server: 1.2.3.4\n    port: 443\n    cipher: aes-128-gcm\n    password: x\n"
+    encoded_real = base64.b64encode(real_clash.encode()).decode()
+    assert merge_shards._check_subscription_nodes(encoded_real) == (True, "ok")
+    assert pool_helpers.is_subscription_body(encoded_real.encode(), "") is True
+
+
+@register
+def test_free49_n05_isurl_length_and_host_guard():
+    for n in (2000, 4000, 8000, 12000):
+        start = time.perf_counter()
+        assert urlvalidator.isurl("https://" + "a" * n + "!") is False
+        assert time.perf_counter() - start < 0.5
+    assert urlvalidator.isurl("https://example.com/sub?token=abc") is True
+    assert urlvalidator.isurl("https://" + "a" * 254 + ".com") is False
+
+
+@register
+def test_free49_n07_base64_decode_fallback():
+    body = base64.b64encode(b"vless://u@a.com:443?security=tls#n\n" * 2)
+    for encoding in ("gzip", "deflate"):
+        text, reason = pool_helpers.decode_response_ex(body, encoding)
+        assert reason == "ok" and text == body.decode()
+        with patch.object(urlvalidator, "check_url_safety", return_value=(True, "ok")), patch.object(
+            utils, "safe_urlopen", return_value=FakeResponse(200, body, {"content-encoding": encoding})
+        ):
+            assert merge_shards.check_sub_health("https://example.com/sub") == (True, "ok")
+
+
+@register
+def test_free49_n08_renewal_base64_whitespace():
+    encoded = base64.b64encode(b"user@example.com").decode()
+    wrapped = encoded[:4] + "\n" + encoded[4:]
+    assert renewal._decode_account_field(wrapped, "email", "example.com") == "user@example.com"
+    spaced = " " + encoded[:4] + " \t" + encoded[4:] + "\n"
+    assert renewal._decode_account_field(spaced, "email", "example.com") == "user@example.com"
+    assert renewal._decode_account_field("user@example.com", "email", "example.com") == "user@example.com"
+
+
+@register
+def test_free49_n09_merge_config_subset_order_independent():
+    def make():
+        s1 = SiteConfig(name="a", domain="https://a.example.com", nodes=NodeInput(subscribe="https://x.com/s1"))
+        s2 = SiteConfig(
+            name="a", domain="https://a.example.com", nodes=NodeInput(subscribe=["https://x.com/s1", "https://x.com/s2"])
+        )
+        return s1, s2
+
+    for order in (0, 1):
+        s1, s2 = make()
+        merged = workflow.merge_config([s1, s2] if order == 0 else [s2, s1])
+        assert len(merged) == 1
+        assert sorted(merged[0].nodes.subscribe_list()) == ["https://x.com/s1", "https://x.com/s2"]
+    s1, _ = make()
+    s3 = SiteConfig(name="a", domain="https://a.example.com", nodes=NodeInput(subscribe="https://x.com/s3"))
+    assert len(workflow.merge_config([s1, s3])) == 2
+
+
+@register
+def test_free49_n10_convert_proxies_passes_workspace_cwd():
+    captured = {}
+    with tempfile.TemporaryDirectory() as td:
+        def fake_gen(**kw):
+            open(kw["filepath"], "w").write("x")
+            return True
+
+        def fake_conv(binname, artifact="", cwd=None):
+            captured["cwd"] = cwd
+            open(os.path.join(td, "out.yaml"), "w").write("proxies: []")
+            return True
+
+        with patch.object(pipeline.subconverter, "generate_conf", side_effect=fake_gen), patch.object(
+            pipeline.subconverter, "convert", side_effect=fake_conv
+        ):
+            assert pipeline.convert_proxies([{"name": "a"}], "bin", td, "src.yaml", "out.yaml", "art", "clash") == "proxies: []"
+    assert captured["cwd"] == os.path.realpath(td)
+    with tempfile.TemporaryDirectory() as td:
+        ok, out = utils.cmd([sys.executable, "-c", "import os; print(os.getcwd())"], output=True, cwd=td)
+        assert ok and os.path.realpath(out.strip()) == os.path.realpath(td)
+
+
+# ------------------------- FREE-50 (12-29 r2) -------------------------
+
+
+@register
+def test_free50_n01_looks_like_text_non_ascii():
+    data = ("中文内容" * 200).encode("utf-8")
+    for size in (500, 512):
+        sample = data[:size]
+        assert utils._looks_like_text(sample) is True
+        assert utils._decompress_http_content(sample, "gzip") == sample
+        assert utils._decompress_http_content(sample, "deflate") == sample
+    assert utils._looks_like_text(b"\x1f\x8bnotgzip") is False
+
+
+@register
+def test_free50_n02_http_get_raw_read_limit():
+    class RecordingResponse:
+        def __init__(self, body, headers=None):
+            self.body = body
+            self.headers = headers or {}
+            self.read_sizes = []
+            self.offset = 0
+
+        def getcode(self):
+            return 200
+
+        def read(self, size=None):
+            self.read_sizes.append(size)
+            if size is None:
+                data = self.body[self.offset :]
+                self.offset = len(self.body)
+                return data
+            data = self.body[self.offset : self.offset + size]
+            self.offset += len(data)
+            return data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    class FakeOpener:
+        def __init__(self, response):
+            self.response = response
+
+        def open(self, request, timeout=None):
+            return self.response
+
+    plain = RecordingResponse(b"hello")
+    with patch.object(utils, "_validate_url_with_retry", return_value=(True, "ok")), patch.object(
+        utils, "_build_safe_opener", return_value=FakeOpener(plain)
+    ):
+        assert utils.http_get("https://example.com/") == "hello"
+    assert plain.read_sizes and plain.read_sizes[0] == utils.DEFAULT_HTTP_MAX_RAW
+    assert all(size is not None for size in plain.read_sizes)
+    compressed = RecordingResponse(gzip.compress(b"hello"), {"Content-Encoding": "gzip"})
+    with patch.object(utils, "_validate_url_with_retry", return_value=(True, "ok")), patch.object(
+        utils, "_build_safe_opener", return_value=FakeOpener(compressed)
+    ):
+        assert utils.http_get("https://example.com/") == "hello"
+    assert compressed.read_sizes and compressed.read_sizes[0] == utils.COMPRESSED_READ_LIMIT
+    assert all(size is not None for size in compressed.read_sizes)
+
+    class RecordingHTTPError(urllib.error.HTTPError):
+        def __init__(self):
+            super().__init__("https://example.com/", 500, "err", {}, io.BytesIO(b"x" * 100))
+            self.read_sizes = []
+
+        def read(self, size=None):
+            self.read_sizes.append(size)
+            return super().read(size)
+
+    errors = []
+
+    def fake_open(request, timeout=None):
+        err = RecordingHTTPError()
+        errors.append(err)
+        raise err
+
+    with patch.object(utils, "_validate_url_with_retry", return_value=(True, "ok")), patch.object(
+        utils, "_build_safe_opener", return_value=FakeOpener(None)
+    ), patch.object(FakeOpener, "open", side_effect=fake_open):
+        assert utils.http_get("https://example.com/", retry=1) == ""
+    assert errors and errors[0].read_sizes == [utils.COMPRESSED_READ_LIMIT]
+
+
+@register
+def test_free50_n03_snell_v6_v4_validation():
+    base = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "0123456789ab"}
+    assert verify(dict(base, version=6, psk="short")) is False
+    assert verify(dict(base, version=6, psk="x" * 256)) is False
+    assert verify(dict(base, version=6, psk="0123456789ab")) is True
+    assert verify(dict(base, version=4, mode="unshaped")) is False
+    assert verify(dict(base, version=6, mode="unshaped", **{"obfs-opts": {"mode": "tls"}})) is False
+    assert verify(dict(base, version=6, mode="unshaped", **{"obfs-opts": {"mode": "http"}})) is False
+    assert verify(dict(base, version=4, userkey="abc")) is False
+    assert verify(dict(base, version=6, userkey="x" * 256)) is False
+    assert verify(dict(base, version=6, userkey="abc")) is True
+
+
+@register
+def test_free50_n04_multi_member_gzip():
+    data = gzip.compress(b"hello ") + gzip.compress(b"world")
+    assert utils._decompress_http_content(data, "gzip") == b"hello world"
+    assert utils._decode_http_content(data, "gzip", "text/plain") == "hello world"
+    assert pool_helpers.decode_response_ex(data, "gzip") == ("hello world", "ok")
+
+
+@register
+def test_free50_n05_n06_alpn_and_port_range_semantics():
+    uuid = "b831381d-6324-4d53-ad4f-8cda48b30811"
+    vless = {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": uuid}
+    x = dict(vless, alpn=[])
+    assert verify(x) is True and x["alpn"] == []
+    x = {"shadow-tls-opts": {"host": "h", "password": "p", "version": 3, "alpn": []}}
+    assert verify_optional_str_dict(x, "shadow-tls-opts", ("host", "password", "version")) is True
+    assert x["shadow-tls-opts"]["alpn"] == []
+    assert parse_port_ranges("80/*") is False
+    assert parse_port_ranges("+80") is False
+    assert parse_port_ranges("20-10") is True
+    assert parse_port_ranges("0") is True
+    assert parse_port_ranges("[10]-[20]") is True
+    assert parse_port_ranges("65536") is False
+    assert check_ports(None, "*", "hysteria2") is False
+    assert check_ports(None, "1000-2000", "hysteria2") is True
+    hy2 = {"type": "hysteria2", "name": "n", "server": "a.com", "port": 443, "password": "p"}
+    x = dict(hy2, **{"hop-interval": "20-10"})
+    assert verify(x) is True and x["hop-interval"] == "10-20"
+    x = dict(hy2, **{"hop-interval": "0-10"})
+    assert verify(x) is True and x["hop-interval"] == "0-10"
+    x = dict(hy2, **{"hop-interval": "[10]-[20]"})
+    assert verify(x) is True and x["hop-interval"] == "10-20"
+    x = dict(hy2, **{"hop-interval": "0"})
+    assert verify(x) is True and x["hop-interval"] == "0"
+    assert verify(dict(hy2, **{"hop-interval": "80/*"})) is False
+
+
+@register
+def test_free50_n07_legal_defaults_and_aliases():
+    base = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p"}
+    x = dict(base, version=6, psk="0123456789ab", mode="")
+    assert verify(x) is True and "mode" not in x
+    x = dict(base, version=0)
+    assert verify(x) is True and x["version"] == 1
+    x = dict(base, version=5)
+    assert verify(x) is True and x["version"] == 4
+    tuic = {
+        "type": "tuic",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "password": "p",
+    }
+    x = dict(tuic, **{"udp-relay-mode": ""})
+    assert verify(x) is True and "udp-relay-mode" not in x
+    x = dict(tuic, **{"udp-relay-mode": " quic "})
+    assert verify(x) is True and x["udp-relay-mode"] == "quic"
+    sq = {"type": "shadowquic", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p"}
+    x = dict(sq, **{"quic-versions": ["1", "V1", "rfc9000", "rfc_9000", "2", "rfc9369"]})
+    assert verify(x) is True and x["quic-versions"] == ["v1", "v1", "v1", "v1", "v2", "v2"]
+    assert verify(dict(sq, **{"quic-versions": ["v3"]})) is False
+
+
+@register
+def test_free50_n08_residual_writebacks():
+    tuic = {
+        "type": "tuic",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811",
+        "password": "p",
+        "ip": " 1.2.3.4 ",
+    }
+    assert verify(tuic) is True and tuic["ip"] == "1.2.3.4"
+    ss = {
+        "type": "ss",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "cipher": "aes-128-gcm",
+        "password": "p",
+        "plugin": "shadow-tls",
+        "plugin-opts": {"host": " h ", "password": " p ", "version": 3},
+    }
+    assert verify(ss) is True and ss["plugin-opts"]["host"] == "h" and ss["plugin-opts"]["password"] == "p"
+    ss2 = {
+        "type": "ss",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "cipher": "aes-128-gcm",
+        "password": "p",
+        "plugin": "restls",
+        "plugin-opts": {"host": " h ", "password": " p ", "version-hint": " v "},
+    }
+    assert verify(ss2) is True and ss2["plugin-opts"] == {"host": "h", "password": "p", "version-hint": "v"}
+    ss3 = {
+        "type": "ss",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "cipher": "aes-128-gcm",
+        "password": "p",
+        "plugin": "jls",
+        "plugin-opts": {"host": " h ", "username": " u ", "password": " p "},
+    }
+    assert verify(ss3) is True and ss3["plugin-opts"] == {"host": "h", "username": "u", "password": "p"}
+    ss4 = {
+        "type": "ss",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "cipher": "aes-128-gcm",
+        "password": "p",
+        "plugin": "kcptun",
+        "plugin-opts": {"key": " k "},
+    }
+    assert verify(ss4) is True and ss4["plugin-opts"]["key"] == "k"
+    trojan = {
+        "type": "trojan",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "password": "p",
+        "ss-opts": {"enabled": True, "password": " x ", "method": " aes-128-gcm "},
+    }
+    assert verify(trojan) is True and trojan["ss-opts"]["password"] == "x" and trojan["ss-opts"]["method"] == "aes-128-gcm"
 
 def main():
     failed = []

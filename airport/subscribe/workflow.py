@@ -240,7 +240,8 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
             return utils.trim(raw.domain) == utils.trim(target.domain)
         if not rsubs:
             return False
-        return all(sub in tsubs for sub in rsubs)
+        rset, tset = set(rsubs), set(tsubs)
+        return rset <= tset or tset <= rset
 
     if not sites:
         return []
@@ -268,6 +269,10 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
                     item.exclude = "|".join([item.exclude, site.exclude]).removeprefix("|")
                 if site.include:
                     item.include = "|".join([item.include, site.include]).removeprefix("|")
+                if not site.nodes.uris and not site.nodes.proxies and not item.nodes.uris and not item.nodes.proxies:
+                    merged_subs = sorted(set(item.nodes.subscribe_list()) | set(site.nodes.subscribe_list()))
+                    if merged_subs:
+                        item.nodes.subscribe = merged_subs[0] if len(merged_subs) == 1 else merged_subs
                 break
         if not found:
             items.append(site)

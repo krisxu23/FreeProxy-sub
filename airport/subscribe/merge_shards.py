@@ -75,6 +75,7 @@ def _safe_read_lines(path: str) -> tuple[list[str], bool]:
 
 
 _SHARD_FILES = ("subscribes.txt", "subscribes-extra.txt", "valid-domains.txt", "blocked-domains.txt", "domains.txt")
+_REQUIRED_SHARD_FILES = ("subscribes.txt", "valid-domains.txt")
 
 
 def _collect_shard_lines(
@@ -121,7 +122,7 @@ def _collect_shard_lines(
             for name in _SHARD_FILES:
                 if os.path.isfile(os.path.join(d, name)):
                     present.append(name)
-                else:
+                elif name in _REQUIRED_SHARD_FILES:
                     missing_files.append(f"shard-{i}/{name}")
             if not present:
                 missing.append(i)
@@ -171,35 +172,48 @@ _NOTICE_STUB_RE = re.compile(
 
 def _check_subscription_nodes(text: str) -> tuple[bool, str]:
     stripped = (text or "").strip()
-    if "proxies:" in stripped[:2000].lower():
-        names = pool_helpers.clash_proxy_names(stripped)
-        if names is not None:
-            if not names:
-                return False, "empty_proxies"
-            if not any(name.strip() and not _NOTICE_STUB_RE.search(name) for name in names):
-                return False, "notice_only_stub"
-            return True, "ok"
-        if re.search(r"proxies\s*:\s*\[\s*\]", stripped, re.I):
+
+    def _check_clash(candidate: str) -> tuple[bool, str] | None:
+        names = pool_helpers.clash_proxy_names(candidate)
+        if names is None:
+            return None
+        if not names:
             return False, "empty_proxies"
+        if not any(name.strip() and not _NOTICE_STUB_RE.search(name) for name in names):
+            return False, "notice_only_stub"
         return True, "ok"
+
+    clash_result = _check_clash(stripped)
+    if clash_result is not None:
+        return clash_result
+
     candidate = stripped
     lowered = candidate.lower()
     if not any(sc in lowered for sc in _PROXY_SCHEMES):
         compact = "".join(stripped.split())
         pad = "=" * ((4 - len(compact) % 4) % 4)
+        decoded = ""
         try:
             normalized = compact.replace("-", "+").replace("_", "/")
             decoded = base64.b64decode(normalized + pad).decode("utf-8", errors="ignore")
+        except Exception:
+            decoded = ""
+        if decoded:
+            clash_result = _check_clash(decoded)
+            if clash_result is not None:
+                return clash_result
             if any(sc in decoded.lower() for sc in _PROXY_SCHEMES):
                 candidate = decoded
-        except Exception:
-            pass
+            elif _NOTICE_STUB_RE.search(decoded):
+                return False, "notice_only_stub"
     lines = [
         ln.strip()
         for ln in candidate.splitlines()
         if any(ln.strip().lower().startswith(sc) for sc in _PROXY_SCHEMES)
     ]
     if not lines:
+        if _NOTICE_STUB_RE.search(candidate):
+            return False, "notice_only_stub"
         return True, "ok"  # 预览截断或非标准格式交由测活环节处理
     real_count = 0
     for ln in lines:

@@ -71,7 +71,7 @@ def _verify_opt_extra_fields(opts: dict[str, object]) -> bool:
         return False
     if "alpn" in opts:
         alpn = opts.get("alpn")
-        if type(alpn) != list or not alpn:
+        if type(alpn) != list:
             return False
         if not all(isinstance(part, str) and part.strip() for part in alpn):
             return False

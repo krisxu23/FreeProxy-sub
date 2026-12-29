@@ -15,7 +15,16 @@ from .common import (
 )
 
 TUIC_UDP_RELAY_MODES = ("native", "quic")
-SHADOWQUIC_VERSIONS = ("v1", "v2")
+SHADOWQUIC_VERSION_ALIASES = {
+    "v1": "v1",
+    "1": "v1",
+    "rfc9000": "v1",
+    "rfc-9000": "v1",
+    "v2": "v2",
+    "2": "v2",
+    "rfc9369": "v2",
+    "rfc-9369": "v2",
+}
 
 
 class TuicVerifier(OutboundVerifier):
@@ -44,12 +53,20 @@ class TuicVerifier(OutboundVerifier):
         for field in ("heartbeat-interval", "request-timeout", "max-udp-relay-packet-size", "max-open-streams"):
             if not ensure_non_negative_number(item, field):
                 return False
-        if "udp-relay-mode" in item and item["udp-relay-mode"] not in TUIC_UDP_RELAY_MODES:
-            return False
+        if "udp-relay-mode" in item:
+            relay_mode = wrap(item.get("udp-relay-mode", ""))
+            if relay_mode:
+                if relay_mode not in TUIC_UDP_RELAY_MODES:
+                    return False
+                item["udp-relay-mode"] = relay_mode
+            else:
+                item.pop("udp-relay-mode", None)
         if not verify_congestion_controller(item) or not verify_bbr_profile(item):
             return False
-        if "ip" in item and not is_valid_ip(item.get("ip", "")):
-            return False
+        if "ip" in item:
+            if not is_valid_ip(item.get("ip", "")):
+                return False
+            item["ip"] = wrap(item.get("ip", ""))
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:
@@ -77,9 +94,13 @@ class ShadowQuicVerifier(OutboundVerifier):
             versions = item.get("quic-versions")
             if type(versions) != list:
                 return False
+            normalized = []
             for version in versions:
-                if wrap(version) not in SHADOWQUIC_VERSIONS:
+                key = wrap(version).lower().replace("_", "-")
+                if key not in SHADOWQUIC_VERSION_ALIASES:
                     return False
+                normalized.append(SHADOWQUIC_VERSION_ALIASES[key])
+            item["quic-versions"] = normalized
         return True
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:

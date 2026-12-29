@@ -11,14 +11,12 @@ import urllib.parse
 import uuid
 import zlib
 
-import yaml
-
 from logger import logger
 
 DEFAULT_BLOCK_TTL_DAYS = 14
 DEFAULT_MAX_DECODE_BYTES = 16 * 1024 * 1024
 _NODE_SCHEME_RE = re.compile(r"(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|tuic|anytls)://[^\s<\"']+", re.I)
-_CLASH_PROXIES_RE = re.compile(r"^\s*proxies\s*:", re.M)
+_CLASH_PROXIES_RE = re.compile(r"^[ \t]*proxies[ \t]*:", re.M)
 _EMPTY_PROXIES_RE = re.compile(r"proxies\s*:\s*\[\s*\]", re.I)
 NOTICE_STUB_RE = re.compile(
     r"(?:旧服务器.*停运|停止运营|公告[：:]|请及时联系|已迁移|官网地址|联系[：:]?\s*\+?v|"
@@ -33,18 +31,31 @@ class _DecodeTooLarge(Exception):
 
 
 def _decompress_zlib_limited(data: bytes, wbits: int, max_output: int) -> bytes:
-    decompressor = zlib.decompressobj(wbits)
-    out = decompressor.decompress(data, max_output + 1)
-    if len(out) > max_output or decompressor.unconsumed_tail:
-        raise _DecodeTooLarge
-    try:
-        tail = decompressor.flush(max_output + 1 - len(out))
-    except zlib.error:
-        tail = b""
-    out += tail
-    if len(out) > max_output:
-        raise _DecodeTooLarge
-    return out
+    out = bytearray()
+    remaining = data
+    while remaining:
+        decompressor = zlib.decompressobj(wbits)
+        limit = max_output + 1 - len(out)
+        if limit <= 0:
+            raise _DecodeTooLarge
+        chunk = decompressor.decompress(remaining, limit)
+        out.extend(chunk)
+        if len(out) > max_output or decompressor.unconsumed_tail:
+            raise _DecodeTooLarge
+        try:
+            tail = decompressor.flush(max_output + 1 - len(out))
+        except zlib.error:
+            tail = b""
+        out.extend(tail)
+        if len(out) > max_output:
+            raise _DecodeTooLarge
+        if wbits != 16 + zlib.MAX_WBITS:
+            break
+        unused = decompressor.unused_data
+        if not unused or not unused.startswith(b"\x1f\x8b"):
+            break
+        remaining = unused
+    return bytes(out)
 
 
 def _decompress_gzip(data: bytes, max_output: int = DEFAULT_MAX_DECODE_BYTES) -> bytes:
@@ -84,8 +95,29 @@ def _decompress_brotli(data: bytes, max_output: int = DEFAULT_MAX_DECODE_BYTES) 
     return result
 
 
+def _looks_like_base64_subscription(text: str) -> bool:
+    compact = re.sub(r"\s+", "", text[:8192])
+    if len(compact) < 24 or not re.fullmatch(r"[A-Za-z0-9+/=_-]+", compact):
+        return False
+    sample = compact[: (len(compact) // 4) * 4]
+    if not sample:
+        return False
+    try:
+        decoded = base64.b64decode(sample.replace("-", "+").replace("_", "/"), validate=False).decode(
+            "utf-8", errors="ignore"
+        )
+    except Exception:
+        return False
+    return bool(_NODE_SCHEME_RE.search(decoded) or _CLASH_PROXIES_RE.search(decoded))
+
+
 def _looks_like_subscription_or_html(text: str) -> bool:
-    return bool(_CLASH_PROXIES_RE.search(text) or _NODE_SCHEME_RE.search(text) or is_html_body(text))
+    return bool(
+        _CLASH_PROXIES_RE.search(text)
+        or _NODE_SCHEME_RE.search(text)
+        or is_html_body(text)
+        or _looks_like_base64_subscription(text)
+    )
 
 
 def decode_response_ex(
@@ -136,25 +168,61 @@ def is_html_body(text: str) -> bool:
     )
 
 
-def clash_proxy_names(text: str) -> list[str] | None:
-    if not text or not _CLASH_PROXIES_RE.search(text):
-        return None
-    try:
-        data = yaml.safe_load(text)
-    except Exception:
-        return None
-    if not isinstance(data, dict):
-        return None
-    proxies = data.get("proxies")
-    if not isinstance(proxies, list):
-        return []
+def _yaml_scalar(value: str) -> str:
+    value = value.strip()
+    if not value:
+        return ""
+    if value[0] in ("'", '"'):
+        quote = value[0]
+        end = value.find(quote, 1)
+        if end != -1:
+            return value[1:end]
+    return re.split(r"\s+#", value, maxsplit=1)[0].strip()
+
+
+def _extract_flow_proxy_names(text: str) -> list[str]:
     names = []
-    for proxy in proxies:
-        if isinstance(proxy, dict):
-            name = proxy.get("name")
-            if isinstance(name, str):
-                names.append(name)
+    for match in re.finditer(r"(?:^|[{,])\s*\{?\s*name\s*:\s*([^,}\]]+)", text):
+        value = _yaml_scalar(match.group(1))
+        if value:
+            names.append(value)
     return names
+
+
+def clash_proxy_names(text: str) -> list[str] | None:
+    if not text:
+        return None
+    names: list[str] = []
+    found = False
+    in_proxies = False
+    proxies_indent = 0
+    for raw_line in text.splitlines():
+        if not in_proxies:
+            match = re.match(r"^([ \t]*)proxies[ \t]*:(.*)$", raw_line)
+            if match:
+                found = True
+                in_proxies = True
+                proxies_indent = len(match.group(1))
+                rest = match.group(2).strip()
+                if rest.startswith(("[", "{")):
+                    names.extend(_extract_flow_proxy_names(rest))
+            continue
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        indent = len(raw_line) - len(raw_line.lstrip(" \t"))
+        if indent <= proxies_indent and not line.startswith("-"):
+            break
+        match = re.match(r"^(?:-\s*)?name\s*:\s*(.*)$", line)
+        if match:
+            value = _yaml_scalar(match.group(1))
+            if value:
+                names.append(value)
+            continue
+        flow = re.match(r"^-\s*\{(.*)\}\s*$", line)
+        if flow:
+            names.extend(_extract_flow_proxy_names(flow.group(1)))
+    return names if found else None
 
 
 def _has_real_clash_proxy(text: str) -> bool:

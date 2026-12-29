@@ -34,6 +34,7 @@ from urlvalidator import check_url_safety, is_safe_public_url, isurl
 
 CTX = ssl.create_default_context()
 DEFAULT_HTTP_MAX_DECOMPRESSED = 64 * 1024 * 1024
+DEFAULT_HTTP_MAX_RAW = 64 * 1024 * 1024
 COMPRESSED_READ_LIMIT = 16 * 1024 * 1024
 
 
@@ -150,27 +151,45 @@ def random_chars(length: int, punctuation: bool = False) -> str:
 
 
 def _decompress_zlib_limited(data: bytes, wbits: int, max_output: int) -> bytes:
-    decompressor = zlib.decompressobj(wbits)
-    out = decompressor.decompress(data, max_output + 1)
-    if len(out) > max_output or decompressor.unconsumed_tail:
-        return out[:max_output]
-    try:
-        tail = decompressor.flush(max_output + 1 - len(out))
-    except zlib.error:
-        tail = b""
-    out += tail
-    return out[:max_output]
+    out = bytearray()
+    remaining = data
+    while remaining:
+        decompressor = zlib.decompressobj(wbits)
+        limit = max_output + 1 - len(out)
+        if limit <= 0:
+            return bytes(out[:max_output])
+        chunk = decompressor.decompress(remaining, limit)
+        out.extend(chunk)
+        if len(out) > max_output or decompressor.unconsumed_tail:
+            return bytes(out[:max_output])
+        try:
+            tail = decompressor.flush(max_output + 1 - len(out))
+        except zlib.error:
+            tail = b""
+        out.extend(tail)
+        if len(out) > max_output:
+            return bytes(out[:max_output])
+        if wbits != 16 + zlib.MAX_WBITS:
+            break
+        unused = decompressor.unused_data
+        if not unused or not unused.startswith(b"\x1f\x8b"):
+            break
+        remaining = unused
+    return bytes(out)
 
 
 def _looks_like_text(data: bytes) -> bool:
     sample = data[:512]
     if not sample:
         return False
-    try:
-        text = sample.decode("utf-8")
-    except UnicodeDecodeError:
+    control = sum(1 for byte in sample if byte < 32 and byte not in (9, 10, 13))
+    if control > len(sample) * 0.1:
         return False
-    return all(ch.isprintable() or ch in "\r\n\t" for ch in text)
+    text = sample.decode("utf-8", errors="ignore")
+    if not text:
+        return False
+    printable = sum(1 for ch in text if ch.isprintable() or ch in "\r\n\t")
+    return printable / len(text) >= 0.9
 
 
 def _decompress_brotli_limited(data: bytes, max_output: int) -> bytes | None:
@@ -294,18 +313,25 @@ def http_get(
                 response_headers = getattr(response, "headers", None)
                 content_encoding = (response_headers.get("Content-Encoding") or "").lower() if response_headers else ""
                 content_type = (response_headers.get("Content-Type") or "") if response_headers else ""
-                raw = response.read(length)
-                if length is not None and (
+                raw_limit = length if length is not None else DEFAULT_HTTP_MAX_RAW
+                if length is None and any(enc in content_encoding for enc in ("gzip", "deflate", "br")):
+                    raw_limit = COMPRESSED_READ_LIMIT
+                raw = response.read(raw_limit)
+                is_compressed = (
                     raw[:2] == b"\x1f\x8b"
                     or "gzip" in content_encoding
                     or "deflate" in content_encoding
                     or "br" in content_encoding
-                ):
-                    remaining = max(0, COMPRESSED_READ_LIMIT - len(raw))
+                )
+                if is_compressed:
+                    cap = COMPRESSED_READ_LIMIT if length is None else max(COMPRESSED_READ_LIMIT, length)
+                    remaining = max(0, cap - len(raw))
                     if remaining:
                         more = response.read(remaining)
                         if more:
                             raw += more
+                    if length is None and len(raw) > COMPRESSED_READ_LIMIT:
+                        raw = raw[:COMPRESSED_READ_LIMIT]
             content = _decode_http_content(
                 raw, content_encoding, content_type, max_output=decompress_limit
             )
@@ -320,9 +346,14 @@ def http_get(
             if trace:
                 logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
             try:
-                message = e.read().decode("utf-8", errors="replace")
+                message = e.read(COMPRESSED_READ_LIMIT).decode("utf-8", errors="replace")
             except Exception:
                 message = "unknown error"
+            finally:
+                try:
+                    e.close()
+                except Exception:
+                    pass
             if not (e.code in (408, 429) or 500 <= e.code < 600):
                 return ""
         except urllib.error.URLError as e:
@@ -416,15 +447,15 @@ def set_cookie_headers(response) -> str:
         return ""
 
 
-def cmd(command: list[str], output: bool = False, timeout: float = 60) -> tuple[bool, str]:
+def cmd(command: list[str], output: bool = False, timeout: float = 60, cwd: str | None = None) -> tuple[bool, str]:
     if command is None or len(command) == 0:
         return False, ""
 
     try:
         p = (
-            subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=cwd)
             if output
-            else subprocess.Popen(command)
+            else subprocess.Popen(command, cwd=cwd)
         )
     except OSError as e:
         return False, str(e)

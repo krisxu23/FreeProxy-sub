@@ -328,7 +328,7 @@ def convert_proxies(
         )
         if not success:
             return ""
-        if not subconverter.convert(binname=subconverter_bin, artifact=artifact):
+        if not subconverter.convert(binname=subconverter_bin, artifact=artifact, cwd=workspace_root):
             return ""
 
         if not os.path.exists(converted) or not os.path.isfile(converted):

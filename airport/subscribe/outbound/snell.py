@@ -8,7 +8,7 @@ from .common import wrap
 
 SNELL_OBFS_MODES = ("", "http", "tls", "shadow-tls", "restls", "jls")
 CLASH_SNELL_OBFS_MODES = ("", "http", "tls")
-SNELL_V6_MODES = ("default", "unshaped", "unsafe-raw")
+SNELL_V6_MODES = ("", "default", "unshaped", "unsafe-raw")
 
 
 def _non_empty_str(opts: dict[str, object], key: str) -> bool:
@@ -37,20 +37,50 @@ class SnellVerifier(OutboundVerifier):
                 version = int(wrap(raw_version))
         except (TypeError, ValueError, OverflowError):
             return False
+        if version == 0:
+            version = 1
+        if version == 5:
+            version = 4
         max_version = 6 if ctx.is_mihomo else 3
         if version < 1 or version > max_version:
             return False
         item["version"] = version
 
+        if "userkey" in item:
+            userkey = item.get("userkey")
+            if not isinstance(userkey, str):
+                return False
+            if len(userkey.encode("utf-8")) > 255:
+                return False
+            if userkey and version != 6:
+                return False
+            item["userkey"] = userkey
+
+        if version == 6:
+            psk = item.get("psk")
+            if not isinstance(psk, str):
+                return False
+            psk_len = len(psk.encode("utf-8"))
+            if psk_len < 12 or psk_len > 255:
+                return False
+
         # v1/v2 do not support UDP; v3+ do
         if version < 3:
             item.pop("udp", None)
 
-        if version >= 6 and "mode" in item:
+        if "mode" in item:
             mode_v6 = wrap(item.get("mode", ""))
-            if mode_v6 not in SNELL_V6_MODES:
-                return False
-            item["mode"] = mode_v6
+            if version != 6:
+                if mode_v6:
+                    return False
+                item.pop("mode", None)
+            else:
+                if mode_v6 not in SNELL_V6_MODES:
+                    return False
+                if mode_v6:
+                    item["mode"] = mode_v6
+                else:
+                    item.pop("mode", None)
 
         if "obfs-opts" not in item:
             return True
@@ -71,6 +101,8 @@ class SnellVerifier(OutboundVerifier):
         mode = wrap(mode)
         allowed_modes = SNELL_OBFS_MODES if ctx.is_mihomo else CLASH_SNELL_OBFS_MODES
         if mode not in allowed_modes:
+            return False
+        if version == 6 and mode in ("tls", "http"):
             return False
         if mode:
             obfs_opts["mode"] = mode

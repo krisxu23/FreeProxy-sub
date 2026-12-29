@@ -88,10 +88,18 @@ REGEX = re.compile(  # noqa: W605
 )
 
 PATTERN = REGEX
+MAX_URL_LENGTH = 4096
+MAX_HOST_LENGTH = 253
 
 
 def isurl(url: str) -> bool:
-    if not url or not isinstance(url, str):
+    if not url or not isinstance(url, str) or len(url) > MAX_URL_LENGTH:
+        return False
+    try:
+        host = urllib.parse.urlsplit(url).hostname or ""
+    except ValueError:
+        return False
+    if len(host) > MAX_HOST_LENGTH:
         return False
 
     return PATTERN.match(url) is not None

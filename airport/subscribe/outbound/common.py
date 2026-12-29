@@ -99,7 +99,26 @@ def check_ports(port: object, ranges: object, protocol: str) -> bool:
         return False
     if flag:
         return True
-    return port is None or (isinstance(port, str) and not port.strip())
+    if not (port is None or (isinstance(port, str) and not port.strip())):
+        return False
+    return _has_concrete_port_range(ranges)
+
+
+def _parse_uint_bound(text: str, max_value: int | None = None) -> int | None:
+    value = text.strip().strip("[]").strip()
+    if not re.fullmatch(r"\d+", value):
+        return None
+    number = int(value)
+    if max_value is not None and number > max_value:
+        return None
+    return number
+
+
+def _has_concrete_port_range(ranges: object) -> bool:
+    text = wrap(ranges)
+    if not text or text == "*":
+        return False
+    return any(re.search(r"\d", part) for part in re.split(r"/|,", text))
 
 
 def parse_port_ranges(ranges: object) -> bool:
@@ -113,19 +132,14 @@ def parse_port_ranges(ranges: object) -> bool:
         return False
 
     for num in nums:
-        if num == "*":
-            continue
-        start, end = num, num
         if "-" in num:
             parts = num.split("-", maxsplit=1)
-            start, end = parts[0].strip(), parts[1].strip()
-            if not start or not end:
+            start_text, end_text = parts[0].strip(), parts[1].strip()
+            if not start_text or not end_text:
                 return False
-        try:
-            start, end = int(start), int(end)
-            if start <= 0 or start > 65535 or end <= 0 or end > 65535 or start > end:
-                return False
-        except Exception:
+        else:
+            start_text = end_text = num
+        if _parse_uint_bound(start_text, 65535) is None or _parse_uint_bound(end_text, 65535) is None:
             return False
 
     return True
@@ -186,7 +200,7 @@ def check_common_optional(item: dict[str, object]) -> bool:
 
     if "alpn" in item:
         alpn = item.get("alpn")
-        if type(alpn) != list or not alpn:
+        if type(alpn) != list:
             return False
         if not all(isinstance(part, str) and part.strip() for part in alpn):
             return False
@@ -400,13 +414,21 @@ def verify_hop_interval(item: dict[str, object], allow_range: bool = True) -> bo
         return True
     if not allow_range:
         return False
-    if re.fullmatch(r"\d+-\d+", text):
-        start, end = (int(part) for part in text.split("-", maxsplit=1))
-        if start <= 0 or end < start:
+    if "-" in text:
+        parts = text.split("-", maxsplit=1)
+        start = _parse_uint_bound(parts[0])
+        end = _parse_uint_bound(parts[1])
+        if start is None or end is None:
             return False
-        item["hop-interval"] = text
+        if start > end:
+            start, end = end, start
+        item["hop-interval"] = f"{start}-{end}"
         return True
-    return False
+    number = _parse_uint_bound(text)
+    if number is None:
+        return False
+    item["hop-interval"] = str(number)
+    return True
 
 
 def endpoint_key(item: dict[str, object]) -> str:

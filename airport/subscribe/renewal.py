@@ -840,8 +840,9 @@ def _decode_account_field(value: str, field: str, domain: str) -> str:
     if not value:
         return ""
     text = str(value)
+    compact = re.sub(r"\s+", "", text)
     try:
-        decoded = base64.b64decode(text, validate=True).decode("utf-8")
+        decoded = base64.b64decode(compact, validate=True).decode("utf-8")
         if decoded and decoded.isprintable():
             return decoded
     except Exception:
