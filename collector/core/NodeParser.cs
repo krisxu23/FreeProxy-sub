@@ -236,7 +236,7 @@ public static class NodeParser
                 {
                     var cipher = YamlScalar(proxy, "cipher");
                     var pw = YamlScalar(proxy, "password");
-                    if (string.IsNullOrEmpty(cipher) || string.IsNullOrEmpty(pw)) continue;
+                    if (IsMissingOrFakeCred(cipher) || IsMissingOrFakeCred(pw)) continue;
                     var userinfo = ToUrlSafeBase64($"{cipher}:{pw}");
                     string? plugin = null;
                     var pluginName = YamlScalar(proxy, "plugin");
@@ -259,7 +259,7 @@ public static class NodeParser
                 else if (type == "trojan")
                 {
                     var pw = YamlScalar(proxy, "password");
-                    if (string.IsNullOrEmpty(pw)) continue;
+                    if (IsMissingOrFakeCred(pw)) continue;
                     var q = BuildQuery(new()
                     {
                         ["sni"] = sni,
@@ -276,7 +276,7 @@ public static class NodeParser
                 else if (type == "vless")
                 {
                     var uuid = YamlScalar(proxy, "uuid");
-                    if (string.IsNullOrEmpty(uuid)) continue;
+                    if (IsMissingOrFakeCred(uuid)) continue;
                     var reality = YamlMap(proxy, "reality-opts");
                     var pbk = reality != null ? YamlScalar(reality, "public-key") : null;
                     var sid = reality != null ? YamlScalar(reality, "short-id") : null;
@@ -302,7 +302,7 @@ public static class NodeParser
                 else if (type == "vmess")
                 {
                     var uuid = YamlScalar(proxy, "uuid");
-                    if (string.IsNullOrEmpty(uuid)) continue;
+                    if (IsMissingOrFakeCred(uuid)) continue;
                     var aid = YamlScalar(proxy, "alterId") ?? "0";
                     var scy = YamlScalar(proxy, "cipher") ?? "auto";
                     var obj = new Dictionary<string, string>
@@ -327,7 +327,7 @@ public static class NodeParser
                 else if (type is "hysteria2" or "hy2")
                 {
                     var pw = YamlScalar(proxy, "password");
-                    if (string.IsNullOrEmpty(pw)) continue;
+                    if (IsMissingOrFakeCred(pw)) continue;
                     var q = BuildQuery(new()
                     {
                         ["sni"] = sni,
@@ -343,7 +343,7 @@ public static class NodeParser
                 {
                     var uuid = YamlScalar(proxy, "uuid");
                     var pw = YamlScalar(proxy, "password");
-                    if (string.IsNullOrEmpty(uuid) || string.IsNullOrEmpty(pw)) continue;
+                    if (IsMissingOrFakeCred(uuid) || IsMissingOrFakeCred(pw)) continue;
                     var q = BuildQuery(new()
                     {
                         ["sni"] = sni,
@@ -357,7 +357,7 @@ public static class NodeParser
                 else if (type == "anytls")
                 {
                     var pw = YamlScalar(proxy, "password");
-                    if (string.IsNullOrEmpty(pw)) continue;
+                    if (IsMissingOrFakeCred(pw)) continue;
                     var q = BuildQuery(new()
                     {
                         ["sni"] = sni,
@@ -371,6 +371,9 @@ public static class NodeParser
         catch { }
         return list;
     }
+
+    private static bool IsMissingOrFakeCred(string? value) =>
+        string.IsNullOrWhiteSpace(value) || value.Trim().Equals("null", StringComparison.OrdinalIgnoreCase);
 
     private static string ToUrlSafeBase64(string value) =>
         Convert.ToBase64String(Encoding.UTF8.GetBytes(value)).Replace('+', '-').Replace('/', '_').TrimEnd('=');
@@ -441,14 +444,14 @@ public static class NodeParser
                     {
                         var method = JsonStr(ob, "method");
                         var pw = JsonStr(ob, "password");
-                        if (string.IsNullOrEmpty(method) || string.IsNullOrEmpty(pw)) continue;
+                        if (IsMissingOrFakeCred(method) || IsMissingOrFakeCred(pw)) continue;
                         var userinfo = ToUrlSafeBase64($"{method}:{pw}");
                         list.Add($"ss://{userinfo}@{hp}#{frag}");
                     }
                     else if (type == "trojan")
                     {
                         var pw = JsonStr(ob, "password");
-                        if (string.IsNullOrEmpty(pw)) continue;
+                        if (IsMissingOrFakeCred(pw)) continue;
                         var q = BuildQuery(new()
                         {
                             ["sni"] = sni, ["type"] = net, ["path"] = path, ["host"] = host,
@@ -459,7 +462,7 @@ public static class NodeParser
                     else if (type == "vless")
                     {
                         var uuid = JsonStr(ob, "uuid");
-                        if (string.IsNullOrEmpty(uuid)) continue;
+                        if (IsMissingOrFakeCred(uuid)) continue;
                         var flow = JsonStr(ob, "flow");
                         var sec = !string.IsNullOrEmpty(pbk) ? "reality" : (hasTls ? "tls" : "none");
                         var q = BuildQuery(new()
@@ -474,7 +477,7 @@ public static class NodeParser
                     else if (type == "vmess")
                     {
                         var uuid = JsonStr(ob, "uuid");
-                        if (string.IsNullOrEmpty(uuid)) continue;
+                        if (IsMissingOrFakeCred(uuid)) continue;
                         var aid = (JsonInt(ob, "alter_id") ?? 0).ToString();
                         var scy = JsonStr(ob, "security") ?? "auto";
                         var obj = new Dictionary<string, string>
@@ -490,7 +493,7 @@ public static class NodeParser
                     else if (type == "hysteria2")
                     {
                         var pw = JsonStr(ob, "password");
-                        if (string.IsNullOrEmpty(pw)) continue;
+                        if (IsMissingOrFakeCred(pw)) continue;
                         var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
                         list.Add($"hy2://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                     }
@@ -498,14 +501,14 @@ public static class NodeParser
                     {
                         var uuid = JsonStr(ob, "uuid");
                         var pw = JsonStr(ob, "password");
-                        if (string.IsNullOrEmpty(uuid) || string.IsNullOrEmpty(pw)) continue;
+                        if (IsMissingOrFakeCred(uuid) || IsMissingOrFakeCred(pw)) continue;
                         var q = BuildQuery(new() { ["sni"] = sni, ["allow_insecure"] = insecure ? "1" : null });
                         list.Add($"tuic://{Uri.EscapeDataString(uuid)}:{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                     }
                     else if (type == "anytls")
                     {
                         var pw = JsonStr(ob, "password");
-                        if (string.IsNullOrEmpty(pw)) continue;
+                        if (IsMissingOrFakeCred(pw)) continue;
                         var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
                         list.Add($"anytls://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                     }

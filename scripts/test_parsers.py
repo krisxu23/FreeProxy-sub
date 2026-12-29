@@ -2247,6 +2247,217 @@ def _phase21():
         FAIL.append(f"[PHASE21] {type(e).__name__}: {e}")
 
 
+def _phase22():
+    print()
+    print("=" * 70)
+    print("阶段22: IP/假凭据加固、坏节点索引精准剔除、CN 二段复测与 manifest.json")
+    print("=" * 70)
+    try:
+        import base64 as _b64_22
+        import contextlib as _ctx22
+        import ipaddress as _ip22
+        import json as _json22
+        import os as _os22
+        import tempfile as _tmp22
+        from unittest.mock import patch as _patch22
+
+        # 1) _is_public_ip: 显式拦截 198.18.0.0/15, 100.64.0.0/10, 多播 v4/v6
+        for _bad_ip in (
+            "198.18.0.1", "198.19.255.254", "100.64.0.1", "100.127.255.254",
+            "224.0.0.1", "239.255.255.250", "ff02::1", "::ffff:198.18.0.1",
+            "::ffff:224.0.0.1",
+        ):
+            assert mv._is_public_ip(_ip22.ip_address(_bad_ip)) is False, _bad_ip
+        for _ok_ip in ("1.1.1.1", "8.8.4.4", "2606:4700:4700::1111"):
+            assert mv._is_public_ip(_ip22.ip_address(_ok_ip)) is True, _ok_ip
+
+        # 2) airport/subscribe 两处公网 IP 校验同样拦截
+        _air_root = _os22.path.join(_os22.path.dirname(_os22.path.dirname(_os22.path.abspath(__file__))), "airport")
+        if _air_root not in sys.path:
+            sys.path.insert(0, _air_root)
+        from subscribe import urlvalidator as _uv22
+        from subscribe.crawl import helpers as _hlp22
+        for _bad_ip in ("198.18.0.1", "100.64.0.1", "224.0.0.1", "ff02::1"):
+            _obj = _ip22.ip_address(_bad_ip)
+            assert _uv22._is_public_ip_obj(_obj) is False, _bad_ip
+            assert _hlp22._is_public_ip(_obj) is False, _bad_ip
+
+        # 3) "null" 假凭据拦截 (URI + Clash YAML)
+        _null_vmess = "vmess://" + _b64_22.b64encode(_json22.dumps(
+            {"v": "2", "ps": "x", "add": "1.2.3.4", "port": "443", "id": "null", "net": "tcp"}
+        ).encode()).decode()
+        _null_ss_sip = "ss://" + _b64_22.urlsafe_b64encode(b"aes-256-gcm:null").decode() + "@1.2.3.4:8388#x"
+        _null_ss_leg = "ss://" + _b64_22.b64encode(b"null:pass@1.2.3.4:8388").decode() + "#x"
+        _null_ss_empty_pw = "ss://" + _b64_22.b64encode(b"aes-256-gcm:@1.2.3.4:8388").decode() + "#x"
+        for _bad_uri in (
+            "vless://null@1.2.3.4:443?encryption=none&security=tls#n",
+            "vless://%6e%75%6c%6c@1.2.3.4:443?encryption=none&security=tls#n",
+            _null_vmess,
+            "trojan://NULL@1.2.3.4:443?sni=a.com#n",
+            _null_ss_sip,
+            _null_ss_leg,
+            _null_ss_empty_pw,
+            "hy2://null@1.2.3.4:443?sni=a.com#n",
+            "tuic://null:pass@1.2.3.4:443?sni=a.com#n",
+            "tuic://11111111-1111-1111-1111-111111111111:null@1.2.3.4:443?sni=a.com#n",
+            "anytls://Null@1.2.3.4:443?sni=a.com#n",
+        ):
+            assert mv.parse_node_uri(_bad_uri) is None, f"should reject fake cred: {_bad_uri}"
+        _yaml_null = (
+            "proxies:\n"
+            "  - {name: b1, type: vless, server: 1.2.3.4, port: 443, uuid: 'null', tls: true}\n"
+            "  - {name: b2, type: ss, server: 1.2.3.4, port: 8388, cipher: aes-256-gcm, password: 'NULL'}\n"
+            "  - {name: b3, type: trojan, server: 1.2.3.4, port: 443, password: 'null'}\n"
+            "  - {name: b4, type: hysteria2, server: 1.2.3.4, port: 443, password: 'null'}\n"
+            "  - {name: b5, type: tuic, server: 1.2.3.4, port: 443, uuid: 'null', password: ok}\n"
+            "  - {name: b6, type: anytls, server: 1.2.3.4, port: 443, password: 'null'}\n"
+            "  - {name: ok, type: trojan, server: 1.2.3.4, port: 443, password: realpass}\n"
+        )
+        _y_uris = mv._clash_yaml_to_uris(_yaml_null)
+        assert len(_y_uris) == 1 and next(iter(_y_uris)).startswith("trojan://realpass@"), _y_uris
+
+        # 4) _parse_bad_proxy_indices + test_batch_nodes 精准剔除坏节点重试 (不触发二分回退)
+        _cfg_proxies22 = [
+            {"name": "relay-0"},
+            {"name": "node-0"},
+            {"name": "node-2"},
+        ]
+        assert mv._parse_bad_proxy_indices("invalid proxies[2]: bad", _cfg_proxies22, 3) == {2}
+        assert mv._parse_bad_proxy_indices("failed to parse proxy 1", _cfg_proxies22, 3) == {0}
+        assert mv._parse_bad_proxy_indices("bad relay proxy 0", _cfg_proxies22, 3) == set()
+        assert mv._parse_bad_proxy_indices("error in node-1 config", _cfg_proxies22, 3) == {1}
+        assert mv._parse_bad_proxy_indices("error in node-99 config", _cfg_proxies22, 3) == set()
+
+        _item_a = ("vless://b831381d-6324-4d53-ad4f-8cda48b30811@1.1.1.1:443?encryption=none#a",
+                   mv.parse_node_uri("vless://b831381d-6324-4d53-ad4f-8cda48b30811@1.1.1.1:443?encryption=none#a")[0],
+                   "1.1.1.1", 443, "vless")
+        _item_b = ("vless://b831381d-6324-4d53-ad4f-8cda48b30811@2.2.2.2:443?encryption=none#b",
+                   mv.parse_node_uri("vless://b831381d-6324-4d53-ad4f-8cda48b30811@2.2.2.2:443?encryption=none#b")[0],
+                   "2.2.2.2", 443, "vless")
+        _item_c = ("vless://b831381d-6324-4d53-ad4f-8cda48b30811@3.3.3.3:443?encryption=none#c",
+                   mv.parse_node_uri("vless://b831381d-6324-4d53-ad4f-8cda48b30811@3.3.3.3:443?encryption=none#c")[0],
+                   "3.3.3.3", 443, "vless")
+        _calls22 = []
+        class _Proc22:
+            def __init__(self, rc=None):
+                self.returncode = rc
+            def poll(self):
+                return self.returncode
+            def kill(self):
+                self.returncode = -9
+            def wait(self, timeout=None):
+                return self.returncode
+        def _fake_start22(exe, cfg_path, home_dir):
+            _calls22.append(1)
+            if len(_calls22) == 1:
+                with open(_os22.path.join(home_dir, "concord.err"), "w", encoding="utf-8") as ef:
+                    ef.write("config error at proxy 1 (node-1)\n")
+                return _Proc22(rc=1)
+            return _Proc22(rc=None)
+        def _fake_ready22(proc, ports, timeout=6.0):
+            return [] if proc.poll() is not None else list(ports)
+        def _fake_probe22(it, port, fast_liveness=False):
+            return {"raw": it[0], "alive": True, "is_stalled": False, "mitm_risk": False, "latency_ms": 50}
+        _prev_bisect22 = mv.FUNNEL_STATS.get("batch_bisect_fallbacks", 0)
+        _prev_pruned22 = mv.FUNNEL_STATS.get("concord_bad_proxy_pruned", 0)
+        _tested22 = set()
+        with _ctx22.ExitStack() as _st22:
+            _st22.enter_context(_patch22.object(mv, "_start_mihomo", side_effect=_fake_start22))
+            _st22.enter_context(_patch22.object(mv, "_wait_ready_ports", side_effect=_fake_ready22))
+            _st22.enter_context(_patch22.object(mv, "_probe_via_socks", side_effect=_fake_probe22))
+            _res22 = mv.test_batch_nodes([_item_a, _item_b, _item_c], tested_out=_tested22)
+        assert len(_calls22) == 2, _calls22
+        assert {r["raw"] for r in _res22} == {_item_a[0], _item_c[0]}, _res22
+        assert _item_b[0] in _tested22
+        assert mv.FUNNEL_STATS.get("batch_bisect_fallbacks", 0) == _prev_bisect22
+        assert mv.FUNNEL_STATS.get("concord_bad_proxy_pruned", 0) == _prev_pruned22 + 1
+
+        # 5) CN_LIVENESS_URLS 独立于 LIVENESS_URLS; probe_nodes_cn_delay mock; export_all 生成 cn-* 与 manifest.json
+        assert all(u.startswith("https://") for u in mv.LIVENESS_URLS)
+        assert len(mv.CN_LIVENESS_URLS) >= 2
+        with _tmp22.TemporaryDirectory() as _td22:
+            _out22 = _os22.path.join(_td22, "output")
+            _os22.makedirs(_out22, exist_ok=True)
+            _node_cn = {
+                "raw": _item_a[0], "outbound": _item_a[1], "server": "1.1.1.1", "port": 443,
+                "proto": "vless", "country": "JP", "net_type": "datacenter", "confidence": 80,
+                "fraud_score": 10, "latency_ms": 120, "speed_mbps": 50.0,
+            }
+            _node_non = {
+                "raw": _item_c[0], "outbound": _item_c[1], "server": "3.3.3.3", "port": 443,
+                "proto": "vless", "country": "US", "net_type": "datacenter", "confidence": 80,
+                "fraud_score": 10, "latency_ms": 100, "speed_mbps": 60.0,
+            }
+            _fake_exe22 = _os22.path.join(_td22, "concord")
+            with open(_fake_exe22, "wb") as _ef:
+                _ef.write(b"fake")
+            with _ctx22.ExitStack() as _st22b:
+                _st22b.enter_context(_patch22.object(mv, "OUTPUT_DIR", _out22))
+                _st22b.enter_context(_patch22.object(mv, "COUNTRY_DIR", _os22.path.join(_out22, "by-country")))
+                _st22b.enter_context(_patch22.object(mv, "RESIDENTIAL_COUNTRY_DIR", _os22.path.join(_out22, "residential-by-country")))
+                _st22b.enter_context(_patch22.object(mv, "AIRPORT_COUNTRY_DIR", _os22.path.join(_out22, "airport-by-country")))
+                _st22b.enter_context(_patch22.object(mv, "VPNGATE_STATE_PATH", _os22.path.join(_out22, "vpngate_state.json")))
+                _st22b.enter_context(_patch22.object(mv, "_mihomo_exe", return_value=_fake_exe22))
+                _st22b.enter_context(_patch22.object(mv, "_start_mihomo", return_value=_Proc22(rc=None)))
+                _st22b.enter_context(_patch22.object(mv, "_wait_ready_ports", side_effect=lambda p, ps, timeout=6.0: list(ps)))
+                _st22b.enter_context(_patch22.object(mv, "_probe_cn_delay_via_socks", side_effect=[88, None]))
+                _cn_ok = mv.probe_nodes_cn_delay([_node_cn, _node_non])
+                assert len(_cn_ok) == 1 and _node_cn.get("cn_ms") == 88 and "cn_ms" not in _node_non
+                assert mv.probe_nodes_cn_delay([_node_cn], deadline_ts=0.0) == []
+                _tot22, _res22c, _air22 = mv.export_all([_node_cn, _node_non], [], [_node_cn, _node_non])
+                assert _tot22 == 2
+                for _fn22 in ("cn-v2ray.txt", "cn-clash.yaml", "cn-concord.yaml", "manifest.json"):
+                    assert _os22.path.isfile(_os22.path.join(_out22, _fn22)), _fn22
+                with open(_os22.path.join(_out22, "manifest.json"), encoding="utf-8") as _mf22:
+                    _mobj22 = _json22.load(_mf22)
+                assert _mobj22["counts"]["total"] == 2 and _mobj22["counts"]["cn"] == 1
+                assert _mobj22["protocols"]["vless"] == 2
+                assert sum(_mobj22["protocols"].values()) == _mobj22["counts"]["total"]
+                assert "cn-v2ray.txt" in _mobj22["files"] and "residential-clash.yaml" not in _mobj22["files"]
+                _verrs22 = mv.verify_output_artifacts(_out22)
+                assert _verrs22 == [], _verrs22
+                # 无 cn_ms 节点时清理旧 cn-* 文件并从 manifest.files 移除
+                _node_cn.pop("cn_ms", None)
+                mv.export_all([_node_cn, _node_non], [], [_node_cn, _node_non])
+                for _fn22 in ("cn-v2ray.txt", "cn-clash.yaml", "cn-concord.yaml"):
+                    assert not _os22.path.exists(_os22.path.join(_out22, _fn22)), _fn22
+                with open(_os22.path.join(_out22, "manifest.json"), encoding="utf-8") as _mf22b:
+                    _mobj22b = _json22.load(_mf22b)
+                assert "cn-v2ray.txt" not in _mobj22b["files"]
+                assert mv.verify_output_artifacts(_out22) == []
+
+        # 6) probe_nodes_cn_delay 清除超限节点旧 cn_ms + 坏节点索引精准剔除重试
+        with _tmp22.TemporaryDirectory() as _td22c:
+            _fake_exe22c = _os22.path.join(_td22c, "concord")
+            with open(_fake_exe22c, "wb") as _ef22c:
+                _ef22c.write(b"fake")
+            _cn_n1 = {"outbound": _item_a[1], "latency_ms": 50, "cn_ms": 999}
+            _cn_n2 = {"outbound": _item_b[1], "latency_ms": 60, "cn_ms": 888}
+            _cn_n3 = {"outbound": _item_c[1], "latency_ms": 70, "cn_ms": 777}
+            _cn_starts = []
+            def _fake_cn_start(exe, cfg_path, home_dir):
+                _cn_starts.append(1)
+                if len(_cn_starts) == 1:
+                    with open(_os22.path.join(home_dir, "concord.err"), "w", encoding="utf-8") as _efw:
+                        _efw.write("invalid proxy 0 (node-0)\n")
+                    return _Proc22(rc=1)
+                return _Proc22(rc=None)
+            with _ctx22.ExitStack() as _st22c:
+                _st22c.enter_context(_patch22.object(mv, "CN_RETEST_MAX_NODES", 2))
+                _st22c.enter_context(_patch22.object(mv, "_mihomo_exe", return_value=_fake_exe22c))
+                _st22c.enter_context(_patch22.object(mv, "_start_mihomo", side_effect=_fake_cn_start))
+                _st22c.enter_context(_patch22.object(mv, "_wait_ready_ports", side_effect=_fake_ready22))
+                _st22c.enter_context(_patch22.object(mv, "_probe_cn_delay_via_socks", return_value=45))
+                _cn_res2 = mv.probe_nodes_cn_delay([_cn_n1, _cn_n2, _cn_n3])
+            assert len(_cn_starts) == 2
+            assert "cn_ms" not in _cn_n1 and _cn_n2.get("cn_ms") == 45 and "cn_ms" not in _cn_n3
+            assert _cn_res2 == [_cn_n2]
+
+        print("  ✅ 阶段22 全部断言通过 (IP/假凭据/坏节点剔除/CN二段复测/manifest.json)")
+    except Exception as e:
+        FAIL.append(f"[PHASE22] {type(e).__name__}: {e}")
+
+
 def run_test():
     print("=" * 70)
     print(f"阶段1: 协议解析器单元测试 ({len(SAMPLES)} 个样本)")
@@ -3674,7 +3885,7 @@ def run_test():
         assert mv._safe_int_field("inf") == 0 and mv._safe_int_field("1e309") == 0
         assert _vm15({"add": "a.com", "port": "inf", "id": "u"}) is None
         assert _vm15({"add": None, "port": 443, "id": "u"}) is None
-        assert _vm15({"add": "a.com", "port": 443, "id": None})["uuid"] == ""
+        assert _vm15({"add": "a.com", "port": 443, "id": None}) is None
         _vm_sni15 = _vm15({"add": "a.com", "port": 443, "id": "u", "tls": "tls", "sni": " ", "verify_cert": None})
         assert _vm_sni15["tls"]["server_name"] == "a.com" and _vm_sni15["tls"]["insecure"] is False
 
@@ -4522,6 +4733,7 @@ def run_test():
     _phase19()
     _phase20()
     _phase21()
+    _phase22()
 
     print()
     print("=" * 70)

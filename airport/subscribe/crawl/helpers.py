@@ -357,9 +357,21 @@ def remark(source: dict[str, object], defeat: int = 0, discovered: bool = True) 
         source["origin"] = Origin.TEMPORARY.name
 
 
+_BENCHMARK_NET_V4 = ipaddress.ip_network("198.18.0.0/15")
+_CGNAT_NET_V4 = ipaddress.ip_network("100.64.0.0/10")
+_MULTICAST_NET_V4 = ipaddress.ip_network("224.0.0.0/4")
+_MULTICAST_NET_V6 = ipaddress.ip_network("ff00::/8")
+
+
 def _is_public_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
         ip = ip.ipv4_mapped
+    if isinstance(ip, ipaddress.IPv4Address) and (
+        ip in _BENCHMARK_NET_V4 or ip in _CGNAT_NET_V4 or ip in _MULTICAST_NET_V4
+    ):
+        return False
+    if isinstance(ip, ipaddress.IPv6Address) and ip in _MULTICAST_NET_V6:
+        return False
     return not (
         ip.is_private
         or ip.is_loopback
