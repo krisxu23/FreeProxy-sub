@@ -72,38 +72,62 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡207.9M R69
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡223.9M
+  server: 136.176.200.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡163.0M R69
   server: 149.88.103.207
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇯🇵 日本 (Japan) 02 ⚡119.9M
-  server: japan.447503467.xyz
-  port: 20000
+- name: 🇯🇵 日本 (Japan) 03 (机场) ⚡157.9M
+  server: 136.176.200.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇯🇵 日本 (Japan) 04 (机场) ⚡154.5M
+  server: 136.176.200.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 05 ⚡119.3M R64
+  server: 8.216.7.248
+  port: 5555
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: '123456'
+- name: 🇯🇵 日本 (Japan) 06 ⚡118.1M R44
+  server: 8.211.150.75
+  port: 56697
   udp: true
   type: vless
-  uuid: 094fc5a0-dfbd-4327-917e-3d0b50efb662
+  uuid: 1c6a4944-f1a2-4a16-93c8-1a92f9d18d44
+  flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: IzT_axTKdLtbaqO-iOImSqw2y0TWb_fC-WaDCyzSVG8
-    short-id: 37a9409c
-  servername: www.intel.com
+    public-key: jsr16BEVIstMHJsqLmXCXQt7dyf8o30Q9UaV2WbH3m8
+  servername: aws.amazon.com
   client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 03 ⚡119.8M
-  server: 129.225.187.42
-  port: 20000
-  udp: true
-  type: vless
-  uuid: 094fc5a0-dfbd-4327-917e-3d0b50efb662
-  tls: true
-  reality-opts:
-    public-key: IzT_axTKdLtbaqO-iOImSqw2y0TWb_fC-WaDCyzSVG8
-    short-id: 37a9409c
-  servername: www.intel.com
-  client-fingerprint: firefox
-- name: 🇯🇵 日本 (Japan) 04 (机场) ⚡57.0M R56
+- name: 🇯🇵 日本 (Japan) 07 (机场) ⚡53.3M R56
   server: 96.62.214.20
   port: 443
   udp: true
@@ -170,10 +194,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡207.9M R69
-  - 🇯🇵 日本 (Japan) 02 ⚡119.9M
-  - 🇯🇵 日本 (Japan) 03 ⚡119.8M
-  - 🇯🇵 日本 (Japan) 04 (机场) ⚡57.0M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡223.9M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡163.0M R69
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡157.9M
+  - 🇯🇵 日本 (Japan) 04 (机场) ⚡154.5M
+  - 🇯🇵 日本 (Japan) 05 ⚡119.3M R64
+  - 🇯🇵 日本 (Japan) 06 ⚡118.1M R44
+  - 🇯🇵 日本 (Japan) 07 (机场) ⚡53.3M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -273,10 +300,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡207.9M R69
-  - 🇯🇵 日本 (Japan) 02 ⚡119.9M
-  - 🇯🇵 日本 (Japan) 03 ⚡119.8M
-  - 🇯🇵 日本 (Japan) 04 (机场) ⚡57.0M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡223.9M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡163.0M R69
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡157.9M
+  - 🇯🇵 日本 (Japan) 04 (机场) ⚡154.5M
+  - 🇯🇵 日本 (Japan) 05 ⚡119.3M R64
+  - 🇯🇵 日本 (Japan) 06 ⚡118.1M R44
+  - 🇯🇵 日本 (Japan) 07 (机场) ⚡53.3M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -290,10 +320,13 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡207.9M R69
-  - 🇯🇵 日本 (Japan) 02 ⚡119.9M
-  - 🇯🇵 日本 (Japan) 03 ⚡119.8M
-  - 🇯🇵 日本 (Japan) 04 (机场) ⚡57.0M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡223.9M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡163.0M R69
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡157.9M
+  - 🇯🇵 日本 (Japan) 04 (机场) ⚡154.5M
+  - 🇯🇵 日本 (Japan) 05 ⚡119.3M R64
+  - 🇯🇵 日本 (Japan) 06 ⚡118.1M R44
+  - 🇯🇵 日本 (Japan) 07 (机场) ⚡53.3M R56
 rule-providers:
   private:
     type: http

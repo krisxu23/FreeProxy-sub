@@ -72,7 +72,28 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini·机场) ⚡2.5M
+- name: 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡15.4M
+  server: ercefigyhlynzpzaax.ffssslsonline.buzz
+  port: 443
+  udp: true
+  type: vless
+  uuid: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: zgkTzXOw0NXuaQVKrsWDyMf63cnJ8vuXSctDRDWIYxg
+    short-id: 586d97f1697041
+  servername: fastcdn.hoyoverse.com
+  client-fingerprint: ios
+- name: 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡3.4M
+  server: h1.woyaosongwaimai.top
+  port: 55006
+  udp: true
+  type: anytls
+  password: 9a172c5c-65b1-42a6-9d76-8e7f50e603df
+  sni: tw3.jueduibupao.top
+  skip-cert-verify: false
+- name: 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT) ⚡1.6M
   server: zhilegelian444.bpca2026.top
   port: 443
   udp: true
@@ -83,9 +104,20 @@ proxies:
   network: ws
   ws-opts:
     path: /images
-    headers:
-      Host: zhilegelian444.bpca2026.top
-- name: 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡14.8M ⚠TLS
+- name: 🇹🇼 中国台湾 (Taiwan) 04 (家宽·原生·GPT)
+  server: ymgfsfdjccggffxmmx.ffssslsonline.buzz
+  port: 48229
+  udp: true
+  type: vless
+  uuid: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: KF3Qhj-dZJKIZ4a1QbuKsnnsS3VCaaT0HioRWbZRv00
+    short-id: 4b93c666f0b3
+  servername: fastcdn.hoyoverse.com
+  client-fingerprint: ios
+- name: 🇹🇼 中国台湾 (Taiwan) 05 (家宽·原生·GPT+Gemini) ⚡33.8M ⚠TLS
   server: iikk.j7qe.47mb.a.rros.cc
   port: 9444
   udp: true
@@ -93,19 +125,7 @@ proxies:
   password: V9uirQlKS-ZRd4jw9MbQI9HsMQbyeMo4VHWtfXIj6sk
   sni: iikk.j7qe.47mb.a.rros.cc
   skip-cert-verify: true
-- name: 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT+Gemini) ⚡4.1M ⚠TLS
-  server: zhilegelian444.bpca2026.top
-  port: 443
-  udp: true
-  type: trojan
-  password: 9efd3f19-c7cb-4fa9-8d66-0598043597dc
-  sni: zhilegelian444.bpca2026.top
-  skip-cert-verify: true
-  network: ws
-  ws-opts:
-    path: '%2Fimages'
-    headers:
-      Host: zhilegelian444.bpca2026.top
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -163,9 +183,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini·机场) ⚡2.5M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡14.8M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT+Gemini) ⚡4.1M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡15.4M
+  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡3.4M
+  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT) ⚡1.6M
+  - 🇹🇼 中国台湾 (Taiwan) 04 (家宽·原生·GPT)
+  - 🇹🇼 中国台湾 (Taiwan) 05 (家宽·原生·GPT+Gemini) ⚡33.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,9 +290,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
   - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini·机场) ⚡2.5M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡14.8M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT+Gemini) ⚡4.1M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡15.4M
+  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡3.4M
+  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT) ⚡1.6M
+  - 🇹🇼 中国台湾 (Taiwan) 04 (家宽·原生·GPT)
+  - 🇹🇼 中国台湾 (Taiwan) 05 (家宽·原生·GPT+Gemini) ⚡33.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,9 +308,11 @@ proxy-groups:
   hidden: true
   name: 台湾-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini·机场) ⚡2.5M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡14.8M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT+Gemini) ⚡4.1M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡15.4M
+  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡3.4M
+  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT) ⚡1.6M
+  - 🇹🇼 中国台湾 (Taiwan) 04 (家宽·原生·GPT)
+  - 🇹🇼 中国台湾 (Taiwan) 05 (家宽·原生·GPT+Gemini) ⚡33.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -296,9 +322,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini·机场) ⚡2.5M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡14.8M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT+Gemini) ⚡4.1M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡15.4M
+  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡3.4M
+  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT) ⚡1.6M
+  - 🇹🇼 中国台湾 (Taiwan) 04 (家宽·原生·GPT)
+  - 🇹🇼 中国台湾 (Taiwan) 05 (家宽·原生·GPT+Gemini) ⚡33.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -312,9 +340,11 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini·机场) ⚡2.5M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡14.8M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT+Gemini) ⚡4.1M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡15.4M
+  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡3.4M
+  - 🇹🇼 中国台湾 (Taiwan) 03 (家宽·原生·GPT) ⚡1.6M
+  - 🇹🇼 中国台湾 (Taiwan) 04 (家宽·原生·GPT)
+  - 🇹🇼 中国台湾 (Taiwan) 05 (家宽·原生·GPT+Gemini) ⚡33.8M ⚠TLS
 rule-providers:
   private:
     type: http
