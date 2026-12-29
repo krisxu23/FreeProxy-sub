@@ -89,9 +89,17 @@ def extract_subscribes(
         return result
 
     push_to = list(push_to or [])
-    task = task or TaskParams(push_to=push_to)
-    if task.push_to is None:
-        task.push_to = push_to
+    if task is None:
+        task = TaskParams(push_to=push_to)
+    elif task.push_to is None:
+        task = TaskParams(
+            push_to=push_to,
+            rename=task.rename,
+            exclude=task.exclude,
+            include=task.include,
+            check=task.check,
+            special_protocols=task.special_protocols,
+        )
 
     uris: list[str] = []
     try:
@@ -194,7 +202,7 @@ def extract_subscribes(
             except Exception as e:
                 logger.error(f"[ExtractError] failed to extract single proxy: {e}")
 
-        result.nodes = NodeInput(subscribe=seen, uris=list(dict.fromkeys(uris)))
+        result.nodes = NodeInput(subscribe=list(seen), uris=list(dict.fromkeys(uris)))
         return result
     except Exception as e:
         logger.error(f"[ExtractError] extract subscribe error: {e}")

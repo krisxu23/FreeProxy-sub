@@ -52,7 +52,7 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
     return () => {
       alive = false
     }
-  }, [poolTab, section, globalSubKey, reloadTick])
+  }, [poolTab, section, globalSubKey, reloadTick, data?.updatedAt])
 
   const filteredPool = useMemo(() => {
     const q = query.trim().toLowerCase()

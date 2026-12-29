@@ -50,8 +50,10 @@ class OutboundVerifier(ABC):
 
         if not check_common_optional(item):
             return False
-        if ctx.is_mihomo and not verify_fingerprint(item):
-            return False
+        if not verify_fingerprint(item):
+            if ctx.is_mihomo:
+                return False
+            item.pop("fingerprint", None)
         if not self.verify_fields(item, ctx):
             return False
         return finalize_auth(item, self.auth_field(item))

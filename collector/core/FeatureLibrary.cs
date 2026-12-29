@@ -62,10 +62,21 @@ public sealed class FeatureLibrary
     {
         lock (gate)
         {
-            _batchMode = false;
-            if (!_dirty) return;
-            AtomicFile.Write(LibPath, JsonSerializer.Serialize(_features, JsonOptions));
-            _dirty = false;
+            if (!_dirty)
+            {
+                _batchMode = false;
+                return;
+            }
+            try
+            {
+                AtomicFile.Write(LibPath, JsonSerializer.Serialize(_features, JsonOptions));
+                _dirty = false;
+                _batchMode = false;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"[features] 批量落盘失败（保留 dirty 以便后续重试）：{ex.GetType().Name}: {ex.Message}");
+            }
         }
     }
 
@@ -84,17 +95,28 @@ public sealed class FeatureLibrary
                     if (f.KnownSubPaths.Count > 1)
                         f.KnownSubPaths = f.KnownSubPaths.Distinct(StringComparer.Ordinal).ToList();
                 }
+                _loaded = true;
             }
-            catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 var backup = $"{LibPath}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-                try { File.Move(LibPath, backup, overwrite: true); }
-                catch (Exception moveEx) { Console.Error.WriteLine($"[features] 备份损坏文件失败：{moveEx.GetType().Name}: {moveEx.Message}"); }
+                try
+                {
+                    File.Move(LibPath, backup, overwrite: true);
+                    _loaded = true;
+                }
+                catch (Exception moveEx)
+                {
+                    Console.Error.WriteLine($"[features] 备份损坏文件失败：{moveEx.GetType().Name}: {moveEx.Message}");
+                }
                 Console.Error.WriteLine($"[features] 读取 features.json 失败，已重置：{ex.GetType().Name}: {ex.Message}");
                 _features = new();
             }
         }
-        _loaded = true;
+        else
+        {
+            _loaded = true;
+        }
     }
 
     private static RepoFeature Copy(RepoFeature feature) => new()

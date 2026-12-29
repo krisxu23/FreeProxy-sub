@@ -178,7 +178,7 @@ def check(
     proxy_name = ""
     try:
         proxy_name = urllib.parse.quote(proxy.get("name", ""), safe="")
-    except:
+    except Exception:
         logger.debug(f"encoding proxy name error, proxy: {proxy.get('name', '')}")
         return False
 
@@ -212,7 +212,7 @@ def check(
             )
             try:
                 data = json.loads(content)
-            except:
+            except Exception:
                 data = {}
 
             if data.get("delay", -1) <= 0 or data.get("delay", -1) > delay:

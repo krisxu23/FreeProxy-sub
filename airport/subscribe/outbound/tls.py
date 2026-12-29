@@ -34,19 +34,19 @@ def verify_reality_opts(item: dict[str, object], required: bool = False) -> bool
     reality_opts = item.get("reality-opts", {})
     if reality_opts is None or reality_opts == {}:
         item.pop("reality-opts", None)
-        return True
+        return not required
     if type(reality_opts) != dict:
         return False
     if "public-key" not in reality_opts or reality_opts.get("public-key") in ("", None):
         item.pop("reality-opts", None)
-        return True
+        return not required
     if type(reality_opts["public-key"]) != str:
         return False
 
     content = utils.trim(reality_opts["public-key"])
     if not content:
         item.pop("reality-opts", None)
-        return True
+        return not required
     if not verify_reality_public_key(content):
         return False
     reality_opts["public-key"] = content

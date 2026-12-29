@@ -155,12 +155,19 @@ def _valid_private_key(value: object) -> bool:
     if not isinstance(value, str) or not value.strip():
         return False
     text = value.strip()
-    if "PRIVATE KEY" in text:
+    if text.startswith("-----BEGIN "):
         return _valid_pem_private_key(text)
-    if not _is_safe_relative_path(text) or not os.path.isfile(text):
+    if not _is_safe_relative_path(text):
+        return False
+    base_dir = os.path.realpath(os.getcwd())
+    try:
+        full_path = os.path.realpath(os.path.join(base_dir, text))
+        if os.path.commonpath([base_dir, full_path]) != base_dir or not os.path.isfile(full_path):
+            return False
+    except (OSError, ValueError):
         return False
     try:
-        with open(text, "r", encoding="utf8", errors="ignore") as f:
+        with open(full_path, "r", encoding="utf8", errors="ignore") as f:
             content = f.read(8192)
     except OSError:
         return False

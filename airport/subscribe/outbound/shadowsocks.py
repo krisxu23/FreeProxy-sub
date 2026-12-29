@@ -130,6 +130,8 @@ def _verify_plugin_common(opts: dict[str, object]) -> bool:
             if not isinstance(value, str) or not value.strip():
                 return False
             opts[key] = value.strip()
+    if "fingerprint" in opts and not verify_fingerprint(opts):
+        return False
     if "headers" in opts:
         headers = opts.get("headers")
         if type(headers) != dict:

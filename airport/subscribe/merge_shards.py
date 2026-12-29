@@ -275,8 +275,11 @@ def check_sub_health(url: str) -> tuple[bool, str]:
             ui = (resp.headers.get("subscription-userinfo") or "").strip()
             if ui:
                 kv = {}
-                for m in re.finditer(r"([a-zA-Z_]+)\s*=\s*(\d+)", ui):
-                    kv[m.group(1).lower()] = int(m.group(2))
+                for m in re.finditer(r"([a-zA-Z_]+)\s*=\s*(-?\d+)", ui):
+                    val = int(m.group(2))
+                    if val < 0:
+                        continue
+                    kv[m.group(1).lower()] = val
                 expire = kv.get("expire", 0)
                 if expire > 0 and expire < int(time.time()):
                     return False, "expired"
@@ -290,7 +293,7 @@ def check_sub_health(url: str) -> tuple[bool, str]:
             )
             if decode_status == "too_large":
                 return True, "transient_decode_too_large"
-            if decode_status != "ok":
+            if decode_status not in ("ok", "partial"):
                 return True, "transient_decode_error"
             stripped = (text or "").lstrip("\ufeff").strip()
             if not stripped:

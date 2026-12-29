@@ -145,14 +145,15 @@ public static class NodeParser
                 if (clean.Length > 12 && IsPlausibleNodeLine(clean)) result.Add(clean);
             }
         }
-        if (result.Count > 0) return result;
-
-        // 3) 尝试 Clash YAML proxies -> URI
+        // 3) 尝试 Clash YAML proxies -> URI（混合正文不因少量内嵌 URI 短路丢失结构化节点）
         var clashNodes = ExtractClashUris(text);
-        if (clashNodes.Count > 0) return clashNodes;
+        if (clashNodes.Count > 0) result.AddRange(clashNodes);
 
         // 4) 尝试 sing-box JSON outbounds -> URI
-        return ExtractSingboxUris(text);
+        var singboxNodes = ExtractSingboxUris(text);
+        if (singboxNodes.Count > 0) result.AddRange(singboxNodes);
+
+        return result.Count > 1 ? result.Distinct(StringComparer.Ordinal).ToList() : result;
     }
 
     private static string FormatHostPort(string server, int port) =>
@@ -566,7 +567,7 @@ public static class NodeParser
             {
                 val = val.ToLowerInvariant();
             }
-            if (val.Length > 0) pairs.Add($"{key}={val}");
+            pairs.Add($"{key}={Uri.EscapeDataString(val)}");
         }
         pairs.Sort(StringComparer.Ordinal);
         return string.Join("&", pairs);

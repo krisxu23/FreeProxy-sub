@@ -81,6 +81,8 @@ public static partial class SubscriptionFinder
         if (existing != null)
         {
             feature.AnalysisCount = existing.AnalysisCount + 1;
+            feature.Category = existing.Category;
+            feature.IsReliable = existing.IsReliable;
             feature.KnownSubPaths = existing.KnownSubPaths.ToList();
         }
 
@@ -131,6 +133,7 @@ public static partial class SubscriptionFinder
                     link.NodeCount = NodeParser.CountNodes(content);
                     link.IsValid = link.NodeCount > 0;
                     link.IsAnalyzed = true;
+                    if (link.NodeCount > 0) CacheContent(contentCache, link.Url, content);
                 }
                 else
                 {
@@ -273,9 +276,11 @@ public static partial class SubscriptionFinder
             var inlineCount = NodeParser.SplitNodeLines(readme).Count;
             if (inlineCount > 0)
             {
+                var readmeUrl = BuildUrl(fullName, "README.md", branch);
+                CacheContent(contentCache, readmeUrl, readme);
                 links.Add(new SubscriptionLink
                 {
-                    Name = "README.md", Url = BuildUrl(fullName, "README.md", branch),
+                    Name = "README.md", Url = readmeUrl,
                     Type = "Base64", NodeCount = inlineCount, IsValid = true, IsAnalyzed = true
                 });
                 Log($"│  [L5] README.md 内嵌 {inlineCount} 个节点");

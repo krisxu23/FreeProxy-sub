@@ -93,7 +93,7 @@ public sealed class CollectorStateStore
                 };
                 return;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is JsonException or InvalidDataException)
             {
                 var backup = $"{path}.corrupt-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid():N}";
                 try { File.Move(path, backup, overwrite: true); }
@@ -136,7 +136,8 @@ public sealed class CollectorStateStore
                 if (merge && current is not null)
                 {
                     var snapshotRepos = (snapshot.Repositories ?? []).Where(r => r is not null).ToArray();
-                    var replacements = snapshotRepos.ToDictionary(r => r.FullName ?? "", StringComparer.OrdinalIgnoreCase);
+                    var replacements = new Dictionary<string, RepoInfo>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var r in snapshotRepos) replacements.TryAdd(r.FullName ?? "", r);
                     var currentRepos = (current.Repositories ?? []).Where(r => r is not null).ToArray();
                     var untouched = currentRepos.Where(r => !replacements.ContainsKey(r.FullName ?? "")).ToArray();
                     var replacedUrls = currentRepos

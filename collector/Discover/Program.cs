@@ -310,11 +310,18 @@ internal static class Program
             }
         }
 
-        await RunSearchPageAsync(queries, 1);
-        if (!rateLimited && found.Count < repoCount)
-            await RunSearchPageAsync(queries.Take(28), 2);
-        if (!rateLimited && found.Count < repoCount)
-            await RunSearchPageAsync(queries.Take(14), 3);
+        try
+        {
+            await RunSearchPageAsync(queries, 1);
+            if (!rateLimited && found.Count < repoCount)
+                await RunSearchPageAsync(queries.Take(28), 2);
+            if (!rateLimited && found.Count < repoCount)
+                await RunSearchPageAsync(queries.Take(14), 3);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested && found.Count > 0)
+        {
+            Log($"搜索阶段达到预算，使用已命中的 {found.Count} 个候选仓库提前进入分析。");
+        }
 
         if (found.Count == 0)
             throw new InvalidDataException(exclusions.Count > 0
@@ -342,40 +349,47 @@ internal static class Program
         using var limit = new SemaphoreSlim(concurrency, concurrency);
         var failed = 0;
         var completed = 0;
-        var results = await Task.WhenAll(candidates.Select(async original =>
+        var partialRepos = new ConcurrentBag<RepoInfo>();
+        try
         {
-            await limit.WaitAsync(ct);
-            try
+            await Task.WhenAll(candidates.Select(async original =>
             {
-                var repo = JsonSerializer.Deserialize<RepoInfo>(
-                    JsonSerializer.Serialize(original, CollectorStateStore.JsonOptions), CollectorStateStore.JsonOptions)!;
-                var outcome = await DiscoveryEngine.AnalyzeAsync(github, repo, ct, Log, features, contentCache);
-                if (!(outcome.CommitsSucceeded && outcome.SubscriptionsSucceeded)) Interlocked.Increment(ref failed);
-                repo.Links = repo.Links
-                    .Where(l => l.IsAnalyzed && l.IsValid && l.NodeCount > 0 && GitHubService.IsAllowedSubscription(l.Url))
-                    .DistinctBy(l => l.Url, StringComparer.Ordinal)
-                    .ToList();
-                repo.TotalNodes = GitHubAnalyzer.BestNodeCount(repo);
-                var done = Interlocked.Increment(ref completed);
-                if (done % 25 == 0 || done == candidates.Length)
-                    Log($"分析进度 {done}/{candidates.Length}");
-                analyzed(repo.FullName);
-                return repo.Links.Count > 0 ? repo : null;
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch (Exception ex)
-            {
-                Interlocked.Increment(ref failed);
-                var done = Interlocked.Increment(ref completed);
-                var topFrame = ex.StackTrace?.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim();
-                Log($"│  ✗ 单仓库隔离跳过 {original.FullName} ({ex.GetType().Name}: {ex.Message})" + (string.IsNullOrEmpty(topFrame) ? "" : $" @ {topFrame}"));
-                if (done % 25 == 0 || done == candidates.Length)
-                    Log($"分析进度 {done}/{candidates.Length}");
-                return null;
-            }
-            finally { limit.Release(); }
-        }));
-        return (results.OfType<RepoInfo>().OrderByDescending(r => r.Score).ToArray(), failed);
+                await limit.WaitAsync(ct);
+                try
+                {
+                    var repo = JsonSerializer.Deserialize<RepoInfo>(
+                        JsonSerializer.Serialize(original, CollectorStateStore.JsonOptions), CollectorStateStore.JsonOptions)!;
+                    var outcome = await DiscoveryEngine.AnalyzeAsync(github, repo, ct, Log, features, contentCache);
+                    if (!(outcome.CommitsSucceeded && outcome.SubscriptionsSucceeded)) Interlocked.Increment(ref failed);
+                    repo.Links = repo.Links
+                        .Where(l => l.IsAnalyzed && l.IsValid && l.NodeCount > 0 && GitHubService.IsAllowedSubscription(l.Url))
+                        .DistinctBy(l => l.Url, StringComparer.Ordinal)
+                        .ToList();
+                    repo.TotalNodes = GitHubAnalyzer.BestNodeCount(repo);
+                    var done = Interlocked.Increment(ref completed);
+                    if (done % 25 == 0 || done == candidates.Length)
+                        Log($"分析进度 {done}/{candidates.Length}");
+                    analyzed(repo.FullName);
+                    if (repo.Links.Count > 0) partialRepos.Add(repo);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (Exception ex)
+                {
+                    Interlocked.Increment(ref failed);
+                    var done = Interlocked.Increment(ref completed);
+                    var topFrame = ex.StackTrace?.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim();
+                    Log($"│  ✗ 单仓库隔离跳过 {original.FullName} ({ex.GetType().Name}: {ex.Message})" + (string.IsNullOrEmpty(topFrame) ? "" : $" @ {topFrame}"));
+                    if (done % 25 == 0 || done == candidates.Length)
+                        Log($"分析进度 {done}/{candidates.Length}");
+                }
+                finally { limit.Release(); }
+            }));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            Log($"分析阶段达到预算，保留已完成的 {partialRepos.Count} 个有效仓库继续导出。");
+        }
+        return (partialRepos.OrderByDescending(r => r.Score).ToArray(), failed);
     }
 
     private static readonly Regex MetaSubUrlRegex = new(
@@ -494,15 +508,40 @@ internal static class Program
         return result;
     }
 
+    private const long MaxDecompressBytes = 512L * 1024 * 1024;
+    private const int MaxSourceCacheEntries = 200_000;
+    private const int MaxSeenKeysCount = 5_000_000;
+
+    private static byte[]? ReadGzipBounded(string path, long maxBytes)
+    {
+        using var fs = File.OpenRead(path);
+        using var gz = new GZipStream(fs, CompressionMode.Decompress);
+        using var ms = new MemoryStream();
+        var buffer = new byte[81920];
+        long total = 0;
+        int n;
+        while ((n = gz.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            total += n;
+            if (total > maxBytes)
+            {
+                Log($"gzip 解压超过上限 {maxBytes / (1024 * 1024)} MiB，放弃加载：{Path.GetFileName(path)}");
+                return null;
+            }
+            ms.Write(buffer, 0, n);
+        }
+        return ms.ToArray();
+    }
+
     private static SourceRegistry LoadRegistry(string registryGzPath, string legacyHealthPath)
     {
         try
         {
             if (File.Exists(registryGzPath))
             {
-                using var fs = File.OpenRead(registryGzPath);
-                using var gz = new GZipStream(fs, CompressionMode.Decompress);
-                var loaded = JsonSerializer.Deserialize<SourceRegistry>(gz);
+                var bytes = ReadGzipBounded(registryGzPath, 128L * 1024 * 1024);
+                if (bytes is null) return new SourceRegistry();
+                var loaded = JsonSerializer.Deserialize<SourceRegistry>(bytes);
                 if (loaded is not null)
                 {
                     loaded.Subscriptions = NormalizeSubscriptions(loaded.Subscriptions);
@@ -570,9 +609,10 @@ internal static class Program
         if (!File.Exists(path)) return dict;
         try
         {
-            using var fs = File.OpenRead(path);
-            using var gz = new GZipStream(fs, CompressionMode.Decompress);
-            using var br = new BinaryReader(gz, Encoding.UTF8);
+            var bytes = ReadGzipBounded(path, MaxDecompressBytes);
+            if (bytes is null) return dict;
+            using var ms = new MemoryStream(bytes, writable: false);
+            using var br = new BinaryReader(ms, Encoding.UTF8);
             var magic = br.ReadBytes(4);
             if (magic.Length != 4 || !magic.AsSpan().SequenceEqual(CacheMagic)) return dict;
             var version = br.ReadInt32();
@@ -583,6 +623,7 @@ internal static class Program
             for (var s = 0; s < strCount; s++) stringTable[s] = br.ReadString();
 
             var count = br.ReadInt32();
+            if (count < 0 || count > MaxSourceCacheEntries) return new(StringComparer.Ordinal);
             for (var i = 0; i < count; i++)
             {
                 var url = br.ReadString();
@@ -660,7 +701,7 @@ internal static class Program
             using var fs = File.OpenRead(path);
             using var gz = new GZipStream(fs, CompressionMode.Decompress);
             Span<byte> buf = stackalloc byte[16];
-            while (true)
+            while (set.Count < MaxSeenKeysCount)
             {
                 var read = gz.ReadAtLeast(buf, 16, throwOnEndOfStream: false);
                 if (read < 16) break;
@@ -1209,6 +1250,11 @@ internal static class Program
             .OrderByDescending(g => g.Count())
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
 
+        // H2/H3 修复：先落盘 source_cache，再落盘 registry（防止 ETag 超前于缓存导致 304 自锁），
+        // 然后再并行替换 6 路输出与 seen_keys（失败时缓存与索引不会超前于已发布的错误状态）。
+        SaveSourceCache(sourceCacheGzPath, nextSourceCache);
+        SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
+
         var allNodesTask = WriteGzipLinesAsync(Path.Combine(outputDir, "all-nodes.txt.gz"), ordered.Select(e => e.Uri));
         var cleanTask = WriteGzipLinesAsync(Path.Combine(outputDir, "clean-high-signal.txt.gz"), cleanList);
         var deltaTask = WriteGzipLinesAsync(Path.Combine(outputDir, "delta-added.txt.gz"), deltaList);
@@ -1222,9 +1268,6 @@ internal static class Program
         var tgFreshBytes = await tgFreshTask;
         var compatBytes = await compatTask;
         var hotBytes = await hotTask;
-
-        SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
-        SaveSourceCache(sourceCacheGzPath, nextSourceCache);
 
         var topSources = sourceYield.Values
             .OrderByDescending(s => s.UniqueNew)

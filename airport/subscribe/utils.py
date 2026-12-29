@@ -3,6 +3,7 @@
 # @Author  : wzdnzd
 # @Time    : 2022-07-15
 
+import copy
 import functools
 import gzip
 import http.client
@@ -246,9 +247,19 @@ def _build_safe_opener(
         _SafeRedirectHandler(allow_local_controller=allow_local_controller),
     ]
     if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
-        handlers.append(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
-        handlers.append(urllib.request.HTTPHandler())
-        handlers.append(urllib.request.HTTPSHandler(context=context or CTX))
+        # H6: 仅默认放行回环本地代理（开发机过墙）或显式授权的非回环代理；否则走 pinned 直连
+        _ph = (urllib.parse.urlparse(proxy).hostname or "").strip("[]").lower()
+        _is_loopback = _ph in ("127.0.0.1", "localhost", "::1")
+        if not allow_local_controller and not _is_loopback and os.environ.get("AIRPORT_ALLOW_PROXY_UNPINNED", "") != "1":
+            handlers.append(urllib.request.ProxyHandler({}))
+            handlers.append(_PinnedHTTPHandler(allow_local_controller=allow_local_controller))
+            handlers.append(
+                _PinnedHTTPSHandler(context=context or CTX, allow_local_controller=allow_local_controller)
+            )
+        else:
+            handlers.append(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
+            handlers.append(urllib.request.HTTPHandler())
+            handlers.append(urllib.request.HTTPSHandler(context=context or CTX))
     else:
         handlers.append(urllib.request.ProxyHandler({}))
         handlers.append(_PinnedHTTPHandler(allow_local_controller=allow_local_controller))
@@ -538,7 +549,9 @@ def http_get(
     url = encoding_url(url=url)
     if params and isinstance(params, dict):
         data = urllib.parse.urlencode(params)
-        url = f"{url}&{data}" if "?" in url else f"{url}?{data}"
+        _sp = urllib.parse.urlsplit(url)
+        _q = f"{_sp.query}&{data}" if _sp.query else data
+        url = urllib.parse.urlunsplit((_sp.scheme, _sp.netloc, _sp.path, _q, _sp.fragment))
 
     addresses = get_resolved_addresses(original_url) or []
     if addresses:
@@ -606,6 +619,8 @@ def http_get(
                 if not (e.code in (408, 429) or 500 <= e.code < 600):
                     return ""
             except urllib.error.URLError as e:
+                if isinstance(e.reason, ssl.SSLCertVerificationError):
+                    return ""
                 if not isinstance(e.reason, (socket.timeout, TimeoutError, ssl.SSLError, ConnectionError, OSError)):
                     return ""
             except (socket.timeout, TimeoutError, ConnectionError, ssl.SSLError, OSError, http.client.HTTPException):
@@ -877,7 +892,19 @@ def _parse_dotenv_line(line: str) -> tuple[str, str] | None:
     raw = raw.strip()
     if raw[:1] in ("'", '"'):
         quote = raw[0]
-        end = raw.find(quote, 1)
+        end = -1
+        escaped = False
+        for idx in range(1, len(raw)):
+            ch = raw[idx]
+            if quote == '"' and escaped:
+                escaped = False
+                continue
+            if quote == '"' and ch == "\\":
+                escaped = True
+                continue
+            if ch == quote:
+                end = idx
+                break
         value = raw[1:end] if end != -1 else raw[1:]
         if quote == '"':
             value = value.replace('\\"', '"').replace("\\\\", "\\")
@@ -1112,7 +1139,8 @@ def multi_thread_run(
     funcname = getattr(func, "__name__", repr(func))
     failure = _TaskFailure() if default is _UNSET else default
 
-    results, starttime = [failure] * len(tasks), time.time()
+    results = [copy.deepcopy(failure) if isinstance(failure, (list, dict, set)) else failure for _ in range(len(tasks))]
+    starttime = time.time()
     with futures.ThreadPoolExecutor(max_workers=num_threads) as executor:
         if isinstance(tasks[0], (list, tuple)):
             collections = {executor.submit(func, *param): i for i, param in enumerate(tasks)}

@@ -110,9 +110,9 @@ class TemporaryMail(object):
                     break
                 messages = self.get_messages(account=account) or []
                 first_ok = bool(getattr(self, "_last_fetch_ok", True))
-            if not first_ok and not messages:
+            if not first_ok:
                 return None
-            baseline = {key_of(message) for message in messages} if first_ok else set()
+            baseline = {key_of(message) for message in messages if not getattr(message, "failed", False)}
             new_messages = [
                 message
                 for message in messages
@@ -134,7 +134,7 @@ class TemporaryMail(object):
                     return new_messages[0]
 
             return None
-        except:
+        except Exception:
             logger.error(f"cannot get any message from address: {account.address}")
             return None
 
@@ -155,7 +155,7 @@ class TemporaryMail(object):
             if not masks and cleaned != text:
                 masks = re.findall(regex, text, flags=re.I)
             return masks[0] if masks else ""
-        except:
+        except re.error:
             logger.error(f"[MaskExtractError] regex exists problems, regex: {regex}")
             return ""
 
@@ -191,7 +191,9 @@ class RootSh(TemporaryMail):
                 request = urllib.request.Request(url=self.api_address, headers=self.headers)
                 with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
                     content = _read_bounded(response)
-                    self.headers["Cookie"] = utils.extract_cookie(utils.set_cookie_headers(response))
+                    _ck = utils.extract_cookie(utils.set_cookie_headers(response))
+                    if _ck:
+                        self.headers["Cookie"] = _ck
                 try:
                     content = str(content, encoding="utf8")
                 except Exception:
@@ -284,13 +286,15 @@ class RootSh(TemporaryMail):
                         subject = mail[2]
                         address = account.address.replace("@", "(a)").replace(".", "-_-")
 
-                        # return 403: Forbidden and cannot found reason
-                        url = f"{self.api_address}/win/{address}/{mail[4]}"
+                        # H12: 详情页请求带上会话 Cookie，避免 403
+                        url = f"{self.api_address}/win/{urllib.parse.quote(address, safe='')}/{urllib.parse.quote(str(mail[4]), safe='')}"
                         headers = {
                             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9",
                             "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
                             "User-Agent": utils.USER_AGENT,
                         }
+                        if self.headers.get("Cookie"):
+                            headers["Cookie"] = self.headers["Cookie"]
 
                         content = utils.http_get(url=url, headers=headers)
                         detail_failed = not content
@@ -309,7 +313,7 @@ class RootSh(TemporaryMail):
                             )
                         )
                     self._last_fetch_ok = not failed
-        except:
+        except Exception:
             messages = []
 
         return messages
@@ -329,7 +333,7 @@ class RootSh(TemporaryMail):
                     return success is True or str(success).lower() == "true"
                 logger.info(f"[MailTMError] delete account {account.address} failed")
                 return False
-        except:
+        except Exception:
             return False
 
 
@@ -394,7 +398,7 @@ class SnapMail(TemporaryMail):
 
             self._last_fetch_ok = True
             return messages
-        except:
+        except Exception:
             logger.error(f"[MailTMError] cannot get messages, domain: {self.api_address}, address: {account.address}")
             return []
 
@@ -487,12 +491,12 @@ class LinShiEmail(TemporaryMail):
                 )
             self._last_fetch_ok = not failed
             return messages
-        except:
+        except Exception:
             return []
 
     def delete_account(self, account: Account) -> bool:
         logger.info(f"[MailTMError] not support delete account, domain: {self.api_address}")
-        return True
+        return False
 
 
 class MailTM(TemporaryMail):
@@ -513,8 +517,8 @@ class MailTM(TemporaryMail):
                 return []
 
             response = json.loads(content)
-            return list(map(lambda x: x.get("domain", ""), response.get("hydra:member", [])))
-        except:
+            return [d for d in (x.get("domain", "") for x in response.get("hydra:member", [])) if d]
+        except Exception:
             return []
 
     def _make_account_request(self, endpoint: str, address: str, password: str, retry: int = 3) -> Dict:
@@ -530,19 +534,19 @@ class MailTM(TemporaryMail):
             if endpoint == "accounts":
                 with MailTM._create_lock:
                     wait = 0.4 - (time.time() - MailTM._last_create_ts)
-                    if wait > 0:
-                        time.sleep(wait)
-                    MailTM._last_create_ts = time.time()
-                    request = urllib.request.Request(
-                        url=f"{self.api_address}/{endpoint}",
-                        data=data,
-                        headers=headers,
-                        method="POST",
-                    )
-                    with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
-                        status = response.getcode()
-                        if status in (200, 201):
-                            body = _read_bounded(response)
+                    MailTM._last_create_ts = max(time.time(), MailTM._last_create_ts + 0.4)
+                if wait > 0:
+                    time.sleep(wait)
+                request = urllib.request.Request(
+                    url=f"{self.api_address}/{endpoint}",
+                    data=data,
+                    headers=headers,
+                    method="POST",
+                )
+                with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+                    status = response.getcode()
+                    if status in (200, 201):
+                        body = _read_bounded(response)
             else:
                 request = urllib.request.Request(
                     url=f"{self.api_address}/{endpoint}",
@@ -738,9 +742,11 @@ class MOAKT(TemporaryMail):
             with opener.open(request, timeout=10) as response:
                 if not response or response.getcode() not in [200, 302]:
                     return None
-                self.headers["Cookie"] = utils.extract_cookie(utils.set_cookie_headers(response))
+                _ck = utils.extract_cookie(utils.set_cookie_headers(response))
+                if _ck:
+                    self.headers["Cookie"] = _ck
             return Account(address=f"{username}@{domain}")
-        except:
+        except Exception:
             return self._make_account_request(username=username, domain=domain, retry=retry - 1)
 
     def get_account(self, retry: int = 3) -> Account:
@@ -919,7 +925,7 @@ class Emailnator(TemporaryMail):
                 )
             self._last_fetch_ok = not failed
             return messages
-        except:
+        except Exception:
             return []
 
     def _get_messages(self, address: str, messageid: str = "", retry: int = 3) -> str:
@@ -943,11 +949,11 @@ class Emailnator(TemporaryMail):
                     content = _read_bounded(response)
                     try:
                         content = str(content, encoding="utf8")
-                    except:
+                    except UnicodeDecodeError:
                         content = gzip.decompress(content).decode("utf8")
 
             return content
-        except:
+        except Exception:
             return self._get_messages(address=address, messageid=messageid, retry=retry - 1)
 
     def delete_account(self, account: Account) -> bool:
@@ -1055,7 +1061,7 @@ class MailDrop(TemporaryMail):
                 if not mid:
                     continue
                 detail = self._graphql(
-                    f'{{message(mailbox:"{mailbox}",id:"{mid}"){{id headerfrom subject data html}}}}'
+                    f'{{message(mailbox:{json.dumps(mailbox)},id:{json.dumps(mid)}){{id headerfrom subject data html}}}}'
                 )
                 msg = (detail.get("data") or {}).get("message") or {}
                 detail_failed = not msg
@@ -1066,7 +1072,7 @@ class MailDrop(TemporaryMail):
                     Message(
                         id=mid,
                         text=text,
-                        subject=str(msg.get("subject") or ""),
+                        subject=str(msg.get("subject") or it.get("subject") or ""),
                         failed=detail_failed,
                     )
                 )

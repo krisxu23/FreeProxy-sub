@@ -288,6 +288,8 @@ flowchart LR
 | :--- | :--- | :--- |
 | `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ 14 分片 Concord 测活/IPPure/实测速 → 严筛导出并更新 README |
 | `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
+| `sync-myclash.yml` | 每日 03:17 UTC | 自动同步 `AIsouler/MyClash` Lite 配置模板快照 |
+| `ci.yml` | `push` / `pull_request` | `collector` 构建自检、`scripts-tests`、`airport-tests`、`web` 构建与单测 |
 | `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
 
 ### 🔑 必配 GitHub Actions Secret（`PROXYNODEHUB_PAT`）
@@ -316,6 +318,7 @@ flowchart LR
 | 环境变量 | 作用 |
 | :--- | :--- |
 | `GH_OWNER` | GitHub 用户名，默认 `krisxu23` |
+| `VITE_GH_OWNER` | 前端构建期 GitHub 用户名（需与 `GH_OWNER` 保持一致），默认 `krisxu23` |
 | `SUB_KEY` | 为 `/sub/*` 与机场订阅列表启用口令保护；`/sub/raw/aggregator` 始终强制校验 |
 | `GITHUB_TOKEN` | 仓库转为私有后填入只读 Token，由 Functions 在服务端访问上游 |
 

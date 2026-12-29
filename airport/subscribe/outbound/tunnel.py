@@ -23,8 +23,9 @@ class TrustTunnelVerifier(OutboundVerifier):
         if not wrap(item.get("username", "")):
             return False
         quote_numeric_fields(item, ("username",))
-        if not ensure_str(item, "password"):
+        if "password" not in item or not wrap(item.get("password", "")):
             return False
+        quote_numeric_fields(item, ("password",))
         for field in ("quic", "health-check"):
             if not ensure_bool(item, field):
                 return False

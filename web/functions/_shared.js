@@ -244,10 +244,9 @@ export function extractNodeNamesFromYaml(text, limit = 8) {
   return names
 }
 
-const COLLECTOR_STATE_PATH_PREFIX = '/krisxu23/FreeProxy-sub/releases/download/collector-state/'
 const COLLECTOR_STATE_FILES = new Set(['tg-fresh.txt.gz', 'hot.txt.gz', 'delta-added.txt.gz', 'clean-high-signal.txt.gz'])
 
-export function isCollectorSourceUrl(url) {
+export function isCollectorSourceUrl(url, owner = 'krisxu23') {
   if (typeof url !== 'string') return false
   if (url.startsWith('collector://')) return COLLECTOR_STATE_FILES.has(url.slice('collector://'.length))
   let parsed
@@ -257,13 +256,14 @@ export function isCollectorSourceUrl(url) {
     return false
   }
   if (parsed.protocol !== 'https:' || parsed.hostname.toLowerCase() !== 'github.com') return false
-  if (!parsed.pathname.startsWith(COLLECTOR_STATE_PATH_PREFIX)) return false
-  return COLLECTOR_STATE_FILES.has(parsed.pathname.slice(COLLECTOR_STATE_PATH_PREFIX.length))
+  const prefix = `/${owner}/FreeProxy-sub/releases/download/collector-state/`
+  if (!parsed.pathname.startsWith(prefix)) return false
+  return COLLECTOR_STATE_FILES.has(parsed.pathname.slice(prefix.length))
 }
 
-export function computePnh(sources) {
+export function computePnh(sources, owner = 'krisxu23') {
   const list = Array.isArray(sources) ? sources : []
-  const collector = list.filter((s) => s && isCollectorSourceUrl(s.url))
+  const collector = list.filter((s) => s && isCollectorSourceUrl(s.url, owner))
   if (collector.length === 0) {
     return { rawCount: 0, ok: false, elapsedMs: 0 }
   }

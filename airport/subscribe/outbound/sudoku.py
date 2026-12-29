@@ -259,7 +259,7 @@ class SudokuVerifier(OutboundVerifier):
                         httpmask["multiplex"] = multiplex
                     else:
                         httpmask.pop("multiplex", None)
-            if is_v2 and item.get("udp-mode") == "force" and httpmask.get("tls") is not True:
+            if not disabled and is_v2 and item.get("udp-mode") == "force" and httpmask.get("tls") is not True:
                 return False
         return True
 

@@ -9,7 +9,7 @@ import ssl
 import sys
 import time
 import traceback
-import urllib
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -134,19 +134,21 @@ class PushTo(object):
         self._last_body = None
         try:
             request = urllib.request.Request(url=url, data=data, headers=headers, method=self.method)
-            response = utils.safe_urlopen(request, timeout=60, context=SSL_CTX)
-            if self._is_success(response):
-                logger.info(f"[PushSuccess] push subscribes information to {self.name} successed, group=[{group}]")
-                return True
+            with utils.safe_urlopen(request, timeout=60, context=SSL_CTX) as response:
+                if self._is_success(response):
+                    logger.info(f"[PushSuccess] push subscribes information to {self.name} successed, group=[{group}]")
+                    return True
 
-            # B10: 非成功响应同样进入重试路径; 响应体用 UTF-8 replace 解码 (unicode_escape 对非 ASCII 会抛错)
-            try:
-                message = self._read_response_body(response).decode("utf-8", errors="replace")
-            except Exception:
-                message = "cannot read error message from response"
-            code = getattr(response, "getcode", lambda: None)()
+                # B10: 非成功响应同样进入重试路径; 响应体用 UTF-8 replace 解码 (unicode_escape 对非 ASCII 会抛错)
+                try:
+                    message = self._read_response_body(response).decode("utf-8", errors="replace")
+                except Exception:
+                    message = "cannot read error message from response"
+                code = getattr(response, "getcode", lambda: None)()
             logger.info(f"[PushError]: group=[{group}], name: {self.name}, code: {code}, message: \n{message[:500]}")
             self._error_handler(group=group, message=message[:500])
+            if code is not None and 400 <= code < 500 and code not in (408, 429):
+                return False
             retry -= 1
             if retry > 0:
                 time.sleep(min(2 ** (5 - retry), 8))
@@ -154,9 +156,12 @@ class PushTo(object):
             return False
 
         except Exception as e:
+            non_retryable_http = False
             try:
                 if isinstance(e, urllib.error.HTTPError):
                     code = getattr(e, "code", None)
+                    if code is not None and 400 <= code < 500 and code not in (408, 429):
+                        non_retryable_http = True
                     try:
                         message = utils.read_response_limited(
                             e,
@@ -165,6 +170,11 @@ class PushTo(object):
                         ).decode("utf-8", errors="replace")
                     except Exception:
                         message = "cannot read error messgae from response"
+                    finally:
+                        try:
+                            e.close()
+                        except Exception:
+                            pass
                     logger.error(
                         f"[PushError] request failed, code: {code}, url: {utils.mask(url)}, message: {message[:200]}"
                     )
@@ -172,6 +182,8 @@ class PushTo(object):
                 logger.error(f"[PushError] failed to process exception: {traceback.format_exc()}")
 
             self._error_handler(group=group, message=str(e))
+            if non_retryable_http:
+                return False
 
             retry -= 1
             if retry > 0:
@@ -242,7 +254,7 @@ class PushToPasteGG(PushTo):
             "User-Agent": utils.USER_AGENT,
         }
         data = json.dumps({"content": {"format": "text", "value": content}}).encode("UTF8")
-        url = f"{self.api_address}/{folder_id}/files/{file_id}"
+        url = f"{self.api_address}/{urllib.parse.quote(str(folder_id), safe='')}/files/{urllib.parse.quote(str(file_id), safe='')}"
 
         return url, data, headers
 
@@ -317,7 +329,7 @@ class PushToDevbin(PushToPasteGG):
             "Accept": "*/*",
         }
         data = json.dumps({"content": content, "syntaxName": "auto"}).encode("UTF8")
-        url = f"{self.api_address}/{file_id}"
+        url = f"{self.api_address}/{urllib.parse.quote(str(file_id), safe='')}"
 
         return url, data, headers
 
@@ -357,7 +369,7 @@ class PushToPastefy(PushToDevbin):
             "User-Agent": utils.USER_AGENT,
         }
         data = json.dumps({"content": content}).encode("UTF8")
-        url = f"{self.api_address}/{file_id}"
+        url = f"{self.api_address}/{urllib.parse.quote(str(file_id), safe='')}"
 
         return url, data, headers
 
@@ -506,7 +518,7 @@ class PushToGist(PushTo):
         gist_id = item.gist_id
         filename = item.filename
 
-        url = f"{self.api_address}/{gist_id}"
+        url = f"{self.api_address}/{urllib.parse.quote(str(gist_id), safe='')}"
         headers = {
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {self.token}",
@@ -583,7 +595,7 @@ class PushToQBin(PushToPastefy):
         if isinstance(expire, int) and expire > 0:
             headers["x-expire"] = str(expire)
 
-        url = f"{self.api_address}/{file_id}"
+        url = f"{self.api_address}/{urllib.parse.quote(str(file_id), safe='')}"
         if password:
             url = f"{url}/{urllib.parse.quote(str(password), safe='')}"
 

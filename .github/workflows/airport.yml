@@ -304,24 +304,46 @@ jobs:
           set -euo pipefail
           mkdir -p output/airport-pool
           is_not_found() { printf '%s' "$1" | grep -qiE 'not found|HTTP 404|no assets match|no release'; }
-          if ! rel_err="$(gh release view airport-pool 2>&1 >/dev/null)"; then
-            if is_not_found "$rel_err"; then
-              echo "Release airport-pool not found; falling back to repo snapshot"
-            else
-              echo "::error::Failed to query Release airport-pool: $rel_err" >&2
-              exit 1
+          rel_ok=0
+          rel_err=""
+          for attempt in 1 2 3; do
+            if rel_err="$(gh release view airport-pool 2>&1 >/dev/null)"; then
+              rel_ok=1
+              break
             fi
+            if is_not_found "$rel_err"; then
+              rel_ok=2
+              break
+            fi
+            [ "$attempt" -lt 3 ] && sleep $((attempt * 3))
+          done
+          if [ "$rel_ok" -eq 2 ]; then
+            echo "Release airport-pool not found; falling back to repo snapshot"
+          elif [ "$rel_ok" -eq 0 ]; then
+            echo "::error::Failed to query Release airport-pool after 3 attempts: $rel_err" >&2
+            exit 1
           else
             TMP_DIR="$(mktemp -d)"
             trap 'rm -rf "$TMP_DIR"' EXIT
             for f in transient-failures.json subscribes.txt valid-domains.txt domains.txt blocked-domains.txt; do
-              if ! err="$(gh release download airport-pool -p "$f" -D "$TMP_DIR" --clobber 2>&1)"; then
-                if is_not_found "$err"; then
-                  echo "skip missing $f (fallback to repo snapshot)"
-                else
-                  echo "::error::Failed to download $f from Release airport-pool: $err" >&2
-                  exit 1
+              dl_ok=0
+              dl_err=""
+              for attempt in 1 2 3; do
+                if dl_err="$(gh release download airport-pool -p "$f" -D "$TMP_DIR" --clobber 2>&1)"; then
+                  dl_ok=1
+                  break
                 fi
+                if is_not_found "$dl_err"; then
+                  dl_ok=2
+                  break
+                fi
+                [ "$attempt" -lt 3 ] && sleep $((attempt * 3))
+              done
+              if [ "$dl_ok" -eq 2 ]; then
+                echo "skip missing $f (fallback to repo snapshot)"
+              elif [ "$dl_ok" -eq 0 ]; then
+                echo "::error::Failed to download $f from Release airport-pool after 3 attempts: $dl_err" >&2
+                exit 1
               fi
             done
             for f in "$TMP_DIR"/*; do

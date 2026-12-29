@@ -53,6 +53,7 @@ public static class KnownRepoLoader
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
             {
                 Console.Error.WriteLine($"[known_repos] 读取 known_repos.json 失败，按空配置继续：{ex.GetType().Name}: {ex.Message}");
+                return next; // 临时读取失败不缓存，下次调用重试
             }
             return _cache = next;
         }

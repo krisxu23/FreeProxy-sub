@@ -505,5 +505,8 @@ def endpoint_key(item: dict[str, object]) -> str:
     server = item.get("server")
     port = item.get("port")
     if server:
-        return f"{server}:{port}"
+        if port is not None and port != "":
+            return f"{server}:{port}"
+        port_span = item.get("ports") or item.get("port-range") or ""
+        return f"{server}:{port_span}"
     return f"{item.get('type')}:{item.get('name')}"

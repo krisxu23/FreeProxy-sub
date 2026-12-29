@@ -176,7 +176,14 @@ class ZeroTierVerifier(OutboundVerifier):
             if planet:
                 if not _is_safe_relative_path(planet):
                     return False
-                if not os.path.isfile(planet) or os.path.getsize(planet) <= 0:
+                base_dir = os.path.realpath(os.getcwd())
+                try:
+                    full_path = os.path.realpath(os.path.join(base_dir, planet))
+                    if os.path.commonpath([base_dir, full_path]) != base_dir:
+                        return False
+                except (OSError, ValueError):
+                    return False
+                if not os.path.isfile(full_path) or os.path.getsize(full_path) <= 0:
                     return False
                 item["planet"] = planet
             else:

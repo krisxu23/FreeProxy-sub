@@ -165,6 +165,8 @@ public class GitHubService : IDisposable
             resp.EnsureSuccessStatusCode();
             var json = await resp.Content.ReadAsStringAsync(ct);
             using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("truncated", out var truncEl) && truncEl.ValueKind == JsonValueKind.True)
+                Trace.TraceWarning("GitHub file tree truncated for {0}@{1}", fullName, branch);
             if (!doc.RootElement.TryGetProperty("tree", out var tree) || tree.ValueKind != JsonValueKind.Array)
                 return new();
             var files = new List<string>();
@@ -175,7 +177,7 @@ public class GitHubService : IDisposable
                     item.TryGetProperty("path", out var pEl) && pEl.ValueKind == JsonValueKind.String)
                 {
                     var path = pEl.GetString();
-                    if (!string.IsNullOrEmpty(path) && path.Length < 200)
+                    if (!string.IsNullOrEmpty(path) && path.Length < 512)
                         files.Add(path);
                 }
             }
@@ -340,9 +342,10 @@ public class GitHubService : IDisposable
             try
             {
                 using var req = new HttpRequestMessage(HttpMethod.Get, target);
-                if (!string.IsNullOrWhiteSpace(etag))
+                var isOrigin = string.Equals(target, url, StringComparison.Ordinal);
+                if (isOrigin && !string.IsNullOrWhiteSpace(etag))
                     req.Headers.TryAddWithoutValidation("If-None-Match", etag);
-                if (!string.IsNullOrWhiteSpace(lastModified))
+                if (isOrigin && !string.IsNullOrWhiteSpace(lastModified))
                     req.Headers.TryAddWithoutValidation("If-Modified-Since", lastModified);
                 using var resp = await _httpRaw.SendAsync(req, ct);
                 if (resp.StatusCode == System.Net.HttpStatusCode.NotModified)
@@ -351,8 +354,8 @@ public class GitHubService : IDisposable
                     return new(null, null, null, false);
                 resp.EnsureSuccessStatusCode();
                 var content = await resp.Content.ReadAsStringAsync(ct);
-                var newEtag = resp.Headers.ETag?.ToString();
-                var newMod = resp.Content.Headers.LastModified?.ToString("R");
+                var newEtag = isOrigin ? resp.Headers.ETag?.ToString() : null;
+                var newMod = isOrigin ? resp.Content.Headers.LastModified?.ToString("R") : null;
                 return new(content, newEtag, newMod, false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)

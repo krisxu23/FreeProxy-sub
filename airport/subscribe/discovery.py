@@ -326,8 +326,11 @@ def probe_direct_sub_url(url: str) -> bool:
             ui = (resp.headers.get("subscription-userinfo") or "").strip()
             if ui:
                 kv: dict[str, int] = {}
-                for m in re.finditer(r"([a-zA-Z_]+)\s*=\s*(\d+)", ui):
-                    kv[m.group(1).lower()] = int(m.group(2))
+                for m in re.finditer(r"([a-zA-Z_]+)\s*=\s*(-?\d+)", ui):
+                    val = int(m.group(2))
+                    if val < 0:
+                        continue
+                    kv[m.group(1).lower()] = val
                 expire = kv.get("expire", 0)
                 if expire > 0 and expire < int(time.time()):
                     return False
@@ -939,7 +942,13 @@ class AirportCollector:
                 if source.persist:
                     pcurrent = persisted.get(domain)
                     if pcurrent is None:
-                        persisted[domain] = current
+                        persisted[domain] = AirportRecord(
+                            domain=current.domain,
+                            coupon=current.coupon,
+                            invite_code=current.invite_code,
+                            api_prefix=current.api_prefix,
+                            source=current.source,
+                        )
                     else:
                         merge_record(pcurrent, record)
         return discovered, persisted

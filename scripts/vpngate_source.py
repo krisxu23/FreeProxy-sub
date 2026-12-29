@@ -125,12 +125,6 @@ def _is_public_server(server: str) -> bool:
         (".localhost", ".local", ".internal", ".localdomain", ".home.arpa", ".lan")
     ):
         return False
-    ip_like = bool(
-        re.fullmatch(r"[0-9]+", host)
-        or re.fullmatch(r"[0-9.]+", host)
-        or re.fullmatch(r"0x[0-9a-f]+(?:\.[0-9a-fx]+)*", host)
-        or re.fullmatch(r"(?:[0-9]+|0x[0-9a-f]+)(?:\.(?:[0-9]+|0x[0-9a-f]+)){1,3}", host)
-    )
     try:
         ip_obj = ipaddress.ip_address(host)
     except ValueError:

@@ -208,7 +208,7 @@ internal static class TelegramCollector
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex DocBlockRegex = new(
-        @"<a\b(?=[^>]*\bclass\s*=\s*""[^""]*\btgme_widget_message_document_wrap\b[^""]*"")(?=[^>]*\bhref\s*=\s*""(https://[^""]+)"")[^>]*>.*?class\s*=\s*""[^""]*\btgme_widget_message_document_title\b[^""]*""[^>]*>([^<]+)</div>.*?class\s*=\s*""[^""]*\btgme_widget_message_document_extra\b[^""]*""[^>]*>([^<]+)</div>",
+        @"<a\b(?=[^>]*\bclass\s*=\s*""[^""]*\btgme_widget_message_document_wrap\b[^""]*"")(?=[^>]*\bhref\s*=\s*""(https://[^""]+)"")[^>]*>.{0,2000}?class\s*=\s*""[^""]*\btgme_widget_message_document_title\b[^""]*""[^>]*>([^<]+)</div>.{0,1000}?class\s*=\s*""[^""]*\btgme_widget_message_document_extra\b[^""]*""[^>]*>([^<]+)</div>",
         RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
     private static readonly Regex DocSizeRegex = new(
@@ -526,7 +526,11 @@ internal static class TelegramCollector
             {
                 var nextOpen = html.IndexOf("<div", pos, StringComparison.OrdinalIgnoreCase);
                 var nextClose = html.IndexOf("</div>", pos, StringComparison.OrdinalIgnoreCase);
-                if (nextClose < 0) break;
+                if (nextClose < 0)
+                {
+                    blocks.Add(html[start..]);
+                    break;
+                }
                 if (nextOpen >= 0 && nextOpen < nextClose)
                 {
                     var after = nextOpen + 4;
@@ -586,7 +590,7 @@ internal static class TelegramCollector
             if (line[0] is '&' or '?' or '#') return true;
             if (frag.Length == 0) return true;
             if (frag.Any(c => c > 0x7F) && line.Any(c => c > 0x7F)) return true;
-            if (frag.Any(c => c > 0x7F) || line.Any(c => c > 0x7F)) return false;
+            if (frag.Any(c => c > 0x7F) && !line.Any(c => c > 0x7F)) return false;
             if (frag[^1] is '%' or '&' or '=') return true;
             if (HasTruncatedPbk(current)) return true;
             if (line.Contains('=') || line.Contains('&') || line.Contains('?') || line.Contains('%')) return true;
@@ -682,11 +686,18 @@ internal static class TelegramCollector
             if (MsgTextOpenRegex.IsMatch(html) && !HasNonReplyMsgText(html)) return results;
             var cleaned = ScriptStyleRegex.Replace(html, "");
             var text = WebUtility.HtmlDecode(HtmlTagRegex.Replace(HtmlBreakRegex.Replace(cleaned, "\n"), ""));
-            foreach (Match m in TgUriRegex.Matches(text))
+            foreach (var line in NodeParser.SplitNodeLines(text))
             {
-                var wrapped = m.Index > 0 && text[m.Index - 1] is '[' or '{' or '(';
-                var uri = NodeParser.TrimNodeUri(m.Value, wrapped);
-                if (uri.Length > 12) results.Add(uri);
+                if (line.Length > 12) results.Add(line);
+            }
+            if (results.Count == 0)
+            {
+                foreach (Match m in TgUriRegex.Matches(text))
+                {
+                    var wrapped = m.Index > 0 && text[m.Index - 1] is '[' or '{' or '(';
+                    var uri = NodeParser.TrimNodeUri(m.Value, wrapped);
+                    if (uri.Length > 12) results.Add(uri);
+                }
             }
             return results;
         }
@@ -850,7 +861,7 @@ internal static class TelegramCollector
         var unesc = Uri.UnescapeDataString(uri.AbsolutePath);
         if (unesc.Contains("/../", StringComparison.Ordinal)) return false;
 
-        var host = uri.Host.ToLowerInvariant();
+        var host = uri.Host.ToLowerInvariant().Trim('[', ']');
         if (host.Length < 4 || host is "localhost" || host.EndsWith(".local", StringComparison.Ordinal) || host.EndsWith(".internal", StringComparison.Ordinal))
             return false;
         if (IPAddress.TryParse(host, out _)) return false;
@@ -1049,7 +1060,9 @@ internal static class TelegramCollector
 
     private static bool LooksLikeSpam(string html)
     {
-        var lower = html.ToLowerInvariant();
+        var blocks = ExtractMsgTextBlocks(html);
+        var scope = blocks.Count > 0 ? string.Join("\n", blocks) : html;
+        var lower = scope.ToLowerInvariant();
         return SpamKeywords.Count(k => lower.Contains(k, StringComparison.Ordinal)) >= 2;
     }
 
@@ -1108,8 +1121,10 @@ internal static class TelegramCollector
         using var http = CreateTgPageClient();
 
         using var safeClient = CreateSafeHttpClient(TgSubTimeoutSec);
+        var halfConc = Math.Max(1, conc / 2);
         using var limit = new SemaphoreSlim(conc, conc);
-        using var halfLimitGate = new SemaphoreSlim(Math.Max(2, conc / 2), Math.Max(2, conc / 2));
+        using var halfLimitGate = new SemaphoreSlim(halfConc, halfConc);
+        long backoffUntilTicks = 0;
 
         await Task.WhenAll(targets.Select(async ch =>
         {
@@ -1158,6 +1173,9 @@ internal static class TelegramCollector
                     var statusCode = 0;
                     for (var attempt = 0; attempt < 2; attempt++)
                     {
+                        var waitTicks = Interlocked.Read(ref backoffUntilTicks) - DateTime.UtcNow.Ticks;
+                        if (waitTicks > 0)
+                            await Task.Delay(TimeSpan.FromTicks(waitTicks), ct);
                         try
                         {
                             using var resp = await http.GetAsync(url, ct);
@@ -1174,8 +1192,8 @@ internal static class TelegramCollector
                                 var c429 = Interlocked.Increment(ref count429);
                                 if (c429 >= Tg429BackoffThreshold && Interlocked.Exchange(ref backedOff, 1) == 0)
                                 {
-                                    log($"[tg] 触发 HTTP 429 降速（累计 {c429} 次），退避 15s 并将并发压半至 {Math.Max(2, conc / 2)}");
-                                    await Task.Delay(TimeSpan.FromSeconds(15), ct);
+                                    Interlocked.Exchange(ref backoffUntilTicks, DateTime.UtcNow.AddSeconds(15).Ticks);
+                                    log($"[tg] 触发 HTTP 429 降速（累计 {c429} 次），全局退避 15s 并将并发压半至 {halfConc}");
                                 }
                                 if (c429 >= Tg429StopThreshold && Interlocked.Exchange(ref stopAll, 1) == 0)
                                     log($"[tg] HTTP 429 达熔断上限（{c429} 次），本轮提前收尾已抓取结果。");
@@ -1252,10 +1270,10 @@ internal static class TelegramCollector
                     var postMatches = TgPostIdRegex.Matches(html);
                     if (postMatches.Count == 0)
                     {
-                        if (page == 0 && html.Length > 1000)
+                        if (page == 0)
                         {
                             noPostsSeen = true;
-                            RecordFailure(ch, "no data-post (private or layout change)");
+                            RecordFailure(ch, "no data-post (private, empty or layout change)");
                         }
                         break;
                     }
@@ -1296,10 +1314,11 @@ internal static class TelegramCollector
                         else Interlocked.Decrement(ref bfsCount);
                     }
 
-                    // B1: 小体积文本/配置附件（按帖子归属区分新旧）
+                    // B1: 小体积文本/配置附件（仅处理增量新帖，避免边界页旧帖重复下载或抢占 docSeen）
                     foreach (var (pid, segment) in ExtractPostSegments(html))
                     {
                         var isFreshPost = prevMax == 0 || pid > prevMax;
+                        if (!isFreshPost) continue;
                         foreach (var docUrl in ExtractAttachmentUrls(segment))
                         {
                             if (!docSeen.TryAdd(docUrl, 1)) continue;
@@ -1363,15 +1382,18 @@ internal static class TelegramCollector
 
                 lock (channels)
                 {
-                    if (!page429) rec.FailStreak = 0;
-                    rec.LastOkEpoch = nowEpoch;
+                    if (!page429)
+                    {
+                        rec.FailStreak = 0;
+                        rec.LastOkEpoch = nowEpoch;
+                    }
                     rec.LastError = page429 ? "HTTP 429" : "";
                     rec.LastRaw = freshCollected.Count;
                     rec.LastSubLinks = subCountThisCh;
                     rec.LastPagesScanned = pagesScanned;
                     rec.HitPageCap = hitPageCap;
                     if (maxSeen > prevMax) rec.LastPostId = maxSeen;
-                    if (isTrial)
+                    if (isTrial && !page429)
                     {
                         var trial = EvaluateTrial(spamFlag, dupRatio, prevMax, freshCollected.Count, dedupFresh.Count, collected.Count, dedupCollected.Count, subCountThisCh);
                         if (trial.Promote)

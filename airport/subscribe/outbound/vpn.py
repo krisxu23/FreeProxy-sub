@@ -101,7 +101,7 @@ def _verify_ip_stack(item: dict[str, object]) -> bool:
         return False
     if "mode" in stack:
         mode = wrap(stack.get("mode", "")).lower()
-        if mode not in ("", "auto", "gvisor", "mips"):
+        if mode not in ("", "auto", "mips", *MASQUE_IP_STACKS):
             return False
         if mode:
             stack["mode"] = mode
@@ -483,7 +483,7 @@ class WireGuardVerifier(OutboundVerifier):
                 if not isinstance(peer, dict):
                     continue
                 allowed = peer.get("allowed-ips")
-                allowed_key = tuple(str(ip) for ip in allowed) if isinstance(allowed, list) else str(allowed or "")
+                allowed_key = tuple(str(ip) for ip in allowed) if isinstance(allowed, list) else (str(allowed),) if allowed else ()
                 normalized.append((str(peer.get("public-key", "")), allowed_key))
             peer_key = tuple(sorted(normalized))
         return (self.type_name, item.get("private-key", ""), item.get("public-key", ""), peer_key)
@@ -665,7 +665,7 @@ class MasqueVerifier(OutboundVerifier):
                 if not isinstance(peer, dict):
                     continue
                 allowed = peer.get("allowed-ips")
-                allowed_key = tuple(str(ip) for ip in allowed) if isinstance(allowed, list) else str(allowed or "")
+                allowed_key = tuple(str(ip) for ip in allowed) if isinstance(allowed, list) else (str(allowed),) if allowed else ()
                 normalized.append((str(peer.get("public-key", "")), allowed_key))
             peer_key = tuple(sorted(normalized))
         return (self.type_name, item.get("private-key", ""), item.get("public-key", ""), peer_key)

@@ -52,11 +52,11 @@ export async function onRequestGet({ env }) {
         .map(normalizeSourceItem)
     : []
   const shownSources = sources.slice(0, MAX_SOURCES)
-  const pnh = computePnh(sources)
+  const pnh = computePnh(sources, owner)
   const counts = normalizeHealthCounts(health, sources)
   const failedSources = counts.failedSources
   const totalSources = counts.totalSources
-  const collectorSources = sources.filter((s) => isCollectorSourceUrl(s.url))
+  const collectorSources = sources.filter((s) => isCollectorSourceUrl(s.url, owner))
   const collectorDegraded = healthOk && collectorSources.length > 0 && pnh.ok === false
   const sourcesDegraded =
     healthOk && (collectorDegraded || (failedSources > 0 && failedSources >= Math.max(5, Math.ceil(totalSources * 0.1))))

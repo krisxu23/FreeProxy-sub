@@ -331,7 +331,7 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
                                 if same_email.ticket is None and account.ticket is not None:
                                     same_email.ticket = deepcopy(account.ticket)
                                     existing_by_sig[_account_signature(same_email)] = same_email
-                                    continue
+                                continue
                             item.renew.accounts.append(deepcopy(account))
                             existing_by_sig[sig] = item.renew.accounts[-1]
                             continue
@@ -379,9 +379,9 @@ def refresh(
         threshold = max(config.crawl.max_fails, 1)
         pushconf = config.storage.items.get(crawledsub)
         if push.validate(item=pushconf):
-            url = push.raw_url(item=pushconf)
-            content = utils.http_get(url=url)
             try:
+                url = push.raw_url(item=pushconf)
+                content = utils.http_get(url=url)
                 data = json.loads(content)
                 if not isinstance(data, dict):
                     raise ValueError("crawled remark content is not a JSON object")
@@ -456,4 +456,4 @@ def refresh(
 
 def standard_sub(url: str) -> bool:
     regex = r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+(?:(?:(?:/index.php)?/api/v1/client/subscribe\?token=[a-zA-Z0-9_-]{8,128})|(?:/link/[a-zA-Z0-9]+\?(?:sub|mu|clash)=\d)|(?:/(?:s|sub)/[a-zA-Z0-9_-]{8,128}))"
-    return re.match(regex, url, flags=re.I) is not None
+    return re.fullmatch(regex, url, flags=re.I) is not None

@@ -191,21 +191,19 @@ def login(
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
-        body = _read_response_text(response)
-
-        cookies, authorization = "", ""
-        if response.getcode() == 200:
-            cookies = utils.set_cookie_headers(response)  # B8: 全部 Set-Cookie 头, 不再只取第一条
-            try:
-                data = json.loads(body).get("data", {})
-                authorization = data.get("auth_data", "") if isinstance(data, dict) else ""
-            except Exception:
-                logger.error(body)
-        else:
-            logger.info(body)
-
-        return cookies, authorization
+        with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+            body = _read_response_text(response)
+            cookies, authorization = "", ""
+            if response.getcode() == 200:
+                cookies = utils.set_cookie_headers(response)  # B8: 全部 Set-Cookie 头, 不再只取第一条
+                try:
+                    data = json.loads(body).get("data", {})
+                    authorization = data.get("auth_data", "") if isinstance(data, dict) else ""
+                except Exception:
+                    logger.error(body)
+            else:
+                logger.info(body)
+            return cookies, authorization
 
     except Exception as e:
         if _is_retryable_network_error(e):
@@ -228,40 +226,33 @@ def order(
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
+        with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+            code = response.getcode()
+            body = _read_response_text(response)
     except Exception as e:
-        if _is_retryable_network_error(e):
-            retry -= 1
-            if retry > 0:
-                return order(url, params, headers, retry, jsonify)
+        # H8: 非幂等下单 POST 禁止自动重试，避免超时/断连后重复下单
         logger.error("[OrderError] URL: {}, error: {}".format(utils.extract_domain(url), e))
         return None
 
-    try:
-        body = _read_response_text(response)
-        if response.getcode() == 200:
-            try:
-                result = json.loads(body)
-                return result.get("data", None) if isinstance(result, dict) else None
-            except Exception:
-                logger.error(f"[OrderError] invalid response, URL: {utils.extract_domain(url)}, body: {body[:500]}")
-                return None
-        logger.error(body)
-        return None
-    except Exception as e:
-        logger.error(f"[OrderError] read response failed, URL: {utils.extract_domain(url)}, error: {e}")
-        return None
+    if code == 200:
+        try:
+            result = json.loads(body)
+            return result.get("data", None) if isinstance(result, dict) else None
+        except Exception:
+            logger.error(f"[OrderError] invalid response, URL: {utils.extract_domain(url)}, body: {body[:500]}")
+            return None
+    logger.error(body)
+    return None
 
 
 def fetch(url: str, headers: dict[str, str], retry: int = 3) -> str:
     try:
         request = urllib.request.Request(url, headers=headers, method="GET")
-        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
-        if response.getcode() != 200:
-            logger.info(_read_response_text(response))
-            return None
-
-        data = json.loads(_read_response_text(response))
+        with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+            if response.getcode() != 200:
+                logger.info(_read_response_text(response))
+                return None
+            data = json.loads(_read_response_text(response))
         # trade_nos = [x["trade_no"] for x in data if x["type"] == 2]
         for item in data["data"]:
             if item["status"] == 0:
@@ -288,29 +279,23 @@ def payment(
             data = json.dumps(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
+        with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+            code = response.getcode()
+            body = _read_response_text(response)
     except Exception as e:
-        if _is_retryable_network_error(e):
-            retry -= 1
-            if retry > 0:
-                return payment(url, params, headers, retry, jsonify)
+        # H8: 非幂等支付 POST 禁止自动重试，避免超时/断连后重复扣款
         logger.error("[PaymentError] URL: {}, error: {}".format(utils.extract_domain(url), e))
         return False
 
-    try:
-        body = _read_response_text(response)
-        if response.getcode() == 200:
-            try:
-                result = json.loads(body)
-                return _truthy_flag(result.get("data", False)) if isinstance(result, dict) else False
-            except Exception:
-                logger.error(f"[PaymentError] invalid response, URL: {utils.extract_domain(url)}, body: {body[:500]}")
-                return False
-        logger.info(body)
-        return False
-    except Exception as e:
-        logger.error(f"[PaymentError] read response failed, URL: {utils.extract_domain(url)}, error: {e}")
-        return False
+    if code == 200:
+        try:
+            result = json.loads(body)
+            return _truthy_flag(result.get("data", False)) if isinstance(result, dict) else False
+        except Exception:
+            logger.error(f"[PaymentError] invalid response, URL: {utils.extract_domain(url)}, body: {body[:500]}")
+            return False
+    logger.info(body)
+    return False
 
 
 def checkout(
@@ -340,25 +325,22 @@ def checkout(
             payload = urllib.parse.urlencode(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=payload, headers=headers, method="POST")
-        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
-
-        data = {}
-        if response.getcode() == 200:
-            result = json.loads(_read_response_text(response))
-            data = result.get("data", {})
-        else:
-            logger.info(_read_response_text(response))
-
-        return data
-    except Exception:
-        retry -= 1
-        if retry > 0:
+        with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+            data = {}
+            if response.getcode() == 200:
+                result = json.loads(_read_response_text(response))
+                data = result.get("data", {})
+            else:
+                logger.info(_read_response_text(response))
+            return data
+    except Exception as e:
+        if _is_retryable_network_error(e) and retry > 1:
             return checkout(
                 domain=domain,
                 coupon=coupon,
                 headers=headers,
                 planid=planid,
-                retry=retry,
+                retry=retry - 1,
                 link=link,
                 api_prefix=api_prefix,
                 jsonify=jsonify,
@@ -444,31 +426,19 @@ def close_ticket(
             data = json.dumps(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
+        with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+            code = response.getcode()
+            content = _read_response_text(response)
     except Exception as e:
-        if _is_retryable_network_error(e):
-            return close_ticket(
-                domain=domain,
-                tid=tid,
-                headers=headers,
-                retry=retry - 1,
-                api_prefix=api_prefix,
-                jsonify=jsonify,
-            )
         logger.error(f"[TicketError] close ticket request failed, domain: {domain}, error: {e}")
         return False
 
-    try:
-        if response.getcode() == 200:
-            content = _read_response_text(response)
-            try:
-                return _truthy_flag(json.loads(content).get("data", False))
-            except Exception:
-                logger.error(f"[TicketError] failed close ticket, domain: {domain}, message: {content}")
-        return False
-    except Exception as e:
-        logger.error(f"[TicketError] read close ticket response failed, domain: {domain}, error: {e}")
-        return False
+    if code == 200:
+        try:
+            return _truthy_flag(json.loads(content).get("data", False))
+        except Exception:
+            logger.error(f"[TicketError] failed close ticket, domain: {domain}, message: {content}")
+    return False
 
 
 def submit_ticket(
@@ -540,32 +510,20 @@ def submit_ticket(
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
 
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
+        with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+            code = response.getcode()
+            content = _read_response_text(response)
     except Exception as e:
-        if _is_retryable_network_error(e):
-            return submit_ticket(
-                domain=domain,
-                cookies=cookies,
-                ticket=ticket,
-                authorization=authorization,
-                retry=retry - 1,
-                api_prefix=api_prefix,
-                jsonify=jsonify,
-            )
+        # 非幂等工单提交 POST 禁止自动重试，避免超时/断连后重复建单
         logger.error(f"[TicketError] submit ticket request failed, domain: {domain}, error: {e}")
         return False
 
-    try:
-        if response.getcode() == 200:
-            content = _read_response_text(response)
-            try:
-                return _truthy_flag(json.loads(content).get("data", False))
-            except Exception:
-                logger.error(f"[TicketError] failed submit ticket, domain: {domain}, message: {content}")
-        return False
-    except Exception as e:
-        logger.error(f"[TicketError] read submit ticket response failed, domain: {domain}, error: {e}")
-        return False
+    if code == 200:
+        try:
+            return _truthy_flag(json.loads(content).get("data", False))
+        except Exception:
+            logger.error(f"[TicketError] failed submit ticket, domain: {domain}, message: {content}")
+    return False
 
 
 def get_free_plan(
@@ -714,7 +672,7 @@ def get_subscribe_info(
 
         plan_id = _to_int(data.get("plan_id", 1), 1)
         sub_url = str(data.get("subscribe_url") or "").replace("\\", "")
-        timestamp = data.get("expired_at", 1)
+        timestamp = data.get("expired_at", 0)
         # 如果为空, 则默认到2999/12/31 23:59:59
         timestamp_value = _to_float(timestamp, None) if timestamp else None
         if not timestamp_value or timestamp_value <= 0:

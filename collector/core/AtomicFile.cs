@@ -23,9 +23,9 @@ public static class AtomicFile
             File.WriteAllText(tmp, content);
 
             // File.Replace 要求目标已存在（首次写会抛 FileNotFoundException），
-            // 所以显式分两支；第三个参数是上一版的备份。
-            if (File.Exists(path)) File.Replace(tmp, path, path + ".bak");
-            else File.Move(tmp, path);
+            // 直接 Replace 并在目标不存在时回退 Move，避免 Exists/Replace 间的 TOCTOU 竞态。
+            try { File.Replace(tmp, path, path + ".bak"); }
+            catch (FileNotFoundException) { File.Move(tmp, path, overwrite: true); }
         }
         catch
         {

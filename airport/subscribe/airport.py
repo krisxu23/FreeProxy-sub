@@ -105,7 +105,6 @@ EMAILS_DOMAINS = [
     "hotmail.com",
     "qq.com",
     "foxmail.com",
-    "hotmail.com",
     "yahoo.com",
 ]
 
@@ -214,10 +213,16 @@ def issspanel(domain: str) -> bool:
             allowed, _ = utils._validate_url_with_retry(url)
             if not allowed:
                 return -2
-            opener = urllib.request.build_opener(NoRedirHandler)
-            opener.addheaders = [("User-Agent", utils.USER_AGENT)]
-            with opener.open(fullurl=url, timeout=10) as response:
+            request = urllib.request.Request(url=url, headers={"User-Agent": utils.USER_AGENT}, method="GET")
+            with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
                 return response.getcode()
+        except urllib.error.HTTPError as e:
+            code = e.code
+            try:
+                e.close()
+            except Exception:
+                pass
+            return code
         except Exception:
             return -2
 
@@ -388,7 +393,13 @@ class AirPort:
                     return False
                 payload = json.loads(utils.read_response_limited(response, 2 * 1024 * 1024))
             return _bool_flag(payload.get("data", False) if isinstance(payload, dict) else False)
-        except:
+        except urllib.error.HTTPError as e:
+            try:
+                e.close()
+            except Exception:
+                pass
+            return False
+        except Exception:
             return self.sen_email_verify(email=email, retry=retry - 1)
 
     def register(
@@ -526,7 +537,8 @@ class AirPort:
                             self._rebuild_endpoints(reg_url=new_reg)
                             self.headers["Referer"] = self.ref + "/"
                             self.headers["Origin"] = self.ref
-                            self.headers["Host"] = utils.extract_domain(self.ref)
+                            _rp = urllib.parse.urlparse(self.ref)
+                            self.headers["Host"] = _rp.netloc or utils.extract_domain(self.ref)
                         logger.info(f"[RegisterRedirect] HTTP {e.code} -> {new_reg}")
                         return self.register(email, password, email_code, invite_code, retry - 1)
             if _is_hard_block_message(decoded_body):
@@ -656,7 +668,7 @@ class AirPort:
                     proxies.append(item.get("name"))
 
             return proxies
-        except:
+        except Exception:
             return []
 
     def get_subscribe(
@@ -1133,7 +1145,7 @@ class AirPort:
                 with open(v2ray_file, "w+", encoding="UTF8") as f:
                     f.write(text)
                     f.flush()
-            except:
+            except Exception:
                 safe_remove(v2ray_file)
 
                 logger.error(f"save file failed, artifact: {artifact}")

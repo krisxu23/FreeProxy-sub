@@ -8,6 +8,8 @@ import logging.handlers
 import os
 import sys
 
+import threading
+
 DEFAULT_LOG_LEVEL = logging.DEBUG if os.getenv("LOG_LEVEL_DEBUG", "").lower() in ["true", "1"] else logging.INFO
 DEFAULT_LOG_FMT = "%(asctime)s %(filename)s [line:%(lineno)d] %(levelname)s: %(message)s"
 DEFAULT_LOG_DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -24,27 +26,31 @@ class _LazyRotatingFileHandler(logging.Handler):
         self.backup_count = backup_count
         self._handler: logging.Handler | None = None
         self._failed = False
+        self._init_lock = threading.Lock()
 
     def _ensure(self) -> logging.Handler | None:
         if self._handler is not None or self._failed:
             return self._handler
-        try:
-            handler = logging.handlers.RotatingFileHandler(
-                filename=self.filename,
-                maxBytes=self.max_bytes,
-                backupCount=self.backup_count,
-                encoding="utf8",
-            )
-            handler.setFormatter(self.formatter)
-            self._handler = handler
-        except OSError:
-            self._failed = True
-        return self._handler
+        with self._init_lock:
+            if self._handler is not None or self._failed:
+                return self._handler
+            try:
+                handler = logging.handlers.RotatingFileHandler(
+                    filename=self.filename,
+                    maxBytes=self.max_bytes,
+                    backupCount=self.backup_count,
+                    encoding="utf8",
+                )
+                handler.setFormatter(self.formatter)
+                self._handler = handler
+            except OSError:
+                self._failed = True
+            return self._handler
 
     def emit(self, record: logging.LogRecord) -> None:
         handler = self._ensure()
         if handler is not None:
-            handler.emit(record)
+            handler.handle(record)
 
     def close(self) -> None:
         if self._handler is not None:

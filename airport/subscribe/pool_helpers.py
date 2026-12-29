@@ -104,10 +104,12 @@ def _decompress_brotli(data: bytes, max_output: int = DEFAULT_MAX_DECODE_BYTES) 
     if decompressor_cls is not None:
         decompressor = decompressor_cls()
         out = bytearray()
-        for offset in range(0, len(data), 65536):
-            out.extend(decompressor.process(data[offset : offset + 65536]))
-            if len(out) > max_output:
+        # 小块喂入限制单次 brotli 解压放大峰值
+        for offset in range(0, len(data), 1024):
+            piece = decompressor.process(data[offset : offset + 1024])
+            if len(out) + len(piece) > max_output:
                 raise _DecodeTooLarge
+            out.extend(piece)
         return bytes(out)
     result = module.decompress(data)
     if len(result) > max_output:

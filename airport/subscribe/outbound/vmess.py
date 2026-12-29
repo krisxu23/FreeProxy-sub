@@ -46,12 +46,13 @@ class VmessVerifier(OutboundVerifier):
             return False
 
         ciphers = VMESS_CIPHERS + ["zero"] if ctx.is_mihomo else VMESS_CIPHERS
-        cipher = wrap(item.get("cipher", "")).lower()
+        raw_cipher = item.get("cipher")
+        cipher = wrap(raw_cipher).lower() if raw_cipher is not None else "auto"
         if cipher not in ciphers:
             return False
         item["cipher"] = cipher
         if "alterId" not in item:
-            return False
+            item["alterId"] = 0
         alter_id = item.get("alterId")
         if isinstance(alter_id, bool):
             return False

@@ -500,7 +500,7 @@ def check_status(
     deadline = _deadline if _deadline is not None else time.monotonic() + _VALIDATE_DEADLINE
     remaining = deadline - time.monotonic()
     if remaining <= 0:
-        return False, True
+        return False, connectable
 
     response = None
     try:
@@ -587,10 +587,10 @@ def check_status(
 
 def _parse_userinfo_number(raw: str) -> float | None:
     text = utils.trim(raw)
-    if not text or not re.fullmatch(r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?", text):
+    if not text or not re.fullmatch(r"\+?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?", text):
         return None
     val = float(text)
-    if not math.isfinite(val):
+    if not math.isfinite(val) or val < 0:
         return None
     return val
 
@@ -745,9 +745,8 @@ def _read_subscription_body(
                 chain = []
                 break
         else:
-            fallback_br = True
-            chain = []
-            break
+            # 未知/identity 编码按原始流处理，避免误触发 8x brotli fallback
+            continue
 
     def close_response() -> None:
         try:
@@ -781,7 +780,13 @@ def _read_subscription_body(
                 return b""
             if kind == "br":
                 try:
-                    cur = dec.process(cur)
+                    # 分小块喂入限制单次 brotli 输出放大
+                    out_br = bytearray()
+                    for off in range(0, len(cur), 1024):
+                        out_br.extend(dec.process(cur[off : off + 1024]))
+                        if len(out_br) >= limit:
+                            break
+                    cur = bytes(out_br[:limit])
                 except Exception as exc:
                     raise _DecodeError(bytes(buf)) from exc
                 continue
