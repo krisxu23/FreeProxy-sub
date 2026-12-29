@@ -19,6 +19,7 @@ import ipaddress
 import json
 import os
 import re
+import socket
 import threading
 import time
 import urllib.parse
@@ -39,11 +40,71 @@ _TOKEN_RE = re.compile(r"^[A-Za-z0-9._:-]+$")
 _STATE_LOCK = threading.Lock()
 _REGISTRY_LOCK = threading.Lock()
 _VPNGATE_REGISTRY: dict[str, dict] = {}
+_DNS_CACHE_LOCK = threading.Lock()
+_DNS_CACHE: dict[str, tuple[float, bool]] = {}
+_DNS_CACHE_TTL = 300.0
+MAX_VPNGATE_RESPONSE_BYTES = 8 * 1024 * 1024
 
 
 def safe_token(val: str) -> bool:
     """仅允许安全标量字符进入 YAML，拒绝换行/引号/控制字符注入。"""
     return bool(val) and bool(_TOKEN_RE.fullmatch(str(val)))
+
+
+def _resolve_public_host(host: str, timeout: float = 3.0) -> bool:
+    h = str(host or "").strip().strip("[]").lower().rstrip(".")
+    if not h:
+        return False
+    now = time.monotonic()
+    with _DNS_CACHE_LOCK:
+        ent = _DNS_CACHE.get(h)
+        if ent and ent[0] > now:
+            return ent[1]
+    result = {"ok": False, "done": False}
+
+    def _run():
+        try:
+            infos = socket.getaddrinfo(h, None, socket.AF_UNSPEC, socket.SOCK_STREAM)
+            ok = bool(infos)
+            for info in infos:
+                addr = str(info[4][0]).split("%", 1)[0]
+                try:
+                    ip_obj = ipaddress.ip_address(addr)
+                except ValueError:
+                    ok = False
+                    break
+                if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+                    ip_obj = ip_obj.ipv4_mapped
+                if not (bool(ip_obj.is_global) and not (
+                    ip_obj.is_private
+                    or ip_obj.is_loopback
+                    or ip_obj.is_link_local
+                    or ip_obj.is_multicast
+                    or ip_obj.is_reserved
+                    or ip_obj.is_unspecified
+                )):
+                    ok = False
+                    break
+            result["ok"] = ok
+        except Exception:
+            result["ok"] = False
+        finally:
+            result["done"] = True
+
+    t = threading.Thread(target=_run, daemon=True)
+    t.start()
+    t.join(timeout)
+    if t.is_alive():
+        return False
+    ok = bool(result["done"] and result["ok"])
+    with _DNS_CACHE_LOCK:
+        _DNS_CACHE[h] = (now + _DNS_CACHE_TTL, ok)
+        if len(_DNS_CACHE) > 1024:
+            for k in [k for k, v in _DNS_CACHE.items() if v[0] <= now]:
+                _DNS_CACHE.pop(k, None)
+            while len(_DNS_CACHE) > 1024:
+                _DNS_CACHE.pop(next(iter(_DNS_CACHE)))
+    return ok
 
 
 def _is_public_server(server: str) -> bool:
@@ -64,7 +125,7 @@ def _is_public_server(server: str) -> bool:
     try:
         ip_obj = ipaddress.ip_address(host)
     except ValueError:
-        return not ip_like
+        return (not ip_like) and _resolve_public_host(host)
     if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
         ip_obj = ip_obj.ipv4_mapped
     return bool(ip_obj.is_global) and not (
@@ -95,7 +156,7 @@ def parse_ovpn_safe(b64_text: str) -> dict | None:
             return None
         return body
 
-    remote = re.search(r"^\s*remote\s+(\S+)\s+(\d{1,5})(?!\d)", cfg, re.M)
+    remote = re.search(r"^\s*remote\s+(\S+)\s+(\d{1,5})(?=\s|$)", cfg, re.M)
     if not remote:
         return None
     server = remote.group(1).strip()
@@ -109,7 +170,7 @@ def parse_ovpn_safe(b64_text: str) -> dict | None:
         return None
 
     proto_m = re.search(r"^\s*proto\s+(\w+)", cfg, re.M)
-    proto = proto_m.group(1).lower() if proto_m else "tcp"
+    proto = proto_m.group(1).lower() if proto_m else "udp"
     if proto.startswith("tcp"):
         proto = "tcp"
     elif proto.startswith("udp"):
@@ -236,6 +297,42 @@ def _to_int(val, default: int) -> int:
         return default
 
 
+def _read_response_text_limited(r, max_bytes: int = MAX_VPNGATE_RESPONSE_BYTES) -> str:
+    headers = getattr(r, "headers", None) or {}
+    cl = headers.get("Content-Length") if hasattr(headers, "get") else None
+    if cl is not None:
+        try:
+            cl_int = int(str(cl).strip())
+        except (TypeError, ValueError, OverflowError):
+            cl_int = None
+        if cl_int is not None and cl_int > max_bytes:
+            raise ValueError("VPN Gate response too large")
+    iter_content = getattr(r, "iter_content", None)
+    if callable(iter_content):
+        buf = bytearray()
+        for chunk in iter_content(chunk_size=65536):
+            if not chunk:
+                continue
+            if isinstance(chunk, str):
+                chunk = chunk.encode("utf-8")
+            buf.extend(chunk)
+            if len(buf) > max_bytes:
+                raise ValueError("VPN Gate response too large")
+        return bytes(buf).decode("utf-8", errors="replace")
+    text = getattr(r, "text", "")
+    if not isinstance(text, str):
+        text = str(text or "")
+    if len(text.encode("utf-8", errors="ignore")) > max_bytes:
+        raise ValueError("VPN Gate response too large")
+    return text
+
+
+def _read_response_json_limited(r, max_bytes: int = MAX_VPNGATE_RESPONSE_BYTES):
+    if callable(getattr(r, "iter_content", None)):
+        return json.loads(_read_response_text_limited(r, max_bytes))
+    return r.json()
+
+
 def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 20,
                        deadline: float | None = None) -> tuple[list[dict], str]:
     """优先拉取 VPN Gate 官方 API，失败时回退 GitHub 镜像；deadline 为绝对截止时间戳。"""
@@ -247,9 +344,9 @@ def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 2
         if deadline is None:
             return float(timeout)
         rem = deadline - time.time()
-        if rem <= 0:
+        if rem <= 0.05:
             return None
-        return max(0.5, min(float(timeout), rem))
+        return max(0.05, min(float(timeout), rem))
 
     try:
         for url in VPNGATE_API_URLS:
@@ -257,11 +354,18 @@ def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 2
             if rt is None:
                 return [], "none"
             try:
-                r = sess.get(url, headers=headers, timeout=rt)
-                if r.status_code == 200 and "OpenVPN_ConfigData_Base64" in r.text:
-                    rows = _parse_csv_rows(r.text)
-                    if rows:
-                        return rows, url
+                r = sess.get(url, headers=headers, timeout=rt, stream=True)
+                try:
+                    if r.status_code == 200:
+                        text = _read_response_text_limited(r)
+                        if "OpenVPN_ConfigData_Base64" in text:
+                            rows = _parse_csv_rows(text)
+                            if rows:
+                                return rows, url
+                finally:
+                    close = getattr(r, "close", None)
+                    if callable(close):
+                        close()
             except Exception:
                 continue
 
@@ -269,11 +373,16 @@ def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 2
         if rt is None:
             return [], "none"
         try:
-            r = sess.get(VPNGATE_MIRROR_URL, headers=headers, timeout=rt)
-            if r.status_code == 200:
-                rows = _parse_mirror_json(r.json())
-                if rows:
-                    return rows, VPNGATE_MIRROR_URL
+            r = sess.get(VPNGATE_MIRROR_URL, headers=headers, timeout=rt, stream=True)
+            try:
+                if r.status_code == 200:
+                    rows = _parse_mirror_json(_read_response_json_limited(r))
+                    if rows:
+                        return rows, VPNGATE_MIRROR_URL
+            finally:
+                close = getattr(r, "close", None)
+                if callable(close):
+                    close()
         except Exception:
             pass
         return [], "none"
@@ -349,9 +458,17 @@ def update_vpngate_state(state_path: str, alive_keys: list[str], ttl_days: int =
 
         os.makedirs(os.path.dirname(state_path) or ".", exist_ok=True)
         tmp = f"{state_path}.tmp.{os.getpid()}"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(cleaned, f, ensure_ascii=False, indent=2)
-        os.replace(tmp, state_path)
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(cleaned, f, ensure_ascii=False, indent=2)
+            os.replace(tmp, state_path)
+        except Exception:
+            try:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+            except OSError:
+                pass
+            raise
 
 
 def make_vpngate_uri(ovpn: dict, country_hint: str = "") -> str:
@@ -370,9 +487,9 @@ def make_vpngate_uri(ovpn: dict, country_hint: str = "") -> str:
         "server": ovpn["server"],
         "server_port": int(ovpn["port"]),
         "proto": ovpn["proto"],
-        "cipher": ovpn["cipher"],
-        "auth": ovpn["auth"],
-        "ca": ovpn["ca"],
+        "cipher": ovpn.get("cipher") or "",
+        "auth": ovpn.get("auth") or "",
+        "ca": ovpn.get("ca") or "",
         "cert": ovpn.get("cert"),
         "key": ovpn.get("key"),
         "country_hint": country_hint,
@@ -413,11 +530,13 @@ def fetch_vpngate_uris(
     parsed_items = []
     seen = set()
     for row in rows:
-        host = (row.get("host") or "").lower()
+        if not isinstance(row, dict):
+            continue
+        host = str(row.get("host") or "").lower()
         # 跳过筑波大学高风控共享中继段
         if host.startswith("public-vpn"):
             continue
-        cc = (row.get("country_short") or "").upper()
+        cc = str(row.get("country_short") or "").upper()
         if target_countries and cc not in country_rank:
             continue
         try:
@@ -431,7 +550,6 @@ def fetch_vpngate_uris(
             continue
         seen.add(dedup_k)
 
-        uri = make_vpngate_uri(ovpn, country_hint=cc)
         state_key = f"{ovpn['server']}:{ovpn['port']}:{ovpn['proto']}"
         st_ent = state.get(state_key)
         alive_count = _safe_int(st_ent.get("alive_count", 0)) if isinstance(st_ent, dict) else 0
@@ -442,9 +560,10 @@ def fetch_vpngate_uris(
             country_rank.get(cc, 999),
             -_to_int(row.get("score"), 0),
             ping_val,
-            uri,
+            ovpn,
+            cc,
         ))
 
     parsed_items.sort(key=lambda x: x[:4])
-    uris = [item[4] for item in parsed_items[:max_candidates]]
+    uris = [make_vpngate_uri(item[4], country_hint=item[5]) for item in parsed_items[:max_candidates]]
     return uris, source_url

@@ -888,9 +888,10 @@ def _phase18():
         for _bad18 in ("127.0.0.1", "10.0.0.1", "192.168.1.1", "169.254.1.1", "0.0.0.0", "224.0.0.1",
                        "[::1]", "[fe80::1]", "[2001:db8::1]", "localhost", "foo.local", "foo.internal"):
             assert vgs.parse_ovpn_safe(_b64_18.b64encode(_ovpn18_text(_bad18).encode()).decode()) is None, _bad18
-        for _good18, _srv18 in (("1.2.3.4", "1.2.3.4"), ("[2606:4700:4700::1111]", "2606:4700:4700::1111"), ("vpn.example.com", "vpn.example.com")):
-            _p18 = vgs.parse_ovpn_safe(_b64_18.b64encode(_ovpn18_text(_good18).encode()).decode())
-            assert _p18 and _p18["server"] == _srv18, _good18
+        with _patch18.object(vgs, "_resolve_public_host", return_value=True):
+            for _good18, _srv18 in (("1.2.3.4", "1.2.3.4"), ("[2606:4700:4700::1111]", "2606:4700:4700::1111"), ("vpn.example.com", "vpn.example.com")):
+                _p18 = vgs.parse_ovpn_safe(_b64_18.b64encode(_ovpn18_text(_good18).encode()).decode())
+                assert _p18 and _p18["server"] == _srv18, _good18
         assert vgs._pick_str({"a": 0, "b": "x"}, "a", "b") == "x"
         assert vgs._pick({"a": "", "b": 0}, "a", "b") == 0
         _rows18b = vgs._parse_mirror_json([{"OpenVPN_ConfigData_Base64": 0, "config_b64": "YWJj", "IP": "1.2.3.4",
@@ -1242,6 +1243,657 @@ def _phase19():
         FAIL.append(f"[PHASE19] {type(e).__name__}: {e}")
 
 
+
+def _phase20():
+    print()
+    print("=" * 70)
+    print("阶段20: 2026-12-29 第三轮复审 scripts/ 修复回归 (FREE-55/56/57/61)")
+    print("=" * 70)
+    try:
+        from unittest.mock import patch as _patch20
+        import tempfile as _tempfile20
+        import gzip as _gz20
+        import base64 as _b64_20
+        import types as _types20
+        import contextlib as _ctx20
+        import time as _time20
+        import os as _os20
+        import sys as _sys20
+        import json as _json20
+        import threading as _th20
+
+        def _ovpn20(remote="1.2.3.4 1194", proto="proto udp"):
+            lines = []
+            if proto is not None:
+                lines.append(proto)
+            lines.extend([
+                f"remote {remote}",
+                "cipher AES-128-CBC",
+                "auth SHA1",
+                "<ca>",
+                "-----BEGIN CERTIFICATE-----",
+                "AAA",
+                "-----END CERTIFICATE-----",
+                "</ca>",
+            ])
+            return _b64_20.b64encode("\n".join(lines).encode()).decode()
+
+        class _Sock20:
+            def __init__(self, ip=None, fail=False):
+                self.ip = ip
+                self.fail = fail
+            def getpeername(self):
+                if self.fail:
+                    raise OSError("no peer")
+                return (self.ip, 12345)
+
+        class _Conn20:
+            host = "example.com"
+            port = 443
+
+        class _SocksConn20:
+            _socks_options = {"proxy_host": "127.0.0.1", "proxy_port": 1080}
+
+        class _Raw20:
+            _connection = _SocksConn20()
+
+        class _Resp20:
+            raw = _Raw20()
+            def close(self):
+                pass
+
+        # FREE-55-N01: peer 记录 via_proxy / SOCKS 兜底 / by_host 上限 / 请求清理
+        mv._PEER_RECORD.request = None
+        mv._PEER_RECORD.by_host = {}
+        mv._PEER_RECORD.last = None
+        mv._record_connection_peer(_Conn20(), _Sock20("93.184.216.34"))
+        assert mv._PEER_RECORD.last["ip"] == "93.184.216.34"
+        mv._set_peer_request("https://example.com/x")
+        mv._record_connection_peer(_Conn20(), _Sock20("93.184.216.34"))
+        assert mv._get_peer_record("https://example.com/x")["ip"] == "93.184.216.34"
+        mv._record_connection_peer(_SocksConn20(), _Sock20(fail=True), via_proxy=True)
+        assert mv._PEER_RECORD.last["ip"] == "127.0.0.1" and mv._PEER_RECORD.last["proxy"] is True
+        for _i20 in range(300):
+            _c20 = _Conn20()
+            _c20.host = f"h{_i20}.example.com"
+            mv._record_connection_peer(_c20, _Sock20("93.184.216.34"))
+        assert len(mv._PEER_RECORD.by_host) <= 256
+        mv._clear_peer_request()
+        assert mv._PEER_RECORD.request is None
+
+        class _BadSess20:
+            def get(self, *a, **k):
+                raise RuntimeError("boom")
+
+        with _patch20.object(mv, "_is_safe_public_url", return_value=True), \
+             _patch20.object(mv, "get_direct_session", return_value=_BadSess20()):
+            try:
+                mv.http_get("https://example.com/x")
+                raise AssertionError("http_get should raise")
+            except RuntimeError:
+                pass
+        assert getattr(mv._PEER_RECORD, "request", None) is None
+        with _tempfile20.TemporaryDirectory() as _td20:
+            with _patch20.object(mv, "_is_safe_public_url", return_value=True), \
+                 _patch20.object(mv, "get_direct_session", return_value=_BadSess20()), \
+                 _patch20.object(mv.time, "sleep", return_value=None):
+                try:
+                    mv.download_file("https://example.com/x", _os20.path.join(_td20, "x.bin"), retries=1)
+                    raise AssertionError("download_file should raise")
+                except RuntimeError:
+                    pass
+        assert getattr(mv._PEER_RECORD, "request", None) is None
+
+        # FREE-55-N02: SOCKS 代理识别与放行
+        assert mv._response_via_proxy(_Resp20()) is True
+        mv._assert_public_peer(_Resp20(), "https://example.com/x", {"ip": "127.0.0.1", "proxy": True}, url_validated=True)
+        with _patch20.object(mv, "_is_safe_public_url", return_value=True):
+            mv._assert_public_peer(_Resp20(), "https://example.com/x", {"ip": "127.0.0.1", "proxy": True})
+        try:
+            mv._assert_public_peer(_Resp20(), "https://example.com/x", {"ip": "10.0.0.1", "proxy": True}, url_validated=True)
+            raise AssertionError("remote proxy must be blocked")
+        except ValueError:
+            pass
+        with _patch20.dict(_os20.environ, {"FREESUB_ALLOW_REMOTE_PROXY": "1"}):
+            mv._assert_public_peer(_Resp20(), "https://example.com/x", {"ip": "10.0.0.1", "proxy": True}, url_validated=True)
+        _adapter20 = mv._PeerRecordingHTTPAdapter()
+        _mgr20 = _adapter20.proxy_manager_for("socks5://127.0.0.1:1080")
+        assert _mgr20.pool_classes_by_scheme["http"].__name__ == "_PeerSOCKSHTTPConnectionPool"
+        assert _mgr20.pool_classes_by_scheme["https"].__name__ == "_PeerSOCKSHTTPSConnectionPool"
+
+        # FREE-55-N03: URL 校验独立 DNS 信号量 + 代理路径不重复 DNS
+        _sem20 = _th20.Semaphore(1)
+        _sem20.acquire()
+        try:
+            _t0_20 = _time20.monotonic()
+            assert mv._getaddrinfo_timeout("example.com", timeout=0.01, sem=_sem20) == []
+            assert _time20.monotonic() - _t0_20 < 0.5
+        finally:
+            _sem20.release()
+        _cap20 = {}
+        def _fake_dns20(host, timeout=3.0, sem=None):
+            _cap20["sem"] = sem
+            return [(mv.socket.AF_INET, mv.socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+        with _patch20.object(mv, "_getaddrinfo_timeout", side_effect=_fake_dns20):
+            assert mv._is_safe_public_url("https://example.com/x") is True
+        assert _cap20.get("sem") is mv._URL_VALIDATE_DNS_SEM
+        with _patch20.object(mv, "_is_safe_public_url", side_effect=AssertionError("should not call")):
+            mv._assert_public_peer(_Resp20(), "https://example.com/x", {"ip": "127.0.0.1", "proxy": True}, url_validated=True)
+
+        # FREE-55-N04: Concord 仅精确匹配 concord 行
+        def _run20(stdout, stderr=""):
+            return lambda *a, **k: _types20.SimpleNamespace(returncode=0, stdout=stdout, stderr=stderr)
+        with _patch20.object(mv.subprocess, "run", side_effect=_run20("concord 0.1.1-rc1\n0.1.1\n")):
+            try:
+                mv._verify_concord_exe("concord")
+                raise AssertionError("prerelease concord line must fail")
+            except RuntimeError:
+                pass
+        with _patch20.object(mv.subprocess, "run", side_effect=_run20("warning: libfoo 1.2.3\nconcord 0.1.1\n")):
+            assert mv._verify_concord_exe("concord") == "concord 0.1.1"
+
+        # FREE-55-N05: 延迟安全解析
+        assert mv._safe_latency_ms({"latency_ms": "120"}) == 120
+        for _bad20 in (10 ** 400, float("inf"), float("nan"), -5, 10 ** 8, True, "abc"):
+            assert mv._safe_latency_ms({"latency_ms": _bad20}) == 99999
+        assert mv.compute_node_score({"latency_ms": 10 ** 400}) == 0.0
+
+        # FREE-55-N06: prefilter outbound 非 dict 不崩
+        with _patch20.object(mv, "_open_openasn_db", return_value=None), \
+             _patch20.object(mv, "_load_extra_residential_asns", return_value=set()), \
+             _patch20.object(mv, "resolve_hosts", return_value=[]):
+            _res20 = mv.prefilter_candidates([("raw20", "bad-outbound", "1.2.3.4", 443, "openvpn")])
+        assert len(_res20) == 1
+
+        # FREE-56-N01: org/net_type 归一化
+        _n20 = mv._normalize_node_fields({"org": 123, "exit_asn_org_online": None, "net_type": "Weird"})
+        assert _n20["org"] == "123" and _n20["exit_asn_org_online"] == "" and _n20["net_type"] == "unknown"
+        _t20, _c20 = mv.classify_network_type("1.2.3.4", "US", None, 123, allow_rdns=False)
+        assert isinstance(_t20, str) and isinstance(_c20, int)
+
+        # FREE-56-N02: chain_retest 入口先归一化
+        _r20 = {"raw": "vless://u@1.2.3.4:443?security=tls#n", "alive": True, "is_stalled": False, "mitm_risk": False,
+                "exit_ip": "1.2.3.4", "ippure_checked": True, "net_type": "residential", "confidence": 90,
+                "server": "1.2.3.4", "port": 443, "proto": "vless", "org": 123,
+                "outbound": {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "u", "tls": {"enabled": True}}}
+        with _patch20.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")), \
+             _patch20.object(mv, "_open_openasn_db", return_value=None):
+            mv.chain_retest([_r20], deadline_ts=_time20.time() - 1)
+        assert _r20["org"] == "123"
+
+        # FREE-56-N03: tested_out 只标记实际测试节点
+        _seen20 = set()
+        with _patch20.object(mv, "test_single_node", return_value=None):
+            mv.test_batch_nodes([("raw-single", {}, "1.2.3.4", 443, "vless")], tested_out=_seen20)
+        assert _seen20 == {"raw-single"}
+        _seen20b = set()
+        with _patch20.object(mv, "_alloc_socks_ports", return_value=[50000, 50001]), \
+             _patch20.object(mv, "_release_reserved_ports", return_value=None), \
+             _patch20.object(mv, "build_batch_test_config", return_value={"listeners": []}), \
+             _patch20.object(mv, "test_single_node", return_value=None):
+            mv.test_batch_nodes([("r1", {}, "1.2.3.4", 443, "vless"), ("r2", {}, "1.2.3.5", 443, "vless")], tested_out=_seen20b)
+        assert _seen20b == {"r1", "r2"}
+
+        _relay20 = {"raw": "vless://relay@9.9.9.9:443?security=tls#relay", "alive": True, "is_stalled": False, "mitm_risk": False,
+                    "exit_ip": "9.9.9.9", "exit_asn_online": 999, "latency_ms": 10, "udp_ok": False,
+                    "server": "9.9.9.9", "port": 443, "proto": "vless",
+                    "outbound": {"type": "vless", "server": "9.9.9.9", "server_port": 443, "uuid": "relay", "tls": {"enabled": True}}}
+        _r1_20 = dict(_r20); _r1_20["raw"] = "vless://u1@1.1.1.1:443?security=tls#r1"; _r1_20["server"] = "1.1.1.1"; _r1_20["exit_ip"] = "1.1.1.1"
+        _r2_20 = dict(_r20); _r2_20["raw"] = "vless://u2@1.1.1.2:443?security=tls#r2"; _r2_20["server"] = "1.1.1.2"; _r2_20["exit_ip"] = "1.1.1.2"
+        def _fake_batch20(batch, chain_relay=None, fast_liveness=False, tested_out=None):
+            if tested_out is not None:
+                tested_out.add(batch[0][0])
+            return []
+        with _patch20.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")), \
+             _patch20.object(mv, "_open_openasn_db", return_value=None), \
+             _patch20.object(mv, "test_batch_nodes", _fake_batch20):
+            mv.chain_retest([_r1_20, _r2_20, _relay20])
+        assert _r1_20.get("_chain_failed") and not _r2_20.get("_chain_failed")
+
+        # FREE-56-N04: 空 raw / 重复 raw 候选跳过
+        _r1_20.pop("_chain_failed", None)
+        _empty20 = dict(_r20); _empty20["raw"] = ""
+        _dup20 = dict(_r1_20)
+        _dup20.pop("_chain_failed", None)
+        with _patch20.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")), \
+             _patch20.object(mv, "_open_openasn_db", return_value=None), \
+             _patch20.object(mv, "test_batch_nodes", _fake_batch20):
+            mv.chain_retest([_empty20, _r1_20, _dup20, _relay20])
+        assert not _empty20.get("_chain_failed") and not _dup20.get("_chain_failed")
+
+        # FREE-56-N05: IPPure 二段晋升需满足家宽延迟/速度门槛
+        _slow20 = {"raw": "vless://slow@1.2.3.4:443?security=tls#slow", "alive": True, "is_stalled": False, "mitm_risk": False,
+                   "exit_ip": "1.2.3.4", "server": "1.2.3.4", "port": 443, "proto": "vless",
+                   "net_type": "datacenter", "confidence": 70, "latency_ms": 50, "speed_mbps": 30.0, "speed_probed": True,
+                   "exit_asn_org_online": "ColoCrossing",
+                   "udp_ok": True, "dns_ok": True, "fraud_score": -1,
+                   "outbound": {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "slow", "tls": {"enabled": True}}}
+        _fast20 = {"raw": "vless://fast@1.2.3.5:443?security=tls#fast", "alive": True, "is_stalled": False, "mitm_risk": False,
+                   "exit_ip": "1.2.3.5", "server": "1.2.3.5", "port": 443, "proto": "vless",
+                   "net_type": "datacenter", "confidence": 70, "latency_ms": 30, "speed_mbps": 60.0, "speed_probed": True,
+                   "exit_asn_org_online": "ColoCrossing",
+                   "udp_ok": True, "dns_ok": True, "fraud_score": -1,
+                   "outbound": {"type": "vless", "server": "1.2.3.5", "server_port": 443, "uuid": "fast", "tls": {"enabled": True}}}
+        def _fake_ippure20(nodes, label="", deadline_ts=None):
+            for _n in nodes:
+                _n["ippure_checked"] = True
+                _n["net_type"] = "residential"
+                _n["confidence"] = 90
+            return len(nodes)
+        with _patch20.object(mv, "RES_MAX_LATENCY_MS", 40), \
+             _patch20.object(mv, "RES_MIN_SPEED_MBPS", 50.0), \
+             _patch20.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")), \
+             _patch20.object(mv, "_open_openasn_db", return_value=None), \
+             _patch20.object(mv, "probe_nodes_ippure", side_effect=_fake_ippure20), \
+             _patch20.object(mv, "probe_top_nodes_speed", return_value=None), \
+             _patch20.object(mv, "probe_residential_ai_unlock", return_value=None), \
+             _patch20.object(mv, "_save_ip_cache", return_value=None), \
+             _patch20.object(mv, "get_rdns", return_value=""):
+            _uniq20, _res20b, _non20 = mv.classify_and_export([_slow20, _fast20])
+        assert _fast20["raw"] in {n.get("raw") for n in _res20b}
+        assert _slow20["raw"] in {n.get("raw") for n in _non20}
+
+        # FREE-56-N06: probe 配置写入失败清理临时目录
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _exe20 = _os20.path.join(_td20, "concord.exe")
+            with open(_exe20, "wb") as _f20:
+                _f20.write(b"x" * 2048)
+            _node20 = {"outbound": {"type": "vless"}, "exit_ip": "1.2.3.4"}
+            with _patch20.object(mv, "RUNTIME_DIR", _td20), \
+                 _patch20.object(mv, "_mihomo_exe", return_value=_exe20), \
+                 _patch20.object(mv, "_alloc_socks_ports", return_value=[50000]), \
+                 _patch20.object(mv, "_release_reserved_ports", return_value=None), \
+                 _patch20.object(mv, "build_batch_test_config", return_value={"listeners": [{"port": 50000, "proxy": "node-0"}]}), \
+                 _patch20.object(mv.yaml, "safe_dump", side_effect=RuntimeError("dump boom")), \
+                 _patch20.object(mv, "FREESUB_ENABLE_IPPURE", True):
+                mv.probe_nodes_ippure([_node20], label="p20")
+                mv.probe_top_nodes_speed([_node20], [])
+                mv.probe_residential_ai_unlock([_node20])
+            assert not [d for d in _os20.listdir(_td20) if d.startswith(("mh_ipp_", "mh_spd_", "mh_ai_"))]
+
+        # FREE-57-N01: _read_json_gz 解压上限
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _jp20 = _os20.path.join(_td20, "a.json.gz")
+            with _gz20.open(_jp20, "wt", encoding="utf-8") as _f20:
+                _json20.dump({"x": "a" * 1000}, _f20)
+            with _patch20.object(mv, "MAX_JSON_GZ_BYTES", 100):
+                try:
+                    mv._read_json_gz(_jp20)
+                    raise AssertionError("gzip limit must raise")
+                except ValueError:
+                    pass
+            assert mv._read_json_gz(_jp20) == {"x": "a" * 1000}
+
+        # FREE-57-N02/N03: 产物门禁非字符串引用与必需文件/目录
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _out20 = _os20.path.join(_td20, "out")
+            _os20.makedirs(_out20)
+            with open(_os20.path.join(_out20, "v2ray.txt"), "w", encoding="utf-8") as _f20:
+                _f20.write(_b64_20.b64encode(b"vless://u@a.com:443?security=tls#n").decode())
+            _cfg20 = {"proxies": [{"name": 123, "type": "vless", "server": "a.com", "port": 443, "uuid": "u"},
+                                  {"name": "p2", "type": "vless", "server": "a.com", "port": 443, "uuid": "u", "dialer-proxy": 123}],
+                      "proxy-groups": [{"name": "PROXY", "type": "select", "proxies": [123, "p2"]}],
+                      "rules": ["MATCH,PROXY"]}
+            import yaml as _yaml20
+            with open(_os20.path.join(_out20, "clash.yaml"), "w", encoding="utf-8") as _f20:
+                _yaml20.safe_dump(_cfg20, _f20, allow_unicode=True)
+            with open(_os20.path.join(_out20, "concord.yaml"), "w", encoding="utf-8") as _f20:
+                _yaml20.safe_dump(_cfg20, _f20, allow_unicode=True)
+            open(_os20.path.join(_out20, "residential.txt"), "w").close()
+            open(_os20.path.join(_out20, "airport.txt"), "w").close()
+            _errs20 = mv.verify_output_artifacts(_out20)
+            assert any("invalid Clash group ref" in e for e in _errs20)
+            assert any("invalid dialer-proxy ref" in e for e in _errs20)
+            assert any("missing output/concord.yaml" in e for e in _errs20) is False
+            assert any("missing output/by-country/" in e for e in _errs20)
+            assert any("missing output/residential-by-country/" in e for e in _errs20)
+            assert any("missing output/airport-by-country/" in e for e in _errs20)
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _out20 = _os20.path.join(_td20, "out")
+            _os20.makedirs(_out20)
+            with open(_os20.path.join(_out20, "v2ray.txt"), "w", encoding="utf-8") as _f20:
+                _f20.write(_b64_20.b64encode(b"vless://u@a.com:443?security=tls#n").decode())
+            with open(_os20.path.join(_out20, "clash.yaml"), "w", encoding="utf-8") as _f20:
+                _yaml20.safe_dump({"proxies": [{"name": "n", "type": "vless", "server": "a.com", "port": 443, "uuid": "u"}],
+                                   "proxy-groups": [{"name": "PROXY", "type": "select", "proxies": ["n"]}],
+                                   "rules": ["MATCH,PROXY"]}, _f20, allow_unicode=True)
+            open(_os20.path.join(_out20, "residential.txt"), "w").close()
+            open(_os20.path.join(_out20, "airport.txt"), "w").close()
+            _errs20b = mv.verify_output_artifacts(_out20)
+            assert any("missing output/concord.yaml" in e for e in _errs20b)
+
+        # FREE-57-N04: probe 坏行跳过 + merge 字段归一化/回填
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _sd20 = _os20.path.join(_td20, "shards")
+            _out20 = _os20.path.join(_td20, "out")
+            _os20.makedirs(_sd20); _os20.makedirs(_out20)
+            _rows20 = [
+                "bad",
+                ["short"],
+                ["", {}, "1.2.3.4", 443, "vless", 0, 0, 0, -1],
+                ["vless://u@1.2.3.4:443?security=tls#n", "notdict", "1.2.3.4", 443, "vless", 0, 0, 0, -1],
+                ["vless://u@1.2.3.4:443?security=tls#n", {"type": "vless"}, "1.2.3.4", "badport", "vless", 0, 0, 0, -1],
+                ["vless://u@1.2.3.4:443?security=tls#n", {"type": "vless"}, 123, "443", None, 0, 0, 0, "7"],
+            ]
+            with _gz20.open(_os20.path.join(_sd20, "shard-0.json.gz"), "wt", encoding="utf-8") as _f20:
+                _json20.dump(_rows20, _f20)
+            _cap20b = []
+            with _patch20.object(mv, "OUTPUT_DIR", _out20), \
+                 _patch20.object(mv, "ensure_directories", return_value=None), \
+                 _patch20.object(mv, "setup_environment", return_value=None), \
+                 _patch20.object(mv, "prefilter_candidates", side_effect=lambda c, **k: (_cap20b.extend(c) or [])), \
+                 _patch20.object(mv, "run_liveness_test", return_value=[]), \
+                 _patch20.object(mv, "_enrich_shard_alive", return_value={}):
+                mv.run_stage_probe(0, _sd20, _os20.path.join(_td20, "result-0.json.gz"))
+            assert len(_cap20b) == 1
+            assert _cap20b[0][0] == "vless://u@1.2.3.4:443?security=tls#n" and _cap20b[0][2] == "123" and _cap20b[0][3] == 443 and _cap20b[0][4] == ""
+
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _sd20 = _os20.path.join(_td20, "shards")
+            _rd20 = _os20.path.join(_td20, "results")
+            _out20 = _os20.path.join(_td20, "out")
+            _os20.makedirs(_sd20); _os20.makedirs(_rd20); _os20.makedirs(_out20)
+            _ob20 = {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "u", "tls": {"enabled": True}}
+            _raw20 = "vless://u@1.2.3.4:443?security=tls#n"
+            _extra20 = "vless://u@1.2.3.4:443?security=tls#extra"
+            _key20 = mv._key_to_str(("1.2.3.4", 443, "vless", mv.cred_fingerprint(_ob20, "vless")))
+            _meta20 = {"shard_count": 1, "raw_count": 1, "parse_fail": 0, "deduped_count": 1,
+                       "sources": ["srcA"], "raw_source_counts": {}, "dedup_extra": {_key20: [_extra20]}}
+            with _gz20.open(_os20.path.join(_sd20, "meta.json.gz"), "wt", encoding="utf-8") as _f20:
+                _json20.dump(_meta20, _f20)
+            _node20b = {"raw": _raw20, "alive": True, "is_stalled": False, "mitm_risk": False,
+                        "server": "1.2.3.4", "port": "443", "proto": "vless", "outbound": _ob20,
+                        "src_id": "0", "is_airport": True, "confidence": "90", "org": 123, "net_type": "Residential"}
+            with _gz20.open(_os20.path.join(_rd20, "result-0.json.gz"), "wt", encoding="utf-8") as _f20:
+                _json20.dump([_node20b], _f20)
+            _cap20c = []
+            def _fake_classify20(results, deadline_ts=None):
+                _cap20c.extend(results)
+                raise RuntimeError("stop merge")
+            with _patch20.object(mv, "OUTPUT_DIR", _out20), \
+                 _patch20.object(mv, "ensure_directories", return_value=None), \
+                 _patch20.object(mv, "setup_environment", return_value=None), \
+                 _patch20.object(mv, "chain_retest", side_effect=lambda r, deadline_ts=None: r), \
+                 _patch20.object(mv, "classify_and_export", side_effect=_fake_classify20):
+                try:
+                    mv.run_stage_merge(_sd20, _rd20)
+                    raise AssertionError("merge should stop")
+                except RuntimeError:
+                    pass
+            assert len(_cap20c) == 2
+            assert _cap20c[0]["port"] == 443 and _cap20c[0]["confidence"] == 90 and _cap20c[0]["org"] == "123" and _cap20c[0]["net_type"] == "residential"
+            assert _cap20c[1]["raw"] == _extra20 and _cap20c[1]["port"] == 443
+            assert mv.RAW_SOURCE_MAP.get(_raw20) == "srcA"
+            assert _raw20 in mv.AIRPORT_RAW_URIS
+
+        # FREE-57-N05: 终态状态写入失败处理
+        _calls20 = []
+        def _status20(status, reason="", exported=0, residential=0, phase="", extra=None):
+            _calls20.append(status)
+            return status != "ok"
+        with _patch20.object(mv, "_write_run_status_file", side_effect=_status20):
+            assert mv._write_main_terminal("ok") is False
+        assert "failed" in _calls20
+
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _out20 = _os20.path.join(_td20, "out")
+            _sd20 = _os20.path.join(_td20, "shards")
+            _os20.makedirs(_out20); _os20.makedirs(_sd20)
+            _calls20b = []
+            def _status20b(status, reason="", exported=0, residential=0, phase="", extra=None):
+                _calls20b.append(status)
+                return status != "prepare_done"
+            with _patch20.object(mv, "OUTPUT_DIR", _out20), \
+                 _patch20.object(mv, "ensure_directories", return_value=None), \
+                 _patch20.object(mv, "_write_run_status_file", side_effect=_status20b), \
+                 _patch20.object(mv, "_prepare_candidates_pipeline", return_value=([], [("raw", {}, "1.2.3.4", 443, "vless")], {}, {"raw": ("1.2.3.4", 443, "vless", "fp")}, set(), 0)):
+                try:
+                    mv.run_stage_prepare(1, _sd20)
+                    raise AssertionError("prepare terminal failure should raise")
+                except RuntimeError:
+                    pass
+            assert "failed" in _calls20b
+
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _out20 = _os20.path.join(_td20, "out")
+            _sd20 = _os20.path.join(_td20, "shards")
+            _os20.makedirs(_out20); _os20.makedirs(_sd20)
+            with _gz20.open(_os20.path.join(_sd20, "shard-0.json.gz"), "wt", encoding="utf-8") as _f20:
+                _json20.dump([], _f20)
+            _calls20c = []
+            def _status20c(status, reason="", exported=0, residential=0, phase="", extra=None):
+                _calls20c.append(status)
+                return status != "probe_done"
+            with _patch20.object(mv, "OUTPUT_DIR", _out20), \
+                 _patch20.object(mv, "ensure_directories", return_value=None), \
+                 _patch20.object(mv, "setup_environment", return_value=None), \
+                 _patch20.object(mv, "_write_run_status_file", side_effect=_status20c), \
+                 _patch20.object(mv, "prefilter_candidates", side_effect=lambda c, **k: c), \
+                 _patch20.object(mv, "run_liveness_test", return_value=[]), \
+                 _patch20.object(mv, "_enrich_shard_alive", return_value={}):
+                try:
+                    mv.run_stage_probe(0, _sd20, _os20.path.join(_td20, "result-0.json.gz"))
+                    raise AssertionError("probe terminal failure should raise")
+                except RuntimeError:
+                    pass
+            assert "failed" in _calls20c
+
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _sd20 = _os20.path.join(_td20, "shards")
+            _rd20 = _os20.path.join(_td20, "results")
+            _out20 = _os20.path.join(_td20, "out")
+            _os20.makedirs(_sd20); _os20.makedirs(_rd20); _os20.makedirs(_out20)
+            _meta20b = {"shard_count": 1, "raw_count": 1, "parse_fail": 0, "deduped_count": 1, "sources": [], "raw_source_counts": {}, "dedup_extra": {}}
+            with _gz20.open(_os20.path.join(_sd20, "meta.json.gz"), "wt", encoding="utf-8") as _f20:
+                _json20.dump(_meta20b, _f20)
+            _alive20 = {"raw": "vless://u@1.2.3.4:443?security=tls#n", "alive": True, "is_stalled": False, "mitm_risk": False,
+                        "server": "1.2.3.4", "port": 443, "proto": "vless", "outbound": _ob20, "exit_ip": "1.2.3.4"}
+            with _gz20.open(_os20.path.join(_rd20, "result-0.json.gz"), "wt", encoding="utf-8") as _f20:
+                _json20.dump([_alive20], _f20)
+            _calls20d = []
+            def _status20d(status, reason="", exported=0, residential=0, phase="", extra=None):
+                _calls20d.append(status)
+                return status != "ok"
+            _node20c = {"raw": _alive20["raw"], "net_type": "datacenter", "proto": "vless", "country": "US", "outbound": _ob20,
+                        "server": "1.2.3.4", "port": 443, "latency_ms": 50, "speed_mbps": 30}
+            with _patch20.object(mv, "OUTPUT_DIR", _out20), \
+                 _patch20.object(mv, "RESIDENTIAL_STATE_PATH", _os20.path.join(_td20, "state.json")), \
+                 _patch20.object(mv, "ensure_directories", return_value=None), \
+                 _patch20.object(mv, "setup_environment", return_value=None), \
+                 _patch20.object(mv, "_write_run_status_file", side_effect=_status20d), \
+                 _patch20.object(mv, "chain_retest", side_effect=lambda r, deadline_ts=None: r), \
+                 _patch20.object(mv, "classify_and_export", return_value=([_node20c], [_node20c], [])), \
+                 _patch20.object(mv, "load_previous_export_count", return_value=0), \
+                 _patch20.object(mv, "load_filter_policy", return_value={"policy_version": mv.FILTER_POLICY_VERSION}), \
+                 _patch20.object(mv, "check_shrink_guard", return_value=(False, "")), \
+                 _patch20.object(mv, "export_all", return_value=(1, 0, 0)), \
+                 _patch20.object(mv, "save_filter_policy", return_value=None), \
+                 _patch20.object(mv, "update_residential_state", return_value=0), \
+                 _patch20.object(mv, "verify_output_artifacts", return_value=[]), \
+                 _patch20.object(mv, "update_readme", return_value=None), \
+                 _patch20.object(mv, "_write_atomic_json", return_value=None):
+                try:
+                    mv.run_stage_merge(_sd20, _rd20)
+                    raise AssertionError("merge ok status failure should raise")
+                except RuntimeError:
+                    pass
+            assert "ok" in _calls20d and "failed" in _calls20d
+
+        # FREE-57-N06: meta 边界校验
+        for _bad_meta20 in (
+            {"shard_count": 0, "raw_count": 0, "parse_fail": 0, "deduped_count": 0},
+            {"shard_count": 1001, "raw_count": 0, "parse_fail": 0, "deduped_count": 0},
+            {"shard_count": 1, "raw_count": 0, "parse_fail": 0, "deduped_count": 0, "raw_source_counts": {"x": True}},
+            {"shard_count": 1, "raw_count": 0, "parse_fail": 0, "deduped_count": 0, "raw_source_counts": {"x": -1}},
+            {"shard_count": 1, "raw_count": 0, "parse_fail": 0, "deduped_count": 0, "raw_source_counts": {"x": float("inf")}},
+        ):
+            with _tempfile20.TemporaryDirectory() as _td20:
+                _sd20 = _os20.path.join(_td20, "shards")
+                _rd20 = _os20.path.join(_td20, "results")
+                _out20 = _os20.path.join(_td20, "out")
+                _os20.makedirs(_sd20); _os20.makedirs(_rd20); _os20.makedirs(_out20)
+                with _gz20.open(_os20.path.join(_sd20, "meta.json.gz"), "wt", encoding="utf-8") as _f20:
+                    _json20.dump(_bad_meta20, _f20)
+                with _patch20.object(mv, "OUTPUT_DIR", _out20), \
+                     _patch20.object(mv, "ensure_directories", return_value=None), \
+                     _patch20.object(mv, "setup_environment", return_value=None):
+                    try:
+                        mv.run_stage_merge(_sd20, _rd20)
+                        raise AssertionError("bad meta should raise")
+                    except RuntimeError:
+                        pass
+                with open(_os20.path.join(_out20, "last_run_status.json"), encoding="utf-8") as _f20:
+                    assert _json20.load(_f20)["status"] == "aborted_corrupt_meta"
+
+        # FREE-57-N07: 家宽状态坏字段隔离
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _sp20 = _os20.path.join(_td20, "state.json")
+            _now20 = int(_time20.time())
+            with open(_sp20, "w", encoding="utf-8") as _f20:
+                _json20.dump({"good|1|vless|fp": {"last_seen": _now20, "fail_streak": 0, "alive_count": 1},
+                              "inf|1|vless|fp": {"last_seen": float("inf"), "fail_streak": 0, "alive_count": 1}}, _f20)
+            _loaded20 = mv.load_residential_state(_sp20)
+            assert "good|1|vless|fp" in _loaded20 and "inf|1|vless|fp" not in _loaded20
+            _ob20b = {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "u"}
+            _key20b = f"1.2.3.4|443|vless|{mv.cred_fingerprint(_ob20b, 'vless')}"
+            with open(_sp20, "w", encoding="utf-8") as _f20:
+                _json20.dump({_key20b: {"last_seen": _now20, "fail_streak": float("inf"), "alive_count": float("inf")}}, _f20)
+            _n20b = {"outbound": _ob20b, "server": "1.2.3.4", "port": 443, "proto": "vless", "exit_ip": "1.2.3.4", "country": "US"}
+            assert mv.update_residential_state(_sp20, [_n20b]) == 1
+            with open(_sp20, encoding="utf-8") as _f20:
+                _st20 = _json20.load(_f20)
+            assert _st20[_key20b]["alive_count"] == 1 and _st20[_key20b]["fail_streak"] == 0
+
+        # FREE-57-N08/N09: enrich 非 dict 守卫 + 超大 ASN 字符串
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _exe20b = _os20.path.join(_td20, "concord.exe")
+            with open(_exe20b, "wb") as _f20:
+                _f20.write(b"x" * 2048)
+            _huge20 = "AS" + "9" * 5000
+            _node20d = {"raw": "vless://u@1.2.3.4:443?security=tls#n", "server": "1.2.3.4", "port": 443, "proto": "vless",
+                        "exit_ip": "1.2.3.4", "exit_asn_online": _huge20, "latency_ms": 50,
+                        "outbound": {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "u", "tls": {"enabled": True}}}
+            with _patch20.object(mv, "RUNTIME_DIR", _td20), \
+                 _patch20.object(mv, "_mihomo_exe", return_value=_exe20b), \
+                 _patch20.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")), \
+                 _patch20.object(mv, "_open_openasn_db", return_value=None), \
+                 _patch20.object(mv, "probe_nodes_ippure", return_value=0), \
+                 _patch20.object(mv, "probe_top_nodes_speed", return_value=None):
+                _stats20 = mv._enrich_shard_alive([None, "bad", _node20d], 0)
+            assert isinstance(_stats20, dict) and _node20d.get("asn") is None
+            _t20b, _c20b = mv.classify_network_type("1.2.3.4", "US", _huge20, "x", allow_rdns=False)
+            assert isinstance(_t20b, str) and isinstance(_c20b, int)
+
+        # FREE-57-N10: 国家码归一化 + export_all 非 dict 守卫
+        assert "美国" in mv.make_node_name({"country": "us"}, 1)
+        assert "其他地区" in mv.make_node_name({"country": "invalid"}, 1)
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _out20 = _os20.path.join(_td20, "out")
+            _os20.makedirs(_out20)
+            _node20e = {"raw": "vless://u@1.2.3.4:443?security=tls#n", "server": "1.2.3.4", "port": 443, "proto": "vless",
+                        "country": "us", "outbound": _ob20}
+            with _patch20.object(mv, "OUTPUT_DIR", _out20), \
+                 _patch20.object(mv, "COUNTRY_DIR", _os20.path.join(_out20, "by-country")), \
+                 _patch20.object(mv, "RESIDENTIAL_COUNTRY_DIR", _os20.path.join(_out20, "residential-by-country")), \
+                 _patch20.object(mv, "AIRPORT_COUNTRY_DIR", _os20.path.join(_out20, "airport-by-country")), \
+                 _patch20.object(mv, "VPNGATE_STATE_PATH", _os20.path.join(_out20, "vpngate_state.json")), \
+                 _patch20.object(mv, "ensure_directories", return_value=None), \
+                 _patch20.object(mv, "export_clash_yaml", return_value=None):
+                _tot20, _res20c, _air20 = mv.export_all([None, _node20e], [None, _node20e], [None])
+            assert (_tot20, _res20c, _air20) == (1, 1, 0)
+
+        # FREE-61-N04: VPN Gate 域名解析有界且必须全公网
+        vgs._DNS_CACHE.clear()
+        with _patch20.object(vgs.socket, "getaddrinfo", return_value=[(vgs.socket.AF_INET, vgs.socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]):
+            assert vgs._resolve_public_host("pub.example.test") is True
+        with _patch20.object(vgs.socket, "getaddrinfo", return_value=[(vgs.socket.AF_INET, vgs.socket.SOCK_STREAM, 6, "", ("127.0.0.1", 0))]):
+            assert vgs._resolve_public_host("priv.example.test") is False
+        with _patch20.object(vgs.socket, "getaddrinfo", return_value=[]):
+            assert vgs._resolve_public_host("empty.example.test") is False
+        def _slow_dns20(*a, **k):
+            _time20.sleep(0.2)
+            return [(vgs.socket.AF_INET, vgs.socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+        with _patch20.object(vgs.socket, "getaddrinfo", side_effect=_slow_dns20):
+            _t0_20b = _time20.monotonic()
+            assert vgs._resolve_public_host("slow.example.test", timeout=0.02) is False
+            assert _time20.monotonic() - _t0_20b < 0.15
+        with _patch20.object(vgs, "_resolve_public_host", return_value=False):
+            assert vgs._is_public_server("vpn.example.test") is False
+        with _patch20.object(vgs, "_resolve_public_host", return_value=True):
+            assert vgs._is_public_server("vpn.example.test") is True
+
+        # FREE-61-N07/N08: OpenVPN 默认 UDP + 端口边界
+        _p20 = vgs.parse_ovpn_safe(_ovpn20(proto=None))
+        assert _p20 and _p20["proto"] == "udp"
+        assert vgs.parse_ovpn_safe(_ovpn20(remote="1.2.3.4 1194abc")) is None
+        _p20b = vgs.parse_ovpn_safe(_ovpn20(remote="1.2.3.4 1194 # comment"))
+        assert _p20b and _p20b["port"] == 1194
+
+        # FREE-61-N09: 只为最终候选注册 URI
+        vgs._VPNGATE_REGISTRY.clear()
+        _rows20 = [{"host": f"h{i}", "ip": f"1.2.3.{i + 1}", "score": i, "ping": 10, "country_short": "JP",
+                    "config_b64": _ovpn20(remote=f"1.2.3.{i + 1} 1194")} for i in range(5)]
+        with _patch20.object(vgs, "fetch_vpngate_rows", return_value=(_rows20, "https://x")):
+            _uris20, _src20 = vgs.fetch_vpngate_uris(max_candidates=2)
+        assert len(_uris20) == 2 and len(vgs._VPNGATE_REGISTRY) == 2
+        assert set(_uris20) == set(vgs._VPNGATE_REGISTRY.keys())
+        vgs._VPNGATE_REGISTRY.clear()
+
+        # FREE-61-N12: 抓取超时下限 + 流式读取上限
+        class _FakeResp20:
+            def __init__(self, status=200, text="", headers=None, chunks=None):
+                self.status_code = status
+                self.text = text
+                self.headers = headers or {}
+                self._chunks = chunks or []
+            def iter_content(self, chunk_size=65536):
+                for _c in self._chunks:
+                    yield _c
+            def close(self):
+                pass
+        class _FakeSess20:
+            def __init__(self, resp):
+                self.resp = resp
+                self.calls = []
+            def get(self, url, **kw):
+                self.calls.append((url, kw))
+                return self.resp
+        _sess20 = _FakeSess20(_FakeResp20())
+        _rows20b, _src20b = vgs.fetch_vpngate_rows(session=_sess20, deadline=_time20.time() + 0.01)
+        assert _rows20b == [] and _src20b == "none" and not _sess20.calls
+        _big20 = _FakeResp20(headers={"Content-Length": str(vgs.MAX_VPNGATE_RESPONSE_BYTES + 1)}, text="OpenVPN_ConfigData_Base64")
+        _sess20b = _FakeSess20(_big20)
+        _rows20c, _src20c = vgs.fetch_vpngate_rows(session=_sess20b)
+        assert _rows20c == [] and _src20c == "none"
+        assert _sess20b.calls and _sess20b.calls[0][1].get("stream") is True
+        try:
+            vgs._read_response_text_limited(_FakeResp20(chunks=[b"a" * 20]), max_bytes=10)
+            raise AssertionError("response limit must raise")
+        except ValueError:
+            pass
+
+        # FREE-61-N17: 状态写入失败清理临时文件
+        with _tempfile20.TemporaryDirectory() as _td20:
+            _sp20b = _os20.path.join(_td20, "vpngate_state.json")
+            with _patch20.object(vgs.os, "replace", side_effect=RuntimeError("replace boom")):
+                try:
+                    vgs.update_vpngate_state(_sp20b, ["a"])
+                    raise AssertionError("replace failure should raise")
+                except RuntimeError:
+                    pass
+            assert not [f for f in _os20.listdir(_td20) if ".tmp." in f]
+
+        # FREE-61-N18: fetch_vpngate_uris 非 dict / 非字符串字段
+        _rows20d = [None, 123, {"host": 456, "country_short": 789, "config_b64": "x", "score": 1, "ping": 1}]
+        with _patch20.object(vgs, "fetch_vpngate_rows", return_value=(_rows20d, "https://x")), \
+             _patch20.object(vgs, "parse_ovpn_safe", return_value={"server": "1.2.3.4", "port": 1194, "proto": "udp"}):
+            _uris20b, _src20d = vgs.fetch_vpngate_uris(target_countries=())
+        assert len(_uris20b) == 1
+
+        print("  ✅ 阶段20 全部断言通过 (FREE-55/56/57/61 第三轮复审修复回归)")
+    except Exception as e:
+        FAIL.append(f"[PHASE20] {type(e).__name__}: {e}")
+
 def run_test():
     print("=" * 70)
     print(f"阶段1: 协议解析器单元测试 ({len(SAMPLES)} 个样本)")
@@ -1523,6 +2175,10 @@ def run_test():
                     ).encode()).decode())
                 with open(os.path.join(td, "clash.yaml"), "w", encoding="utf-8") as cf:
                     _yaml.safe_dump(clash_cfg, cf, allow_unicode=True)
+                with open(os.path.join(td, "concord.yaml"), "w", encoding="utf-8") as cf:
+                    _yaml.safe_dump(mv.build_clash_config(clash_cfg["proxies"], concord=True), cf, allow_unicode=True)
+                for _sub in ("by-country", "residential-by-country", "airport-by-country"):
+                    os.makedirs(os.path.join(td, _sub), exist_ok=True)
                 with open(os.path.join(td, "residential-mihomo.yaml"), "w", encoding="utf-8") as mf:
                     _yaml.safe_dump(mh_cfg, mf, allow_unicode=True)
                 with open(os.path.join(td, "residential.txt"), "w", encoding="utf-8") as rf:
@@ -2025,6 +2681,7 @@ def run_test():
         import types as _types12
         _sub12 = os.path.join(repo_root, "airport", "subscribe")
         _fu = _types12.ModuleType("utils")
+        _fu.trim = lambda s: str(s).strip() if s is not None else ""
         _fu.is_number = lambda s: s.isdigit()
         _fu.chmod = lambda p: None
         _fu.cmd = lambda args: (True, "")
@@ -2309,12 +2966,15 @@ def run_test():
 
         # FREE-3-18/19: 端口去重 + FRONT_PROXY 解析
         p_a, p_b = mv._alloc_socks_port(), mv._alloc_socks_port()
-        assert p_a != p_b
-        with _patch.dict(os.environ, {"FRONT_PROXY": "socks5://user:pass@[::1]:1080/"}):
-            fo, _ = mv._resolve_front_proxy()
-        assert fo and fo["server"] == "::1" and fo["port"] == 1080 and fo["username"] == "user" and fo["password"] == "pass"
-        with _patch.dict(os.environ, {"FRONT_PROXY": "bad-value"}):
-            assert mv._resolve_front_proxy() == (None, "")
+        try:
+            assert p_a != p_b
+            with _patch.dict(os.environ, {"FRONT_PROXY": "socks5://user:pass@[::1]:1080/"}):
+                fo, _ = mv._resolve_front_proxy()
+            assert fo and fo["server"] == "::1" and fo["port"] == 1080 and fo["username"] == "user" and fo["password"] == "pass"
+            with _patch.dict(os.environ, {"FRONT_PROXY": "bad-value"}):
+                assert mv._resolve_front_proxy() == (None, "")
+        finally:
+            mv._release_reserved_ports([p_a, p_b])
 
         # FREE-3-22: DNS 缓存 TTL
         with mv._DNS_LOCK:
@@ -2564,9 +3224,15 @@ def run_test():
         with _patch.dict(sys.modules, {"utils": _fu14, "logger": _fl14, "push": _fp14, "airport": _fa14}):
             if _sub14 not in sys.path:
                 sys.path.insert(0, _sub14)
+            for _m14 in ("config.models", "config.parse", "config"):
+                sys.modules.pop(_m14, None)
             from config.models import ProcessConfig
             cfg14 = ProcessConfig.parse({})
             assert ProcessConfig.parse(cfg14.to_dict()).to_dict() == cfg14.to_dict()
+            cfg14b = ProcessConfig.parse({"storage": {"engine": "sqlite"}, "crawl": {"pages": [{"url": "https://example.com/page"}]}})
+            d14b = cfg14b.to_dict()
+            assert d14b["storage"]["engine"] == "sqlite"
+            assert d14b["crawl"]["pages"][0]["url"] == "https://example.com/page"
             _cm14 = _types14.ModuleType("crawl.models")
             class _ChannelResult14:
                 def __init__(self):
@@ -3043,6 +3709,9 @@ def run_test():
             with open(os.path.join(_out15, "v2ray.txt"), "w", encoding="utf-8") as _f15:
                 _f15.write(_v2_one15)
             _write_clash15(os.path.join(_out15, "clash.yaml"), [_vless_proxy15])
+            _write_clash15(os.path.join(_out15, "concord.yaml"), [_vless_proxy15])
+            for _sub15 in ("by-country", "residential-by-country", "airport-by-country"):
+                os.makedirs(os.path.join(_out15, _sub15), exist_ok=True)
             open(os.path.join(_out15, "residential.txt"), "w").close()
             open(os.path.join(_out15, "airport.txt"), "w").close()
             assert mv.verify_output_artifacts(_out15) == []
@@ -3053,6 +3722,9 @@ def run_test():
             with open(os.path.join(_out15, "v2ray.txt"), "w", encoding="utf-8") as _f15:
                 _f15.write(_v2_one15)
             _write_clash15(os.path.join(_out15, "clash.yaml"), [_vless_proxy15])
+            _write_clash15(os.path.join(_out15, "concord.yaml"), [_vless_proxy15])
+            for _sub15 in ("by-country", "residential-by-country", "airport-by-country"):
+                os.makedirs(os.path.join(_out15, _sub15), exist_ok=True)
             with open(os.path.join(_out15, "residential.txt"), "w", encoding="utf-8") as _f15:
                 _f15.write(_b64_15.b64encode(b"ss://aes-256-gcm:pw@a.com:443#s").decode())
             _write_clash15(os.path.join(_out15, "residential-clash.yaml"), [_ss_proxy15] + [_ovpn_proxy15(i) for i in range(11)])
@@ -3062,9 +3734,12 @@ def run_test():
         with _tempfile15.TemporaryDirectory() as _td15:
             _out15 = os.path.join(_td15, "out")
             os.makedirs(os.path.join(_out15, "by-country"))
+            os.makedirs(os.path.join(_out15, "residential-by-country"))
+            os.makedirs(os.path.join(_out15, "airport-by-country"))
             with open(os.path.join(_out15, "v2ray.txt"), "w", encoding="utf-8") as _f15:
                 _f15.write(_v2_one15)
             _write_clash15(os.path.join(_out15, "clash.yaml"), [_vless_proxy15])
+            _write_clash15(os.path.join(_out15, "concord.yaml"), [_vless_proxy15])
             open(os.path.join(_out15, "residential.txt"), "w").close()
             open(os.path.join(_out15, "airport.txt"), "w").close()
             with open(os.path.join(_out15, "by-country", "US.txt"), "w", encoding="utf-8") as _f15:
@@ -3492,6 +4167,7 @@ def run_test():
 
     _phase18()
     _phase19()
+    _phase20()
 
     print()
     print("=" * 70)
