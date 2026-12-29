@@ -660,6 +660,14 @@ def _close_active_http_responses() -> None:
 
 
 MAX_DECOMPRESSED_BYTES = 64 * 1024 * 1024
+# 内置 collector 池 (本仓自有 Release `collector-state` 产物, 可信来源):
+# 下载与解压上限单独放宽至 256 MiB, 防止 clean-high-signal.txt.gz (~123 MiB 解压) 被防弹上限误杀导致主池缺席
+MAX_COLLECTOR_POOL_BYTES = 256 * 1024 * 1024
+
+
+def _is_collector_state_url(url: str) -> bool:
+    """是否为本仓 collector-state Release 池文件 URL (可信来源, 使用放宽上限)。"""
+    return "/releases/download/collector-state/" in (url or "")
 
 
 def _gunzip_limited(raw_bytes: bytes, max_bytes: int = MAX_DECOMPRESSED_BYTES) -> bytes:
@@ -687,12 +695,13 @@ def _gunzip_limited(raw_bytes: bytes, max_bytes: int = MAX_DECOMPRESSED_BYTES) -
 
 def _response_body_text(r, url: str = "") -> str:
     """统一响应体解码: 优先按 gzip magic 解压，.gz 后缀但已被 Content-Encoding 解码时回退明文。"""
+    max_bytes = MAX_COLLECTOR_POOL_BYTES if _is_collector_state_url(url) else MAX_DECOMPRESSED_BYTES
     raw = r.content or b""
     if raw[:2] == b"\x1f\x8b":
-        return _gunzip_limited(raw).decode("utf-8", errors="ignore")
+        return _gunzip_limited(raw, max_bytes=max_bytes).decode("utf-8", errors="ignore")
     if url.endswith(".gz"):
         try:
-            return _gunzip_limited(raw).decode("utf-8", errors="ignore")
+            return _gunzip_limited(raw, max_bytes=max_bytes).decode("utf-8", errors="ignore")
         except Exception:
             return r.text
     return r.text
@@ -1903,9 +1912,9 @@ def fetch_raw_nodes() -> list:
             t0 = time.time()
             try:
                 with gzip.open(fpath, "rb") as gf:
-                    raw_bytes = gf.read(MAX_DECOMPRESSED_BYTES + 1)
-                if len(raw_bytes) > MAX_DECOMPRESSED_BYTES:
-                    raise ValueError(f"collector/{fname} 解压输出超过上限 {MAX_DECOMPRESSED_BYTES} bytes")
+                    raw_bytes = gf.read(MAX_COLLECTOR_POOL_BYTES + 1)
+                if len(raw_bytes) > MAX_COLLECTOR_POOL_BYTES:
+                    raise ValueError(f"collector/{fname} 解压输出超过上限 {MAX_COLLECTOR_POOL_BYTES} bytes")
                 raw_text = raw_bytes.decode("utf-8", errors="ignore")
                 got = extract_nodes_from_text(raw_text)
                 if got:
@@ -1991,7 +2000,8 @@ def fetch_raw_nodes() -> list:
                     last_err = last_err or "prepare fetch budget exceeded"
                     break
                 try:
-                    r = http_get(cand_url, timeout=45 if cand_url.endswith(".gz") else 30, deadline=fetch_deadline)
+                    r = http_get(cand_url, timeout=45 if cand_url.endswith(".gz") else 30, deadline=fetch_deadline,
+                                 max_bytes=MAX_COLLECTOR_POOL_BYTES if _is_collector_state_url(cand_url) else MAX_FETCH_RESPONSE_BYTES)
                     last_status = r.status_code
                     if r.status_code == 200:
                         body_text = _response_body_text(r, cand_url)
