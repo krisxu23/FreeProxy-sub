@@ -72,13 +72,88 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇸 冰岛 (Iceland) 01 ⚡145.1M
-  server: 45.133.192.254
-  port: 19999
+- name: 🌐 其他地区 (Other) 01 ⚡127.9M
+  server: 81.163.22.114
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 02 ⚡127.6M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 03 ⚡127.6M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 04 ⚡115.4M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 05 ⚡77.2M
+  server: 188.225.62.37
+  port: 443
+  udp: true
+  type: vless
+  uuid: f1cdc512-1061-4f94-86f7-cac1870f5b9b
+  tls: true
+  servername: xcterm.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: xcterm.de
+- name: 🌐 其他地区 (Other) 06 ⚡77.2M
+  server: 188.225.62.37
+  port: 443
+  udp: true
+  type: vless
+  uuid: f1cdc512-1061-4f94-86f7-cac1870f5b9b
+  tls: true
+  servername: xcterm.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: xcterm.de
+- name: 🌐 其他地区 (Other) 07 ⚡27.3M
+  server: 104.21.80.180
+  port: 443
+  udp: true
+  type: vmess
+  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: vmess.lbw666.dpdns.org
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws
+    headers:
+      Host: vmess.lbw666.dpdns.org
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +208,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇸 冰岛 (Iceland) 01 ⚡145.1M
+  - 🌐 其他地区 (Other) 01 ⚡127.9M
+  - 🌐 其他地区 (Other) 02 ⚡127.6M
+  - 🌐 其他地区 (Other) 03 ⚡127.6M
+  - 🌐 其他地区 (Other) 04 ⚡115.4M
+  - 🌐 其他地区 (Other) 05 ⚡77.2M
+  - 🌐 其他地区 (Other) 06 ⚡77.2M
+  - 🌐 其他地区 (Other) 07 ⚡27.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +314,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇸 冰岛 (Iceland) 01 ⚡145.1M
+  - 🌐 其他地区 (Other) 01 ⚡127.9M
+  - 🌐 其他地区 (Other) 02 ⚡127.6M
+  - 🌐 其他地区 (Other) 03 ⚡127.6M
+  - 🌐 其他地区 (Other) 04 ⚡115.4M
+  - 🌐 其他地区 (Other) 05 ⚡77.2M
+  - 🌐 其他地区 (Other) 06 ⚡77.2M
+  - 🌐 其他地区 (Other) 07 ⚡27.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +334,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇸 冰岛 (Iceland) 01 ⚡145.1M
+  - 🌐 其他地区 (Other) 01 ⚡127.9M
+  - 🌐 其他地区 (Other) 02 ⚡127.6M
+  - 🌐 其他地区 (Other) 03 ⚡127.6M
+  - 🌐 其他地区 (Other) 04 ⚡115.4M
+  - 🌐 其他地区 (Other) 05 ⚡77.2M
+  - 🌐 其他地区 (Other) 06 ⚡77.2M
+  - 🌐 其他地区 (Other) 07 ⚡27.3M
 rule-providers:
   private:
     type: http
