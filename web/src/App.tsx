@@ -272,7 +272,9 @@ export default function App() {
                     : data.healthOk === false
                       ? '上游源健康数据拉取失败，源健康统计暂不可用。'
                       : data.sourcesDegraded
-                        ? `上游源异常 ${data.totals.sourcesFailed} 个，采集器或源健康数据可能不完整。`
+                        ? data.totals.sourcesFailed > 0
+                          ? `上游源异常 ${data.totals.sourcesFailed} 个，采集器或源健康数据可能不完整。`
+                          : '采集器数据异常或缺失，采集器原始池指标可能不完整。'
                         : '部分上游数据源拉取失败，页面数据可能不完整。'}
                 </div>
               )}

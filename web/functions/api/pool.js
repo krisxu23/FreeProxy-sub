@@ -38,7 +38,7 @@ export async function onRequestGet({ request, env }) {
       200,
       isSubscribes ? 0 : 300,
       isSubscribes,
-      isSubscribes ? { Vary: 'X-Sub-Key' } : undefined,
+      isSubscribes ? { Vary: 'X-Sub-Key', 'Access-Control-Allow-Origin': '*' } : undefined,
     )
   } catch (err) {
     return jsonResponse({ error: err?.message || 'Upstream fetch failed' }, 502, 10, true)

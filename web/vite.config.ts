@@ -9,6 +9,7 @@ import {
   extractNodeNamesFromYaml,
   getPoolFileName,
   isAuthorized,
+  isCollectorSourceUrl,
   isValidPreviewPath,
   maskUrl,
   parseHealthPayload,
@@ -97,7 +98,8 @@ function localDataPlugin(): Plugin {
             const pnh = computePnh(sources)
             const failedSources = Number(health.failed_sources) || 0
             const totalSources = Number(health.total_sources) || 0
-            const collectorDegraded = healthOk && pnh.ok === false
+            const collectorSources = sources.filter((s) => isCollectorSourceUrl(s.url))
+            const collectorDegraded = healthOk && collectorSources.length > 0 && pnh.ok === false
             const sourcesDegraded =
               healthOk && (collectorDegraded || (failedSources > 0 && failedSources >= Math.max(5, Math.ceil(totalSources * 0.1))))
             const degraded = !readmeOk || !healthOk || aggMissing || sourcesDegraded
@@ -178,6 +180,7 @@ function localDataPlugin(): Plugin {
           if (isSubscribes) {
             res.setHeader('Cache-Control', 'private, no-store')
             res.setHeader('Vary', 'X-Sub-Key')
+            res.setHeader('Access-Control-Allow-Origin', '*')
           } else {
             res.setHeader('Cache-Control', 'public, max-age=300')
             res.setHeader('Access-Control-Allow-Origin', '*')

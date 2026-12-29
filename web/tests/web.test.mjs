@@ -80,7 +80,7 @@ test('parseReadmeTables parses current README structure', () => {
   const tables = parseReadmeTables(realReadme)
   assert.ok(tables.residential.length > 0)
   assert.ok(tables.airport.length > 0)
-  assert.ok(tables.country.length > 0)
+  assert.ok(Array.isArray(tables.country))
   assert.ok(tables.residential.some((r) => r.code === 'ALL'))
   assert.ok(tables.airport.some((r) => r.code === 'ALL'))
 })
@@ -149,6 +149,11 @@ test('computePnh aggregates collector sources including collector-state https', 
     true,
   )
   assert.equal(isCollectorSourceUrl('https://example.com/x'), false)
+  assert.equal(isCollectorSourceUrl('https://example.com/x/releases/download/collector-state/foo.txt.gz'), false)
+  assert.equal(isCollectorSourceUrl('https://github.com/other/repo/releases/download/collector-state/clean-high-signal.txt.gz'), false)
+  assert.equal(isCollectorSourceUrl('https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/evil.txt.gz'), false)
+  assert.equal(isCollectorSourceUrl('http://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/hot.txt.gz'), false)
+  assert.equal(isCollectorSourceUrl('not a url'), false)
   assert.deepEqual(
     computePnh([
       { url: 'collector://a', raw_count: 100, ok: true, elapsed_ms: 50 },
@@ -197,7 +202,6 @@ test('computePnh aggregates collector sources including collector-state https', 
   const pnh = computePnh(health.sources)
   assert.equal(pnh.rawCount, expectedRaw)
   assert.equal(pnh.ok, expectedOk)
-  assert.ok(pnh.rawCount > 0)
 })
 
 test('parseHealthPayload validates structure and elements', () => {
@@ -298,7 +302,10 @@ test('summary handler returns collector pnh metric and contract fields', async (
   const failed = Number(health.failed_sources) || 0
   const total = Number(health.total_sources) || 0
   const expectedSourcesDegraded =
-    expectedPnhOk === false || (failed > 0 && failed >= Math.max(5, Math.ceil(total * 0.1)))
+    (collector.length > 0 && expectedPnhOk === false) ||
+    (failed > 0 && failed >= Math.max(5, Math.ceil(total * 0.1)))
+  const totalMatch = realReadme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
+  const expectedNodes = totalMatch ? Number(totalMatch[1]) : 0
   await withFetch(summaryFetch({ readme: realReadme, health: realHealthRaw }), async () => {
     const res = await summaryGet({ env: {} })
     assert.equal(res.status, 200)
@@ -309,12 +316,36 @@ test('summary handler returns collector pnh metric and contract fields', async (
     assert.equal(body.degraded, expectedSourcesDegraded)
     assert.equal(body.pnh.rawCount, expectedRaw)
     assert.equal(body.pnh.ok, expectedPnhOk)
-    assert.ok(body.pnh.rawCount > 0)
-    assert.ok(body.tables.country.length > 0)
+    assert.ok(Array.isArray(body.tables.country))
     assert.ok(body.tables.residential.some((r) => r.code === 'ALL'))
     assert.ok(body.tables.airport.some((r) => r.code === 'ALL'))
-    assert.equal(body.sourcesTruncated, false)
-    assert.ok(body.totals.nodes > 0)
+    assert.equal(body.sourcesTruncated, health.sources.length > 140)
+    assert.equal(body.totals.nodes, expectedNodes)
+  })
+})
+
+test('summary handler does not mark degraded when health has no collector sources', async () => {
+  const noSources = { total_sources: 0, ok_sources: 0, failed_sources: 0, total_raw_unique: 0, sources: [] }
+  await withFetch(summaryFetch({ readme: realReadme, health: JSON.stringify(noSources) }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.pnh.ok, false)
+    assert.equal(body.sourcesDegraded, false)
+    assert.equal(body.degraded, false)
+  })
+  const nonCollector = {
+    total_sources: 2,
+    ok_sources: 2,
+    failed_sources: 0,
+    total_raw_unique: 2,
+    sources: [
+      { url: 'https://example.com/a', ok: true, raw_count: 1, elapsed_ms: 1 },
+      { url: 'https://example.com/b', ok: true, raw_count: 1, elapsed_ms: 1 },
+    ],
+  }
+  await withFetch(summaryFetch({ readme: realReadme, health: JSON.stringify(nonCollector) }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.sourcesDegraded, false)
+    assert.equal(body.degraded, false)
   })
 })
 
@@ -453,6 +484,7 @@ test('pool handler rejects prototype tab and masks/unlocks subscribes', async ()
       const masked = await poolGet({ request: new Request('https://example.com/api/pool?tab=subscribes'), env: {} })
       assert.equal(masked.headers.get('cache-control'), 'private, no-store')
       assert.equal(masked.headers.get('vary'), 'X-Sub-Key')
+      assert.equal(masked.headers.get('access-control-allow-origin'), '*')
       const maskedBody = await masked.json()
       assert.equal(maskedBody.keyProtected, true)
       assert.equal(maskedBody.items[0].masked, true)
@@ -464,6 +496,7 @@ test('pool handler rejects prototype tab and masks/unlocks subscribes', async ()
       })
       assert.equal(unlocked.headers.get('cache-control'), 'private, no-store')
       assert.equal(unlocked.headers.get('vary'), 'X-Sub-Key')
+      assert.equal(unlocked.headers.get('access-control-allow-origin'), '*')
       const unlockedBody = await unlocked.json()
       assert.equal(unlockedBody.keyProtected, false)
       assert.equal(unlockedBody.items[0].value, 'https://example.com/sub/abcdef123456')

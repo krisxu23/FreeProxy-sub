@@ -243,8 +243,21 @@ export function extractNodeNamesFromYaml(text, limit = 8) {
   return names
 }
 
+const COLLECTOR_STATE_PATH_PREFIX = '/krisxu23/FreeProxy-sub/releases/download/collector-state/'
+const COLLECTOR_STATE_FILES = new Set(['tg-fresh.txt.gz', 'hot.txt.gz', 'delta-added.txt.gz', 'clean-high-signal.txt.gz'])
+
 export function isCollectorSourceUrl(url) {
-  return typeof url === 'string' && (url.startsWith('collector://') || url.includes('/releases/download/collector-state/'))
+  if (typeof url !== 'string') return false
+  if (url.startsWith('collector://')) return true
+  let parsed
+  try {
+    parsed = new URL(url)
+  } catch {
+    return false
+  }
+  if (parsed.protocol !== 'https:' || parsed.hostname.toLowerCase() !== 'github.com') return false
+  if (!parsed.pathname.startsWith(COLLECTOR_STATE_PATH_PREFIX)) return false
+  return COLLECTOR_STATE_FILES.has(parsed.pathname.slice(COLLECTOR_STATE_PATH_PREFIX.length))
 }
 
 export function computePnh(sources) {
