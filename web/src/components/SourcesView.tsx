@@ -207,6 +207,12 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
             )}
           </div>
 
+          {poolData?.truncated && (
+            <div className="px-4 py-2 text-[11px] text-[var(--warn)] border-b border-[var(--border)] bg-[var(--warn-soft)]">
+              仅展示前 {poolData.shown ?? poolData.items.length} 条，共 {poolData.total} 条；搜索仅覆盖已展示部分。
+            </div>
+          )}
+
           {loading ? (
             <div className="py-12 flex items-center justify-center gap-2 text-xs text-[var(--fg-subtle)]">
               <Loader2 className="h-4 w-4 animate-spin text-[var(--cyan)]" /> 正在读取池子列表…

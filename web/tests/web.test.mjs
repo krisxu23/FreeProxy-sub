@@ -10,6 +10,7 @@ import {
   fetchAirportPoolText,
   fetchUpstreamText,
   getPoolFileName,
+  isCollectorSourceUrl,
   isValidPreviewPath,
   maskUrl,
   parseHealthPayload,
@@ -24,6 +25,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(__dirname, '..', '..')
 const subModule = await import(pathToFileURL(path.resolve(__dirname, '..', 'functions', 'sub', '[[path]].js')).href)
 const subGet = subModule.onRequestGet
+const subOptions = subModule.onRequestOptions
 const constants = await import(pathToFileURL(path.resolve(__dirname, '..', 'src', 'lib', 'constants.ts')).href)
 
 const realReadme = fs.readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf-8')
@@ -74,13 +76,27 @@ test('parseReadmeTables keeps rows with empty cells and parses comma counts', ()
   assert.equal(tables.residential[1].yamlPath, 'residential-by-country/clash-JP.yaml')
 })
 
-test('parseReadmeTables parses current README contract including OTHER', () => {
+test('parseReadmeTables parses current README structure', () => {
   const tables = parseReadmeTables(realReadme)
   assert.ok(tables.residential.length > 0)
   assert.ok(tables.airport.length > 0)
-  assert.ok(tables.country.some((r) => r.code === 'OTHER'))
+  assert.ok(tables.country.length > 0)
   assert.ok(tables.residential.some((r) => r.code === 'ALL'))
   assert.ok(tables.airport.some((r) => r.code === 'ALL'))
+})
+
+test('parseReadmeTables parses synthetic OTHER country row', () => {
+  const md = [
+    '## 🗺️ 全部国家',
+    '| 名称 | 节点数 | TXT | YAML |',
+    '| :--- | :--- | :--- | :--- |',
+    '| 🌐 其他地区 (Other) | **2** | [TXT](output/by-country/OTHER.txt) | [YAML](output/by-country/clash-OTHER.yaml) |',
+  ].join('\n')
+  const tables = parseReadmeTables(md)
+  assert.equal(tables.country.length, 1)
+  assert.equal(tables.country[0].code, 'OTHER')
+  assert.equal(tables.country[0].txtPath, 'by-country/OTHER.txt')
+  assert.equal(tables.country[0].yamlPath, 'by-country/clash-OTHER.yaml')
 })
 
 test('maskUrl masks short and long paths and query strings', () => {
@@ -114,6 +130,7 @@ test('resolveSubTarget accepts OTHER and rejects prototype keys', () => {
   assert.equal(resolveSubTarget('__proto__'), null)
   assert.equal(resolveSubTarget('country/other.txt'), null)
   assert.equal(resolveSubTarget('country/OTHER.exe'), null)
+  assert.equal(resolveSubTarget('raw/pnh'), null)
 })
 
 test('getPoolFileName rejects prototype keys', () => {
@@ -124,8 +141,14 @@ test('getPoolFileName rejects prototype keys', () => {
   assert.equal(getPoolFileName('unknown'), null)
 })
 
-test('computePnh aggregates collector sources and defaults ok to false', () => {
+test('computePnh aggregates collector sources including collector-state https', () => {
   assert.deepEqual(computePnh([]), { rawCount: 0, ok: false, elapsedMs: 0 })
+  assert.equal(isCollectorSourceUrl('collector://a'), true)
+  assert.equal(
+    isCollectorSourceUrl('https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz'),
+    true,
+  )
+  assert.equal(isCollectorSourceUrl('https://example.com/x'), false)
   assert.deepEqual(
     computePnh([
       { url: 'collector://a', raw_count: 100, ok: true, elapsed_ms: 50 },
@@ -134,6 +157,18 @@ test('computePnh aggregates collector sources and defaults ok to false', () => {
     ]),
     { rawCount: 300, ok: true, elapsedMs: 80 },
   )
+  assert.deepEqual(
+    computePnh([
+      { url: 'collector://hot.txt.gz', raw_count: 100, ok: true, elapsed_ms: 10 },
+      {
+        url: 'https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz',
+        raw_count: 584204,
+        ok: true,
+        elapsed_ms: 200,
+      },
+    ]),
+    { rawCount: 584304, ok: true, elapsedMs: 200 },
+  )
   assert.equal(
     computePnh([
       { url: 'collector://a', raw_count: 100, ok: true, elapsed_ms: 50 },
@@ -141,10 +176,28 @@ test('computePnh aggregates collector sources and defaults ok to false', () => {
     ]).ok,
     false,
   )
+  assert.equal(
+    computePnh([
+      {
+        url: 'https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz',
+        raw_count: 584204,
+        ok: false,
+        elapsed_ms: 200,
+      },
+    ]).ok,
+    false,
+  )
   const health = JSON.parse(realHealthRaw)
+  const collector = health.sources.filter((s) => isCollectorSourceUrl(s.url))
+  const expectedRaw = collector.reduce((sum, s) => {
+    const n = Number(s.raw_count)
+    return sum + (Number.isFinite(n) && n > 0 ? n : 0)
+  }, 0)
+  const expectedOk = collector.length > 0 && collector.every((s) => s.ok === true)
   const pnh = computePnh(health.sources)
+  assert.equal(pnh.rawCount, expectedRaw)
+  assert.equal(pnh.ok, expectedOk)
   assert.ok(pnh.rawCount > 0)
-  assert.equal(pnh.ok, true)
 })
 
 test('parseHealthPayload validates structure and elements', () => {
@@ -235,18 +288,79 @@ test('fetchAirportPoolText stays within frontend timeout budget and falls back t
 })
 
 test('summary handler returns collector pnh metric and contract fields', async () => {
+  const health = JSON.parse(realHealthRaw)
+  const collector = health.sources.filter((s) => isCollectorSourceUrl(s.url))
+  const expectedRaw = collector.reduce((sum, s) => {
+    const n = Number(s.raw_count)
+    return sum + (Number.isFinite(n) && n > 0 ? n : 0)
+  }, 0)
+  const expectedPnhOk = collector.length > 0 && collector.every((s) => s.ok === true)
+  const failed = Number(health.failed_sources) || 0
+  const total = Number(health.total_sources) || 0
+  const expectedSourcesDegraded =
+    expectedPnhOk === false || (failed > 0 && failed >= Math.max(5, Math.ceil(total * 0.1)))
   await withFetch(summaryFetch({ readme: realReadme, health: realHealthRaw }), async () => {
     const res = await summaryGet({ env: {} })
     assert.equal(res.status, 200)
     const body = await res.json()
     assert.equal(body.readmeOk, true)
     assert.equal(body.healthOk, true)
-    assert.equal(body.degraded, false)
+    assert.equal(body.sourcesDegraded, expectedSourcesDegraded)
+    assert.equal(body.degraded, expectedSourcesDegraded)
+    assert.equal(body.pnh.rawCount, expectedRaw)
+    assert.equal(body.pnh.ok, expectedPnhOk)
     assert.ok(body.pnh.rawCount > 0)
-    assert.equal(body.pnh.ok, true)
-    assert.ok(body.tables.country.some((r) => r.code === 'OTHER'))
+    assert.ok(body.tables.country.length > 0)
+    assert.ok(body.tables.residential.some((r) => r.code === 'ALL'))
+    assert.ok(body.tables.airport.some((r) => r.code === 'ALL'))
     assert.equal(body.sourcesTruncated, false)
     assert.ok(body.totals.nodes > 0)
+  })
+})
+
+test('summary handler marks degraded on collector failure or many failed sources', async () => {
+  const base = {
+    total_sources: 10,
+    ok_sources: 9,
+    failed_sources: 1,
+    total_raw_unique: 10,
+    sources: [
+      { url: 'collector://hot.txt.gz', ok: true, raw_count: 10, elapsed_ms: 1 },
+      { url: 'https://example.com/a', ok: false, raw_count: 0, elapsed_ms: 1 },
+    ],
+  }
+  await withFetch(summaryFetch({ readme: realReadme, health: JSON.stringify(base) }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.sourcesDegraded, false)
+    assert.equal(body.degraded, false)
+  })
+  const collectorFail = {
+    ...base,
+    sources: [
+      {
+        url: 'https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz',
+        ok: false,
+        raw_count: 0,
+        elapsed_ms: 1,
+      },
+    ],
+  }
+  await withFetch(summaryFetch({ readme: realReadme, health: JSON.stringify(collectorFail) }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.pnh.ok, false)
+    assert.equal(body.sourcesDegraded, true)
+    assert.equal(body.degraded, true)
+  })
+  const manyFail = {
+    ...base,
+    total_sources: 10,
+    failed_sources: 5,
+    sources: [{ url: 'collector://hot.txt.gz', ok: true, raw_count: 10, elapsed_ms: 1 }],
+  }
+  await withFetch(summaryFetch({ readme: realReadme, health: JSON.stringify(manyFail) }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.sourcesDegraded, true)
+    assert.equal(body.degraded, true)
   })
 })
 
@@ -321,8 +435,13 @@ test('pool handler rejects prototype tab and masks/unlocks subscribes', async ()
     async () => {
       const bad = await poolGet({ request: new Request('https://example.com/api/pool?tab=constructor'), env: {} })
       assert.equal(bad.status, 400)
+      assert.equal(bad.headers.get('cache-control'), 'public, max-age=10')
+      assert.equal(bad.headers.get('access-control-allow-origin'), '*')
       const valid = await poolGet({ request: new Request('https://example.com/api/pool?tab=valid'), env: {} })
       assert.equal(valid.status, 200)
+      assert.equal(valid.headers.get('cache-control'), 'public, max-age=300')
+      assert.equal(valid.headers.get('access-control-allow-origin'), '*')
+      assert.equal(valid.headers.get('vary'), null)
       const validBody = await valid.json()
       assert.equal(validBody.items.length, 2)
       assert.equal(validBody.keyProtected, false)
@@ -332,6 +451,8 @@ test('pool handler rejects prototype tab and masks/unlocks subscribes', async ()
     async () => new Response('https://example.com/sub/abcdef123456\n', { status: 200 }),
     async () => {
       const masked = await poolGet({ request: new Request('https://example.com/api/pool?tab=subscribes'), env: {} })
+      assert.equal(masked.headers.get('cache-control'), 'private, no-store')
+      assert.equal(masked.headers.get('vary'), 'X-Sub-Key')
       const maskedBody = await masked.json()
       assert.equal(maskedBody.keyProtected, true)
       assert.equal(maskedBody.items[0].masked, true)
@@ -341,6 +462,8 @@ test('pool handler rejects prototype tab and masks/unlocks subscribes', async ()
         request: new Request('https://example.com/api/pool?tab=subscribes', { headers: { 'X-Sub-Key': 'secret' } }),
         env: { SUB_KEY: 'secret' },
       })
+      assert.equal(unlocked.headers.get('cache-control'), 'private, no-store')
+      assert.equal(unlocked.headers.get('vary'), 'X-Sub-Key')
       const unlockedBody = await unlocked.json()
       assert.equal(unlockedBody.keyProtected, false)
       assert.equal(unlockedBody.items[0].value, 'https://example.com/sub/abcdef123456')
@@ -360,6 +483,21 @@ test('pool handler rejects prototype tab and masks/unlocks subscribes', async ()
   )
 })
 
+test('pool handler reports truncation metadata', async () => {
+  const lines = Array.from({ length: 700 }, (_, i) => `domain-${i}.example.com`).join('\n')
+  await withFetch(
+    async () => new Response(lines, { status: 200 }),
+    async () => {
+      const res = await poolGet({ request: new Request('https://example.com/api/pool?tab=blocked'), env: {} })
+      const body = await res.json()
+      assert.equal(body.total, 700)
+      assert.equal(body.shown, 650)
+      assert.equal(body.items.length, 650)
+      assert.equal(body.truncated, true)
+    },
+  )
+})
+
 test('sub handler serves country/OTHER and rejects prototype keys', async () => {
   const calls = []
   await withFetch(
@@ -374,6 +512,7 @@ test('sub handler serves country/OTHER and rejects prototype keys', async () => 
         params: { path: ['country', 'OTHER.txt'] },
       })
       assert.equal(res.status, 200)
+      assert.equal(res.headers.get('access-control-allow-origin'), '*')
       assert.equal(await res.text(), 'other-nodes')
       assert.ok(calls[0].endsWith('/output/by-country/OTHER.txt'))
 
@@ -383,6 +522,16 @@ test('sub handler serves country/OTHER and rejects prototype keys', async () => 
         params: { path: ['constructor'] },
       })
       assert.equal(bad.status, 404)
+      assert.equal(bad.headers.get('access-control-allow-origin'), '*')
+      assert.equal(calls.length, 1)
+
+      const pnh = await subGet({
+        request: new Request('https://example.com/sub/raw/pnh'),
+        env: {},
+        params: { path: ['raw', 'pnh'] },
+      })
+      assert.equal(pnh.status, 404)
+      assert.equal(pnh.headers.get('access-control-allow-origin'), '*')
       assert.equal(calls.length, 1)
 
       const all = await subGet({
@@ -391,9 +540,17 @@ test('sub handler serves country/OTHER and rejects prototype keys', async () => 
         params: { path: ['all.yaml'] },
       })
       assert.equal(all.status, 200)
+      assert.equal(all.headers.get('access-control-allow-origin'), '*')
       assert.ok(calls[1].endsWith('/output/clash.yaml'))
     },
   )
+})
+
+test('sub OPTIONS advertises CORS', async () => {
+  const res = await subOptions()
+  assert.equal(res.status, 204)
+  assert.equal(res.headers.get('access-control-allow-origin'), '*')
+  assert.equal(res.headers.get('access-control-allow-methods'), 'GET, OPTIONS')
 })
 
 test('sub handler enforces SUB_KEY and raw/aggregator', async () => {
@@ -406,6 +563,7 @@ test('sub handler enforces SUB_KEY and raw/aggregator', async () => {
         params: { path: ['all.yaml'] },
       })
       assert.equal(denied.status, 401)
+      assert.equal(denied.headers.get('access-control-allow-origin'), '*')
 
       const aggDenied = await subGet({
         request: new Request('https://example.com/sub/raw/aggregator'),
@@ -413,6 +571,7 @@ test('sub handler enforces SUB_KEY and raw/aggregator', async () => {
         params: { path: ['raw', 'aggregator'] },
       })
       assert.equal(aggDenied.status, 401)
+      assert.equal(aggDenied.headers.get('access-control-allow-origin'), '*')
 
       const aggOk = await subGet({
         request: new Request('https://example.com/sub/raw/aggregator', { headers: { 'X-Sub-Key': 'secret' } }),
@@ -420,7 +579,22 @@ test('sub handler enforces SUB_KEY and raw/aggregator', async () => {
         params: { path: ['raw', 'aggregator'] },
       })
       assert.equal(aggOk.status, 200)
+      assert.equal(aggOk.headers.get('access-control-allow-origin'), '*')
       assert.equal(await aggOk.text(), 'subs')
+    },
+  )
+  await withFetch(
+    async () => {
+      throw new Error('boom')
+    },
+    async () => {
+      const aggErr = await subGet({
+        request: new Request('https://example.com/sub/raw/aggregator', { headers: { 'X-Sub-Key': 'secret' } }),
+        env: { SUB_KEY: 'secret' },
+        params: { path: ['raw', 'aggregator'] },
+      })
+      assert.equal(aggErr.status, 502)
+      assert.equal(aggErr.headers.get('access-control-allow-origin'), '*')
     },
   )
 })

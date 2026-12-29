@@ -25,6 +25,7 @@ export async function onRequestGet({ request, env }) {
         : { value: maskUrl(line), meta: '已脱敏 (需 SUB_KEY)', masked: true }
     })
 
+    const isSubscribes = tab === 'subscribes'
     return jsonResponse(
       {
         tab,
@@ -32,11 +33,12 @@ export async function onRequestGet({ request, env }) {
         shown: items.length,
         truncated: lines.length > items.length,
         items,
-        keyProtected: tab === 'subscribes' && !unlocked,
+        keyProtected: isSubscribes && !unlocked,
       },
       200,
-      unlocked ? 0 : 300,
-      unlocked,
+      isSubscribes ? 0 : 300,
+      isSubscribes,
+      isSubscribes ? { Vary: 'X-Sub-Key' } : undefined,
     )
   } catch (err) {
     return jsonResponse({ error: err?.message || 'Upstream fetch failed' }, 502, 10, true)

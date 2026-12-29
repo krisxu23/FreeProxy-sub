@@ -27,7 +27,7 @@ export async function onRequestGet({ env }) {
   const readme = val(0)
   const readmeOk = Boolean(readme)
   const { health, ok: healthOk } = parseHealthPayload(val(1))
-  const degraded = settled.filter((r) => r.status === 'rejected').length > 0 || !readmeOk || !healthOk
+  const fetchFailed = settled.filter((r) => r.status === 'rejected').length > 0
   const subsRaw = val(2)
   const validRaw = val(3)
   const domRaw = val(4)
@@ -43,6 +43,13 @@ export async function onRequestGet({ env }) {
     ? health.sources.filter((s) => s && typeof s === 'object' && !Array.isArray(s))
     : []
   const shownSources = sources.slice(0, MAX_SOURCES)
+  const pnh = computePnh(sources)
+  const failedSources = Number(health.failed_sources) || 0
+  const totalSources = Number(health.total_sources) || 0
+  const collectorDegraded = healthOk && pnh.ok === false
+  const sourcesDegraded =
+    healthOk && (collectorDegraded || (failedSources > 0 && failedSources >= Math.max(5, Math.ceil(totalSources * 0.1))))
+  const degraded = fetchFailed || !readmeOk || !healthOk || sourcesDegraded
 
   return jsonResponse(
     {
@@ -50,6 +57,7 @@ export async function onRequestGet({ env }) {
       degraded,
       readmeOk,
       healthOk,
+      sourcesDegraded,
       updatedAt: health.timestamp_utc || null,
       totals: {
         nodes: totalMatch ? Number(totalMatch[1]) : 0,
@@ -57,8 +65,8 @@ export async function onRequestGet({ env }) {
         airport: tables.airport.find((r) => r.code === 'ALL')?.count ?? 0,
         rawUnique: health.total_raw_unique || 0,
         sourcesOk: health.ok_sources || 0,
-        sourcesFailed: health.failed_sources || 0,
-        sourcesTotal: health.total_sources || 0,
+        sourcesFailed: failedSources,
+        sourcesTotal: totalSources,
       },
       aggregator: {
         subscribes: readNonEmptyLines(subsRaw).length,
@@ -66,7 +74,7 @@ export async function onRequestGet({ env }) {
         domains: readNonEmptyLines(domRaw).length,
         blocked: readNonEmptyLines(blockedRaw).length,
       },
-      pnh: computePnh(sources),
+      pnh,
       tables,
       sources: shownSources,
       sourcesTruncated: sources.length > shownSources.length,

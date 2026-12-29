@@ -94,15 +94,23 @@ function localDataPlugin(): Plugin {
               ? health.sources.filter((s) => s && typeof s === 'object' && !Array.isArray(s))
               : []
             const shownSources = sources.slice(0, MAX_SOURCES)
-            const degraded = !readmeOk || !healthOk || aggMissing
+            const pnh = computePnh(sources)
+            const failedSources = Number(health.failed_sources) || 0
+            const totalSources = Number(health.total_sources) || 0
+            const collectorDegraded = healthOk && pnh.ok === false
+            const sourcesDegraded =
+              healthOk && (collectorDegraded || (failedSources > 0 && failedSources >= Math.max(5, Math.ceil(totalSources * 0.1))))
+            const degraded = !readmeOk || !healthOk || aggMissing || sourcesDegraded
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', `public, max-age=${degraded ? 30 : 120}`)
+            res.setHeader('Access-Control-Allow-Origin', '*')
             res.end(
               JSON.stringify({
                 mode: 'local-preview',
                 degraded,
                 readmeOk,
                 healthOk,
+                sourcesDegraded,
                 updatedAt: health.timestamp_utc || null,
                 totals: {
                   nodes: totalNodes,
@@ -110,11 +118,11 @@ function localDataPlugin(): Plugin {
                   airport: airportTotal,
                   rawUnique: health.total_raw_unique || 0,
                   sourcesOk: health.ok_sources || 0,
-                  sourcesFailed: health.failed_sources || 0,
-                  sourcesTotal: health.total_sources || 0,
+                  sourcesFailed: failedSources,
+                  sourcesTotal: totalSources,
                 },
                 aggregator: aggCounts,
-                pnh: computePnh(sources),
+                pnh,
                 tables,
                 sources: shownSources,
                 sourcesTruncated: sources.length > shownSources.length,
@@ -138,6 +146,7 @@ function localDataPlugin(): Plugin {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'public, max-age=10')
+            res.setHeader('Access-Control-Allow-Origin', '*')
             res.end(JSON.stringify({ error: 'Invalid tab' }))
             return
           }
@@ -164,8 +173,15 @@ function localDataPlugin(): Plugin {
               ? { value: line, meta: '已解锁' }
               : { value: maskUrl(line), meta: '已脱敏 (需 SUB_KEY)', masked: true }
           })
+          const isSubscribes = tab === 'subscribes'
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
-          res.setHeader('Cache-Control', unlocked ? 'private, no-store' : 'public, max-age=300')
+          if (isSubscribes) {
+            res.setHeader('Cache-Control', 'private, no-store')
+            res.setHeader('Vary', 'X-Sub-Key')
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=300')
+            res.setHeader('Access-Control-Allow-Origin', '*')
+          }
           res.end(
             JSON.stringify({
               tab,
@@ -173,7 +189,7 @@ function localDataPlugin(): Plugin {
               shown: items.length,
               truncated: lines.length > items.length,
               items,
-              keyProtected: tab === 'subscribes' && !unlocked,
+              keyProtected: isSubscribes && !unlocked,
             }),
           )
           return
@@ -185,6 +201,7 @@ function localDataPlugin(): Plugin {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'public, max-age=10')
+            res.setHeader('Access-Control-Allow-Origin', '*')
             res.end(JSON.stringify({ error: 'Invalid preview path' }))
             return
           }
@@ -194,6 +211,7 @@ function localDataPlugin(): Plugin {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'public, max-age=10')
+            res.setHeader('Access-Control-Allow-Origin', '*')
             res.end(JSON.stringify({ error: 'Invalid preview path' }))
             return
           }
@@ -207,11 +225,21 @@ function localDataPlugin(): Plugin {
           const chunk = readFilePrefix(full, PREVIEW_MAX_BYTES)
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
           res.setHeader('Cache-Control', 'public, max-age=120')
+          res.setHeader('Access-Control-Allow-Origin', '*')
           res.end(JSON.stringify({ file: rel, nodes: extractNodeNamesFromYaml(chunk, 8) }))
           return
         }
 
         if (pathname.startsWith('/sub/')) {
+          res.setHeader('Access-Control-Allow-Origin', '*')
+          if (req.method === 'OPTIONS') {
+            res.statusCode = 204
+            res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS')
+            res.setHeader('Access-Control-Allow-Headers', 'X-Sub-Key, Content-Type')
+            res.setHeader('Access-Control-Max-Age', '86400')
+            res.end()
+            return
+          }
           const rel = pathname.slice('/sub/'.length)
           const request = devRequest(req.url || '/', req.headers)
           if (rel === 'raw/aggregator') {

@@ -271,7 +271,9 @@ export default function App() {
                     ? 'README 数据拉取失败，节点统计与地区订阅表暂不可用；以下仅展示源健康与机场池数据。'
                     : data.healthOk === false
                       ? '上游源健康数据拉取失败，源健康统计暂不可用。'
-                      : '部分上游数据源拉取失败，页面数据可能不完整。'}
+                      : data.sourcesDegraded
+                        ? `上游源异常 ${data.totals.sourcesFailed} 个，采集器或源健康数据可能不完整。`
+                        : '部分上游数据源拉取失败，页面数据可能不完整。'}
                 </div>
               )}
               {view === 'overview' && (

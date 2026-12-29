@@ -243,9 +243,13 @@ export function extractNodeNamesFromYaml(text, limit = 8) {
   return names
 }
 
+export function isCollectorSourceUrl(url) {
+  return typeof url === 'string' && (url.startsWith('collector://') || url.includes('/releases/download/collector-state/'))
+}
+
 export function computePnh(sources) {
   const list = Array.isArray(sources) ? sources : []
-  const collector = list.filter((s) => s && typeof s.url === 'string' && s.url.startsWith('collector://'))
+  const collector = list.filter((s) => s && isCollectorSourceUrl(s.url))
   if (collector.length === 0) {
     return { rawCount: 0, ok: false, elapsedMs: 0 }
   }
@@ -299,7 +303,6 @@ export const STATIC_SUB_MAP = Object.freeze({
   'airport.yaml': ['FreeProxy-sub', 'output/airport-clash.yaml'],
   'airport.concord.yaml': ['FreeProxy-sub', 'output/airport-concord.yaml'],
   'airport.txt': ['FreeProxy-sub', 'output/airport.txt'],
-  'raw/pnh': ['ProxyNodeHub', 'output/subscriptions.txt'],
 })
 
 export function resolveSubTarget(rel) {
@@ -324,10 +327,11 @@ export function isValidPreviewPath(rel) {
   return typeof rel === 'string' && Boolean(rel) && /^[a-zA-Z0-9._/-]+\.yaml$/.test(rel) && !rel.includes('..')
 }
 
-export function jsonResponse(payload, status = 200, maxAge = 60, isPrivate = false) {
+export function jsonResponse(payload, status = 200, maxAge = 60, isPrivate = false, extraHeaders = {}) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': isPrivate ? 'private, no-store' : `public, max-age=${maxAge}`,
+    ...extraHeaders,
   }
   if (!isPrivate) {
     headers['Access-Control-Allow-Origin'] = '*'

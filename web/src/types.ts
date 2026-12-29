@@ -28,6 +28,7 @@ export interface SummaryData {
   degraded?: boolean
   readmeOk?: boolean
   healthOk?: boolean
+  sourcesDegraded?: boolean
   updatedAt: string | null
   totals: {
     nodes: number
