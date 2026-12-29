@@ -72,20 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇲 亚美尼亚 (Armenia) 01 ⚡68.7M
-  server: 188.114.98.0
+- name: 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡179.9M R52
+  server: 149.33.28.231
   port: 443
   udp: true
   type: vless
-  uuid: 92720ee3-27b3-4204-ad2f-d5c8570a4404
+  uuid: c2b8afb8-4421-4dd6-acc4-4000d6a9378d
+  flow: xtls-rprx-vision
   tls: true
-  servername: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /0df6c30383d404f8
-    headers:
-      Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
+  reality-opts:
+    public-key: eySQ9gQm-PivYVMlgvYkU46HSN4wBIGlbaEjh9RI9TU
+    short-id: 6a6680c01e3f601a
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -140,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡68.7M
+  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡179.9M R52
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡68.7M
+  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡179.9M R52
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡68.7M
+  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡179.9M R52
 rule-providers:
   private:
     type: http

@@ -72,21 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡144.7M
-  server: 85.155.149.171
-  port: 443
-  udp: true
-  type: vless
-  uuid: 9285b55d-ad50-4908-a1ad-9be28427c462
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: TA40HnnTC91oXccGREVMJzWD_eOUbD2ZNeCowk6oOh0
-    short-id: 131762b75bb6de0e
-  servername: www.ubuntu.com
-  client-fingerprint: firefox
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡98.9M
-  server: hk2.kkgezi.cloudns.be
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡91.5M
+  server: 156.226.169.36
   port: 12753
   udp: true
   type: vmess
@@ -96,16 +83,8 @@ proxies:
   network: ws
   ws-opts:
     path: /adfavvawd
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡80.2M
-  server: hk1031yd.luoyun2.com
-  port: 22881
-  udp: true
-  type: hysteria2
-  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
-  sni: hk1031yd.luoyun2.com
-  skip-cert-verify: false
-  obfs: salamander
-  obfs-password: w8uG5sRFPzP6Gb3B
+    headers:
+      Host: hk2.kkgezi.cloudns.be
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -160,9 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡144.7M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡98.9M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡80.2M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡91.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -262,9 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡144.7M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡98.9M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡80.2M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡91.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -278,9 +253,7 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡144.7M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡98.9M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡80.2M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡91.5M
 rule-providers:
   private:
     type: http
