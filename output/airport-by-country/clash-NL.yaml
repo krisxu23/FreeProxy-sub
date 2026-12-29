@@ -72,25 +72,27 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡255.2M
-  server: 188.221.171.18
+- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡232.5M R64
+  server: 89.222.112.204
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡205.5M
-  server: 188.221.171.17
-  port: 1270
+- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡198.1M R57
+  server: 185.181.165.241
+  port: 443
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: c25d0d61-e7e1-4ff5-a93e-ec4096bb190a
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡177.6M
+  reality-opts:
+    public-key: 8MdrTKtthdvEjsSBAQ1HdLvGbDk6UMEQGHUx-cU6GW4
+    short-id: ba641dc5b89780c3
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡193.7M
   server: 188.221.171.15
   port: 11371
   udp: true
@@ -101,22 +103,47 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡175.6M R64
-  server: 89.222.112.204
+- name: 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡139.6M
+  server: 188.221.171.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡137.3M
+  server: 188.221.171.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡136.9M R44
-  server: 89.222.112.197
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡115.5M R50
+- name: 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡93.1M R50
   server: 89.222.112.203
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡92.3M
+  server: 82.38.31.215
+  port: 8080
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+- name: 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡80.9M
+  server: 82.38.31.216
+  port: 8080
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+- name: 🇳🇱 荷兰 (Netherlands) 09 (机场) ⚡77.5M R44
+  server: 89.222.112.197
   port: 19999
   udp: true
   type: ss
@@ -176,12 +203,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡255.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡205.5M
-  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡177.6M
-  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡175.6M R64
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡136.9M R44
-  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡115.5M R50
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡232.5M R64
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡198.1M R57
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡193.7M
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡139.6M
+  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡137.3M
+  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡93.1M R50
+  - 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡92.3M
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡80.9M
+  - 🇳🇱 荷兰 (Netherlands) 09 (机场) ⚡77.5M R44
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,12 +311,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡255.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡205.5M
-  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡177.6M
-  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡175.6M R64
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡136.9M R44
-  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡115.5M R50
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡232.5M R64
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡198.1M R57
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡193.7M
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡139.6M
+  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡137.3M
+  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡93.1M R50
+  - 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡92.3M
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡80.9M
+  - 🇳🇱 荷兰 (Netherlands) 09 (机场) ⚡77.5M R44
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -300,12 +333,15 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡255.2M
-  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡205.5M
-  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡177.6M
-  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡175.6M R64
-  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡136.9M R44
-  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡115.5M R50
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡232.5M R64
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡198.1M R57
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡193.7M
+  - 🇳🇱 荷兰 (Netherlands) 04 (机场) ⚡139.6M
+  - 🇳🇱 荷兰 (Netherlands) 05 (机场) ⚡137.3M
+  - 🇳🇱 荷兰 (Netherlands) 06 (机场) ⚡93.1M R50
+  - 🇳🇱 荷兰 (Netherlands) 07 (机场) ⚡92.3M
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡80.9M
+  - 🇳🇱 荷兰 (Netherlands) 09 (机场) ⚡77.5M R44
 rule-providers:
   private:
     type: http
