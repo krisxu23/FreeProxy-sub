@@ -72,19 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇦 沙特 (Saudi Arabia) 01 ⚡227.4M
-  server: 185.253.118.245
+- name: 🇲🇰 MK 01 (家宽·原生·GPT) ⚡2.0M R49
+  server: 94.183.234.245
   port: 443
   udp: true
   type: vless
-  uuid: a08a6704-b6c0-4893-bdf2-da13f935e58f
+  uuid: 5de0c218-0138-45d8-94d2-c2c3f37a1a6d
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: kZW07oEpyKVyNC17AFRYRxpBNMIl4dvg0cke2jWVdmw
-    short-id: cd62f7ddf72a2dcc
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+    public-key: tfFzmbVByvoZxxIEUiHMv22_k0-nQz00L0XjU0bd_Fc
+    short-id: 7f1e29593aa94ad1
+  servername: www.bing.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -118,6 +118,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -129,6 +131,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -139,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡227.4M
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡2.0M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -164,6 +167,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -193,6 +197,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -216,6 +221,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -235,11 +241,35 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡2.0M R49
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡2.0M R49
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡227.4M
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡2.0M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +283,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡227.4M
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡2.0M R49
 rule-providers:
   private:
     type: http
