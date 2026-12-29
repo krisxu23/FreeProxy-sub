@@ -4,13 +4,17 @@ import argparse
 import base64
 import email.message
 import gzip
+import importlib.util
 import inspect
 import io
 import json
 import os
 import re
+import socket
 import sys
 import tempfile
+import time
+import types
 import unittest
 import urllib.error
 from unittest import mock
@@ -33,6 +37,7 @@ class FakeResponse:
         self._body = body if isinstance(body, bytes) else body.encode()
         self._code = code
         self.status = code
+        self.closed = False
         self.headers = email.message.Message()
         for key, value in headers or []:
             self.headers.add_header(key, value)
@@ -57,12 +62,13 @@ class FakeResponse:
         return data
 
     def close(self):
-        pass
+        self.closed = True
 
     def __enter__(self):
         return self
 
     def __exit__(self, *args):
+        self.close()
         return False
 
 
@@ -79,6 +85,11 @@ class ChunkedResponse(FakeResponse):
             self._chunks.insert(0, chunk[n:])
             chunk = chunk[:n]
         return chunk
+
+
+class ReadTimeoutResponse(FakeResponse):
+    def read(self, n=None):
+        raise TimeoutError("read timeout")
 
 
 class CollectFixesTest(unittest.TestCase):
@@ -377,6 +388,41 @@ class CollectFixesTest(unittest.TestCase):
                 self.assertEqual(ctx.exception.code, 0)
 
 
+    def test_read_text_file_tolerant_and_bom(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "a.txt")
+            with open(path, "wb") as f:
+                f.write(b"\xef\xbb\xbfhttps://a.example.com/sub\n")
+            self.assertEqual(collect._read_text_file(path), "https://a.example.com/sub\n")
+            bad = os.path.join(td, "bad.txt")
+            with open(bad, "wb") as f:
+                f.write(b"\xff\xfe\x00bad")
+            self.assertIsInstance(collect._read_text_file(bad), str)
+            self.assertEqual(collect._read_text_file(os.path.join(td, "missing.txt")), "")
+
+    def test_load_exist_handles_bom(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = os.path.join(td, "data")
+            out = os.path.join(td, "out")
+            os.makedirs(data)
+            os.makedirs(out)
+            with open(os.path.join(data, "subscribes.txt"), "wb") as f:
+                f.write(b"\xef\xbb\xbfhttps://a.example.com/sub\n")
+            with mock.patch.object(collect, "DATA_BASE", data), \
+                 mock.patch.object(collect, "AIRPORT_OUTPUT", out), \
+                 mock.patch.object(collect.AirPort, "enable_special_protocols", return_value=False), \
+                 mock.patch.object(collect.utils, "multi_thread_run", return_value=[(True, False)]):
+                tasks = collect.assign(
+                    bin_name="x",
+                    refresh=True,
+                    subscribes_file="subscribes.txt",
+                    skip_existing_subs=False,
+                    display=False,
+                )
+            self.assertEqual(len(tasks), 1)
+            self.assertEqual(tasks[0].nodes.subscribe_list()[0], "https://a.example.com/sub")
+
+
 class AirportFixesTest(unittest.TestCase):
     def test_order_plan_cooldown_only_when_plan_fetch_confirmed(self):
         ap = airport.AirPort(name="t", site="https://example.com")
@@ -605,6 +651,75 @@ class AirportFixesTest(unittest.TestCase):
         self.assertEqual(m2.get_account.call_count, 1)
 
 
+    def test_fetch_text_retries_read_timeout_and_plain_gzip(self):
+        ap = airport.AirPort(name="t", site="https://example.com")
+        body = b"vless://uuid@example.com:443?security=tls#n\n"
+        with mock.patch.object(airport.time, "sleep", return_value=None), \
+             mock.patch.object(
+                 utils, "safe_urlopen", side_effect=[ReadTimeoutResponse(), FakeResponse(body)]
+             ) as m:
+            text = ap._fetch_text("https://example.com/sub", 2)
+        self.assertEqual(m.call_count, 2)
+        self.assertEqual(text, body.decode().strip())
+        resp = FakeResponse(body, headers=[("Content-Encoding", "gzip")])
+        with mock.patch.object(utils, "safe_urlopen", return_value=resp):
+            text2 = ap._fetch_text("https://example.com/sub", 1)
+        self.assertEqual(text2, body.decode().strip())
+        self.assertTrue(resp.closed)
+
+    def test_check_protocol_ipv6_and_decode_base64(self):
+        link = "vless://uuid@[2001:db8::1]:443?security=tls#n"
+        self.assertTrue(airport.AirPort.check_protocol(link))
+        self.assertTrue(airport.AirPort.check_protocol("ssh://u:p@1.2.3.4:22"))
+        self.assertFalse(airport.AirPort.check_protocol("https://example.com/404"))
+        self.assertTrue(airport.AirPort.check_protocol("https://user:pass@1.2.3.4:8080"))
+        with tempfile.TemporaryDirectory() as td:
+            os.makedirs(os.path.join(td, "subconverter"))
+            captured = {}
+
+            def fake_gen(filepath, name, source, dest, *args):
+                with open(os.path.join(td, "subconverter", source), encoding="utf8") as f:
+                    captured["source"] = f.read()
+                return False
+
+            with mock.patch.object(airport, "PATH", td), \
+                 mock.patch.object(airport.time, "sleep", return_value=None), \
+                 mock.patch.object(airport.subconverter, "generate_conf", side_effect=fake_gen):
+                airport.AirPort.decode(link, program="x", artifact="art", use_subconverter=True)
+            self.assertEqual(base64.b64decode(captured["source"]).decode().strip(), link)
+
+    def test_decode_sleep_outside_lock(self):
+        with tempfile.TemporaryDirectory() as td:
+            os.makedirs(os.path.join(td, "subconverter"))
+            states = []
+
+            def fake_sleep(_):
+                states.append(airport._SUBCONVERTER_LOCK.locked())
+
+            with mock.patch.object(airport, "PATH", td), \
+                 mock.patch.object(airport.time, "sleep", side_effect=fake_sleep), \
+                 mock.patch.object(airport.subconverter, "generate_conf", return_value=False):
+                airport.AirPort.decode("vless://uuid@example.com:443#n", program="x", artifact="art")
+            self.assertEqual(states, [False])
+
+    def test_sen_email_verify_bool_normalization(self):
+        ap = airport.AirPort(name="t", site="https://example.com")
+        for raw, expected in ((b'{"data":"false"}', False), (b'{"data":"0"}', False), (b'{"data":"true"}', True)):
+            resp = FakeResponse(raw)
+            with mock.patch.object(utils, "safe_urlopen", return_value=resp):
+                self.assertIs(ap.sen_email_verify("a@b.com", retry=1), expected)
+            self.assertTrue(resp.closed)
+
+    def test_register_closes_response(self):
+        ap = airport.AirPort(name="t", site="https://example.com")
+        resp = FakeResponse(b'{"data":{"token":"tok"}}')
+        with mock.patch.object(utils, "safe_urlopen", return_value=resp), \
+             mock.patch.object(airport.AirPort, "order_plan", return_value=False), \
+             mock.patch.object(airport.renewal, "get_subscribe_info", return_value=None):
+            ap.register("a@b.com", "pw", retry=1)
+        self.assertTrue(resp.closed)
+
+
 class DiscoveryFixesTest(unittest.TestCase):
     def test_telegram_pages(self):
         html = '<link href="https://t.me/s/chan?before=123" rel="canonical">'
@@ -686,6 +801,51 @@ class DiscoveryFixesTest(unittest.TestCase):
         with mock.patch.object(airport.AirPort, "get_register_require", return_value=rr):
             accepted, _ = discovery.DomainValidator().validate("https://example.com", allow_gmail_alias=True)
         self.assertTrue(accepted)
+
+
+    def test_domain_validator_rejects_private_urls(self):
+        validator = discovery.DomainValidator()
+        self.assertFalse(validator.validate("http://127.0.0.1:8080")[0])
+        self.assertFalse(validator.validate("http://10.0.0.1")[0])
+
+    def test_fetch_path_transient_error_not_blocked(self):
+        resolver = discovery.BackendResolver()
+        err = urllib.error.URLError(socket.gaierror("dns fail"))
+        with mock.patch.object(utils, "safe_urlopen", side_effect=err):
+            self.assertEqual(resolver._fetch_path("https://example.com", "/env.js", 2), (False, ""))
+        with mock.patch.object(utils, "safe_urlopen", side_effect=err):
+            self.assertEqual(resolver.resolve("https://example.com", retry=1), "https://example.com")
+
+    def test_discover_merges_non_empty_fields(self):
+        class FakeSource:
+            def __init__(self, name, record, persist=False):
+                self.name = name
+                self.record = record
+                self.persist = persist
+
+            def crawl(self, options):
+                return [self.record]
+
+        s1 = FakeSource("s1", discovery.AirportRecord(domain="https://a.example.com", coupon="CODE1"), persist=True)
+        s2 = FakeSource("s2", discovery.AirportRecord(domain="https://a.example.com", coupon=""), persist=True)
+        collector = discovery.AirportCollector(sources=[s1, s2], options=mock.Mock())
+        discovered, persisted = collector._discover()
+        self.assertEqual(discovered["https://a.example.com"].coupon, "CODE1")
+        self.assertEqual(persisted["https://a.example.com"].coupon, "CODE1")
+
+    def test_telegram_huge_cursor_bounded(self):
+        with mock.patch.object(discovery, "count_telegram_pages", return_value=10**9):
+            urls = discovery.TelegramSource(channel="chan", page_num=sys.maxsize)._page_urls()
+        self.assertLessEqual(len(urls), 51)
+        self.assertIn("?before=1000000000", urls[1])
+        self.assertIn("?before=999999980", urls[2])
+
+    def test_fetch_path_http_error_closed(self):
+        err = urllib.error.HTTPError("https://example.com/env.js", 404, "Not Found", {}, io.BytesIO(b""))
+        err.close = mock.Mock()
+        with mock.patch.object(utils, "safe_urlopen", side_effect=err):
+            self.assertEqual(discovery.BackendResolver()._fetch_path("https://example.com", "/env.js", 1), (False, ""))
+        self.assertTrue(err.close.called)
 
 
 class MailtmFixesTest(unittest.TestCase):
@@ -959,6 +1119,10 @@ class CrawlHelpersFixesTest(unittest.TestCase):
         self.assertIn(b"vless://", raw2)
         raw3 = helpers._read_subscription_body(FakeResponse(body), content_encoding="gzip")
         self.assertEqual(raw3, body)
+        raw4 = helpers._read_subscription_body(FakeResponse(gz + b"garbage"), content_encoding="gzip")
+        self.assertEqual(raw4, body)
+        raw5 = helpers._read_subscription_body(FakeResponse(gz + b"\x00" * 16), content_encoding="gzip")
+        self.assertEqual(raw5, body)
 
     def test_decompress_limited(self):
         data = gzip.compress(b"a" * 100000)
@@ -974,6 +1138,97 @@ class CrawlHelpersFixesTest(unittest.TestCase):
         mt = mailtm.MailTM()
         with mock.patch.object(mt, "generate_address", return_value="a@b.com"),              mock.patch.object(mt, "_make_account_request", return_value=["id", "address"]):
             self.assertIsNone(mt.get_account(retry=1))
+
+
+    def test_mailtm_last_fetch_ok_after_detail_parse(self):
+        mt = mailtm.MailTM()
+        mt.auth_headers = {"Authorization": "Bearer x"}
+        acc = mailtm.Account(address="a@b.com", id="1")
+        listing = json.dumps({"hydra:member": [{"id": "1", "from": {}, "to": [], "subject": "s", "intro": ""}]})
+        with mock.patch.object(utils, "http_get", side_effect=[listing, ""]):
+            msgs = mt.get_messages(acc)
+        self.assertEqual(msgs, [])
+        self.assertFalse(mt._last_fetch_ok)
+        with mock.patch.object(utils, "http_get", return_value=json.dumps({"hydra:member": []})):
+            msgs2 = mt.get_messages(acc)
+        self.assertEqual(msgs2, [])
+        self.assertTrue(mt._last_fetch_ok)
+
+    def test_mailtm_make_account_request_non_json_no_retry(self):
+        mt = mailtm.MailTM()
+        resp = FakeResponse(b"<html>not json</html>", code=200)
+        with mock.patch.object(utils, "safe_urlopen", return_value=resp) as m:
+            result = mt._make_account_request("accounts", "a@b.com", "pw", retry=3)
+        self.assertEqual(result, {})
+        self.assertEqual(m.call_count, 1)
+        self.assertTrue(resp.closed)
+
+    def test_rootsh_get_domains_closes_response(self):
+        rs = mailtm.RootSh()
+        resp = FakeResponse(
+            b'<html><li><a href="javascript:;">example.com</a></li></html>',
+            headers=[("Set-Cookie", "a=1; Path=/")],
+        )
+        with mock.patch.object(utils, "safe_urlopen", return_value=resp):
+            domains = rs.get_domains_list()
+        self.assertEqual(domains, ["example.com"])
+        self.assertTrue(resp.closed)
+
+
+    def test_looks_like_subscription_rejects_html_and_plain_pages(self):
+        for payload in (
+            b"<div>\nhttps://example.com/error\n</div>",
+            b"<!-- page -->\nhttps://example.com/login\n",
+            b"<meta charset=utf-8>\nhttps://example.com/blocked\n",
+            b"Please visit\nhttps://example.com/help\nfor help",
+            b"https://example.com/404",
+        ):
+            self.assertNotEqual(helpers._looks_like_subscription(payload), "yes", payload)
+        resp = FakeResponse(b"<div>\nhttps://example.com/error\n</div>")
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", return_value=resp):
+            self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (False, True))
+
+    def test_check_status_403_token_error_not_retried(self):
+        err = urllib.error.HTTPError("https://example.com/sub", 403, "Forbidden", {}, io.BytesIO(b"token is error"))
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", side_effect=err) as m:
+            self.assertEqual(helpers.check_status("https://example.com/sub", retry=3), (False, True))
+        self.assertEqual(m.call_count, 1)
+
+    def test_check_status_read_timeout_and_short_subscription(self):
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", return_value=ReadTimeoutResponse()):
+            self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (False, False))
+        for body in (b"trojan://pw@a.com:443#n", b"hy2://pw@a.com:443#n"):
+            with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+                 mock.patch.object(utils, "safe_urlopen", return_value=FakeResponse(body)):
+                self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (True, False), body)
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", return_value=FakeResponse(b"abc")):
+            self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (False, True))
+
+    def test_is_expired_tolerance(self):
+        now = int(time.time())
+        self.assertEqual(
+            helpers.is_expired(f"upload=0; download=0; total=100; expire={now - 3600}", tolerance=2),
+            (False, False),
+        )
+        self.assertEqual(
+            helpers.is_expired(f"upload=0; download=0; total=100; expire={now - 3600}", tolerance=0),
+            (False, True),
+        )
+        self.assertEqual(
+            helpers.is_expired(f"upload=0; download=0; total=100; expire={now - 3 * 3600}", tolerance=2),
+            (False, True),
+        )
+
+    def test_decompress_limited_brotli_bounded(self):
+        fake = types.SimpleNamespace(decompress=lambda data: b"a" * 5000)
+        with mock.patch.dict(sys.modules, {"brotli": fake}):
+            out, status = helpers.decompress_limited(b"x", "br", 1000)
+        self.assertEqual(len(out), 1000)
+        self.assertEqual(status, "truncated")
 
 
 class ExtractFixesTest(unittest.TestCase):
@@ -1020,6 +1275,13 @@ class ExtractFixesTest(unittest.TestCase):
         )
         self.assertEqual(len(res2.items), 1)
         self.assertEqual(res2.items[0].url, "https://example.com/sub.txt.gz")
+
+
+    def test_include_prefix_does_not_create_truncated_urls(self):
+        url = "https://example.com/api/v1/client/subscribe?token=abcdef0123456789abcdef0123456789abcdef0123"
+        for pattern in (r"https://example\.com", r"https://example\.com/api", r"https://example\.com/api/v1/client/subscribe"):
+            res = extract.extract_subscribes(url, include=pattern)
+            self.assertEqual([item.url for item in res.items], [url], pattern)
 
 
 class ConfigCrawlFixesTest(unittest.TestCase):
@@ -1182,6 +1444,40 @@ class ConfigCrawlFixesTest(unittest.TestCase):
             models.StorageConfig.parse(parse.Node({"items": {"a": {}, " a": {}}}))
         with self.assertRaises(parse.ParseError):
             models.ScriptJob.parse(parse.Node({"plugin": "p", "persist": {"a": "1", " a": "2"}}))
+
+
+class VpngateFixesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "..", "..", "scripts", "vpngate_source.py")
+        )
+        spec = importlib.util.spec_from_file_location("vpngate_source_test", path)
+        cls.vgs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.vgs)
+
+    def test_public_server_rejects_noncanonical_and_local(self):
+        for host in (
+            "2130706433",
+            "0177.0.0.1",
+            "0x7f000001",
+            "127.1",
+            "localhost.localdomain",
+            "foo.home.arpa",
+            "foo.local",
+            "127.0.0.1",
+        ):
+            self.assertFalse(self.vgs._is_public_server(host), host)
+        self.assertTrue(self.vgs._is_public_server("example.com"))
+        self.assertTrue(self.vgs._is_public_server("1.2.3.4"))
+
+    def test_pick_int_skips_invalid_values(self):
+        rows = self.vgs._parse_mirror_json(
+            [{"IP": "1.2.3.4", "config_b64": "YWJj", "Ping": "unknown", "ping": 50, "Score": "N/A", "score": 99}]
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["ping"], 50)
+        self.assertEqual(rows[0]["score"], 99)
 
 
 if __name__ == "__main__":

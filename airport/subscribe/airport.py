@@ -9,6 +9,8 @@ import json
 import os
 import random
 import re
+import socket
+import ssl
 import string
 import threading
 import time
@@ -19,7 +21,7 @@ import urllib.request
 from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import Enum
-from http.client import HTTPMessage, HTTPResponse
+from http.client import HTTPException, HTTPMessage, HTTPResponse
 from urllib.request import Request
 
 import mailtm
@@ -208,8 +210,8 @@ def issspanel(domain: str) -> bool:
         try:
             opener = urllib.request.build_opener(NoRedirHandler)
             opener.addheaders = [("User-Agent", utils.USER_AGENT)]
-            response = opener.open(fullurl=url, timeout=10)
-            return response.getcode()
+            with opener.open(fullurl=url, timeout=10) as response:
+                return response.getcode()
         except Exception:
             return -2
 
@@ -366,11 +368,11 @@ class AirPort:
 
         try:
             request = urllib.request.Request(self.send_email, data=data, headers=headers, method="POST")
-            response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
-            if not response or response.getcode() != 200:
-                return False
-
-            return json.loads(response.read()).get("data", False)
+            with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+                if not response or response.getcode() != 200:
+                    return False
+                payload = json.loads(response.read())
+            return _bool_flag(payload.get("data", False) if isinstance(payload, dict) else False)
         except:
             return self.sen_email_verify(email=email, retry=retry - 1)
 
@@ -403,17 +405,17 @@ class AirPort:
 
         try:
             request = urllib.request.Request(self.reg, data=data, headers=headers, method="POST")
-            response = utils.safe_urlopen(request, timeout=12, context=utils.CTX)
-            code = 400 if not response else response.getcode()
-            if code != 200:
-                logger.error(f"[RegisterError] request error when register, domain: {self.ref}, code={code}")
-                return "", ""
+            with utils.safe_urlopen(request, timeout=12, context=utils.CTX) as response:
+                code = 400 if not response else response.getcode()
+                if code != 200:
+                    logger.error(f"[RegisterError] request error when register, domain: {self.ref}, code={code}")
+                    return "", ""
 
-            self.username = email
-            self.password = password
+                self.username = email
+                self.password = password
 
-            cookies = utils.extract_cookie(utils.set_cookie_headers(response))  # B8: 全部 Set-Cookie 头
-            body_raw = response.read()
+                cookies = utils.extract_cookie(utils.set_cookie_headers(response))  # B8: 全部 Set-Cookie 头
+                body_raw = response.read()
             try:
                 payload = json.loads(body_raw)
                 data = payload.get("data", {}) if isinstance(payload, dict) else {}
@@ -464,6 +466,11 @@ class AirPort:
                 body = e.read().decode("utf8", errors="ignore")[:160].replace("\n", " ")
             except Exception:
                 pass
+            finally:
+                try:
+                    e.close()
+                except Exception:
+                    pass
             decoded_body = body
             if "\\u" in body:
                 try:
@@ -626,11 +633,10 @@ class AirPort:
         try:
             proxies = []
             request = urllib.request.Request(self.fetch, headers=self.headers)
-            response = utils.safe_urlopen(request, timeout=5, context=utils.CTX)
-            if response.getcode() != 200:
-                return proxies
-
-            datas = json.loads(response.read())["data"]
+            with utils.safe_urlopen(request, timeout=5, context=utils.CTX) as response:
+                if response.getcode() != 200:
+                    return proxies
+                datas = json.loads(response.read())["data"]
             for item in datas:
                 if float(item.get("rate", "1.0")) > rate:
                     proxies.append(item.get("name"))
@@ -799,8 +805,12 @@ class AirPort:
                     encoding = response.getheader("Content-Encoding") or ""
                     decoded, status = decompress_limited(raw, encoding, limit)
                     if status == "invalid":
-                        return ""
-                    if status == "plain":
+                        from crawl.helpers import _looks_like_subscription
+
+                        if _looks_like_subscription(raw) != "yes":
+                            return ""
+                        decoded = raw
+                    elif status == "plain":
                         decoded = raw
                     return decoded.decode("utf-8", errors="ignore")[:limit].strip()
             except urllib.error.HTTPError as e:
@@ -814,6 +824,8 @@ class AirPort:
                 message = str(e)
                 if "SSRF blocked" in message or "unsafe" in message.lower():
                     return ""
+            except (socket.timeout, TimeoutError, ConnectionError, ssl.SSLError, OSError, HTTPException):
+                pass
             except Exception:
                 if trace:
                     logger.error(f"request failed, url: {utils.hide(url=url)}, message: \n{traceback.format_exc()}")
@@ -986,11 +998,19 @@ class AirPort:
 
     @staticmethod
     def check_protocol(link: str) -> bool:
-        return re.match(
-            r"^(vmess|trojan|ss|ssr|vless|hysteria|hysteria2|hy2|tuic|snell|anytls|socks5|https?)://[a-zA-Z0-9:.?+=@%&#_\-/]{10,}",
-            utils.trim(link).replace("\r", ""),
+        text = utils.trim(link).replace("\r", "")
+        if re.match(
+            r"^(vmess|trojan|ss|ssr|vless|hysteria|hysteria2|hy2|tuic|snell|anytls|socks5)://\S{10,}",
+            text,
             flags=re.I,
-        )
+        ):
+            return True
+        if re.match(r"^(?:https?|ssh)://\S{10,}", text, flags=re.I):
+            return bool(
+                re.match(r"^(?:https?|ssh)://[^/\s]*@", text, flags=re.I)
+                or re.match(r"^(?:https?|ssh)://[^/\s]+:\d{1,5}(?:[/?#]|$)", text, flags=re.I)
+            )
+        return False
 
     @staticmethod
     def decode(
@@ -1093,6 +1113,7 @@ class AirPort:
                 return []
 
             generate_conf = os.path.join(PATH, "subconverter", "generate.ini")
+            time.sleep(random.random())
             with _SUBCONVERTER_LOCK:
                 safe_remove(generate_conf)
                 success = subconverter.generate_conf(
@@ -1111,7 +1132,6 @@ class AirPort:
                     safe_remove(generate_conf)
                     return []
 
-                time.sleep(random.random())
                 try:
                     success = subconverter.convert(binname=program, artifact=artifact)
                 except Exception as e:

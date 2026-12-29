@@ -69,6 +69,21 @@ def _allocate_port() -> int:
         return int(sock.getsockname()[1])
 
 
+def _read_text_file(path: str) -> str:
+    try:
+        with open(path, "rb") as handle:
+            raw = handle.read()
+    except OSError as e:
+        logger.warning(f"failed to read file {path}: {e}")
+        return ""
+    for encoding in ("utf-8-sig", "gb18030"):
+        try:
+            return raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
+
+
 def assign(
     bin_name: str,
     domains_file: str = "",
@@ -88,10 +103,9 @@ def assign(
         pattern = r"^https?:\/\/[^\s]+"
         local_file = os.path.join(DATA_BASE, filename)
         if os.path.exists(local_file) and os.path.isfile(local_file):
-            with open(local_file, "r", encoding="utf8") as f:
-                items = re.findall(pattern, str(f.read()), flags=re.M)
-                if items:
-                    subscriptions.update(items)
+            items = re.findall(pattern, _read_text_file(local_file), flags=re.M)
+            if items:
+                subscriptions.update(items)
 
         if username and gist_id and access_token:
             push_tool = push.PushToGist(token=access_token)
@@ -166,12 +180,10 @@ def assign(
     fullpath = os.path.join(DATA_BASE, domains_file)
     repo_domains = os.path.join(AIRPORT_OUTPUT, domains_file)
     if os.path.exists(fullpath) and os.path.isfile(fullpath):
-        with open(fullpath, "r", encoding="UTF8") as handle:
-            records.update(parse_records(content=str(handle.read()), delimiter=delimiter))
+        records.update(parse_records(content=_read_text_file(fullpath), delimiter=delimiter))
     elif os.path.exists(repo_domains) and os.path.isfile(repo_domains):
-        with open(repo_domains, "r", encoding="UTF8") as handle:
-            records.update(parse_records(content=str(handle.read()), delimiter=delimiter))
-            logger.info(f"loaded {len(records)} domains from output/{domains_file}")
+        records.update(parse_records(content=_read_text_file(repo_domains), delimiter=delimiter))
+        logger.info(f"loaded {len(records)} domains from output/{domains_file}")
     elif username and gist_id and access_token:
         try:
             push_tool = push.PushToGist(token=access_token)
@@ -221,8 +233,7 @@ def assign(
         else:
             local_file = os.path.join(DATA_BASE, customize_link)
             if local_file != fullpath and os.path.exists(local_file) and os.path.isfile(local_file):
-                with open(local_file, "r", encoding="UTF8") as handle:
-                    records.update(parse_records(content=str(handle.read()), delimiter=delimiter))
+                records.update(parse_records(content=_read_text_file(local_file), delimiter=delimiter))
 
     if not records:
         logger.error("cannot collect any new airport for free use")
@@ -267,9 +278,8 @@ def assign(
     ):
         if os.path.exists(valid_path) and os.path.isfile(valid_path):
             try:
-                with open(valid_path, "r", encoding="utf8") as f:
-                    valid_norms = {_domain_key(ln) for ln in f if ln.strip()}
-                    blocked_set.difference_update(v for v in valid_norms if v)
+                valid_norms = {_domain_key(ln) for ln in _read_text_file(valid_path).splitlines() if ln.strip()}
+                blocked_set.difference_update(v for v in valid_norms if v)
             except Exception as e:
                 logger.warning(f"failed to load valid domains from {valid_path}: {e}")
     if blocked_set:
@@ -364,8 +374,7 @@ def aggregate(args: argparse.Namespace) -> None:
     if args.discover_only:
         domains_path = os.path.join(DATA_BASE, "domains.txt")
         if not args.no_push and gist_id and access_token and os.path.exists(domains_path):
-            with open(domains_path, "r", encoding="utf8") as f:
-                content = utils.trim(f.read())
+            content = utils.trim(_read_text_file(domains_path))
             if content:
                 push_client = push.PushToGist(token=access_token)
                 item = StorageItem(gist_id=gist_id, filename="domains.txt")
@@ -536,8 +545,11 @@ def aggregate(args: argparse.Namespace) -> None:
     if args.dump_raw:
         extra_subs_path = os.path.join(DATA_BASE, "subscribes-extra.txt")
         if os.path.exists(extra_subs_path):
-            with open(extra_subs_path, "r", encoding="utf8") as f:
-                subscriptions.update(ln.strip() for ln in f if ln.strip().startswith(("http://", "https://")))
+            subscriptions.update(
+                ln.strip()
+                for ln in _read_text_file(extra_subs_path).splitlines()
+                if ln.strip().startswith(("http://", "https://"))
+            )
         urls = sorted(subscriptions)
         raw_path = os.path.join(DATA_BASE, "raw-proxies.yaml")
         with open(raw_path, "w+", encoding="utf8") as f:
@@ -640,20 +652,18 @@ def aggregate(args: argparse.Namespace) -> None:
 
         for k, v in records.items():
             if os.path.exists(v) and os.path.isfile(v):
-                with open(v, "r", encoding="utf8") as f:
-                    lines = utils.trim(f.read())
-                    if lines:
-                        files[k] = {"content": lines, "filename": k}
+                lines = utils.trim(_read_text_file(v))
+                if lines:
+                    files[k] = {"content": lines, "filename": k}
 
         if urls:
             files[subscribes_file] = {"content": "\n".join(urls), "filename": subscribes_file}
 
         domains_path = os.path.join(DATA_BASE, "domains.txt")
         if os.path.exists(domains_path) and os.path.isfile(domains_path):
-            with open(domains_path, "r", encoding="utf8") as f:
-                dom_text = utils.trim(f.read())
-                if dom_text:
-                    files["domains.txt"] = {"content": dom_text, "filename": "domains.txt"}
+            dom_text = utils.trim(_read_text_file(domains_path))
+            if dom_text:
+                files["domains.txt"] = {"content": dom_text, "filename": "domains.txt"}
 
         if files:
             push_client = push.PushToGist(token=access_token)

@@ -94,7 +94,14 @@ def extract_subscribes(
         if include:
             try:
                 for match in re.finditer(include, content, flags=re.I):
-                    candidate = match.group(0)
+                    start, end = match.span()
+                    left = start
+                    while left > 0 and content[left - 1] not in " \t\r\n\"'<>()[]{}":
+                        left -= 1
+                    right = end
+                    while right < len(content) and content[right] not in " \t\r\n\"'<>()[]{}":
+                        right += 1
+                    candidate = content[left:right].rstrip(".,;)]}")
                     if candidate and re.match(r"^https?://", candidate, flags=re.I):
                         found.append(candidate)
             except Exception as e:

@@ -51,12 +51,20 @@ def _is_public_server(server: str) -> bool:
     host = str(server or "").strip().strip("[]").lower().rstrip(".")
     if not host:
         return False
-    if host == "localhost" or host.endswith((".local", ".internal")):
+    if host == "localhost" or host.endswith(
+        (".localhost", ".local", ".internal", ".localdomain", ".home.arpa", ".lan")
+    ):
         return False
+    ip_like = bool(
+        re.fullmatch(r"[0-9]+", host)
+        or re.fullmatch(r"[0-9.]+", host)
+        or re.fullmatch(r"0x[0-9a-f]+(?:\.[0-9a-fx]+)*", host)
+        or re.fullmatch(r"(?:[0-9]+|0x[0-9a-f]+)(?:\.(?:[0-9]+|0x[0-9a-f]+)){1,3}", host)
+    )
     try:
         ip_obj = ipaddress.ip_address(host)
     except ValueError:
-        return True
+        return not ip_like
     if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
         ip_obj = ip_obj.ipv4_mapped
     return bool(ip_obj.is_global) and not (
@@ -143,6 +151,22 @@ def _pick(row: dict, *keys):
     return None
 
 
+def _pick_int(row: dict, *keys, default: int) -> int:
+    for k in keys:
+        if k not in row:
+            continue
+        v = row[k]
+        if v is None:
+            continue
+        if isinstance(v, str) and not v.strip():
+            continue
+        try:
+            return int(v)
+        except (TypeError, ValueError, OverflowError):
+            continue
+    return default
+
+
 def _pick_str(row: dict, *keys) -> str:
     for k in keys:
         if k in row:
@@ -193,9 +217,9 @@ def _parse_mirror_json(data) -> list[dict]:
         rows.append({
             "host": _pick_str(r, "HostName", "host"),
             "ip": ip,
-            "score": _to_int(_pick(r, "Score", "score"), 0),
-            "ping": _to_int(_pick(r, "Ping", "ping"), 9999),
-            "speed": _to_int(_pick(r, "Speed", "speed"), 0),
+            "score": _pick_int(r, "Score", "score", default=0),
+            "ping": _pick_int(r, "Ping", "ping", default=9999),
+            "speed": _pick_int(r, "Speed", "speed", default=0),
             "country_short": _pick_str(r, "CountryShort", "country_short").upper(),
             "config_b64": b64,
         })

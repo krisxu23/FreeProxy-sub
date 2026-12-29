@@ -516,10 +516,10 @@ class TelegramSource(AirportSource):
         if cursor == 0:
             return [url]
 
-        pages = list(range(cursor, -1, -20))
-        page_num = min(page_num, len(pages) + 1)
+        available = cursor // 20 + 1
+        page_num = min(page_num, available + 1)
         logger.info(f"[TelegramCrawl] starting crawl from telegram, channel: {self.channel}, pages: {page_num}")
-        return [url] + [f"{url}?before={item}" for item in pages[: page_num - 1]]
+        return [url] + [f"{url}?before={cursor - 20 * i}" for i in range(page_num - 1)]
 
 
 class HwanzSource(AirportSource):
@@ -703,11 +703,15 @@ class BackendResolver:
 
                 return False, content
             except urllib.error.HTTPError as exc:
+                try:
+                    exc.close()
+                except Exception:
+                    pass
                 if exc.code == 404:
                     return False, ""
             except urllib.error.URLError as exc:
                 if isinstance(exc.reason, (socket.gaierror, ssl.SSLError, socket.timeout)):
-                    return True, ""
+                    return False, ""
             except Exception:
                 pass
 
@@ -778,6 +782,12 @@ class DomainValidator:
             if not domain or not domain.startswith(("http://", "https://")):
                 return False, ""
 
+            from crawl.helpers import _check_url_safety
+
+            allowed, reason = _check_url_safety(url)
+            if not allowed and reason != "dns_error":
+                return False, ""
+
             requirement = AirPort.get_register_require(domain=url, default=False)
             whitelist = airport._normalize_whitelist(requirement.whitelist)
             blocked = (
@@ -835,6 +845,17 @@ class AirportCollector:
     def _discover(self) -> tuple[dict[str, AirportRecord], dict[str, AirportRecord]]:
         discovered: dict[str, AirportRecord] = {}
         persisted: dict[str, AirportRecord] = {}
+
+        def merge_record(target: AirportRecord, incoming: AirportRecord) -> None:
+            if incoming.coupon:
+                target.coupon = incoming.coupon
+            if incoming.invite_code:
+                target.invite_code = incoming.invite_code
+            if incoming.api_prefix:
+                target.api_prefix = incoming.api_prefix
+            if incoming.source:
+                target.source = incoming.source
+
         for source in self.sources:
             items = source.crawl(self.options) or []
             for record in items:
@@ -844,9 +865,18 @@ class AirportCollector:
                 record.domain = domain
                 if not record.source:
                     record.source = source.name
-                discovered[domain] = record
+                current = discovered.get(domain)
+                if current is None:
+                    discovered[domain] = record
+                    current = record
+                else:
+                    merge_record(current, record)
                 if source.persist:
-                    persisted[domain] = record
+                    pcurrent = persisted.get(domain)
+                    if pcurrent is None:
+                        persisted[domain] = current
+                    else:
+                        merge_record(pcurrent, record)
         return discovered, persisted
 
     def _persist(self, records: dict[str, AirportRecord]) -> None:

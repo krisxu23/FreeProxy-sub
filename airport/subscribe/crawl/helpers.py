@@ -19,7 +19,7 @@ import urllib
 import urllib.error
 import urllib.parse
 import urllib.request
-from http.client import HTTPResponse
+from http.client import HTTPException, HTTPResponse
 
 import airport
 import utils
@@ -198,23 +198,12 @@ def decompress_limited(
         return out, status
     if "br" in encoding:
         try:
-            import brotli  # type: ignore
-
-            out = brotli.decompress(data)
-        except ImportError:
-            try:
-                import brotlicffi  # type: ignore
-
-                out = brotlicffi.decompress(data)
-            except ImportError:
-                return data, "plain"
-            except Exception:
-                return b"", "invalid"
+            out = utils._decompress_brotli_limited(data, limit)
         except Exception:
             return b"", "invalid"
-        if len(out) > limit:
-            return out[:limit], "truncated"
-        return out, "ok"
+        if out is None:
+            return data, "plain"
+        return out, "truncated" if len(out) >= limit else "ok"
     return data, "ok"
 
 
@@ -268,7 +257,11 @@ def is_reachable(url: str, timeout: float = 5, retry: int = 2) -> bool:
             except Exception:
                 pass
             return True
-        except urllib.error.HTTPError:
+        except urllib.error.HTTPError as e:
+            try:
+                e.close()
+            except Exception:
+                pass
             return False
         except (urllib.error.URLError, socket.timeout, TimeoutError, ssl.SSLError, ConnectionError, OSError):
             if attempt + 1 >= retry:
@@ -486,11 +479,10 @@ def check_status(
         raw = _read_subscription_body(response, deadline=deadline, content_encoding=content_encoding)
         if raw is None:
             return False, True
+        if not raw:
+            return False, connectable
 
         content = raw.decode("utf-8", errors="ignore")
-
-        if len(content) < 32:
-            return False, True
 
         if _looks_like_subscription(raw) == "yes":
             return is_expired(header=subscription, remain=remain, spare_time=spare_time, tolerance=tolerance)
@@ -509,6 +501,9 @@ def check_status(
                 e.close()
             except Exception:
                 pass
+
+        if "token is error" in message.lower():
+            return False, True
 
         if e.code in (403, 408, 429, 500, 502, 503, 504):
             if retry > 1:
@@ -598,7 +593,17 @@ def is_expired(header: str, remain: float = 0, spare_time: float = 0, tolerance:
         has_expiry = expire is not None and expire > 0
         time_ok = (not has_expiry) or (expire - time.time() > spare_time * 3600)
         flag = traffic_ok and time_ok
-        return flag, not flag
+        if flag:
+            return True, False
+        if not traffic_ok:
+            return False, True
+        if has_expiry:
+            now = time.time()
+            if expire > now:
+                return False, True
+            if expire + tolerance * 3600 > now:
+                return False, False
+        return False, True
     except Exception:
         return True, False
 
@@ -666,7 +671,7 @@ def _read_subscription_body(
         to_read = min(_VALIDATE_CHUNK_SIZE, limit - len(buf))
         try:
             chunk = response.read(to_read)
-        except (socket.timeout, TimeoutError, OSError):
+        except (socket.timeout, TimeoutError, OSError, HTTPException):
             close_response()
             return b""
 
@@ -674,6 +679,9 @@ def _read_subscription_body(
             if pending:
                 buf.extend(pending[: limit - len(buf)])
                 pending = b""
+            elif not buf and not raw_buf:
+                close_response()
+                return None
             break
 
         if len(raw_buf) < limit:
@@ -712,15 +720,20 @@ def _read_subscription_body(
                 chunk = bytes(out)
             except Exception:
                 decompressor = None
-                buf = bytearray(raw_buf[:limit])
-                if verdict != "yes":
+                if out:
+                    buf.extend(out[: limit - len(buf)])
+                if buf:
                     verdict = _looks_like_subscription(bytes(buf))
-                    if verdict == "no":
-                        close_response()
-                        return None
-                    if verdict == "yes":
-                        close_response()
-                        return bytes(buf)
+                    close_response()
+                    return None if verdict == "no" else bytes(buf)
+                buf = bytearray(raw_buf[:limit])
+                verdict = _looks_like_subscription(bytes(buf))
+                if verdict == "no":
+                    close_response()
+                    return None
+                if verdict == "yes":
+                    close_response()
+                    return bytes(buf)
                 continue
             if not chunk:
                 continue
@@ -757,10 +770,15 @@ def _looks_like_subscription(data: bytes) -> str:
         return "no"
 
     text = sample.decode("utf-8", errors="ignore")
-
-    sample_text = text.lstrip("﻿ \t\r\n")
+    sample_text = text.lstrip("\ufeff \t\r\n")
     if not sample_text:
         return "maybe"
+
+    html_re = re.compile(
+        r"(?is)<!--|<(?:!doctype|html|head|body|div|meta|script|title|link|style|span|p|a|h[1-6]|table|form|input|button)\b"
+    )
+    if html_re.search(sample_text[:2048]):
+        return "no"
 
     head = sample_text[:64].lower()
     if head.startswith(("<!doctype", "<html", "<?xml", "<head", "<body")):
@@ -785,14 +803,20 @@ def _looks_like_subscription(data: bytes) -> str:
     if stripped.startswith("{") or stripped.startswith("["):
         if re.search(r'"(outbounds|inbounds|proxies|proxy-providers|server|protocol|dns)"', sample_text):
             return "yes"
-        if stripped.startswith("["):
-            return "maybe"
         return "maybe"
 
     # 协议链接，机场订阅常见
-    if re.search(
-        r"(?im)^(vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5|https?|ssh)://",
-        sample_text,
+    strong_protocol = re.compile(
+        r"^(?:vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5)://\S{10,}", re.I
+    )
+    lines = [
+        ln.strip()
+        for ln in sample_text.splitlines()
+        if ln.strip() and not ln.strip().startswith(("#", "//"))
+    ]
+    if lines and (
+        any(strong_protocol.match(ln) for ln in lines)
+        or all(airport.AirPort.check_protocol(ln) for ln in lines)
     ):
         return "yes"
 
@@ -805,33 +829,40 @@ def _looks_like_subscription(data: bytes) -> str:
             decoded = base64.b64decode(normalized, validate=False).decode("utf-8", errors="ignore").lstrip("\ufeff \t\r\n")
         except Exception:
             decoded = ""
-        if decoded and (
-            re.search(
-                r"(?im)^(vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5|https?|ssh)://",
-                decoded,
-            )
-            or re.search(
-                r"^(proxies|proxy-groups|port|mixed-port|socks-port|redir-port|tproxy-port|allow-lan|mode|dns|rules|proxy-providers)\s*:",
+        if decoded:
+            if html_re.search(decoded[:2048]):
+                return "no"
+            if re.search(
+                r"^(proxies|proxy-groups|proxy-providers|port|mixed-port|socks-port|redir-port|tproxy-port|allow-lan|mode|dns|rules)\s*:",
                 decoded,
                 re.M | re.I,
-            )
-            or re.search(r"^\[(?:Proxy|Proxy Group|Rule|General|Replica)\]", decoded, re.M | re.I)
-            or "MANAGED-CONFIG" in decoded[:500].upper()
-            or decoded.startswith("#!")
-            or (
-                (decoded.startswith("{") or decoded.startswith("["))
-                and re.search(r'"(outbounds|inbounds|proxies|proxy-providers|server|protocol|dns)"', decoded)
-            )
-        ):
-            return "yes"
+            ):
+                return "yes"
+            if re.search(r"^\[(?:Proxy|Proxy Group|Rule|General|Replica)\]", decoded, re.M | re.I):
+                return "yes"
+            if "MANAGED-CONFIG" in decoded[:500].upper() or decoded.startswith("#!"):
+                return "yes"
+            if (decoded.startswith("{") or decoded.startswith("[")) and re.search(
+                r'"(outbounds|inbounds|proxies|proxy-providers|server|protocol|dns)"', decoded
+            ):
+                return "yes"
+            dlines = [
+                ln.strip()
+                for ln in decoded.splitlines()
+                if ln.strip() and not ln.strip().startswith(("#", "//"))
+            ]
+            if dlines and (
+                any(strong_protocol.match(ln) for ln in dlines)
+                or all(airport.AirPort.check_protocol(ln) for ln in dlines)
+            ):
+                return "yes"
 
     # 纯注释开头，机场订阅常见前言
-    lines = [ln.strip() for ln in sample_text.splitlines() if ln.strip()]
-    if lines and all(ln.startswith("#") or ln.startswith("//") for ln in lines):
+    lines_all = [ln.strip() for ln in sample_text.splitlines() if ln.strip()]
+    if lines_all and all(ln.startswith("#") or ln.startswith("//") for ln in lines_all):
         return "maybe"
 
     return "maybe"
-
 
 def is_available(url: str, retry: int = 2, remain: float = 0, spare_time: float = 0) -> bool:
     available, _ = check_status(url=url, retry=retry, remain=remain, spare_time=spare_time)
