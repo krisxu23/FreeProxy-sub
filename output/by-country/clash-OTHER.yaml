@@ -72,17 +72,67 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡72.2M
-  server: 140.150.199.42
-  port: 1270
+- name: 🌐 其他地区 (Other) 01 ⚡134.9M
+  server: 57.131.27.21
+  port: 8388
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: ss
+  cipher: aes-256-gcm
+  password: itzvpn@321
+- name: 🌐 其他地区 (Other) 02 ⚡134.9M
+  server: 57.131.27.21
+  port: 8388
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: itzvpn@321
+- name: 🌐 其他地区 (Other) 03 ⚡134.9M
+  server: 57.131.27.21
+  port: 8388
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: itzvpn@321
+- name: 🌐 其他地区 (Other) 04 ⚡134.9M
+  server: 57.131.27.21
+  port: 8388
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: itzvpn@321
+- name: 🌐 其他地区 (Other) 05 ⚡134.9M
+  server: 57.131.27.21
+  port: 8388
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: itzvpn@321
+- name: 🌐 其他地区 (Other) 06 ⚡134.9M
+  server: 57.131.27.21
+  port: 8388
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: itzvpn@321
+- name: 🌐 其他地区 (Other) 07 ⚡134.9M
+  server: 57.131.27.21
+  port: 8388
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: itzvpn@321
+- name: 🌐 其他地区 (Other) 08 ⚡80.4M
+  server: 104.171.135.229
+  port: 443
+  udp: true
+  type: vless
+  uuid: Fluffy_VPN-Oth8rOq3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  reality-opts:
+    public-key: mpo4BIcoWiMXAQGt5a8IJ4MFkPJQyLC50dO_bXzC7z0
+  servername: absolute-disaster.org
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +187,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡72.2M
+  - 🌐 其他地区 (Other) 01 ⚡134.9M
+  - 🌐 其他地区 (Other) 02 ⚡134.9M
+  - 🌐 其他地区 (Other) 03 ⚡134.9M
+  - 🌐 其他地区 (Other) 04 ⚡134.9M
+  - 🌐 其他地区 (Other) 05 ⚡134.9M
+  - 🌐 其他地区 (Other) 06 ⚡134.9M
+  - 🌐 其他地区 (Other) 07 ⚡134.9M
+  - 🌐 其他地区 (Other) 08 ⚡80.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +294,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡72.2M
+  - 🌐 其他地区 (Other) 01 ⚡134.9M
+  - 🌐 其他地区 (Other) 02 ⚡134.9M
+  - 🌐 其他地区 (Other) 03 ⚡134.9M
+  - 🌐 其他地区 (Other) 04 ⚡134.9M
+  - 🌐 其他地区 (Other) 05 ⚡134.9M
+  - 🌐 其他地区 (Other) 06 ⚡134.9M
+  - 🌐 其他地区 (Other) 07 ⚡134.9M
+  - 🌐 其他地区 (Other) 08 ⚡80.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +315,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡72.2M
+  - 🌐 其他地区 (Other) 01 ⚡134.9M
+  - 🌐 其他地区 (Other) 02 ⚡134.9M
+  - 🌐 其他地区 (Other) 03 ⚡134.9M
+  - 🌐 其他地区 (Other) 04 ⚡134.9M
+  - 🌐 其他地区 (Other) 05 ⚡134.9M
+  - 🌐 其他地区 (Other) 06 ⚡134.9M
+  - 🌐 其他地区 (Other) 07 ⚡134.9M
+  - 🌐 其他地区 (Other) 08 ⚡80.4M
 rule-providers:
   private:
     type: http
