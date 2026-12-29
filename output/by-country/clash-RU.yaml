@@ -72,19 +72,129 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇱 智利 (Chile) 01 ⚡79.1M
-  server: 130.94.104.132
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡134.5M R50
+  server: 172.66.157.141
+  port: 2083
+  udp: true
+  type: vless
+  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
+  tls: true
+  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /c216a10ece89acba
+    headers:
+      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡134.5M R50
+  server: 159.69.25.32
+  port: 2053
+  udp: true
+  type: trojan
+  password: 790c6741-ea40-4af2-99e5-8eaf193d8acc
+  sni: wEb-50b051-Fd1a77.KInGneT7dMN.Biz.id
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr/xgIpW572ghv1vWk0aW9
+    headers:
+      Host: wEb-50b051-Fd1a77.KInGneT7dMN.Biz.id
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡108.5M R42
+  server: video.vkimages.io
   port: 443
   udp: true
   type: vless
-  uuid: 8380a294-f800-4fa1-aa02-fdaaf1e60316
-  flow: xtls-rprx-vision
+  uuid: c9a0a299-74fe-4c48-ac70-5e8395ada0b2
   tls: true
   reality-opts:
-    public-key: H_NDltkkoiXHN7v6zYSlt3lCIUetCY_Bxx9V3Saf83s
-    short-id: fc3c7dcee5b06c3b
-  servername: www.ubuntu.com
+    public-key: 8h8t5eBWL9oERK7xWHQLFJE5j6sZdgNDQAs3EGnNbho
+    short-id: b76dcf9e1183fe1b
+  servername: video.vkimages.io
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: grpc-yandex
+- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡108.3M R50
+  server: 172.67.235.78
+  port: 443
+  udp: true
+  type: vless
+  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
+  tls: true
+  servername: web-flow-263808-gw.poryya22o.workers.dev
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /1e0b190b5bbf9d36
+    headers:
+      Host: web-flow-263808-gw.poryya22o.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡105.0M R50
+  server: 141.193.213.21
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 8ccfaee8-d991-4218-8062-63c7a13c45e4
+  tls: true
+  servername: F9BSvu236EAzej6BZd.O54BrF3D6U.wOrkerS.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: F9BSvu236EAzej6BZd.O54BrF3D6U.wOrkerS.dev
+- name: 🇷🇺 俄罗斯 (Russia) 06 ⚡94.6M R50
+  server: 172.67.130.187
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
+  tls: true
+  servername: fans.liverpool.qzz.io
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: fans.liverpool.qzz.io
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 07 ⚡77.1M R50
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccf77c73-e06f-4bca-8fa7-08806ada8360
+  tls: true
+  servername: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ef76a487a3a6a1fb
+    headers:
+      Host: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 08 ⚡20.1M R50
+  server: 172.66.47.45
+  port: 443
+  udp: true
+  type: vless
+  uuid: e56059f1-5a1a-4d0a-a2d0-58ecb4eb2f3f
+  tls: true
+  servername: ezaccess-project-f62c30.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0
+    headers:
+      Host: ezaccess-project-f62c30.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +249,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇱 智利 (Chile) 01 ⚡79.1M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡134.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡134.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡108.5M R42
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡108.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡105.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡94.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡77.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡20.1M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +356,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇱 智利 (Chile) 01 ⚡79.1M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡134.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡134.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡108.5M R42
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡108.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡105.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡94.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡77.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡20.1M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +377,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇱 智利 (Chile) 01 ⚡79.1M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡134.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡134.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡108.5M R42
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡108.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡105.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡94.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡77.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡20.1M R50
 rule-providers:
   private:
     type: http

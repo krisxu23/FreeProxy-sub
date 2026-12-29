@@ -72,19 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡183.2M
-  server: 46.28.64.160
+- name: 🇦🇹 奥地利 (Austria) 01 (家宽·原生·GPT) ⚡105.1M ⚠R
+  server: timezone.mapviewing.com
   port: 443
   udp: true
   type: vless
-  uuid: 351955cd-fcd8-437a-85fa-1e8f223aa662
-  flow: xtls-rprx-vision
+  uuid: c9a0a299-74fe-4c48-ac70-5e8395ada0b2
   tls: true
   reality-opts:
-    public-key: UdORWupnFMb9iXNe961xx4QrCuVwuEg9XCkLOE5eRSg
-    short-id: 532e18d89700dc9b
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+    public-key: 8h8t5eBWL9oERK7xWHQLFJE5j6sZdgNDQAs3EGnNbho
+    short-id: 2f49bccf11150ef2
+  servername: timezone.mapviewing.com
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: grpc-yandex
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,7 +144,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡183.2M
+  - 🇦🇹 奥地利 (Austria) 01 (家宽·原生·GPT) ⚡105.1M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +247,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡183.2M
+  - 🇦🇹 奥地利 (Austria) 01 (家宽·原生·GPT) ⚡105.1M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +261,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡183.2M
+  - 🇦🇹 奥地利 (Austria) 01 (家宽·原生·GPT) ⚡105.1M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +271,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡183.2M
+  - 🇦🇹 奥地利 (Austria) 01 (家宽·原生·GPT) ⚡105.1M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +285,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡183.2M
+  - 🇦🇹 奥地利 (Austria) 01 (家宽·原生·GPT) ⚡105.1M ⚠R
 rule-providers:
   private:
     type: http
