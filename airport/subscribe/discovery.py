@@ -18,6 +18,7 @@ import urllib.request
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
+from html.parser import HTMLParser
 
 import airport
 import pool_helpers
@@ -173,6 +174,7 @@ def parse_records(content: str, delimiter: str) -> dict[str, AirportRecord]:
         logger.warning("cannot found any domain due to content is empty or not string")
         return {}
 
+    content = content.lstrip("\ufeff")
     records: dict[str, AirportRecord] = {}
     for line in content.split("\n"):
         record = AirportRecord.from_line(line, delimiter)
@@ -221,15 +223,66 @@ def count_telegram_pages(channel: str) -> int:
     return cursor
 
 
+class _TelegramMessageTextParser(HTMLParser):
+    _VOID_TAGS = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"})
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.blocks: list[tuple[list[str], list[str]]] = []
+        self._depth = 0
+        self._hrefs: list[str] = []
+        self._text: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attrs_map = {name.lower(): (value or "") for name, value in attrs}
+        if self._depth == 0:
+            classes = attrs_map.get("class", "").split()
+            if "tgme_widget_message_text" in classes:
+                self._depth = 1
+                self._hrefs = []
+                self._text = []
+            return
+        if tag.lower() not in self._VOID_TAGS:
+            self._depth += 1
+        if tag.lower() == "a":
+            href = attrs_map.get("href", "").strip()
+            if href.startswith(("http://", "https://")):
+                self._hrefs.append(href)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self._depth > 0 and tag.lower() == "a":
+            attrs_map = {name.lower(): (value or "") for name, value in attrs}
+            href = attrs_map.get("href", "").strip()
+            if href.startswith(("http://", "https://")):
+                self._hrefs.append(href)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self._depth == 0:
+            return
+        if tag.lower() in self._VOID_TAGS:
+            return
+        self._depth -= 1
+        if self._depth == 0:
+            self.blocks.append((self._hrefs, self._text))
+
+    def handle_data(self, data: str) -> None:
+        if self._depth > 0:
+            self._text.append(data)
+
+
 def _extract_direct_sub_candidates_from_html(content: str) -> list[str]:
     if not content:
         return []
-    blocks = re.findall(r'tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', content, re.S)
+    parser = _TelegramMessageTextParser()
+    try:
+        parser.feed(content)
+        parser.close()
+    except Exception:
+        pass
     raw_urls: list[str] = []
-    for block in blocks:
-        for u in re.findall(r'href="(https?://[^"\s]+)"', block):
-            raw_urls.append(html.unescape(u))
-        plain = re.sub(r"<[^>]+>", " ", block)
+    for hrefs, text_parts in parser.blocks:
+        raw_urls.extend(hrefs)
+        plain = " ".join(text_parts)
         for u in re.findall(r"https?://[^\s<>\"')]+", html.unescape(plain)):
             raw_urls.append(u)
     candidates: list[str] = []
@@ -516,10 +569,12 @@ class TelegramSource(AirportSource):
         if cursor == 0:
             return [url]
 
-        available = cursor // 20 + 1
+        available = max(1, (cursor - 1) // 20 + 1)
         page_num = min(page_num, available + 1)
-        logger.info(f"[TelegramCrawl] starting crawl from telegram, channel: {self.channel}, pages: {page_num}")
-        return [url] + [f"{url}?before={cursor - 20 * i}" for i in range(page_num - 1)]
+        before_values = [cursor - 20 * i for i in range(page_num - 1)]
+        before_values = [value for value in before_values if value > 0]
+        logger.info(f"[TelegramCrawl] starting crawl from telegram, channel: {self.channel}, pages: {len(before_values) + 1}")
+        return [url] + [f"{url}?before={value}" for value in before_values]
 
 
 class HwanzSource(AirportSource):
@@ -710,7 +765,9 @@ class BackendResolver:
                 if exc.code == 404:
                     return False, ""
             except urllib.error.URLError as exc:
-                if isinstance(exc.reason, (socket.gaierror, ssl.SSLError, socket.timeout)):
+                reason = exc.reason if exc.reason is not None else exc
+                text = str(reason)
+                if isinstance(reason, socket.gaierror) or "DNS resolution failed" in text or "SSRF blocked" in text or "unsafe" in text.lower():
                     return False, ""
             except Exception:
                 pass
@@ -909,6 +966,7 @@ class AirportCollector:
                     domain=backend,
                     coupon=origin.coupon,
                     invite_code=origin.invite_code,
+                    api_prefix=origin.api_prefix,
                     source=origin.source,
                 )
             )
@@ -916,6 +974,21 @@ class AirportCollector:
 
     def _validate(self, records: list[AirportRecord]) -> dict[str, AirportRecord]:
         logger.info("[AirPortCollector] extract real base url finished, start to check it now")
+        merged: dict[str, AirportRecord] = {}
+        for record in records:
+            current = merged.get(record.domain)
+            if current is None:
+                merged[record.domain] = record
+                continue
+            if record.coupon:
+                current.coupon = record.coupon
+            if record.invite_code:
+                current.invite_code = record.invite_code
+            if record.api_prefix:
+                current.api_prefix = record.api_prefix
+            if record.source:
+                current.source = record.source
+        records = list(merged.values())
         tasks = [[record.domain, self.options.allow_gmail_alias, self.options.skip_captcha] for record in records]
         results = utils.multi_thread_run(
             func=self.validator.validate,

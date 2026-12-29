@@ -33,6 +33,7 @@ class Message:
     intro: str = ""
     html: str = ""
     data: Dict = None
+    failed: bool = False
 
 
 @dataclass
@@ -76,7 +77,7 @@ class TemporaryMail(object):
                 return ("sig", getattr(message, "subject", ""), (getattr(message, "text", "") or "")[:200])
 
             messages = self.get_messages(account=account) or []
-            if not messages and not getattr(self, "_last_fetch_ok", True) and time.time() < endtime:
+            while not getattr(self, "_last_fetch_ok", True) and time.time() < endtime:
                 time.sleep(min(sleep, 1))
                 messages = self.get_messages(account=account) or []
             if not messages and not getattr(self, "_last_fetch_ok", True):
@@ -86,7 +87,11 @@ class TemporaryMail(object):
 
             while True:
                 messages = self.get_messages(account=account) or []
-                new_messages = [message for message in messages if key_of(message) not in baseline]
+                new_messages = [
+                    message
+                    for message in messages
+                    if not getattr(message, "failed", False) and key_of(message) not in baseline
+                ]
                 if new_messages or time.time() >= endtime:
                     break
 
@@ -188,22 +193,28 @@ class RootSh(TemporaryMail):
         try:
             data = urllib.parse.urlencode(params).encode(encoding="UTF8")
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
-
             with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
-                if response.getcode() == 200:
-                    success = json.loads(response.read()).get("success", "false")
-                    if success is True or str(success).lower() == "true":
-                        return Account(address=address)
-
-                    return None
-                logger.error(
-                    "[MailTMError] cannot create email account, domain: {}\tmessage: {}".format(
-                        self.api_address, response.read().decode("UTF8")
-                    )
-                )
-                return None
-        except:
+                status = response.getcode()
+                body = response.read()
+        except Exception:
             return self.get_account(retry=retry - 1)
+
+        if status != 200:
+            logger.error(
+                "[MailTMError] cannot create email account, domain: {}\tmessage: {}".format(
+                    self.api_address, body.decode("UTF8", errors="ignore")
+                )
+            )
+            return None
+        try:
+            payload = json.loads(body)
+        except Exception as e:
+            logger.error(f"[MailTMError] invalid json response, domain: {self.api_address}, error: {e}")
+            return None
+        success = payload.get("success", "false") if isinstance(payload, dict) else "false"
+        if success is True or str(success).lower() == "true":
+            return Account(address=address)
+        return None
 
     def get_messages(self, account: Account) -> list[Message]:
         self._last_fetch_ok = False
@@ -249,7 +260,8 @@ class RootSh(TemporaryMail):
                         }
 
                         content = utils.http_get(url=url, headers=headers)
-                        if not content:
+                        detail_failed = not content
+                        if detail_failed:
                             failed = True
                         messages.append(
                             Message(
@@ -260,6 +272,7 @@ class RootSh(TemporaryMail):
                                 intro=mail[0],
                                 text=content,
                                 html=content,
+                                failed=detail_failed,
                             )
                         )
                     self._last_fetch_ok = not failed
@@ -425,9 +438,9 @@ class LinShiEmail(TemporaryMail):
                     continue
                 url = f"{self.api_address}/mailbox/{address}/{mail_id}"
                 content = utils.http_get(url=url)
-                if not content:
+                detail_failed = not content
+                if detail_failed:
                     failed = True
-                    continue
                 messages.append(
                     Message(
                         id=mail_id,
@@ -436,6 +449,7 @@ class LinShiEmail(TemporaryMail):
                         subject=email.get("subject", ""),
                         text=content,
                         html=content,
+                        failed=detail_failed,
                     )
                 )
             self._last_fetch_ok = not failed
@@ -587,11 +601,12 @@ class MailTM(TemporaryMail):
                     url=f"{self.api_address}/messages/{message_data['id']}",
                     headers=self.auth_headers,
                 )
-                if not content:
+                detail_failed = not content
+                if detail_failed:
                     failed = True
-                    continue
-
-                data = json.loads(content)
+                    data = {}
+                else:
+                    data = json.loads(content)
                 text = data.get("text", "")
                 html = data.get("html", "")
                 messages.append(
@@ -604,6 +619,7 @@ class MailTM(TemporaryMail):
                         text=text,
                         html=html,
                         data=message_data,
+                        failed=detail_failed,
                     )
                 )
             self._last_fetch_ok = not failed
@@ -641,6 +657,8 @@ class MOAKT(TemporaryMail):
             headers: HTTPMessage,
         ) -> IO[bytes]:
             return fp
+
+        http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
     def __init__(self) -> None:
         self.api_address = "https://www.moakt.com/zh"
@@ -720,10 +738,10 @@ class MOAKT(TemporaryMail):
         for mail in mails:
             url = f"{self.api_address}{mail}/content/"
             content = utils.http_get(url=url, headers=self.headers)
-            if not content:
+            detail_failed = not content
+            if detail_failed:
                 failed = True
-                continue
-            messages.append(Message(id=mail, text=content, html=content))
+            messages.append(Message(id=mail, text=content, html=content, failed=detail_failed))
         self._last_fetch_ok = not failed
         return messages
 
@@ -806,23 +824,33 @@ class Emailnator(TemporaryMail):
             data = bytes(json.dumps({"email": params}), "UTF8")
             request = urllib.request.Request(url, data=data, headers=self.headers, method="POST")
             with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
-                if response.getcode() == 200:
-                    content = response.read()
-                    try:
-                        content = str(content, encoding="utf8")
-                    except:
-                        content = gzip.decompress(content).decode("utf8")
-
-                    emails = json.loads(content).get("email", [])
-                    return Account(emails[0]) if emails else None
-                logger.error(
-                    "[EmailnatorError] cannot create email account, domain: {}\tmessage: {}".format(
-                        self.api_address, response.read().decode("UTF8")
-                    )
-                )
-                return None
-        except:
+                status = response.getcode()
+                body = response.read()
+        except Exception:
             return self.get_account(retry=retry - 1)
+
+        if status != 200:
+            logger.error(
+                "[EmailnatorError] cannot create email account, domain: {}\tmessage: {}".format(
+                    self.api_address, body.decode("UTF8", errors="ignore")
+                )
+            )
+            return None
+        try:
+            content = body.decode("utf8")
+        except Exception:
+            try:
+                content = gzip.decompress(body).decode("utf8")
+            except Exception as e:
+                logger.error(f"[EmailnatorError] invalid response body, domain: {self.api_address}, error: {e}")
+                return None
+        try:
+            payload = json.loads(content)
+        except Exception as e:
+            logger.error(f"[EmailnatorError] invalid json response, domain: {self.api_address}, error: {e}")
+            return None
+        emails = payload.get("email", []) if isinstance(payload, dict) else []
+        return Account(emails[0]) if emails else None
 
     def get_messages(self, account: Account) -> list[Message]:
         self._last_fetch_ok = False
@@ -843,7 +871,8 @@ class Emailnator(TemporaryMail):
                     continue
 
                 content = self._get_messages(address=account.address, messageid=messageid)
-                if not content:
+                detail_failed = not content
+                if detail_failed:
                     failed = True
                 messages.append(
                     Message(
@@ -852,6 +881,7 @@ class Emailnator(TemporaryMail):
                         sender={"address": data.get("from", "")},
                         html=content,
                         text=content,
+                        failed=detail_failed,
                     )
                 )
             self._last_fetch_ok = not failed
@@ -930,7 +960,8 @@ class TempMailPlus(TemporaryMail):
                     continue
                 detail_url = f"{self.api_address}/api/mails/{mail_id}?email={urllib.parse.quote(account.address)}"
                 d_raw = utils.http_get(url=detail_url, timeout=10, retry=1)
-                if not d_raw:
+                detail_failed = not d_raw
+                if detail_failed:
                     failed = True
                 detail = json.loads(d_raw) if d_raw else it
                 text = str(detail.get("text") or detail.get("html") or it.get("subject") or "")
@@ -939,6 +970,7 @@ class TempMailPlus(TemporaryMail):
                         id=str(mail_id),
                         text=text,
                         subject=str(detail.get("subject") or it.get("subject") or ""),
+                        failed=detail_failed,
                     )
                 )
             self._last_fetch_ok = not failed
@@ -993,10 +1025,18 @@ class MailDrop(TemporaryMail):
                     f'{{message(mailbox:"{mailbox}",id:"{mid}"){{id headerfrom subject data html}}}}'
                 )
                 msg = (detail.get("data") or {}).get("message") or {}
-                if not msg:
+                detail_failed = not msg
+                if detail_failed:
                     failed = True
                 text = str(msg.get("data") or msg.get("html") or it.get("subject") or "")
-                messages.append(Message(id=mid, text=text, subject=str(msg.get("subject") or "")))
+                messages.append(
+                    Message(
+                        id=mid,
+                        text=text,
+                        subject=str(msg.get("subject") or ""),
+                        failed=detail_failed,
+                    )
+                )
             self._last_fetch_ok = not failed
             return messages
         except Exception:
@@ -1059,6 +1099,7 @@ class GuerrillaMail(TemporaryMail):
                 if mid == "1" or "guerrillamail.com" in mfrom:
                     continue
                 body = str(it.get("mail_body") or it.get("mail_excerpt") or it.get("mail_subject") or "")
+                detail_failed = False
                 if mid:
                     f_raw = utils.http_get(
                         url=f"{self.api_address}?f=fetch_email&email_id={urllib.parse.quote(mid)}&sid_token={urllib.parse.quote(sid)}",
@@ -1068,8 +1109,16 @@ class GuerrillaMail(TemporaryMail):
                     if f_raw:
                         body = str(json.loads(f_raw).get("mail_body") or body)
                     else:
+                        detail_failed = True
                         failed = True
-                messages.append(Message(id=mid, text=body, subject=str(it.get("mail_subject") or "")))
+                messages.append(
+                    Message(
+                        id=mid,
+                        text=body,
+                        subject=str(it.get("mail_subject") or ""),
+                        failed=detail_failed,
+                    )
+                )
             self._last_fetch_ok = not failed
             return messages
         except Exception:

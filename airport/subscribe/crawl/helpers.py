@@ -32,6 +32,16 @@ from push import PushTo
 
 SEPARATOR = "-"
 
+_HTML_TAG_RE = re.compile(
+    r"(?is)<!--|<(?:!doctype|html|head|body|div|meta|script|title|link|style|span|p|a|h[1-6]|table|form|input|button)\b"
+)
+_SUBSCRIPTION_URL_RE = re.compile(
+    r"(?i)(?:/api/v1/client/subscribe|/subscribe(?:[/?#]|$)|/sub\?(?:[^\s]*&)?target=|/sub(?:[/?#]|$)|/link/[a-z0-9]+|/s/[a-z0-9]{16,}|\.ya?ml(?:[?#]|$)|\.gz(?:[?#]|$)|[?&]token=)"
+)
+_STRONG_PROTOCOL_RE = re.compile(
+    r"^(?:vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5|ssh)://\S{10,}", re.I
+)
+
 
 _REJECT_CONTENT_TYPE_PREFIXES = (
     "video/",
@@ -282,6 +292,10 @@ def load_records(pushtool: PushTo | None, item: StorageItem | None) -> dict[str,
         else:
             file = url[len(utils.FILEPATH_PROTOCAL) :]
             if os.path.exists(file) and os.path.isfile(file):
+                limit = 16 * 1024 * 1024
+                if os.path.getsize(file) > limit:
+                    logger.error(f"[CrawlError] local records file too large: {file}")
+                    return {}
                 with open(file, "r", encoding="utf8") as reader:
                     content = reader.read()
         if utils.isblank(content):
@@ -482,18 +496,21 @@ def check_status(
         if not raw:
             return False, connectable
 
-        content = raw.decode("utf-8", errors="ignore")
-
         if _looks_like_subscription(raw) == "yes":
             return is_expired(header=subscription, remain=remain, spare_time=spare_time, tolerance=tolerance)
-
-        lines = [line for line in content.splitlines() if line.strip()]
-        if lines and all(airport.AirPort.check_protocol(line) for line in lines):
-            return True, False
         return False, True
     except urllib.error.HTTPError as e:
         try:
-            message = str(e.read(4096), encoding="utf8")
+            raw = e.read(4096)
+            encoding = (e.headers.get("Content-Encoding") if e.headers else "") or ""
+            if raw and ("gzip" in encoding.lower() or "deflate" in encoding.lower()):
+                try:
+                    decoded, status = decompress_limited(raw, encoding, 4096)
+                    if status != "invalid":
+                        raw = decoded
+                except Exception:
+                    pass
+            message = raw.decode("utf-8", errors="replace")
         except Exception:
             message = ""
         finally:
@@ -549,16 +566,26 @@ def _parse_userinfo_number(raw: str) -> float | None:
     return val
 
 
+def _normalize_nonneg(value: object) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    if not math.isfinite(number) or number < 0:
+        return 0.0
+    return number
+
+
 def is_expired(header: str, remain: float = 0, spare_time: float = 0, tolerance: float = 0) -> tuple[bool, bool]:
     if utils.isblank(header):
         return True, False
 
-    remain, spare_time, tolerance = (
-        max(0, remain),
-        max(spare_time, 0),
-        max(tolerance, 0),
-    )
     try:
+        remain, spare_time, tolerance = (
+            _normalize_nonneg(remain),
+            _normalize_nonneg(spare_time),
+            _normalize_nonneg(tolerance),
+        )
         infos = header.split(";")
         upload, download, total, expire = 0.0, 0.0, 0.0, None
         for info in infos:
@@ -647,6 +674,7 @@ def _read_subscription_body(
     limit = _VALIDATE_UNIDENTIFIED_BYTES
     verdict = "maybe"
     encoding = (content_encoding or "").lower()
+    brotli_encoded = "br" in encoding
     decompressor = None
     if "gzip" in encoding:
         decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
@@ -686,6 +714,10 @@ def _read_subscription_body(
 
         if len(raw_buf) < limit:
             raw_buf.extend(chunk[: limit - len(raw_buf)])
+        if brotli_encoded:
+            if len(raw_buf) >= limit:
+                break
+            continue
         if decompressor is None and len(buf) == 0:
             if pending:
                 chunk = pending + chunk
@@ -719,6 +751,23 @@ def _read_subscription_body(
                     break
                 chunk = bytes(out)
             except Exception:
+                if "deflate" in encoding and not buf:
+                    try:
+                        raw_decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
+                        raw_out = raw_decompressor.decompress(bytes(raw_buf[:limit]), limit)
+                        if raw_out:
+                            buf.extend(raw_out[:limit])
+                            verdict = _looks_like_subscription(bytes(buf))
+                            if verdict == "no":
+                                close_response()
+                                return None
+                            if verdict == "yes":
+                                close_response()
+                                return bytes(buf)
+                        decompressor = raw_decompressor
+                        continue
+                    except Exception:
+                        pass
                 decompressor = None
                 if out:
                     buf.extend(out[: limit - len(buf)])
@@ -749,6 +798,23 @@ def _read_subscription_body(
                 close_response()
                 return bytes(buf)
 
+    if brotli_encoded:
+        if not raw_buf:
+            close_response()
+            return None
+        try:
+            decoded = utils._decompress_brotli_limited(bytes(raw_buf), limit)
+        except Exception:
+            decoded = None
+        if decoded is None:
+            decoded = bytes(raw_buf)
+        if not decoded:
+            close_response()
+            return None
+        verdict = _looks_like_subscription(decoded)
+        close_response()
+        return None if verdict == "no" else decoded
+
     if verdict != "yes" and len(buf) >= _VALIDATE_UNIDENTIFIED_BYTES:
         try:
             extra = response.read(1)
@@ -760,29 +826,10 @@ def _read_subscription_body(
 
     return bytes(buf)
 
-def _looks_like_subscription(data: bytes) -> str:
-    """内容嗅探 - 返回 'yes' / 'no' / 'maybe'"""
-    if not data:
-        return "maybe"
-
-    sample = data[:8192]
-    if b"\x00" in sample:
-        return "no"
-
-    text = sample.decode("utf-8", errors="ignore")
+def _classify_subscription_text(text: str) -> str:
     sample_text = text.lstrip("\ufeff \t\r\n")
     if not sample_text:
         return "maybe"
-
-    html_re = re.compile(
-        r"(?is)<!--|<(?:!doctype|html|head|body|div|meta|script|title|link|style|span|p|a|h[1-6]|table|form|input|button)\b"
-    )
-    if html_re.search(sample_text[:2048]):
-        return "no"
-
-    head = sample_text[:64].lower()
-    if head.startswith(("<!doctype", "<html", "<?xml", "<head", "<body")):
-        return "no"
 
     # Clash YAML
     if re.search(
@@ -805,64 +852,62 @@ def _looks_like_subscription(data: bytes) -> str:
             return "yes"
         return "maybe"
 
-    # 协议链接，机场订阅常见
-    strong_protocol = re.compile(
-        r"^(?:vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5)://\S{10,}", re.I
-    )
     lines = [
         ln.strip()
         for ln in sample_text.splitlines()
         if ln.strip() and not ln.strip().startswith(("#", "//"))
     ]
-    if lines and (
-        any(strong_protocol.match(ln) for ln in lines)
-        or all(airport.AirPort.check_protocol(ln) for ln in lines)
+    if lines and any(_STRONG_PROTOCOL_RE.match(ln) for ln in lines):
+        return "yes"
+    if (
+        lines
+        and all(airport.AirPort.check_protocol(ln) for ln in lines)
+        and any(_SUBSCRIPTION_URL_RE.search(ln) for ln in lines)
     ):
         return "yes"
 
-    # base64，允许换行与 URL-safe 字母表，解码后必须是订阅内容
-    compact = re.sub(r"\s+", "", sample_text[:4096])
+    non_comment = "\n".join(lines)
+    if _HTML_TAG_RE.search(non_comment[:2048]):
+        return "no"
+    head = sample_text[:64].lower()
+    if head.startswith(("<!doctype", "<html", "<?xml", "<head", "<body")):
+        return "no"
+
+    lines_all = [ln.strip() for ln in sample_text.splitlines() if ln.strip()]
+    if lines_all and all(ln.startswith("#") or ln.startswith("//") for ln in lines_all):
+        return "maybe"
+    return "maybe"
+
+
+def _looks_like_subscription(data: bytes) -> str:
+    """内容嗅探 - 返回 'yes' / 'no' / 'maybe'"""
+    if not data:
+        return "maybe"
+
+    sample = data[:8192]
+    if b"\x00" in sample:
+        return "no"
+
+    text = sample.decode("utf-8", errors="ignore")
+    verdict = _classify_subscription_text(text)
+    if verdict == "yes":
+        return "yes"
+
+    compact = re.sub(r"\s+", "", text.lstrip("\ufeff \t\r\n")[:4096])
     if len(compact) >= 32 and re.fullmatch(r"[A-Za-z0-9+/=_-]+", compact):
         normalized = compact.replace("-", "+").replace("_", "/")
         normalized += "=" * (-len(normalized) % 4)
         try:
-            decoded = base64.b64decode(normalized, validate=False).decode("utf-8", errors="ignore").lstrip("\ufeff \t\r\n")
+            decoded = base64.b64decode(normalized, validate=False).decode("utf-8", errors="ignore")
         except Exception:
             decoded = ""
         if decoded:
-            if html_re.search(decoded[:2048]):
+            decoded_verdict = _classify_subscription_text(decoded)
+            if decoded_verdict == "yes":
+                return "yes"
+            if decoded_verdict == "no":
                 return "no"
-            if re.search(
-                r"^(proxies|proxy-groups|proxy-providers|port|mixed-port|socks-port|redir-port|tproxy-port|allow-lan|mode|dns|rules)\s*:",
-                decoded,
-                re.M | re.I,
-            ):
-                return "yes"
-            if re.search(r"^\[(?:Proxy|Proxy Group|Rule|General|Replica)\]", decoded, re.M | re.I):
-                return "yes"
-            if "MANAGED-CONFIG" in decoded[:500].upper() or decoded.startswith("#!"):
-                return "yes"
-            if (decoded.startswith("{") or decoded.startswith("[")) and re.search(
-                r'"(outbounds|inbounds|proxies|proxy-providers|server|protocol|dns)"', decoded
-            ):
-                return "yes"
-            dlines = [
-                ln.strip()
-                for ln in decoded.splitlines()
-                if ln.strip() and not ln.strip().startswith(("#", "//"))
-            ]
-            if dlines and (
-                any(strong_protocol.match(ln) for ln in dlines)
-                or all(airport.AirPort.check_protocol(ln) for ln in dlines)
-            ):
-                return "yes"
-
-    # 纯注释开头，机场订阅常见前言
-    lines_all = [ln.strip() for ln in sample_text.splitlines() if ln.strip()]
-    if lines_all and all(ln.startswith("#") or ln.startswith("//") for ln in lines_all):
-        return "maybe"
-
-    return "maybe"
+    return verdict
 
 def is_available(url: str, retry: int = 2, remain: float = 0, spare_time: float = 0) -> bool:
     available, _ = check_status(url=url, retry=retry, remain=remain, spare_time=spare_time)

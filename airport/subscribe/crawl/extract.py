@@ -15,7 +15,7 @@ from origin import Origin
 
 SUB_REGEX = (
     r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+(?::\d+)?"
-    r"(?:(?:(?:/index.php)?/api/v1/client/subscribe\?token=[A-Za-z0-9]{16,64}(?:[&?#][^\s\"'<>]*)?)"
+    r"(?:(?:(?:/index.php)?/api/v1/client/subscribe\?token=[A-Za-z0-9]{16,}(?:[&?#][^\s\"'<>]*)?)"
     r"|(?:/link/[a-zA-Z0-9]+\?(?:sub|mu|clash)=\d+(?:[&?#][^\s\"'<>]*)?)"
     r"|(?:/(?:s|sub)/[a-zA-Z0-9]{32}(?:[?#][^\s\"'<>]*)?))"
     r"|https://jmssub\.net/members/getsub\.php\?service=\d+&id=[a-zA-Z0-9\-]{36}(?:[&?#][^\s\"'<>]*)?"
@@ -93,16 +93,9 @@ def extract_subscribes(
         found = re.findall(pattern, content, flags=re.I)
         if include:
             try:
-                for match in re.finditer(include, content, flags=re.I):
-                    start, end = match.span()
-                    left = start
-                    while left > 0 and content[left - 1] not in " \t\r\n\"'<>()[]{}":
-                        left -= 1
-                    right = end
-                    while right < len(content) and content[right] not in " \t\r\n\"'<>()[]{}":
-                        right += 1
-                    candidate = content[left:right].rstrip(".,;)]}")
-                    if candidate and re.match(r"^https?://", candidate, flags=re.I):
+                for token in re.findall(r"https?://[^\s\"'<>()\[\]{}`,;|]+", content, flags=re.I):
+                    candidate = token.rstrip(".,;)]}")
+                    if candidate and re.search(include, candidate, flags=re.I):
                         found.append(candidate)
             except Exception as e:
                 logger.error(f"[ExtractError] maybe pattern include exists some problems, include: {include}, error: {e}")

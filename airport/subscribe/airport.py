@@ -226,6 +226,11 @@ def issspanel(domain: str) -> bool:
 
 
 
+def _is_json_object(value: object) -> bool:
+    text = utils.trim(value).lstrip("\ufeff")
+    return text.startswith("{") and text.endswith("}")
+
+
 def _bool_flag(value: object) -> bool:
     if isinstance(value, bool):
         return value
@@ -321,13 +326,13 @@ class AirPort:
             retry=2,
             proxy=proxy,
         )
-        if not content and (not api_prefix or subpath != ANOTHER_API_PREFIX):
+        if not _is_json_object(content) and (not api_prefix or subpath != ANOTHER_API_PREFIX):
             api_prefix = ANOTHER_API_PREFIX
 
             logger.debug(f"[QueryError] try to explore another register require, domain: {domain}")
             content = utils.http_get(url=f"{domain}{api_prefix}guest/comm/config", retry=2, proxy=proxy)
 
-        content = utils.trim(content)
+        content = utils.trim(content).lstrip("\ufeff")
         if not (content.startswith("{") and content.endswith("}")):
             logger.debug(f"[QueryError] cannot get register require, domain: {domain}")
             return RegisterRequire(verify=default, invite=default, recaptcha=default)
@@ -521,7 +526,7 @@ class AirPort:
             if 400 <= e.code < 500 and e.code not in (408, 429):
                 return "", ""
             return self.register(email, password, email_code, invite_code, retry - 1)
-        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, HTTPException) as e:
             logger.warning(f"[RegisterError] {type(e).__name__}: {str(e)[:120]}, domain: {self.ref}")
             return self.register(email, password, email_code, invite_code, retry - 1)
         except Exception as e:
@@ -780,18 +785,28 @@ class AirPort:
         url = utils.trim(url)
         if not url:
             return ""
+        limit = 15 * 1024 * 1024
         if url.startswith(utils.FILEPATH_PROTOCAL):
             file = url[len(utils.FILEPATH_PROTOCAL) :]
             if not os.path.exists(file) or not os.path.isfile(file):
                 logger.error(f"[ParseError] file: {file} not found")
                 return ""
-            with open(file, "r", encoding="utf8") as reader:
-                return reader.read()
+            try:
+                with open(file, "rb") as reader:
+                    raw = reader.read(limit)
+            except OSError as e:
+                logger.error(f"[ParseError] cannot read file: {file}, error: {e}")
+                return ""
+            for encoding in ("utf-8-sig", "gb18030"):
+                try:
+                    return raw.decode(encoding)
+                except UnicodeDecodeError:
+                    continue
+            return raw.decode("utf-8", errors="replace")
 
         client = f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"
         headers = {**utils.DEFAULT_HTTP_HEADERS, "User-Agent": client}
         trace = os.environ.get("TRACE_ENABLE", "false").lower() in ["true", "1"]
-        limit = 15 * 1024 * 1024
         attempts = max(1, retry)
         for attempt in range(attempts):
             try:

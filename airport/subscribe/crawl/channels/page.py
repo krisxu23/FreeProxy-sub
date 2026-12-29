@@ -65,7 +65,7 @@ class PageChannel(Channel[list[PageJob]]):
     def fetch(self, ctx: CrawlContext, url: str | None = None) -> ChannelResult:
         target = utils.trim(url or self.url)
         if not target or not isurl(target):
-            logger.error(f"[PageCrawl] cannot crawl from page: {target}")
+            logger.error(f"[PageCrawl] cannot crawl from page: {utils.mask(target)}")
             return ChannelResult()
         headers = dict(utils.DEFAULT_HTTP_HEADERS)
         if self.headers:

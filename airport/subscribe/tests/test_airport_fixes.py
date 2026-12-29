@@ -4,6 +4,7 @@ import argparse
 import base64
 import email.message
 import gzip
+import http.client
 import importlib.util
 import inspect
 import io
@@ -17,6 +18,7 @@ import time
 import types
 import unittest
 import urllib.error
+import zlib
 from unittest import mock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -997,14 +999,14 @@ class CrawlHelpersFixesTest(unittest.TestCase):
         self.assertNotEqual(helpers._looks_like_subscription(b"a" * 40), "yes")
         for payload in (
             b"\xef\xbb\xbfvless://u@a.com:443?security=tls#n\n",
-            b"https://user:pass@1.2.3.4:8080\n",
+            b"https://user:pass@1.2.3.4:8080/api/v1/client/subscribe?token=abcdefghijklmnop\n",
             b"ssh://user:pass@1.2.3.4:22\n",
             b'[{"server":"1.2.3.4","server_port":443,"protocol":"vmess"}]',
         ):
             encoded = base64.b64encode(payload).decode()
             self.assertEqual(helpers._looks_like_subscription(encoded.encode()), "yes", payload)
         self.assertEqual(helpers._looks_like_subscription(b"proxy-providers:\n  p: {}\n"), "yes")
-        self.assertEqual(helpers._looks_like_subscription(b"# comment\nhttps://u:p@1.2.3.4:8080\n"), "yes")
+        self.assertEqual(helpers._looks_like_subscription(b"# comment\nhttps://u:p@1.2.3.4:8080/sub?target=clash\n"), "yes")
 
     def test_check_status_transient_gzip_retry_and_dns(self):
         body = b"vless://uuid@example.com:443?security=tls#n\n"
@@ -1147,7 +1149,8 @@ class CrawlHelpersFixesTest(unittest.TestCase):
         listing = json.dumps({"hydra:member": [{"id": "1", "from": {}, "to": [], "subject": "s", "intro": ""}]})
         with mock.patch.object(utils, "http_get", side_effect=[listing, ""]):
             msgs = mt.get_messages(acc)
-        self.assertEqual(msgs, [])
+        self.assertEqual(len(msgs), 1)
+        self.assertTrue(msgs[0].failed)
         self.assertFalse(mt._last_fetch_ok)
         with mock.patch.object(utils, "http_get", return_value=json.dumps({"hydra:member": []})):
             msgs2 = mt.get_messages(acc)
@@ -1478,6 +1481,411 @@ class VpngateFixesTest(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["ping"], 50)
         self.assertEqual(rows[0]["score"], 99)
+
+
+class Round3FixesTest(unittest.TestCase):
+    def test_validate_merges_duplicate_backend_fields(self):
+        class FakeValidator:
+            def __init__(self):
+                self.calls = []
+
+            def validate(self, domain, allow_gmail_alias, skip_captcha):
+                self.calls.append(domain)
+                return True, "/api/v1/"
+
+        validator = FakeValidator()
+        collector = discovery.AirportCollector(
+            sources=[], options=discovery.CollectOptions(display=False), validator=validator
+        )
+        records = [
+            discovery.AirportRecord(
+                domain="https://same.example.com",
+                coupon="CODE1",
+                invite_code="INV1",
+                api_prefix="/api/v1/",
+                source="a",
+            ),
+            discovery.AirportRecord(
+                domain="https://same.example.com",
+                coupon="",
+                invite_code="",
+                api_prefix="/api?scheme=",
+                source="b",
+            ),
+        ]
+        result = collector._validate(records)
+        self.assertEqual(len(validator.calls), 1)
+        self.assertEqual(result["https://same.example.com"].coupon, "CODE1")
+        self.assertEqual(result["https://same.example.com"].invite_code, "INV1")
+
+    def test_resolve_preserves_api_prefix(self):
+        class FakeResolver:
+            def resolve(self, domain):
+                return "https://same.example.com"
+
+        collector = discovery.AirportCollector(
+            sources=[], options=discovery.CollectOptions(display=False), resolver=FakeResolver()
+        )
+        resolved = collector._resolve(
+            {
+                "https://a.example.com": discovery.AirportRecord(
+                    domain="https://a.example.com", api_prefix="/api?scheme="
+                )
+            }
+        )
+        self.assertEqual(resolved[0].api_prefix, "/api?scheme=")
+
+    def test_monitor_account_retries_partial_failure_and_skips_failed_new_message(self):
+        class FakeMail(mailtm.TemporaryMail):
+            def __init__(self, seq, ok_seq):
+                self.seq = seq
+                self.ok_seq = ok_seq
+                self.i = 0
+
+            def get_messages(self, account):
+                idx = min(self.i, len(self.seq) - 1)
+                self.i += 1
+                self._last_fetch_ok = self.ok_seq[min(idx, len(self.ok_seq) - 1)]
+                return self.seq[idx]
+
+        old = mailtm.Message(text="old", id="1")
+        new = mailtm.Message(text="code 123456", id="2")
+        acc = mailtm.Account(address="a@b.com")
+        with mock.patch.object(mailtm.time, "sleep", return_value=None):
+            got = FakeMail([[old], [old], [old, new]], [False, True, True]).monitor_account(
+                acc, timeout=1, sleep=1
+            )
+        self.assertIs(got, new)
+
+        failed = mailtm.Message(text="", id="2", failed=True)
+        ok = mailtm.Message(text="code 123456", id="2")
+        with mock.patch.object(mailtm.time, "sleep", return_value=None):
+            got2 = FakeMail([[old], [old, failed], [old, ok]], [True, False, True]).monitor_account(
+                acc, timeout=1, sleep=1
+            )
+        self.assertIs(got2, ok)
+
+    def test_emailnator_marks_failed_detail_message(self):
+        em = mailtm.Emailnator()
+        acc = mailtm.Account(address="a@b.com")
+        listing = json.dumps({"messageData": [{"messageID": "QUJDREVGR0g=", "from": "x", "subject": "s"}]})
+        with mock.patch.object(em, "_get_messages", side_effect=[listing, "", listing, "code 123456"]):
+            first = em.get_messages(acc)
+            first_ok = em._last_fetch_ok
+            second = em.get_messages(acc)
+        self.assertFalse(first_ok)
+        self.assertTrue(first[0].failed)
+        self.assertTrue(em._last_fetch_ok)
+        self.assertFalse(second[0].failed)
+
+    def test_register_retries_incomplete_read(self):
+        class IncompleteResponse(FakeResponse):
+            def read(self, n=None):
+                raise http.client.IncompleteRead(b"abc")
+
+        ap = airport.AirPort(name="t", site="https://example.com")
+        ok = FakeResponse(b'{"data":{"token":"tok"}}')
+        with mock.patch.object(utils, "safe_urlopen", side_effect=[IncompleteResponse(), ok]) as m, \
+             mock.patch.object(airport.AirPort, "order_plan", return_value=False), \
+             mock.patch.object(airport.renewal, "get_subscribe_info", return_value=None):
+            ck, auth = ap.register("a@b.com", "pw", retry=2)
+        self.assertEqual(m.call_count, 2)
+        self.assertEqual(auth, "tok")
+
+    def test_fetch_text_local_file_tolerates_non_utf8(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "bad.txt")
+            with open(path, "wb") as f:
+                f.write(b"\xff\xfe\x00bad")
+            ap = airport.AirPort(name="t", site="https://example.com")
+            text = ap._fetch_text("file:///" + path.replace("\\", "/"), 1)
+        self.assertIsInstance(text, str)
+
+    def test_fetch_path_urlerror_classification(self):
+        resolver = discovery.BackendResolver()
+        with mock.patch.object(
+            utils, "safe_urlopen", side_effect=urllib.error.URLError("SSRF blocked unsafe URL: x")
+        ) as m:
+            blocked, content = resolver._fetch_path("https://example.com", "/env.js", 3)
+        self.assertFalse(blocked)
+        self.assertEqual(m.call_count, 1)
+        with mock.patch.object(
+            utils, "safe_urlopen", side_effect=urllib.error.URLError(socket.timeout("timed out"))
+        ) as m2:
+            resolver._fetch_path("https://example.com", "/env.js", 3)
+        self.assertEqual(m2.call_count, 3)
+
+    def test_get_account_non_json_does_not_retry(self):
+        rs = mailtm.RootSh()
+        with mock.patch.object(rs, "generate_address", return_value="a@b.com"), \
+             mock.patch.object(utils, "safe_urlopen", return_value=FakeResponse(b"<html>not json</html>")) as m:
+            self.assertIsNone(rs.get_account(retry=3))
+        self.assertEqual(m.call_count, 1)
+
+        em = mailtm.Emailnator()
+        with mock.patch.object(
+            em, "_get_xsrf_token", return_value=("gmailnator_session=x; XSRF-TOKEN=y", "y")
+        ), mock.patch.object(utils, "safe_urlopen", return_value=FakeResponse(b"<html>not json</html>")) as m2:
+            self.assertIsNone(em.get_account(retry=3))
+        self.assertEqual(m2.call_count, 1)
+
+    def test_telegram_page_urls_boundaries(self):
+        src = discovery.TelegramSource("chan", 50)
+        with mock.patch.object(discovery, "count_telegram_pages", return_value=20):
+            urls = src._page_urls()
+        self.assertEqual(urls, ["https://t.me/s/chan", "https://t.me/s/chan?before=20"])
+        with mock.patch.object(discovery, "count_telegram_pages", return_value=100):
+            urls = src._page_urls()
+        self.assertEqual(len(urls), 6)
+        self.assertEqual(urls[-1], "https://t.me/s/chan?before=20")
+        with mock.patch.object(discovery, "count_telegram_pages", return_value=1000):
+            urls = src._page_urls()
+        self.assertEqual(len(urls), 50)
+        self.assertNotIn("?before=0", urls)
+        self.assertEqual(urls[-1], "https://t.me/s/chan?before=40")
+
+    def test_aggregate_empty_nodes_cleans_workspace(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = os.path.join(td, "data")
+            os.makedirs(data)
+            args = argparse.Namespace(
+                invisible=True, key="", gist="", overwrite=False, pages=1, easygoing=False,
+                num=1, refresh=False, skip_captcha=False, custom_sites="", skip_discover=True,
+                discover_only=False, skip_existing_subs=True, shard_index=0, shard_count=1,
+                retry=1, skip=True, threads=1, url="https://www.google.com/generate_204",
+                delay=5000, targets=["clash"], all=True, ignore_default_filters=False,
+                dump_raw=True, no_push=True, life=0, flow=0,
+            )
+            dummy = mock.Mock()
+            dummy.nodes.subscribe_list.return_value = []
+            proxies = [{"name": "n1", "type": "ss", "server": "1.1.1.1", "port": 443}]
+            cleanup_calls = []
+            with mock.patch.object(collect, "DATA_BASE", data), \
+                 mock.patch.object(collect, "PATH", td), \
+                 mock.patch.object(collect.executable, "which_bin", return_value=("clash", "subconverter")), \
+                 mock.patch.object(collect, "assign", return_value=[dummy]), \
+                 mock.patch.object(collect.pipeline, "execute_tasks", return_value=[(1, proxies)]), \
+                 mock.patch.object(collect.clash, "filter_proxies", return_value={"proxies": []}), \
+                 mock.patch.object(
+                     collect.workflow, "cleanup", side_effect=lambda w, f: cleanup_calls.append((w, f))
+                 ):
+                with self.assertRaises(SystemExit):
+                    collect.aggregate(args)
+            self.assertIn((os.path.join(td, "clash"), ["config.yaml"]), cleanup_calls)
+            self.assertIn((os.path.join(td, "subconverter"), ["generate.ini"]), cleanup_calls)
+
+    def test_moakt_no_redirect_aliases(self):
+        cls = mailtm.MOAKT.NoRedirect
+        for name in ("http_error_301", "http_error_303", "http_error_307", "http_error_308"):
+            self.assertIs(getattr(cls, name), cls.http_error_302)
+
+    def test_extract_direct_sub_candidates_handles_nested_div(self):
+        html = (
+            '<div class="tgme_widget_message_text js-message_text">'
+            "<div>inner</div> https://b.example.com/api/v1/client/subscribe?token=abcdefghijklmnop"
+            "</div>"
+        )
+        candidates = discovery._extract_direct_sub_candidates_from_html(html)
+        self.assertIn("https://b.example.com/api/v1/client/subscribe?token=abcdefghijklmnop", candidates)
+
+    def test_gist_bom_stripped_in_parse_records_and_load_exist(self):
+        records = discovery.parse_records("\ufeffhttps://a.example.com@#@#CODE\n", "@#@#")
+        self.assertIn("https://a.example.com", records)
+        self.assertEqual(records["https://a.example.com"].coupon, "CODE")
+
+        with tempfile.TemporaryDirectory() as td:
+            data = os.path.join(td, "data")
+            out = os.path.join(td, "out")
+            os.makedirs(data)
+            os.makedirs(out)
+            fake_push = mock.Mock()
+            fake_push.raw_url.return_value = "https://gist.example/raw/subscribes.txt"
+            with mock.patch.object(collect, "DATA_BASE", data), \
+                 mock.patch.object(collect, "AIRPORT_OUTPUT", out), \
+                 mock.patch.object(collect.push, "PushToGist", return_value=fake_push), \
+                 mock.patch.object(
+                     collect.utils,
+                     "http_get",
+                     return_value="\ufeffhttps://a.example.com/sub\nhttps://b.example.com/sub\n",
+                 ), \
+                 mock.patch.object(collect.AirPort, "enable_special_protocols", return_value=False), \
+                 mock.patch.object(collect.utils, "multi_thread_run", return_value=[(True, False), (True, False)]):
+                tasks = collect.assign(
+                    bin_name="x",
+                    refresh=True,
+                    username="u",
+                    gist_id="g",
+                    access_token="t",
+                    subscribes_file="subscribes.txt",
+                    skip_existing_subs=False,
+                    display=False,
+                )
+            urls = tasks[0].nodes.subscribe_list() if tasks else []
+            self.assertIn("https://a.example.com/sub", urls)
+
+    def test_assign_empty_local_domains_falls_back_to_repo(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = os.path.join(td, "data")
+            out = os.path.join(td, "out")
+            os.makedirs(data)
+            os.makedirs(out)
+            with open(os.path.join(data, "domains.txt"), "w", encoding="utf8") as f:
+                f.write("")
+            with open(os.path.join(out, "domains.txt"), "w", encoding="utf8") as f:
+                f.write("https://repo.example.com@#@#CODE\n")
+            captured = {}
+
+            def fake_assign_sites(sites, **kw):
+                captured["sites"] = sites
+                return [], {}
+
+            with mock.patch.object(collect, "DATA_BASE", data), \
+                 mock.patch.object(collect, "AIRPORT_OUTPUT", out), \
+                 mock.patch.object(collect.AirPort, "enable_special_protocols", return_value=False), \
+                 mock.patch.object(collect.pipeline, "assign_sites", side_effect=fake_assign_sites), \
+                 mock.patch.object(collect, "naming_task", return_value="task"):
+                collect.assign(bin_name="x", skip_discover=True, skip_existing_subs=True, display=False)
+            self.assertEqual(captured["sites"][0].domain, "https://repo.example.com")
+
+    def test_register_require_html_falls_back_to_another_prefix(self):
+        calls = []
+
+        def fake_http_get(url, **kw):
+            calls.append(url)
+            if "/api?scheme=" in url:
+                return '{"data":{"is_email_verify":0,"is_invite_force":0,"is_recaptcha":0}}'
+            return "<html>not found</html>"
+
+        with mock.patch.object(utils, "http_get", side_effect=fake_http_get):
+            rr = airport.AirPort.get_register_require("https://example.com", default=True)
+        self.assertEqual(len(calls), 2)
+        self.assertFalse(rr.verify or rr.invite or rr.recaptcha)
+
+    def test_looks_like_subscription_allows_html_in_comments_and_yaml_names(self):
+        comment = '# 官网: <a href="https://example.com">example</a>\nvless://u@a.com:443?security=tls#n\n'.encode()
+        yaml_text = "proxies:\n  - name: 香港 <p> 专线\n    type: ss\n    server: a.com\n    port: 443\n".encode()
+        self.assertEqual(helpers._looks_like_subscription(comment), "yes")
+        self.assertEqual(helpers._looks_like_subscription(yaml_text), "yes")
+        self.assertEqual(helpers._looks_like_subscription(base64.b64encode(comment)), "yes")
+        self.assertEqual(helpers._looks_like_subscription(base64.b64encode(yaml_text)), "yes")
+        raw = helpers._read_subscription_body(
+            ChunkedResponse([comment[:40], comment[40:]]), content_encoding=""
+        )
+        self.assertIn(b"vless://", raw)
+
+    def test_looks_like_subscription_rejects_http_url_with_port_or_userinfo(self):
+        for payload in (
+            b"https://example.com:8080/error",
+            b"https://user@example.com/error",
+            b"http://example.com:80/blocked",
+        ):
+            self.assertNotEqual(helpers._looks_like_subscription(payload), "yes", payload)
+            resp = FakeResponse(payload)
+            with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+                 mock.patch.object(utils, "safe_urlopen", return_value=resp):
+                self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (False, True), payload)
+        self.assertEqual(
+            helpers._looks_like_subscription(
+                b"https://user:pass@1.2.3.4:8080/api/v1/client/subscribe?token=abcdefghijklmnop"
+            ),
+            "yes",
+        )
+
+    def test_include_extraction_separators(self):
+        cases = [
+            ("官网:https://b.example.com/custom/sub", r"https://b\.example\.com/custom", "https://b.example.com/custom/sub"),
+            ("url=https://b.example.com/custom/sub", r"https://b\.example\.com/custom", "https://b.example.com/custom/sub"),
+            ("`https://b.example.com/custom/sub`", r"https://b\.example\.com/custom", "https://b.example.com/custom/sub"),
+        ]
+        for content, include, expected in cases:
+            result = extract.extract_subscribes(content, include=include)
+            urls = [item.url for item in result.items]
+            self.assertIn(expected, urls, content)
+        result = extract.extract_subscribes(
+            "https://a.example.com/x,https://b.example.com/y", include=r"https://[ab]\.example\.com"
+        )
+        self.assertEqual([item.url for item in result.items], ["https://a.example.com/x", "https://b.example.com/y"])
+
+    def test_is_expired_normalizes_none_and_strings(self):
+        self.assertEqual(
+            helpers.is_expired("upload=0; download=0; total=100; expire=9999999999", remain=None),
+            (True, False),
+        )
+        self.assertEqual(
+            helpers.is_expired(
+                "upload=0; download=0; total=100; expire=9999999999",
+                remain="bad",
+                spare_time=None,
+                tolerance="x",
+            ),
+            (True, False),
+        )
+
+    def test_read_subscription_body_raw_deflate_and_brotli(self):
+        body = b"vless://u@a.com:443?security=tls#n\n"
+        compressor = zlib.compressobj(wbits=-15)
+        raw_deflate = compressor.compress(body) + compressor.flush()
+        resp = FakeResponse(raw_deflate, headers=[("Content-Encoding", "deflate")])
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", return_value=resp):
+            self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (True, False))
+
+        resp_br = FakeResponse(b"fake-br", headers=[("Content-Encoding", "br")])
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", return_value=resp_br), \
+             mock.patch.object(utils, "_decompress_brotli_limited", return_value=body):
+            self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (True, False))
+
+    def test_extract_long_token_keeps_query(self):
+        token = "a" * 70
+        content = f"https://example.com/api/v1/client/subscribe?token={token}&flag=clash"
+        result = extract.extract_subscribes(content)
+        urls = [item.url for item in result.items]
+        self.assertTrue(urls)
+        self.assertIn(token, urls[0])
+        self.assertIn("flag=clash", urls[0])
+
+    def test_check_status_http_error_body_encoding(self):
+        for body, headers in (
+            (gzip.compress(b"token is error"), {"Content-Encoding": "gzip"}),
+            (b"\xff\xfe token is error", {}),
+        ):
+            err = urllib.error.HTTPError(
+                "https://example.com/sub", 403, "Forbidden", headers, io.BytesIO(body)
+            )
+            with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+                 mock.patch.object(utils, "safe_urlopen", side_effect=err) as m:
+                self.assertEqual(helpers.check_status("https://example.com/sub", retry=3), (False, True))
+            self.assertEqual(m.call_count, 1)
+
+    def test_page_channel_masks_target_in_log(self):
+        channel = page.PageChannel(url="https://example.com/sub?token=secret123456")
+        with mock.patch.object(page, "isurl", return_value=False), \
+             mock.patch.object(page.logger, "error") as log:
+            channel.fetch(None, url="https://example.com/sub?token=secret123456")
+        message = log.call_args[0][0]
+        self.assertNotIn("secret123456", message)
+        self.assertIn("***", message)
+
+    def test_load_records_rejects_oversized_local_file(self):
+        class LocalPush(helpers.PushTo):
+            def __init__(self, path):
+                super().__init__()
+                self.path = path
+
+            def validate(self, item):
+                return True
+
+            def raw_url(self, item):
+                return "file:///" + self.path.replace("\\", "/")
+
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "records.json")
+            with open(path, "w", encoding="utf8") as f:
+                f.write("{}")
+            item = models.StorageItem(filename="records.json")
+            with mock.patch.object(helpers.os.path, "getsize", return_value=17 * 1024 * 1024):
+                self.assertEqual(helpers.load_records(LocalPush(path), item), {})
 
 
 if __name__ == "__main__":

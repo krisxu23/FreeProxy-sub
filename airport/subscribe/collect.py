@@ -111,7 +111,7 @@ def assign(
             push_tool = push.PushToGist(token=access_token)
             url = push_tool.raw_url(item=StorageItem(username=username, gist_id=gist_id, filename=filename))
 
-            content = utils.http_get(url=url, timeout=30)
+            content = (utils.http_get(url=url, timeout=30) or "").lstrip("\ufeff")
             items = re.findall(pattern, content, flags=re.M)
             if items:
                 subscriptions.update(items)
@@ -181,17 +181,19 @@ def assign(
     repo_domains = os.path.join(AIRPORT_OUTPUT, domains_file)
     if os.path.exists(fullpath) and os.path.isfile(fullpath):
         records.update(parse_records(content=_read_text_file(fullpath), delimiter=delimiter))
-    elif os.path.exists(repo_domains) and os.path.isfile(repo_domains):
+    if not records and os.path.exists(repo_domains) and os.path.isfile(repo_domains):
         records.update(parse_records(content=_read_text_file(repo_domains), delimiter=delimiter))
-        logger.info(f"loaded {len(records)} domains from output/{domains_file}")
-    elif username and gist_id and access_token:
+        if records:
+            logger.info(f"loaded {len(records)} domains from output/{domains_file}")
+    if not records and username and gist_id and access_token:
         try:
             push_tool = push.PushToGist(token=access_token)
             url = push_tool.raw_url(item=StorageItem(username=username, gist_id=gist_id, filename=domains_file))
-            content = utils.http_get(url=url, timeout=30)
+            content = (utils.http_get(url=url, timeout=30) or "").lstrip("\ufeff")
             if content:
                 records.update(parse_records(content=content, delimiter=delimiter))
-                logger.info(f"loaded {len(records)} domains from gist {domains_file}")
+                if records:
+                    logger.info(f"loaded {len(records)} domains from gist {domains_file}")
         except Exception as e:
             logger.warning(f"failed to load {domains_file} from gist: {e}")
 
@@ -343,6 +345,11 @@ def aggregate(args: argparse.Namespace) -> None:
         logger.error(f"cannot locate required binaries: {e}")
         sys.exit(1)
     display = not args.invisible
+    workspace = os.path.join(PATH, "clash")
+
+    def cleanup_workspace() -> None:
+        workflow.cleanup(workspace, ["config.yaml"])
+        workflow.cleanup(os.path.join(PATH, "subconverter"), ["generate.ini"])
 
     subscribes_file = "subscribes.txt"
     access_token = utils.trim(args.key)
@@ -408,7 +415,7 @@ def aggregate(args: argparse.Namespace) -> None:
         logger.error("exit because cannot fetch any proxy node")
         sys.exit(0)
 
-    nodes, workspace = [], os.path.join(PATH, "clash")
+    nodes = []
 
     if args.skip:
         nodes = clash.filter_proxies(proxies).get("proxies", [])
@@ -449,6 +456,7 @@ def aggregate(args: argparse.Namespace) -> None:
             utils.chmod(binpath)
         except Exception as e:
             logger.error(f"cannot prepare clash binary {binpath}: {e}")
+            cleanup_workspace()
             sys.exit(1)
 
         logger.info(f"startup clash now, workspace: {workspace}, config: {confif_file}")
@@ -466,6 +474,7 @@ def aggregate(args: argparse.Namespace) -> None:
             )
         except Exception as e:
             logger.error(f"cannot start clash process: {e}")
+            cleanup_workspace()
             sys.exit(1)
         logger.info(f"clash start success, begin check proxies, num: {len(proxies)}")
 
@@ -516,6 +525,7 @@ def aggregate(args: argparse.Namespace) -> None:
 
     if len(nodes) <= 0:
         logger.error("cannot fetch any proxy")
+        cleanup_workspace()
         sys.exit(0)
 
     subscriptions = set()
@@ -559,8 +569,7 @@ def aggregate(args: argparse.Namespace) -> None:
         domains = sorted({pool_helpers.normalize_domain(x) for x in urls if pool_helpers.normalize_domain(x)})
         utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains)
         logger.info(f"dump-raw finished: {len(nodes)} proxies, {len(urls)} subscribes -> {DATA_BASE}")
-        workflow.cleanup(workspace, ["config.yaml"])
-        workflow.cleanup(os.path.join(PATH, "subconverter"), ["generate.ini"])
+        cleanup_workspace()
         return
 
     supplier = os.path.join(PATH, "subconverter", source)
@@ -607,6 +616,7 @@ def aggregate(args: argparse.Namespace) -> None:
         os.remove(supplier)
     else:
         logger.error(f"all targets convert failed, you can view the temporary file: {supplier}")
+        cleanup_workspace()
         sys.exit(1)
 
     logger.info(f"found {len(nodes)} proxies, save it to {list(records.values())}")
@@ -676,8 +686,7 @@ def aggregate(args: argparse.Namespace) -> None:
                 logger.error(f"upload proxies and subscriptions to gist failed")
 
     # 清理工作空间
-    workflow.cleanup(workspace, ["config.yaml"])
-    workflow.cleanup(os.path.join(PATH, "subconverter"), ["generate.ini"])
+    cleanup_workspace()
 
 
 class CustomHelpFormatter(argparse.HelpFormatter):
