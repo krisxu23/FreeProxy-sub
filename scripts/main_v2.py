@@ -472,7 +472,7 @@ def get_country_flag(country_code: str) -> str:
 
 def b64_decode(data: str) -> str:
     """容错 base64 解码 (支持标准/URL-safe/缺失 padding)"""
-    data = data.strip()
+    data = data.lstrip("\ufeff").strip()
     try:
         pad = -len(data) % 4
         if data and data[-1] not in "=":
@@ -724,8 +724,8 @@ def _is_safe_public_url(url: str) -> bool:
     if is_ip_literal(host):
         return _is_public_ip(ipaddress.ip_address(host))
     try:
-        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    except OSError:
+        infos = _getaddrinfo_timeout(host, timeout=3.0)
+    except Exception:
         return False
     if not infos:
         return False
@@ -868,13 +868,15 @@ def _gunzip_limited(raw_bytes: bytes, max_bytes: int = MAX_DECOMPRESSED_BYTES) -
             chunk = d.unconsumed_tail
             if not chunk:
                 break
-        tail = d.flush(max_bytes - len(out) + 1)
+        tail = d.flush()
         out.extend(tail)
         if len(out) > max_bytes:
             raise ValueError(f"gzip 解压输出超过上限 {max_bytes} bytes")
         if not d.eof:
             raise ValueError("truncated gzip stream")
         data = d.unused_data
+    if data and any(data):
+        raise ValueError("trailing garbage after gzip stream")
     return bytes(out)
 
 
@@ -1177,11 +1179,26 @@ def _verify_concord_exe(exe: str) -> str:
     expected_core = _concord_version_core(CONCORD_VERSION)
     actual_line = ""
     actual_core = ""
+    fallback_line = ""
+    fallback_core = ""
+    concord_line = ""
+    concord_core = ""
     for ln in lines:
         core = _concord_version_core(ln)
-        if core:
+        if not core:
+            continue
+        if not fallback_line:
+            fallback_line, fallback_core = ln, core
+        if not concord_line and "concord" in ln.lower():
+            concord_line, concord_core = ln, core
+        if expected_core and core == expected_core:
             actual_line, actual_core = ln, core
             break
+    if not actual_line:
+        if concord_line:
+            actual_line, actual_core = concord_line, concord_core
+        elif fallback_line:
+            actual_line, actual_core = fallback_line, fallback_core
     if not actual_line:
         actual_line = lines[0] if lines else "?"
     if expected_core and actual_core != expected_core:
@@ -1391,6 +1408,37 @@ def _safe_int_field(val, default: int = 0) -> int:
         return int(f)
     except (TypeError, ValueError, OverflowError):
         return default
+
+
+def _safe_float_field(val, default: float = 0.0) -> float:
+    try:
+        f = float(val)
+        return f if math.isfinite(f) else default
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def _safe_port_field(val):
+    p = _safe_int_field(val, 0)
+    return p if 1 <= p <= 65535 else None
+
+
+def _normalize_node_fields(r: dict) -> dict:
+    r["raw"] = str(r.get("raw") or "")
+    r["server"] = str(r.get("server") or "")
+    r["proto"] = str(r.get("proto") or "")
+    r["port"] = _safe_port_field(r.get("port"))
+    if "exit_ip" in r:
+        r["exit_ip"] = str(r.get("exit_ip") or "")
+    if "confidence" in r:
+        r["confidence"] = _safe_int_field(r.get("confidence"), 0)
+    if "speed_bps" in r:
+        r["speed_bps"] = _safe_float_field(r.get("speed_bps"), 0.0)
+    if "speed_mbps" in r:
+        r["speed_mbps"] = _safe_float_field(r.get("speed_mbps"), 0.0)
+    if "latency_ms" in r and r.get("latency_ms") is not None:
+        r["latency_ms"] = _safe_latency_ms(r)
+    return r
 
 
 def parse_vmess(uri: str):
@@ -1961,6 +2009,7 @@ def extract_nodes_from_text(text: str) -> set:
     results = set()
     if not text:
         return results
+    text = text.lstrip("\ufeff")
     probe = text.strip()
     # 最多三层 base64 解包 (订阅常见整体 base64); Clash YAML 直接跳过解包
     for _ in range(3):
@@ -2842,6 +2891,17 @@ def _alloc_socks_port() -> int:
         raise RuntimeError("无法分配唯一 SOCKS 端口 (连续冲突)")
 
 
+def _alloc_socks_ports(count: int) -> list:
+    ports = []
+    try:
+        for _ in range(count):
+            ports.append(_alloc_socks_port())
+    except Exception:
+        _release_reserved_ports(ports)
+        raise
+    return ports
+
+
 def _resolve_front_proxy():
     """读取 FRONT_PROXY 环境变量，返回 (front_clash_proxy, front_str) 或 (None, '')"""
     front = os.environ.get("FRONT_PROXY", "").strip()
@@ -3422,7 +3482,7 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
                     results_fb.append(r)
         return results_fb
 
-    ports = [_alloc_socks_port() for _ in items]
+    ports = _alloc_socks_ports(len(items))
     home_dir = None
     proc = None
     try:
@@ -3433,7 +3493,7 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
             config = {"listeners": []}
         if not config.get("listeners"):
             _release_reserved_ports(ports)
-            return []
+            return _fallback_split()
 
         os.makedirs(RUNTIME_DIR, exist_ok=True)
         home_dir = tempfile.mkdtemp(prefix="mh_bat_", dir=RUNTIME_DIR)
@@ -3574,6 +3634,9 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
     ip_type_cache = {}  # 按 exit_ip 去重缓存，避免回填后对上万重复 IP 单线程狂打 rDNS
     try:
         for r in test_results:
+            if not isinstance(r, dict):
+                continue
+            _normalize_node_fields(r)
             if deadline_ts and time.time() >= deadline_ts:
                 print("[!] 链式复测达到时间预算，停止候选初筛")
                 break
@@ -3619,7 +3682,7 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
 
     # 选最多 3 个不同 ASN/协议的低延迟节点作 relay (优先 UDP 通且非 WARP)
     alive_sorted = sorted(
-        [r for r in test_results if r.get("alive") and not r.get("is_stalled") and not r.get("mitm_risk")],
+        [r for r in test_results if isinstance(r, dict) and r.get("alive") and not r.get("is_stalled") and not r.get("mitm_risk")],
         key=lambda x: (0 if x.get("udp_ok") else 1, 0 if not x.get("is_warp") else 1, _safe_latency_ms(x)))
 
     relays = []
@@ -3671,8 +3734,10 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
         key_for_raw = {}
         for k in pending_keys:
             r = res_candidates[k]
-            ob = r.get("outbound") or (parse_node_uri(r["raw"]) or [None])[0]
-            if not ob:
+            ob = r.get("outbound")
+            if not isinstance(ob, dict):
+                ob = (parse_node_uri(r.get("raw") or "") or [None])[0]
+            if not isinstance(ob, dict):
                 continue
             # UDP OpenVPN 节点必须经过支持 UDP 的前置 relay 测试，避免非 UDP relay 误杀
             if r.get("proto") == "openvpn" and ob.get("proto") == "udp" and not relay_udp:
@@ -3712,12 +3777,15 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
                         batch = pending.pop(fut)
                         try:
                             batch_res = fut.result() or []
+                            batch_ok = True
                         except Exception:
                             batch_res = []
-                        for item in batch:
-                            k = key_for_raw.get(item[0])
-                            if k:
-                                tested_keys.add(k)
+                            batch_ok = False
+                        if batch_ok:
+                            for item in batch:
+                                k = key_for_raw.get(item[0])
+                                if k:
+                                    tested_keys.add(k)
                         for recheck in batch_res:
                             if recheck and recheck.get("alive") and not recheck.get("is_stalled"):
                                 k = key_for_raw.get(recheck.get("raw"))
@@ -4461,6 +4529,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
         for r in test_results:
             if not isinstance(r, dict):
                 continue
+            _normalize_node_fields(r)
             if deadline_ts and time.time() >= deadline_ts:
                 past_deadline = True
             exit_ip = r.get("exit_ip") or ""
@@ -4497,7 +4566,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
                 asn = r.get("asn") if r.get("asn") is not None else asn
                 org = r.get("org") or org
                 net_type = r["net_type"]
-                confidence = int(r.get("confidence") or 0)
+                confidence = _safe_int_field(r.get("confidence"), 0)
             else:
                 net_type, confidence = classify_network_type(
                     exit_ip, country, asn, org, None, openasn_reader=openasn_reader,
@@ -4586,6 +4655,9 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
     chain_failed_raws = set()
     chain_failed_keys = set()
     for r in test_results:
+        if not isinstance(r, dict):
+            continue
+        _normalize_node_fields(r)
         if r.get("_chain_failed"):
             chain_failed_raws.add(r.get("raw"))
             _ob = r.get("outbound")
@@ -4694,7 +4766,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
 
     # 回填 stage-B speed_bps 作为基准 speed_mbps (修复 compute_node_score 忽略 speed_bps 的旧缺陷)
     for n in unique_nodes:
-        bps = float(n.get("speed_bps") or 0.0)
+        bps = _safe_float_field(n.get("speed_bps"), 0.0)
         if bps > 0 and not n.get("speed_mbps"):
             n["speed_mbps"] = round(bps * 8.0 / 1_000_000.0, 2)
 
@@ -4709,7 +4781,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
     def _pass_speed(node, min_mbps: float) -> bool:
         if node.get("speed_probe_failed") or node.get("speed_stalled"):
             return False
-        return float(node.get("speed_mbps") or 0.0) >= min_mbps
+        return _safe_float_field(node.get("speed_mbps"), 0.0) >= min_mbps
     res_before_spd, non_before_spd = len(residential), len(non_residential)
     residential = [n for n in residential if _pass_speed(n, RES_MIN_SPEED_MBPS)]
     non_residential = [n for n in non_residential if _pass_speed(n, MIN_SPEED_MBPS)]
@@ -4800,7 +4872,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
     sort_key_non = lambda x: (
         1 if x.get("insecure_tls") else 0,
         1 if (0 <= x.get("fraud_score", -1) >= MAX_FRAUD_SCORE) else 0,
-        -float(x.get("speed_mbps") or 0.0),
+        -_safe_float_field(x.get("speed_mbps"), 0.0),
         _lat_val(x),
         -x["quality_score"],
     )
@@ -4808,7 +4880,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
         1 if x.get("insecure_tls") else 0,
         1 if (0 <= x.get("fraud_score", -1) >= RES_MAX_FRAUD_SCORE) else 0,
         0 if x.get("is_native") is True else (1 if x.get("is_native") is None else 2),
-        -float(x.get("speed_mbps") or 0.0),
+        -_safe_float_field(x.get("speed_mbps"), 0.0),
         _lat_val(x),
         -x["quality_score"],
     )
@@ -4858,7 +4930,7 @@ def assess_node_security(outbound: dict, proto: str) -> tuple[bool, bool, str]:
     """
     if not isinstance(outbound, dict):
         return False, False, "empty outbound"
-    kind = (outbound.get("type") or proto or "").lower()
+    kind = str(outbound.get("type") or proto or "").lower()
     tls_cfg = outbound.get("tls") if isinstance(outbound.get("tls"), dict) else {}
     insecure_tls = bool(tls_cfg.get("insecure"))
 
@@ -4867,7 +4939,11 @@ def assess_node_security(outbound: dict, proto: str) -> tuple[bool, bool, str]:
         if method in _WEAK_SS_CIPHERS or method.startswith("camellia-"):
             return False, insecure_tls, f"weak ss cipher: {method}"
     elif kind == "vmess":
-        if int(outbound.get("alter_id") or 0) > 0:
+        try:
+            alter_id = int(outbound.get("alter_id") or 0)
+        except (TypeError, ValueError, OverflowError):
+            alter_id = 0
+        if alter_id > 0:
             return False, insecure_tls, "vmess legacy alterId > 0"
         sec = str(outbound.get("security") or "auto").lower().strip()
         if sec == "none" and not tls_cfg.get("enabled"):
@@ -4881,9 +4957,9 @@ def assess_node_security(outbound: dict, proto: str) -> tuple[bool, bool, str]:
 def compute_node_score(node: dict, is_residential: bool = False) -> float:
     """多维综合质量评分: 越高越靠前"""
     score = 300.0 if is_residential else 0.0
-    lat = max(0, int(node.get("latency_ms") or 0))
+    lat = max(0, _safe_int_field(node.get("latency_ms"), 0))
     score += max(0.0, 200.0 - lat * 0.2)
-    speed_mbps = float(node.get("speed_mbps") or 0.0)
+    speed_mbps = _safe_float_field(node.get("speed_mbps"), 0.0)
     if speed_mbps > 0:
         score += min(400.0, speed_mbps * 5.0)
     ai_tags = node.get("ai_tags")
@@ -4896,7 +4972,7 @@ def compute_node_score(node: dict, is_residential: bool = False) -> float:
         score += 25.0
     if node.get("insecure_tls"):
         score -= 150.0
-    fraud = int(node.get("fraud_score") if node.get("fraud_score") is not None else -1)
+    fraud = _safe_int_field(node.get("fraud_score"), -1)
     if fraud >= 40:
         score -= fraud * 1.5
     if node.get("speed_stalled"):
@@ -4941,7 +5017,7 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
             for node in batch:
                 node["speed_probe_failed"] = True
             return
-        ports = [_alloc_socks_port() for _ in batch]
+        ports = _alloc_socks_ports(len(batch))
         try:
             cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(batch, ports)])
         except Exception:
@@ -5105,10 +5181,14 @@ def apply_ippure_info(nodes: list, info: dict, expected_ip: str = "") -> bool:
     is_res_val = info.get("isResidential") if has_res else None
     is_bc_val = info.get("isBroadcast") if has_bc else None
     fscore_val = -1
-    if has_fs and math.isfinite(fscore_raw):
-        fscore_int = int(fscore_raw)
-        if 0 <= fscore_int <= 100:
-            fscore_val = fscore_int
+    if has_fs:
+        try:
+            if isinstance(fscore_raw, int) or math.isfinite(fscore_raw):
+                fscore_int = int(fscore_raw)
+                if 0 <= fscore_int <= 100:
+                    fscore_val = fscore_int
+        except (OverflowError, ValueError, TypeError):
+            pass
 
     rescued_any = False
     cc_val = str(info.get("countryCode") or "").strip().upper()
@@ -5186,12 +5266,12 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
     mismatch_retry = []
     mismatch_seen = set()
 
-    def _run_ippure_batch(batch):
+    def _run_ippure_batch(batch, is_retry=False):
         nonlocal checked_ok, rescued_cnt, native_cnt, broadcast_cnt, budget_hit
         if deadline_ts and time.time() >= deadline_ts:
             budget_hit = True
             return
-        ports = [_alloc_socks_port() for _ in batch]
+        ports = _alloc_socks_ports(len(batch))
         try:
             cfg = build_batch_test_config([(n["outbound"], p) for (_, n), p in zip(batch, ports)])
         except Exception:
@@ -5200,8 +5280,8 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
             _release_reserved_ports(ports)
             if len(batch) > 1:
                 mid = len(batch) // 2
-                _run_ippure_batch(batch[:mid])
-                _run_ippure_batch(batch[mid:])
+                _run_ippure_batch(batch[:mid], is_retry=is_retry)
+                _run_ippure_batch(batch[mid:], is_retry=is_retry)
             return
         active_ports = [ls["port"] for ls in cfg["listeners"]]
         try:
@@ -5213,8 +5293,8 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
             _release_reserved_ports(ports)
             if len(batch) > 1:
                 mid = len(batch) // 2
-                _run_ippure_batch(batch[:mid])
-                _run_ippure_batch(batch[mid:])
+                _run_ippure_batch(batch[:mid], is_retry=is_retry)
+                _run_ippure_batch(batch[mid:], is_retry=is_retry)
             return
         proc = None
         try:
@@ -5228,8 +5308,8 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                 _release_reserved_ports(ports)
                 if len(batch) > 1:
                     mid = len(batch) // 2
-                    _run_ippure_batch(batch[:mid])
-                    _run_ippure_batch(batch[mid:])
+                    _run_ippure_batch(batch[:mid], is_retry=is_retry)
+                    _run_ippure_batch(batch[mid:], is_retry=is_retry)
                 return
             if _proc_exited(proc):
                 raise RuntimeError(f"ippure batch concord exited early (rc={proc.returncode})")
@@ -5267,11 +5347,12 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                 for key, info in ex.map(_fetch_one, items):
                     if not info:
                         continue
-                    checked_ok += 1
-                    if info.get("isBroadcast") is False:
-                        native_cnt += 1
-                    elif info.get("isBroadcast") is True:
-                        broadcast_cnt += 1
+                    if not is_retry:
+                        checked_ok += 1
+                        if info.get("isBroadcast") is False:
+                            native_cnt += 1
+                        elif info.get("isBroadcast") is True:
+                            broadcast_cnt += 1
                     expected_ip = key[3:] if key.startswith("ip:") else ""
                     prev_res_ids = {id(m) for m in groups[key] if m.get("net_type") == "residential"}
                     if apply_ippure_info(groups[key], info, expected_ip=expected_ip):
@@ -5299,10 +5380,10 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
             ]
             if len(pending) > 1:
                 mid = len(pending) // 2
-                _run_ippure_batch(pending[:mid])
-                _run_ippure_batch(pending[mid:])
+                _run_ippure_batch(pending[:mid], is_retry=is_retry)
+                _run_ippure_batch(pending[mid:], is_retry=is_retry)
             elif len(pending) == 1:
-                _run_ippure_batch(pending)
+                _run_ippure_batch(pending, is_retry=is_retry)
         finally:
             _stop_mihomo(proc, home_dir)
             _release_reserved_ports(ports)
@@ -5343,7 +5424,7 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                 budget_hit = True
                 break
             try:
-                _run_ippure_batch(retry_reps[i:i + batch_size])
+                _run_ippure_batch(retry_reps[i:i + batch_size], is_retry=True)
             except Exception as e:
                 print(f"[!] {label} 复核重试批次异常已隔离: {type(e).__name__}: {str(e)[:80]}")
 
@@ -5364,7 +5445,7 @@ def probe_residential_ai_unlock(residential_nodes: list, deadline_ts: float = No
     def _run_ai_batch(targets):
         if deadline_ts and time.time() >= deadline_ts:
             return
-        ports = [_alloc_socks_port() for _ in targets]
+        ports = _alloc_socks_ports(len(targets))
         try:
             cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(targets, ports)])
         except Exception:
@@ -5509,7 +5590,7 @@ def make_node_name(item, idx, force_residential=False, force_airport=False):
     cc = item.get("country") or "OTHER"
     flag = get_country_flag(cc)
     cname = COUNTRY_NAMES.get(cc, cc)
-    confidence = int(item.get("confidence") or 0)
+    confidence = _safe_int_field(item.get("confidence"), 0)
     is_res = item.get("net_type") in ("residential", "mobile") and (confidence >= 60 or force_residential)
     is_air = bool(item.get("is_airport") or force_airport)
     tags = []
@@ -5527,10 +5608,9 @@ def make_node_name(item, idx, force_residential=False, force_airport=False):
         tags.append("机场")
     tag = f" ({'·'.join(tags)})" if tags else ""
     # IPPure 风控分: 40..MAX_FRAUD_SCORE-1 标 R分数, >= MAX_FRAUD_SCORE 标 ⚠R, 低危不标 (保持简洁)
-    fraud = item.get("fraud_score")
-    fraud = -1 if fraud is None else int(fraud)
+    fraud = _safe_int_field(item.get("fraud_score"), -1)
     risk_tag = f" R{fraud}" if 40 <= fraud < MAX_FRAUD_SCORE else (" ⚠R" if fraud >= MAX_FRAUD_SCORE else "")
-    speed_mbps = float(item.get("speed_mbps") or 0.0)
+    speed_mbps = _safe_float_field(item.get("speed_mbps"), 0.0)
     spd_tag = f" ⚡{speed_mbps:.1f}M" if speed_mbps >= 1.0 else ""
     tls_tag = " ⚠TLS" if item.get("insecure_tls") else ""
     return f"{flag} {cname} {idx:02d}{tag}{spd_tag}{risk_tag}{tls_tag}"
@@ -5578,7 +5658,7 @@ def export_all(unique_nodes, residential, non_residential):
         links, proxies = [], []
         for idx, item in enumerate(nodes_list, start=1):
             ob = item.get("outbound")
-            if not ob:
+            if not isinstance(ob, dict) or not ob:
                 continue
             if not include_openvpn and ob.get("type") == "openvpn":
                 continue
@@ -5625,7 +5705,10 @@ def export_all(unique_nodes, residential, non_residential):
     res_export_proxies = list(res_proxies)
     alive_vg_keys = []
     for idx, item in enumerate(residential, start=1):
-        ob = dict(item.get("outbound") or {})
+        ob = item.get("outbound")
+        if not isinstance(ob, dict):
+            continue
+        ob = dict(ob)
         if ob.get("type") != "openvpn":
             continue
         ob.pop("dialer_proxy", None)
@@ -7075,18 +7158,22 @@ def _read_run_status_file() -> dict:
         return {}
 
 
+_MAIN_STATUS_STATE = {"terminal_written": False}
+
+
 def main():
+    _MAIN_STATUS_STATE["terminal_written"] = False
     try:
         _main_impl()
     except Exception as e:
-        cur = _read_run_status_file()
-        if cur.get("status") in (None, "", "running"):
+        if not _MAIN_STATUS_STATE.get("terminal_written"):
             _write_run_status_file("failed", f"{type(e).__name__}: {str(e)[:160]}", phase="main")
         raise
 
 
 def _main_impl():
     global RES_HINT_RAWS, FUNNEL_STATS
+    _MAIN_STATUS_STATE["terminal_written"] = False
     RES_HINT_RAWS = set()
     FUNNEL_STATS = {}
     t_start = time.time()
@@ -7275,13 +7362,12 @@ def _main_impl():
         "funnel_stats": FUNNEL_STATS,
         "source_yield": source_yield[:40],
     }
-    report_ok = True
     try:
         _write_atomic_json(os.path.join(OUTPUT_DIR, "e2e_test_report.json"), report)
     except Exception as e:
-        report_ok = False
-        print(f"[!] 写入 e2e_test_report.json 失败: {e}")
-    _write_run_status_file("ok" if report_ok else "failed", "" if report_ok else "写入 e2e_test_report.json 失败", total, res, phase="main")
+        _write_run_status_file("failed", f"写入 e2e_test_report.json 失败: {type(e).__name__}: {str(e)[:120]}", total, res, phase="main")
+        raise
+    _write_run_status_file("ok", "", total, res, phase="main")
 
     print("\n===== 运行报告 =====")
     print(f"总耗时: {elapsed:.0f}s | 抓取 {len(raw_nodes)} → 解析成功 {len(candidates)} → 真活 {len(test_results)} → 去重后 {len(unique_nodes)} → 家宽 {len(residential)}")
@@ -7385,9 +7471,10 @@ def _read_json_gz(path: str):
 
 
 def _write_run_status_file(status: str, reason: str = "", exported: int = 0, residential: int = 0,
-                           phase: str = "", extra: dict = None) -> None:
+                           phase: str = "", extra: dict = None) -> bool:
     """原子写入 output/last_run_status.json (prepare/probe/merge 各阶段都会调用, 不再只有 merge 写)。"""
     tmp = None
+    ok = False
     try:
         os.makedirs(OUTPUT_DIR, exist_ok=True)
         payload = {
@@ -7406,6 +7493,7 @@ def _write_run_status_file(status: str, reason: str = "", exported: int = 0, res
         with open(tmp, "w", encoding="utf-8") as sf:
             json.dump(payload, sf, ensure_ascii=False, indent=2)
         os.replace(tmp, path)
+        ok = True
     except OSError as e:
         print(f"[!] 写入 last_run_status.json 失败: {e}")
     finally:
@@ -7414,6 +7502,9 @@ def _write_run_status_file(status: str, reason: str = "", exported: int = 0, res
                 os.remove(tmp)
             except OSError:
                 pass
+    if ok and phase == "main" and status != "running":
+        _MAIN_STATUS_STATE["terminal_written"] = True
+    return ok
 
 
 def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
@@ -7460,6 +7551,15 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
                 1 if is_air else 0,
                 _src_id(uri),
             ])
+
+        for _fn in os.listdir(shard_dir):
+            if _fn == "meta.json.gz" or (_fn.startswith("shard-") and _fn.endswith(".json.gz")):
+                _p = os.path.join(shard_dir, _fn)
+                if os.path.isfile(_p):
+                    try:
+                        os.remove(_p)
+                    except OSError:
+                        pass
 
         for si, items in enumerate(shards):
             _write_json_gz(os.path.join(shard_dir, f"shard-{si}.json.gz"), items)
@@ -7515,6 +7615,9 @@ def _enrich_shard_alive(alive_out: list, shard_index: int, deadline_ts: float = 
     try:
         all_res_asns = _get_all_residential_asns()
         for r in alive_out:
+            if not isinstance(r, dict):
+                continue
+            _normalize_node_fields(r)
             eip = r.get("exit_ip")
             cc = r.get("exit_country_online")
             asn = r.get("exit_asn_online")
@@ -7576,8 +7679,8 @@ def _enrich_shard_alive(alive_out: list, shard_index: int, deadline_ts: float = 
             r["insecure_tls"] = insecure_tls
             if sec_reason:
                 r["security_note"] = sec_reason
-        lat = int(r.get("latency_ms") if r.get("latency_ms") is not None else 99999)
-        if not (0 <= lat <= RES_MAX_LATENCY_MS):
+        lat = _safe_latency_ms(r)
+        if not (0 <= lat <= max(RES_MAX_LATENCY_MS, MAX_LATENCY_MS)):
             continue
         ippure_targets.append(r)
 
@@ -7593,9 +7696,9 @@ def _enrich_shard_alive(alive_out: list, shard_index: int, deadline_ts: float = 
     # 2) 按 IPPure 最新结论划分家宽/普通，剔除明显不达标节点后在本分片独占带宽实测速
     res_cands, non_res_cands = [], []
     for r in ippure_targets:
-        is_res = (r.get("net_type") in ("residential", "mobile") and int(r.get("confidence") or 0) >= 60)
-        lat = int(r.get("latency_ms") if r.get("latency_ms") is not None else 99999)
-        fs = int(r.get("fraud_score") if r.get("fraud_score") is not None else -1)
+        is_res = (r.get("net_type") in ("residential", "mobile") and _safe_int_field(r.get("confidence"), 0) >= 60)
+        lat = _safe_latency_ms(r)
+        fs = _safe_int_field(r.get("fraud_score"), -1)
         if is_res:
             if not (0 <= lat <= RES_MAX_LATENCY_MS) or (0 <= fs >= RES_MAX_FRAUD_SCORE):
                 continue
@@ -7746,15 +7849,11 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
                 v = meta.get(key, default)
                 if v is None:
                     return default
-                if isinstance(v, bool):
-                    raise ValueError(f"meta.{key} 类型非法")
-                try:
-                    iv = int(v)
-                except (TypeError, ValueError):
+                if isinstance(v, bool) or not isinstance(v, int):
                     raise ValueError(f"meta.{key} 非整数: {v!r}")
-                if iv < 0:
-                    raise ValueError(f"meta.{key} 为负数: {iv}")
-                return iv
+                if v < 0:
+                    raise ValueError(f"meta.{key} 为负数: {v}")
+                return v
 
             raw_count = _meta_int("raw_count")
             parse_fail = _meta_int("parse_fail")

@@ -95,13 +95,16 @@ def parse_ovpn_safe(b64_text: str) -> dict | None:
             return None
         return body
 
-    remote = re.search(r"^\s*remote\s+(\S+)\s+(\d+)", cfg, re.M)
+    remote = re.search(r"^\s*remote\s+(\S+)\s+(\d{1,5})(?!\d)", cfg, re.M)
     if not remote:
         return None
     server = remote.group(1).strip()
     if server.startswith("[") and server.endswith("]"):
         server = server[1:-1]
-    port = int(remote.group(2))
+    try:
+        port = int(remote.group(2))
+    except (TypeError, ValueError, OverflowError):
+        return None
     if not (1 <= port <= 65535) or not safe_token(server) or not _is_public_server(server):
         return None
 
@@ -417,7 +420,10 @@ def fetch_vpngate_uris(
         cc = (row.get("country_short") or "").upper()
         if target_countries and cc not in country_rank:
             continue
-        ovpn = parse_ovpn_safe(row.get("config_b64", ""))
+        try:
+            ovpn = parse_ovpn_safe(row.get("config_b64", ""))
+        except Exception:
+            ovpn = None
         if not ovpn:
             continue
         dedup_k = (ovpn["server"], ovpn["port"], ovpn["proto"])

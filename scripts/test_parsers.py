@@ -917,6 +917,331 @@ def _phase18():
 
 
 
+def _phase19():
+    print()
+    print("=" * 70)
+    print("阶段19: 2026-12-29 第二轮复审 scripts/ 修复回归 (FREE-45/46/47/51)")
+    print("=" * 70)
+    try:
+        from unittest.mock import patch as _patch19
+        import tempfile as _tempfile19
+        import gzip as _gz19
+        import base64 as _b64mod19
+        import types as _types19
+        import contextlib as _ctx19
+        import io as _io19
+        import tracemalloc as _tm19
+        import threading as _th19
+
+        # ---------- FREE-45-N01: _gunzip_limited flush 不再按上限分配 ----------
+        _gz19_small = _gz19.compress(b"hello world")
+        _tm19.start()
+        try:
+            _out19 = mv._gunzip_limited(_gz19_small, max_bytes=64 * 1024 * 1024)
+            _cur19, _peak19 = _tm19.get_traced_memory()
+        finally:
+            _tm19.stop()
+        assert _out19 == b"hello world"
+        assert _peak19 < 8 * 1024 * 1024, f"flush peak too high: {_peak19}"
+
+        # ---------- FREE-45-N02: 尾部非 gzip 垃圾拒绝, 零填充允许 ----------
+        assert mv._gunzip_limited(_gz19.compress(b"AAA") + b"\x00\x00") == b"AAA"
+        for _tail19 in (b"garbage", b"\x1f", b"\x1f\x8b\x00"):
+            try:
+                mv._gunzip_limited(_gz19.compress(b"AAA") + _tail19)
+                raise AssertionError(f"trailing garbage must raise: {_tail19!r}")
+            except ValueError:
+                pass
+
+        # ---------- FREE-45-N03: _is_safe_public_url 使用带超时 DNS ----------
+        _pub_info19 = [(mv.socket.AF_INET, mv.socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+        _priv_info19 = [(mv.socket.AF_INET, mv.socket.SOCK_STREAM, 6, "", ("127.0.0.1", 0))]
+        with _patch19.object(mv, "_getaddrinfo_timeout", return_value=_pub_info19):
+            assert mv._is_safe_public_url("https://example.com/sub") is True
+        with _patch19.object(mv, "_getaddrinfo_timeout", return_value=_priv_info19):
+            assert mv._is_safe_public_url("https://example.com/sub") is False
+        with _patch19.object(mv, "_getaddrinfo_timeout", return_value=[]):
+            assert mv._is_safe_public_url("https://example.com/sub") is False
+        with _patch19.object(mv, "_getaddrinfo_timeout", side_effect=RuntimeError("dns boom")):
+            assert mv._is_safe_public_url("https://example.com/sub") is False
+
+        # ---------- FREE-45-N04: Concord 版本行优先精确匹配/concord 行 ----------
+        def _run19(stdout, stderr=""):
+            return lambda *a, **k: _types19.SimpleNamespace(returncode=0, stdout=stdout, stderr=stderr)
+        with _patch19.object(mv.subprocess, "run", side_effect=_run19("warning: libfoo 1.2.3\nconcord 0.1.1\n")):
+            assert mv._verify_concord_exe("concord") == "concord 0.1.1"
+        with _patch19.object(mv.subprocess, "run", side_effect=_run19("warning: libfoo 1.2.3\n0.1.1\n")):
+            assert mv._verify_concord_exe("concord") == "0.1.1"
+
+        # ---------- FREE-45-N05: UTF-8 BOM + base64 ----------
+        _b64_19 = _b64mod19.b64encode(b"vless://u@a.com:443?security=tls#n").decode()
+        assert mv.b64_decode("\ufeff" + _b64_19).startswith("vless://")
+        assert len(mv.extract_nodes_from_text("\ufeff" + _b64_19)) == 1
+
+        # ---------- FREE-46-N01: classify_and_export 非 dict 项不崩 ----------
+        with _ctx19.ExitStack() as _st19:
+            for _cm19 in (
+                _patch19.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")),
+                _patch19.object(mv, "_open_openasn_db", return_value=None),
+                _patch19.object(mv, "probe_nodes_ippure", return_value=0),
+                _patch19.object(mv, "probe_top_nodes_speed", return_value=None),
+                _patch19.object(mv, "probe_residential_ai_unlock", return_value=None),
+                _patch19.object(mv, "_save_ip_cache", return_value=None),
+                _patch19.object(mv, "scamalytics_fraud_score", return_value=-1),
+                _patch19.object(mv, "get_rdns", return_value=""),
+                _patch19.object(mv, "resolve_host", return_value=""),
+            ):
+                _st19.enter_context(_cm19)
+            _ce19 = mv.classify_and_export(["bad"])
+        assert isinstance(_ce19, tuple) and len(_ce19) == 3
+
+        # ---------- FREE-46-N02: 超大整数 fraudScore ----------
+        _n19_fs = {"net_type": "datacenter", "confidence": 70, "fraud_score": -1}
+        assert mv.apply_ippure_info([_n19_fs], {"isResidential": True, "fraudScore": 10 ** 400}) is True
+        assert _n19_fs["fraud_score"] == -1
+
+        # ---------- FREE-46-N03: chain_retest 批次异常不标 _chain_failed ----------
+        _res19 = {"raw": "vless://u@1.1.1.1:443?security=tls#r", "alive": True, "is_stalled": False, "mitm_risk": False,
+                  "exit_ip": "1.1.1.1", "ippure_checked": True, "net_type": "residential", "confidence": 90,
+                  "server": "1.1.1.1", "port": 443, "proto": "vless",
+                  "outbound": {"type": "vless", "server": "1.1.1.1", "server_port": 443, "uuid": "u"}}
+        _relay19 = {"raw": "vless://r@9.9.9.9:443?security=tls#relay", "alive": True, "is_stalled": False, "mitm_risk": False,
+                    "exit_ip": "9.9.9.9", "exit_asn_online": "AS999", "latency_ms": 10, "udp_ok": False,
+                    "server": "9.9.9.9", "port": 443, "proto": "vless",
+                    "outbound": {"type": "vless", "server": "9.9.9.9", "server_port": 443, "uuid": "relay"}}
+        with _patch19.object(mv, "classify_network_type", return_value=("datacenter", 80)), \
+             _patch19.object(mv, "test_batch_nodes", side_effect=RuntimeError("batch boom")), \
+             _patch19.object(mv, "_open_openasn_db", return_value=None):
+            mv.chain_retest([_res19, _relay19])
+        assert not _res19.get("_chain_failed")
+
+        # ---------- FREE-46-N04: assess_node_security 畸形 outbound ----------
+        assert mv.assess_node_security({"type": 123}, "vmess")[0] is True
+        assert mv.assess_node_security({"type": "vmess", "alter_id": "abc"}, "vmess")[0] is True
+        assert mv.assess_node_security({"type": "vmess", "alter_id": 1}, "vmess")[0] is False
+
+        # ---------- FREE-46-N05: IPPure 重试不重复计数 ----------
+        _m19_1 = {"outbound": {"type": "vless"}, "exit_ip": "1.1.1.1", "net_type": "residential", "confidence": 90, "fraud_score": -1}
+        _m19_2 = {"outbound": {"type": "vless"}, "exit_ip": "1.1.1.1", "net_type": "residential", "confidence": 90, "fraud_score": -1}
+        _m19_calls = {"n": 0}
+        _m19_lock = _th19.Lock()
+        class _M19Sess:
+            def get(self, url, **kw):
+                with _m19_lock:
+                    _m19_calls["n"] += 1
+                    _n = _m19_calls["n"]
+                class _R:
+                    status_code = 200
+                    def json(self):
+                        return {"ip": "9.9.9.9" if _n == 1 else "1.1.1.1", "countryCode": "JP",
+                                "isResidential": True, "isBroadcast": False, "fraudScore": 5}
+                return _R()
+        class _Live19:
+            returncode = None
+            def poll(self):
+                return None
+        _ports19 = iter([51234, 51235, 51236, 51237])
+        _buf19 = _io19.StringIO()
+        with _tempfile19.TemporaryDirectory() as _td19, \
+             _patch19.object(mv, "_mihomo_exe", return_value=__file__), \
+             _patch19.object(mv, "IPPURE_WORKERS", 1), \
+             _patch19.object(mv, "_alloc_socks_port", side_effect=lambda: next(_ports19)), \
+             _patch19.object(mv, "build_batch_test_config", side_effect=lambda pairs, **kw: {"listeners": [{"port": p, "proxy": f"node-{i}"} for i, (_, p) in enumerate(pairs)]}), \
+             _patch19.object(mv, "_start_mihomo", return_value=_Live19()), \
+             _patch19.object(mv, "_wait_ready_ports", side_effect=lambda proc, ports, **kw: list(ports)), \
+             _patch19.object(mv, "_stop_mihomo", return_value=None), \
+             _patch19.object(mv, "get_probe_session", return_value=_M19Sess()), \
+             _patch19.object(mv.tempfile, "mkdtemp", return_value=_td19):
+            with _ctx19.redirect_stdout(_buf19):
+                mv.probe_nodes_ippure([_m19_1, _m19_2], label="p19-mismatch")
+        _log19 = _buf19.getvalue()
+        assert _m19_calls["n"] == 2
+        assert "命中 1/1" in _log19 and "命中 2/1" not in _log19, _log19
+        assert _m19_1.get("ippure_checked") and _m19_2.get("ippure_checked")
+
+        # ---------- FREE-46-N06: 端口分配中途失败释放前缀 ----------
+        _real_alloc19 = mv._alloc_socks_port
+        _alloc_calls19 = {"n": 0}
+        def _alloc19():
+            _alloc_calls19["n"] += 1
+            if _alloc_calls19["n"] == 1:
+                return _real_alloc19()
+            raise RuntimeError("port boom")
+        with _patch19.object(mv, "_RESERVED_PORT_SOCKS", {}), \
+             _patch19.object(mv, "_ALLOCATED_PORTS", {}), \
+             _patch19.object(mv, "_alloc_socks_port", side_effect=_alloc19):
+            try:
+                mv._alloc_socks_ports(2)
+                raise AssertionError("port allocation failure should raise")
+            except RuntimeError:
+                pass
+            assert mv._RESERVED_PORT_SOCKS == {}
+
+        # ---------- FREE-46-N07: classify_and_export 字段类型损坏 ----------
+        _corrupt19 = [
+            {"raw": 123, "server": 123, "port": [443], "proto": 123, "confidence": "abc",
+             "speed_bps": "abc", "speed_mbps": "abc", "exit_ip": 123, "latency_ms": "abc"},
+            {"raw": "vless://u@1.2.3.4:443?security=tls#n", "server": "1.2.3.4", "port": 443, "proto": "vless",
+             "outbound": {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "u", "tls": {"enabled": True}},
+             "exit_ip": "1.2.3.4", "latency_ms": 50, "speed_bps": "abc", "speed_mbps": 30.0,
+             "confidence": "abc", "ippure_checked": True, "net_type": "datacenter", "fraud_score": 10},
+        ]
+        with _ctx19.ExitStack() as _st19:
+            for _cm19 in (
+                _patch19.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")),
+                _patch19.object(mv, "_open_openasn_db", return_value=None),
+                _patch19.object(mv, "probe_nodes_ippure", return_value=0),
+                _patch19.object(mv, "probe_top_nodes_speed", return_value=None),
+                _patch19.object(mv, "probe_residential_ai_unlock", return_value=None),
+                _patch19.object(mv, "_save_ip_cache", return_value=None),
+                _patch19.object(mv, "scamalytics_fraud_score", return_value=-1),
+                _patch19.object(mv, "get_rdns", return_value=""),
+                _patch19.object(mv, "resolve_host", return_value=""),
+            ):
+                _st19.enter_context(_cm19)
+            _ce19b = mv.classify_and_export(_corrupt19)
+        assert isinstance(_ce19b, tuple) and len(_ce19b) == 3
+        with _patch19.object(mv, "_open_openasn_db", return_value=None), \
+             _patch19.object(mv, "classify_network_type", return_value=("datacenter", 80)), \
+             _patch19.object(mv, "test_batch_nodes", return_value=[]):
+            _cr19 = {"raw": 123, "server": 123, "port": [443], "proto": 123, "alive": True, "is_stalled": False,
+                     "mitm_risk": False, "exit_ip": 123, "latency_ms": "abc", "outbound": "notadict"}
+            mv.chain_retest(["bad", _cr19])
+
+        # ---------- FREE-46-N08: test_batch_nodes 配置异常走二分回退 ----------
+        _reserved19 = {}
+        with _patch19.object(mv, "_RESERVED_PORT_SOCKS", _reserved19), \
+             _patch19.object(mv, "_ALLOCATED_PORTS", {}), \
+             _patch19.object(mv, "build_batch_test_config", side_effect=RuntimeError("cfg boom")), \
+             _patch19.object(mv, "test_single_node", return_value={"alive": True, "raw": "x"}) as _ts19:
+            _tb19 = mv.test_batch_nodes([("a", {}, "a", 1, "vless"), ("b", {}, "b", 1, "vless")])
+        assert len(_tb19) == 2 and _ts19.call_count == 2
+        assert _reserved19 == {}
+
+        # ---------- FREE-47-N01: export_all 非 dict outbound ----------
+        with _tempfile19.TemporaryDirectory() as _td19:
+            _out19 = os.path.join(_td19, "out")
+            _good19 = {"raw": "vless://u@1.2.3.4:443?security=tls#n", "server": "1.2.3.4", "port": 443, "proto": "vless",
+                       "outbound": {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "u", "tls": {"enabled": True}},
+                       "country": "US", "net_type": "datacenter", "confidence": 90, "fraud_score": 10,
+                       "latency_ms": 50, "speed_mbps": 30.0}
+            _bad19 = dict(_good19, outbound="notadict")
+            with _patch19.object(mv, "OUTPUT_DIR", _out19), \
+                 _patch19.object(mv, "COUNTRY_DIR", os.path.join(_out19, "by-country")), \
+                 _patch19.object(mv, "RESIDENTIAL_COUNTRY_DIR", os.path.join(_out19, "residential-by-country")), \
+                 _patch19.object(mv, "AIRPORT_COUNTRY_DIR", os.path.join(_out19, "airport-by-country")), \
+                 _patch19.object(mv, "VPNGATE_STATE_PATH", os.path.join(_out19, "vpngate_state.json")), \
+                 _patch19.object(mv, "RUNTIME_DIR", os.path.join(_td19, "runtime")):
+                _exp19 = mv.export_all([_good19, _bad19], [_bad19], [_good19, _bad19])
+        assert _exp19 == (1, 0, 0), _exp19
+
+        # ---------- FREE-47-N03: main() 初始 running 写入失败仍写 failed ----------
+        with _tempfile19.TemporaryDirectory() as _td19:
+            _out19 = os.path.join(_td19, "out")
+            os.makedirs(_out19)
+            with open(os.path.join(_out19, "last_run_status.json"), "w", encoding="utf-8") as _f19:
+                json.dump({"status": "ok", "exported": 999}, _f19)
+            _real_write19 = mv._write_run_status_file
+            def _write19(status, *a, **k):
+                if status == "running":
+                    raise OSError("disk full")
+                return _real_write19(status, *a, **k)
+            def _fake_main19():
+                try:
+                    _write19("running", "main started", phase="main")
+                except OSError:
+                    pass
+                raise RuntimeError("boom after running write failed")
+            with _patch19.object(mv, "OUTPUT_DIR", _out19), \
+                 _patch19.object(mv, "_main_impl", side_effect=_fake_main19), \
+                 _patch19.object(mv, "_write_run_status_file", side_effect=_write19):
+                try:
+                    mv.main()
+                    raise AssertionError("main should raise")
+                except RuntimeError:
+                    pass
+            with open(os.path.join(_out19, "last_run_status.json"), encoding="utf-8") as _f19:
+                _st19 = json.load(_f19)
+            assert _st19["status"] == "failed", _st19
+
+        # ---------- FREE-47-N04: prepare 清理旧分片 ----------
+        with _tempfile19.TemporaryDirectory() as _td19:
+            _sd19 = os.path.join(_td19, "shards")
+            os.makedirs(_sd19)
+            for _fn19 in ("shard-0.json.gz", "shard-1.json.gz", "meta.json.gz", "keep.txt"):
+                with open(os.path.join(_sd19, _fn19), "w", encoding="utf-8") as _f19:
+                    _f19.write("old")
+            _uri19 = "vless://11111111-1111-1111-1111-111111111111@1.1.1.1:443?security=tls#n1"
+            with _patch19.object(mv, "fetch_raw_nodes", return_value=[_uri19]), \
+                 _patch19.object(mv, "OUTPUT_DIR", os.path.join(_td19, "out")), \
+                 _patch19.object(mv, "RESIDENTIAL_STATE_PATH", os.path.join(_td19, "out", "residential_state.json")), \
+                 _patch19.object(mv, "RAW_SOURCE_MAP", {_uri19: "https://example.com/sub.txt"}), \
+                 _patch19.object(mv, "load_residential_state", return_value={}):
+                mv.run_stage_prepare(1, _sd19)
+            assert os.path.isfile(os.path.join(_sd19, "shard-0.json.gz"))
+            assert os.path.isfile(os.path.join(_sd19, "meta.json.gz"))
+            assert not os.path.exists(os.path.join(_sd19, "shard-1.json.gz"))
+            assert os.path.isfile(os.path.join(_sd19, "keep.txt"))
+
+        # ---------- FREE-47-N05: enrich 预过滤阈值取 max ----------
+        _en19 = {"exit_ip": "1.2.3.4", "exit_country_online": "US", "exit_asn_online": 123,
+                 "exit_asn_org_online": "X", "latency_ms": 700, "net_type": "datacenter",
+                 "confidence": 80, "fraud_score": -1, "proto": "vless",
+                 "outbound": {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "u", "tls": {"enabled": True}}}
+        _en19_bad = {"raw": 123, "server": 123, "port": [443], "proto": 123, "exit_ip": 123,
+                     "latency_ms": "abc", "confidence": "abc", "outbound": "notadict"}
+        _cap19 = {"ippure": [], "speed": []}
+        with _patch19.object(mv, "_mihomo_exe", return_value=__file__), \
+             _patch19.object(mv, "_open_openasn_db", return_value=None), \
+             _patch19.object(mv.maxminddb, "open_database", side_effect=RuntimeError("no mmdb")), \
+             _patch19.object(mv, "_get_all_residential_asns", return_value=set()), \
+             _patch19.object(mv, "RES_MAX_LATENCY_MS", 500), \
+             _patch19.object(mv, "MAX_LATENCY_MS", 800), \
+             _patch19.object(mv, "probe_nodes_ippure", side_effect=lambda nodes, **kw: _cap19["ippure"].extend(nodes) or 0), \
+             _patch19.object(mv, "probe_top_nodes_speed", side_effect=lambda res, non, **kw: _cap19["speed"].extend(res + non)):
+            mv._enrich_shard_alive([_en19, _en19_bad], 0)
+        assert len(_cap19["ippure"]) == 1 and len(_cap19["speed"]) == 1, _cap19
+
+        # ---------- FREE-47-N06: _meta_int 拒绝字符串/浮点 ----------
+        for _bad_meta19 in ("1", 1.5):
+            with _tempfile19.TemporaryDirectory() as _td19:
+                _sd19 = os.path.join(_td19, "shards")
+                _rd19 = os.path.join(_td19, "results")
+                _od19 = os.path.join(_td19, "out")
+                os.makedirs(_sd19); os.makedirs(_rd19); os.makedirs(_od19)
+                _meta19 = {"shard_count": _bad_meta19, "raw_count": 1, "parse_fail": 0, "deduped_count": 1,
+                           "sources": [], "raw_source_counts": {}, "dedup_extra": {}}
+                with _gz19.open(os.path.join(_sd19, "meta.json.gz"), "wb") as _gf19:
+                    _gf19.write(json.dumps(_meta19).encode())
+                with _patch19.object(mv, "OUTPUT_DIR", _od19), \
+                     _patch19.object(mv, "ensure_directories", return_value=None), \
+                     _patch19.object(mv, "setup_environment", return_value=None):
+                    try:
+                        mv.run_stage_merge(_sd19, _rd19)
+                        raise AssertionError(f"meta shard_count {_bad_meta19!r} should be rejected")
+                    except RuntimeError:
+                        pass
+                with open(os.path.join(_od19, "last_run_status.json"), encoding="utf-8") as _f19:
+                    _st19 = json.load(_f19)
+                assert _st19["status"] == "aborted_corrupt_meta", _st19
+
+        # ---------- FREE-51-N08: VPNGate 超长端口/单行异常隔离 ----------
+        _long_port19 = "proto udp\nremote 1.2.3.4 " + "9" * 5000 + "\ncipher AES-128-CBC\nauth SHA1\n<ca>\n-----BEGIN CERTIFICATE-----\nAAA\n-----END CERTIFICATE-----\n</ca>\n"
+        assert vgs.parse_ovpn_safe(_b64mod19.b64encode(_long_port19.encode()).decode()) is None
+        _good_ovpn19 = "proto udp\nremote 1.2.3.4 1194\ncipher AES-128-CBC\nauth SHA1\n<ca>\n-----BEGIN CERTIFICATE-----\nAAA\n-----END CERTIFICATE-----\n</ca>\n"
+        _rows19 = [
+            {"host": "bad.example", "country_short": "JP", "config_b64": _b64mod19.b64encode(_long_port19.encode()).decode(), "ping": 1, "score": 1},
+            {"host": "good.example", "country_short": "JP", "config_b64": _b64mod19.b64encode(_good_ovpn19.encode()).decode(), "ping": 1, "score": 1},
+        ]
+        with _patch19.object(vgs, "fetch_vpngate_rows", return_value=(_rows19, "https://example.com")):
+            _uris19, _src19 = vgs.fetch_vpngate_uris(session=None, state_path=None, target_countries=(), max_candidates=10)
+        assert len(_uris19) == 1 and _uris19[0].startswith("vpngate://1.2.3.4:1194"), _uris19
+
+        print("  ✅ 阶段19 全部断言通过 (FREE-45/46/47/51 第二轮复审修复回归)")
+    except Exception as e:
+        FAIL.append(f"[PHASE19] {type(e).__name__}: {e}")
+
+
 def run_test():
     print("=" * 70)
     print(f"阶段1: 协议解析器单元测试 ({len(SAMPLES)} 个样本)")
@@ -2883,7 +3208,11 @@ def run_test():
                     _patch15.object(mv, "_write_atomic_json", side_effect=RuntimeError("disk full")),
                 ):
                     _st15.enter_context(_cm15)
-                mv._main_impl()
+                try:
+                    mv._main_impl()
+                    raise AssertionError("report write failure should raise")
+                except RuntimeError:
+                    pass
             with open(os.path.join(_out15, "last_run_status.json"), encoding="utf-8") as _f15:
                 _st15 = json.load(_f15)
             assert _st15["status"] == "failed"
@@ -3162,6 +3491,7 @@ def run_test():
         FAIL.append(f"[PHASE17] {type(e).__name__}: {e}")
 
     _phase18()
+    _phase19()
 
     print()
     print("=" * 70)
