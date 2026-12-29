@@ -1633,7 +1633,7 @@ def run_test():
             with _gz15.open(os.path.join(_col15, "hot.txt.gz"), "wb") as _gf15:
                 _gf15.write(b"a" * 10 + "中".encode("utf-8"))
             with _patch15.dict(os.environ, {"FREESUB_COLLECTOR_DIR": _col15, "FREESUB_ENABLE_VPNGATE": "0", "FREESUB_AIRPORT_POOL_RELEASE": "0"}), \
-                 _patch15.object(mv, "MAX_DECOMPRESSED_BYTES", 12), \
+                 _patch15.object(mv, "MAX_COLLECTOR_POOL_BYTES", 12), \
                  _patch15.object(mv, "BASEDIR", _td15), \
                  _patch15.object(mv, "SOURCE_URLS", []), \
                  _patch15.object(mv, "SOURCE_DIRECTORY_URLS", []), \
@@ -2264,6 +2264,32 @@ def run_test():
         print("  ✅ 阶段16 全部断言通过 (Concord 版本归一化与边界匹配)")
     except Exception as e:
         FAIL.append(f"[PHASE16] {type(e).__name__}: {e}")
+
+    print()
+    print("=" * 70)
+    print("阶段17: collector 主池体积上限回归 (clean-high-signal 缺席修复)")
+    print("=" * 70)
+    try:
+        assert mv.MAX_COLLECTOR_POOL_BYTES > mv.MAX_DECOMPRESSED_BYTES
+        _cs_url = "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz"
+        assert mv._is_collector_state_url(_cs_url) is True
+        assert mv._is_collector_state_url("https://example.com/clean-high-signal.txt.gz") is False
+        # 超过 64 MiB 防弹上限的 collector-state 池可正常解压, 普通来源仍保持 64 MiB 上限
+        import gzip as _gz17
+        _payload17 = b"vless://u@a.com:443?security=tls#n\n" * 2_000_000  # 约 67 MiB
+        _gz17_bytes = _gz17.compress(_payload17)
+        class _R17:
+            content = _gz17_bytes
+            text = ""
+        assert len(mv._response_body_text(_R17(), _cs_url)) == len(_payload17)
+        try:
+            mv._response_body_text(_R17(), "https://example.com/other.txt.gz")
+            raise AssertionError("non collector-state gz must keep 64MiB cap")
+        except ValueError:
+            pass
+        print("  ✅ 阶段17 全部断言通过 (collector-state 放宽上限 / 普通源维持 64MiB)")
+    except Exception as e:
+        FAIL.append(f"[PHASE17] {type(e).__name__}: {e}")
 
     print()
     print("=" * 70)
