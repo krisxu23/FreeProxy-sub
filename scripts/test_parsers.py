@@ -2182,6 +2182,7 @@ def run_test():
         import base64 as _b64_15
         import hashlib as _hl15
         import io as _io15
+        import tarfile as _tar15
         import zipfile as _zip15
         import threading as _th15
         import http.server as _hs15
@@ -2260,10 +2261,18 @@ def run_test():
         except ValueError:
             pass
 
-        # FREE-24-N06: Concord 下载失败清理后重试
+        # FREE-24-N06: Concord 下载失败清理后重试 (按平台构造归档: Windows zip / Linux tar.gz)
         _zbuf15 = _io15.BytesIO()
-        with _zip15.ZipFile(_zbuf15, "w") as _z15:
-            _z15.writestr("concord.exe", b"x" * 2048)
+        if os.name == "nt":
+            with _zip15.ZipFile(_zbuf15, "w") as _z15:
+                _z15.writestr("concord.exe", b"x" * 2048)
+            _exe15_name = "concord.exe"
+        else:
+            with _tar15.open(fileobj=_zbuf15, mode="w:gz") as _t15:
+                _ti15 = _tar15.TarInfo("concord")
+                _ti15.size = 2048
+                _t15.addfile(_ti15, _io15.BytesIO(b"x" * 2048))
+            _exe15_name = "concord"
         _zdata15 = _zbuf15.getvalue()
         _zsha15 = _hl15.sha256(_zdata15).hexdigest()
         with _tempfile15.TemporaryDirectory() as _td15:
@@ -2274,7 +2283,7 @@ def run_test():
                     raise RuntimeError("stale archive")
                 with open(dest, "wb") as _f15:
                     _f15.write(_zdata15)
-            _exe15 = os.path.join(_td15, "concord.exe")
+            _exe15 = os.path.join(_td15, _exe15_name)
             with _patch15.object(mv, "RUNTIME_DIR", _td15), \
                  _patch15.object(mv, "CONCORD_SHA256", {"windows": _zsha15, "linux": _zsha15}), \
                  _patch15.object(mv, "download_file", side_effect=_fake_dl15):
