@@ -72,19 +72,26 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡183.9M R61
-  server: 149.33.28.231
-  port: 443
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡116.7M
+  server: 156.226.169.36
+  port: 12753
   udp: true
-  type: vless
-  uuid: c2b8afb8-4421-4dd6-acc4-4000d6a9378d
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: eySQ9gQm-PivYVMlgvYkU46HSN4wBIGlbaEjh9RI9TU
-    short-id: 6a6680c01e3f601a
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  type: vmess
+  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /adfavvawd
+    headers:
+      Host: hk2.kkgezi.cloudns.be
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡76.5M R41
+  server: 38.207.142.92
+  port: 3443
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: woHsND8gRnonokyrw9G0NjfOvmd5IWpsEZZWKfHY2jM
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -118,8 +125,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 香港
+  - 香港-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -129,7 +136,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 香港
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -139,7 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡183.9M R61
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡116.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡76.5M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -164,7 +172,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 香港
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -193,7 +201,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 香港
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -216,7 +224,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 香港
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -235,11 +243,12 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 香港
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡183.9M R61
+  - 香港-自动选择
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡116.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡76.5M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,9 +260,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 其他节点-自动选择
+  name: 香港-自动选择
   proxies:
-  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡183.9M R61
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡116.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡76.5M R41
 rule-providers:
   private:
     type: http
