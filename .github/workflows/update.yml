@@ -132,10 +132,13 @@ jobs:
             for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
               rm -f "runtime/collector/$f"
             done
+            TMP_DIR="$(mktemp -d)"
+            trap 'rm -rf "$TMP_DIR"' EXIT
+            DOWNLOADED=()
             for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
               status="failed"
               for attempt in 1 2 3; do
-                if err="$(gh release download collector-state -p "$f" -D runtime/collector --clobber 2>&1)"; then
+                if err="$(gh release download collector-state -p "$f" -D "$TMP_DIR" --clobber 2>&1)"; then
                   status="ok"
                   break
                 fi
@@ -146,12 +149,19 @@ jobs:
                 echo "[!] gh release download $f failed (attempt ${attempt}/3): $err"
                 if [ "$attempt" -lt 3 ]; then sleep $((attempt * 3)); fi
               done
-              if [ "$status" = "missing" ]; then
+              if [ "$status" = "ok" ]; then
+                DOWNLOADED+=("$f")
+              elif [ "$status" = "missing" ]; then
                 echo "skip missing $f (collector fallback)"
-              elif [ "$status" != "ok" ]; then
+              else
                 echo "::warning::Failed to download $f from Release collector-state after 3 attempts; continuing without it"
               fi
             done
+            if [ "${#DOWNLOADED[@]}" -gt 0 ]; then
+              for f in "${DOWNLOADED[@]}"; do
+                if [ -f "$TMP_DIR/$f" ]; then mv -f "$TMP_DIR/$f" runtime/collector/; fi
+              done
+            fi
             PRESENT=""
             for f in tg-fresh.txt.gz hot.txt.gz delta-added.txt.gz clean-high-signal.txt.gz; do
               if [ -f "runtime/collector/$f" ]; then PRESENT="$PRESENT $f"; fi
@@ -495,6 +505,7 @@ jobs:
       - name: Upload test artifacts (调试用, 7天保留)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
+        continue-on-error: true
         with:
           name: run-report
           path: |

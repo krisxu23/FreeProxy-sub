@@ -94,8 +94,9 @@ jobs:
               "Config/mihomoConfigLite.yaml": "config/myclash/mihomoConfigLite.yaml",
               "Config/concordConfigLite.yaml": "config/myclash/concordConfigLite.yaml",
           }
-          MATCH_RE = re.compile(r"^\s*-\s*['\"]?MATCH\s*,\s*漏网之鱼['\"]?\s*(?:#.*)?$", re.I)
-          UDP_REJECT_RE = re.compile(r"^\s*-\s*['\"]?NETWORK\s*,\s*UDP\s*,\s*REJECT['\"]?\s*(?:#.*)?$", re.I)
+          MATCH_RE = re.compile(r"^\s*-\s*['\"]?MATCH\s*,\s*漏网之鱼\s*['\"]?\s*(?:#.*)?$", re.I)
+          UDP_REJECT_RE = re.compile(r"^\s*-\s*['\"]?NETWORK\s*,\s*UDP\s*,\s*REJECT\s*['\"]?\s*(?:#.*)?$", re.I)
+          LOOSE_UDP_REJECT_RE = re.compile(r"^\s*-\s*['\"]?NETWORK\s*,\s*UDP\s*,\s*REJECT\b", re.I)
           GENERIC_MATCH_RE = re.compile(r"^\s*-\s*['\"]?MATCH\s*,", re.I)
 
           def normalize_udp_reject(text: str) -> str:
@@ -109,7 +110,12 @@ jobs:
                           if UDP_REJECT_RE.match(ln.rstrip("\r\n")):
                               raise SystemExit(f"Unrecognized MATCH rule, cannot normalize UDP reject order: {lines[generic_match].strip()}")
                   return text
-              if udp_idx is None or udp_idx < match_idx:
+              if udp_idx is None:
+                  for ln in lines[match_idx + 1:]:
+                      if LOOSE_UDP_REJECT_RE.match(ln.rstrip("\r\n")):
+                          print(f"::warning::UDP reject rule after MATCH has unrecognized format; not normalized: {ln.strip()}")
+                  return text
+              if udp_idx < match_idx:
                   return text
               block_start = udp_idx
               if udp_idx > 0 and lines[udp_idx - 1].lstrip().startswith("#"):
@@ -123,12 +129,14 @@ jobs:
                   if ln.lstrip().startswith("#"):
                       normalized_block.append(f"  # 拒绝未匹配到具体规则的 UDP 流量（必须位于 MATCH 之前，MATCH 之后的规则不可达）{newline}")
                   else:
+                      if not ln.endswith(("\n", "\r")):
+                          ln += newline
                       normalized_block.append(ln)
               lines[match_idx:match_idx] = normalized_block
               return "".join(lines)
 
-          PRIVATE_IP_NO_RESOLVE_RE = re.compile(r"^\s*-\s*['\"]?RULE-SET\s*,\s*private_ip\s*,\s*DIRECT\s*,\s*no-resolve['\"]?\s*(?:#.*)?$", re.I)
-          PRIVATE_IP_PLAIN_RE = re.compile(r"^\s*-\s*['\"]?RULE-SET\s*,\s*private_ip\s*,\s*DIRECT['\"]?\s*(?:#.*)?$", re.I)
+          PRIVATE_IP_NO_RESOLVE_RE = re.compile(r"^\s*-\s*['\"]?RULE-SET\s*,\s*private_ip\s*,\s*DIRECT\s*,\s*no-resolve\s*['\"]?\s*(?:#.*)?$", re.I)
+          PRIVATE_IP_PLAIN_RE = re.compile(r"^\s*-\s*['\"]?RULE-SET\s*,\s*private_ip\s*,\s*DIRECT\s*['\"]?\s*(?:#.*)?$", re.I)
 
           def normalize_private_ip_duplicate(text: str) -> str:
               lines = text.splitlines(keepends=True)
