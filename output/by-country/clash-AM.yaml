@@ -72,19 +72,22 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 ⚡180.8M R40
-  server: trn27.mobileemdad.top
-  port: 443
+- name: 🇦🇲 亚美尼亚 (Armenia) 01 ⚡60.5M
+  server: 188.114.96.0
+  port: 2096
   udp: true
-  type: vless
-  uuid: a7eb93fe-4515-4e37-b30a-d78fa5265ecb
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: PjR-SM4fOm2fY4mTqWoqZDRyxontvpailM0gBqUxlUQ
-    short-id: 08
-  servername: delivery.mp.microsoft.com
-  client-fingerprint: ios
+  type: trojan
+  password: vP!XvZBNdw.e*ddSgmH!
+  sni: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /tr/lqCTAonDgcErIZylZuNyy
+    headers:
+      Host: n0q4xprj2d4x4prcq29l8jkczd0.pages.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡180.8M R40
+  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡60.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +242,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡180.8M R40
+  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡60.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +256,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡180.8M R40
+  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡60.5M
 rule-providers:
   private:
     type: http
