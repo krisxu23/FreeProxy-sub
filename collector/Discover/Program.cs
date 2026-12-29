@@ -29,6 +29,7 @@ internal static class Program
     private const int MetaExpandMaxUrls = 250;
     private const int ShardCount = 32;
     private const int ShardMask = ShardCount - 1;
+    private const long CleanPoolSoftLimitBytes = 256L * 1024 * 1024;
     private const string ReleaseBase = "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/";
 
     private static readonly byte[] CacheMagic = [(byte)'P', (byte)'N', (byte)'S', (byte)'C'];
@@ -40,6 +41,8 @@ internal static class Program
         public required NodeKey Key { get; init; }
         public required string Uri { get; init; }
         public required string Proto { get; init; }
+        public string Source { get; init; } = "";
+        public HashSet<string>? ExtraSources { get; set; }
         public int SeenCount { get; set; }
         public bool IsClean { get; init; }
     }
@@ -104,6 +107,8 @@ internal static class Program
     }
 
     private static string TempPath(string path) => $"{path}.{Guid.NewGuid():N}.tmp";
+
+    private static string FormatMiB(long bytes) => $"{bytes / (1024.0 * 1024.0):F1} MiB";
 
     private static async Task<int> Main(string[] args)
     {
@@ -269,7 +274,7 @@ internal static class Program
                     Log($"搜索触发 GitHub API 限流 ({(int?)ex.StatusCode})，提前进入仓库分析阶段（已命中 {found.Count}）。");
                     break;
                 }
-                catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException)
+                catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException or IOException)
                 {
                     failedSearches++;
                     Log($"搜索请求失败：{ex.GetType().Name}。");
@@ -352,6 +357,54 @@ internal static class Program
         @"https://(?:raw\.githubusercontent\.com|gist\.githubusercontent\.com|(?:cdn|fastly|testingcf)\.jsdelivr\.net|gitlab\.com|codeberg\.org)/[^\s\)\]""'<>,;`]+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private static Dictionary<string, SubHealthRecord> NormalizeSubscriptions(Dictionary<string, SubHealthRecord>? source)
+    {
+        var result = new Dictionary<string, SubHealthRecord>(StringComparer.Ordinal);
+        if (source is null) return result;
+        foreach (var (key, value) in source)
+        {
+            if (key is null || value is null) continue;
+            result[key] = value;
+        }
+        return result;
+    }
+
+    private static Dictionary<string, long> NormalizeTgCursors(Dictionary<string, long>? source)
+    {
+        var result = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        if (source is null) return result;
+        foreach (var (key, value) in source)
+        {
+            if (string.IsNullOrEmpty(key)) continue;
+            if (!result.TryGetValue(key, out var existing) || value > existing)
+                result[key] = value;
+        }
+        return result;
+    }
+
+    private static Dictionary<string, TgChannelRecord> NormalizeTgChannels(Dictionary<string, TgChannelRecord>? source)
+    {
+        var result = new Dictionary<string, TgChannelRecord>(StringComparer.OrdinalIgnoreCase);
+        if (source is null) return result;
+        foreach (var (key, value) in source)
+        {
+            if (string.IsNullOrEmpty(key) || value is null) continue;
+            if (!result.TryGetValue(key, out var existing))
+            {
+                result[key] = value;
+                continue;
+            }
+            var valueScore = Math.Max(value.LastOkEpoch, value.LastFailEpoch);
+            var existingScore = Math.Max(existing.LastOkEpoch, existing.LastFailEpoch);
+            var chosen = valueScore > existingScore || (valueScore == existingScore && value.LastPostId > existing.LastPostId)
+                ? value : existing;
+            var other = ReferenceEquals(chosen, value) ? existing : value;
+            chosen.LastPostId = Math.Max(chosen.LastPostId, other.LastPostId);
+            result[key] = chosen;
+        }
+        return result;
+    }
+
     private static SourceRegistry LoadRegistry(string registryGzPath, string legacyHealthPath)
     {
         try
@@ -363,9 +416,9 @@ internal static class Program
                 var loaded = JsonSerializer.Deserialize<SourceRegistry>(gz);
                 if (loaded is not null)
                 {
-                    loaded.Subscriptions = new Dictionary<string, SubHealthRecord>(loaded.Subscriptions ?? new Dictionary<string, SubHealthRecord>(), StringComparer.Ordinal);
-                    loaded.TgCursors = new Dictionary<string, long>(loaded.TgCursors ?? new Dictionary<string, long>(), StringComparer.OrdinalIgnoreCase);
-                    loaded.TgChannels = new Dictionary<string, TgChannelRecord>(loaded.TgChannels ?? new Dictionary<string, TgChannelRecord>(), StringComparer.OrdinalIgnoreCase);
+                    loaded.Subscriptions = NormalizeSubscriptions(loaded.Subscriptions);
+                    loaded.TgCursors = NormalizeTgCursors(loaded.TgCursors);
+                    loaded.TgChannels = NormalizeTgChannels(loaded.TgChannels);
                     Log($"已加载 source_registry.json.gz (v{loaded.Version})：{loaded.Subscriptions.Count} 条订阅元数据，{loaded.TgCursors.Count} 条旧游标，{loaded.TgChannels.Count} 个 TG 频道。");
                     return loaded;
                 }
@@ -379,7 +432,7 @@ internal static class Program
             if (File.Exists(legacyHealthPath))
             {
                 var old = JsonSerializer.Deserialize<Dictionary<string, SubHealthRecord>>(File.ReadAllText(legacyHealthPath));
-                if (old is not null) reg.Subscriptions = new(old, StringComparer.Ordinal);
+                if (old is not null) reg.Subscriptions = NormalizeSubscriptions(old);
             }
         }
         catch { }
@@ -557,19 +610,25 @@ internal static class Program
         }
     }
 
-    private static async Task WriteGzipLinesAsync(string path, IEnumerable<string> lines)
+    private static async Task<long> WriteGzipLinesAsync(string path, IEnumerable<string> lines)
     {
         var tmp = TempPath(path);
+        long bytes = 0;
         try
         {
             await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
             await using (var gz = new GZipStream(fs, CompressionLevel.Optimal))
             await using (var sw = new StreamWriter(gz, new UTF8Encoding(false)))
             {
+                var newLineBytes = Encoding.UTF8.GetByteCount(Environment.NewLine);
                 foreach (var line in lines)
+                {
+                    bytes += Encoding.UTF8.GetByteCount(line) + newLineBytes;
                     await sw.WriteLineAsync(line);
+                }
             }
             File.Move(tmp, path, overwrite: true);
+            return bytes;
         }
         catch
         {
@@ -663,7 +722,10 @@ internal static class Program
                 {
                     if (shard.Map.TryGetValue(key, out var existing))
                     {
-                        existing.SeenCount++;
+                        if (existing.Source == source) continue;
+                        existing.ExtraSources ??= new HashSet<string>(StringComparer.Ordinal) { existing.Source };
+                        if (existing.ExtraSources.Add(source))
+                            existing.SeenCount++;
                     }
                     else if (Interlocked.Read(ref totalUnique) < MemoryHardCap)
                     {
@@ -672,6 +734,7 @@ internal static class Program
                             Key = key,
                             Uri = line,
                             Proto = NodeParser.GetProtocol(line),
+                            Source = source,
                             SeenCount = 1,
                             IsClean = NodeParser.IsCleanNodeUri(line)
                         };
@@ -810,7 +873,7 @@ internal static class Program
                 return lines;
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or InvalidOperationException or UriFormatException or OperationCanceledException)
+            catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or InvalidOperationException or UriFormatException or OperationCanceledException or IOException)
             {
                 MarkFail(url, ex.Message);
                 Interlocked.Increment(ref skipped);
@@ -1035,14 +1098,19 @@ internal static class Program
             .OrderByDescending(g => g.Count())
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
 
-        await Task.WhenAll(
-            WriteGzipLinesAsync(Path.Combine(outputDir, "all-nodes.txt.gz"), ordered.Select(e => e.Uri)),
-            WriteGzipLinesAsync(Path.Combine(outputDir, "clean-high-signal.txt.gz"), cleanList),
-            WriteGzipLinesAsync(Path.Combine(outputDir, "delta-added.txt.gz"), deltaList),
-            WriteGzipLinesAsync(Path.Combine(outputDir, "tg-fresh.txt.gz"), tgFreshList),
-            WriteGzipLinesAsync(Path.Combine(outputDir, "subscriptions.txt.gz"), compatList),
-            WriteGzipLinesAsync(Path.Combine(outputDir, "hot.txt.gz"), hotList),
-            SaveSeenKeysAsync(seenKeysGzPath, ordered));
+        var allNodesTask = WriteGzipLinesAsync(Path.Combine(outputDir, "all-nodes.txt.gz"), ordered.Select(e => e.Uri));
+        var cleanTask = WriteGzipLinesAsync(Path.Combine(outputDir, "clean-high-signal.txt.gz"), cleanList);
+        var deltaTask = WriteGzipLinesAsync(Path.Combine(outputDir, "delta-added.txt.gz"), deltaList);
+        var tgFreshTask = WriteGzipLinesAsync(Path.Combine(outputDir, "tg-fresh.txt.gz"), tgFreshList);
+        var compatTask = WriteGzipLinesAsync(Path.Combine(outputDir, "subscriptions.txt.gz"), compatList);
+        var hotTask = WriteGzipLinesAsync(Path.Combine(outputDir, "hot.txt.gz"), hotList);
+        await Task.WhenAll(allNodesTask, cleanTask, deltaTask, tgFreshTask, compatTask, hotTask, SaveSeenKeysAsync(seenKeysGzPath, ordered));
+        var allNodesBytes = await allNodesTask;
+        var cleanBytes = await cleanTask;
+        var deltaBytes = await deltaTask;
+        var tgFreshBytes = await tgFreshTask;
+        var compatBytes = await compatTask;
+        var hotBytes = await hotTask;
 
         SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
         SaveSourceCache(sourceCacheGzPath, nextSourceCache);
@@ -1063,6 +1131,14 @@ internal static class Program
             delta_count = deltaList.Count,
             compat_count = compatList.Count,
             hot_count = hotList.Count,
+            all_nodes_bytes = allNodesBytes,
+            clean_bytes = cleanBytes,
+            delta_bytes = deltaBytes,
+            compat_bytes = compatBytes,
+            hot_bytes = hotBytes,
+            tg_fresh_bytes = tgFreshBytes,
+            clean_soft_limit_bytes = CleanPoolSoftLimitBytes,
+            clean_over_soft_limit = cleanBytes > CleanPoolSoftLimitBytes,
             sources_ok = okCount,
             sources_skipped = skipped,
             sources_cooled = cooledCount,
@@ -1099,6 +1175,9 @@ internal static class Program
 
         Log($"共跳过 {skipped} 条失效订阅，冷却 {cooledCount} 条，成功 {okCount} 条（304复用 {etag304Hits} | 内存直传 {memCacheHits} | Meta递归 +{expandedBatch.Count}）。");
         Log($"合并 {totalRaw} 条节点，32 分片去重后 {ordered.Count} 条（clean={cleanList.Count} | delta={deltaList.Count} | hot≥2={hotList.Count}）。");
+        Log($"输出体积（解压后估算）：all={FormatMiB(allNodesBytes)} clean={FormatMiB(cleanBytes)} delta={FormatMiB(deltaBytes)} hot={FormatMiB(hotBytes)} compat={FormatMiB(compatBytes)} tg-fresh={FormatMiB(tgFreshBytes)}。");
+        if (cleanBytes > CleanPoolSoftLimitBytes)
+            Log($"警告：clean-high-signal 解压体积 {FormatMiB(cleanBytes)} 超过 {FormatMiB(CleanPoolSoftLimitBytes)} 软上限，下游可能拒绝主池。");
         Log($"协议分布：{string.Join(", ", byProto.Select(kv => $"{kv.Key}={kv.Value}"))}");
 
         return new MergeOutput(

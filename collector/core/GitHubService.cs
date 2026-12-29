@@ -96,7 +96,7 @@ public class GitHubService : IDisposable
                 mirror.LatencyMs = NodeParser.CountNodes(content) > 0 ? timer.ElapsedMilliseconds : -2;
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { mirror.LatencyMs = -2; }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException) { mirror.LatencyMs = -2; }
             finally { limit.Release(); }
             return mirror;
         }));
@@ -352,7 +352,7 @@ public class GitHubService : IDisposable
         {
             throw;
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidOperationException or UriFormatException)
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidOperationException or UriFormatException or IOException)
         {
             Interlocked.Increment(ref failedDownloads);
             Trace.TraceWarning("Conditional subscription download failed: {0}", ex.GetType().Name);
@@ -373,7 +373,7 @@ public class GitHubService : IDisposable
         {
             throw;  // 真正的用户取消
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidOperationException or UriFormatException)
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidOperationException or UriFormatException or IOException)
         {
             Interlocked.Increment(ref failedDownloads);
             Trace.TraceWarning("Subscription download failed: {0}", ex.GetType().Name);

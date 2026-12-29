@@ -65,34 +65,33 @@ public sealed class CollectorStateStore
             try
             {
                 var loaded = JsonSerializer.Deserialize<CollectorState>(File.ReadAllText(path), JsonOptions);
-                if (loaded is not null && loaded.Settings is not null)
+                if (loaded is null || loaded.Settings is null)
+                    throw new InvalidDataException("Invalid collector state.");
+                var current = loaded.Current;
+                if (current is not null)
                 {
-                    var current = loaded.Current;
-                    if (current is not null)
+                    var repos = (current.Repositories ?? []).Where(r => r is not null).ToArray();
+                    foreach (var r in repos)
                     {
-                        var repos = (current.Repositories ?? []).Where(r => r is not null).ToArray();
-                        foreach (var r in repos)
-                        {
-                            r.FullName ??= "";
-                            r.Links ??= new();
-                            r.Links = r.Links.Where(l => l is not null).ToList();
-                            foreach (var l in r.Links) l.Url ??= "";
-                        }
-                        current = current with
-                        {
-                            Repositories = repos,
-                            Subscriptions = (current.Subscriptions ?? []).Where(u => u is not null).ToArray()
-                        };
+                        r.FullName ??= "";
+                        r.Links ??= new();
+                        r.Links = r.Links.Where(l => l is not null).ToList();
+                        foreach (var l in r.Links) l.Url ??= "";
                     }
-                    state = loaded with
+                    current = current with
                     {
-                        Current = current,
-                        Favorites = (loaded.Favorites ?? []).Where(r => r is not null).ToArray(),
-                        History = (loaded.History ?? []).Where(h => h is not null).ToArray(),
-                        SearchHistory = (loaded.SearchHistory ?? []).Where(h => h is not null).ToArray()
+                        Repositories = repos,
+                        Subscriptions = (current.Subscriptions ?? []).Where(u => u is not null).ToArray()
                     };
-                    return;
                 }
+                state = loaded with
+                {
+                    Current = current,
+                    Favorites = (loaded.Favorites ?? []).Where(r => r is not null).ToArray(),
+                    History = (loaded.History ?? []).Where(h => h is not null).ToArray(),
+                    SearchHistory = (loaded.SearchHistory ?? []).Where(h => h is not null).ToArray()
+                };
+                return;
             }
             catch (Exception ex)
             {

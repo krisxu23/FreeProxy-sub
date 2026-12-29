@@ -156,9 +156,14 @@ public static partial class SubscriptionFinder
         var readme = await github.GetReadmeAsync(fullName, branch, ct);
         var category = RepoClassifier.Classify(fileTree, readme);
 
-        // 非节点仓库 → 返回空
+        // 非节点仓库 → 返回空；但若 L1/L2 已命中有效链接，保留链接且不拉黑仓库
         if (category == RepoCategory.NotNodeRepo)
         {
+            if (links.Any(l => l.NodeCount > 0))
+            {
+                Log($"│  [L3] 分类结果: 非节点仓库，但已有已验证订阅链接，保留链接");
+                return links;
+            }
             Log($"│  [L3] 分类结果: 非节点仓库 (工具/面板项目), 跳过");
             feature.Category = RepoCategory.NotNodeRepo;
             library.Save(feature);

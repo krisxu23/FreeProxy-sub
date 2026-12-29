@@ -48,6 +48,14 @@ public static class NodeParser
 
     private const int MaxContentLength = 24 * 1024 * 1024;
 
+    public static string TrimNodeUri(string raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return raw;
+        var md = raw.IndexOf("](", StringComparison.Ordinal);
+        if (md >= 0) raw = raw[..md];
+        return raw.TrimEnd('.', ',', ';', '\'', '"', ')', ']', '}');
+    }
+
     /// <summary>统计内容中的节点数 (支持 URI / Base64 / Clash YAML / sing-box JSON)</summary>
     public static int CountNodes(string? content)
     {
@@ -97,7 +105,7 @@ public static class NodeParser
             if (line.Length <= 10 || !line.Contains("://", StringComparison.Ordinal)) continue;
             foreach (Match m in InlineUriRegex.Matches(line))
             {
-                var clean = m.Value.TrimEnd('.', ',', ';', '\'', '"', ')');
+                var clean = TrimNodeUri(m.Value);
                 if (clean.Length > 12 && IsPlausibleNodeLine(clean)) result.Add(clean);
             }
         }
@@ -490,6 +498,18 @@ public static class NodeParser
         catch (UriFormatException) { return value; }
     }
 
+    private static string? GetQueryValue(string query, string key)
+    {
+        foreach (var raw in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var eq = raw.IndexOf('=');
+            var k = eq >= 0 ? raw[..eq] : raw;
+            if (!k.Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
+            return eq >= 0 ? SafeUnescape(raw[(eq + 1)..]).Trim() : "";
+        }
+        return null;
+    }
+
     private static string NormalizeQuery(string query)
     {
         if (string.IsNullOrEmpty(query)) return "";
@@ -710,9 +730,11 @@ public static class NodeParser
             var atIdx = authPart.LastIndexOf('@');
             if (atIdx <= 0) return false;
             if (!HasValidHostPort(authPart.AsSpan(atIdx + 1))) return false;
-            if (proto == "vless" && query.Contains("security=reality", StringComparison.OrdinalIgnoreCase)
-                && !query.Contains("pbk=", StringComparison.OrdinalIgnoreCase))
-                return false;
+            if (proto == "vless" && string.Equals(GetQueryValue(query, "security"), "reality", StringComparison.OrdinalIgnoreCase))
+            {
+                var pbk = GetQueryValue(query, "pbk");
+                if (string.IsNullOrWhiteSpace(pbk)) return false;
+            }
             return true;
         }
         return false;
@@ -765,12 +787,12 @@ public static class NodeParser
             if (proto is "vless" or "trojan" or "hy2" or "hysteria" or "tuic" or "anytls")
             {
                 var rest = withoutFrag[(schemeIdx + 3)..];
-                var atIdx = rest.LastIndexOf('@');
-                var cred = atIdx >= 0 ? SafeUnescape(rest[..atIdx]) : "";
-                var hostAndQuery = atIdx >= 0 ? rest[(atIdx + 1)..] : rest;
-                var qIdx = hostAndQuery.IndexOf('?');
-                var hostPort = qIdx >= 0 ? hostAndQuery[..qIdx] : hostAndQuery;
-                var query = qIdx >= 0 ? NormalizeQuery(hostAndQuery[(qIdx + 1)..]) : "";
+                var qIdx = rest.IndexOf('?');
+                var authPart = qIdx >= 0 ? rest[..qIdx] : rest;
+                var query = qIdx >= 0 ? NormalizeQuery(rest[(qIdx + 1)..]) : "";
+                var atIdx = authPart.LastIndexOf('@');
+                var cred = atIdx >= 0 ? SafeUnescape(authPart[..atIdx]) : "";
+                var hostPort = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
                 var slashIdx = hostPort.IndexOf('/');
                 if (slashIdx >= 0) hostPort = hostPort[..slashIdx];
                 if (!hostPort.Contains(':')) return null;
