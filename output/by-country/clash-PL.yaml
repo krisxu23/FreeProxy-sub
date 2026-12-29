@@ -72,14 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡179.3M
-  server: 84.20.4.84
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 02 ⚡141.9M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡211.7M
   server: 84.20.4.84
   port: 1270
   udp: true
@@ -90,7 +83,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 03 ⚡130.9M
+- name: 🇵🇱 波兰 (Poland) 02 ⚡183.8M R53
   server: 192.144.78.239
   port: 8443
   udp: true
@@ -100,6 +93,19 @@ proxies:
   skip-cert-verify: false
   obfs: salamander
   obfs-password: 7a8263d549b8c5dad3c00054d088653e
+- name: 🇵🇱 波兰 (Poland) 03 ⚡38.2M
+  server: 82.118.22.161
+  port: 443
+  udp: true
+  type: vless
+  uuid: 05488656-d4bf-4634-8b2e-e4ff5a56c7e2
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: xY1KpNxaIGmi6jfeudYQ_aaLGQqWK_uHStnwUFd2_2E
+    short-id: fa3ea655619a3e78
+  servername: www.cloudflare.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -154,9 +160,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡179.3M
-  - 🇵🇱 波兰 (Poland) 02 ⚡141.9M
-  - 🇵🇱 波兰 (Poland) 03 ⚡130.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡211.7M
+  - 🇵🇱 波兰 (Poland) 02 ⚡183.8M R53
+  - 🇵🇱 波兰 (Poland) 03 ⚡38.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -256,9 +262,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡179.3M
-  - 🇵🇱 波兰 (Poland) 02 ⚡141.9M
-  - 🇵🇱 波兰 (Poland) 03 ⚡130.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡211.7M
+  - 🇵🇱 波兰 (Poland) 02 ⚡183.8M R53
+  - 🇵🇱 波兰 (Poland) 03 ⚡38.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -272,9 +278,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡179.3M
-  - 🇵🇱 波兰 (Poland) 02 ⚡141.9M
-  - 🇵🇱 波兰 (Poland) 03 ⚡130.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡211.7M
+  - 🇵🇱 波兰 (Poland) 02 ⚡183.8M R53
+  - 🇵🇱 波兰 (Poland) 03 ⚡38.2M
 rule-providers:
   private:
     type: http
