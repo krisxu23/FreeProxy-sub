@@ -1999,12 +1999,15 @@ def _phase21():
         with _patch21.object(mv, "_open_openasn_db", return_value=None), \
              _patch21.object(mv, "_load_extra_residential_asns", return_value=set()), \
              _patch21.object(mv, "resolve_hosts", return_value=[]):
-            _res21 = mv.prefilter_candidates([
+            _bad_cands21 = [
                 ("raw", {}, "1.2.3.4", 443),
                 ([], {}, "1.2.3.4", 443, "vless"),
                 ("raw2", "bad", "1.2.3.4", 443, "openvpn"),
-            ])
-        assert len(_res21) == 3
+            ]
+            with _patch21.dict(_os21.environ, {"GITHUB_ACTIONS": ""}):
+                assert len(mv.prefilter_candidates(_bad_cands21)) == 3
+            with _patch21.dict(_os21.environ, {"GITHUB_ACTIONS": "true"}):
+                assert len(mv.prefilter_candidates(_bad_cands21)) == 2
 
         # ---------- FREE-65-N01: socks5h 域名目标端到端抓取不被误杀 ----------
         _srv21 = _socket21.socket(_socket21.AF_INET, _socket21.SOCK_STREAM)
