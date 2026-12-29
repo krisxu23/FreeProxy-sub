@@ -27,6 +27,23 @@ EXTRA_REGEX = (
 PROTOCOL_REGEX = r"(?:vmess|trojan|ss|ssr|snell|hysteria2|hy2|vless|hysteria|tuic|anytls)://[^\s\"'<>]{10,}"
 
 
+def _is_gzip_url(url: str) -> bool:
+    if not url:
+        return False
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except Exception:
+        return False
+    path = (parsed.path or "").lower()
+    if not path.endswith(".gz") or "/__down" in path:
+        return False
+    host = (parsed.hostname or "").lower()
+    return not any(
+        token in host
+        for token in ("speedtest", "librespeed", "fast.com", "cachefly.net", "thinkbroadband.com", "speed.cloudflare.com")
+    )
+
+
 def _normalize_uri_scheme(uri: str) -> str:
     """C1: 只把 URI 的 scheme 转小写, 保留节点名/凭据/path 的原始大小写 (原实现 x.lower() 会破坏大小写敏感字段)。"""
     s = (uri or "").strip()
@@ -74,6 +91,14 @@ def extract_subscribes(
         limits = max(1, limits)
         pattern = f"{SUB_REGEX}|{EXTRA_REGEX}"
         found = re.findall(pattern, content, flags=re.I)
+        if include:
+            try:
+                for match in re.finditer(include, content, flags=re.I):
+                    candidate = match.group(0)
+                    if candidate and re.match(r"^https?://", candidate, flags=re.I):
+                        found.append(candidate)
+            except Exception as e:
+                logger.error(f"[ExtractError] maybe pattern include exists some problems, include: {include}, error: {e}")
 
         try:
             parts = re.findall(
@@ -116,7 +141,7 @@ def extract_subscribes(
                         f"[ExtractError] maybe pattern include or exclude exists some problems, include: {include}\texclude: {exclude}, error: {e}"
                     )
 
-                if utils.is_suspicious_url(link):
+                if utils.is_suspicious_url(link) and not _is_gzip_url(link):
                     continue
                 if link in seen:
                     continue

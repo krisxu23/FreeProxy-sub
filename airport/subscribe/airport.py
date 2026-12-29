@@ -35,6 +35,7 @@ import subconverter
 from clash import is_mihomo
 
 _BLOCKED_LOCK = threading.Lock()
+_SUBCONVERTER_LOCK = threading.Lock()
 _HARD_BLOCK_KEYWORDS = (
     "本站已关闭",
     "关闭注册",
@@ -222,6 +223,30 @@ def issspanel(domain: str) -> bool:
     )
 
 
+
+def _bool_flag(value: object) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    if isinstance(value, str):
+        return value.strip().lower() in ("1", "true", "yes", "on")
+    return bool(value)
+
+
+def _normalize_whitelist(items: object) -> list[str]:
+    if isinstance(items, str):
+        items = [items]
+    if not isinstance(items, (list, tuple, set)):
+        return []
+    result = []
+    for item in items:
+        if isinstance(item, str):
+            value = item.strip().lstrip(".").lower()
+            if value:
+                result.append(value)
+    return list(dict.fromkeys(result))
+
 class AirPort:
     def __init__(
         self,
@@ -310,17 +335,10 @@ class AirPort:
             data = payload.get("data", {}) if isinstance(payload, dict) else {}
             if not isinstance(data, dict):
                 data = {}
-            need_verify = data.get("is_email_verify", 0) != 0
-            invite_force = data.get("is_invite_force", 0) != 0
-            recaptcha = data.get("is_recaptcha", 0) != 0
-            whitelist = data.get("email_whitelist_suffix", [])
-            if isinstance(whitelist, str):
-                stripped = whitelist.strip()
-                whitelist = [stripped] if stripped else []
-            elif isinstance(whitelist, (list, tuple, set)):
-                whitelist = [str(item).strip() for item in whitelist if isinstance(item, str) and item.strip()]
-            else:
-                whitelist = []
+            need_verify = _bool_flag(data.get("is_email_verify", 0))
+            invite_force = _bool_flag(data.get("is_invite_force", 0))
+            recaptcha = _bool_flag(data.get("is_recaptcha", 0))
+            whitelist = _normalize_whitelist(data.get("email_whitelist_suffix", []))
 
             return RegisterRequire(
                 verify=need_verify,
@@ -405,6 +423,8 @@ class AirPort:
             if isinstance(data, dict):
                 token = data.get("token", "")
                 authorization = data.get("auth_data", "")
+            if not authorization and token:
+                authorization = token
 
             # 先判断是否存在免费套餐，如果存在则购买
             ordered = self.order_plan(
@@ -518,7 +538,7 @@ class AirPort:
         if not isinstance(payload, dict):
             return False
         data = payload.get("data")
-        if not isinstance(data, list):
+        if not isinstance(data, list) or not data:
             return False
         packages = getattr(renewal, "PACKAGE_DURATION_ORDER", None) or getattr(renewal, "PACKAGES", ())
         for plan in data:
@@ -641,11 +661,14 @@ class AirPort:
             )
         )
 
+        whitelist = _normalize_whitelist(rr.whitelist)
+        rr.whitelist = whitelist
+
         # 需要邀请码或者强制验证
         if (
             (rr.invite and not invite_code)
             or (skip_captcha and rr.recaptcha)
-            or (rr.whitelist and rr.verify and (not allow_gmail_alias or "gmail.com" not in rr.whitelist))
+            or (whitelist and rr.verify and (not allow_gmail_alias or "gmail.com" not in whitelist))
         ):
             self.available = False
             return "", ""
@@ -658,7 +681,7 @@ class AirPort:
         if not rr.verify:
             email_suffixs = [
                 item.strip()
-                for item in dict.fromkeys(rr.whitelist if rr.whitelist else EMAILS_DOMAINS)
+                for item in dict.fromkeys(whitelist if whitelist else EMAILS_DOMAINS)
                 if isinstance(item, str) and item.strip()
             ]
             target_count = min(len(email_suffixs), 5) if register_all else 1
@@ -672,7 +695,7 @@ class AirPort:
                 self._last_order_ok = False
                 self._last_register_sub = ""
                 ck, auth = self.register(email=email, password=password, invite_code=invite_code, retry=retry)
-                if ck or auth:
+                if ck or auth or self._last_register_sub:
                     if not (first_cred[0] or first_cred[1]):
                         first_cred = (ck, auth)
                     if not self._last_order_ok:
@@ -700,9 +723,7 @@ class AirPort:
                         success = self.sen_email_verify(email=account.address, retry=2)
                         if not success:
                             executor.shutdown(wait=False, cancel_futures=True)
-                            if first_cred[0] or first_cred[1]:
-                                continue
-                            return "", ""
+                            continue
                         message = future.result(timeout=40)
                         logger.debug(
                             f"email has been received, domain: {self.ref}\tcost: {int(time.time() - starttime)}s"
@@ -739,7 +760,7 @@ class AirPort:
                         invite_code=invite_code,
                         retry=retry,
                     )
-                    if ck or auth:
+                    if ck or auth or self._last_register_sub:
                         if not (first_cred[0] or first_cred[1]):
                             first_cred = (ck, auth)
                         if not register_all or not self._last_order_ok:
@@ -762,17 +783,44 @@ class AirPort:
                 return reader.read()
 
         client = f"{utils.USER_AGENT}; Clash.Meta; Mihomo; Shadowrocket;"
-        headers = {"User-Agent": client}
+        headers = {**utils.DEFAULT_HTTP_HEADERS, "User-Agent": client}
         trace = os.environ.get("TRACE_ENABLE", "false").lower() in ["true", "1"]
-        return utils.http_get(
-            url=url,
-            headers=headers,
-            retry=retry,
-            timeout=120,
-            trace=trace,
-            interval=1,
-            max_size=15 * 1024 * 1024,
-        ).strip()
+        limit = 15 * 1024 * 1024
+        attempts = max(1, retry)
+        for attempt in range(attempts):
+            try:
+                from crawl.helpers import decompress_limited, read_response_limited
+
+                request = urllib.request.Request(url=url, headers=headers)
+                with utils.safe_urlopen(request, timeout=120, context=utils.CTX) as response:
+                    if response.getcode() != 200:
+                        return ""
+                    raw = read_response_limited(response, limit)
+                    encoding = response.getheader("Content-Encoding") or ""
+                    decoded, status = decompress_limited(raw, encoding, limit)
+                    if status == "invalid":
+                        return ""
+                    if status == "plain":
+                        decoded = raw
+                    return decoded.decode("utf-8", errors="ignore")[:limit].strip()
+            except urllib.error.HTTPError as e:
+                try:
+                    e.close()
+                except Exception:
+                    pass
+                if not (e.code in (408, 429) or 500 <= e.code < 600):
+                    return ""
+            except urllib.error.URLError as e:
+                message = str(e)
+                if "SSRF blocked" in message or "unsafe" in message.lower():
+                    return ""
+            except Exception:
+                if trace:
+                    logger.error(f"request failed, url: {utils.hide(url=url)}, message: \n{traceback.format_exc()}")
+                return ""
+            if attempt + 1 < attempts:
+                time.sleep(1)
+        return ""
 
     def parse(
         self,
@@ -792,7 +840,7 @@ class AirPort:
         chars = utils.random_chars(length=3, punctuation=False)
         artifact = f"{self.name}-{chars}"
 
-        for url in source.subscribe_list():
+        for index, url in enumerate(source.subscribe_list()):
             text = self._fetch_text(url, retry)
             if not text or (
                 text.startswith("{") and text.endswith("}") and not re.search(r'"outbounds":', text, flags=re.I)
@@ -802,7 +850,7 @@ class AirPort:
             # B13: 记录每个节点实际来自哪个订阅 URL, 多订阅来源时 item["sub"] 不再全部指向第一个
             for _it in self.decode(
                 text=text,
-                artifact=f"{artifact}-sub",
+                artifact=f"{artifact}-sub-{index}",
                 program=bin_name,
                 ignore=ignore_exclude,
                 special=special_protocols,
@@ -1016,6 +1064,7 @@ class AirPort:
             or not (is_yaml := (re.search(r"^proxies:([\s\r\n]+)?$", text, flags=re.MULTILINE) is not None))
         ):
             artifact = utils.trim(text=artifact)
+            artifact = re.sub(r"[^A-Za-z0-9_-]+", "-", artifact).strip("-")
             if not artifact:
                 artifact = utils.random_chars(length=6, punctuation=False)
 
@@ -1044,27 +1093,32 @@ class AirPort:
                 return []
 
             generate_conf = os.path.join(PATH, "subconverter", "generate.ini")
-            success = subconverter.generate_conf(
-                generate_conf,
-                artifact,
-                f"{artifact}.txt",
-                f"{artifact}.yaml",
-                "clash",
-                True,
-                True,
-                ignore,
-            )
-            if not success:
-                logger.error("cannot generate subconverter config file")
-                safe_remove(v2ray_file)  # B13: 文件不存在时不再抛异常
-                return []
+            with _SUBCONVERTER_LOCK:
+                safe_remove(generate_conf)
+                success = subconverter.generate_conf(
+                    generate_conf,
+                    artifact,
+                    f"{artifact}.txt",
+                    f"{artifact}.yaml",
+                    "clash",
+                    True,
+                    True,
+                    ignore,
+                )
+                if not success:
+                    logger.error("cannot generate subconverter config file")
+                    safe_remove(v2ray_file)  # B13: 文件不存在时不再抛异常
+                    safe_remove(generate_conf)
+                    return []
 
-            time.sleep(random.random())
-            try:
-                success = subconverter.convert(binname=program, artifact=artifact)
-            except Exception as e:
-                logger.error(f"subconverter convert failed, artifact: [{artifact}], error: {e}")
-                success = False
+                time.sleep(random.random())
+                try:
+                    success = subconverter.convert(binname=program, artifact=artifact)
+                except Exception as e:
+                    logger.error(f"subconverter convert failed, artifact: [{artifact}], error: {e}")
+                    success = False
+                finally:
+                    safe_remove(generate_conf)
             logger.info(f"subconverter completed, artifact: [{artifact}]\tsuccess=[{success}]")
 
             safe_remove(v2ray_file)

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import gzip
 import html
 import itertools
 import json
@@ -20,6 +19,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+import airport
 import pool_helpers
 import utils
 from airport import AirPort
@@ -281,14 +281,16 @@ def probe_direct_sub_url(url: str) -> bool:
                 used = kv.get("upload", 0) + kv.get("download", 0)
                 if total > 0 and used >= total * 0.98:
                     return False
-            body = resp.read(2 * 1024 * 1024)
+            from crawl.helpers import decompress_limited, read_response_limited
+
+            body = read_response_limited(resp, 2 * 1024 * 1024)
             encoding = resp.headers.get("content-encoding") or ""
-            decode_fn = getattr(pool_helpers, "decode_response", None)
-            if callable(decode_fn):
-                _, decoded_ok = decode_fn(body, encoding)
-                if not decoded_ok:
-                    return True
-            return pool_helpers.is_subscription_body(body, encoding)
+            decoded, status = decompress_limited(body, encoding, 4 * 1024 * 1024)
+            if status == "invalid":
+                return False
+            if status == "plain":
+                decoded = body
+            return pool_helpers.is_subscription_body(decoded, "")
     except Exception:
         return False
 
@@ -341,8 +343,14 @@ def follow_redirect(url: str, retry: int = 3) -> str:
 
     try:
         request = urllib.request.Request(url=url, headers=headers, method="GET")
-        response = utils.safe_urlopen(request, timeout=10, context=utils.CTX)
-        return response.geturl()
+        with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
+            return response.geturl()
+    except urllib.error.URLError as e:
+        message = str(e)
+        if "SSRF blocked" in message or "unsafe" in message.lower():
+            return ""
+        time.sleep(random.randint(1, 3))
+        return follow_redirect(url=url, retry=retry - 1)
     except Exception:
         time.sleep(random.randint(1, 3))
         return follow_redirect(url=url, retry=retry - 1)
@@ -499,7 +507,7 @@ class TelegramSource(AirportSource):
         if not self.channel:
             return []
 
-        page_num = max(self.page_num, 1)
+        page_num = min(max(self.page_num, 1), 50)
         url = f"https://t.me/s/{self.channel}"
         if page_num == 1:
             return [url]
@@ -676,18 +684,22 @@ class BackendResolver:
         while count < retry:
             count += 1
             try:
+                from crawl.helpers import decompress_limited, read_response_limited
+
                 request = urllib.request.Request(url=url, headers=utils.DEFAULT_HTTP_HEADERS, method="GET")
-                response = utils.safe_urlopen(request, timeout=6, context=utils.CTX)
+                with utils.safe_urlopen(request, timeout=6, context=utils.CTX) as response:
+                    word = "" if not suffix else (suffix if suffix.startswith("/") else "/" + suffix)
+                    if word and not utils.trim(response.geturl()).endswith(word):
+                        return True, ""
 
-                word = "" if not suffix else (suffix if suffix.startswith("/") else "/" + suffix)
-                if word and not utils.trim(response.geturl()).endswith(word):
-                    return True, ""
-
-                content = response.read()
-                try:
-                    content = str(content, encoding="utf8")
-                except Exception:
-                    content = gzip.decompress(content).decode("utf8")
+                    raw = read_response_limited(response, 2 * 1024 * 1024)
+                    encoding = response.getheader("Content-Encoding") or ""
+                    decoded, status = decompress_limited(raw, encoding, 2 * 1024 * 1024)
+                    if status == "invalid":
+                        return False, ""
+                    if status == "plain":
+                        decoded = raw
+                    content = decoded.decode("utf-8", errors="ignore")
 
                 return False, content
             except urllib.error.HTTPError as exc:
@@ -767,13 +779,14 @@ class DomainValidator:
                 return False, ""
 
             requirement = AirPort.get_register_require(domain=url, default=False)
+            whitelist = airport._normalize_whitelist(requirement.whitelist)
             blocked = (
                 requirement.invite
                 or (skip_captcha and requirement.recaptcha)
                 or (
-                    requirement.whitelist
+                    whitelist
                     and requirement.verify
-                    and (not allow_gmail_alias or "gmail.com" not in requirement.whitelist)
+                    and (not allow_gmail_alias or "gmail.com" not in whitelist)
                 )
             )
             return not blocked, requirement.api_prefix

@@ -49,6 +49,7 @@ class TemporaryMail(object):
 
     def __init__(self) -> None:
         self.api_address = ""
+        self._last_fetch_ok = True
 
     def get_domains_list(self) -> list[str]:
         raise NotImplementedError
@@ -75,9 +76,11 @@ class TemporaryMail(object):
                 return ("sig", getattr(message, "subject", ""), (getattr(message, "text", "") or "")[:200])
 
             messages = self.get_messages(account=account) or []
-            if not messages and time.time() < endtime:
+            if not messages and not getattr(self, "_last_fetch_ok", True) and time.time() < endtime:
                 time.sleep(min(sleep, 1))
                 messages = self.get_messages(account=account) or []
+            if not messages and not getattr(self, "_last_fetch_ok", True):
+                return None
             baseline = {key_of(message) for message in messages}
             new_messages = []
 
@@ -204,7 +207,9 @@ class RootSh(TemporaryMail):
             return self.get_account(retry=retry - 1)
 
     def get_messages(self, account: Account) -> list[Message]:
+        self._last_fetch_ok = False
         if not account:
+            self._last_fetch_ok = True
             return []
 
         url = f"{self.api_address}/getmail"
@@ -225,6 +230,7 @@ class RootSh(TemporaryMail):
                 data = json.loads(response.read())
                 success = data.get("success", "false")
                 if success is True or str(success).lower() == "true":
+                    self._last_fetch_ok = True
                     emails = data.get("mail", [])
                     for mail in emails:
                         sender = {mail[1]: f"{mail[0]}<{mail[1]}>"}
@@ -312,7 +318,9 @@ class SnapMail(TemporaryMail):
         return Account(address=address)
 
     def get_messages(self, account: Account) -> list[Message]:
+        self._last_fetch_ok = False
         if not account:
+            self._last_fetch_ok = True
             return []
 
         url = f"{self.api_address}/emaillist/{account.address}"
@@ -321,6 +329,7 @@ class SnapMail(TemporaryMail):
             return []
         try:
             messages, emails = [], json.loads(content)
+            self._last_fetch_ok = True
             for email in emails:
                 html = email.get("html", "")
                 if not html:
@@ -395,7 +404,9 @@ class LinShiEmail(TemporaryMail):
         return Account(address=address)
 
     def get_messages(self, account: Account) -> list[Message]:
+        self._last_fetch_ok = False
         if not account:
+            self._last_fetch_ok = True
             return []
 
         address = account.address.split("@", maxsplit=1)[0]
@@ -405,6 +416,7 @@ class LinShiEmail(TemporaryMail):
             return []
         try:
             emails = json.loads(content)
+            self._last_fetch_ok = True
             messages = []
             for email in emails:
                 mail_id = email.get("id", "")
@@ -517,7 +529,7 @@ class MailTM(TemporaryMail):
 
         password = utils.random_chars(length=random.randint(8, 16), punctuation=True)
         response = self._make_account_request(endpoint="accounts", address=address, password=password, retry=retry)
-        if not response or "id" not in response or "address" not in response:
+        if not isinstance(response, dict) or not response or "id" not in response or "address" not in response:
             logger.error(f"[MailTMError] failed to create temporary email, domain: {self.api_address}")
             return None
 
@@ -531,7 +543,11 @@ class MailTM(TemporaryMail):
 
     def get_messages(self, account: Account) -> list[Message]:
         """download a list of messages currently in the account."""
-        if not account or not self.auth_headers:
+        self._last_fetch_ok = False
+        if not account:
+            self._last_fetch_ok = True
+            return []
+        if not self.auth_headers:
             return []
 
         content = utils.http_get(
@@ -546,6 +562,7 @@ class MailTM(TemporaryMail):
 
         try:
             dataset = json.loads(content).get("hydra:member", [])
+            self._last_fetch_ok = True
             for message_data in dataset:
                 content = utils.http_get(
                     url=f"{self.api_address}/messages/{message_data['id']}",
@@ -664,13 +681,16 @@ class MOAKT(TemporaryMail):
         return self._make_account_request(username=username, domain=domain, retry=retry)
 
     def get_messages(self, account: Account) -> list[Message]:
+        self._last_fetch_ok = False
         if not account:
+            self._last_fetch_ok = True
             return []
 
         messages = []
         content = utils.http_get(url=f"{self.api_address}/inbox", headers=self.headers)
         if not content:
             return messages
+        self._last_fetch_ok = True
 
         mails = re.findall(r'<a\s+href="/zh(/email/[a-z0-9\-]+)">', content)
         if not mails:
@@ -784,7 +804,9 @@ class Emailnator(TemporaryMail):
             return self.get_account(retry=retry - 1)
 
     def get_messages(self, account: Account) -> list[Message]:
+        self._last_fetch_ok = False
         if not account:
+            self._last_fetch_ok = True
             return []
         try:
             content, messages = self._get_messages(address=account.address), []
@@ -792,6 +814,7 @@ class Emailnator(TemporaryMail):
                 return messages
 
             dataset = json.loads(content).get("messageData", [])
+            self._last_fetch_ok = True
             for data in dataset:
                 messageid = data.get("messageID", "")
                 # AD
@@ -864,7 +887,9 @@ class TempMailPlus(TemporaryMail):
         return Account(id=address, address=address, password=password)
 
     def get_messages(self, account: Account) -> list[Message]:
+        self._last_fetch_ok = False
         if not account or not account.address:
+            self._last_fetch_ok = True
             return []
         url = f"{self.api_address}/api/mails?email={urllib.parse.quote(account.address)}"
         try:
@@ -872,6 +897,7 @@ class TempMailPlus(TemporaryMail):
             if not raw:
                 return []
             data = json.loads(raw)
+            self._last_fetch_ok = True
             items = data.get("mail_list") or []
             messages = []
             for it in items:
@@ -920,11 +946,14 @@ class MailDrop(TemporaryMail):
         return Account(id=user, address=address, password=password)
 
     def get_messages(self, account: Account) -> list[Message]:
+        self._last_fetch_ok = False
         if not account or not account.id:
+            self._last_fetch_ok = True
             return []
         try:
             mailbox = re.sub(r"[^a-z0-9._-]", "", account.id.lower())
             inbox = self._graphql(f'{{inbox(mailbox:"{mailbox}"){{id headerfrom subject}}}}')
+            self._last_fetch_ok = True
             items = ((inbox.get("data") or {}).get("inbox")) or []
             messages = []
             for it in items:
@@ -974,7 +1003,9 @@ class GuerrillaMail(TemporaryMail):
             return None
 
     def get_messages(self, account: Account) -> list[Message]:
+        self._last_fetch_ok = False
         if not account:
+            self._last_fetch_ok = True
             return []
         sid = account.id or self.sid_token
         if not sid:
@@ -988,6 +1019,7 @@ class GuerrillaMail(TemporaryMail):
             if not raw:
                 return []
             items = (json.loads(raw).get("list")) or []
+            self._last_fetch_ok = True
             messages = []
             for it in items:
                 mid = str(it.get("mail_id") or "")

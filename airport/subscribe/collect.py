@@ -4,6 +4,7 @@
 # @Time    : 2022-07-15
 
 import argparse
+import inspect
 import itertools
 import os
 import random
@@ -414,7 +415,15 @@ def aggregate(args: argparse.Namespace) -> None:
         if mixed_port == controller_port:
             mixed_port = controller_port + 1 if controller_port < 65535 else controller_port - 1
         controller = f"127.0.0.1:{controller_port}"
+        supports_ports = False
         try:
+            parameters = inspect.signature(clash.generate_config).parameters
+            supports_ports = ("controller" in parameters and "mixed_port" in parameters) or any(
+                item.kind == inspect.Parameter.VAR_KEYWORD for item in parameters.values()
+            )
+        except (TypeError, ValueError):
+            supports_ports = False
+        if supports_ports:
             proxies = clash.generate_config(
                 workspace,
                 list(proxies),
@@ -422,7 +431,7 @@ def aggregate(args: argparse.Namespace) -> None:
                 controller=controller,
                 mixed_port=mixed_port,
             )
-        except TypeError:
+        else:
             proxies = clash.generate_config(workspace, list(proxies), confif_file)
             controller = clash.EXTERNAL_CONTROLLER
 
@@ -495,9 +504,10 @@ def aggregate(args: argparse.Namespace) -> None:
             for i in range(len(proxies))
             if masks and i < len(masks) and masks[i]
         ]
-        if len(nodes) <= 0:
-            logger.error(f"cannot fetch any proxy")
-            sys.exit(0)
+
+    if len(nodes) <= 0:
+        logger.error("cannot fetch any proxy")
+        sys.exit(0)
 
     subscriptions = set()
     for p in proxies:
@@ -538,6 +548,7 @@ def aggregate(args: argparse.Namespace) -> None:
         utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains)
         logger.info(f"dump-raw finished: {len(nodes)} proxies, {len(urls)} subscribes -> {DATA_BASE}")
         workflow.cleanup(workspace, ["config.yaml"])
+        workflow.cleanup(os.path.join(PATH, "subconverter"), ["generate.ini"])
         return
 
     supplier = os.path.join(PATH, "subconverter", source)
@@ -656,6 +667,7 @@ def aggregate(args: argparse.Namespace) -> None:
 
     # 清理工作空间
     workflow.cleanup(workspace, ["config.yaml"])
+    workflow.cleanup(os.path.join(PATH, "subconverter"), ["generate.ini"])
 
 
 class CustomHelpFormatter(argparse.HelpFormatter):

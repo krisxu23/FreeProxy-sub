@@ -87,9 +87,9 @@ class TaskParams:
         return cls(
             name=obj.string("name") if obj.has("name") else None,
             rename=obj.string("rename") if obj.has("rename") else None,
-            include=obj.regex("include") if obj.has("include") else None,
-            exclude=obj.regex("exclude") if obj.has("exclude") else None,
-            push_to=obj.string_list("push_to") if obj.has("push_to") else None,
+            include=obj.regex("include") if not obj.field("include").absent else None,
+            exclude=obj.regex("exclude") if not obj.field("exclude").absent else None,
+            push_to=obj.string_list("push_to") if not obj.field("push_to").absent else None,
             check_alive=obj.boolean("check_alive"),
             ignore_default_exclude=obj.boolean("ignore_default_exclude"),
             require_tls=obj.boolean("require_tls"),
@@ -251,7 +251,7 @@ class RenewConfig:
             return None
         obj = node.object()
         accounts = []
-        if obj.has("accounts"):
+        if not obj.field("accounts").absent:
             accounts = [RenewAccount.parse(item) for item in obj.field("accounts").array()]
         return cls(
             accounts=accounts,
@@ -475,11 +475,14 @@ class PageJob(SourceRule):
                 headers[key] = value
         start = obj.integer("start", default=1, minimum=0) or 0
         end = obj.integer("end", default=1, minimum=0) or 0
-        if end - start > 1000:
+        if end - start >= 1000:
             obj.field("end").fail("page span must be <= 1000")
+        url_value = obj.string_or_list("url", default="")
+        if isinstance(url_value, list) and len(url_value) > 1000:
+            obj.field("url").fail("must contain at most 1000 urls")
         payload.update(
             {
-                "url": obj.string_or_list("url", default=""),
+                "url": url_value,
                 "enable": obj.boolean("enable", default=True),
                 "paged": obj.boolean("paged", default=False),
                 "placeholder": obj.string("placeholder", default="") or "",
@@ -495,11 +498,11 @@ class PageJob(SourceRule):
         if self.paged:
             if not self.placeholder or not isinstance(self.url, str) or self.placeholder not in self.url:
                 return []
-            if self.end < self.start or self.end - self.start > 1000:
+            if self.end < self.start or self.end - self.start >= 1000:
                 return []
             return [self.url.replace(self.placeholder, str(page)) for page in range(self.start, self.end + 1)]
         urls = self.url if isinstance(self.url, list) else [self.url]
-        return [utils.trim(str(link)) for link in urls if utils.trim(str(link))]
+        return [utils.trim(str(link)) for link in urls[:1000] if utils.trim(str(link))]
 
     def to_dict(self) -> dict[str, object]:
         payload = {
@@ -674,12 +677,14 @@ class TelegramConfig:
             return None
         obj = node.object()
         channels = {}
-        if obj.has("channels"):
+        if not obj.field("channels").absent:
             mapping = obj.field("channels").object()
             for name in mapping.keys():
                 key = utils.trim(str(name))
                 if not key:
                     continue
+                if key in channels:
+                    mapping.field(name).fail(f"duplicate key: {key}")
                 channels[key] = TelegramChannelConfig.parse(mapping.field(name))
         return cls(
             enable=obj.boolean("enable", default=True),
@@ -708,12 +713,14 @@ class TwitterConfig:
             return None
         obj = node.object()
         users = {}
-        if obj.has("users"):
+        if not obj.field("users").absent:
             mapping = obj.field("users").object()
             for name in mapping.keys():
                 key = utils.trim(str(name))
                 if not key:
                     continue
+                if key in users:
+                    mapping.field(name).fail(f"duplicate key: {key}")
                 users[key] = TwitterUserConfig.parse(mapping.field(name))
         return cls(enable=obj.boolean("enable", default=True), users=users)
 
@@ -746,6 +753,8 @@ class ScriptJob:
                     name = utils.trim(str(key))
                     if not name:
                         continue
+                    if name in persist:
+                        persist_node.fail(f"duplicate key: {name}")
                     persist[name] = value
             else:
                 persist_node.fail("must be a string or object")
@@ -807,7 +816,7 @@ class GroupConfig:
     def parse(cls, name: str, node: Node) -> GroupConfig:
         obj = node.object()
         targets = {}
-        if obj.has("targets"):
+        if not obj.field("targets").absent:
             mapping = obj.field("targets").object()
             for key in mapping.keys():
                 category = utils.trim(str(key)).lower()
@@ -887,12 +896,14 @@ class StorageConfig:
             return cls()
         obj = node.object()
         items = {}
-        if obj.has("items"):
+        if not obj.field("items").absent:
             mapping = obj.field("items").object()
             for name in mapping.keys():
                 key = utils.trim(str(name))
                 if not key:
                     continue
+                if key in items:
+                    mapping.field(name).fail(f"duplicate key: {key}")
                 items[key] = StorageItem.parse(mapping.field(name))
         return cls(
             engine=obj.string("engine", default="") or "",
@@ -1049,15 +1060,17 @@ class ProcessConfig:
         obj = node.object()
         storage = StorageConfig.parse(obj.field("storage"))
         groups = {}
-        if obj.has("groups"):
+        if not obj.field("groups").absent:
             mapping = obj.field("groups").object()
             for name in mapping.keys():
                 key = utils.trim(str(name))
                 if not key:
                     mapping.field(name).fail("contains an empty name")
+                if key in groups:
+                    mapping.field(name).fail(f"duplicate key: {key}")
                 groups[key] = GroupConfig.parse(key, mapping.field(name))
         sites = []
-        if obj.has("sites"):
+        if not obj.field("sites").absent:
             sites = [SiteConfig.parse(item) for item in obj.field("sites").array()]
         return cls(
             sites=sites,

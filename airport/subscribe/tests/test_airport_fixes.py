@@ -32,6 +32,7 @@ class FakeResponse:
     def __init__(self, body=b"", code=200, headers=None):
         self._body = body if isinstance(body, bytes) else body.encode()
         self._code = code
+        self.status = code
         self.headers = email.message.Message()
         for key, value in headers or []:
             self.headers.add_header(key, value)
@@ -42,6 +43,9 @@ class FakeResponse:
 
     def getheader(self, name, default=None):
         return self.headers.get(name, default)
+
+    def geturl(self):
+        return getattr(self, "url", "")
 
     def read(self, n=None):
         if n is None:
@@ -54,6 +58,27 @@ class FakeResponse:
 
     def close(self):
         pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+class ChunkedResponse(FakeResponse):
+    def __init__(self, chunks, headers=None):
+        super().__init__(b"", headers=headers)
+        self._chunks = list(chunks)
+
+    def read(self, n=None):
+        if not self._chunks:
+            return b""
+        chunk = self._chunks.pop(0)
+        if n is not None and len(chunk) > n:
+            self._chunks.insert(0, chunk[n:])
+            chunk = chunk[:n]
+        return chunk
 
 
 class CollectFixesTest(unittest.TestCase):
@@ -280,6 +305,28 @@ class CollectFixesTest(unittest.TestCase):
             self.assertGreater(gen_calls[0].get("mixed_port", 0), 0)
             self.assertTrue(proc.terminated)
 
+            old_calls = []
+
+            def old_generate(path, items, filename):
+                old_calls.append(1)
+                return items
+
+            with mock.patch.object(collect, "DATA_BASE", data), \
+                 mock.patch.object(collect, "PATH", td), \
+                 mock.patch.object(collect.executable, "which_bin", return_value=("clash", "subconverter")), \
+                 mock.patch.object(collect, "assign", return_value=[dummy]), \
+                 mock.patch.object(collect.pipeline, "execute_tasks", return_value=[(1, proxies)]), \
+                 mock.patch.object(collect.clash, "generate_config", new=old_generate), \
+                 mock.patch.object(collect.utils, "chmod", return_value=None), \
+                 mock.patch.object(collect.subprocess, "Popen", return_value=FakeProc()), \
+                 mock.patch.object(collect.socket, "create_connection", return_value=FakeConn()), \
+                 mock.patch.object(collect.utils, "multi_thread_run", return_value=[True]), \
+                 mock.patch.object(collect.subconverter, "generate_conf", return_value=True), \
+                 mock.patch.object(collect.subconverter, "convert", side_effect=fake_convert), \
+                 mock.patch.object(collect.workflow, "cleanup", return_value=None):
+                collect.aggregate(args)
+            self.assertTrue(old_calls)
+
             with mock.patch.object(collect.executable, "which_bin", side_effect=RuntimeError("unsupported")):
                 with self.assertRaises(SystemExit) as ctx:
                     collect.aggregate(args)
@@ -295,6 +342,39 @@ class CollectFixesTest(unittest.TestCase):
                 with self.assertRaises(SystemExit) as ctx:
                     collect.aggregate(args)
                 self.assertEqual(ctx.exception.code, 1)
+
+
+    def test_naming_task_sanitizes_port_and_ipv6(self):
+        for url in ("https://example.com:8443", "https://[2001:db8::1]"):
+            name = helpers.naming_task(url)
+            self.assertNotIn(":", name)
+            self.assertNotIn("[", name)
+            self.assertNotIn("]", name)
+
+    def test_aggregate_skip_empty_nodes_exits(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = os.path.join(td, "data")
+            os.makedirs(data)
+            args = argparse.Namespace(
+                invisible=True, key="", gist="", overwrite=False, pages=1, easygoing=False,
+                num=1, refresh=False, skip_captcha=False, custom_sites="", skip_discover=True,
+                discover_only=False, skip_existing_subs=True, shard_index=0, shard_count=1,
+                retry=1, skip=True, threads=1, url="https://www.google.com/generate_204",
+                delay=5000, targets=["clash"], all=True, ignore_default_filters=False,
+                dump_raw=True, no_push=True, life=0, flow=0,
+            )
+            dummy = mock.Mock()
+            dummy.nodes.subscribe_list.return_value = ["https://old.example.com/sub"]
+            proxies = [{"name": "n1", "type": "ss", "server": "1.1.1.1", "port": 443}]
+            with mock.patch.object(collect, "DATA_BASE", data), \
+                 mock.patch.object(collect, "PATH", td), \
+                 mock.patch.object(collect.executable, "which_bin", return_value=("clash", "subconverter")), \
+                 mock.patch.object(collect, "assign", return_value=[dummy]), \
+                 mock.patch.object(collect.pipeline, "execute_tasks", return_value=[(1, proxies)]), \
+                 mock.patch.object(collect.clash, "filter_proxies", return_value={"proxies": []}):
+                with self.assertRaises(SystemExit) as ctx:
+                    collect.aggregate(args)
+                self.assertEqual(ctx.exception.code, 0)
 
 
 class AirportFixesTest(unittest.TestCase):
@@ -325,6 +405,8 @@ class AirportFixesTest(unittest.TestCase):
             self.assertFalse(ap._plan_fetch_ok("c=1", "", 1))
         ap.coupon = ""
         self.assertFalse(ap._plan_fetch_ok("", "", 1))
+        with mock.patch.object(utils, "http_get", return_value='{"data": []}'):
+            self.assertFalse(ap._plan_fetch_ok("c=1", "", 1))
 
     def test_hy2_protocol(self):
         self.assertTrue(airport.AirPort.check_protocol("hy2://pass@host:443?sni=a.com#n"))
@@ -398,9 +480,129 @@ class AirportFixesTest(unittest.TestCase):
         with mock.patch.object(utils, "http_get", return_value='{"data":{"email_whitelist_suffix":" gmail.com "}}'):
             rr = airport.AirPort.get_register_require("https://example.com")
         self.assertEqual(rr.whitelist, ["gmail.com"])
+        with mock.patch.object(
+            utils,
+            "http_get",
+            return_value='{"data":{"email_whitelist_suffix":[".Gmail.com"," Example.com ",".gmail.com"]}}',
+        ):
+            rr = airport.AirPort.get_register_require("https://example.com")
+        self.assertEqual(rr.whitelist, ["gmail.com", "example.com"])
         with mock.patch.object(utils, "http_get", return_value='{"data":{"email_whitelist_suffix":{"a":"b"}}}'):
             rr = airport.AirPort.get_register_require("https://example.com")
         self.assertEqual(rr.whitelist, [])
+
+
+    def test_register_require_bool_flags(self):
+        with mock.patch.object(
+            utils,
+            "http_get",
+            return_value='{"data":{"is_email_verify":"0","is_invite_force":"0","is_recaptcha":"0"}}',
+        ):
+            rr = airport.AirPort.get_register_require("https://example.com")
+        self.assertFalse(rr.verify or rr.invite or rr.recaptcha)
+        with mock.patch.object(
+            utils,
+            "http_get",
+            return_value='{"data":{"is_email_verify":"1","is_invite_force":"true","is_recaptcha":"yes"}}',
+        ):
+            rr2 = airport.AirPort.get_register_require("https://example.com")
+        self.assertTrue(rr2.verify and rr2.invite and rr2.recaptcha)
+
+    def test_register_token_only_success(self):
+        ap = airport.AirPort(name="t", site="https://example.com")
+        resp = FakeResponse(b'{"data":{"token":"tok123"}}')
+        with mock.patch.object(utils, "safe_urlopen", return_value=resp), \
+             mock.patch.object(airport.AirPort, "order_plan", return_value=True), \
+             mock.patch.object(airport.renewal, "get_subscribe_info", return_value=None), \
+             mock.patch.object(airport, "_record_extra_subscribe", return_value=None):
+            ck, auth = ap.register("a@b.com", "pw", retry=1)
+        self.assertEqual(auth, "tok123")
+        self.assertIn("token=tok123", ap._last_register_sub)
+
+    def test_decode_artifact_sanitized_and_generate_ini_cleaned(self):
+        with tempfile.TemporaryDirectory() as td:
+            os.makedirs(os.path.join(td, "subconverter"))
+            captured = {}
+
+            def fake_gen(filepath, name, source, dest, *args):
+                captured.update({"name": name, "source": source, "dest": dest})
+                with open(filepath, "w", encoding="utf8") as f:
+                    f.write("[section]\n")
+                return True
+
+            def fake_convert(binname, artifact):
+                with open(os.path.join(td, "subconverter", f"{artifact}.yaml"), "w", encoding="utf8") as f:
+                    f.write("proxies:\n  - name: n\n    type: ss\n    server: 1.1.1.1\n    port: 443\n")
+                return True
+
+            with mock.patch.object(airport, "PATH", td), \
+                 mock.patch.object(airport.time, "sleep", return_value=None), \
+                 mock.patch.object(airport.subconverter, "generate_conf", side_effect=fake_gen), \
+                 mock.patch.object(airport.subconverter, "convert", side_effect=fake_convert):
+                out = airport.AirPort.decode(
+                    "vless://uuid@example.com:443#n",
+                    program="x",
+                    artifact="examplecom:8443-abc",
+                    use_subconverter=True,
+                    do_verify=False,
+                )
+            self.assertTrue(out)
+            self.assertEqual(captured["name"], "examplecom-8443-abc")
+            self.assertNotIn(":", captured["source"])
+            self.assertNotIn(":", captured["dest"])
+            self.assertFalse(os.path.exists(os.path.join(td, "subconverter", "generate.ini")))
+
+    def test_parse_unique_artifacts(self):
+        ap = airport.AirPort(
+            name="t",
+            site="https://example.com",
+            nodes=models.NodeInput(subscribe=["https://a.example.com/sub", "https://b.example.com/sub"]),
+        )
+        artifacts = []
+
+        def fake_decode(text, artifact="", **kwargs):
+            artifacts.append(artifact)
+            return []
+
+        with mock.patch.object(ap, "_fetch_text", return_value="vless://uuid@example.com:443#n"), \
+             mock.patch.object(airport.AirPort, "decode", side_effect=fake_decode):
+            ap.parse("", "", 1, 1, "x")
+        self.assertEqual(len(artifacts), 2)
+        self.assertNotEqual(artifacts[0], artifacts[1])
+
+    def test_fetch_text_bounded_decompress(self):
+        ap = airport.AirPort(name="t", site="https://example.com")
+        resp = FakeResponse(b"x" * 100, headers=[("Content-Encoding", "gzip")])
+        with mock.patch.object(utils, "safe_urlopen", return_value=resp), \
+             mock.patch.object(
+                 helpers, "decompress_limited", return_value=(b"vless://uuid@example.com:443#n", "ok")
+             ) as dec:
+            text = ap._fetch_text("https://example.com/sub", 1)
+        self.assertEqual(text, "vless://uuid@example.com:443#n")
+        self.assertTrue(dec.called)
+
+    def test_get_subscribe_temp_email_continues_after_send_failure(self):
+        ap = airport.AirPort(name="t", site="https://example.com")
+        rr = airport.RegisterRequire(verify=True, invite=False, recaptcha=False, whitelist=[], api_prefix="/api/v1/")
+        m1 = mock.Mock()
+        m1.api_address = "m1"
+        m1.get_account.return_value = mailtm.Account(address="a@m1.com")
+        m1.monitor_account.return_value = mailtm.Message(text="code 123456", id="1")
+        m1.extract_mask.return_value = "123456"
+        m1.delete_account.return_value = True
+        m2 = mock.Mock()
+        m2.api_address = "m2"
+        m2.get_account.return_value = mailtm.Account(address="a@m2.com")
+        m2.monitor_account.return_value = mailtm.Message(text="code 123456", id="2")
+        m2.extract_mask.return_value = "123456"
+        m2.delete_account.return_value = True
+        with mock.patch.object(mailtm, "create_candidates", return_value=[m1, m2]), \
+             mock.patch.object(airport.AirPort, "sen_email_verify", side_effect=[False, True]), \
+             mock.patch.object(airport.AirPort, "register", return_value=("ck", "auth")):
+            ck, auth = ap.get_subscribe(retry=1, rr=rr)
+        self.assertEqual((ck, auth), ("ck", "auth"))
+        self.assertEqual(m1.get_account.call_count, 1)
+        self.assertEqual(m2.get_account.call_count, 1)
 
 
 class DiscoveryFixesTest(unittest.TestCase):
@@ -416,6 +618,9 @@ class DiscoveryFixesTest(unittest.TestCase):
         self.assertEqual(urls[0], "https://t.me/s/chan")
         self.assertEqual(len(urls), 3)
         self.assertIn("?before=100", urls[1])
+        with mock.patch.object(discovery, "count_telegram_pages", return_value=100000):
+            capped = discovery.TelegramSource(channel="chan", page_num=sys.maxsize)._page_urls()
+        self.assertLessEqual(len(capped), 51)
 
     def test_domain_validator_keeps_domain_on_fetch_failure(self):
         with mock.patch.object(utils, "http_get", return_value=""):
@@ -433,6 +638,54 @@ class DiscoveryFixesTest(unittest.TestCase):
             self.assertTrue(discovery.probe_direct_sub_url("https://example.com/sub"))
         with mock.patch.object(helpers, "_check_url_safety", return_value=(False, "unsafe")):
             self.assertFalse(discovery.probe_direct_sub_url("https://example.com/sub"))
+
+
+    def test_probe_direct_sub_url_rejects_bad_gzip(self):
+        bad = FakeResponse(b"not-a-gzip-stream", headers=[("Content-Encoding", "gzip")])
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", return_value=bad):
+            self.assertFalse(discovery.probe_direct_sub_url("https://example.com/sub"))
+        html = FakeResponse(gzip.compress(b"<html>not a subscription</html>"), headers=[("Content-Encoding", "gzip")])
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", return_value=html):
+            self.assertFalse(discovery.probe_direct_sub_url("https://example.com/sub"))
+        good = FakeResponse(
+            gzip.compress(b"vless://uuid@example.com:443#n\n"),
+            headers=[("Content-Encoding", "gzip")],
+        )
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", return_value=good):
+            self.assertTrue(discovery.probe_direct_sub_url("https://example.com/sub"))
+
+    def test_follow_redirect_ssrf_no_retry(self):
+        with mock.patch.object(
+            utils, "safe_urlopen", side_effect=urllib.error.URLError("SSRF blocked unsafe URL: x")
+        ) as m, mock.patch.object(discovery.time, "sleep") as sleeper:
+            self.assertEqual(discovery.follow_redirect("https://example.com", retry=3), "")
+        self.assertEqual(m.call_count, 1)
+        sleeper.assert_not_called()
+        resp = mock.MagicMock()
+        resp.__enter__.return_value = resp
+        resp.geturl.return_value = "https://final.example.com"
+        with mock.patch.object(utils, "safe_urlopen", return_value=resp):
+            self.assertEqual(discovery.follow_redirect("https://example.com", retry=1), "https://final.example.com")
+        self.assertTrue(resp.__exit__.called)
+
+    def test_fetch_path_bounded_decompress(self):
+        resp = FakeResponse(gzip.compress(b"a" * (3 * 1024 * 1024)), headers=[("Content-Encoding", "gzip")])
+        resp.url = "https://example.com/env.js"
+        with mock.patch.object(utils, "safe_urlopen", return_value=resp):
+            blocked, content = discovery.BackendResolver()._fetch_path("https://example.com", "/env.js", 1)
+        self.assertFalse(blocked)
+        self.assertEqual(len(content), 2 * 1024 * 1024)
+
+    def test_domain_validator_gmail_alias_whitelist(self):
+        rr = airport.RegisterRequire(
+            verify=True, invite=False, recaptcha=False, whitelist=[".Gmail.com"], api_prefix="/api/v1/"
+        )
+        with mock.patch.object(airport.AirPort, "get_register_require", return_value=rr):
+            accepted, _ = discovery.DomainValidator().validate("https://example.com", allow_gmail_alias=True)
+        self.assertTrue(accepted)
 
 
 class MailtmFixesTest(unittest.TestCase):
@@ -518,21 +771,28 @@ class MailtmFixesTest(unittest.TestCase):
 
     def test_monitor_account_initial_fetch_retry(self):
         class FakeMail(mailtm.TemporaryMail):
-            def __init__(self, seq):
+            def __init__(self, seq, ok_seq=None):
                 self.seq = seq
+                self.ok_seq = ok_seq
                 self.i = 0
 
             def get_messages(self, account):
                 idx = min(self.i, len(self.seq) - 1)
                 self.i += 1
+                if self.ok_seq is not None:
+                    self._last_fetch_ok = self.ok_seq[min(idx, len(self.ok_seq) - 1)]
                 return self.seq[idx]
 
         old = mailtm.Message(text="welcome", id="1")
         new = mailtm.Message(text="code 123456", id="2")
         acc = mailtm.Account(address="a@b.com")
         with mock.patch.object(mailtm.time, "sleep", return_value=None):
-            got = FakeMail([[], [old], [old, new]]).monitor_account(acc, timeout=1, sleep=1)
+            got = FakeMail([[], [old], [old, new]], [False, True, True]).monitor_account(acc, timeout=1, sleep=1)
         self.assertIs(got, new)
+        with mock.patch.object(mailtm.time, "sleep", return_value=None):
+            self.assertIsNone(FakeMail([[], [], [old]], [False, False, True]).monitor_account(acc, timeout=1, sleep=1))
+        with mock.patch.object(mailtm.time, "sleep", return_value=None):
+            self.assertIs(FakeMail([[], [new]], [True, True]).monitor_account(acc, timeout=1, sleep=1), new)
 
     def test_rootsh_cookie_and_bool(self):
         rs = mailtm.RootSh()
@@ -559,6 +819,11 @@ class CrawlHelpersFixesTest(unittest.TestCase):
         self.assertEqual(helpers.is_expired("upload=0; download=0; total=107374182400; expire=0"), (True, False))
         self.assertEqual(helpers.is_expired("expire=9999999999"), (True, False))
         self.assertEqual(helpers.is_expired("upload=0; download=0; total=107374182400; expire=1"), (False, True))
+        self.assertEqual(helpers.is_expired("upload=100; download=0; total=100; expire=9999999999"), (False, True))
+        self.assertEqual(
+            helpers.is_expired("upload=0; download=0; total=107374182400; expire=9999999999", spare_time=99999999),
+            (False, True),
+        )
 
     def test_looks_like_subscription_utf8_and_base64(self):
         data = b"a" * 8191 + "中文节点".encode("utf-8")
@@ -570,6 +835,16 @@ class CrawlHelpersFixesTest(unittest.TestCase):
         err = base64.b64encode(b"Subscription expired please contact support").decode()
         self.assertNotEqual(helpers._looks_like_subscription(err.encode()), "yes")
         self.assertNotEqual(helpers._looks_like_subscription(b"a" * 40), "yes")
+        for payload in (
+            b"\xef\xbb\xbfvless://u@a.com:443?security=tls#n\n",
+            b"https://user:pass@1.2.3.4:8080\n",
+            b"ssh://user:pass@1.2.3.4:22\n",
+            b'[{"server":"1.2.3.4","server_port":443,"protocol":"vmess"}]',
+        ):
+            encoded = base64.b64encode(payload).decode()
+            self.assertEqual(helpers._looks_like_subscription(encoded.encode()), "yes", payload)
+        self.assertEqual(helpers._looks_like_subscription(b"proxy-providers:\n  p: {}\n"), "yes")
+        self.assertEqual(helpers._looks_like_subscription(b"# comment\nhttps://u:p@1.2.3.4:8080\n"), "yes")
 
     def test_check_status_transient_gzip_retry_and_dns(self):
         body = b"vless://uuid@example.com:443?security=tls#n\n"
@@ -646,6 +921,61 @@ class CrawlHelpersFixesTest(unittest.TestCase):
             self.assertFalse(helpers.is_reachable("https://example.com", retry=1))
 
 
+    def test_gzip_url_and_content_type(self):
+        body = b"vless://uuid@example.com:443?security=tls#n\n"
+        gz = gzip.compress(body)
+        resp = FakeResponse(gz, headers=[("Content-Type", "application/gzip")])
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", return_value=resp):
+            self.assertEqual(helpers.check_status("https://example.com/sub.txt.gz", retry=1), (True, False))
+        self.assertFalse(
+            helpers._should_reject_response(
+                FakeResponse(headers=[("Content-Type", "application/gzip")]),
+                url="https://example.com/sub.txt.gz",
+            )
+        )
+        self.assertTrue(
+            helpers._should_reject_response(
+                FakeResponse(headers=[("Content-Type", "application/gzip")]),
+                url="https://example.com/sub",
+            )
+        )
+
+    def test_http_error_closed(self):
+        err = urllib.error.HTTPError("https://example.com/sub", 404, "Not Found", {}, io.BytesIO(b"missing"))
+        err.close = mock.Mock()
+        with mock.patch.object(helpers, "_check_url_safety", return_value=(True, "ok")), \
+             mock.patch.object(utils, "safe_urlopen", side_effect=err):
+            self.assertEqual(helpers.check_status("https://example.com/sub", retry=1), (False, True))
+        self.assertTrue(err.close.called)
+
+    def test_read_subscription_gzip_edges(self):
+        body = b"vless://uuid@example.com:443#n\n"
+        gz = gzip.compress(body)
+        raw = helpers._read_subscription_body(ChunkedResponse([gz[:1], gz[1:]]), content_encoding="")
+        self.assertEqual(raw, body)
+        multi = gzip.compress(b"# comment\n") + gzip.compress(body)
+        raw2 = helpers._read_subscription_body(FakeResponse(multi), content_encoding="gzip")
+        self.assertIn(b"vless://", raw2)
+        raw3 = helpers._read_subscription_body(FakeResponse(body), content_encoding="gzip")
+        self.assertEqual(raw3, body)
+
+    def test_decompress_limited(self):
+        data = gzip.compress(b"a" * 100000)
+        out, status = helpers.decompress_limited(data, "gzip", 1000)
+        self.assertEqual(len(out), 1000)
+        self.assertEqual(status, "truncated")
+        self.assertEqual(helpers.read_response_limited(FakeResponse(b"x" * 5000), 1000), b"x" * 1000)
+        _, invalid = helpers.decompress_limited(b"not-gzip", "gzip", 1000)
+        self.assertEqual(invalid, "invalid")
+
+
+    def test_mailtm_get_account_rejects_list_response(self):
+        mt = mailtm.MailTM()
+        with mock.patch.object(mt, "generate_address", return_value="a@b.com"),              mock.patch.object(mt, "_make_account_request", return_value=["id", "address"]):
+            self.assertIsNone(mt.get_account(retry=1))
+
+
 class ExtractFixesTest(unittest.TestCase):
     def test_protocol_regex_ipv6_and_special(self):
         ipv6 = "vless://uuid@[2001:db8::1]:443?security=tls#n"
@@ -675,6 +1005,21 @@ class ExtractFixesTest(unittest.TestCase):
         res4 = extract.extract_subscribes("https://x.example.com/sub?target=clash&amp;flag=1")
         self.assertTrue(res4.items)
         self.assertIn("&flag=1", res4.items[0].url)
+
+
+    def test_include_extra_extraction_and_gzip_url(self):
+        res = extract.extract_subscribes(
+            "https://x.example.com/custom/abcdef",
+            include=r"https://x\.example\.com/custom/[a-z]+",
+        )
+        self.assertEqual(len(res.items), 1)
+        self.assertEqual(res.items[0].url, "https://x.example.com/custom/abcdef")
+        res2 = extract.extract_subscribes(
+            "https://example.com/sub.txt.gz",
+            include=r"https://example\.com/sub\.txt\.gz",
+        )
+        self.assertEqual(len(res2.items), 1)
+        self.assertEqual(res2.items[0].url, "https://example.com/sub.txt.gz")
 
 
 class ConfigCrawlFixesTest(unittest.TestCase):
@@ -785,6 +1130,58 @@ class ConfigCrawlFixesTest(unittest.TestCase):
         with mock.patch.object(base.logger, "warning") as w:
             base.register_channel(page.PageChannel())
             self.assertTrue(w.called)
+
+
+    def test_config_null_handling(self):
+        self.assertEqual(models.RenewConfig.parse(parse.Node({"accounts": None})).accounts, [])
+        self.assertEqual(models.TelegramConfig.parse(parse.Node({"channels": None})).channels, {})
+        self.assertEqual(models.TwitterConfig.parse(parse.Node({"users": None})).users, {})
+        self.assertEqual(models.StorageConfig.parse(parse.Node({"items": None})).items, {})
+        cfg = models.ProcessConfig.parse({"groups": None, "sites": None})
+        self.assertEqual(cfg.groups, {})
+        self.assertEqual(cfg.sites, [])
+        with self.assertRaises(parse.ParseError) as ctx:
+            models.GroupConfig.parse("g", parse.Node({"targets": None}))
+        self.assertIn("at least one conversion target", str(ctx.exception))
+
+    def test_task_params_null_merge(self):
+        override = models.TaskParams.parse(parse.Node({"include": None, "exclude": None, "push_to": None}))
+        self.assertIsNone(override.include)
+        self.assertIsNone(override.exclude)
+        self.assertIsNone(override.push_to)
+        base = models.TaskParams(include="abc", exclude="def", push_to=["x"])
+        merged = base.merge(override)
+        self.assertEqual(merged.include, "abc")
+        self.assertEqual(merged.exclude, "def")
+        self.assertEqual(merged.push_to, ["x"])
+
+    def test_page_job_limits(self):
+        with self.assertRaises(parse.ParseError):
+            models.PageJob.parse(
+                parse.Node({"url": "https://e.com/{}", "paged": True, "placeholder": "{}", "start": 0, "end": 1000})
+            )
+        job = models.PageJob.parse(
+            parse.Node({"url": "https://e.com/{}", "paged": True, "placeholder": "{}", "start": 0, "end": 999})
+        )
+        self.assertEqual(len(job.expand_urls()), 1000)
+        with self.assertRaises(parse.ParseError):
+            models.PageJob.parse(parse.Node({"url": [f"https://e.com/{i}" for i in range(1001)]}))
+        job2 = models.PageJob(url=[f"https://e.com/{i}" for i in range(1001)])
+        self.assertEqual(len(job2.expand_urls()), 1000)
+
+    def test_config_duplicate_trimmed_keys(self):
+        with self.assertRaises(parse.ParseError):
+            models.ProcessConfig.parse(
+                {"groups": {"a": {"targets": {"clash": "x"}}, " a": {"targets": {"clash": "y"}}}}
+            )
+        with self.assertRaises(parse.ParseError):
+            models.TelegramConfig.parse(parse.Node({"channels": {"a": {}, " a": {}}}))
+        with self.assertRaises(parse.ParseError):
+            models.TwitterConfig.parse(parse.Node({"users": {"a": {}, " a": {}}}))
+        with self.assertRaises(parse.ParseError):
+            models.StorageConfig.parse(parse.Node({"items": {"a": {}, " a": {}}}))
+        with self.assertRaises(parse.ParseError):
+            models.ScriptJob.parse(parse.Node({"plugin": "p", "persist": {"a": "1", " a": "2"}}))
 
 
 if __name__ == "__main__":

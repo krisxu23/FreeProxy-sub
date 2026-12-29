@@ -90,6 +90,132 @@ _VALIDATE_CHUNK_SIZE = 8 * 1024
 _VALIDATE_SNIFF_DEADLINE = 8
 _VALIDATE_DEADLINE = 12
 _VALIDATE_CONNECT_TIMEOUT = 10
+_MAX_DECOMPRESSED_BYTES = 16 * 1024 * 1024
+
+
+def _is_gzip_url(url: str) -> bool:
+    if not url:
+        return False
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except Exception:
+        return False
+    path = (parsed.path or "").lower()
+    if not path.endswith(".gz") or "/__down" in path:
+        return False
+    host = (parsed.hostname or "").lower()
+    return not any(
+        token in host
+        for token in ("speedtest", "librespeed", "fast.com", "cachefly.net", "thinkbroadband.com", "speed.cloudflare.com")
+    )
+
+
+def read_response_limited(response, limit: int) -> bytes:
+    chunks = []
+    total = 0
+    while total < limit:
+        chunk = response.read(min(65536, limit - total))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        total += len(chunk)
+    return b"".join(chunks)
+
+
+def _decompress_stream(data: bytes, wbits: int, limit: int) -> tuple[bytes, str]:
+    out = bytearray()
+    decompressor = zlib.decompressobj(wbits)
+    try:
+        piece = decompressor.decompress(data, limit)
+    except Exception:
+        return b"", "invalid"
+    out.extend(piece)
+    if len(out) >= limit:
+        return bytes(out), "truncated"
+    tail = decompressor.unconsumed_tail
+    while tail and len(out) < limit:
+        try:
+            piece = decompressor.decompress(tail, limit - len(out))
+        except Exception:
+            return bytes(out), "truncated"
+        if not piece:
+            break
+        out.extend(piece)
+        tail = decompressor.unconsumed_tail
+    if len(out) >= limit:
+        return bytes(out), "truncated"
+    if not decompressor.eof:
+        return bytes(out), "truncated"
+    return bytes(out), "ok"
+
+
+def _gunzip_bounded(data: bytes, limit: int) -> tuple[bytes, str]:
+    out = bytearray()
+    remaining = data
+    while remaining:
+        decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        try:
+            piece = decompressor.decompress(remaining, limit - len(out))
+        except Exception:
+            return (bytes(out), "truncated") if out else (b"", "invalid")
+        out.extend(piece)
+        if len(out) >= limit:
+            return bytes(out), "truncated"
+        tail = decompressor.unconsumed_tail
+        while tail and len(out) < limit:
+            try:
+                piece = decompressor.decompress(tail, limit - len(out))
+            except Exception:
+                return bytes(out), "truncated"
+            if not piece:
+                break
+            out.extend(piece)
+            tail = decompressor.unconsumed_tail
+        if len(out) >= limit:
+            return bytes(out), "truncated"
+        if not decompressor.eof:
+            return bytes(out), "truncated"
+        remaining = decompressor.unused_data
+        if not remaining:
+            break
+    return bytes(out), "ok"
+
+
+def decompress_limited(
+    data: bytes,
+    content_encoding: str = "",
+    limit: int = _MAX_DECOMPRESSED_BYTES,
+) -> tuple[bytes, str]:
+    if not data:
+        return b"", "ok"
+    encoding = (content_encoding or "").lower()
+    if "gzip" in encoding or data[:2] == b"\x1f\x8b":
+        return _gunzip_bounded(data, limit)
+    if "deflate" in encoding:
+        out, status = _decompress_stream(data, zlib.MAX_WBITS, limit)
+        if status == "invalid":
+            out, status = _decompress_stream(data, -zlib.MAX_WBITS, limit)
+        return out, status
+    if "br" in encoding:
+        try:
+            import brotli  # type: ignore
+
+            out = brotli.decompress(data)
+        except ImportError:
+            try:
+                import brotlicffi  # type: ignore
+
+                out = brotlicffi.decompress(data)
+            except ImportError:
+                return data, "plain"
+            except Exception:
+                return b"", "invalid"
+        except Exception:
+            return b"", "invalid"
+        if len(out) > limit:
+            return out[:limit], "truncated"
+        return out, "ok"
+    return data, "ok"
 
 
 def merge_results(results: list[ChannelResult | None]) -> ChannelResult:
@@ -315,7 +441,7 @@ def check_status(
     if not url or retry <= 0:
         return False, connectable
 
-    if utils.is_suspicious_url(url):
+    if utils.is_suspicious_url(url) and not _is_gzip_url(url):
         logger.debug(f"[Validate] skip suspicious url: {utils.mask(url)}")
         return False, True
 
@@ -340,7 +466,7 @@ def check_status(
     deadline = time.monotonic() + _VALIDATE_DEADLINE
     remaining = deadline - time.monotonic()
     if remaining <= 0:
-        return False, connectable
+        return False, True
 
     response = None
     try:
@@ -349,9 +475,9 @@ def check_status(
         timeout = max(1.0, min(_VALIDATE_CONNECT_TIMEOUT, remaining))
         response = utils.safe_urlopen(request, timeout=timeout, context=utils.CTX)
         if response.getcode() != 200:
-            return False, connectable
+            return False, True
 
-        if _should_reject_response(response):
+        if _should_reject_response(response, url=url):
             logger.debug(f"[Validate] reject by header: {utils.mask(url)}")
             return False, True
 
@@ -364,7 +490,7 @@ def check_status(
         content = raw.decode("utf-8", errors="ignore")
 
         if len(content) < 32:
-            return False, False
+            return False, True
 
         if _looks_like_subscription(raw) == "yes":
             return is_expired(header=subscription, remain=remain, spare_time=spare_time, tolerance=tolerance)
@@ -378,20 +504,26 @@ def check_status(
             message = str(e.read(4096), encoding="utf8")
         except Exception:
             message = ""
+        finally:
+            try:
+                e.close()
+            except Exception:
+                pass
 
-        expired = e.code == 404 or "token is error" in message.lower()
-        if not expired and e.code in (403, 408, 429, 500, 502, 503, 504) and retry > 1:
-            time.sleep(0.3)
-            return check_status(
-                url=url,
-                retry=retry - 1,
-                remain=remain,
-                spare_time=spare_time,
-                tolerance=tolerance,
-                connectable=connectable,
-            )
+        if e.code in (403, 408, 429, 500, 502, 503, 504):
+            if retry > 1:
+                time.sleep(0.3)
+                return check_status(
+                    url=url,
+                    retry=retry - 1,
+                    remain=remain,
+                    spare_time=spare_time,
+                    tolerance=tolerance,
+                    connectable=connectable,
+                )
+            return False, False
 
-        return False, expired
+        return False, True
     except (socket.timeout, TimeoutError, ssl.SSLError, ConnectionError, OSError):
         return check_status(
             url=url,
@@ -403,7 +535,7 @@ def check_status(
         )
     except Exception as e:
         logger.debug(f"[Validate] unexpected error for {utils.mask(url)}: {e}")
-        return False, connectable
+        return False, True
     finally:
         if response is not None:
             try:
@@ -466,20 +598,22 @@ def is_expired(header: str, remain: float = 0, spare_time: float = 0, tolerance:
         has_expiry = expire is not None and expire > 0
         time_ok = (not has_expiry) or (expire - time.time() > spare_time * 3600)
         flag = traffic_ok and time_ok
-        expired = False if flag else (has_expiry and (expire + tolerance * 3600) <= time.time())
-        return flag, expired
+        return flag, not flag
     except Exception:
         return True, False
 
 
-def _should_reject_response(response: HTTPResponse | None) -> bool:
+def _should_reject_response(response: HTTPResponse | None, url: str = "") -> bool:
     """响应头检查 - 明显不是订阅"""
     if response is None:
         return False
+    gzip_url = _is_gzip_url(url)
     ctype = (response.getheader("Content-Type") or "").split(";")[0].strip().lower()
     if ctype:
         for prefix in _REJECT_CONTENT_TYPE_PREFIXES:
             if ctype.startswith(prefix):
+                if gzip_url and ctype in ("application/gzip", "application/x-gzip"):
+                    continue
                 return True
 
     disposition = response.getheader("Content-Disposition") or ""
@@ -487,7 +621,7 @@ def _should_reject_response(response: HTTPResponse | None) -> bool:
         m = re.search(r"filename\*?=(?:UTF-8''|\"|')?([^\";]+)", disposition, re.I)
         if m:
             name = urllib.parse.unquote(m.group(1).strip().strip("\"'")).lower()
-            if name.endswith(_REJECT_DISPOSITION_EXT):
+            if name.endswith(_REJECT_DISPOSITION_EXT) and not (gzip_url and name.endswith(".gz")):
                 return True
 
     return False
@@ -503,6 +637,8 @@ def _read_subscription_body(
         return None
     start = time.monotonic()
     buf = bytearray()
+    raw_buf = bytearray()
+    pending = b""
     limit = _VALIDATE_UNIDENTIFIED_BYTES
     verdict = "maybe"
     encoding = (content_encoding or "").lower()
@@ -512,51 +648,80 @@ def _read_subscription_body(
     elif "deflate" in encoding:
         decompressor = zlib.decompressobj()
 
+    def close_response() -> None:
+        try:
+            response.close()
+        except Exception:
+            pass
+
     while len(buf) < limit:
         now = time.monotonic()
         if deadline is not None and now >= deadline:
-            try:
-                response.close()
-            except Exception:
-                pass
+            close_response()
             return b""
         if verdict != "yes" and (now - start) > _VALIDATE_SNIFF_DEADLINE:
-            try:
-                response.close()
-            except Exception:
-                pass
+            close_response()
             return b""
 
         to_read = min(_VALIDATE_CHUNK_SIZE, limit - len(buf))
         try:
             chunk = response.read(to_read)
         except (socket.timeout, TimeoutError, OSError):
-            try:
-                response.close()
-            except Exception:
-                pass
+            close_response()
             return b""
 
         if not chunk:
+            if pending:
+                buf.extend(pending[: limit - len(buf)])
+                pending = b""
             break
 
-        if decompressor is None and len(buf) == 0 and chunk[:2] == b"\x1f\x8b":
-            decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        if len(raw_buf) < limit:
+            raw_buf.extend(chunk[: limit - len(raw_buf)])
+        if decompressor is None and len(buf) == 0:
+            if pending:
+                chunk = pending + chunk
+                pending = b""
+            if len(chunk) == 1 and chunk == b"\x1f":
+                pending = chunk
+                continue
+            if chunk[:2] == b"\x1f\x8b":
+                decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+
         if decompressor is not None:
             try:
                 remaining = max(0, limit - len(buf))
-                chunk = decompressor.decompress(chunk, remaining)
-                while decompressor.unconsumed_tail and len(chunk) < remaining:
-                    more = decompressor.decompress(decompressor.unconsumed_tail, remaining - len(chunk))
-                    if not more:
-                        break
-                    chunk += more
+                out = bytearray()
+                data = chunk
+                while data and len(out) < remaining:
+                    piece = decompressor.decompress(data, remaining - len(out))
+                    out.extend(piece)
+                    if decompressor.unconsumed_tail:
+                        tail = decompressor.unconsumed_tail
+                        if len(tail) == len(data) and not piece:
+                            break
+                        data = tail
+                        continue
+                    if decompressor.eof:
+                        unused = decompressor.unused_data
+                        if unused:
+                            decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+                            data = unused
+                            continue
+                    break
+                chunk = bytes(out)
             except Exception:
-                try:
-                    response.close()
-                except Exception:
-                    pass
-                return None
+                decompressor = None
+                buf = bytearray(raw_buf[:limit])
+                if verdict != "yes":
+                    verdict = _looks_like_subscription(bytes(buf))
+                    if verdict == "no":
+                        close_response()
+                        return None
+                    if verdict == "yes":
+                        close_response()
+                        return bytes(buf)
+                continue
             if not chunk:
                 continue
 
@@ -565,16 +730,10 @@ def _read_subscription_body(
         if verdict != "yes":
             verdict = _looks_like_subscription(bytes(buf))
             if verdict == "no":
-                try:
-                    response.close()
-                except Exception:
-                    pass
+                close_response()
                 return None
             if verdict == "yes":
-                try:
-                    response.close()
-                except Exception:
-                    pass
+                close_response()
                 return bytes(buf)
 
     if verdict != "yes" and len(buf) >= _VALIDATE_UNIDENTIFIED_BYTES:
@@ -583,14 +742,10 @@ def _read_subscription_body(
         except Exception:
             extra = b""
         if extra:
-            try:
-                response.close()
-            except Exception:
-                pass
+            close_response()
             return None
 
     return bytes(buf)
-
 
 def _looks_like_subscription(data: bytes) -> str:
     """内容嗅探 - 返回 'yes' / 'no' / 'maybe'"""
@@ -613,7 +768,7 @@ def _looks_like_subscription(data: bytes) -> str:
 
     # Clash YAML
     if re.search(
-        r"^(proxies|proxy-groups|port|mixed-port|socks-port|redir-port|tproxy-port|allow-lan|mode|dns|rules)\s*:",
+        r"^(proxies|proxy-groups|proxy-providers|port|mixed-port|socks-port|redir-port|tproxy-port|allow-lan|mode|dns|rules)\s*:",
         sample_text,
         re.M | re.I,
     ):
@@ -625,15 +780,20 @@ def _looks_like_subscription(data: bytes) -> str:
     if "MANAGED-CONFIG" in sample_text[:500].upper() or sample_text.lstrip().startswith("#!"):
         return "yes"
 
-    # sing-box JSON
+    # sing-box JSON / JSON array
     stripped = sample_text.lstrip()
     if stripped.startswith("{") or stripped.startswith("["):
-        if re.search(r'"(outbounds|inbounds|proxies|server|protocol|dns)"', sample_text):
+        if re.search(r'"(outbounds|inbounds|proxies|proxy-providers|server|protocol|dns)"', sample_text):
             return "yes"
+        if stripped.startswith("["):
+            return "maybe"
         return "maybe"
 
     # 协议链接，机场订阅常见
-    if re.search(r"(?im)^(vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5)://", sample_text):
+    if re.search(
+        r"(?im)^(vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5|https?|ssh)://",
+        sample_text,
+    ):
         return "yes"
 
     # base64，允许换行与 URL-safe 字母表，解码后必须是订阅内容
@@ -642,20 +802,26 @@ def _looks_like_subscription(data: bytes) -> str:
         normalized = compact.replace("-", "+").replace("_", "/")
         normalized += "=" * (-len(normalized) % 4)
         try:
-            decoded = base64.b64decode(normalized, validate=False).decode("utf-8", errors="ignore").lstrip()
+            decoded = base64.b64decode(normalized, validate=False).decode("utf-8", errors="ignore").lstrip("\ufeff \t\r\n")
         except Exception:
             decoded = ""
         if decoded and (
-            re.search(r"(?im)^(vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5)://", decoded)
+            re.search(
+                r"(?im)^(vmess|trojan|ss|ssr|vless|hysteria2?|hy2|tuic|snell|anytls|socks5|https?|ssh)://",
+                decoded,
+            )
             or re.search(
-                r"^(proxies|proxy-groups|port|mixed-port|socks-port|redir-port|tproxy-port|allow-lan|mode|dns|rules)\s*:",
+                r"^(proxies|proxy-groups|port|mixed-port|socks-port|redir-port|tproxy-port|allow-lan|mode|dns|rules|proxy-providers)\s*:",
                 decoded,
                 re.M | re.I,
             )
             or re.search(r"^\[(?:Proxy|Proxy Group|Rule|General|Replica)\]", decoded, re.M | re.I)
             or "MANAGED-CONFIG" in decoded[:500].upper()
             or decoded.startswith("#!")
-            or (decoded.startswith("{") and re.search(r'"(outbounds|inbounds|proxies|server|protocol|dns)"', decoded))
+            or (
+                (decoded.startswith("{") or decoded.startswith("["))
+                and re.search(r'"(outbounds|inbounds|proxies|proxy-providers|server|protocol|dns)"', decoded)
+            )
         ):
             return "yes"
 
@@ -673,5 +839,6 @@ def is_available(url: str, retry: int = 2, remain: float = 0, spare_time: float 
 
 
 def naming_task(url: str) -> str:
-    prefix = utils.extract_domain(url=url).replace(".", "") + SEPARATOR
-    return prefix + "".join(random.sample(string.digits + string.ascii_lowercase, random.randint(3, 5)))
+    domain = utils.extract_domain(url=url).replace(".", "")
+    prefix = re.sub(r"[^A-Za-z0-9-]+", "-", domain).strip("-") or "site"
+    return prefix + SEPARATOR + "".join(random.sample(string.digits + string.ascii_lowercase, random.randint(3, 5)))
