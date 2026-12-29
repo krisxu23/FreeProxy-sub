@@ -15,6 +15,7 @@ import base64
 import csv
 import hashlib
 import io
+import ipaddress
 import json
 import os
 import re
@@ -45,6 +46,29 @@ def safe_token(val: str) -> bool:
     return bool(val) and bool(_TOKEN_RE.fullmatch(str(val)))
 
 
+def _is_public_server(server: str) -> bool:
+    """拒绝私有/回环/链路本地/未指定/多播/保留 IP 字面量与本地域名。"""
+    host = str(server or "").strip().strip("[]").lower().rstrip(".")
+    if not host:
+        return False
+    if host == "localhost" or host.endswith((".local", ".internal")):
+        return False
+    try:
+        ip_obj = ipaddress.ip_address(host)
+    except ValueError:
+        return True
+    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+        ip_obj = ip_obj.ipv4_mapped
+    return bool(ip_obj.is_global) and not (
+        ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_multicast
+        or ip_obj.is_reserved
+        or ip_obj.is_unspecified
+    )
+
+
 def parse_ovpn_safe(b64_text: str) -> dict | None:
     """从 Base64 .ovpn 文本白名单提取连接字段与 PEM 证书块，丢弃其余一切指令。"""
     if not b64_text:
@@ -70,7 +94,7 @@ def parse_ovpn_safe(b64_text: str) -> dict | None:
     if server.startswith("[") and server.endswith("]"):
         server = server[1:-1]
     port = int(remote.group(2))
-    if not (1 <= port <= 65535) or not safe_token(server):
+    if not (1 <= port <= 65535) or not safe_token(server) or not _is_public_server(server):
         return None
 
     proto_m = re.search(r"^\s*proto\s+(\w+)", cfg, re.M)
@@ -119,6 +143,15 @@ def _pick(row: dict, *keys):
     return None
 
 
+def _pick_str(row: dict, *keys) -> str:
+    for k in keys:
+        if k in row:
+            v = row[k]
+            if isinstance(v, str) and v.strip():
+                return v.strip()
+    return ""
+
+
 def _parse_csv_rows(text: str) -> list[dict]:
     lines = []
     for ln in text.splitlines():
@@ -153,17 +186,17 @@ def _parse_mirror_json(data) -> list[dict]:
     for r in items or []:
         if not isinstance(r, dict):
             continue
-        b64 = _as_str(_pick(r, "OpenVPN_ConfigData_Base64", "config_b64"))
-        ip = _as_str(_pick(r, "IP", "ip"))
+        b64 = _pick_str(r, "OpenVPN_ConfigData_Base64", "config_b64")
+        ip = _pick_str(r, "IP", "ip")
         if not b64 or not ip:
             continue
         rows.append({
-            "host": _as_str(_pick(r, "HostName", "host")),
+            "host": _pick_str(r, "HostName", "host"),
             "ip": ip,
             "score": _to_int(_pick(r, "Score", "score"), 0),
             "ping": _to_int(_pick(r, "Ping", "ping"), 9999),
             "speed": _to_int(_pick(r, "Speed", "speed"), 0),
-            "country_short": _as_str(_pick(r, "CountryShort", "country_short")).upper(),
+            "country_short": _pick_str(r, "CountryShort", "country_short").upper(),
             "config_b64": b64,
         })
     return rows
@@ -172,7 +205,7 @@ def _parse_mirror_json(data) -> list[dict]:
 def _to_int(val, default: int) -> int:
     try:
         return int(val)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
@@ -228,7 +261,7 @@ def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 2
 def _safe_int(val, default: int = 0) -> int:
     try:
         return int(val)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
@@ -272,7 +305,7 @@ def update_vpngate_state(state_path: str, alive_keys: list[str], ttl_days: int =
         def _safe_int(val) -> int:
             try:
                 return int(val)
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 return 0
 
         cleaned = {
@@ -298,8 +331,10 @@ def make_vpngate_uri(ovpn: dict, country_hint: str = "") -> str:
     """生成稳定唯一 URI 并注册解析后的安全 OpenVPN outbound。"""
     digest_src = "\x00".join(str(ovpn.get(k) or "") for k in ("server", "port", "proto", "cipher", "auth", "ca", "cert", "key"))
     digest = hashlib.sha1(digest_src.encode("utf-8")).hexdigest()[:12]
+    server = str(ovpn["server"])
+    server_uri = f"[{server}]" if ":" in server and not server.startswith("[") else server
     uri = (
-        f"vpngate://{ovpn['server']}:{ovpn['port']}"
+        f"vpngate://{server_uri}:{ovpn['port']}"
         f"?proto={ovpn['proto']}&cc={urllib.parse.quote(country_hint)}&id={digest}"
     )
     outbound = {

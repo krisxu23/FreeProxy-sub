@@ -195,6 +195,21 @@ def _cap_deadline(deadline_ts, overall_deadline_ts, share: float = 1.0):
     return min(deadline_ts, cap_ts)
 
 
+def _safe_latency_ms(node) -> int:
+    v = node.get("latency_ms") if isinstance(node, dict) else None
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return 99999
+    try:
+        return int(v)
+    except (TypeError, ValueError, OverflowError):
+        return 99999
+
+
+def _normalize_country_code(cc) -> str:
+    s = str(cc or "").strip().upper()
+    return s if re.fullmatch(r"[A-Z]{2}", s) else "OTHER"
+
+
 def _write_atomic_json(path: str, payload, indent: int = 2) -> None:
     """原子写 JSON (同目录临时文件 + os.replace), 避免中途被杀留下半截文件。"""
     tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
@@ -528,7 +543,7 @@ MAX_DOWNLOAD_FILE_BYTES = 200 * 1024 * 1024  # 200 MiB 外部数据库/内核硬
 MAX_SECONDARY_AIRPORT_SUBS = 200
 PREPARE_FETCH_BUDGET_SEC = int(os.environ.get("FREESUB_PREPARE_BUDGET_SEC", str(10 * 60)))
 MIN_SHARD_SUCCESS_RATIO = 0.7
-ALLOWED_FETCH_PORTS = {80, 443, 8080, 8443, 2053, 2083, 2087, 2096, 3000, 8000, 8880, 9000}
+ALLOWED_FETCH_PORTS = {80, 443, 8080, 8443, 2052, 2082, 2086, 2095, 2053, 2083, 2087, 2096, 3000, 8000, 8880, 9000}
 
 
 def _allowed_fetch_ports() -> set:
@@ -627,7 +642,11 @@ def _response_peer_ip(r) -> str:
 def _assert_public_peer(r, url: str) -> None:
     peer = _response_peer_ip(r)
     if not peer:
-        return
+        try:
+            r.close()
+        except Exception:
+            pass
+        raise ValueError(f"SSRF blocked: unable to determine peer IP for {url[:80]}")
     try:
         ok = _is_public_ip(ipaddress.ip_address(peer))
     except ValueError:
@@ -665,13 +684,28 @@ MAX_DECOMPRESSED_BYTES = 64 * 1024 * 1024
 MAX_COLLECTOR_POOL_BYTES = 256 * 1024 * 1024
 
 
+_COLLECTOR_STATE_PATH_PREFIX = "/krisxu23/FreeProxy-sub/releases/download/collector-state/"
+_COLLECTOR_STATE_FILES = {"tg-fresh.txt.gz", "hot.txt.gz", "delta-added.txt.gz", "clean-high-signal.txt.gz"}
+
+
 def _is_collector_state_url(url: str) -> bool:
     """是否为本仓 collector-state Release 池文件 URL (可信来源, 使用放宽上限)。"""
-    return "/releases/download/collector-state/" in (url or "")
+    try:
+        parsed = urllib.parse.urlparse((url or "").strip())
+    except Exception:
+        return False
+    if (parsed.scheme or "").lower() != "https" or (parsed.hostname or "").lower() != "github.com":
+        return False
+    path = parsed.path or ""
+    if not path.startswith(_COLLECTOR_STATE_PATH_PREFIX):
+        return False
+    return path[len(_COLLECTOR_STATE_PATH_PREFIX):] in _COLLECTOR_STATE_FILES
 
 
 def _gunzip_limited(raw_bytes: bytes, max_bytes: int = MAX_DECOMPRESSED_BYTES) -> bytes:
-    """限长 gzip 解压，防止压缩炸弹 OOM；支持多 member 串联 gzip。"""
+    """限长 gzip 解压，防止压缩炸弹 OOM；支持多 member 串联 gzip，拒绝非 gzip 与截断流。"""
+    if not raw_bytes or raw_bytes[:2] != b"\x1f\x8b":
+        raise ValueError("not gzip data")
     out = bytearray()
     data = raw_bytes
     while data and data[:2] == b"\x1f\x8b":
@@ -689,21 +723,18 @@ def _gunzip_limited(raw_bytes: bytes, max_bytes: int = MAX_DECOMPRESSED_BYTES) -
         out.extend(tail)
         if len(out) > max_bytes:
             raise ValueError(f"gzip 解压输出超过上限 {max_bytes} bytes")
+        if not d.eof:
+            raise ValueError("truncated gzip stream")
         data = d.unused_data
     return bytes(out)
 
 
 def _response_body_text(r, url: str = "") -> str:
-    """统一响应体解码: 优先按 gzip magic 解压，.gz 后缀但已被 Content-Encoding 解码时回退明文。"""
+    """统一响应体解码: 仅按 gzip magic 解压，.gz 后缀但已被 Content-Encoding 解码时回退明文。"""
     max_bytes = MAX_COLLECTOR_POOL_BYTES if _is_collector_state_url(url) else MAX_DECOMPRESSED_BYTES
     raw = r.content or b""
     if raw[:2] == b"\x1f\x8b":
         return _gunzip_limited(raw, max_bytes=max_bytes).decode("utf-8", errors="ignore")
-    if url.endswith(".gz"):
-        try:
-            return _gunzip_limited(raw, max_bytes=max_bytes).decode("utf-8", errors="ignore")
-        except Exception:
-            return r.text
     return r.text
 
 
@@ -748,7 +779,7 @@ def http_get(url: str, timeout: int = 15, headers: dict = None, max_bytes: int =
                         rem = deadline - time.time()
                         if rem <= 0:
                             raise TimeoutError(f"http_get deadline exceeded while reading: {cur_url[:80]}")
-                        _set_response_timeout(r, rem)
+                        _set_response_timeout(r, max(0.1, min(float(timeout), rem)))
                     try:
                         if callable(read1):
                             chunk = read1(8192, decode_content=True)
@@ -983,7 +1014,7 @@ def _install_concord_exe(exe: str) -> None:
 
 def _concord_version_core(text: str) -> str:
     """提取版本号主体: 去掉前导 v 与 + 构建元数据, 仅匹配完整版本号边界。"""
-    m = re.search(r"(?<![0-9A-Za-z.])v?(\d+(?:\.\d+)+)(?:\+[0-9A-Za-z.-]+)?(?![0-9A-Za-z.])", str(text or ""))
+    m = re.search(r"(?<![0-9A-Za-z.])v?(\d+(?:\.\d+)+)(?:\+[0-9A-Za-z.-]+)?(?![0-9A-Za-z.-])", str(text or ""))
     return m.group(1) if m else ""
 
 
@@ -991,13 +1022,20 @@ def _verify_concord_exe(exe: str) -> str:
     ver = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=20)
     if ver.returncode != 0:
         raise RuntimeError(f"concord --version 退出码异常: {ver.returncode}")
-    lines = (ver.stdout or ver.stderr or "").splitlines()
-    first = lines[0].strip() if lines else "?"
+    lines = [ln.strip() for ln in ((ver.stdout or "") + "\n" + (ver.stderr or "")).splitlines() if ln.strip()]
     expected_core = _concord_version_core(CONCORD_VERSION)
-    actual_core = _concord_version_core(first)
+    actual_line = ""
+    actual_core = ""
+    for ln in lines:
+        core = _concord_version_core(ln)
+        if core:
+            actual_line, actual_core = ln, core
+            break
+    if not actual_line:
+        actual_line = lines[0] if lines else "?"
     if expected_core and actual_core != expected_core:
-        raise RuntimeError(f"concord 版本不匹配: 期望 {CONCORD_VERSION}, 实际 {first}")
-    return first or "?"
+        raise RuntimeError(f"concord 版本不匹配: 期望 {CONCORD_VERSION}, 实际 {actual_line}")
+    return actual_line or "?"
 
 
 def setup_environment():
@@ -1706,7 +1744,9 @@ def _clash_yaml_to_uris(text: str) -> set:
             elif net == "grpc":
                 obj["path"] = str(grpc.get("grpc-service-name") or "")
             elif net in ("h2", "http"):
-                opts = p.get("h2-opts") if net == "h2" and isinstance(p.get("h2-opts"), dict) else (p.get("http-opts") if isinstance(p.get("http-opts"), dict) else {})
+                h2_opts = p.get("h2-opts") if isinstance(p.get("h2-opts"), dict) else {}
+                http_opts = p.get("http-opts") if isinstance(p.get("http-opts"), dict) else {}
+                opts = h2_opts if net == "h2" else (http_opts or h2_opts)
                 obj["net"] = "h2"
                 headers = opts.get("headers") if isinstance(opts.get("headers"), dict) else {}
                 host_v = opts.get("host") or opts.get("Host") or headers.get("Host") or headers.get("host")
@@ -2411,7 +2451,7 @@ def _load_extra_residential_asns(path: str = None, force_reload: bool = False, s
                 continue
             for item in country_entry.get("asns") or []:
                 asn_val = item.get("asn") if isinstance(item, dict) else None
-                if isinstance(asn_val, int) and asn_val > 0 and asn_val not in DATACENTER_ASNS:
+                if isinstance(asn_val, int) and not isinstance(asn_val, bool) and asn_val > 0 and asn_val not in DATACENTER_ASNS:
                     loaded.add(asn_val)
     except Exception as e:
         print(f"[!] residential-asn-dataset 读取失败 (不写入空缓存): {str(e)[:80]}")
@@ -2628,6 +2668,13 @@ def _alloc_socks_port() -> int:
     with _ALLOC_PORT_LOCK:
         while len(_ALLOCATED_PORTS) > 4096:
             _ALLOCATED_PORTS.pop(next(iter(_ALLOCATED_PORTS)))
+        while len(_RESERVED_PORT_SOCKS) > 4096:
+            old_port = next(iter(_RESERVED_PORT_SOCKS))
+            old_sock = _RESERVED_PORT_SOCKS.pop(old_port)
+            try:
+                old_sock.close()
+            except Exception:
+                pass
         for _ in range(128):
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             try:
@@ -2717,7 +2764,10 @@ def _resolve_test_relay(chain_relay: dict = None) -> tuple[dict | None, str | No
 
 def build_test_config(outbound: dict, socks_port: int, chain_relay: dict = None) -> dict | None:
     """构建单节点 Mihomo 测活 YAML 字典; 不支持转换的协议返回 None"""
-    node_proxy = outbound_to_clash(outbound, "node")
+    try:
+        node_proxy = outbound_to_clash(outbound, "node")
+    except Exception:
+        node_proxy = None
     if not node_proxy:
         return None
     proxies = [node_proxy]
@@ -2743,14 +2793,19 @@ def build_batch_test_config(outbounds_with_ports: list, chain_relay: dict = None
     listeners = []
     relay_proxy, relay_name = _resolve_test_relay(chain_relay)
     if relay_proxy is _RELAY_CONVERT_FAILED:
+        _release_reserved_ports([p for _, p in outbounds_with_ports])
         return _mihomo_test_scaffold([], [])
     if relay_proxy:
         proxies.append(relay_proxy)
 
     for idx, (ob, socks_port) in enumerate(outbounds_with_ports):
         out_tag = f"node-{idx}"
-        node_proxy = outbound_to_clash(ob, out_tag)
+        try:
+            node_proxy = outbound_to_clash(ob, out_tag)
+        except Exception:
+            node_proxy = None
         if not node_proxy:
+            _release_reserved_ports([socks_port])
             continue
         if relay_name:
             node_proxy["dialer-proxy"] = relay_name
@@ -2825,12 +2880,15 @@ def check_udp_dns(socks_port: int, timeout: float = 2.5) -> tuple:
             dom = _recv_exact(ctrl, ln[0] + 2)
             if len(dom) < ln[0] + 2:
                 return False, False
-            relay_ip = dom[:ln[0]].decode("ascii", errors="ignore")
+            relay_host = dom[:ln[0]].decode("ascii", errors="ignore")
             relay_port = struct.unpack("!H", dom[ln[0]:ln[0] + 2])[0]
             try:
-                relay_ip = socket.gethostbyname(relay_ip)
+                resolved = resolve_hosts(relay_host)
             except Exception:
                 return False, False
+            if not resolved:
+                return False, False
+            relay_ip = resolved[0]
         else:
             return False, False
         if relay_ip in ("0.0.0.0", "::"):
@@ -3160,28 +3218,34 @@ def test_single_node(item, keep_alive_check=True, chain_relay: dict = None, fast
     """单节点独立 Mihomo 测活 (用于单测、异常回退与链式复测)"""
     raw, outbound, server, port, proto = item
     socks_port = _alloc_socks_port()
-    config = build_test_config(outbound, socks_port, chain_relay=chain_relay)
-    if not config:
-        return None
-
-    os.makedirs(RUNTIME_DIR, exist_ok=True)
-    home_dir = tempfile.mkdtemp(prefix="mh_one_", dir=RUNTIME_DIR)
-    cfg_path = os.path.join(home_dir, "config.yaml")
-    with open(cfg_path, "w", encoding="utf-8") as f:
-        yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False)
-
-    exe = _mihomo_exe()
+    home_dir = None
     proc = None
     try:
-        proc = _start_mihomo(exe, cfg_path, home_dir)
-        ready_timeout = 12.0 if proto == "openvpn" else 6.0
-        if not _wait_ports_ready(proc, [socks_port], timeout=ready_timeout):
+        try:
+            config = build_test_config(outbound, socks_port, chain_relay=chain_relay)
+        except Exception:
+            config = None
+        if not config:
             return None
-        return _probe_via_socks(item, socks_port, fast_liveness=fast_liveness)
-    except Exception:
-        return None
+
+        os.makedirs(RUNTIME_DIR, exist_ok=True)
+        home_dir = tempfile.mkdtemp(prefix="mh_one_", dir=RUNTIME_DIR)
+        cfg_path = os.path.join(home_dir, "config.yaml")
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False)
+
+        exe = _mihomo_exe()
+        try:
+            proc = _start_mihomo(exe, cfg_path, home_dir)
+            ready_timeout = 12.0 if proto == "openvpn" else 6.0
+            if not _wait_ports_ready(proc, [socks_port], timeout=ready_timeout):
+                return None
+            return _probe_via_socks(item, socks_port, fast_liveness=fast_liveness)
+        except Exception:
+            return None
     finally:
         _stop_mihomo(proc, home_dir)
+        _release_reserved_ports([socks_port])
 
 
 def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool = False) -> list:
@@ -3208,54 +3272,62 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
         return results_fb
 
     ports = [_alloc_socks_port() for _ in items]
-    outbounds_with_ports = [(it[1], p) for it, p in zip(items, ports)]
-    config = build_batch_test_config(outbounds_with_ports, chain_relay=chain_relay)
-    if not config.get("listeners"):
-        return []
-
-    os.makedirs(RUNTIME_DIR, exist_ok=True)
-    home_dir = tempfile.mkdtemp(prefix="mh_bat_", dir=RUNTIME_DIR)
-    cfg_path = os.path.join(home_dir, "config.yaml")
-    with open(cfg_path, "w", encoding="utf-8") as f:
-        yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False)
-
-    exe = _mihomo_exe()
-    active_ports = [ls["port"] for ls in config["listeners"]]
-    port_to_item = {}
-    for ls in config["listeners"]:
-        proxy_tag = ls.get("proxy", "")
-        if proxy_tag.startswith("node-"):
-            idx = int(proxy_tag.split("-", 1)[1])
-            if 0 <= idx < len(items):
-                port_to_item[ls["port"]] = items[idx]
+    home_dir = None
     proc = None
     try:
-        proc = _start_mihomo(exe, cfg_path, home_dir)
-        wait_sec = 18.0 if len(items) >= 128 else (12.0 if len(items) >= 64 else 8.0)
-        ready_ports = _wait_ready_ports(proc, active_ports, timeout=wait_sec)
-        if not ready_ports:
-            raise RuntimeError("batch concord ports not ready")
-        # A2: 进程在就绪阶段中途死亡时不得带"部分 ready"继续 — 否则未就绪节点既不测也不进入二分回退, 整批静默丢失
-        if _proc_exited(proc):
-            raise RuntimeError(f"batch concord exited early (rc={proc.returncode}) with {len(ready_ports)}/{len(active_ports)} ports ready")
-        if len(ready_ports) < len(active_ports):
-            FUNNEL_STATS["concord_skipped_ports"] = FUNNEL_STATS.get("concord_skipped_ports", 0) + (len(active_ports) - len(ready_ports))
-        results = []
-        pairs = [(port_to_item[p], p) for p in ready_ports if p in port_to_item]
-        with ThreadPoolExecutor(max_workers=min(PROBE_MAX_THREADS, len(pairs))) as sub_ex:
-            for r in sub_ex.map(lambda pair: _probe_via_socks(pair[0], pair[1], fast_liveness=fast_liveness), pairs):
-                if r:
-                    results.append(r)
-        if not results and _proc_exited(proc):
-            raise RuntimeError(f"batch concord exited during probe (rc={proc.returncode})")
-        return results
-    except Exception:
-        _stop_mihomo(proc, home_dir)
-        proc = None
-        home_dir = None
-        return _fallback_split()
+        try:
+            outbounds_with_ports = [(it[1], p) for it, p in zip(items, ports)]
+            config = build_batch_test_config(outbounds_with_ports, chain_relay=chain_relay)
+        except Exception:
+            config = {"listeners": []}
+        if not config.get("listeners"):
+            _release_reserved_ports(ports)
+            return []
+
+        os.makedirs(RUNTIME_DIR, exist_ok=True)
+        home_dir = tempfile.mkdtemp(prefix="mh_bat_", dir=RUNTIME_DIR)
+        cfg_path = os.path.join(home_dir, "config.yaml")
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            yaml.safe_dump(config, f, allow_unicode=True, sort_keys=False)
+
+        exe = _mihomo_exe()
+        active_ports = [ls["port"] for ls in config["listeners"]]
+        port_to_item = {}
+        for ls in config["listeners"]:
+            proxy_tag = ls.get("proxy", "")
+            if proxy_tag.startswith("node-"):
+                idx = int(proxy_tag.split("-", 1)[1])
+                if 0 <= idx < len(items):
+                    port_to_item[ls["port"]] = items[idx]
+        try:
+            proc = _start_mihomo(exe, cfg_path, home_dir)
+            wait_sec = 18.0 if len(items) >= 128 else (12.0 if len(items) >= 64 else 8.0)
+            ready_ports = _wait_ready_ports(proc, active_ports, timeout=wait_sec)
+            if not ready_ports:
+                raise RuntimeError("batch concord ports not ready")
+            # A2: 进程在就绪阶段中途死亡时不得带"部分 ready"继续 — 否则未就绪节点既不测也不进入二分回退, 整批静默丢失
+            if _proc_exited(proc):
+                raise RuntimeError(f"batch concord exited early (rc={proc.returncode}) with {len(ready_ports)}/{len(active_ports)} ports ready")
+            if len(ready_ports) < len(active_ports):
+                FUNNEL_STATS["concord_skipped_ports"] = FUNNEL_STATS.get("concord_skipped_ports", 0) + (len(active_ports) - len(ready_ports))
+            results = []
+            pairs = [(port_to_item[p], p) for p in ready_ports if p in port_to_item]
+            with ThreadPoolExecutor(max_workers=min(PROBE_MAX_THREADS, len(pairs))) as sub_ex:
+                for r in sub_ex.map(lambda pair: _probe_via_socks(pair[0], pair[1], fast_liveness=fast_liveness), pairs):
+                    if r:
+                        results.append(r)
+            if not results and _proc_exited(proc):
+                raise RuntimeError(f"batch concord exited during probe (rc={proc.returncode})")
+            return results
+        except Exception:
+            _stop_mihomo(proc, home_dir)
+            proc = None
+            home_dir = None
+            _release_reserved_ports(ports)
+            return _fallback_split()
     finally:
         _stop_mihomo(proc, home_dir)
+        _release_reserved_ports(ports)
 
 
 def run_liveness_test(candidates: list, deadline_ts: float = None, priority_raws: set = None) -> list:
@@ -3285,15 +3357,27 @@ def run_liveness_test(candidates: list, deadline_ts: float = None, priority_raws
                 except StopIteration:
                     return False
                 batch_fast = bool(priority_raws is not None and not any(it[0] in priority_raws for it in b))
-                pending[ex.submit(test_batch_nodes, b, None, batch_fast)] = len(b)
+                pending[ex.submit(test_batch_nodes, b, None, batch_fast)] = (len(b), b, batch_fast)
             return False
 
         budget_hit = _submit_more()
         while pending:
             done_futs, _ = wait(pending.keys(), return_when=FIRST_COMPLETED)
             for fut in done_futs:
-                b_len = pending.pop(fut)
-                batch_res = fut.result() or []
+                b_len, b_items, batch_fast = pending.pop(fut)
+                try:
+                    batch_res = fut.result() or []
+                except Exception as e:
+                    FUNNEL_STATS["liveness_batch_errors"] = FUNNEL_STATS.get("liveness_batch_errors", 0) + 1
+                    print(f"[!] 测活批次异常已隔离 ({type(e).__name__}: {str(e)[:80]})，回退单节点探测 {len(b_items)} 个")
+                    batch_res = []
+                    for it in b_items:
+                        try:
+                            r = test_single_node(it, fast_liveness=batch_fast)
+                        except Exception:
+                            r = None
+                        if r:
+                            batch_res.append(r)
                 done_count += b_len
                 results.extend(batch_res)
             if done_count >= next_print or (not pending and done_count == len(candidates)):
@@ -3385,7 +3469,7 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
     # 选最多 3 个不同 ASN/协议的低延迟节点作 relay (优先 UDP 通且非 WARP)
     alive_sorted = sorted(
         [r for r in test_results if r.get("alive") and not r.get("is_stalled") and not r.get("mitm_risk")],
-        key=lambda x: (0 if x.get("udp_ok") else 1, 0 if not x.get("is_warp") else 1, x.get("latency_ms", 99999)))
+        key=lambda x: (0 if x.get("udp_ok") else 1, 0 if not x.get("is_warp") else 1, _safe_latency_ms(x)))
 
     relays = []
     seen_relay_asn = set()
@@ -3419,7 +3503,7 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
         return test_results
 
     print("[*] 链式备选 relay: " + ", ".join(
-        f"{rr['proto']} {rr['server']}:{rr['port']}({rr['latency_ms']}ms)" for rr, _ in relays))
+        f"{rr['proto']} {rr['server']}:{rr['port']}({_safe_latency_ms(rr)}ms)" for rr, _ in relays))
 
     # 逐个 relay 并发复测未通过的家宽候选，任一 relay 通过即算过关
     pending_keys = list(res_candidates.keys())
@@ -3448,20 +3532,48 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
             continue
 
         batches = [items_to_test[i:i + BATCH_PROBES_SIZE] for i in range(0, len(items_to_test), BATCH_PROBES_SIZE)]
-        for batch in batches:
-            if deadline_ts and time.time() >= deadline_ts:
-                print("[!] 链式复测达到时间预算，停止剩余批次")
-                break
-            batch_res = test_batch_nodes(batch, chain_relay=relay_out)
-            for item in batch:
-                k = key_for_raw.get(item[0])
-                if k:
-                    tested_keys.add(k)
-            for recheck in batch_res:
-                if recheck and recheck.get("alive") and not recheck.get("is_stalled"):
-                    k = key_for_raw.get(recheck.get("raw"))
-                    if k:
-                        passed_keys.add(k)
+        if batches:
+            max_workers = min(3, len(batches))
+            with ThreadPoolExecutor(max_workers=max_workers) as ex:
+                pending = {}
+                batch_iter = iter(batches)
+                exhausted = False
+
+                def _submit_next():
+                    nonlocal exhausted
+                    while len(pending) < max_workers:
+                        if deadline_ts and time.time() >= deadline_ts:
+                            print("[!] 链式复测达到时间预算，停止剩余批次")
+                            exhausted = True
+                            return
+                        try:
+                            batch = next(batch_iter)
+                        except StopIteration:
+                            exhausted = True
+                            return
+                        fut = ex.submit(test_batch_nodes, batch, chain_relay=relay_out)
+                        pending[fut] = batch
+
+                _submit_next()
+                while pending:
+                    done_futs, _ = wait(pending.keys(), return_when=FIRST_COMPLETED)
+                    for fut in done_futs:
+                        batch = pending.pop(fut)
+                        try:
+                            batch_res = fut.result() or []
+                        except Exception:
+                            batch_res = []
+                        for item in batch:
+                            k = key_for_raw.get(item[0])
+                            if k:
+                                tested_keys.add(k)
+                        for recheck in batch_res:
+                            if recheck and recheck.get("alive") and not recheck.get("is_stalled"):
+                                k = key_for_raw.get(recheck.get("raw"))
+                                if k:
+                                    passed_keys.add(k)
+                    if not exhausted:
+                        _submit_next()
         pending_keys = [k for k in pending_keys if k not in passed_keys]
 
     failed_keys = [k for k in pending_keys if k in tested_keys]
@@ -3711,6 +3823,8 @@ def classify_network_type(ip: str, country: str, asn, org: str, ip_api_rec: dict
     if org_lower:
         if _match_name_pattern(idc_text, IDC_NAME_PATTERNS, False):
             return "datacenter", 70
+        if _match_name_pattern(_sanitize_isp_for_business_check(org_lower), BUSINESS_STATIC_PATTERNS, False):
+            return "datacenter", 70
         if _match_name_pattern(org_lower, RESIDENTIAL_NAME_PATTERNS, True):
             return "residential", 70
 
@@ -3730,9 +3844,20 @@ def classify_network_type(ip: str, country: str, asn, org: str, ip_api_rec: dict
 # ═══════════════════════════════════════════N═══════════════════════
 
 def outbound_to_clash(node: dict, name: str) -> dict:
-    """sing-box outbound → Clash (Meta/mihomo) proxy dict"""
+    """sing-box outbound → Clash (Meta/mihomo) proxy dict; 畸形出站返回 None 不拖垮整轮。"""
+    try:
+        return _outbound_to_clash_impl(node, name)
+    except Exception:
+        return None
+
+
+def _outbound_to_clash_impl(node: dict, name: str) -> dict:
+    if not isinstance(node, dict):
+        return None
     t = node.get("type")
-    server = node["server"]
+    server = node.get("server")
+    if not server:
+        return None
     # 端口跳跃节点 (hy2 mport) 的 outbound 只有 server_ports, 没有 server_port —
     # clash-meta 仍要求 port 字段 (跳跃区间由下方 ports 承载), 取首区间起始端口兜底。
     # 两者都没有 → 该节点无法用 clash 表达, 直接跳过, 不能拖垮整轮导出。
@@ -3823,6 +3948,8 @@ def outbound_to_clash(node: dict, name: str) -> dict:
         tls = node.get("tls") or {}
         proxy["sni"] = tls.get("server_name") or server
         proxy["skip-cert-verify"] = bool(tls.get("insecure"))
+        if (tls.get("utls") or {}).get("fingerprint"):
+            proxy["client-fingerprint"] = tls["utls"]["fingerprint"]
         transport = node.get("transport") or {}
         if transport.get("type"):
             proxy["network"] = transport["type"]
@@ -3848,7 +3975,7 @@ def outbound_to_clash(node: dict, name: str) -> dict:
         proxy["cipher"] = node["method"]
         proxy["password"] = node["password"]
         if node.get("plugin"):
-            proxy["plugin"] = node["plugin"]
+            plugin_name = str(node["plugin"]).strip()
             opts = {}
             for part in str(node.get("plugin_opts") or "").split(";"):
                 part = part.strip()
@@ -3859,14 +3986,30 @@ def outbound_to_clash(node: dict, name: str) -> dict:
                     opts[k.strip()] = v.strip()
                 else:
                     opts[part] = True
-            if opts:
-                proxy["plugin-opts"] = opts
+            if plugin_name in ("obfs-local", "simple-obfs", "obfs"):
+                proxy["plugin"] = "obfs"
+                norm_opts = {}
+                for k, v in opts.items():
+                    if k == "obfs":
+                        norm_opts["mode"] = v
+                    elif k == "obfs-host":
+                        norm_opts["host"] = v
+                    else:
+                        norm_opts[k] = v
+                if norm_opts:
+                    proxy["plugin-opts"] = norm_opts
+            else:
+                proxy["plugin"] = plugin_name
+                if opts:
+                    proxy["plugin-opts"] = opts
     elif t == "hysteria2":
         proxy["type"] = "hysteria2"
         proxy["password"] = node["password"]
         tls = node.get("tls") or {}
         proxy["sni"] = tls.get("server_name") or server
         proxy["skip-cert-verify"] = bool(tls.get("insecure"))
+        if tls.get("alpn"):
+            proxy["alpn"] = tls["alpn"]
         if node.get("obfs"):
             proxy["obfs"] = node["obfs"].get("type")
             proxy["obfs-password"] = node["obfs"].get("password", "")
@@ -3889,6 +4032,8 @@ def outbound_to_clash(node: dict, name: str) -> dict:
         tls = node.get("tls") or {}
         proxy["sni"] = tls.get("server_name") or server
         proxy["skip-cert-verify"] = bool(tls.get("insecure"))
+        if tls.get("alpn"):
+            proxy["alpn"] = tls["alpn"]
         if (tls.get("utls") or {}).get("fingerprint"):
             proxy["client-fingerprint"] = tls["utls"]["fingerprint"]
     elif t == "openvpn":
@@ -3959,7 +4104,8 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
             if (transport.get("headers") or {}).get("Host"):
                 data["host"] = transport["headers"]["Host"]
             if transport.get("max_early_data"):
-                data["path"] = (data["path"] or "") + f"?ed={transport['max_early_data']}"
+                sep = "&" if "?" in (data["path"] or "") else "?"
+                data["path"] = (data["path"] or "") + f"{sep}ed={transport['max_early_data']}"
         elif ttype == "grpc":
             if transport.get("service_name"):
                 data["path"] = transport["service_name"]
@@ -4019,7 +4165,7 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
         if node.get("flow"):
             q["flow"] = node["flow"]
         query = urllib.parse.urlencode(q)
-        return f"vless://{node['uuid']}@{server_uri}:{port}?{query}#{urllib.parse.quote(name)}"
+        return f"vless://{urllib.parse.quote(node['uuid'], safe='')}@{server_uri}:{port}?{query}#{urllib.parse.quote(name)}"
     if t == "trojan":
         q = {"security": "tls"}
         if tls.get("server_name"):
@@ -4073,6 +4219,8 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
         q = {}
         if tls.get("server_name"):
             q["sni"] = tls["server_name"]
+        if tls.get("alpn"):
+            q["alpn"] = ",".join(tls["alpn"])
         if tls.get("insecure"):
             q["insecure"] = "1"
         if node.get("obfs"):
@@ -4098,6 +4246,8 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
         q = {}
         if tls.get("server_name"):
             q["sni"] = tls["server_name"]
+        if tls.get("alpn"):
+            q["alpn"] = ",".join(tls["alpn"])
         if tls.get("insecure"):
             q["insecure"] = "1"
         if (tls.get("utls") or {}).get("fingerprint"):
@@ -4158,9 +4308,11 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
     past_deadline = False
     try:
         for r in test_results:
+            if not isinstance(r, dict):
+                continue
             if deadline_ts and time.time() >= deadline_ts:
                 past_deadline = True
-            exit_ip = r["exit_ip"]
+            exit_ip = r.get("exit_ip") or ""
             online_country = r.get("exit_country_online")
             country = online_country
             asn, org = r.get("exit_asn_online"), r.get("exit_asn_org_online")
@@ -4171,7 +4323,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
                 asn = int(m.group(1)) if m else None
 
             # 在线情报缺失 → 本地 MaxMind 离线字典兜底
-            if country_reader and (not country or not asn):
+            if country_reader and exit_ip and (not country or not asn):
                 off_c, off_asn, off_org = offline_ip_lookup(exit_ip, country_reader, asn_reader)
                 country = country or off_c
                 asn = asn or off_asn
@@ -4212,28 +4364,33 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
             )
             is_airport = bool(r.get("raw") in AIRPORT_RAW_URIS or (node_key and node_key in AIRPORT_KEYS))
 
+            fs_raw = r.get("fraud_score")
+            try:
+                fraud_score = int(fs_raw) if fs_raw is not None and not isinstance(fs_raw, bool) else -1
+            except (TypeError, ValueError, OverflowError):
+                fraud_score = -1
             item_node = {
-                "raw": r["raw"],
-                "server": r["server"],
-                "port": r["port"],
-                "proto": r["proto"],
+                "raw": r.get("raw") or "",
+                "server": r.get("server") or "",
+                "port": r.get("port"),
+                "proto": r.get("proto") or "",
                 "outbound": r.get("outbound"),
-                "country": (country or "OTHER").upper(),
+                "country": _normalize_country_code(country),
                 "net_type": net_type,
                 "confidence": confidence,
                 "exit_ip": exit_ip,
                 "asn": asn,
                 "org": org,
                 "isp": r.get("exit_isp_online") or "",
-                "fraud_score": int(r["fraud_score"]) if r.get("fraud_score") is not None else -1,
-                "latency_ms": r["latency_ms"],
-                "speed_bps": r["speed_bps"],
+                "fraud_score": fraud_score,
+                "latency_ms": r.get("latency_ms"),
+                "speed_bps": r.get("speed_bps"),
                 "udp_ok": bool(r.get("udp_ok")),
                 "dns_ok": bool(r.get("dns_ok")),
                 "is_warp": bool(r.get("is_warp")),
                 "is_airport": is_airport,
-                "mitm_risk": r["mitm_risk"],
-                "is_stalled": r["is_stalled"],
+                "mitm_risk": bool(r.get("mitm_risk")),
+                "is_stalled": bool(r.get("is_stalled")),
             }
             # 保留分片阶段已完成的 IPPure 与实测速结果，避免 merge 重复执行
             for extra_k in (
@@ -4267,7 +4424,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
         key = (f"{n['exit_ip']}|{srv}:{n['port']}|{n['proto']}"
                if n["exit_ip"] else f"{srv}:{n['port']}|{n['proto']}|{n['raw'][:64]}")
         cur = best_by_key.get(key)
-        if not cur or n["latency_ms"] < cur["latency_ms"]:
+        if not cur or _safe_latency_ms(n) < _safe_latency_ms(cur):
             best_by_key[key] = n
     unique_nodes = list(best_by_key.values())
     dup_dropped = len(safe_nodes) - len(unique_nodes)
@@ -4330,9 +4487,9 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
         print(f"[+] IPPure 一段校正后家宽候选: {prev_res_cnt} → {len(residential)}")
 
     # 排序: 家宽在前, 延迟升序
-    unique_nodes.sort(key=lambda x: (0 if id(x) in res_ids else 1, x["latency_ms"]))
-    residential.sort(key=lambda x: x["latency_ms"])
-    non_residential.sort(key=lambda x: x["latency_ms"])
+    unique_nodes.sort(key=lambda x: (0 if id(x) in res_ids else 1, _safe_latency_ms(x)))
+    residential.sort(key=_safe_latency_ms)
+    non_residential.sort(key=_safe_latency_ms)
     # ★ 链式复测双跳失败的家宽 → 降级普通区 (v2rayN 链式场景不可靠)
     #    保留在总订阅/国家订阅里 (直连场景仍可用), 只是退出家宽专区
 
@@ -4374,9 +4531,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
     non_residential = [n for n in unique_nodes if id(n) not in res_ids]
 
     # 严格中位延迟硬过滤 (普通/机场 ≤ MAX_LATENCY_MS，家宽 ≤ RES_MAX_LATENCY_MS)
-    def _lat_val(node):
-        v = node.get("latency_ms")
-        return int(v) if v is not None else 99999
+    _lat_val = _safe_latency_ms
     res_before_lat, non_before_lat = len(residential), len(non_residential)
     residential = [n for n in residential if 0 <= _lat_val(n) <= RES_MAX_LATENCY_MS]
     non_residential = [n for n in non_residential if 0 <= _lat_val(n) <= MAX_LATENCY_MS]
@@ -4539,7 +4694,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
 
 _WEAK_SS_CIPHERS = {
     "rc4", "rc4-md5", "aes-128-cfb", "aes-192-cfb", "aes-256-cfb",
-    "aes-128-ctr", "aes-192-ctr", "aes-256-ctr", "bf-cfb", "chacha20",
+    "aes-128-ctr", "aes-192-ctr", "aes-256-ctr", "bf-cfb", "chacha20", "chacha20-ietf",
     "salsa20", "none", "plain", "table",
 }
 _GEMINI_REGION_RE = re.compile(r'\[1,null,null,\d+,\d+,\\?"([A-Z]{3})\\?"')
@@ -4580,7 +4735,9 @@ def compute_node_score(node: dict, is_residential: bool = False) -> float:
     speed_mbps = float(node.get("speed_mbps") or 0.0)
     if speed_mbps > 0:
         score += min(400.0, speed_mbps * 5.0)
-    ai_tags = node.get("ai_tags") or []
+    ai_tags = node.get("ai_tags")
+    if not isinstance(ai_tags, (list, tuple)):
+        ai_tags = []
     score += len(ai_tags) * 40.0
     if node.get("udp_ok"):
         score += 20.0
@@ -4634,8 +4791,12 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                 node["speed_probe_failed"] = True
             return
         ports = [_alloc_socks_port() for _ in batch]
-        cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(batch, ports)])
+        try:
+            cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(batch, ports)])
+        except Exception:
+            cfg = {}
         if not cfg.get("listeners"):
+            _release_reserved_ports(ports)
             if len(batch) > 1:
                 mid = len(batch) // 2
                 _run_speed_batch(batch[:mid])
@@ -4644,10 +4805,20 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                 batch[0]["speed_probe_failed"] = True
             return
         active_ports = [ls["port"] for ls in cfg["listeners"]]
-        home_dir = tempfile.mkdtemp(prefix="mh_spd_", dir=RUNTIME_DIR)
-        cfg_path = os.path.join(home_dir, "config.yaml")
-        with open(cfg_path, "w", encoding="utf-8") as f:
-            yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+        try:
+            home_dir = tempfile.mkdtemp(prefix="mh_spd_", dir=RUNTIME_DIR)
+            cfg_path = os.path.join(home_dir, "config.yaml")
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+        except Exception:
+            _release_reserved_ports(ports)
+            if len(batch) > 1:
+                mid = len(batch) // 2
+                _run_speed_batch(batch[:mid])
+                _run_speed_batch(batch[mid:])
+            else:
+                batch[0]["speed_probe_failed"] = True
+            return
         proc = None
         try:
             proc = _start_mihomo(exe, cfg_path, home_dir)
@@ -4657,6 +4828,7 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                 _stop_mihomo(proc, home_dir)
                 proc = None
                 home_dir = None
+                _release_reserved_ports(ports)
                 if len(batch) > 1:
                     mid = len(batch) // 2
                     _run_speed_batch(batch[:mid])
@@ -4727,6 +4899,7 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
             _stop_mihomo(proc, home_dir)
             proc = None
             home_dir = None
+            _release_reserved_ports(ports)
             if len(batch) == 1:
                 if not batch[0].get("speed_probed"):
                     batch[0]["speed_probe_failed"] = True
@@ -4744,6 +4917,7 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                         node["speed_probe_failed"] = True
         finally:
             _stop_mihomo(proc, home_dir)
+            _release_reserved_ports(ports)
 
     for i in range(0, len(candidates), batch_size):
         if deadline_ts and time.time() >= deadline_ts:
@@ -4752,7 +4926,13 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
             for rest_node in candidates[i:]:
                 rest_node["speed_probe_failed"] = True
             break
-        _run_speed_batch(candidates[i:i + batch_size])
+        try:
+            _run_speed_batch(candidates[i:i + batch_size])
+        except Exception as e:
+            print(f"[!] 实测速批次异常已隔离: {type(e).__name__}: {str(e)[:80]}")
+            for node in candidates[i:i + batch_size]:
+                if not node.get("speed_probed"):
+                    node["speed_probe_failed"] = True
     measured = [n for n in candidates if n.get("speed_probed") and n.get("speed_mbps")]
     if measured:
         avg_mbps = sum(n["speed_mbps"] for n in measured) / len(measured)
@@ -4773,7 +4953,11 @@ def apply_ippure_info(nodes: list, info: dict, expected_ip: str = "") -> bool:
     has_fs = isinstance(fscore_raw, (int, float)) and not isinstance(fscore_raw, bool)
     is_res_val = info.get("isResidential") if has_res else None
     is_bc_val = info.get("isBroadcast") if has_bc else None
-    fscore_val = int(fscore_raw) if has_fs and 0 <= int(fscore_raw) <= 100 else -1
+    fscore_val = -1
+    if has_fs and math.isfinite(fscore_raw):
+        fscore_int = int(fscore_raw)
+        if 0 <= fscore_int <= 100:
+            fscore_val = fscore_int
 
     rescued_any = False
     cc_val = str(info.get("countryCode") or "").strip().upper()
@@ -4848,6 +5032,8 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
     native_cnt = 0
     broadcast_cnt = 0
     budget_hit = False
+    mismatch_retry = []
+    mismatch_seen = set()
 
     def _run_ippure_batch(batch):
         nonlocal checked_ok, rescued_cnt, native_cnt, broadcast_cnt, budget_hit
@@ -4855,18 +5041,30 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
             budget_hit = True
             return
         ports = [_alloc_socks_port() for _ in batch]
-        cfg = build_batch_test_config([(n["outbound"], p) for (_, n), p in zip(batch, ports)])
+        try:
+            cfg = build_batch_test_config([(n["outbound"], p) for (_, n), p in zip(batch, ports)])
+        except Exception:
+            cfg = {}
         if not cfg.get("listeners"):
+            _release_reserved_ports(ports)
             if len(batch) > 1:
                 mid = len(batch) // 2
                 _run_ippure_batch(batch[:mid])
                 _run_ippure_batch(batch[mid:])
             return
         active_ports = [ls["port"] for ls in cfg["listeners"]]
-        home_dir = tempfile.mkdtemp(prefix="mh_ipp_", dir=RUNTIME_DIR)
-        cfg_path = os.path.join(home_dir, "config.yaml")
-        with open(cfg_path, "w", encoding="utf-8") as f:
-            yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+        try:
+            home_dir = tempfile.mkdtemp(prefix="mh_ipp_", dir=RUNTIME_DIR)
+            cfg_path = os.path.join(home_dir, "config.yaml")
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+        except Exception:
+            _release_reserved_ports(ports)
+            if len(batch) > 1:
+                mid = len(batch) // 2
+                _run_ippure_batch(batch[:mid])
+                _run_ippure_batch(batch[mid:])
+            return
         proc = None
         try:
             proc = _start_mihomo(exe, cfg_path, home_dir)
@@ -4876,6 +5074,7 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                 _stop_mihomo(proc, home_dir)
                 proc = None
                 home_dir = None
+                _release_reserved_ports(ports)
                 if len(batch) > 1:
                     mid = len(batch) // 2
                     _run_ippure_batch(batch[:mid])
@@ -4931,10 +5130,16 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                             and m.get("net_type") == "residential"
                             and m.get("ippure_is_residential") is True
                         )
+                    if expected_ip and info.get("ip") and str(info.get("ip")).strip() != expected_ip:
+                        for _m in groups[key]:
+                            if not _m.get("ippure_checked") and not _m.get("ippure_attempted") and id(_m) not in mismatch_seen:
+                                mismatch_seen.add(id(_m))
+                                mismatch_retry.append(_m)
         except Exception:
             _stop_mihomo(proc, home_dir)
             proc = None
             home_dir = None
+            _release_reserved_ports(ports)
             if len(batch) == 1:
                 return
             pending = [
@@ -4949,13 +5154,47 @@ def probe_nodes_ippure(nodes: list, label: str = "IPPure", deadline_ts: float = 
                 _run_ippure_batch(pending)
         finally:
             _stop_mihomo(proc, home_dir)
+            _release_reserved_ports(ports)
 
     for i in range(0, len(representatives), batch_size):
         if deadline_ts and time.time() >= deadline_ts:
             budget_hit = True
             print(f"[!] {label} 时间预算已到 ({i}/{len(representatives)})，其余保持原判定")
             break
-        _run_ippure_batch(representatives[i:i + batch_size])
+        try:
+            _run_ippure_batch(representatives[i:i + batch_size])
+        except Exception as e:
+            print(f"[!] {label} 批次异常已隔离: {type(e).__name__}: {str(e)[:80]}")
+
+    max_retry_rounds = 3
+    for _round in range(max_retry_rounds):
+        if budget_hit or (deadline_ts and time.time() >= deadline_ts):
+            break
+        leftover = [
+            n for n in mismatch_retry
+            if n.get("outbound") and not n.get("ippure_checked") and not n.get("ippure_attempted")
+        ]
+        if not leftover:
+            break
+        retry_groups = {}
+        retry_reps = []
+        seen_retry = set()
+        for n in leftover:
+            if id(n) in seen_retry:
+                continue
+            seen_retry.add(id(n))
+            key = f"id:{id(n)}"
+            retry_groups[key] = [n]
+            retry_reps.append((key, n))
+        groups.update(retry_groups)
+        for i in range(0, len(retry_reps), batch_size):
+            if deadline_ts and time.time() >= deadline_ts:
+                budget_hit = True
+                break
+            try:
+                _run_ippure_batch(retry_reps[i:i + batch_size])
+            except Exception as e:
+                print(f"[!] {label} 复核重试批次异常已隔离: {type(e).__name__}: {str(e)[:80]}")
 
     tag = " (预算截断)" if budget_hit else ""
     print(f"[+] {label} 完成{tag}: 命中 {checked_ok}/{len(representatives)} | 原生 {native_cnt} / 广播 {broadcast_cnt} | 新识别家宽 {rescued_cnt}")
@@ -4975,28 +5214,41 @@ def probe_residential_ai_unlock(residential_nodes: list, deadline_ts: float = No
         if deadline_ts and time.time() >= deadline_ts:
             return
         ports = [_alloc_socks_port() for _ in targets]
-        cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(targets, ports)])
+        try:
+            cfg = build_batch_test_config([(n["outbound"], p) for n, p in zip(targets, ports)])
+        except Exception:
+            cfg = {}
         if not cfg.get("listeners"):
+            _release_reserved_ports(ports)
             if len(targets) > 1:
                 mid = len(targets) // 2
                 _run_ai_batch(targets[:mid])
                 _run_ai_batch(targets[mid:])
             return
         active_ports = [ls["port"] for ls in cfg["listeners"]]
-        home_dir = tempfile.mkdtemp(prefix="mh_ai_", dir=RUNTIME_DIR)
-        cfg_path = os.path.join(home_dir, "config.yaml")
-        with open(cfg_path, "w", encoding="utf-8") as f:
-            yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+        try:
+            home_dir = tempfile.mkdtemp(prefix="mh_ai_", dir=RUNTIME_DIR)
+            cfg_path = os.path.join(home_dir, "config.yaml")
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+        except Exception:
+            _release_reserved_ports(ports)
+            if len(targets) > 1:
+                mid = len(targets) // 2
+                _run_ai_batch(targets[:mid])
+                _run_ai_batch(targets[mid:])
+            return
 
         proc = None
         try:
             proc = _start_mihomo(exe, cfg_path, home_dir)
             ready_ports = _wait_ready_ports(proc, active_ports, timeout=10.0)
             if not ready_ports:
-                print_once("probe_no_port", f"[!] 探测批次无端口就绪 (rc={proc.poll()})，检查 Concord 启动状态")
+                print_once("ai_no_port", f"[!] 探测批次无端口就绪 (rc={proc.poll()})，检查 Concord 启动状态")
                 _stop_mihomo(proc, home_dir)
                 proc = None
                 home_dir = None
+                _release_reserved_ports(ports)
                 if len(targets) > 1:
                     mid = len(targets) // 2
                     _run_ai_batch(targets[:mid])
@@ -5076,6 +5328,7 @@ def probe_residential_ai_unlock(residential_nodes: list, deadline_ts: float = No
             _stop_mihomo(proc, home_dir)
             proc = None
             home_dir = None
+            _release_reserved_ports(ports)
             if len(targets) == 1:
                 return
             pending = [n for n in targets if "ai_tags" not in n]
@@ -5087,12 +5340,16 @@ def probe_residential_ai_unlock(residential_nodes: list, deadline_ts: float = No
                 _run_ai_batch(pending)
         finally:
             _stop_mihomo(proc, home_dir)
+            _release_reserved_ports(ports)
 
     for b_idx in range(0, len(all_targets), 16):
         if deadline_ts and time.time() >= deadline_ts:
             print(f"[!] AI 解锁探测达到时间预算 ({b_idx}/{len(all_targets)})，其余节点跳过")
             break
-        _run_ai_batch(all_targets[b_idx:b_idx + 16])
+        try:
+            _run_ai_batch(all_targets[b_idx:b_idx + 16])
+        except Exception as e:
+            print(f"[!] AI 解锁探测批次异常已隔离: {type(e).__name__}: {str(e)[:80]}")
     unlocked = sum(1 for n in all_targets if n.get("ai_tags"))
     print(f"[+] AI 解锁探测完成: {unlocked}/{len(all_targets)} 个家宽支持 GPT/Gemini/Claude")
 
@@ -5145,6 +5402,8 @@ def _atomic_write_text(path: str, text: str) -> None:
 def _swap_directory(new_dir: str, final_dir: str) -> None:
     """目录级原子替换: 新目录全部写完后与旧目录交换; 交换失败则恢复旧目录。"""
     old_dir = final_dir + ".old"
+    if not os.path.isdir(final_dir) and os.path.isdir(old_dir):
+        os.replace(old_dir, final_dir)
     shutil.rmtree(old_dir, ignore_errors=True)
     if os.path.isdir(final_dir):
         os.replace(final_dir, old_dir)
@@ -5198,7 +5457,7 @@ def export_all(unique_nodes, residential, non_residential):
     # 2.2) 机场总订阅 (独立提取，总合计仍保留在上方 v2ray.txt / clash.yaml / concord.yaml 中)
     airport_nodes = [
         n for n in unique_nodes
-        if n.get("is_airport") and (n.get("outbound") or {}).get("type") != "openvpn"
+        if n.get("is_airport") and isinstance(n.get("outbound"), dict) and n["outbound"].get("type") != "openvpn"
     ]
     air_links, air_proxies = build_group(airport_nodes, force_air=True, include_openvpn=False)
     _atomic_write_text(os.path.join(OUTPUT_DIR, "airport.txt"), base64.b64encode("\n".join(air_links).encode()).decode())
@@ -5245,15 +5504,28 @@ def export_all(unique_nodes, residential, non_residential):
         elif os.path.exists(res_path):
             os.remove(res_path)
 
+    def _bucket_nodes(nodes_list, skip_openvpn=True):
+        out = []
+        for n in nodes_list:
+            ob = n.get("outbound")
+            if not isinstance(ob, dict):
+                continue
+            if skip_openvpn and ob.get("type") == "openvpn":
+                continue
+            out.append(n)
+        return out
+
     # 3) 按国家 - 普通区 (A13: 先写临时目录, 全部成功后再整目录替换, 中途失败保留上一版)
     tmp_country = COUNTRY_DIR + ".tmp"
     shutil.rmtree(tmp_country, ignore_errors=True)
     os.makedirs(tmp_country, exist_ok=True)
     by_cc = {}
-    for n in non_residential:
-        by_cc.setdefault(n.get("country") or "OTHER", []).append(n)
+    for n in _bucket_nodes(non_residential, skip_openvpn=True):
+        by_cc.setdefault(_normalize_country_code(n.get("country")), []).append(n)
     for cc, lst in by_cc.items():
         l, p = build_group(lst, include_openvpn=False)
+        if not l or not p:
+            continue
         _atomic_write_text(os.path.join(tmp_country, f"{cc}.txt"), base64.b64encode("\n".join(l).encode()).decode())
         export_clash_yaml(p, os.path.join(tmp_country, f"clash-{cc}.yaml"))
     _swap_directory(tmp_country, COUNTRY_DIR)
@@ -5263,12 +5535,12 @@ def export_all(unique_nodes, residential, non_residential):
     shutil.rmtree(tmp_res_country, ignore_errors=True)
     os.makedirs(tmp_res_country, exist_ok=True)
     res_by_cc = {}
-    for n in residential:
-        if (n.get("outbound") or {}).get("type") == "openvpn":
-            continue
-        res_by_cc.setdefault(n.get("country") or "OTHER", []).append(n)
+    for n in _bucket_nodes(residential, skip_openvpn=True):
+        res_by_cc.setdefault(_normalize_country_code(n.get("country")), []).append(n)
     for cc, lst in res_by_cc.items():
         l, p = build_group(lst, force_res=True, include_openvpn=False)
+        if not l or not p:
+            continue
         _atomic_write_text(os.path.join(tmp_res_country, f"{cc}.txt"), base64.b64encode("\n".join(l).encode()).decode())
         export_clash_yaml(p, os.path.join(tmp_res_country, f"clash-{cc}.yaml"))
     _swap_directory(tmp_res_country, RESIDENTIAL_COUNTRY_DIR)
@@ -5278,10 +5550,12 @@ def export_all(unique_nodes, residential, non_residential):
     shutil.rmtree(tmp_air_country, ignore_errors=True)
     os.makedirs(tmp_air_country, exist_ok=True)
     air_by_cc = {}
-    for n in airport_nodes:
-        air_by_cc.setdefault(n.get("country") or "OTHER", []).append(n)
+    for n in _bucket_nodes(airport_nodes, skip_openvpn=True):
+        air_by_cc.setdefault(_normalize_country_code(n.get("country")), []).append(n)
     for cc, lst in air_by_cc.items():
         l, p = build_group(lst, force_air=True, include_openvpn=False)
+        if not l or not p:
+            continue
         _atomic_write_text(os.path.join(tmp_air_country, f"{cc}.txt"), base64.b64encode("\n".join(l).encode()).decode())
         export_clash_yaml(p, os.path.join(tmp_air_country, f"clash-{cc}.yaml"))
     _swap_directory(tmp_air_country, AIRPORT_COUNTRY_DIR)
@@ -5960,7 +6234,7 @@ def update_readme(total_count, res_count, airport_count=0):
 [![节点总数](https://img.shields.io/badge/NODES-{total_count}-22c55e?style=flat-square&logo=githubactions&logoColor=white)](#-全部节点总订阅)
 [![更新流水线](https://img.shields.io/github/actions/workflow/status/{repo_name}/update.yml?branch=main&label=UPDATE&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/{repo_name}/actions/workflows/update.yml)
 [![机场订阅池](https://img.shields.io/github/actions/workflow/status/{repo_name}/airport.yml?branch=main&label=AIRPORT%20POOL&style=flat-square&logo=telegram&logoColor=white)](https://github.com/{repo_name}/actions/workflows/airport.yml)
-[![Concord](https://img.shields.io/badge/KERNEL-Concord%20v0.1.1%2B3-3b82f6?style=flat-square)](https://github.com/concord-net/concord)
+[![Concord](https://img.shields.io/badge/KERNEL-Concord%20{urllib.parse.quote(CONCORD_VERSION, safe="")}-3b82f6?style=flat-square)](https://github.com/concord-net/concord)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red?style=flat-square)](./LICENSE)
 
 **连续双探针真测活 · ≥ {MIN_SPEED_MBPS:g} Mbps 全量实测速 · IPPure 原生家宽主审 · 机场订阅自动发现**
@@ -6074,7 +6348,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | GitHub Actions **14 分片并发 `matrix`**（`prepare → probe-shard[0..13] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**预标测活、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
+| **真隧道测活** | GitHub Actions **{DEFAULT_SHARD_COUNT} 分片并发 `matrix`**（`prepare → probe-shard[0..{DEFAULT_SHARD_COUNT - 1}] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**预标测活、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
 | **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
 | **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；离线预标与兜底结合 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset`（仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退并叠加 `Scamalytics`：普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
@@ -6083,7 +6357,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ```mermaid
 flowchart LR
-    C["collector (.NET 10) 多源聚合"] -->|"Artifact 直传 .gz"| D["Concord 14分片真隧道测活"]
+    C["collector (.NET 10) 多源聚合"] -->|"Artifact 直传 .gz"| D["Concord {DEFAULT_SHARD_COUNT}分片真隧道测活"]
     A["公开聚合源"] --> D
     B["机场发现与自动注册"] --> P["健康订阅池"]
     P --> D
@@ -6112,7 +6386,7 @@ flowchart LR
 
 | Workflow | 时间 | 工作内容 |
 | :--- | :--- | :--- |
-| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ 14 分片 Concord 测活/IPPure/实测速 → 严筛导出并更新 README |
+| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ {DEFAULT_SHARD_COUNT} 分片 Concord 测活/IPPure/实测速 → 严筛导出并更新 README |
 | `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
 | `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
 
@@ -6188,6 +6462,8 @@ def cred_fingerprint(outbound: dict, proto: str) -> str:
             "transport": outbound.get("transport", {}),
             "tls": outbound.get("tls", {}),
             "obfs": outbound.get("obfs", {}),
+            "plugin": outbound.get("plugin", ""),
+            "plugin_opts": outbound.get("plugin_opts", ""),
             "alter_id": outbound.get("alter_id", 0),
             "security": outbound.get("security", ""),
             "congestion_control": outbound.get("congestion_control", ""),
@@ -6415,6 +6691,7 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
         yaml_present = [yn for yn in yaml_names if os.path.isfile(os.path.join(output_dir, yn))]
         txt_path = os.path.join(output_dir, txt_name)
         if not yaml_present and not os.path.isfile(txt_path):
+            errs.append(f"missing output/{txt_name}")
             continue
         txt_count = _check_uri_txt(txt_path, f"output/{txt_name}", allow_empty=True)
         if txt_count is None:
@@ -6638,11 +6915,22 @@ def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set
     return ordered, priority_raws
 
 
+def _read_run_status_file() -> dict:
+    try:
+        with open(os.path.join(OUTPUT_DIR, "last_run_status.json"), "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
 def main():
     try:
         _main_impl()
     except Exception as e:
-        _write_run_status_file("failed", f"{type(e).__name__}: {str(e)[:160]}", phase="main")
+        cur = _read_run_status_file()
+        if cur.get("status") in (None, "", "running"):
+            _write_run_status_file("failed", f"{type(e).__name__}: {str(e)[:160]}", phase="main")
         raise
 
 
@@ -6652,8 +6940,8 @@ def _main_impl():
     FUNNEL_STATS = {}
     t_start = time.time()
     print(f"==== 免费节点测活订阅池 v2 · 启动于 {datetime.now(timezone.utc).isoformat()} ====")
-    ensure_directories()
     _write_run_status_file("running", "main started", phase="main")
+    ensure_directories()
     setup_environment()
 
     # 1. 抓取
@@ -6792,7 +7080,11 @@ def _main_impl():
         _write_run_status_file("aborted_verify_failed", "; ".join(verify_errs[:3]), total, res, phase="main")
         raise RuntimeError(f"产物一致性门禁失败 ({len(verify_errs)} 项): {verify_errs[:3]}")
     print("[+] 产物一致性门禁通过 ✅")
-    update_readme(total, res, airport_cnt)
+    try:
+        update_readme(total, res, airport_cnt)
+    except Exception as e:
+        _write_run_status_file("failed", f"update_readme: {type(e).__name__}: {str(e)[:120]}", total, res, phase="main")
+        raise
 
     # 统计报告与 e2e_test_report.json
     elapsed = time.time() - t_start
@@ -6924,9 +7216,16 @@ def _key_to_str(key_tuple) -> str:
 def _write_json_gz(path: str, payload) -> None:
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     tmp = f"{path}.tmp.{os.getpid()}"
-    with gzip.open(tmp, "wt", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, path)
+    try:
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
 
 
 def _read_json_gz(path: str):
@@ -6937,6 +7236,7 @@ def _read_json_gz(path: str):
 def _write_run_status_file(status: str, reason: str = "", exported: int = 0, residential: int = 0,
                            phase: str = "", extra: dict = None) -> None:
     """原子写入 output/last_run_status.json (prepare/probe/merge 各阶段都会调用, 不再只有 merge 写)。"""
+    tmp = None
     try:
         os.makedirs(OUTPUT_DIR, exist_ok=True)
         payload = {
@@ -6955,8 +7255,14 @@ def _write_run_status_file(status: str, reason: str = "", exported: int = 0, res
         with open(tmp, "w", encoding="utf-8") as sf:
             json.dump(payload, sf, ensure_ascii=False, indent=2)
         os.replace(tmp, path)
-    except OSError:
-        pass
+    except OSError as e:
+        print(f"[!] 写入 last_run_status.json 失败: {e}")
+    finally:
+        if tmp and os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
 
 
 def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
@@ -6967,12 +7273,12 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
     t_start = time.time()
     shard_count = max(1, int(shard_count))
     print(f"==== 分片准备阶段 prepare · {shard_count} 片 · {datetime.now(timezone.utc).isoformat()} ====")
-    ensure_directories()
-    os.makedirs(shard_dir, exist_ok=True)
     _write_run_status_file("running", "prepare started", phase="prepare")
 
     status_final = False
     try:
+        ensure_directories()
+        os.makedirs(shard_dir, exist_ok=True)
         raw_nodes, candidates, seen_keys, key_by_raw, priority_raws, parse_fail = _prepare_candidates_pipeline()
         if not candidates:
             _write_run_status_file("aborted_no_candidates", "无可测节点 (订阅源全部失效?)", phase="prepare")
@@ -7070,7 +7376,7 @@ def _enrich_shard_alive(alive_out: list, shard_index: int, deadline_ts: float = 
                 cc = cc or off_c
                 asn = asn or off_asn
                 org = org or off_org
-            r["country"] = (cc or "OTHER").upper()
+            r["country"] = _normalize_country_code(cc)
             r["asn"] = asn
             r["org"] = org or ""
             r["fraud_score"] = -1
@@ -7174,10 +7480,10 @@ def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
     FUNNEL_STATS = {}
     t_start = time.time()
     print(f"==== 分片测活阶段 probe · shard {shard_index} · {datetime.now(timezone.utc).isoformat()} ====")
-    ensure_directories()
     _write_run_status_file("running", f"probe shard {shard_index} started", phase="probe")
     status_final = False
     try:
+        ensure_directories()
         shard_path = os.path.join(shard_dir, f"shard-{shard_index}.json.gz")
         if not os.path.isfile(shard_path):
             raise FileNotFoundError(f"分片文件不存在: {shard_path}")
@@ -7260,8 +7566,6 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     FUNNEL_STATS = {}
     t_start = time.time()
     print(f"==== 分片汇总导出阶段 merge · {datetime.now(timezone.utc).isoformat()} ====")
-    ensure_directories()
-    setup_environment()
 
     partial_shards = False
     corrupt_shards = 0
@@ -7276,6 +7580,8 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
 
     _write_run_status("running", "merge started")
     try:
+        ensure_directories()
+        setup_environment()
         meta_path = os.path.join(shard_dir, "meta.json.gz")
         if not os.path.isfile(meta_path):
             _write_run_status("aborted_missing_meta", f"缺少 prepare 元数据: {meta_path}")
@@ -7526,13 +7832,12 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             "tg_fresh_stats": tg_fresh_stats,
             "source_yield": source_yield[:40],
         }
-        report_ok = True
         try:
             _write_atomic_json(os.path.join(OUTPUT_DIR, "e2e_test_report.json"), report)
         except Exception as e:
-            report_ok = False
-            print(f"[!] 写入 e2e_test_report.json 失败: {e}")
-        _write_run_status("ok" if report_ok else "failed", "" if report_ok else "写入 e2e_test_report.json 失败", total, res)
+            _write_run_status("failed", f"写入 e2e_test_report.json 失败: {type(e).__name__}: {str(e)[:120]}", total, res)
+            raise
+        _write_run_status("ok", "", total, res)
 
         print("\n===== 运行报告 (分片合并) =====")
         print(f"merge耗时: {elapsed:.0f}s | 抓取 {raw_count} → 解析成功 {deduped_count} → 真活 {len(test_results)} → 去重后 {len(unique_nodes)} → 家宽 {len(residential)}")
