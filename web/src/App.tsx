@@ -132,7 +132,10 @@ export default function App() {
         dark={dark}
         onToggleTheme={toggleTheme}
         updatedLabel={updatedLabel}
-        onOpenCommand={() => setCmdOpen(true)}
+        onOpenCommand={() => {
+          if (!dataRef.current) return
+          setCmdOpen(true)
+        }}
       />
 
       <main className="relative z-10 flex-1 min-w-0 pb-24 lg:pb-10">

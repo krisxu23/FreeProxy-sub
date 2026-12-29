@@ -13,6 +13,7 @@ import {
   isCollectorSourceUrl,
   isValidPreviewPath,
   maskUrl,
+  MAX_SOURCES,
   parseHealthPayload,
   parseReadmeTables,
   resolveSubTarget,
@@ -74,6 +75,7 @@ test('parseReadmeTables keeps rows with empty cells and parses comma counts', ()
   assert.equal(tables.residential[0].yamlPath, '')
   assert.equal(tables.residential[1].count, 12)
   assert.equal(tables.residential[1].yamlPath, 'residential-by-country/clash-JP.yaml')
+  assert.equal(tables.residential[1].code, 'JP')
 })
 
 test('parseReadmeTables parses current README structure', () => {
@@ -143,7 +145,9 @@ test('getPoolFileName rejects prototype keys', () => {
 
 test('computePnh aggregates collector sources including collector-state https', () => {
   assert.deepEqual(computePnh([]), { rawCount: 0, ok: false, elapsedMs: 0 })
-  assert.equal(isCollectorSourceUrl('collector://a'), true)
+  assert.equal(isCollectorSourceUrl('collector://hot.txt.gz'), true)
+  assert.equal(isCollectorSourceUrl('collector://evil'), false)
+  assert.equal(isCollectorSourceUrl('collector://'), false)
   assert.equal(
     isCollectorSourceUrl('https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz'),
     true,
@@ -156,9 +160,10 @@ test('computePnh aggregates collector sources including collector-state https', 
   assert.equal(isCollectorSourceUrl('not a url'), false)
   assert.deepEqual(
     computePnh([
-      { url: 'collector://a', raw_count: 100, ok: true, elapsed_ms: 50 },
-      { url: 'collector://b', raw_count: 200, ok: true, elapsed_ms: 80 },
+      { url: 'collector://hot.txt.gz', raw_count: 100, ok: true, elapsed_ms: 50 },
+      { url: 'collector://tg-fresh.txt.gz', raw_count: 200, ok: true, elapsed_ms: 80 },
       { url: 'https://example.com/x', raw_count: 999, ok: true, elapsed_ms: 10 },
+      { url: 'collector://evil', raw_count: 999, ok: true, elapsed_ms: 10 },
     ]),
     { rawCount: 300, ok: true, elapsedMs: 80 },
   )
@@ -176,8 +181,8 @@ test('computePnh aggregates collector sources including collector-state https', 
   )
   assert.equal(
     computePnh([
-      { url: 'collector://a', raw_count: 100, ok: true, elapsed_ms: 50 },
-      { url: 'collector://b', raw_count: 200, ok: false, elapsed_ms: 80 },
+      { url: 'collector://hot.txt.gz', raw_count: 100, ok: true, elapsed_ms: 50 },
+      { url: 'collector://tg-fresh.txt.gz', raw_count: 200, ok: false, elapsed_ms: 80 },
     ]).ok,
     false,
   )
@@ -319,7 +324,7 @@ test('summary handler returns collector pnh metric and contract fields', async (
     assert.ok(Array.isArray(body.tables.country))
     assert.ok(body.tables.residential.some((r) => r.code === 'ALL'))
     assert.ok(body.tables.airport.some((r) => r.code === 'ALL'))
-    assert.equal(body.sourcesTruncated, health.sources.length > 140)
+    assert.equal(body.sourcesTruncated, health.sources.length > MAX_SOURCES)
     assert.equal(body.totals.nodes, expectedNodes)
   })
 })
@@ -411,6 +416,7 @@ test('summary handler returns 502 when both core sources fail or health is malfo
   await withFetch(summaryFetch({ readme: undefined, health: undefined }), async () => {
     const res = await summaryGet({ env: {} })
     assert.equal(res.status, 502)
+    assert.equal(res.headers.get('access-control-allow-origin'), '*')
   })
   await withFetch(summaryFetch({ readme: undefined, health: 'null' }), async () => {
     const res = await summaryGet({ env: {} })
@@ -439,12 +445,13 @@ test('summary handler returns 502 when both core sources fail or health is malfo
 })
 
 test('summary handler flags truncated sources', async () => {
+  const count = MAX_SOURCES + 10
   const health = JSON.stringify({
-    total_sources: 150,
-    ok_sources: 150,
+    total_sources: count,
+    ok_sources: count,
     failed_sources: 0,
-    total_raw_unique: 150,
-    sources: Array.from({ length: 150 }, (_, i) => ({
+    total_raw_unique: count,
+    sources: Array.from({ length: count }, (_, i) => ({
       url: `https://example.com/${i}`,
       ok: true,
       raw_count: 1,
@@ -454,9 +461,29 @@ test('summary handler flags truncated sources', async () => {
   await withFetch(summaryFetch({ readme: realReadme, health }), async () => {
     const res = await summaryGet({ env: {} })
     const body = await res.json()
-    assert.equal(body.sources.length, 140)
+    assert.equal(body.sources.length, MAX_SOURCES)
     assert.equal(body.sourcesTruncated, true)
-    assert.equal(body.totals.sourcesTotal, 150)
+    assert.equal(body.totals.sourcesTotal, count)
+  })
+})
+
+test('summary handler normalizes numeric health fields', async () => {
+  const health = JSON.stringify({
+    total_sources: '80',
+    ok_sources: '77',
+    failed_sources: '3',
+    total_raw_unique: '123',
+    sources: [{ url: 'collector://hot.txt.gz', ok: true, raw_count: 10, elapsed_ms: 1 }],
+  })
+  await withFetch(summaryFetch({ readme: realReadme, health }), async () => {
+    const res = await summaryGet({ env: {} })
+    const body = await res.json()
+    assert.equal(typeof body.totals.rawUnique, 'number')
+    assert.equal(body.totals.rawUnique, 123)
+    assert.equal(typeof body.totals.sourcesOk, 'number')
+    assert.equal(body.totals.sourcesOk, 77)
+    assert.equal(body.totals.sourcesFailed, 3)
+    assert.equal(body.totals.sourcesTotal, 80)
   })
 })
 
@@ -527,6 +554,21 @@ test('pool handler reports truncation metadata', async () => {
       assert.equal(body.shown, 650)
       assert.equal(body.items.length, 650)
       assert.equal(body.truncated, true)
+    },
+  )
+})
+
+test('pool handler returns CORS and Vary headers on subscribes 502', async () => {
+  await withFetch(
+    async () => {
+      throw new Error('upstream fail')
+    },
+    async () => {
+      const res = await poolGet({ request: new Request('https://example.com/api/pool?tab=subscribes'), env: {} })
+      assert.equal(res.status, 502)
+      assert.equal(res.headers.get('cache-control'), 'private, no-store')
+      assert.equal(res.headers.get('access-control-allow-origin'), '*')
+      assert.equal(res.headers.get('vary'), 'X-Sub-Key')
     },
   )
 })
@@ -650,6 +692,14 @@ test('preview handler validates path, sends Range, and only reads proxies sectio
     },
   )
   assert.equal(seenRange, 'bytes=0-65535')
+  await withFetch(
+    async () => new Response('', { status: 404 }),
+    async () => {
+      const res = await previewGet({ request: new Request('https://example.com/api/preview?file=clash.yaml'), env: {} })
+      assert.equal(res.status, 502)
+      assert.equal(res.headers.get('access-control-allow-origin'), '*')
+    },
+  )
 })
 
 test('preview handler ignores nodes beyond 64KB', async () => {

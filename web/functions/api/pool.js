@@ -7,10 +7,11 @@ export async function onRequestGet({ request, env }) {
   if (!fileName) return jsonResponse({ error: 'Invalid tab' }, 400, 10)
 
   const owner = getOwner(env)
+  const isSubscribes = tab === 'subscribes'
   try {
     const raw = await fetchAirportPoolText(owner, fileName, env, 300)
     const lines = readNonEmptyLines(raw)
-    const unlocked = tab === 'subscribes' && isAuthorized(request, env, true)
+    const unlocked = isSubscribes && isAuthorized(request, env, true)
 
     const MAX_ITEMS = 650
     const items = lines.slice(0, MAX_ITEMS).map((line) => {
@@ -25,7 +26,6 @@ export async function onRequestGet({ request, env }) {
         : { value: maskUrl(line), meta: '已脱敏 (需 SUB_KEY)', masked: true }
     })
 
-    const isSubscribes = tab === 'subscribes'
     return jsonResponse(
       {
         tab,
@@ -38,9 +38,15 @@ export async function onRequestGet({ request, env }) {
       200,
       isSubscribes ? 0 : 300,
       isSubscribes,
-      isSubscribes ? { Vary: 'X-Sub-Key', 'Access-Control-Allow-Origin': '*' } : undefined,
+      isSubscribes ? { Vary: 'X-Sub-Key' } : undefined,
     )
   } catch (err) {
-    return jsonResponse({ error: err?.message || 'Upstream fetch failed' }, 502, 10, true)
+    return jsonResponse(
+      { error: err?.message || 'Upstream fetch failed' },
+      502,
+      10,
+      true,
+      isSubscribes ? { Vary: 'X-Sub-Key' } : undefined,
+    )
   }
 }

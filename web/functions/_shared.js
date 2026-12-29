@@ -15,6 +15,7 @@ export function releaseAssetUrl(owner, repo, tag, fileName) {
 export const UPSTREAM_TIMEOUT_MS = 8000
 export const AIRPORT_POOL_BUDGET_MS = 10000
 export const AIRPORT_POOL_RELEASE_TIMEOUT_MS = 5000
+export const MAX_SOURCES = 140
 
 export async function fetchAirportPoolText(owner, fileName, env, ttlSeconds = 300) {
   const deadline = Date.now() + AIRPORT_POOL_BUDGET_MS
@@ -202,7 +203,7 @@ export function parseReadmeTables(md) {
     const yamlMatch = cells[3].match(/output\/([^)\s]+\.yaml)/)
     const txtPath = txtMatch ? txtMatch[1] : ''
     const yamlPath = yamlMatch ? yamlMatch[1] : ''
-    const codeMatch = txtPath.match(/([A-Z]+)\.txt$/)
+    const codeMatch = txtPath.match(/([A-Z]+)\.txt$/) || yamlPath.match(/([A-Z]+)\.yaml$/)
     const code = rawName.includes('合计') ? 'ALL' : codeMatch ? codeMatch[1] : 'OTHER'
     const firstSpace = rawName.indexOf(' ')
     const flag = firstSpace > 0 ? rawName.slice(0, firstSpace) : '🌐'
@@ -248,7 +249,7 @@ const COLLECTOR_STATE_FILES = new Set(['tg-fresh.txt.gz', 'hot.txt.gz', 'delta-a
 
 export function isCollectorSourceUrl(url) {
   if (typeof url !== 'string') return false
-  if (url.startsWith('collector://')) return true
+  if (url.startsWith('collector://')) return COLLECTOR_STATE_FILES.has(url.slice('collector://'.length))
   let parsed
   try {
     parsed = new URL(url)
@@ -344,10 +345,8 @@ export function jsonResponse(payload, status = 200, maxAge = 60, isPrivate = fal
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': isPrivate ? 'private, no-store' : `public, max-age=${maxAge}`,
+    'Access-Control-Allow-Origin': '*',
     ...extraHeaders,
-  }
-  if (!isPrivate) {
-    headers['Access-Control-Allow-Origin'] = '*'
   }
   return new Response(JSON.stringify(payload), { status, headers })
 }

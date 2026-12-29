@@ -136,7 +136,7 @@ export function OverviewView({
           value={`${healthPct}%`}
           hint={`${totals.sourcesOk}/${totals.sourcesTotal} 正常 · ${totals.sourcesFailed} 异常 · ${formatRelativeTime(data.updatedAt)}`}
           icon={Radio}
-          tone={data.degraded || healthPct < 50 ? 'warn' : 'ok'}
+          tone={data.sourcesDegraded || data.healthOk === false || healthPct < 50 ? 'warn' : 'ok'}
           progress={healthPct}
           onClick={() => onNavigate('sources')}
         />

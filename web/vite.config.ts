@@ -12,6 +12,7 @@ import {
   isCollectorSourceUrl,
   isValidPreviewPath,
   maskUrl,
+  MAX_SOURCES,
   parseHealthPayload,
   parseReadmeTables,
   resolveSubTarget,
@@ -20,7 +21,6 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const FREESUB_ROOT = path.resolve(__dirname, '..')
 const AGG_POOL_DIR = path.resolve(__dirname, '..', 'output', 'airport-pool')
-const MAX_SOURCES = 140
 const PREVIEW_MAX_BYTES = 65536
 
 function readLines(filePath: string): string[] {
@@ -72,6 +72,7 @@ function localDataPlugin(): Plugin {
               res.statusCode = 502
               res.setHeader('Content-Type', 'application/json; charset=utf-8')
               res.setHeader('Cache-Control', 'private, no-store')
+              res.setHeader('Access-Control-Allow-Origin', '*')
               res.end(JSON.stringify({ error: 'All core upstream sources failed' }))
               return
             }
@@ -118,8 +119,8 @@ function localDataPlugin(): Plugin {
                   nodes: totalNodes,
                   residential: resTotal,
                   airport: airportTotal,
-                  rawUnique: health.total_raw_unique || 0,
-                  sourcesOk: health.ok_sources || 0,
+                  rawUnique: Number(health.total_raw_unique) || 0,
+                  sourcesOk: Number(health.ok_sources) || 0,
                   sourcesFailed: failedSources,
                   sourcesTotal: totalSources,
                 },
@@ -136,6 +137,7 @@ function localDataPlugin(): Plugin {
             res.statusCode = 500
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'private, no-store')
+            res.setHeader('Access-Control-Allow-Origin', '*')
             res.end(JSON.stringify({ error: String(err) }))
             return
           }
@@ -158,6 +160,8 @@ function localDataPlugin(): Plugin {
             res.statusCode = 502
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'private, no-store')
+            res.setHeader('Access-Control-Allow-Origin', '*')
+            if (tab === 'subscribes') res.setHeader('Vary', 'X-Sub-Key')
             res.end(JSON.stringify({ error: 'Upstream HTTP 404' }))
             return
           }
@@ -222,6 +226,7 @@ function localDataPlugin(): Plugin {
             res.statusCode = 502
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'private, no-store')
+            res.setHeader('Access-Control-Allow-Origin', '*')
             res.end(JSON.stringify({ error: 'Upstream HTTP 404' }))
             return
           }

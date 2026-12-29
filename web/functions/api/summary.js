@@ -5,13 +5,12 @@ import {
   getOwner,
   isCollectorSourceUrl,
   jsonResponse,
+  MAX_SOURCES,
   parseHealthPayload,
   parseReadmeTables,
   rawGitHubUrl,
   readNonEmptyLines,
 } from '../_shared.js'
-
-const MAX_SOURCES = 140
 
 export async function onRequestGet({ env }) {
   const owner = getOwner(env)
@@ -65,8 +64,8 @@ export async function onRequestGet({ env }) {
         nodes: totalMatch ? Number(totalMatch[1]) : 0,
         residential: tables.residential.find((r) => r.code === 'ALL')?.count ?? 0,
         airport: tables.airport.find((r) => r.code === 'ALL')?.count ?? 0,
-        rawUnique: health.total_raw_unique || 0,
-        sourcesOk: health.ok_sources || 0,
+        rawUnique: Number(health.total_raw_unique) || 0,
+        sourcesOk: Number(health.ok_sources) || 0,
         sourcesFailed: failedSources,
         sourcesTotal: totalSources,
       },

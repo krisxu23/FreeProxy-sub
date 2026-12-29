@@ -178,33 +178,39 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
                 </button>
               ))}
             </div>
-            {poolTab === 'subscribes' && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  onSubKeyChange(subKey.trim())
-                }}
-                className="flex flex-wrap items-center gap-2 text-[11px]"
-              >
-                <span className={`inline-flex items-center gap-1 ${unlocked ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}>
-                  {unlocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-                  {unlocked ? '已解锁 (经网关校验)' : '默认脱敏，输入 SUB_KEY 解锁网关视图'}
-                </span>
-                <input
-                  type="password"
-                  value={subKey}
-                  onChange={(e) => setSubKey(e.target.value)}
-                  placeholder="SUB_KEY"
-                  className="w-28 rounded-lg border border-[var(--border)] bg-[var(--surface-solid)] px-2 py-0.5 text-[11px] focus:outline-none focus:border-[var(--cyan)]"
-                />
-                <button
-                  type="submit"
-                  className="control-btn px-2.5 py-0.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg)] hover:border-[var(--cyan)] cursor-pointer"
+            {poolTab === 'subscribes' &&
+              (data.keyProtected ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    onSubKeyChange(subKey.trim())
+                  }}
+                  className="flex flex-wrap items-center gap-2 text-[11px]"
                 >
-                  解锁
-                </button>
-              </form>
-            )}
+                  <span className={`inline-flex items-center gap-1 ${unlocked ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}>
+                    {unlocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                    {unlocked ? '已解锁 (经网关校验)' : '默认脱敏，输入 SUB_KEY 解锁网关视图'}
+                  </span>
+                  <input
+                    type="password"
+                    value={subKey}
+                    onChange={(e) => setSubKey(e.target.value)}
+                    placeholder="SUB_KEY"
+                    className="w-28 rounded-lg border border-[var(--border)] bg-[var(--surface-solid)] px-2 py-0.5 text-[11px] focus:outline-none focus:border-[var(--cyan)]"
+                  />
+                  <button
+                    type="submit"
+                    className="control-btn px-2.5 py-0.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg)] hover:border-[var(--cyan)] cursor-pointer"
+                  >
+                    解锁
+                  </button>
+                </form>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--fg-subtle)]">
+                  <Lock className="h-3 w-3" />
+                  未配置 SUB_KEY，完整链接不可解锁
+                </span>
+              ))}
           </div>
 
           {poolData?.truncated && (
