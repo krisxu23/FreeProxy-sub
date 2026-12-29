@@ -48,12 +48,27 @@ public static class NodeParser
 
     private const int MaxContentLength = 24 * 1024 * 1024;
 
-    public static string TrimNodeUri(string raw)
+    public static string TrimNodeUri(string raw, bool wrapped = false)
     {
         if (string.IsNullOrEmpty(raw)) return raw;
-        var md = raw.IndexOf("](", StringComparison.Ordinal);
+        var mdHttp = raw.IndexOf("](http://", StringComparison.OrdinalIgnoreCase);
+        var mdHttps = raw.IndexOf("](https://", StringComparison.OrdinalIgnoreCase);
+        var md = mdHttp < 0 ? mdHttps : mdHttps < 0 ? mdHttp : Math.Min(mdHttp, mdHttps);
         if (md >= 0) raw = raw[..md];
-        return raw.TrimEnd('.', ',', ';', '\'', '"', ')', ']', '}');
+        if (raw.Length == 0) return raw;
+        if (raw[^1] == ']')
+        {
+            var hasOpen = raw.Contains('[');
+            var hasQueryOrFrag = raw.Contains('?') || raw.Contains('#');
+            if (wrapped || (!hasOpen && !hasQueryOrFrag))
+                raw = raw[..^1];
+        }
+        else if (raw[^1] == '}')
+        {
+            if (wrapped || !raw.Contains('{'))
+                raw = raw[..^1];
+        }
+        return raw.TrimEnd('.', ',', ';', '\'', '"', ')');
     }
 
     /// <summary>统计内容中的节点数 (支持 URI / Base64 / Clash YAML / sing-box JSON)</summary>
@@ -105,7 +120,8 @@ public static class NodeParser
             if (line.Length <= 10 || !line.Contains("://", StringComparison.Ordinal)) continue;
             foreach (Match m in InlineUriRegex.Matches(line))
             {
-                var clean = TrimNodeUri(m.Value);
+                var wrapped = m.Index > 0 && line[m.Index - 1] is '[' or '{';
+                var clean = TrimNodeUri(m.Value, wrapped);
                 if (clean.Length > 12 && IsPlausibleNodeLine(clean)) result.Add(clean);
             }
         }
@@ -579,7 +595,7 @@ public static class NodeParser
         return int.TryParse(hp[(colon + 1)..], out var port) && port is >= 1 and <= 65535;
     }
 
-    private static bool IsPlausibleNodeLine(string line)
+    public static bool IsPlausibleNodeLine(string line)
     {
         if (line.Length <= 10 || line.Any(char.IsWhiteSpace)) return false;
         var schemeIdx = line.IndexOf("://", StringComparison.Ordinal);
@@ -789,12 +805,36 @@ public static class NodeParser
                 var rest = withoutFrag[(schemeIdx + 3)..];
                 var qIdx = rest.IndexOf('?');
                 var authPart = qIdx >= 0 ? rest[..qIdx] : rest;
-                var query = qIdx >= 0 ? NormalizeQuery(rest[(qIdx + 1)..]) : "";
                 var atIdx = authPart.LastIndexOf('@');
-                var cred = atIdx >= 0 ? SafeUnescape(authPart[..atIdx]) : "";
-                var hostPort = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
+                var hostAndQuery = atIdx >= 0 ? rest[(atIdx + 1)..] : rest;
+                var hostQIdx = hostAndQuery.IndexOf('?');
+                var hostPort = hostQIdx >= 0 ? hostAndQuery[..hostQIdx] : hostAndQuery;
                 var slashIdx = hostPort.IndexOf('/');
                 if (slashIdx >= 0) hostPort = hostPort[..slashIdx];
+                if ((atIdx < 0 || !HasValidHostPort(hostPort)) && qIdx >= 0)
+                {
+                    for (var search = qIdx; ;)
+                    {
+                        var candidateAt = rest.IndexOf('@', search);
+                        if (candidateAt < 0) break;
+                        var after = rest[(candidateAt + 1)..];
+                        var nextQ = after.IndexOf('?');
+                        var hp = nextQ >= 0 ? after[..nextQ] : after;
+                        var slash = hp.IndexOf('/');
+                        if (slash >= 0) hp = hp[..slash];
+                        if (HasValidHostPort(hp))
+                        {
+                            atIdx = candidateAt;
+                            hostAndQuery = after;
+                            hostQIdx = nextQ;
+                            hostPort = hp;
+                            break;
+                        }
+                        search = candidateAt + 1;
+                    }
+                }
+                var cred = atIdx >= 0 ? SafeUnescape(rest[..atIdx]) : "";
+                var query = hostQIdx >= 0 ? NormalizeQuery(hostAndQuery[(hostQIdx + 1)..]) : "";
                 if (!hostPort.Contains(':')) return null;
                 return $"{proto}|{hostPort.ToLowerInvariant()}|{ShortHash($"{cred}|{query}")}";
             }

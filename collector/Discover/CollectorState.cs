@@ -95,7 +95,9 @@ public sealed class CollectorStateStore
             }
             catch (Exception ex)
             {
-                try { File.Move(path, $"{path}.corrupt-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"); } catch { }
+                var backup = $"{path}.corrupt-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid():N}";
+                try { File.Move(path, backup, overwrite: true); }
+                catch (Exception moveEx) { Console.Error.WriteLine($"[state] 备份损坏文件失败：{moveEx.GetType().Name}: {moveEx.Message}"); }
                 Console.Error.WriteLine($"[state] 读取 collector_state.json 失败，已重置：{ex.GetType().Name}: {ex.Message}");
             }
         }

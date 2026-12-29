@@ -23,6 +23,7 @@ internal static class Program
     private const int CompatMaxNodes = 150_000;
     private const int HotMaxNodes = 100_000;
     private const int MemoryHardCap = 5_000_000;
+    private const int MaxTrackedSources = 8;
     private const int SubCooldownHours = 48;
     private const int SubFailThreshold = 3;
     private const int SourceCacheMaxPerUrl = 20_000;
@@ -36,15 +37,36 @@ internal static class Program
     private static readonly JsonSerializerOptions PrettyJson = new() { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new() { WriteIndented = false };
 
-    private sealed class UniqueEntry
+    internal sealed class UniqueEntry
     {
         public required NodeKey Key { get; init; }
         public required string Uri { get; init; }
         public required string Proto { get; init; }
         public string Source { get; init; } = "";
-        public HashSet<string>? ExtraSources { get; set; }
+        public string[]? ExtraSources { get; set; }
         public int SeenCount { get; set; }
         public bool IsClean { get; init; }
+    }
+
+    internal static bool RegisterSource(UniqueEntry entry, string source)
+    {
+        if (entry.Source == source) return false;
+        var extras = entry.ExtraSources;
+        if (extras is null)
+        {
+            entry.ExtraSources = new[] { source };
+            entry.SeenCount++;
+            return true;
+        }
+        for (var i = 0; i < extras.Length; i++)
+            if (extras[i] == source) return false;
+        if (extras.Length >= MaxTrackedSources) return false;
+        var next = new string[extras.Length + 1];
+        Array.Copy(extras, next, extras.Length);
+        next[^1] = source;
+        entry.ExtraSources = next;
+        entry.SeenCount++;
+        return true;
     }
 
     private sealed class DedupShard
@@ -382,6 +404,15 @@ internal static class Program
         return result;
     }
 
+    private static int TgStatusRank(string? status) => status switch
+    {
+        "active" => 3,
+        "candidate" => 2,
+        "cooldown" => 1,
+        "dead" => 0,
+        _ => 1
+    };
+
     private static Dictionary<string, TgChannelRecord> NormalizeTgChannels(Dictionary<string, TgChannelRecord>? source)
     {
         var result = new Dictionary<string, TgChannelRecord>(StringComparer.OrdinalIgnoreCase);
@@ -400,6 +431,21 @@ internal static class Program
                 ? value : existing;
             var other = ReferenceEquals(chosen, value) ? existing : value;
             chosen.LastPostId = Math.Max(chosen.LastPostId, other.LastPostId);
+            chosen.FailStreak = Math.Max(chosen.FailStreak, other.FailStreak);
+            chosen.ZeroNewStreak = Math.Max(chosen.ZeroNewStreak, other.ZeroNewStreak);
+            chosen.LastRaw = Math.Max(chosen.LastRaw, other.LastRaw);
+            chosen.LastUniqueNew = Math.Max(chosen.LastUniqueNew, other.LastUniqueNew);
+            chosen.LastSubLinks = Math.Max(chosen.LastSubLinks, other.LastSubLinks);
+            chosen.LastPagesScanned = Math.Max(chosen.LastPagesScanned, other.LastPagesScanned);
+            chosen.HitPageCap = chosen.HitPageCap || other.HitPageCap;
+            chosen.DensityScore = Math.Max(chosen.DensityScore, other.DensityScore);
+            chosen.RollingCap = Math.Max(chosen.RollingCap, other.RollingCap);
+            if (TgStatusRank(other.Status) > TgStatusRank(chosen.Status))
+                chosen.Status = other.Status;
+            if (string.IsNullOrWhiteSpace(chosen.LastError) && !string.IsNullOrWhiteSpace(other.LastError))
+                chosen.LastError = other.LastError;
+            if (string.IsNullOrWhiteSpace(chosen.Source) && !string.IsNullOrWhiteSpace(other.Source))
+                chosen.Source = other.Source;
             result[key] = chosen;
         }
         return result;
@@ -706,11 +752,11 @@ internal static class Program
         var memCacheHits = 0;
         var metaExpanded = 0;
 
-        int AddLines(string source, List<string> lines)
+        int AddLines(string source, List<string> lines, HashSet<string>? countAsNewLines = null, int? rawCount = null)
         {
             if (lines.Count == 0) return 0;
             var sy = sourceYield.GetOrAdd(source, u => new SourceYieldRecord { Url = u });
-            var rawAdded = lines.Count;
+            var rawAdded = rawCount ?? lines.Count;
             var newAdded = 0;
             Interlocked.Add(ref totalRaw, rawAdded);
 
@@ -722,10 +768,7 @@ internal static class Program
                 {
                     if (shard.Map.TryGetValue(key, out var existing))
                     {
-                        if (existing.Source == source) continue;
-                        existing.ExtraSources ??= new HashSet<string>(StringComparer.Ordinal) { existing.Source };
-                        if (existing.ExtraSources.Add(source))
-                            existing.SeenCount++;
+                        RegisterSource(existing, source);
                     }
                     else if (Interlocked.Read(ref totalUnique) < MemoryHardCap)
                     {
@@ -739,7 +782,8 @@ internal static class Program
                             IsClean = NodeParser.IsCleanNodeUri(line)
                         };
                         Interlocked.Increment(ref totalUnique);
-                        newAdded++;
+                        if (countAsNewLines is null || countAsNewLines.Contains(line))
+                            newAdded++;
                     }
                 }
             }
@@ -948,7 +992,8 @@ internal static class Program
 
         // 合并 TG 频道本轮新节点 + 按单频道修复后的滚动缓存逻辑（B4 分级封顶）
         var tgTopStats = new List<TgTopChannelItem>();
-        foreach (var (src, newLines) in tg.ChannelNodes)
+        var emptyNewSet = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (src, pageLines) in tg.ChannelNodes)
         {
             var ch = src.StartsWith("tg://", StringComparison.Ordinal) ? src[5..] : src;
             var hadPrevCursor = prevTgCursors.TryGetValue(ch, out var pMax) && pMax > 0;
@@ -958,7 +1003,10 @@ internal static class Program
                 registry.TgChannels.TryGetValue(ch, out chRec);
             }
             var cap = chRec is not null ? TelegramCollector.ComputeRollingCap(chRec) : TelegramCollector.RollingCapMid;
-            var mergedTg = new List<string>(newLines);
+            var freshLines = tg.FreshNodes.TryGetValue(src, out var fl) ? fl : new List<string>();
+            var freshSet = new HashSet<string>(freshLines, StringComparer.Ordinal);
+            var freshRaw = tg.RoundStats.TryGetValue(ch, out var roundStat) ? roundStat.FreshRaw : freshLines.Count;
+            var mergedTg = new List<string>(pageLines);
             if (hadPrevCursor && prevSourceCache.TryGetValue(src, out var oldTg) && oldTg.Count > 0)
             {
                 var seenTg = new HashSet<string>(mergedTg, StringComparer.Ordinal);
@@ -971,11 +1019,11 @@ internal static class Program
             if (mergedTg.Count > cap)
                 mergedTg = mergedTg.Take(cap).ToList();
             nextSourceCache[src] = mergedTg;
-            var chUniqueNew = AddLines(src, mergedTg);
+            var chUniqueNew = AddLines(src, mergedTg, freshSet, freshRaw);
             tgUniqueNewTotal += chUniqueNew;
-            if (tg.RoundStats.TryGetValue(ch, out var roundStat))
+            if (roundStat is not null)
                 tg.RoundStats[ch] = roundStat with { UniqueNew = chUniqueNew };
-            if (tg.FreshNodes.TryGetValue(src, out var freshLines))
+            if (freshLines.Count > 0)
                 tgFreshBag.AddRange(freshLines);
 
             if (chRec is not null)
@@ -987,7 +1035,7 @@ internal static class Program
                         chRec.ZeroNewStreak++;
                     else
                         chRec.ZeroNewStreak = 0;
-                    chRec.DensityScore = TelegramCollector.ComputeDensityScore(chRec.DensityScore, newLines.Count, chUniqueNew, chRec.LastSubLinks);
+                    chRec.DensityScore = TelegramCollector.ComputeDensityScore(chRec.DensityScore, freshRaw, chUniqueNew, chRec.LastSubLinks);
                     chRec.RollingCap = TelegramCollector.ComputeRollingCap(chRec);
                     if (chRec.ZeroNewStreak >= 8 && chRec.LastRaw == 0 && chRec.Source != "builtin")
                         chRec.Status = "cooldown";
@@ -996,7 +1044,7 @@ internal static class Program
                 }
                 tgTopStats.Add(new TgTopChannelItem(
                     ch,
-                    newLines.Count,
+                    freshRaw,
                     chUniqueNew,
                     chRec.LastSubLinks,
                     chRec.LastPagesScanned,
@@ -1049,7 +1097,7 @@ internal static class Program
                 var cap = chRec is not null ? TelegramCollector.ComputeRollingCap(chRec) : TelegramCollector.RollingCapMid;
                 var trimmed = oldTg.Count > cap ? oldTg.Take(cap).ToList() : oldTg;
                 nextSourceCache[src] = trimmed;
-                AddLines(src, trimmed);
+                AddLines(src, trimmed, emptyNewSet, 0);
             }
         }
         // 同步 registry.TgCursors 供向后兼容

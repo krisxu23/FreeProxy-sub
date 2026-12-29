@@ -87,7 +87,9 @@ public sealed class FeatureLibrary
             }
             catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException or UnauthorizedAccessException)
             {
-                try { File.Move(LibPath, $"{LibPath}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}"); } catch { }
+                var backup = $"{LibPath}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                try { File.Move(LibPath, backup, overwrite: true); }
+                catch (Exception moveEx) { Console.Error.WriteLine($"[features] 备份损坏文件失败：{moveEx.GetType().Name}: {moveEx.Message}"); }
                 Console.Error.WriteLine($"[features] 读取 features.json 失败，已重置：{ex.GetType().Name}: {ex.Message}");
                 _features = new();
             }
