@@ -72,19 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡124.7M R59
-  server: lv.bloody-vpn.fun
-  port: 443
-  udp: true
-  type: trojan
-  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
-  sni: lv.bloody-vpn.fun
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡111.8M R59
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡140.9M R59
   server: lv.bloody-vpn.fun
   port: 443
   udp: true
@@ -93,11 +81,10 @@ proxies:
   tls: true
   servername: lv.bloody-vpn.fun
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /vpn
-- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡83.3M
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡114.2M
   server: 31.76.104.19
   port: 2083
   udp: true
@@ -110,6 +97,20 @@ proxies:
   network: ws
   ws-opts:
     path: /vless-ws
+    headers:
+      Host: onecloudstream.com
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡93.0M R59
+  server: lv.bloody-vpn.fun
+  port: 443
+  udp: true
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: reserve
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -164,9 +165,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡124.7M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡111.8M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡83.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡140.9M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡114.2M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡93.0M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,9 +267,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡124.7M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡111.8M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡83.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡140.9M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡114.2M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡93.0M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -282,9 +283,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡124.7M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡111.8M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡83.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡140.9M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡114.2M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡93.0M R59
 rule-providers:
   private:
     type: http

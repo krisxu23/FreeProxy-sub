@@ -72,19 +72,24 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡210.5M
-  server: 188.241.16.211
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡106.1M
+  server: 168.113.187.116
   port: 443
   udp: true
   type: vless
-  uuid: 9e5ca10a-8a82-4479-80de-c4f6045ff888
+  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
   flow: xtls-rprx-vision
   tls: true
-  reality-opts:
-    public-key: LlFiL8hk33yWWUgW_mTrTizRE4VD4TQV8sKuRXiIYB4
-    short-id: 737ab3e088bc33c4
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  servername: files.vpvi.store
+  skip-cert-verify: false
+  client-fingerprint: firefox
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡22.9M
+  server: 45.88.176.185
+  port: 47025
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: UmnBXffVgMSeBu3seI6/PcEKhdXfIIEY+tf2NsKLOI8=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡210.5M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡106.1M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡22.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡210.5M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡106.1M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡22.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡210.5M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡106.1M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡22.9M
 rule-providers:
   private:
     type: http

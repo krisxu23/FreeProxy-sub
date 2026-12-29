@@ -72,18 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡206.6M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡185.1M
   server: 84.20.4.84
-  port: 1270
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 02 ⚡142.9M R53
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 02 ⚡128.8M
   server: 192.144.78.239
   port: 8443
   udp: true
@@ -93,26 +89,7 @@ proxies:
   skip-cert-verify: false
   obfs: salamander
   obfs-password: 7a8263d549b8c5dad3c00054d088653e
-- name: 🇵🇱 波兰 (Poland) 03 ⚡128.9M R40
-  server: 54.37.136.194
-  port: 2053
-  udp: true
-  type: vless
-  uuid: c0234506-81cc-4b69-bbfd-2742c51de76c
-  tls: true
-  reality-opts:
-    public-key: pm3ipyg_kGjvoIz3_y1nm4BnrknM6JevsjKPv9kgWw8
-    short-id: c11f8da39d01266b
-  servername: www.apple.com
-  client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 04 ⚡118.1M
-  server: 84.20.4.84
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 05 ⚡37.9M
+- name: 🇵🇱 波兰 (Poland) 03 ⚡63.7M
   server: 54.37.131.126
   port: 80
   udp: true
@@ -179,11 +156,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡206.6M
-  - 🇵🇱 波兰 (Poland) 02 ⚡142.9M R53
-  - 🇵🇱 波兰 (Poland) 03 ⚡128.9M R40
-  - 🇵🇱 波兰 (Poland) 04 ⚡118.1M
-  - 🇵🇱 波兰 (Poland) 05 ⚡37.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡185.1M
+  - 🇵🇱 波兰 (Poland) 02 ⚡128.8M
+  - 🇵🇱 波兰 (Poland) 03 ⚡63.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,11 +258,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡206.6M
-  - 🇵🇱 波兰 (Poland) 02 ⚡142.9M R53
-  - 🇵🇱 波兰 (Poland) 03 ⚡128.9M R40
-  - 🇵🇱 波兰 (Poland) 04 ⚡118.1M
-  - 🇵🇱 波兰 (Poland) 05 ⚡37.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡185.1M
+  - 🇵🇱 波兰 (Poland) 02 ⚡128.8M
+  - 🇵🇱 波兰 (Poland) 03 ⚡63.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -301,11 +274,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡206.6M
-  - 🇵🇱 波兰 (Poland) 02 ⚡142.9M R53
-  - 🇵🇱 波兰 (Poland) 03 ⚡128.9M R40
-  - 🇵🇱 波兰 (Poland) 04 ⚡118.1M
-  - 🇵🇱 波兰 (Poland) 05 ⚡37.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡185.1M
+  - 🇵🇱 波兰 (Poland) 02 ⚡128.8M
+  - 🇵🇱 波兰 (Poland) 03 ⚡63.7M
 rule-providers:
   private:
     type: http
