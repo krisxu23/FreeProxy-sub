@@ -72,7 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇴 挪威 (Norway) 01 ⚡143.7M R47
+- name: 🇳🇴 挪威 (Norway) 01 ⚡149.4M R47
+  server: 217.79.117.20
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇴 挪威 (Norway) 02 ⚡123.7M R47
   server: 217.79.117.20
   port: 1270
   udp: true
@@ -83,41 +90,6 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇳🇴 挪威 (Norway) 02 ⚡114.8M R47
-  server: 217.79.117.20
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇳🇴 挪威 (Norway) 03 ⚡78.0M
-  server: ns.u1.1tut1.click
-  port: 443
-  udp: true
-  type: vless
-  uuid: 7fe96d39-d98a-4bd1-9e40-8b37b721e09f
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: id.vk.com
-  client-fingerprint: ios
-  network: grpc
-  grpc-opts:
-    grpc-service-name: vless-grpc-reality
-- name: 🇳🇴 挪威 (Norway) 04 ⚡77.8M
-  server: ns.u1.1tut1.click
-  port: 443
-  udp: true
-  type: vless
-  uuid: 7fe96d39-d98a-4bd1-9e40-8b37b721e09f
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: id.vk.com
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: vless-grpc-reality
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -172,10 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇴 挪威 (Norway) 01 ⚡143.7M R47
-  - 🇳🇴 挪威 (Norway) 02 ⚡114.8M R47
-  - 🇳🇴 挪威 (Norway) 03 ⚡78.0M
-  - 🇳🇴 挪威 (Norway) 04 ⚡77.8M
+  - 🇳🇴 挪威 (Norway) 01 ⚡149.4M R47
+  - 🇳🇴 挪威 (Norway) 02 ⚡123.7M R47
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -275,10 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇴 挪威 (Norway) 01 ⚡143.7M R47
-  - 🇳🇴 挪威 (Norway) 02 ⚡114.8M R47
-  - 🇳🇴 挪威 (Norway) 03 ⚡78.0M
-  - 🇳🇴 挪威 (Norway) 04 ⚡77.8M
+  - 🇳🇴 挪威 (Norway) 01 ⚡149.4M R47
+  - 🇳🇴 挪威 (Norway) 02 ⚡123.7M R47
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -292,10 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇴 挪威 (Norway) 01 ⚡143.7M R47
-  - 🇳🇴 挪威 (Norway) 02 ⚡114.8M R47
-  - 🇳🇴 挪威 (Norway) 03 ⚡78.0M
-  - 🇳🇴 挪威 (Norway) 04 ⚡77.8M
+  - 🇳🇴 挪威 (Norway) 01 ⚡149.4M R47
+  - 🇳🇴 挪威 (Norway) 02 ⚡123.7M R47
 rule-providers:
   private:
     type: http

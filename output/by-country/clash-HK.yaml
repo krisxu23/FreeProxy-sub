@@ -72,8 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡234.6M
-  server: 188.114.96.238
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡201.7M
+  server: 104.24.168.96
   port: 443
   udp: true
   type: vless
@@ -89,27 +89,14 @@ proxies:
       Host: cfapex-tvbs747.pages.dev
     max-early-data: 2048
     early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡142.8M R67
-  server: 151.247.44.16
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡108.1M R67
-  server: 151.247.44.18
-  port: 19999
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡104.2M R41
+  server: 38.207.142.92
+  port: 3443
   udp: true
   type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡97.8M
+  cipher: chacha20-ietf-poly1305
+  password: woHsND8gRnonokyrw9G0NjfOvmd5IWpsEZZWKfHY2jM
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡93.1M
   server: 156.226.169.36
   port: 12753
   udp: true
@@ -120,57 +107,20 @@ proxies:
   network: ws
   ws-opts:
     path: /adfavvawd
-- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡59.9M
-  server: 104.17.13.179
-  port: 443
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡63.3M
+  server: vpn.ruby-chatgpt.cn
+  port: 8313
   udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-    max-early-data: 2048
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡52.4M
-  server: 104.16.223.195
-  port: 443
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: lengyue!
+- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡39.7M
+  server: vpn.ruby-chatgpt.cn
+  port: 8388
   udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-    max-early-data: 2048
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇭🇰 中国香港 (Hong Kong) 07 ⚡33.3M R46
-  server: 104.27.27.106
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-    max-early-data: 2048
-    early-data-header-name: Sec-WebSocket-Protocol
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: FZh5icSzB5JbuesNccpBP7LL
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -225,13 +175,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡234.6M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡142.8M R67
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡108.1M R67
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡97.8M
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡59.9M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡52.4M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡33.3M R46
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡201.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡104.2M R41
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡93.1M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡63.3M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡39.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -331,13 +279,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡234.6M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡142.8M R67
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡108.1M R67
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡97.8M
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡59.9M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡52.4M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡33.3M R46
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡201.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡104.2M R41
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡93.1M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡63.3M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡39.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -351,13 +297,11 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡234.6M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡142.8M R67
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡108.1M R67
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡97.8M
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡59.9M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡52.4M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡33.3M R46
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡201.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡104.2M R41
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡93.1M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡63.3M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡39.7M
 rule-providers:
   private:
     type: http

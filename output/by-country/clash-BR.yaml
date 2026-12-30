@@ -72,18 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇷 巴西 (Brazil) 01 ⚡194.3M R61
+- name: 🇧🇷 巴西 (Brazil) 01 ⚡177.7M R61
   server: 103.14.27.207
-  port: 1270
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 02 ⚡193.2M R45
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇷 巴西 (Brazil) 02 ⚡158.4M R45
+  server: 103.14.27.77
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇷 巴西 (Brazil) 03 ⚡157.6M R45
   server: 103.14.27.77
   port: 1270
   udp: true
@@ -94,8 +97,61 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 03 ⚡184.6M R41
-  server: 151.244.213.16
+- name: 🇧🇷 巴西 (Brazil) 04 ⚡121.4M R47
+  server: 103.14.27.239
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇷 巴西 (Brazil) 05 (机场) ⚡79.1M R59
+  server: 140.99.164.184
+  port: 443
+  udp: true
+  type: vless
+  uuid: 0a769f28-2789-49bf-97ce-e7d6bb736577
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 4EvWElXORymcSnAccMgLPWP3NJBhR9DQpTi3bfsUSk8
+    short-id: d99d912db48510d1
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇧🇷 巴西 (Brazil) 06 ⚡78.3M R55
+  server: 151.244.213.26
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 07 (机场) ⚡77.7M R40
+  server: 151.244.213.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 08 ⚡77.3M R40
+  server: 151.244.213.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 09 ⚡73.7M R55
+  server: 151.244.213.25
   port: 52014
   udp: true
   type: vless
@@ -107,54 +163,33 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇧🇷 巴西 (Brazil) 04 ⚡183.9M R61
-  server: 103.14.27.207
-  port: 19999
+- name: 🇧🇷 巴西 (Brazil) 10 ⚡73.5M R64
+  server: 151.244.213.52
+  port: 52014
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 05 ⚡182.7M R41
-  server: 151.244.213.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 06 ⚡181.7M R45
-  server: 103.14.27.77
-  port: 19999
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇧🇷 巴西 (Brazil) 11 (机场) ⚡73.5M R41
+  server: 151.244.213.16
+  port: 52014
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 07 (机场) ⚡180.5M R64
-  server: 151.244.213.51
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 08 ⚡180.2M R40
-  server: 151.244.213.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 09 (机场) ⚡178.8M R40
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇧🇷 巴西 (Brazil) 12 (机场) ⚡72.8M R40
   server: 151.244.213.7
   port: 52014
   udp: true
@@ -167,20 +202,14 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇧🇷 巴西 (Brazil) 10 (机场) ⚡178.5M R64
-  server: 151.244.213.52
-  port: 52014
+- name: 🇧🇷 巴西 (Brazil) 13 (机场) ⚡72.3M R40
+  server: 151.244.213.9
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇧🇷 巴西 (Brazil) 11 ⚡176.6M R55
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇧🇷 巴西 (Brazil) 14 ⚡65.2M R55
   server: 151.244.213.24
   port: 11371
   udp: true
@@ -191,7 +220,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 12 (机场) ⚡175.0M R41
+- name: 🇧🇷 巴西 (Brazil) 15 (机场) ⚡64.9M R41
   server: 151.244.213.15
   port: 11371
   udp: true
@@ -202,22 +231,15 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 13 (机场) ⚡166.8M R55
-  server: 151.244.213.27
+- name: 🇧🇷 巴西 (Brazil) 16 (机场) ⚡63.7M R64
+  server: 151.244.213.54
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 14 ⚡165.8M R41
-  server: 151.244.213.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 15 ⚡152.2M R55
-  server: 151.244.213.26
+- name: 🇧🇷 巴西 (Brazil) 17 (机场) ⚡61.7M R64
+  server: 151.244.213.53
   port: 1270
   udp: true
   type: vmess
@@ -227,77 +249,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 16 (机场) ⚡142.3M R64
-  server: 151.244.213.54
+- name: 🇧🇷 巴西 (Brazil) 18 ⚡61.1M R41
+  server: 151.244.213.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 17 (机场) ⚡119.2M R40
-  server: 151.244.213.9
+- name: 🇧🇷 巴西 (Brazil) 19 (机场) ⚡57.5M R55
+  server: 151.244.213.27
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 18 ⚡95.3M R47
-  server: 103.14.27.239
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 19 (机场) ⚡78.5M R40
-  server: 151.244.213.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 20 ⚡75.2M R59
-  server: 140.99.164.184
-  port: 443
-  udp: true
-  type: vless
-  uuid: 0a769f28-2789-49bf-97ce-e7d6bb736577
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 4EvWElXORymcSnAccMgLPWP3NJBhR9DQpTi3bfsUSk8
-    short-id: d99d912db48510d1
-  servername: www.ubuntu.com
-  client-fingerprint: random
-- name: 🇧🇷 巴西 (Brazil) 21 ⚡73.7M R55
-  server: 151.244.213.25
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇧🇷 巴西 (Brazil) 22 (机场) ⚡71.3M R44
-  server: 151.243.137.69
-  port: 443
-  udp: true
-  type: vless
-  uuid: 93cd0a98-d0f4-4d4b-87af-e026bdf3d131
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: N4ym-y5_K6P6Uza5pW9G7EORhpWce4glDJ_T4uI72BI
-    short-id: 6e2db02bd362b772
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -352,28 +317,25 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇷 巴西 (Brazil) 01 ⚡194.3M R61
-  - 🇧🇷 巴西 (Brazil) 02 ⚡193.2M R45
-  - 🇧🇷 巴西 (Brazil) 03 ⚡184.6M R41
-  - 🇧🇷 巴西 (Brazil) 04 ⚡183.9M R61
-  - 🇧🇷 巴西 (Brazil) 05 ⚡182.7M R41
-  - 🇧🇷 巴西 (Brazil) 06 ⚡181.7M R45
-  - 🇧🇷 巴西 (Brazil) 07 (机场) ⚡180.5M R64
-  - 🇧🇷 巴西 (Brazil) 08 ⚡180.2M R40
-  - 🇧🇷 巴西 (Brazil) 09 (机场) ⚡178.8M R40
-  - 🇧🇷 巴西 (Brazil) 10 (机场) ⚡178.5M R64
-  - 🇧🇷 巴西 (Brazil) 11 ⚡176.6M R55
-  - 🇧🇷 巴西 (Brazil) 12 (机场) ⚡175.0M R41
-  - 🇧🇷 巴西 (Brazil) 13 (机场) ⚡166.8M R55
-  - 🇧🇷 巴西 (Brazil) 14 ⚡165.8M R41
-  - 🇧🇷 巴西 (Brazil) 15 ⚡152.2M R55
-  - 🇧🇷 巴西 (Brazil) 16 (机场) ⚡142.3M R64
-  - 🇧🇷 巴西 (Brazil) 17 (机场) ⚡119.2M R40
-  - 🇧🇷 巴西 (Brazil) 18 ⚡95.3M R47
-  - 🇧🇷 巴西 (Brazil) 19 (机场) ⚡78.5M R40
-  - 🇧🇷 巴西 (Brazil) 20 ⚡75.2M R59
-  - 🇧🇷 巴西 (Brazil) 21 ⚡73.7M R55
-  - 🇧🇷 巴西 (Brazil) 22 (机场) ⚡71.3M R44
+  - 🇧🇷 巴西 (Brazil) 01 ⚡177.7M R61
+  - 🇧🇷 巴西 (Brazil) 02 ⚡158.4M R45
+  - 🇧🇷 巴西 (Brazil) 03 ⚡157.6M R45
+  - 🇧🇷 巴西 (Brazil) 04 ⚡121.4M R47
+  - 🇧🇷 巴西 (Brazil) 05 (机场) ⚡79.1M R59
+  - 🇧🇷 巴西 (Brazil) 06 ⚡78.3M R55
+  - 🇧🇷 巴西 (Brazil) 07 (机场) ⚡77.7M R40
+  - 🇧🇷 巴西 (Brazil) 08 ⚡77.3M R40
+  - 🇧🇷 巴西 (Brazil) 09 ⚡73.7M R55
+  - 🇧🇷 巴西 (Brazil) 10 ⚡73.5M R64
+  - 🇧🇷 巴西 (Brazil) 11 (机场) ⚡73.5M R41
+  - 🇧🇷 巴西 (Brazil) 12 (机场) ⚡72.8M R40
+  - 🇧🇷 巴西 (Brazil) 13 (机场) ⚡72.3M R40
+  - 🇧🇷 巴西 (Brazil) 14 ⚡65.2M R55
+  - 🇧🇷 巴西 (Brazil) 15 (机场) ⚡64.9M R41
+  - 🇧🇷 巴西 (Brazil) 16 (机场) ⚡63.7M R64
+  - 🇧🇷 巴西 (Brazil) 17 (机场) ⚡61.7M R64
+  - 🇧🇷 巴西 (Brazil) 18 ⚡61.1M R41
+  - 🇧🇷 巴西 (Brazil) 19 (机场) ⚡57.5M R55
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -473,28 +435,25 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇷 巴西 (Brazil) 01 ⚡194.3M R61
-  - 🇧🇷 巴西 (Brazil) 02 ⚡193.2M R45
-  - 🇧🇷 巴西 (Brazil) 03 ⚡184.6M R41
-  - 🇧🇷 巴西 (Brazil) 04 ⚡183.9M R61
-  - 🇧🇷 巴西 (Brazil) 05 ⚡182.7M R41
-  - 🇧🇷 巴西 (Brazil) 06 ⚡181.7M R45
-  - 🇧🇷 巴西 (Brazil) 07 (机场) ⚡180.5M R64
-  - 🇧🇷 巴西 (Brazil) 08 ⚡180.2M R40
-  - 🇧🇷 巴西 (Brazil) 09 (机场) ⚡178.8M R40
-  - 🇧🇷 巴西 (Brazil) 10 (机场) ⚡178.5M R64
-  - 🇧🇷 巴西 (Brazil) 11 ⚡176.6M R55
-  - 🇧🇷 巴西 (Brazil) 12 (机场) ⚡175.0M R41
-  - 🇧🇷 巴西 (Brazil) 13 (机场) ⚡166.8M R55
-  - 🇧🇷 巴西 (Brazil) 14 ⚡165.8M R41
-  - 🇧🇷 巴西 (Brazil) 15 ⚡152.2M R55
-  - 🇧🇷 巴西 (Brazil) 16 (机场) ⚡142.3M R64
-  - 🇧🇷 巴西 (Brazil) 17 (机场) ⚡119.2M R40
-  - 🇧🇷 巴西 (Brazil) 18 ⚡95.3M R47
-  - 🇧🇷 巴西 (Brazil) 19 (机场) ⚡78.5M R40
-  - 🇧🇷 巴西 (Brazil) 20 ⚡75.2M R59
-  - 🇧🇷 巴西 (Brazil) 21 ⚡73.7M R55
-  - 🇧🇷 巴西 (Brazil) 22 (机场) ⚡71.3M R44
+  - 🇧🇷 巴西 (Brazil) 01 ⚡177.7M R61
+  - 🇧🇷 巴西 (Brazil) 02 ⚡158.4M R45
+  - 🇧🇷 巴西 (Brazil) 03 ⚡157.6M R45
+  - 🇧🇷 巴西 (Brazil) 04 ⚡121.4M R47
+  - 🇧🇷 巴西 (Brazil) 05 (机场) ⚡79.1M R59
+  - 🇧🇷 巴西 (Brazil) 06 ⚡78.3M R55
+  - 🇧🇷 巴西 (Brazil) 07 (机场) ⚡77.7M R40
+  - 🇧🇷 巴西 (Brazil) 08 ⚡77.3M R40
+  - 🇧🇷 巴西 (Brazil) 09 ⚡73.7M R55
+  - 🇧🇷 巴西 (Brazil) 10 ⚡73.5M R64
+  - 🇧🇷 巴西 (Brazil) 11 (机场) ⚡73.5M R41
+  - 🇧🇷 巴西 (Brazil) 12 (机场) ⚡72.8M R40
+  - 🇧🇷 巴西 (Brazil) 13 (机场) ⚡72.3M R40
+  - 🇧🇷 巴西 (Brazil) 14 ⚡65.2M R55
+  - 🇧🇷 巴西 (Brazil) 15 (机场) ⚡64.9M R41
+  - 🇧🇷 巴西 (Brazil) 16 (机场) ⚡63.7M R64
+  - 🇧🇷 巴西 (Brazil) 17 (机场) ⚡61.7M R64
+  - 🇧🇷 巴西 (Brazil) 18 ⚡61.1M R41
+  - 🇧🇷 巴西 (Brazil) 19 (机场) ⚡57.5M R55
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -508,28 +467,25 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇷 巴西 (Brazil) 01 ⚡194.3M R61
-  - 🇧🇷 巴西 (Brazil) 02 ⚡193.2M R45
-  - 🇧🇷 巴西 (Brazil) 03 ⚡184.6M R41
-  - 🇧🇷 巴西 (Brazil) 04 ⚡183.9M R61
-  - 🇧🇷 巴西 (Brazil) 05 ⚡182.7M R41
-  - 🇧🇷 巴西 (Brazil) 06 ⚡181.7M R45
-  - 🇧🇷 巴西 (Brazil) 07 (机场) ⚡180.5M R64
-  - 🇧🇷 巴西 (Brazil) 08 ⚡180.2M R40
-  - 🇧🇷 巴西 (Brazil) 09 (机场) ⚡178.8M R40
-  - 🇧🇷 巴西 (Brazil) 10 (机场) ⚡178.5M R64
-  - 🇧🇷 巴西 (Brazil) 11 ⚡176.6M R55
-  - 🇧🇷 巴西 (Brazil) 12 (机场) ⚡175.0M R41
-  - 🇧🇷 巴西 (Brazil) 13 (机场) ⚡166.8M R55
-  - 🇧🇷 巴西 (Brazil) 14 ⚡165.8M R41
-  - 🇧🇷 巴西 (Brazil) 15 ⚡152.2M R55
-  - 🇧🇷 巴西 (Brazil) 16 (机场) ⚡142.3M R64
-  - 🇧🇷 巴西 (Brazil) 17 (机场) ⚡119.2M R40
-  - 🇧🇷 巴西 (Brazil) 18 ⚡95.3M R47
-  - 🇧🇷 巴西 (Brazil) 19 (机场) ⚡78.5M R40
-  - 🇧🇷 巴西 (Brazil) 20 ⚡75.2M R59
-  - 🇧🇷 巴西 (Brazil) 21 ⚡73.7M R55
-  - 🇧🇷 巴西 (Brazil) 22 (机场) ⚡71.3M R44
+  - 🇧🇷 巴西 (Brazil) 01 ⚡177.7M R61
+  - 🇧🇷 巴西 (Brazil) 02 ⚡158.4M R45
+  - 🇧🇷 巴西 (Brazil) 03 ⚡157.6M R45
+  - 🇧🇷 巴西 (Brazil) 04 ⚡121.4M R47
+  - 🇧🇷 巴西 (Brazil) 05 (机场) ⚡79.1M R59
+  - 🇧🇷 巴西 (Brazil) 06 ⚡78.3M R55
+  - 🇧🇷 巴西 (Brazil) 07 (机场) ⚡77.7M R40
+  - 🇧🇷 巴西 (Brazil) 08 ⚡77.3M R40
+  - 🇧🇷 巴西 (Brazil) 09 ⚡73.7M R55
+  - 🇧🇷 巴西 (Brazil) 10 ⚡73.5M R64
+  - 🇧🇷 巴西 (Brazil) 11 (机场) ⚡73.5M R41
+  - 🇧🇷 巴西 (Brazil) 12 (机场) ⚡72.8M R40
+  - 🇧🇷 巴西 (Brazil) 13 (机场) ⚡72.3M R40
+  - 🇧🇷 巴西 (Brazil) 14 ⚡65.2M R55
+  - 🇧🇷 巴西 (Brazil) 15 (机场) ⚡64.9M R41
+  - 🇧🇷 巴西 (Brazil) 16 (机场) ⚡63.7M R64
+  - 🇧🇷 巴西 (Brazil) 17 (机场) ⚡61.7M R64
+  - 🇧🇷 巴西 (Brazil) 18 ⚡61.1M R41
+  - 🇧🇷 巴西 (Brazil) 19 (机场) ⚡57.5M R55
 rule-providers:
   private:
     type: http
