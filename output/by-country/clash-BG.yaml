@@ -72,18 +72,30 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡238.9M R61
-  server: 45.43.75.165
+- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡120.3M R52
+  server: 217.12.210.29
   port: 443
   udp: true
   type: vless
-  uuid: cc86a20a-0eb2-433c-bb2c-a4bf0bf4b2d8
+  uuid: ea536de8-b654-44f4-b5f4-64f21d4c74a4
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: H3p7T8-YsWTBLOHSgMEnvA9kJeJb4lPJA552ATNcuig
-    short-id: f5bb54654868998e
-  servername: www.ubuntu.com
+    public-key: J9jGr8C3jYAzAhv1gdV_W5TVwgSKvIJxJYhzNqG4c0I
+    short-id: 7c6ddbd9d5a814ad
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
+- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡101.4M
+  server: 195.123.226.21
+  port: 443
+  udp: true
+  type: vless
+  uuid: 6589c320-db68-43cd-a273-b46299bab355
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
+  servername: gateway.icloud.com
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -139,7 +151,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡238.9M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡120.3M R52
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡101.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +252,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡238.9M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡120.3M R52
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡101.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +267,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡238.9M R61
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡120.3M R52
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡101.4M
 rule-providers:
   private:
     type: http

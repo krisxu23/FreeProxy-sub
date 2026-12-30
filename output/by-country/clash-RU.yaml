@@ -72,17 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡120.2M
-  server: 168.113.187.116
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡101.4M R50
+  server: 94.247.142.1
   port: 443
   udp: true
   type: vless
-  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
-  flow: xtls-rprx-vision
+  uuid: bfbcca95-0a46-458b-8544-278c14f28cfc
   tls: true
-  servername: files.vpvi.store
+  servername: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
   skip-cert-verify: false
-  client-fingerprint: firefox
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡120.2M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡101.4M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +241,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡120.2M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡101.4M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +255,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡120.2M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡101.4M R50
 rule-providers:
   private:
     type: http
