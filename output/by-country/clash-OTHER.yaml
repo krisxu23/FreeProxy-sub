@@ -72,19 +72,46 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡113.8M
-  server: 98.142.252.155
+- name: 🌐 其他地区 (Other) 01 ⚡183.1M
+  server: edge.bookmai.com
   port: 443
   udp: true
   type: vless
-  uuid: 2418be7f-eba6-4816-af52-91d6dd12fa97
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: vft_AQI7N5nuEmVTQOCTdvBptu8IJhUFxti34pMIr3I
-    short-id: 4798be7de4e76503
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: safari
+- name: 🌐 其他地区 (Other) 02 ⚡71.7M
+  server: 13.33.53.42
+  port: 443
+  udp: true
+  type: vless
+  uuid: 81c00a21-0f6f-4de0-949c-2a119f7f1635
+  tls: true
+  servername: wet.edgesim.site
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: wet.edgesim.site
+- name: 🌐 其他地区 (Other) 03 ⚡37.2M
+  server: 13.33.53.50
+  port: 443
+  udp: true
+  type: vless
+  uuid: 81c00a21-0f6f-4de0-949c-2a119f7f1635
+  tls: true
+  servername: wet.edgesim.site
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: wet.edgesim.site
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +166,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡113.8M
+  - 🌐 其他地区 (Other) 01 ⚡183.1M
+  - 🌐 其他地区 (Other) 02 ⚡71.7M
+  - 🌐 其他地区 (Other) 03 ⚡37.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +268,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡113.8M
+  - 🌐 其他地区 (Other) 01 ⚡183.1M
+  - 🌐 其他地区 (Other) 02 ⚡71.7M
+  - 🌐 其他地区 (Other) 03 ⚡37.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +284,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡113.8M
+  - 🌐 其他地区 (Other) 01 ⚡183.1M
+  - 🌐 其他地区 (Other) 02 ⚡71.7M
+  - 🌐 其他地区 (Other) 03 ⚡37.2M
 rule-providers:
   private:
     type: http

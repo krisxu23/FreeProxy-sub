@@ -72,19 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡143.1M
-  server: 85.90.196.146
-  port: 443
+- name: 🇮🇩 印尼 (Indonesia) 01 ⚡22.9M
+  server: 172.235.244.154
+  port: 2443
   udp: true
-  type: vless
-  uuid: e9c74198-8649-48c3-af41-6b9463d2f8c9
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: x2ZB8fQ2tcPnrJGKwEeoLDsaiMdqXoVkvetGuSyjngI
-    short-id: 01312a10bde874ca
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  type: hysteria2
+  password: b652305a-0c63-4527-8cb3-0ea582076124
+  sni: ja.freeguard.org
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +134,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡143.1M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡22.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +234,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡143.1M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡22.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +248,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡143.1M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡22.9M
 rule-providers:
   private:
     type: http
