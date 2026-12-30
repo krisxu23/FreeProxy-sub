@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡696.7M ⚠R
+- name: 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡598.1M ⚠R
   server: 74.208.55.79
   port: 2053
   udp: true
@@ -84,14 +84,7 @@ proxies:
     short-id: 792f4a18f25a3fdb
   servername: www.apple.com
   client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 02 (家宽·原生·GPT) ⚡453.5M ⚠R
-  server: 69.10.173.62
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡417.8M
+- name: 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡422.3M
   server: 154.40.137.87
   port: 443
   udp: true
@@ -103,8 +96,19 @@ proxies:
     public-key: 6f45-R8BVMbqU6BUjTTw-edUuD-Ec3IFVu9jlL-f-ng
     short-id: 93923204863bd5bd
   servername: www.apple.com
-  client-fingerprint: firefox
-- name: 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡109.1M
+  client-fingerprint: safari
+- name: 🇺🇸 美国 (United States) 03 (家宽·原生·GPT) ⚡356.1M ⚠R
+  server: 69.10.173.62
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡99.5M
   server: 103.225.22.54
   port: 56780
   udp: true
@@ -115,9 +119,7 @@ proxies:
   network: ws
   ws-opts:
     path: /17e42a50-debe-461d-91ea-0fca3b99fb9f-vm
-    headers:
-      Host: www.bing.com
-- name: 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡93.4M
+- name: 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡82.0M
   server: 42.200.230.114
   port: 443
   udp: true
@@ -130,33 +132,7 @@ proxies:
     short-id: f3d8f175622f37
   servername: fastcdn.hoyoverse.com
   client-fingerprint: ios
-- name: 🇯🇵 日本 (Japan) 06 (家宽·原生·GPT+Gemini) ⚡86.3M
-  server: 126.25.69.241
-  port: 2082
-  udp: true
-  type: vmess
-  uuid: 3b819471-cb38-41a8-ad11-81325bc16ee3
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /3b819471-cb38-41a8-ad11-81325bc16ee3-vm
-    headers:
-      Host: None
-- name: 🇻🇳 越南 (Vietnam) 07 (家宽·原生·GPT+Gemini·机场) ⚡58.3M R44
-  server: 146.196.67.231
-  port: 443
-  udp: true
-  type: vless
-  uuid: 1f0815cc-b9e7-4511-ad27-c01c73fcbf91
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: xzoeT1M64Upr5hikGDMBSLOUDUYVt-GZjkMGb9_yNj0
-    short-id: 602f784758e1b5c1
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇰🇷 韩国 (South Korea) 08 (家宽·原生·GPT) ⚡48.0M
+- name: 🇰🇷 韩国 (South Korea) 06 (家宽·原生·GPT) ⚡65.9M
   server: 104.21.72.148
   port: 443
   udp: true
@@ -170,7 +146,20 @@ proxies:
     path: /ws-d3612bae
     headers:
       Host: app1.xive.org
-- name: 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡18.2M R62
+- name: 🇯🇵 日本 (Japan) 07 (家宽·原生·GPT+Gemini) ⚡61.8M
+  server: 126.25.69.241
+  port: 2082
+  udp: true
+  type: vmess
+  uuid: 3b819471-cb38-41a8-ad11-81325bc16ee3
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /3b819471-cb38-41a8-ad11-81325bc16ee3-vm
+    headers:
+      Host: www.bing.com
+- name: 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡16.8M R62
   server: 38.125.120.177
   port: 443
   udp: true
@@ -182,15 +171,21 @@ proxies:
     public-key: LgR1YOZUolFwgJp_c3lUldgcriz9W0-7bwiC0o_owl8
     short-id: 472c65f5eb2cec18
   servername: www.apple.com
-  client-fingerprint: safari
-- name: 🇰🇷 韩国 (South Korea) 10 (家宽·原生·GPT+Gemini) ⚡4.4M
-  server: 107.174.178.50
-  port: 10097
+  client-fingerprint: chrome
+- name: 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·GPT+Gemini) ⚡16.3M R44
+  server: 209.9.201.184
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-128-gcm
-  password: ZsOwi5sMJs5uESF9vvB1lVr
-- name: 🇹🇼 中国台湾 (Taiwan) 11 (家宽·原生·GPT) ⚡3.0M
+  type: vless
+  uuid: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: k3nlGRWkGBxBsj97xuUU2n50Z2tcSpwVwp343h-6f3A
+    short-id: e9d638b375f67e5b
+  servername: fastcdn.hoyoverse.com
+  client-fingerprint: ios
+- name: 🇹🇼 中国台湾 (Taiwan) 10 (家宽·原生·GPT+Gemini) ⚡2.9M
   server: ercefigyhlynzpzaax.ffssslsonline.buzz
   port: 443
   udp: true
@@ -203,30 +198,42 @@ proxies:
     short-id: 586d97f1697041
   servername: fastcdn.hoyoverse.com
   client-fingerprint: ios
-- name: 🇩🇪 德国 (Germany) 12 (家宽·原生·GPT+Gemini)
-  server: 194.77.69.247
+- name: 🇰🇷 韩国 (South Korea) 11 (家宽·原生·GPT+Gemini) ⚡1.7M
+  server: 107.174.178.50
+  port: 10097
+  udp: true
+  type: ss
+  cipher: aes-128-gcm
+  password: ZsOwi5sMJs5uESF9vvB1lVr
+- name: 🇰🇷 韩国 (South Korea) 12 (家宽·原生·GPT) ⚡1.1M ⚠R
+  server: 203.227.191.97
   port: 443
   udp: true
   type: vless
-  uuid: d3ef4b75-1bd6-4e0f-9c85-f30acd846006
+  uuid: a816c16c-e49c-4504-b57c-8b984ba79c65
   flow: xtls-rprx-vision
   tls: true
-  servername: de11.hagrid-connected.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡649.3M R42
-  server: 23.175.145.172
-  port: 1270
+  reality-opts:
+    public-key: Q_N-kqitydYrE6X3Z4luYHH2YFpE1aIK8sd9hcOP03w
+    short-id: 48a23b8e56c6a285
+  servername: www.apple.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 13 (家宽·原生·GPT+Gemini)
+  server: 216.144.233.50
+  port: 23103
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 1b777abb-e104-408e-b2a0-db3a38f433e4
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡452.0M
+  reality-opts:
+    public-key: 8DXCULqdASe-VnpQUvrlqiHUg6O272H0Xj3NUxmk1Qw
+    short-id: 68fe8b46be07cec2
+  servername: www.bing.com
+  client-fingerprint: firefox
+- name: 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡685.5M
   server: 142.214.215.218
-  port: 52014
+  port: 8443
   udp: true
   type: vless
   uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
@@ -235,62 +242,37 @@ proxies:
   reality-opts:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡422.0M R42
-  server: 23.175.145.21
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡413.0M
+  servername: adfstat.yandex.ru
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡461.7M
   server: 140.150.199.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 17 (家宽·GPT) ⚡339.9M
-  server: 68.233.32.21
-  port: 52014
+- name: 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡442.9M R42
+  server: 23.175.145.172
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡237.8M
-  server: 68.233.32.24
-  port: 1270
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡343.6M
+  server: 140.150.199.34
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡217.1M
-  server: 140.150.199.50
-  port: 1270
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡328.2M
+  server: 68.233.32.20
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡183.6M R53
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡265.4M R53
   server: 5.34.178.120
   port: 443
   udp: true
@@ -302,16 +284,16 @@ proxies:
     public-key: 4RaNuv9yehmcfpdzvRxCWWzEWERWzZSIHqcgg3l35Cw
     short-id: e16bbf1a5bee2321
   servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 21 (家宽·GPT) ⚡178.9M
-  server: 68.233.32.20
+  client-fingerprint: random
+- name: 🇺🇸 美国 (United States) 20 (家宽·GPT+Gemini) ⚡254.4M
+  server: 23.175.145.21
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡169.9M
-  server: 140.150.199.34
+- name: 🇺🇸 美国 (United States) 21 (家宽) ⚡234.3M
+  server: 68.233.32.21
   port: 1270
   udp: true
   type: vmess
@@ -321,14 +303,28 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡168.8M
-  server: 140.150.199.26
+- name: 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡188.6M
+  server: 68.233.32.23
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 24 (家宽·GPT+Gemini) ⚡161.5M
+- name: 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡171.8M
+  server: 140.150.199.50
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡156.6M
+  server: 140.150.199.42
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇪🇸 西班牙 (Spain) 25 (家宽·GPT) ⚡143.1M
   server: 46.28.71.247
   port: 443
   udp: true
@@ -340,50 +336,38 @@ proxies:
     public-key: v4MuZIvFrTPT5GHMSaPryUAbIZlLstmsUTzmC1E-JTE
     short-id: 0dfc23fe80778c00
   servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 25 (家宽·GPT+Gemini) ⚡107.8M
-  server: 68.233.32.23
+  client-fingerprint: qq
+- name: 🇪🇸 西班牙 (Spain) 26 (家宽·GPT) ⚡135.9M
+  server: 46.28.71.247
+  port: 443
+  udp: true
+  type: vless
+  uuid: 12c53e32-e589-47d6-b857-e4132294f767
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: v4MuZIvFrTPT5GHMSaPryUAbIZlLstmsUTzmC1E-JTE
+    short-id: 0dfc23fe80778c00
+  servername: www.cloudflare.com
+  client-fingerprint: firefox
+- name: 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡135.4M
+  server: 140.150.199.26
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡106.3M
-  server: a.v.n.3.s.u.5.8.d.us01-ae5.entry.v51124-4.qpon
-  port: 20012
+- name: 🇭🇰 中国香港 (Hong Kong) 28 (家宽·Claude) ⚡99.1M
+  server: 149.104.3.16
+  port: 43474
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
-- name: 🇰🇷 韩国 (South Korea) 27 (家宽·GPT+Gemini) ⚡101.9M
-  server: a.6.n.3.d.u.2.9.6.kr01-ae5.entry.v51124-3a.qpon
-  port: 20041
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: 85eb68cb-a974-32c3-bf3d-14e43b45f41c
-- name: 🇺🇸 美国 (United States) 28 (家宽) ⚡96.9M
-  server: o.p.8.h.d.t.6.9.6.us01-ae5.entry.v51124-3a.qpon
-  port: 20011
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: 85eb68cb-a974-32c3-bf3d-14e43b45f41c
-- name: 🇺🇸 美国 (United States) 29 (家宽·GPT+Gemini) ⚡81.5M
-  server: h.p.n.h.d.y.n.9.6.us02-ae5.entry.v51124-3a.qpon
-  port: 20016
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: 85eb68cb-a974-32c3-bf3d-14e43b45f41c
-- name: 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡71.8M
-  server: i.s.e.3.d.t.2.9.6.us02-ae5.entry.v51124-3a.qpon
-  port: 20016
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: 85eb68cb-a974-32c3-bf3d-14e43b45f41c
-- name: 🇬🇷 希腊 (Greece) 31 (家宽·GPT) ⚡70.1M
+  type: hysteria2
+  password: vhujj2s8lhdqi0i5
+  sni: 149.104.3.16
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: sk5qeik477no18ep
+- name: 🇬🇷 希腊 (Greece) 29 (家宽·GPT) ⚡74.3M
   server: 85.90.197.220
   port: 443
   udp: true
@@ -395,21 +379,8 @@ proxies:
     public-key: biNcdU5mywtNw-KyPpLHindBxdEyAolT1WJ26N0b7y4
     short-id: 94acb54627612d43
   servername: www.cloudflare.com
-  client-fingerprint: ios
-- name: 🇬🇷 希腊 (Greece) 32 (家宽·GPT) ⚡62.6M
-  server: 85.90.197.220
-  port: 443
-  udp: true
-  type: vless
-  uuid: 8f704ed6-9a1a-4d04-94dd-1bff501716de
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: biNcdU5mywtNw-KyPpLHindBxdEyAolT1WJ26N0b7y4
-    short-id: 94acb54627612d43
-  servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 🇱🇻 拉脱维亚 (Latvia) 33 (家宽·GPT+Gemini·机场) ⚡48.5M
+  client-fingerprint: random
+- name: 🇱🇻 拉脱维亚 (Latvia) 30 (家宽·GPT+Gemini·机场) ⚡56.4M
   server: 46.28.64.160
   port: 443
   udp: true
@@ -422,20 +393,7 @@ proxies:
     short-id: 532e18d89700dc9b
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 34 (家宽·GPT) ⚡9.2M
-  server: 130.12.242.106
-  port: 443
-  udp: true
-  type: vless
-  uuid: bc058e69-0444-4c7b-98da-bd67f0b143da
-  flow: xtls-rprx-vision-udp443
-  tls: true
-  reality-opts:
-    public-key: vnjp7zIK2H3CGdjSis_79KXqS6IG-opmpbETPUD-EC8
-    short-id: 15affa0af66dfc79
-  servername: deepl.com
-  client-fingerprint: chrome
-- name: 🇱🇻 拉脱维亚 (Latvia) 35 (家宽·GPT+Gemini·机场)
+- name: 🇱🇻 拉脱维亚 (Latvia) 31 (家宽·GPT+Gemini·机场) ⚡52.2M
   server: 195.123.208.230
   port: 443
   udp: true
@@ -448,7 +406,27 @@ proxies:
     short-id: 0487227ce0c90d69
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT·机场) ⚡143.8M R47
+- name: 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡42.7M
+  server: 68.233.32.24
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 33 (家宽·GPT) ⚡32.6M
+  server: 130.12.242.106
+  port: 443
+  udp: true
+  type: vless
+  uuid: bc058e69-0444-4c7b-98da-bd67f0b143da
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: vnjp7zIK2H3CGdjSis_79KXqS6IG-opmpbETPUD-EC8
+    short-id: 15affa0af66dfc79
+  servername: deepl.com
+  client-fingerprint: firefox
+- name: 🇪🇸 西班牙 (Spain) 34 (家宽·广播·GPT·机场) ⚡177.8M R47
   server: 212.227.41.13
   port: 443
   udp: true
@@ -461,7 +439,7 @@ proxies:
     short-id: a9e2c0f421a8e8b0
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 37 (家宽·广播·GPT+Gemini) ⚡117.8M R43
+- name: 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT+Gemini) ⚡166.3M R43
   server: 212.227.235.66
   port: 2053
   udp: true
@@ -473,7 +451,20 @@ proxies:
     short-id: 385366c80310403d
   servername: www.apple.com
   client-fingerprint: chrome
-- name: 🇰🇿 哈萨克斯坦 (Kazakhstan) 38 (家宽·广播·GPT+Gemini) ⚡31.8M
+- name: 🇬🇧 英国 (United Kingdom) 36 (家宽·广播·GPT+Gemini) ⚡88.2M
+  server: 194.164.31.175
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3c82bbe9-ad4c-4c13-a0d7-da693881b02f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Vihf0PrVFBwFQKhh5j25gjHFrU9OPjJAuvVcxPSmZ3E
+    short-id: a8f46df4
+  servername: apple.com
+  client-fingerprint: firefox
+- name: 🇰🇿 哈萨克斯坦 (Kazakhstan) 37 (家宽·广播·GPT+Gemini) ⚡39.2M
   server: 5.180.20.205
   port: 10443
   udp: true
@@ -485,16 +476,22 @@ proxies:
     public-key: 3iQcZzGuajRuGh2aR9Px1mRUQ7jQ7PU_5e_gZOaK7kY
     short-id: 34dcdcbf662be8f8
   servername: kz1.myspeedytest.org
-  client-fingerprint: firefox
-- name: 🇯🇵 日本 (Japan) 39 (家宽·原生·GPT+Gemini) ⚡176.5M ⚠TLS
-  server: vss.fireduocc.com
-  port: 32441
+  client-fingerprint: chrome
+- name: 🇮🇩 印尼 (Indonesia) 38 (家宽·原生·GPT) ⚡8.6M ⚠TLS
+  server: 104.18.1.196
+  port: 443
   udp: true
-  type: trojan
-  password: 6ca3a86c-90cd-4f9f-8fcc-1ad8c4394b73
-  sni: v1-dy.ixigua.com
+  type: vless
+  uuid: e49aefbb-1e22-4878-b2ac-5df0b0d2c781
+  tls: true
+  servername: vpn.ex-vpn.my.id
   skip-cert-verify: true
-- name: 🇹🇼 中国台湾 (Taiwan) 40 (家宽·原生·GPT+Gemini) ⚡11.4M ⚠TLS
+  network: ws
+  ws-opts:
+    path: /36.95.152.58-12137
+    headers:
+      Host: vpn.ex-vpn.my.id
+- name: 🇹🇼 中国台湾 (Taiwan) 39 (家宽·原生·GPT+Gemini) ⚡7.8M ⚠TLS
   server: iikk.j7qe.47mb.a.rros.cc
   port: 9444
   udp: true
@@ -502,30 +499,6 @@ proxies:
   password: V9uirQlKS-ZRd4jw9MbQI9HsMQbyeMo4VHWtfXIj6sk
   sni: iikk.j7qe.47mb.a.rros.cc
   skip-cert-verify: true
-- name: 🇮🇩 印尼 (Indonesia) 41 (家宽·原生·GPT+Gemini) ⚡7.5M ⚠TLS
-  server: 104.18.1.196
-  port: 443
-  udp: true
-  type: vless
-  uuid: f3bc7b5f-5982-4440-bba2-129f2d1d45ca
-  tls: true
-  servername: vpn.exbal.my.id
-  skip-cert-verify: true
-  network: ws
-  ws-opts:
-    path: /36.95.152.58-12137
-    headers:
-      Host: vpn.exbal.my.id
-- name: 🇭🇰 中国香港 (Hong Kong) 42 (家宽·Claude) ⚡105.2M ⚠TLS
-  server: 149.104.3.16
-  port: 43474
-  udp: true
-  type: hysteria2
-  password: vhujj2s8lhdqi0i5
-  sni: 149.104.3.16
-  skip-cert-verify: true
-  obfs: salamander
-  obfs-password: sk5qeik477no18ep
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -595,48 +568,45 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡696.7M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT) ⚡453.5M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡417.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡109.1M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡93.4M
-  - 🇯🇵 日本 (Japan) 06 (家宽·原生·GPT+Gemini) ⚡86.3M
-  - 🇻🇳 越南 (Vietnam) 07 (家宽·原生·GPT+Gemini·机场) ⚡58.3M R44
-  - 🇰🇷 韩国 (South Korea) 08 (家宽·原生·GPT) ⚡48.0M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡18.2M R62
-  - 🇰🇷 韩国 (South Korea) 10 (家宽·原生·GPT+Gemini) ⚡4.4M
-  - 🇹🇼 中国台湾 (Taiwan) 11 (家宽·原生·GPT) ⚡3.0M
-  - 🇩🇪 德国 (Germany) 12 (家宽·原生·GPT+Gemini)
-  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡649.3M R42
-  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡452.0M
-  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡422.0M R42
-  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡413.0M
-  - 🇺🇸 美国 (United States) 17 (家宽·GPT) ⚡339.9M
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡237.8M
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡217.1M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡183.6M R53
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT) ⚡178.9M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡169.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡168.8M
-  - 🇪🇸 西班牙 (Spain) 24 (家宽·GPT+Gemini) ⚡161.5M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT+Gemini) ⚡107.8M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡106.3M
-  - 🇰🇷 韩国 (South Korea) 27 (家宽·GPT+Gemini) ⚡101.9M
-  - 🇺🇸 美国 (United States) 28 (家宽) ⚡96.9M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT+Gemini) ⚡81.5M
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡71.8M
-  - 🇬🇷 希腊 (Greece) 31 (家宽·GPT) ⚡70.1M
-  - 🇬🇷 希腊 (Greece) 32 (家宽·GPT) ⚡62.6M
-  - 🇱🇻 拉脱维亚 (Latvia) 33 (家宽·GPT+Gemini·机场) ⚡48.5M
-  - 🇳🇱 荷兰 (Netherlands) 34 (家宽·GPT) ⚡9.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 35 (家宽·GPT+Gemini·机场)
-  - 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT·机场) ⚡143.8M R47
-  - 🇪🇸 西班牙 (Spain) 37 (家宽·广播·GPT+Gemini) ⚡117.8M R43
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 38 (家宽·广播·GPT+Gemini) ⚡31.8M
-  - 🇯🇵 日本 (Japan) 39 (家宽·原生·GPT+Gemini) ⚡176.5M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 40 (家宽·原生·GPT+Gemini) ⚡11.4M ⚠TLS
-  - 🇮🇩 印尼 (Indonesia) 41 (家宽·原生·GPT+Gemini) ⚡7.5M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 42 (家宽·Claude) ⚡105.2M ⚠TLS
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡598.1M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡422.3M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT) ⚡356.1M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡99.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡82.0M
+  - 🇰🇷 韩国 (South Korea) 06 (家宽·原生·GPT) ⚡65.9M
+  - 🇯🇵 日本 (Japan) 07 (家宽·原生·GPT+Gemini) ⚡61.8M
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡16.8M R62
+  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·GPT+Gemini) ⚡16.3M R44
+  - 🇹🇼 中国台湾 (Taiwan) 10 (家宽·原生·GPT+Gemini) ⚡2.9M
+  - 🇰🇷 韩国 (South Korea) 11 (家宽·原生·GPT+Gemini) ⚡1.7M
+  - 🇰🇷 韩国 (South Korea) 12 (家宽·原生·GPT) ⚡1.1M ⚠R
+  - 🇯🇵 日本 (Japan) 13 (家宽·原生·GPT+Gemini)
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡685.5M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡461.7M
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡442.9M R42
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡343.6M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡328.2M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡265.4M R53
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT+Gemini) ⚡254.4M
+  - 🇺🇸 美国 (United States) 21 (家宽) ⚡234.3M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡188.6M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡171.8M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡156.6M
+  - 🇪🇸 西班牙 (Spain) 25 (家宽·GPT) ⚡143.1M
+  - 🇪🇸 西班牙 (Spain) 26 (家宽·GPT) ⚡135.9M
+  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡135.4M
+  - 🇭🇰 中国香港 (Hong Kong) 28 (家宽·Claude) ⚡99.1M
+  - 🇬🇷 希腊 (Greece) 29 (家宽·GPT) ⚡74.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 30 (家宽·GPT+Gemini·机场) ⚡56.4M
+  - 🇱🇻 拉脱维亚 (Latvia) 31 (家宽·GPT+Gemini·机场) ⚡52.2M
+  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡42.7M
+  - 🇳🇱 荷兰 (Netherlands) 33 (家宽·GPT) ⚡32.6M
+  - 🇪🇸 西班牙 (Spain) 34 (家宽·广播·GPT·机场) ⚡177.8M R47
+  - 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT+Gemini) ⚡166.3M R43
+  - 🇬🇧 英国 (United Kingdom) 36 (家宽·广播·GPT+Gemini) ⚡88.2M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 37 (家宽·广播·GPT+Gemini) ⚡39.2M
+  - 🇮🇩 印尼 (Indonesia) 38 (家宽·原生·GPT) ⚡8.6M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 39 (家宽·原生·GPT+Gemini) ⚡7.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -751,9 +721,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡109.1M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡93.4M
-  - 🇭🇰 中国香港 (Hong Kong) 42 (家宽·Claude) ⚡105.2M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡99.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡82.0M
+  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·GPT+Gemini) ⚡16.3M R44
+  - 🇭🇰 中国香港 (Hong Kong) 28 (家宽·Claude) ⚡99.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -767,9 +738,10 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡109.1M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡93.4M
-  - 🇭🇰 中国香港 (Hong Kong) 42 (家宽·Claude) ⚡105.2M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡99.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡82.0M
+  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·GPT+Gemini) ⚡16.3M R44
+  - 🇭🇰 中国香港 (Hong Kong) 28 (家宽·Claude) ⚡99.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -779,8 +751,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 06 (家宽·原生·GPT+Gemini) ⚡86.3M
-  - 🇯🇵 日本 (Japan) 39 (家宽·原生·GPT+Gemini) ⚡176.5M ⚠TLS
+  - 🇯🇵 日本 (Japan) 07 (家宽·原生·GPT+Gemini) ⚡61.8M
+  - 🇯🇵 日本 (Japan) 13 (家宽·原生·GPT+Gemini)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -794,8 +766,8 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 06 (家宽·原生·GPT+Gemini) ⚡86.3M
-  - 🇯🇵 日本 (Japan) 39 (家宽·原生·GPT+Gemini) ⚡176.5M ⚠TLS
+  - 🇯🇵 日本 (Japan) 07 (家宽·原生·GPT+Gemini) ⚡61.8M
+  - 🇯🇵 日本 (Japan) 13 (家宽·原生·GPT+Gemini)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -805,26 +777,23 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡696.7M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT) ⚡453.5M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡417.8M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡18.2M R62
-  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡649.3M R42
-  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡452.0M
-  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡422.0M R42
-  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡413.0M
-  - 🇺🇸 美国 (United States) 17 (家宽·GPT) ⚡339.9M
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡237.8M
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡217.1M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡183.6M R53
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT) ⚡178.9M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡169.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡168.8M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT+Gemini) ⚡107.8M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡106.3M
-  - 🇺🇸 美国 (United States) 28 (家宽) ⚡96.9M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT+Gemini) ⚡81.5M
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡71.8M
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡598.1M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡422.3M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT) ⚡356.1M ⚠R
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡16.8M R62
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡685.5M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡461.7M
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡442.9M R42
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡343.6M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡328.2M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡265.4M R53
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT+Gemini) ⚡254.4M
+  - 🇺🇸 美国 (United States) 21 (家宽) ⚡234.3M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡188.6M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡171.8M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡156.6M
+  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡135.4M
+  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡42.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -838,26 +807,23 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡696.7M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT) ⚡453.5M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡417.8M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡18.2M R62
-  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡649.3M R42
-  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡452.0M
-  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡422.0M R42
-  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡413.0M
-  - 🇺🇸 美国 (United States) 17 (家宽·GPT) ⚡339.9M
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡237.8M
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡217.1M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡183.6M R53
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT) ⚡178.9M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡169.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡168.8M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT+Gemini) ⚡107.8M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡106.3M
-  - 🇺🇸 美国 (United States) 28 (家宽) ⚡96.9M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT+Gemini) ⚡81.5M
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡71.8M
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡598.1M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡422.3M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT) ⚡356.1M ⚠R
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡16.8M R62
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡685.5M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡461.7M
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡442.9M R42
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡343.6M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡328.2M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡265.4M R53
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT+Gemini) ⚡254.4M
+  - 🇺🇸 美国 (United States) 21 (家宽) ⚡234.3M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡188.6M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡171.8M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡156.6M
+  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡135.4M
+  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡42.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -867,8 +833,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
   - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 11 (家宽·原生·GPT) ⚡3.0M
-  - 🇹🇼 中国台湾 (Taiwan) 40 (家宽·原生·GPT+Gemini) ⚡11.4M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 10 (家宽·原生·GPT+Gemini) ⚡2.9M
+  - 🇹🇼 中国台湾 (Taiwan) 39 (家宽·原生·GPT+Gemini) ⚡7.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -882,8 +848,8 @@ proxy-groups:
   hidden: true
   name: 台湾-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 11 (家宽·原生·GPT) ⚡3.0M
-  - 🇹🇼 中国台湾 (Taiwan) 40 (家宽·原生·GPT+Gemini) ⚡11.4M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 10 (家宽·原生·GPT+Gemini) ⚡2.9M
+  - 🇹🇼 中国台湾 (Taiwan) 39 (家宽·原生·GPT+Gemini) ⚡7.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -893,48 +859,45 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡696.7M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT) ⚡453.5M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡417.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡109.1M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡93.4M
-  - 🇯🇵 日本 (Japan) 06 (家宽·原生·GPT+Gemini) ⚡86.3M
-  - 🇻🇳 越南 (Vietnam) 07 (家宽·原生·GPT+Gemini·机场) ⚡58.3M R44
-  - 🇰🇷 韩国 (South Korea) 08 (家宽·原生·GPT) ⚡48.0M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡18.2M R62
-  - 🇰🇷 韩国 (South Korea) 10 (家宽·原生·GPT+Gemini) ⚡4.4M
-  - 🇹🇼 中国台湾 (Taiwan) 11 (家宽·原生·GPT) ⚡3.0M
-  - 🇩🇪 德国 (Germany) 12 (家宽·原生·GPT+Gemini)
-  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡649.3M R42
-  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡452.0M
-  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡422.0M R42
-  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡413.0M
-  - 🇺🇸 美国 (United States) 17 (家宽·GPT) ⚡339.9M
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡237.8M
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡217.1M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡183.6M R53
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT) ⚡178.9M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡169.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡168.8M
-  - 🇪🇸 西班牙 (Spain) 24 (家宽·GPT+Gemini) ⚡161.5M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT+Gemini) ⚡107.8M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡106.3M
-  - 🇰🇷 韩国 (South Korea) 27 (家宽·GPT+Gemini) ⚡101.9M
-  - 🇺🇸 美国 (United States) 28 (家宽) ⚡96.9M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT+Gemini) ⚡81.5M
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡71.8M
-  - 🇬🇷 希腊 (Greece) 31 (家宽·GPT) ⚡70.1M
-  - 🇬🇷 希腊 (Greece) 32 (家宽·GPT) ⚡62.6M
-  - 🇱🇻 拉脱维亚 (Latvia) 33 (家宽·GPT+Gemini·机场) ⚡48.5M
-  - 🇳🇱 荷兰 (Netherlands) 34 (家宽·GPT) ⚡9.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 35 (家宽·GPT+Gemini·机场)
-  - 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT·机场) ⚡143.8M R47
-  - 🇪🇸 西班牙 (Spain) 37 (家宽·广播·GPT+Gemini) ⚡117.8M R43
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 38 (家宽·广播·GPT+Gemini) ⚡31.8M
-  - 🇯🇵 日本 (Japan) 39 (家宽·原生·GPT+Gemini) ⚡176.5M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 40 (家宽·原生·GPT+Gemini) ⚡11.4M ⚠TLS
-  - 🇮🇩 印尼 (Indonesia) 41 (家宽·原生·GPT+Gemini) ⚡7.5M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 42 (家宽·Claude) ⚡105.2M ⚠TLS
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡598.1M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡422.3M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT) ⚡356.1M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡99.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡82.0M
+  - 🇰🇷 韩国 (South Korea) 06 (家宽·原生·GPT) ⚡65.9M
+  - 🇯🇵 日本 (Japan) 07 (家宽·原生·GPT+Gemini) ⚡61.8M
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡16.8M R62
+  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·GPT+Gemini) ⚡16.3M R44
+  - 🇹🇼 中国台湾 (Taiwan) 10 (家宽·原生·GPT+Gemini) ⚡2.9M
+  - 🇰🇷 韩国 (South Korea) 11 (家宽·原生·GPT+Gemini) ⚡1.7M
+  - 🇰🇷 韩国 (South Korea) 12 (家宽·原生·GPT) ⚡1.1M ⚠R
+  - 🇯🇵 日本 (Japan) 13 (家宽·原生·GPT+Gemini)
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡685.5M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡461.7M
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡442.9M R42
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡343.6M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡328.2M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡265.4M R53
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT+Gemini) ⚡254.4M
+  - 🇺🇸 美国 (United States) 21 (家宽) ⚡234.3M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡188.6M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡171.8M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡156.6M
+  - 🇪🇸 西班牙 (Spain) 25 (家宽·GPT) ⚡143.1M
+  - 🇪🇸 西班牙 (Spain) 26 (家宽·GPT) ⚡135.9M
+  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡135.4M
+  - 🇭🇰 中国香港 (Hong Kong) 28 (家宽·Claude) ⚡99.1M
+  - 🇬🇷 希腊 (Greece) 29 (家宽·GPT) ⚡74.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 30 (家宽·GPT+Gemini·机场) ⚡56.4M
+  - 🇱🇻 拉脱维亚 (Latvia) 31 (家宽·GPT+Gemini·机场) ⚡52.2M
+  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡42.7M
+  - 🇳🇱 荷兰 (Netherlands) 33 (家宽·GPT) ⚡32.6M
+  - 🇪🇸 西班牙 (Spain) 34 (家宽·广播·GPT·机场) ⚡177.8M R47
+  - 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT+Gemini) ⚡166.3M R43
+  - 🇬🇧 英国 (United Kingdom) 36 (家宽·广播·GPT+Gemini) ⚡88.2M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 37 (家宽·广播·GPT+Gemini) ⚡39.2M
+  - 🇮🇩 印尼 (Indonesia) 38 (家宽·原生·GPT) ⚡8.6M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 39 (家宽·原生·GPT+Gemini) ⚡7.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -948,48 +911,45 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡696.7M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT) ⚡453.5M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡417.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡109.1M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡93.4M
-  - 🇯🇵 日本 (Japan) 06 (家宽·原生·GPT+Gemini) ⚡86.3M
-  - 🇻🇳 越南 (Vietnam) 07 (家宽·原生·GPT+Gemini·机场) ⚡58.3M R44
-  - 🇰🇷 韩国 (South Korea) 08 (家宽·原生·GPT) ⚡48.0M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡18.2M R62
-  - 🇰🇷 韩国 (South Korea) 10 (家宽·原生·GPT+Gemini) ⚡4.4M
-  - 🇹🇼 中国台湾 (Taiwan) 11 (家宽·原生·GPT) ⚡3.0M
-  - 🇩🇪 德国 (Germany) 12 (家宽·原生·GPT+Gemini)
-  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡649.3M R42
-  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡452.0M
-  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡422.0M R42
-  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡413.0M
-  - 🇺🇸 美国 (United States) 17 (家宽·GPT) ⚡339.9M
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡237.8M
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡217.1M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡183.6M R53
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT) ⚡178.9M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡169.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡168.8M
-  - 🇪🇸 西班牙 (Spain) 24 (家宽·GPT+Gemini) ⚡161.5M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT+Gemini) ⚡107.8M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡106.3M
-  - 🇰🇷 韩国 (South Korea) 27 (家宽·GPT+Gemini) ⚡101.9M
-  - 🇺🇸 美国 (United States) 28 (家宽) ⚡96.9M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT+Gemini) ⚡81.5M
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡71.8M
-  - 🇬🇷 希腊 (Greece) 31 (家宽·GPT) ⚡70.1M
-  - 🇬🇷 希腊 (Greece) 32 (家宽·GPT) ⚡62.6M
-  - 🇱🇻 拉脱维亚 (Latvia) 33 (家宽·GPT+Gemini·机场) ⚡48.5M
-  - 🇳🇱 荷兰 (Netherlands) 34 (家宽·GPT) ⚡9.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 35 (家宽·GPT+Gemini·机场)
-  - 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT·机场) ⚡143.8M R47
-  - 🇪🇸 西班牙 (Spain) 37 (家宽·广播·GPT+Gemini) ⚡117.8M R43
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 38 (家宽·广播·GPT+Gemini) ⚡31.8M
-  - 🇯🇵 日本 (Japan) 39 (家宽·原生·GPT+Gemini) ⚡176.5M ⚠TLS
-  - 🇹🇼 中国台湾 (Taiwan) 40 (家宽·原生·GPT+Gemini) ⚡11.4M ⚠TLS
-  - 🇮🇩 印尼 (Indonesia) 41 (家宽·原生·GPT+Gemini) ⚡7.5M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 42 (家宽·Claude) ⚡105.2M ⚠TLS
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡598.1M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡422.3M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT) ⚡356.1M ⚠R
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·Gemini+Claude) ⚡99.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡82.0M
+  - 🇰🇷 韩国 (South Korea) 06 (家宽·原生·GPT) ⚡65.9M
+  - 🇯🇵 日本 (Japan) 07 (家宽·原生·GPT+Gemini) ⚡61.8M
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡16.8M R62
+  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·GPT+Gemini) ⚡16.3M R44
+  - 🇹🇼 中国台湾 (Taiwan) 10 (家宽·原生·GPT+Gemini) ⚡2.9M
+  - 🇰🇷 韩国 (South Korea) 11 (家宽·原生·GPT+Gemini) ⚡1.7M
+  - 🇰🇷 韩国 (South Korea) 12 (家宽·原生·GPT) ⚡1.1M ⚠R
+  - 🇯🇵 日本 (Japan) 13 (家宽·原生·GPT+Gemini)
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT+Gemini) ⚡685.5M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡461.7M
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡442.9M R42
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡343.6M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡328.2M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡265.4M R53
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT+Gemini) ⚡254.4M
+  - 🇺🇸 美国 (United States) 21 (家宽) ⚡234.3M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡188.6M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡171.8M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡156.6M
+  - 🇪🇸 西班牙 (Spain) 25 (家宽·GPT) ⚡143.1M
+  - 🇪🇸 西班牙 (Spain) 26 (家宽·GPT) ⚡135.9M
+  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡135.4M
+  - 🇭🇰 中国香港 (Hong Kong) 28 (家宽·Claude) ⚡99.1M
+  - 🇬🇷 希腊 (Greece) 29 (家宽·GPT) ⚡74.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 30 (家宽·GPT+Gemini·机场) ⚡56.4M
+  - 🇱🇻 拉脱维亚 (Latvia) 31 (家宽·GPT+Gemini·机场) ⚡52.2M
+  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡42.7M
+  - 🇳🇱 荷兰 (Netherlands) 33 (家宽·GPT) ⚡32.6M
+  - 🇪🇸 西班牙 (Spain) 34 (家宽·广播·GPT·机场) ⚡177.8M R47
+  - 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT+Gemini) ⚡166.3M R43
+  - 🇬🇧 英国 (United Kingdom) 36 (家宽·广播·GPT+Gemini) ⚡88.2M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 37 (家宽·广播·GPT+Gemini) ⚡39.2M
+  - 🇮🇩 印尼 (Indonesia) 38 (家宽·原生·GPT) ⚡8.6M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 39 (家宽·原生·GPT+Gemini) ⚡7.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -999,21 +959,20 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇻🇳 越南 (Vietnam) 07 (家宽·原生·GPT+Gemini·机场) ⚡58.3M R44
-  - 🇰🇷 韩国 (South Korea) 08 (家宽·原生·GPT) ⚡48.0M
-  - 🇰🇷 韩国 (South Korea) 10 (家宽·原生·GPT+Gemini) ⚡4.4M
-  - 🇩🇪 德国 (Germany) 12 (家宽·原生·GPT+Gemini)
-  - 🇪🇸 西班牙 (Spain) 24 (家宽·GPT+Gemini) ⚡161.5M
-  - 🇰🇷 韩国 (South Korea) 27 (家宽·GPT+Gemini) ⚡101.9M
-  - 🇬🇷 希腊 (Greece) 31 (家宽·GPT) ⚡70.1M
-  - 🇬🇷 希腊 (Greece) 32 (家宽·GPT) ⚡62.6M
-  - 🇱🇻 拉脱维亚 (Latvia) 33 (家宽·GPT+Gemini·机场) ⚡48.5M
-  - 🇳🇱 荷兰 (Netherlands) 34 (家宽·GPT) ⚡9.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 35 (家宽·GPT+Gemini·机场)
-  - 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT·机场) ⚡143.8M R47
-  - 🇪🇸 西班牙 (Spain) 37 (家宽·广播·GPT+Gemini) ⚡117.8M R43
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 38 (家宽·广播·GPT+Gemini) ⚡31.8M
-  - 🇮🇩 印尼 (Indonesia) 41 (家宽·原生·GPT+Gemini) ⚡7.5M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 06 (家宽·原生·GPT) ⚡65.9M
+  - 🇰🇷 韩国 (South Korea) 11 (家宽·原生·GPT+Gemini) ⚡1.7M
+  - 🇰🇷 韩国 (South Korea) 12 (家宽·原生·GPT) ⚡1.1M ⚠R
+  - 🇪🇸 西班牙 (Spain) 25 (家宽·GPT) ⚡143.1M
+  - 🇪🇸 西班牙 (Spain) 26 (家宽·GPT) ⚡135.9M
+  - 🇬🇷 希腊 (Greece) 29 (家宽·GPT) ⚡74.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 30 (家宽·GPT+Gemini·机场) ⚡56.4M
+  - 🇱🇻 拉脱维亚 (Latvia) 31 (家宽·GPT+Gemini·机场) ⚡52.2M
+  - 🇳🇱 荷兰 (Netherlands) 33 (家宽·GPT) ⚡32.6M
+  - 🇪🇸 西班牙 (Spain) 34 (家宽·广播·GPT·机场) ⚡177.8M R47
+  - 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT+Gemini) ⚡166.3M R43
+  - 🇬🇧 英国 (United Kingdom) 36 (家宽·广播·GPT+Gemini) ⚡88.2M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 37 (家宽·广播·GPT+Gemini) ⚡39.2M
+  - 🇮🇩 印尼 (Indonesia) 38 (家宽·原生·GPT) ⚡8.6M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -1027,21 +986,20 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇻🇳 越南 (Vietnam) 07 (家宽·原生·GPT+Gemini·机场) ⚡58.3M R44
-  - 🇰🇷 韩国 (South Korea) 08 (家宽·原生·GPT) ⚡48.0M
-  - 🇰🇷 韩国 (South Korea) 10 (家宽·原生·GPT+Gemini) ⚡4.4M
-  - 🇩🇪 德国 (Germany) 12 (家宽·原生·GPT+Gemini)
-  - 🇪🇸 西班牙 (Spain) 24 (家宽·GPT+Gemini) ⚡161.5M
-  - 🇰🇷 韩国 (South Korea) 27 (家宽·GPT+Gemini) ⚡101.9M
-  - 🇬🇷 希腊 (Greece) 31 (家宽·GPT) ⚡70.1M
-  - 🇬🇷 希腊 (Greece) 32 (家宽·GPT) ⚡62.6M
-  - 🇱🇻 拉脱维亚 (Latvia) 33 (家宽·GPT+Gemini·机场) ⚡48.5M
-  - 🇳🇱 荷兰 (Netherlands) 34 (家宽·GPT) ⚡9.2M
-  - 🇱🇻 拉脱维亚 (Latvia) 35 (家宽·GPT+Gemini·机场)
-  - 🇪🇸 西班牙 (Spain) 36 (家宽·广播·GPT·机场) ⚡143.8M R47
-  - 🇪🇸 西班牙 (Spain) 37 (家宽·广播·GPT+Gemini) ⚡117.8M R43
-  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 38 (家宽·广播·GPT+Gemini) ⚡31.8M
-  - 🇮🇩 印尼 (Indonesia) 41 (家宽·原生·GPT+Gemini) ⚡7.5M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 06 (家宽·原生·GPT) ⚡65.9M
+  - 🇰🇷 韩国 (South Korea) 11 (家宽·原生·GPT+Gemini) ⚡1.7M
+  - 🇰🇷 韩国 (South Korea) 12 (家宽·原生·GPT) ⚡1.1M ⚠R
+  - 🇪🇸 西班牙 (Spain) 25 (家宽·GPT) ⚡143.1M
+  - 🇪🇸 西班牙 (Spain) 26 (家宽·GPT) ⚡135.9M
+  - 🇬🇷 希腊 (Greece) 29 (家宽·GPT) ⚡74.3M
+  - 🇱🇻 拉脱维亚 (Latvia) 30 (家宽·GPT+Gemini·机场) ⚡56.4M
+  - 🇱🇻 拉脱维亚 (Latvia) 31 (家宽·GPT+Gemini·机场) ⚡52.2M
+  - 🇳🇱 荷兰 (Netherlands) 33 (家宽·GPT) ⚡32.6M
+  - 🇪🇸 西班牙 (Spain) 34 (家宽·广播·GPT·机场) ⚡177.8M R47
+  - 🇪🇸 西班牙 (Spain) 35 (家宽·广播·GPT+Gemini) ⚡166.3M R43
+  - 🇬🇧 英国 (United Kingdom) 36 (家宽·广播·GPT+Gemini) ⚡88.2M
+  - 🇰🇿 哈萨克斯坦 (Kazakhstan) 37 (家宽·广播·GPT+Gemini) ⚡39.2M
+  - 🇮🇩 印尼 (Indonesia) 38 (家宽·原生·GPT) ⚡8.6M ⚠TLS
 rule-providers:
   private:
     type: http
