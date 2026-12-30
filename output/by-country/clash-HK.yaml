@@ -72,45 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡135.0M R67
-  server: 151.247.44.16
-  port: 52014
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡101.5M R67
+  server: 151.247.44.18
+  port: 19999
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡84.7M R48
-  server: freea.glyphara.com
-  port: 30101
-  udp: true
-  type: vless
-  uuid: 55e756ad-149a-4608-af77-03ed340c1528
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: egnl0iFXY3IZYfvHwoNd72sCaULkoFRoL78wQiFwcDU
-    short-id: 176d4445
-  servername: itunes.apple.com
-  client-fingerprint: firefox
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡69.5M
-  server: 42.200.230.114
-  port: 443
-  udp: true
-  type: vless
-  uuid: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 9yekigKaUTSYpxtiZ0LFCP7Axfy9s-TCHhX4wY0lZGA
-    short-id: f3d8f175622f37
-  servername: fastcdn.hoyoverse.com
-  client-fingerprint: ios
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -165,9 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡135.0M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡84.7M R48
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡69.5M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡101.5M R67
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,9 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡135.0M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡84.7M R48
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡69.5M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡101.5M R67
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,9 +247,7 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡135.0M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡84.7M R48
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡69.5M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡101.5M R67
 rule-providers:
   private:
     type: http
