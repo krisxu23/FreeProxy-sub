@@ -72,7 +72,38 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇮 芬兰 (Finland) 01 ⚡204.5M
+- name: 🇫🇮 芬兰 (Finland) 01 ⚡162.6M
+  server: 65.109.209.69
+  port: 9443
+  udp: true
+  type: vless
+  uuid: VnexVpn
+  tls: true
+  servername: s.vnexjet.ir
+  skip-cert-verify: false
+- name: 🇫🇮 芬兰 (Finland) 02 ⚡96.6M R55
+  server: 144.31.235.60
+  port: 8443
+  udp: true
+  type: vless
+  uuid: f4826dca-0f6a-4441-9a04-ec25b016eab5
+  flow: xtls-rprx-vision
+  tls: true
+  servername: sw3.abyssguard.online
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🇫🇮 芬兰 (Finland) 03 ⚡87.0M
+  server: 107.149.35.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇮 芬兰 (Finland) 04 ⚡82.3M
   server: 107.149.35.16
   port: 52014
   udp: true
@@ -84,15 +115,8 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇫🇮 芬兰 (Finland) 02 ⚡190.1M
-  server: 107.149.35.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇮 芬兰 (Finland) 03 ⚡177.1M
+  client-fingerprint: firefox
+- name: 🇫🇮 芬兰 (Finland) 05 ⚡76.3M
   server: 107.149.35.6
   port: 11371
   udp: true
@@ -103,93 +127,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 04 ⚡129.9M
-  server: 65.109.219.49
-  port: 443
+- name: 🇫🇮 芬兰 (Finland) 06 ⚡58.5M
+  server: 107.149.35.7
+  port: 52014
   udp: true
   type: vless
-  uuid: fc27b8cf-e2d4-4e72-a6bb-b87c73476257
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 5jZHFhjZlqvsukF_WDvL5JRukrPOyqQb144NbPJdjV4
-    short-id: e0a9a29791b649a4
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 05 ⚡92.7M
-  server: 107.149.35.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇮 芬兰 (Finland) 06 ⚡88.2M R60
-  server: 62.238.72.109
-  port: 443
-  udp: true
-  type: vless
-  uuid: fb7c8fef-21bb-45cd-9639-1213763de788
-  flow: xtls-rprx-vision
-  tls: true
-  servername: static.39.191.109.65.clients.your-server.de
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 07 ⚡86.8M R53
-  server: 62.238.72.208
-  port: 443
-  udp: true
-  type: vless
-  uuid: fb7c8fef-21bb-45cd-9639-1213763de788
-  flow: xtls-rprx-vision
-  tls: true
-  servername: static.10.218.109.65.clients.your-server.de
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 08 ⚡85.9M R62
-  server: 62.238.74.118
-  port: 443
-  udp: true
-  type: vless
-  uuid: fb7c8fef-21bb-45cd-9639-1213763de788
-  flow: xtls-rprx-vision
-  tls: true
-  servername: static.163.176.109.65.clients.your-server.de
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 09 ⚡85.9M R40
-  server: 62.238.77.195
-  port: 443
-  udp: true
-  type: vless
-  uuid: fb7c8fef-21bb-45cd-9639-1213763de788
-  flow: xtls-rprx-vision
-  tls: true
-  servername: static.49.182.109.65.clients.your-server.de
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 10 ⚡84.0M R44
-  server: 62.238.73.24
-  port: 443
-  udp: true
-  type: vless
-  uuid: fb7c8fef-21bb-45cd-9639-1213763de788
-  flow: xtls-rprx-vision
-  tls: true
-  servername: static.6.183.109.65.clients.your-server.de
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 11 ⚡76.8M R56
-  server: 62.238.75.34
-  port: 443
-  udp: true
-  type: vless
-  uuid: fb7c8fef-21bb-45cd-9639-1213763de788
-  flow: xtls-rprx-vision
-  tls: true
-  servername: static.73.190.109.65.clients.your-server.de
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 12 ⚡60.7M
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇫🇮 芬兰 (Finland) 07 ⚡58.2M
   server: 107.149.35.15
   port: 11371
   udp: true
@@ -200,28 +151,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 13 ⚡60.4M
-  server: 107.149.35.17
-  port: 1270
+- name: 🇫🇮 芬兰 (Finland) 08 ⚡57.0M
+  server: 107.149.35.18
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇮 芬兰 (Finland) 14 ⚡43.8M R55
-  server: sw3.abyssguard.online
-  port: 8443
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇮 芬兰 (Finland) 09 ⚡56.5M
+  server: 107.149.35.9
+  port: 19999
   udp: true
-  type: vless
-  uuid: f4826dca-0f6a-4441-9a04-ec25b016eab5
-  flow: xtls-rprx-vision
-  tls: true
-  servername: sw3.abyssguard.online
-  skip-cert-verify: false
-  client-fingerprint: qq
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -276,20 +219,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇮 芬兰 (Finland) 01 ⚡204.5M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡190.1M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡177.1M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡129.9M
-  - 🇫🇮 芬兰 (Finland) 05 ⚡92.7M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡88.2M R60
-  - 🇫🇮 芬兰 (Finland) 07 ⚡86.8M R53
-  - 🇫🇮 芬兰 (Finland) 08 ⚡85.9M R62
-  - 🇫🇮 芬兰 (Finland) 09 ⚡85.9M R40
-  - 🇫🇮 芬兰 (Finland) 10 ⚡84.0M R44
-  - 🇫🇮 芬兰 (Finland) 11 ⚡76.8M R56
-  - 🇫🇮 芬兰 (Finland) 12 ⚡60.7M
-  - 🇫🇮 芬兰 (Finland) 13 ⚡60.4M
-  - 🇫🇮 芬兰 (Finland) 14 ⚡43.8M R55
+  - 🇫🇮 芬兰 (Finland) 01 ⚡162.6M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡96.6M R55
+  - 🇫🇮 芬兰 (Finland) 03 ⚡87.0M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡82.3M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡76.3M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡58.5M
+  - 🇫🇮 芬兰 (Finland) 07 ⚡58.2M
+  - 🇫🇮 芬兰 (Finland) 08 ⚡57.0M
+  - 🇫🇮 芬兰 (Finland) 09 ⚡56.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -389,20 +327,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇮 芬兰 (Finland) 01 ⚡204.5M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡190.1M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡177.1M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡129.9M
-  - 🇫🇮 芬兰 (Finland) 05 ⚡92.7M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡88.2M R60
-  - 🇫🇮 芬兰 (Finland) 07 ⚡86.8M R53
-  - 🇫🇮 芬兰 (Finland) 08 ⚡85.9M R62
-  - 🇫🇮 芬兰 (Finland) 09 ⚡85.9M R40
-  - 🇫🇮 芬兰 (Finland) 10 ⚡84.0M R44
-  - 🇫🇮 芬兰 (Finland) 11 ⚡76.8M R56
-  - 🇫🇮 芬兰 (Finland) 12 ⚡60.7M
-  - 🇫🇮 芬兰 (Finland) 13 ⚡60.4M
-  - 🇫🇮 芬兰 (Finland) 14 ⚡43.8M R55
+  - 🇫🇮 芬兰 (Finland) 01 ⚡162.6M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡96.6M R55
+  - 🇫🇮 芬兰 (Finland) 03 ⚡87.0M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡82.3M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡76.3M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡58.5M
+  - 🇫🇮 芬兰 (Finland) 07 ⚡58.2M
+  - 🇫🇮 芬兰 (Finland) 08 ⚡57.0M
+  - 🇫🇮 芬兰 (Finland) 09 ⚡56.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -416,20 +349,15 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇮 芬兰 (Finland) 01 ⚡204.5M
-  - 🇫🇮 芬兰 (Finland) 02 ⚡190.1M
-  - 🇫🇮 芬兰 (Finland) 03 ⚡177.1M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡129.9M
-  - 🇫🇮 芬兰 (Finland) 05 ⚡92.7M
-  - 🇫🇮 芬兰 (Finland) 06 ⚡88.2M R60
-  - 🇫🇮 芬兰 (Finland) 07 ⚡86.8M R53
-  - 🇫🇮 芬兰 (Finland) 08 ⚡85.9M R62
-  - 🇫🇮 芬兰 (Finland) 09 ⚡85.9M R40
-  - 🇫🇮 芬兰 (Finland) 10 ⚡84.0M R44
-  - 🇫🇮 芬兰 (Finland) 11 ⚡76.8M R56
-  - 🇫🇮 芬兰 (Finland) 12 ⚡60.7M
-  - 🇫🇮 芬兰 (Finland) 13 ⚡60.4M
-  - 🇫🇮 芬兰 (Finland) 14 ⚡43.8M R55
+  - 🇫🇮 芬兰 (Finland) 01 ⚡162.6M
+  - 🇫🇮 芬兰 (Finland) 02 ⚡96.6M R55
+  - 🇫🇮 芬兰 (Finland) 03 ⚡87.0M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡82.3M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡76.3M
+  - 🇫🇮 芬兰 (Finland) 06 ⚡58.5M
+  - 🇫🇮 芬兰 (Finland) 07 ⚡58.2M
+  - 🇫🇮 芬兰 (Finland) 08 ⚡57.0M
+  - 🇫🇮 芬兰 (Finland) 09 ⚡56.5M
 rule-providers:
   private:
     type: http
