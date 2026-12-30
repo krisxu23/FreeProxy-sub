@@ -72,20 +72,46 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡143.4M R62
-  server: lv.bloody-vpn.fun
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 (机场) ⚡190.9M
+  server: 46.28.64.160
   port: 443
   udp: true
   type: vless
-  uuid: 2ac8e704-85c5-4253-9a49-669fa5a102f7
+  uuid: 351955cd-fcd8-437a-85fa-1e8f223aa662
+  flow: xtls-rprx-vision
   tls: true
-  servername: lv.bloody-vpn.fun
+  reality-opts:
+    public-key: UdORWupnFMb9iXNe961xx4QrCuVwuEg9XCkLOE5eRSg
+    short-id: 532e18d89700dc9b
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡141.0M
+  server: 195.123.213.218
+  port: 443
+  udp: true
+  type: vless
+  uuid: d59ebc9b-7dbb-4794-a033-c6688b986d70
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: yPYdZ8v0Sq9aIWHXPQHzmYPLCCJEc4AHFC5FJrNzKSw
+    short-id: 3893b2c91ed5b2e3
+  servername: www.cloudflare.com
+  client-fingerprint: random
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡131.1M
+  server: 31.76.104.19
+  port: 2083
+  udp: true
+  type: vless
+  uuid: c41d4411-a8d7-4ac4-83ed-4f0398f171ed
+  tls: true
+  servername: onecloudstream.com
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /vpn
+    path: /vless-ws
     headers:
-      Host: lv.bloody-vpn.fun
+      Host: onecloudstream.com
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -140,7 +166,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡143.4M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (机场) ⚡190.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡141.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡131.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +268,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡143.4M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (机场) ⚡190.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡141.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡131.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +284,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡143.4M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (机场) ⚡190.9M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡141.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡131.1M
 rule-providers:
   private:
     type: http

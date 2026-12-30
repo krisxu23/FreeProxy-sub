@@ -72,67 +72,17 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡161.4M R50
-  server: 188.114.98.0
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡119.0M
+  server: 168.113.187.116
   port: 443
   udp: true
   type: vless
-  uuid: 92720ee3-27b3-4204-ad2f-d5c8570a4404
+  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
+  flow: xtls-rprx-vision
   tls: true
-  servername: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /0df6c30383d404f8
-    headers:
-      Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡125.6M R50
-  server: 188.114.98.5
-  port: 443
-  udp: true
-  type: vless
-  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
-  tls: true
-  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
+  servername: files.vpvi.store
   skip-cert-verify: false
   client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /9ea36182644d0f1f
-    headers:
-      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡93.9M R50
-  server: 188.114.96.3
-  port: 2096
-  udp: true
-  type: trojan
-  password: vP!XvZBNdw.e*ddSgmH!
-  sni: n0q4XPrJ2D4X4PRCQ29L8JKCZd0.pAGES.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /tr/ZFttmjSqvda5ohOQ
-    headers:
-      Host: n0q4xprj2d4x4prcq29l8jkczd0.pages.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡93.0M R50
-  server: 104.27.127.133
-  port: 2083
-  udp: true
-  type: vless
-  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
-  tls: true
-  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /c216a10ece89acba
-    headers:
-      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -187,10 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡161.4M R50
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡125.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡93.9M R50
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡93.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡119.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -290,10 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡161.4M R50
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡125.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡93.9M R50
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡93.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡119.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -307,10 +251,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡161.4M R50
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡125.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡93.9M R50
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡93.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡119.0M
 rule-providers:
   private:
     type: http
