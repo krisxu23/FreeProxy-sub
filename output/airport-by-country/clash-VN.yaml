@@ -72,18 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡130.4M R45
-  server: 35.236.181.93
+- name: 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡60.3M R44
+  server: 146.196.67.231
   port: 443
   udp: true
   type: vless
-  uuid: e3c64d9b-ae65-4c95-b262-0821b77d0b69
+  uuid: 1f0815cc-b9e7-4511-ad27-c01c73fcbf91
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: uIIATCsIbBkFm2RPUL6ZS4dGnebgpuZT__F-ZFY2j3U
-    short-id: af7c64
-  servername: www.apple.com
+    public-key: xzoeT1M64Upr5hikGDMBSLOUDUYVt-GZjkMGb9_yNj0
+    short-id: 602f784758e1b5c1
+  servername: www.ubuntu.com
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -118,8 +118,10 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 台湾
-  - 台湾-自动选择
+  - 家宽节点
+  - 家宽节点-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -129,7 +131,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 台湾
+  - 家宽节点
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -139,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡130.4M R45
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡60.3M R44
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -164,7 +167,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 台湾
+  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -193,7 +197,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 台湾
+  - 家宽节点
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -216,7 +221,8 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 台湾
+  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -235,11 +241,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 台湾
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
-  - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡130.4M R45
+  - 家宽节点-自动选择
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡60.3M R44
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,9 +257,33 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 台湾-自动选择
+  name: 家宽节点-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡130.4M R45
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡60.3M R44
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  proxies:
+  - 其他节点-自动选择
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡60.3M R44
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 其他节点-自动选择
+  proxies:
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡60.3M R44
 rule-providers:
   private:
     type: http
