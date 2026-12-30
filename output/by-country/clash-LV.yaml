@@ -72,19 +72,44 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡264.8M R61
-  server: 45.43.75.165
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡136.2M R51
+  server: lv.bloody-vpn.fun
   port: 443
   udp: true
   type: vless
-  uuid: cc86a20a-0eb2-433c-bb2c-a4bf0bf4b2d8
-  flow: xtls-rprx-vision
+  uuid: 2ac8e704-85c5-4253-9a49-669fa5a102f7
   tls: true
-  reality-opts:
-    public-key: H3p7T8-YsWTBLOHSgMEnvA9kJeJb4lPJA552ATNcuig
-    short-id: f5bb54654868998e
-  servername: www.ubuntu.com
+  servername: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /vpn
+    headers:
+      Host: lv.bloody-vpn.fun
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡117.5M R51
+  server: lv.bloody-vpn.fun
+  port: 443
+  udp: true
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: reserve
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡115.0M R51
+  server: 31.58.46.233
+  port: 443
+  udp: true
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: reserve
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +164,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡264.8M R61
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡136.2M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡117.5M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡115.0M R51
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +266,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡264.8M R61
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡136.2M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡117.5M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡115.0M R51
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +282,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡264.8M R61
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡136.2M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡117.5M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡115.0M R51
 rule-providers:
   private:
     type: http
