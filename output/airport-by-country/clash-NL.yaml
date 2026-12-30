@@ -72,19 +72,49 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡220.9M R57
-  server: 185.181.165.241
+- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡247.9M
+  server: 98.142.252.155
   port: 443
   udp: true
   type: vless
-  uuid: c25d0d61-e7e1-4ff5-a93e-ec4096bb190a
+  uuid: 2418be7f-eba6-4816-af52-91d6dd12fa97
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 8MdrTKtthdvEjsSBAQ1HdLvGbDk6UMEQGHUx-cU6GW4
-    short-id: ba641dc5b89780c3
+    public-key: vft_AQI7N5nuEmVTQOCTdvBptu8IJhUFxti34pMIr3I
+    short-id: 4798be7de4e76503
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡150.4M
+  server: 104.21.43.115
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  tls: true
+  servername: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/77fpEQtFkK8EbA8c6?ed
+    headers:
+      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+- name: 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡72.5M R68
+  server: www.speedtest.net
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2b985fc4-7112-4165-af5f-a94ccaabe5f7
+  tls: true
+  servername: super-union-c1de.tyjdt4yy.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: super-union-c1de.tyjdt4yy.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +169,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡220.9M R57
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡247.9M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡150.4M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡72.5M R68
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +271,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡220.9M R57
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡247.9M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡150.4M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡72.5M R68
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +287,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡220.9M R57
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡247.9M
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡150.4M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡72.5M R68
 rule-providers:
   private:
     type: http

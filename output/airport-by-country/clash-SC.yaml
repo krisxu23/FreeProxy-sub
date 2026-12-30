@@ -72,16 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇿 捷克 (Czech) 01 ⚡91.6M
-  server: 81.2.237.88
-  port: 8443
+- name: 🇸🇨 塞舌尔 (Seychelles) 01 (机场) ⚡70.9M
+  server: 104.27.25.196
+  port: 443
   udp: true
   type: vless
-  uuid: 01446051-b2fc-4f3d-a85c-7c211e6d5da9
+  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
   tls: true
-  servername: arubcheck2.footballfantasyforum.com
+  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
   skip-cert-verify: false
-  client-fingerprint: firefox
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /c216a10ece89acba
+    headers:
+      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -136,7 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇿 捷克 (Czech) 01 ⚡91.6M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 (机场) ⚡70.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -236,7 +241,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇿 捷克 (Czech) 01 ⚡91.6M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 (机场) ⚡70.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,7 +255,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇿 捷克 (Czech) 01 ⚡91.6M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 (机场) ⚡70.9M
 rule-providers:
   private:
     type: http

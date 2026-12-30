@@ -72,7 +72,36 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡161.4M R40
+- name: 🇵🇱 波兰 (Poland) 01 ⚡213.2M R45
+  server: 31.59.158.186
+  port: 443
+  udp: true
+  type: vless
+  uuid: 390d3700-9559-4db7-8881-d9aad73da759
+  flow: xtls-rprx-vision
+  tls: true
+  servername: q00o1m.cloud-kmt.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🇵🇱 波兰 (Poland) 02 ⚡203.0M
+  server: 84.20.4.84
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇵🇱 波兰 (Poland) 03 ⚡202.1M
+  server: 84.20.4.84
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 04 ⚡151.4M R40
   server: 54.37.136.194
   port: 2053
   udp: true
@@ -84,8 +113,34 @@ proxies:
     short-id: c11f8da39d01266b
   servername: www.apple.com
   client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 02 ⚡149.9M
-  server: sprout.sport.sowt2.app
+- name: 🇵🇱 波兰 (Poland) 05 ⚡139.8M R62
+  server: itahssj22u.edge.framehaul.com
+  port: 23443
+  udp: true
+  type: vless
+  uuid: 2e244bbc-c00a-446b-8cc6-c3356d810071
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: tlzJar3wdX3rjIbNScrjIZrUB7i7A09TQkHaKuK5XT0
+    short-id: 54d98d80734da69c
+  servername: itahssj22u.edge.framehaul.com
+  client-fingerprint: edge
+- name: 🇵🇱 波兰 (Poland) 06 ⚡105.1M
+  server: 54.37.131.126
+  port: 80
+  udp: true
+  type: vmess
+  uuid: d6f852a4-7eee-4d79-bca6-824e52193ba1
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: google.whatsapp.snapp.torob.basalam.hesanid8.ir.
+- name: 🇵🇱 波兰 (Poland) 07 ⚡101.9M
+  server: 95.129.236.77
   port: 443
   udp: true
   type: vless
@@ -99,53 +154,7 @@ proxies:
     path: /gateway/v1/ws/d278a5202ad59252716893c94c3f5a37
     headers:
       Host: sprout.sport.sowt2.app
-- name: 🇵🇱 波兰 (Poland) 03 ⚡142.4M
-  server: 84.20.4.84
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 04 ⚡136.1M
-  server: 84.20.4.84
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 05 ⚡134.3M R44
-  server: fastlte.incrediblespeed.online
-  port: 443
-  udp: true
-  type: vless
-  uuid: 99551929-9794-4458-9237-b186513fd926
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: Txi_qPsB3cGXWWmw8sCUix10dcPY97lOeKle5eBKsxY
-    short-id: b83d721b8a5ca6b9
-  servername: fastlte.incrediblespeed.online
-  client-fingerprint: firefox
-- name: 🇵🇱 波兰 (Poland) 06 ⚡129.9M
-  server: 95.129.236.77
-  port: 443
-  udp: true
-  type: vless
-  uuid: 61c48d35-1afe-44fd-a837-4a70e496f18c
-  tls: true
-  servername: sprout.sport.sowt2.app
-  skip-cert-verify: false
-  client-fingerprint: ios
-  network: ws
-  ws-opts:
-    path: /gateway/v1/ws/d278a5202ad59252716893c94c3f5a37
-    headers:
-      Host: sprout.sport.sowt2.app
-- name: 🇵🇱 波兰 (Poland) 07 ⚡127.4M R68
+- name: 🇵🇱 波兰 (Poland) 08 ⚡90.1M R68
   server: pl-edge.global-media-cache.com
   port: 8443
   udp: true
@@ -157,80 +166,22 @@ proxies:
     public-key: i3F_hP7yc9VpcUC2Vn1oAqLyW3hZayGdTybl-VnWdz0
     short-id: 02827ef87f4a23c0
   servername: de-edge.global-media-cache.com
-  client-fingerprint: qq
-- name: 🇵🇱 波兰 (Poland) 08 ⚡83.9M
-  server: 54.37.131.126
-  port: 80
+  client-fingerprint: chrome
+- name: 🇵🇱 波兰 (Poland) 09 ⚡87.2M
+  server: sprout.sport.sowt2.app
+  port: 443
   udp: true
-  type: vmess
-  uuid: d6f852a4-7eee-4d79-bca6-824e52193ba1
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 61c48d35-1afe-44fd-a837-4a70e496f18c
+  tls: true
+  servername: sprout.sport.sowt2.app
+  skip-cert-verify: false
+  client-fingerprint: android
   network: ws
   ws-opts:
-    path: /
+    path: /gateway/v1/ws/d278a5202ad59252716893c94c3f5a37
     headers:
-      Host: google.whatsapp.snapp.torob.basalam.hesanid8.ir.
-- name: 🇵🇱 波兰 (Poland) 09 ⚡30.7M R66
-  server: 82.24.145.26
-  port: 443
-  udp: true
-  type: vless
-  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  tls: true
-  reality-opts:
-    public-key: TYZ5XAp6nBsEM8Y0T5uVU47LW3f-lV2X6SPAXDfqX2E
-    short-id: 943707aa6d8f9300
-  servername: dc56f0g.pl6.hopnode.icu
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: f285e2f0f29d
-- name: 🇵🇱 波兰 (Poland) 10 ⚡29.9M R66
-  server: 188.132.174.143
-  port: 443
-  udp: true
-  type: vless
-  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  tls: true
-  reality-opts:
-    public-key: TYZ5XAp6nBsEM8Y0T5uVU47LW3f-lV2X6SPAXDfqX2E
-    short-id: 943707aa6d8f9300
-  servername: dc56f0g.pl6.hopnode.icu
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: f285e2f0f29d
-- name: 🇵🇱 波兰 (Poland) 11 ⚡25.2M R66
-  server: dc56f0g.pl6.hopnode.icu
-  port: 443
-  udp: true
-  type: vless
-  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  tls: true
-  reality-opts:
-    public-key: TYZ5XAp6nBsEM8Y0T5uVU47LW3f-lV2X6SPAXDfqX2E
-    short-id: 943707aa6d8f9300
-  servername: dc56f0g.pl6.hopnode.icu
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: f285e2f0f29d
-- name: 🇵🇱 波兰 (Poland) 12 ⚡21.0M R66
-  server: 109.66.98.207
-  port: 443
-  udp: true
-  type: vless
-  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  tls: true
-  reality-opts:
-    public-key: TYZ5XAp6nBsEM8Y0T5uVU47LW3f-lV2X6SPAXDfqX2E
-    short-id: 943707aa6d8f9300
-  servername: dc56f0g.pl6.hopnode.icu
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: f285e2f0f29d
+      Host: sprout.sport.sowt2.app
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -285,18 +236,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡161.4M R40
-  - 🇵🇱 波兰 (Poland) 02 ⚡149.9M
-  - 🇵🇱 波兰 (Poland) 03 ⚡142.4M
-  - 🇵🇱 波兰 (Poland) 04 ⚡136.1M
-  - 🇵🇱 波兰 (Poland) 05 ⚡134.3M R44
-  - 🇵🇱 波兰 (Poland) 06 ⚡129.9M
-  - 🇵🇱 波兰 (Poland) 07 ⚡127.4M R68
-  - 🇵🇱 波兰 (Poland) 08 ⚡83.9M
-  - 🇵🇱 波兰 (Poland) 09 ⚡30.7M R66
-  - 🇵🇱 波兰 (Poland) 10 ⚡29.9M R66
-  - 🇵🇱 波兰 (Poland) 11 ⚡25.2M R66
-  - 🇵🇱 波兰 (Poland) 12 ⚡21.0M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡213.2M R45
+  - 🇵🇱 波兰 (Poland) 02 ⚡203.0M
+  - 🇵🇱 波兰 (Poland) 03 ⚡202.1M
+  - 🇵🇱 波兰 (Poland) 04 ⚡151.4M R40
+  - 🇵🇱 波兰 (Poland) 05 ⚡139.8M R62
+  - 🇵🇱 波兰 (Poland) 06 ⚡105.1M
+  - 🇵🇱 波兰 (Poland) 07 ⚡101.9M
+  - 🇵🇱 波兰 (Poland) 08 ⚡90.1M R68
+  - 🇵🇱 波兰 (Poland) 09 ⚡87.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -396,18 +344,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡161.4M R40
-  - 🇵🇱 波兰 (Poland) 02 ⚡149.9M
-  - 🇵🇱 波兰 (Poland) 03 ⚡142.4M
-  - 🇵🇱 波兰 (Poland) 04 ⚡136.1M
-  - 🇵🇱 波兰 (Poland) 05 ⚡134.3M R44
-  - 🇵🇱 波兰 (Poland) 06 ⚡129.9M
-  - 🇵🇱 波兰 (Poland) 07 ⚡127.4M R68
-  - 🇵🇱 波兰 (Poland) 08 ⚡83.9M
-  - 🇵🇱 波兰 (Poland) 09 ⚡30.7M R66
-  - 🇵🇱 波兰 (Poland) 10 ⚡29.9M R66
-  - 🇵🇱 波兰 (Poland) 11 ⚡25.2M R66
-  - 🇵🇱 波兰 (Poland) 12 ⚡21.0M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡213.2M R45
+  - 🇵🇱 波兰 (Poland) 02 ⚡203.0M
+  - 🇵🇱 波兰 (Poland) 03 ⚡202.1M
+  - 🇵🇱 波兰 (Poland) 04 ⚡151.4M R40
+  - 🇵🇱 波兰 (Poland) 05 ⚡139.8M R62
+  - 🇵🇱 波兰 (Poland) 06 ⚡105.1M
+  - 🇵🇱 波兰 (Poland) 07 ⚡101.9M
+  - 🇵🇱 波兰 (Poland) 08 ⚡90.1M R68
+  - 🇵🇱 波兰 (Poland) 09 ⚡87.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -421,18 +366,15 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡161.4M R40
-  - 🇵🇱 波兰 (Poland) 02 ⚡149.9M
-  - 🇵🇱 波兰 (Poland) 03 ⚡142.4M
-  - 🇵🇱 波兰 (Poland) 04 ⚡136.1M
-  - 🇵🇱 波兰 (Poland) 05 ⚡134.3M R44
-  - 🇵🇱 波兰 (Poland) 06 ⚡129.9M
-  - 🇵🇱 波兰 (Poland) 07 ⚡127.4M R68
-  - 🇵🇱 波兰 (Poland) 08 ⚡83.9M
-  - 🇵🇱 波兰 (Poland) 09 ⚡30.7M R66
-  - 🇵🇱 波兰 (Poland) 10 ⚡29.9M R66
-  - 🇵🇱 波兰 (Poland) 11 ⚡25.2M R66
-  - 🇵🇱 波兰 (Poland) 12 ⚡21.0M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡213.2M R45
+  - 🇵🇱 波兰 (Poland) 02 ⚡203.0M
+  - 🇵🇱 波兰 (Poland) 03 ⚡202.1M
+  - 🇵🇱 波兰 (Poland) 04 ⚡151.4M R40
+  - 🇵🇱 波兰 (Poland) 05 ⚡139.8M R62
+  - 🇵🇱 波兰 (Poland) 06 ⚡105.1M
+  - 🇵🇱 波兰 (Poland) 07 ⚡101.9M
+  - 🇵🇱 波兰 (Poland) 08 ⚡90.1M R68
+  - 🇵🇱 波兰 (Poland) 09 ⚡87.2M
 rule-providers:
   private:
     type: http
