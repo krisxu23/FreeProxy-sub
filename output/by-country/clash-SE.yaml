@@ -72,40 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇪 瑞典 (Sweden) 01 ⚡198.9M R44
-  server: 62.93.166.169
-  port: 1270
+- name: 🇸🇪 瑞典 (Sweden) 01 ⚡161.8M R45
+  server: 62.93.166.144
+  port: 52014
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 02 ⚡194.9M R59
-  server: 151.247.88.62
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 03 ⚡194.2M R59
-  server: 151.247.88.60
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 04 ⚡188.6M R45
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇸🇪 瑞典 (Sweden) 02 ⚡119.8M R45
   server: 62.93.166.144
   port: 1270
   udp: true
@@ -116,14 +96,25 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 05 ⚡152.8M R59
-  server: 151.247.88.63
+- name: 🇸🇪 瑞典 (Sweden) 03 ⚡96.0M R69
+  server: 62.93.166.143
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 04 ⚡92.0M R69
+  server: 62.93.166.143
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇪 瑞典 (Sweden) 06 ⚡148.1M R59
+- name: 🇸🇪 瑞典 (Sweden) 05 ⚡80.0M R59
   server: 151.247.88.61
   port: 52014
   udp: true
@@ -136,21 +127,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇸🇪 瑞典 (Sweden) 07 ⚡147.1M R45
-  server: 62.93.166.144
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇸🇪 瑞典 (Sweden) 08 ⚡111.1M R51
-  server: 62.93.166.133
+- name: 🇸🇪 瑞典 (Sweden) 06 ⚡68.5M R44
+  server: 62.93.166.169
   port: 1270
   udp: true
   type: vmess
@@ -160,7 +138,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 09 ⚡108.7M R42
+- name: 🇸🇪 瑞典 (Sweden) 07 ⚡68.0M R42
   server: 62.93.166.137
   port: 1270
   udp: true
@@ -171,27 +149,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 10 ⚡103.6M R69
-  server: 62.93.166.143
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇪 瑞典 (Sweden) 11 ⚡91.9M R42
-  server: 62.93.166.137
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇸🇪 瑞典 (Sweden) 12 ⚡81.8M
+- name: 🇸🇪 瑞典 (Sweden) 08 ⚡60.6M
   server: 62.93.166.180
   port: 11371
   udp: true
@@ -202,28 +160,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 13 ⚡55.0M
-  server: 48.102.166.185
-  port: 443
-  udp: true
-  type: hysteria2
-  password: aa1277571258a76e3274aa6bb30e38aa
-  sni: 48.102.166.185
-  skip-cert-verify: false
-  obfs: salamander
-  obfs-password: da46afcd70aee39439c6bfdafa387235
-- name: 🇸🇪 瑞典 (Sweden) 14 ⚡43.8M
-  server: app.mediarice.com
-  port: 443
+- name: 🇸🇪 瑞典 (Sweden) 09 ⚡60.1M R42
+  server: 62.93.166.137
+  port: 52014
   udp: true
   type: vless
-  uuid: 109bf263-84ae-4383-a535-9aa3afc41fea
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
-  servername: app.mediarice.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-- name: 🇸🇪 瑞典 (Sweden) 15 ⚡36.6M R52
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇸🇪 瑞典 (Sweden) 10 ⚡50.0M R52
   server: 79.108.164.182
   port: 443
   udp: true
@@ -235,7 +185,14 @@ proxies:
     public-key: T-qDypPpfavzWteKpx1KjpW1USCjkBvNc6mzpRglw00
     short-id: e496f788cd4b7402
   servername: swe.srv.hiddenmedia.pw
-  client-fingerprint: firefox
+  client-fingerprint: random
+- name: 🇸🇪 瑞典 (Sweden) 11 ⚡49.0M R59
+  server: 151.247.88.63
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -290,21 +247,17 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡198.9M R44
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡194.9M R59
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡194.2M R59
-  - 🇸🇪 瑞典 (Sweden) 04 ⚡188.6M R45
-  - 🇸🇪 瑞典 (Sweden) 05 ⚡152.8M R59
-  - 🇸🇪 瑞典 (Sweden) 06 ⚡148.1M R59
-  - 🇸🇪 瑞典 (Sweden) 07 ⚡147.1M R45
-  - 🇸🇪 瑞典 (Sweden) 08 ⚡111.1M R51
-  - 🇸🇪 瑞典 (Sweden) 09 ⚡108.7M R42
-  - 🇸🇪 瑞典 (Sweden) 10 ⚡103.6M R69
-  - 🇸🇪 瑞典 (Sweden) 11 ⚡91.9M R42
-  - 🇸🇪 瑞典 (Sweden) 12 ⚡81.8M
-  - 🇸🇪 瑞典 (Sweden) 13 ⚡55.0M
-  - 🇸🇪 瑞典 (Sweden) 14 ⚡43.8M
-  - 🇸🇪 瑞典 (Sweden) 15 ⚡36.6M R52
+  - 🇸🇪 瑞典 (Sweden) 01 ⚡161.8M R45
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡119.8M R45
+  - 🇸🇪 瑞典 (Sweden) 03 ⚡96.0M R69
+  - 🇸🇪 瑞典 (Sweden) 04 ⚡92.0M R69
+  - 🇸🇪 瑞典 (Sweden) 05 ⚡80.0M R59
+  - 🇸🇪 瑞典 (Sweden) 06 ⚡68.5M R44
+  - 🇸🇪 瑞典 (Sweden) 07 ⚡68.0M R42
+  - 🇸🇪 瑞典 (Sweden) 08 ⚡60.6M
+  - 🇸🇪 瑞典 (Sweden) 09 ⚡60.1M R42
+  - 🇸🇪 瑞典 (Sweden) 10 ⚡50.0M R52
+  - 🇸🇪 瑞典 (Sweden) 11 ⚡49.0M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -404,21 +357,17 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡198.9M R44
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡194.9M R59
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡194.2M R59
-  - 🇸🇪 瑞典 (Sweden) 04 ⚡188.6M R45
-  - 🇸🇪 瑞典 (Sweden) 05 ⚡152.8M R59
-  - 🇸🇪 瑞典 (Sweden) 06 ⚡148.1M R59
-  - 🇸🇪 瑞典 (Sweden) 07 ⚡147.1M R45
-  - 🇸🇪 瑞典 (Sweden) 08 ⚡111.1M R51
-  - 🇸🇪 瑞典 (Sweden) 09 ⚡108.7M R42
-  - 🇸🇪 瑞典 (Sweden) 10 ⚡103.6M R69
-  - 🇸🇪 瑞典 (Sweden) 11 ⚡91.9M R42
-  - 🇸🇪 瑞典 (Sweden) 12 ⚡81.8M
-  - 🇸🇪 瑞典 (Sweden) 13 ⚡55.0M
-  - 🇸🇪 瑞典 (Sweden) 14 ⚡43.8M
-  - 🇸🇪 瑞典 (Sweden) 15 ⚡36.6M R52
+  - 🇸🇪 瑞典 (Sweden) 01 ⚡161.8M R45
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡119.8M R45
+  - 🇸🇪 瑞典 (Sweden) 03 ⚡96.0M R69
+  - 🇸🇪 瑞典 (Sweden) 04 ⚡92.0M R69
+  - 🇸🇪 瑞典 (Sweden) 05 ⚡80.0M R59
+  - 🇸🇪 瑞典 (Sweden) 06 ⚡68.5M R44
+  - 🇸🇪 瑞典 (Sweden) 07 ⚡68.0M R42
+  - 🇸🇪 瑞典 (Sweden) 08 ⚡60.6M
+  - 🇸🇪 瑞典 (Sweden) 09 ⚡60.1M R42
+  - 🇸🇪 瑞典 (Sweden) 10 ⚡50.0M R52
+  - 🇸🇪 瑞典 (Sweden) 11 ⚡49.0M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -432,21 +381,17 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡198.9M R44
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡194.9M R59
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡194.2M R59
-  - 🇸🇪 瑞典 (Sweden) 04 ⚡188.6M R45
-  - 🇸🇪 瑞典 (Sweden) 05 ⚡152.8M R59
-  - 🇸🇪 瑞典 (Sweden) 06 ⚡148.1M R59
-  - 🇸🇪 瑞典 (Sweden) 07 ⚡147.1M R45
-  - 🇸🇪 瑞典 (Sweden) 08 ⚡111.1M R51
-  - 🇸🇪 瑞典 (Sweden) 09 ⚡108.7M R42
-  - 🇸🇪 瑞典 (Sweden) 10 ⚡103.6M R69
-  - 🇸🇪 瑞典 (Sweden) 11 ⚡91.9M R42
-  - 🇸🇪 瑞典 (Sweden) 12 ⚡81.8M
-  - 🇸🇪 瑞典 (Sweden) 13 ⚡55.0M
-  - 🇸🇪 瑞典 (Sweden) 14 ⚡43.8M
-  - 🇸🇪 瑞典 (Sweden) 15 ⚡36.6M R52
+  - 🇸🇪 瑞典 (Sweden) 01 ⚡161.8M R45
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡119.8M R45
+  - 🇸🇪 瑞典 (Sweden) 03 ⚡96.0M R69
+  - 🇸🇪 瑞典 (Sweden) 04 ⚡92.0M R69
+  - 🇸🇪 瑞典 (Sweden) 05 ⚡80.0M R59
+  - 🇸🇪 瑞典 (Sweden) 06 ⚡68.5M R44
+  - 🇸🇪 瑞典 (Sweden) 07 ⚡68.0M R42
+  - 🇸🇪 瑞典 (Sweden) 08 ⚡60.6M
+  - 🇸🇪 瑞典 (Sweden) 09 ⚡60.1M R42
+  - 🇸🇪 瑞典 (Sweden) 10 ⚡50.0M R52
+  - 🇸🇪 瑞典 (Sweden) 11 ⚡49.0M R59
 rule-providers:
   private:
     type: http
