@@ -72,7 +72,53 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡109.0M
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡287.8M
+  server: 104.16.201.45
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡165.8M R46
+  server: 162.159.137.71
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇭🇰 中国香港 (Hong Kong) 03 (机场) ⚡135.6M
+  server: 103.73.67.112
+  port: 8401
+  udp: true
+  type: vless
+  uuid: f092e035-8cce-474d-a7f2-bd776485aabb
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: m-Z-PrMJkeKU6G03om7CpzokQBc7EYH-XiePbaXA9Qo
+  servername: aws.amazon.com
+  client-fingerprint: chrome
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡106.7M
   server: 156.226.169.36
   port: 12753
   udp: true
@@ -83,25 +129,10 @@ proxies:
   network: ws
   ws-opts:
     path: /adfavvawd
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡106.3M
-  server: o.0.8.3.o.t.w.8.d.hk05-ae5.entry.v51124-4.qpon
-  port: 1814
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡103.8M
-  server: hk1031yd.luoyun2.com
-  port: 22881
-  udp: true
-  type: hysteria2
-  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
-  sni: hk1031yd.luoyun2.com
-  skip-cert-verify: false
-  obfs: salamander
-  obfs-password: w8uG5sRFPzP6Gb3B
-- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡49.8M R42
-  server: 104.24.25.178
+    headers:
+      Host: hk2.kkgezi.cloudns.be
+- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡103.0M
+  server: 104.27.96.232
   port: 443
   udp: true
   type: vless
@@ -171,10 +202,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡109.0M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡106.3M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡103.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡49.8M R42
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡287.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡165.8M R46
+  - 🇭🇰 中国香港 (Hong Kong) 03 (机场) ⚡135.6M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡106.7M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡103.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -274,10 +306,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡109.0M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡106.3M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡103.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡49.8M R42
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡287.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡165.8M R46
+  - 🇭🇰 中国香港 (Hong Kong) 03 (机场) ⚡135.6M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡106.7M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡103.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -291,10 +324,11 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡109.0M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡106.3M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡103.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡49.8M R42
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡287.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡165.8M R46
+  - 🇭🇰 中国香港 (Hong Kong) 03 (机场) ⚡135.6M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡106.7M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡103.0M
 rule-providers:
   private:
     type: http

@@ -72,20 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇲 亚美尼亚 (Armenia) 01 ⚡172.1M
-  server: russia.com
-  port: 443
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡135.1M
+  server: 206.1.96.242
+  port: 4050
   udp: true
-  type: trojan
-  password: bpb-trojan
-  sni: kargar001.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: randomized
-  network: ws
-  ws-opts:
-    path: /tr
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: H9vW7oL8UTevqoEvAZDf_iMhDY9QsleA
+- name: 🇹🇷 土耳其 (Turkey) 02 ⚡113.8M
+  server: trtn.fusetea.ir
+  port: 4050
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: H9vW7oL8UTevqoEvAZDf_iMhDY9QsleA
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -140,7 +140,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡172.1M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡135.1M
+  - 🇹🇷 土耳其 (Turkey) 02 ⚡113.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +241,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡172.1M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡135.1M
+  - 🇹🇷 土耳其 (Turkey) 02 ⚡113.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +256,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡172.1M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡135.1M
+  - 🇹🇷 土耳其 (Turkey) 02 ⚡113.8M
 rule-providers:
   private:
     type: http

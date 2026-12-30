@@ -72,19 +72,34 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 (机场) ⚡73.1M R61
-  server: 89.19.49.175
+- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡197.9M R57
+  server: 185.181.165.241
   port: 443
   udp: true
   type: vless
-  uuid: 7e2f2c84-98dc-46a5-a641-83bd90625bd2
+  uuid: c25d0d61-e7e1-4ff5-a93e-ec4096bb190a
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: LXK0Tpr1hvjmn46-5LmXg3S_vcpmAZPmoi19jQK_7DE
-    short-id: f0b83ca39040cf62
+    public-key: 8MdrTKtthdvEjsSBAQ1HdLvGbDk6UMEQGHUx-cU6GW4
+    short-id: ba641dc5b89780c3
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡82.5M R62
+  server: www.speedtest.net
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2b985fc4-7112-4165-af5f-a94ccaabe5f7
+  tls: true
+  servername: super-union-c1de.tyjdt4yy.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: super-union-c1de.tyjdt4yy.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +154,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 (机场) ⚡73.1M R61
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡197.9M R57
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡82.5M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +255,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 (机场) ⚡73.1M R61
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡197.9M R57
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡82.5M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +270,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 (机场) ⚡73.1M R61
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡197.9M R57
+  - 🇳🇱 荷兰 (Netherlands) 02 (机场) ⚡82.5M R62
 rule-providers:
   private:
     type: http

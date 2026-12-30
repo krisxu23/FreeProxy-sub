@@ -72,36 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇶 IQ 01 ⚡56.1M
-  server: 66.81.247.6
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 79e9e299-2111-41ee-bb0f-89ca828d702b
-  tls: true
-  servername: 75TfgW6TkQ.wvSmRjYWB5.wOrKERS.DEV
-  skip-cert-verify: false
-  client-fingerprint: android
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: 75TfgW6TkQ.wvSmRjYWB5.wOrKERS.DEV
-- name: 🇮🇶 IQ 02 ⚡44.3M
-  server: 188.114.98.0
+- name: 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡68.0M
+  server: 85.90.196.146
   port: 443
   udp: true
   type: vless
-  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
+  uuid: e9c74198-8649-48c3-af41-6b9463d2f8c9
+  flow: xtls-rprx-vision
   tls: true
-  servername: web-flow-263808-gw.poryya22o.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /1e0b190b5bbf9d36
-    headers:
-      Host: web-flow-263808-gw.poryya22o.workers.dev
+  reality-opts:
+    public-key: x2ZB8fQ2tcPnrJGKwEeoLDsaiMdqXoVkvetGuSyjngI
+    short-id: 01312a10bde874ca
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -156,8 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇶 IQ 01 ⚡56.1M
-  - 🇮🇶 IQ 02 ⚡44.3M
+  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡68.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,8 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇶 IQ 01 ⚡56.1M
-  - 🇮🇶 IQ 02 ⚡44.3M
+  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡68.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -272,8 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇶 IQ 01 ⚡56.1M
-  - 🇮🇶 IQ 02 ⚡44.3M
+  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡68.0M
 rule-providers:
   private:
     type: http
