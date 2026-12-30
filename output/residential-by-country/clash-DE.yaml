@@ -72,19 +72,44 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·Gemini·机场) ⚡130.4M
-  server: 195.123.208.230
+- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡5.1M
+  server: 194.77.69.247
   port: 443
   udp: true
   type: vless
-  uuid: 703403ba-a2e8-48b4-9bb2-1afaa39694a6
+  uuid: d3ef4b75-1bd6-4e0f-9c85-f30acd846006
   flow: xtls-rprx-vision
   tls: true
-  reality-opts:
-    public-key: AeXSoF7BJ5RmBfZ7VMvR1RbjFMDTR4cflSTTEiis5WM
-    short-id: 0487227ce0c90d69
-  servername: www.ubuntu.com
+  servername: de11.hagrid-connected.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡277.6M
+  server: dry-snow-82af.xncncnxnnsnz.workers.dev
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  tls: true
+  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+- name: 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡162.9M
+  server: 104.26.5.57
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /tr
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,7 +167,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·Gemini·机场) ⚡130.4M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡5.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡277.6M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡162.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +272,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·Gemini·机场) ⚡130.4M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡5.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡277.6M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡162.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +288,9 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·Gemini·机场) ⚡130.4M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡5.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡277.6M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡162.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +300,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·Gemini·机场) ⚡130.4M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡5.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡277.6M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡162.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +316,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·Gemini·机场) ⚡130.4M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡5.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡277.6M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡162.9M
 rule-providers:
   private:
     type: http

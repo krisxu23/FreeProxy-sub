@@ -72,19 +72,28 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡79.9M
-  server: 178.83.226.244
+- name: 🇨🇿 捷克 (Czech) 01 ⚡135.2M R43
+  server: 89.125.106.183
   port: 443
   udp: true
   type: vless
-  uuid: d4094257-3d0f-4fe1-a23d-a96113cfa96b
+  uuid: 965688fa-4f24-48d2-ac48-5597f777e6e3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: CajLL200YlPsWdKaBGavBf1ZEP57B8DtUxawQ5xMhl0
-    short-id: 076f4dae5c6b5a15
-  servername: www.ubuntu.com
+    public-key: wFFII_xAUvk4gpUNCyUuWwwFJZRvHHGHdlB2a9FyISE
+    short-id: 743dbb6e
+  servername: hotel-cz.fastlanehosting.ru
   client-fingerprint: chrome
+- name: 🇨🇿 捷克 (Czech) 02 ⚡108.6M
+  server: 81.2.237.88
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 01446051-b2fc-4f3d-a85c-7c211e6d5da9
+  tls: true
+  servername: arubcheck2.footballfantasyforum.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +148,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡79.9M
+  - 🇨🇿 捷克 (Czech) 01 ⚡135.2M R43
+  - 🇨🇿 捷克 (Czech) 02 ⚡108.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +249,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡79.9M
+  - 🇨🇿 捷克 (Czech) 01 ⚡135.2M R43
+  - 🇨🇿 捷克 (Czech) 02 ⚡108.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +264,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡79.9M
+  - 🇨🇿 捷克 (Czech) 01 ⚡135.2M R43
+  - 🇨🇿 捷克 (Czech) 02 ⚡108.6M
 rule-providers:
   private:
     type: http

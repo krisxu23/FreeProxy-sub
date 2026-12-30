@@ -72,19 +72,34 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡80.5M R46
-  server: freea.glyphara.com
-  port: 30202
+- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡109.9M R50
+  server: h.o.n.h.s.u.l.8.d.tw01-ae5.entry.v51124-4.qpon
+  port: 20007
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
+- name: 🇹🇼 中国台湾 (Taiwan) 02 ⚡96.8M
+  server: 9g96ulhy68tttw4t94.luoyun2.com
+  port: 11881
+  udp: true
+  type: anytls
+  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
+  sni: 9g96ulhy68tttw4t94.luoyun2.com
+  skip-cert-verify: false
+- name: 🇹🇼 中国台湾 (Taiwan) 03 ⚡38.5M
+  server: 35.229.169.241
+  port: 443
   udp: true
   type: vless
-  uuid: af894466-2581-4e5c-a606-489860b5d5df
+  uuid: 027a77be-3507-48c5-bf61-ff4c38cdb5e0
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 9ahErgB4NKffqiZe3HHRx7Wb5br086fhnI75YuCdN0U
-    short-id: 10fa499e
-  servername: itunes.apple.com
-  client-fingerprint: firefox
+    public-key: x0wk_mbiSjWea0E9WVxjIsr7N6EJeC08GQx7mL29JEE
+    short-id: 4f7bc5f8990f34c1
+  servername: www.intel.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +154,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡80.5M R46
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡109.9M R50
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡96.8M
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡38.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +256,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
   - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡80.5M R46
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡109.9M R50
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡96.8M
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡38.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +272,9 @@ proxy-groups:
   hidden: true
   name: 台湾-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡80.5M R46
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡109.9M R50
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡96.8M
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡38.5M
 rule-providers:
   private:
     type: http

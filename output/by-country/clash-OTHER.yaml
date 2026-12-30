@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡127.9M
+- name: 🌐 其他地区 (Other) 01 ⚡104.2M
   server: 81.163.22.114
   port: 443
   udp: true
@@ -82,78 +82,17 @@ proxies:
   servername: oecxdhvdfbmwptoldi.fcloudservices.lat
   skip-cert-verify: false
   client-fingerprint: chrome
-- name: 🌐 其他地区 (Other) 02 ⚡127.6M
-  server: 81.163.22.114
-  port: 443
+- name: 🌐 其他地区 (Other) 02 ⚡20.6M
+  server: 108.62.160.192
+  port: 8443
   udp: true
-  type: vless
-  uuid: 00000000-0000-0001-0000-000000000000
-  tls: true
-  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
-  skip-cert-verify: false
-  client-fingerprint: ios
-- name: 🌐 其他地区 (Other) 03 ⚡127.6M
-  server: 81.163.22.114
-  port: 443
-  udp: true
-  type: vless
-  uuid: 00000000-0000-0001-0000-000000000000
-  tls: true
-  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
-  skip-cert-verify: false
-  client-fingerprint: ios
-- name: 🌐 其他地区 (Other) 04 ⚡115.4M
-  server: 81.163.22.114
-  port: 443
-  udp: true
-  type: vless
-  uuid: 00000000-0000-0001-0000-000000000000
-  tls: true
-  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🌐 其他地区 (Other) 05 ⚡77.2M
-  server: 188.225.62.37
-  port: 443
-  udp: true
-  type: vless
-  uuid: f1cdc512-1061-4f94-86f7-cac1870f5b9b
-  tls: true
-  servername: xcterm.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: xcterm.de
-- name: 🌐 其他地区 (Other) 06 ⚡77.2M
-  server: 188.225.62.37
-  port: 443
-  udp: true
-  type: vless
-  uuid: f1cdc512-1061-4f94-86f7-cac1870f5b9b
-  tls: true
-  servername: xcterm.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: xcterm.de
-- name: 🌐 其他地区 (Other) 07 ⚡27.3M
-  server: 104.21.80.180
-  port: 443
-  udp: true
-  type: vmess
-  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: vmess.lbw666.dpdns.org
+  type: trojan
+  password: 790c6741-ea40-4af2-99e5-8eaf193d8acc
+  sni: wEb-50b051-Fd1a77.KInGneT7dMN.Biz.id
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /ws
-    headers:
-      Host: vmess.lbw666.dpdns.org
+    path: '%2Ftr%2FxgIpW572ghv1vWk0aW9%3Fed%3D2560'
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -208,13 +147,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡127.9M
-  - 🌐 其他地区 (Other) 02 ⚡127.6M
-  - 🌐 其他地区 (Other) 03 ⚡127.6M
-  - 🌐 其他地区 (Other) 04 ⚡115.4M
-  - 🌐 其他地区 (Other) 05 ⚡77.2M
-  - 🌐 其他地区 (Other) 06 ⚡77.2M
-  - 🌐 其他地区 (Other) 07 ⚡27.3M
+  - 🌐 其他地区 (Other) 01 ⚡104.2M
+  - 🌐 其他地区 (Other) 02 ⚡20.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -314,13 +248,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡127.9M
-  - 🌐 其他地区 (Other) 02 ⚡127.6M
-  - 🌐 其他地区 (Other) 03 ⚡127.6M
-  - 🌐 其他地区 (Other) 04 ⚡115.4M
-  - 🌐 其他地区 (Other) 05 ⚡77.2M
-  - 🌐 其他地区 (Other) 06 ⚡77.2M
-  - 🌐 其他地区 (Other) 07 ⚡27.3M
+  - 🌐 其他地区 (Other) 01 ⚡104.2M
+  - 🌐 其他地区 (Other) 02 ⚡20.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -334,13 +263,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡127.9M
-  - 🌐 其他地区 (Other) 02 ⚡127.6M
-  - 🌐 其他地区 (Other) 03 ⚡127.6M
-  - 🌐 其他地区 (Other) 04 ⚡115.4M
-  - 🌐 其他地区 (Other) 05 ⚡77.2M
-  - 🌐 其他地区 (Other) 06 ⚡77.2M
-  - 🌐 其他地区 (Other) 07 ⚡27.3M
+  - 🌐 其他地区 (Other) 01 ⚡104.2M
+  - 🌐 其他地区 (Other) 02 ⚡20.6M
 rule-providers:
   private:
     type: http

@@ -72,7 +72,15 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇷 法国 (France) 01 (机场) ⚡24.8M
+- name: 🇫🇷 法国 (France) 01 (机场) ⚡239.8M
+  server: 135.126.18.11
+  port: 8443
+  udp: true
+  type: hysteria2
+  password: eb2c21bf-ac84-442e-8869-c0f208ef9a4c
+  sni: fr.static-s3.org
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 02 (机场) ⚡79.7M
   server: 185.194.217.195
   port: 443
   udp: true
@@ -139,7 +147,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇷 法国 (France) 01 (机场) ⚡24.8M
+  - 🇫🇷 法国 (France) 01 (机场) ⚡239.8M
+  - 🇫🇷 法国 (France) 02 (机场) ⚡79.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +248,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇷 法国 (France) 01 (机场) ⚡24.8M
+  - 🇫🇷 法国 (France) 01 (机场) ⚡239.8M
+  - 🇫🇷 法国 (France) 02 (机场) ⚡79.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +263,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇷 法国 (France) 01 (机场) ⚡24.8M
+  - 🇫🇷 法国 (France) 01 (机场) ⚡239.8M
+  - 🇫🇷 法国 (France) 02 (机场) ⚡79.7M
 rule-providers:
   private:
     type: http
