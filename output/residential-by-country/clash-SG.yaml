@@ -72,32 +72,28 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡67.9M
-  server: 85.90.197.220
+- name: 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡65.8M R57
+  server: 195.133.135.238
+  port: 10086
+  udp: true
+  type: vmess
+  uuid: b831381d-6324-4d53-ad4f-8cda48b30811
+  alterId: 0
+  cipher: auto
+- name: 🇸🇬 新加坡 (Singapore) 02 (家宽·原生·GPT+Gemini) ⚡61.3M ⚠R
+  server: help1.digikala-aparat-zula.com
   port: 443
   udp: true
   type: vless
-  uuid: 8f704ed6-9a1a-4d04-94dd-1bff501716de
-  flow: xtls-rprx-vision
+  uuid: 20e565e1-3858-40bf-94e8-4ec9624fc985
   tls: true
-  reality-opts:
-    public-key: biNcdU5mywtNw-KyPpLHindBxdEyAolT1WJ26N0b7y4
-    short-id: 94acb54627612d43
-  servername: www.cloudflare.com
-  client-fingerprint: firefox
-- name: 🇬🇷 希腊 (Greece) 02 (家宽·GPT)
-  server: 217.12.194.217
-  port: 443
-  udp: true
-  type: vless
-  uuid: b15a7cb2-c3eb-4334-8050-f08e7c5dc4a5
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: vZO734nnntJznVMUaKMXOVWp5g7MMb2qAX0HSSYlZxg
-    short-id: f4f407b71158930d
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  servername: wallweb8.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: wallweb8.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -131,10 +127,10 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 新加坡
+  - 新加坡-自动选择
   - 家宽节点
   - 家宽节点-自动选择
-  - 其他节点
-  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -144,8 +140,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 新加坡
   - 家宽节点
-  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -155,8 +151,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡67.9M
-  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT)
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡65.8M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·原生·GPT+Gemini) ⚡61.3M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -181,8 +177,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 新加坡
   - 家宽节点
-  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -211,8 +207,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 新加坡
   - 家宽节点
-  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -235,8 +231,8 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 新加坡
   - 家宽节点
-  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,12 +251,38 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 新加坡
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
+  proxies:
+  - 新加坡-自动选择
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡65.8M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·原生·GPT+Gemini) ⚡61.3M ⚠R
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 新加坡-自动选择
+  proxies:
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡65.8M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·原生·GPT+Gemini) ⚡61.3M ⚠R
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 家宽节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡67.9M
-  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT)
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡65.8M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·原生·GPT+Gemini) ⚡61.3M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -274,34 +296,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡67.9M
-  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT)
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
-  proxies:
-  - 其他节点-自动选择
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡67.9M
-  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT)
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 其他节点-自动选择
-  proxies:
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡67.9M
-  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT)
+  - 🇸🇬 新加坡 (Singapore) 01 (家宽·原生·GPT) ⚡65.8M R57
+  - 🇸🇬 新加坡 (Singapore) 02 (家宽·原生·GPT+Gemini) ⚡61.3M ⚠R
 rule-providers:
   private:
     type: http

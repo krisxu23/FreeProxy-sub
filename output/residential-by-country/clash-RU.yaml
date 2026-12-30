@@ -72,20 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡62.7M
-  server: 104.18.231.170
-  port: 8443
+- name: 🇷🇺 俄罗斯 (Russia) 01 (家宽)
+  server: i.v.n.3.s.t.l.8.d.ru01-ae5.entry.v51124-4.qpon
+  port: 20032
   udp: true
-  type: vless
-  uuid: 9983627b-bb13-483d-b789-05024496a239
-  tls: true
-  servername: tjc.ensf.top
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /api/v1/tjc_payment_intent
-    headers:
-      Host: tjc.ensf.top
+  type: ss
+  cipher: aes-256-gcm
+  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -143,7 +136,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡62.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 (家宽)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -246,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡62.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 (家宽)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -260,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡62.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 (家宽)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -270,7 +263,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡62.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 (家宽)
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,7 +277,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡62.7M
+  - 🇷🇺 俄罗斯 (Russia) 01 (家宽)
 rule-providers:
   private:
     type: http

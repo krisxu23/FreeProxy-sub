@@ -72,40 +72,58 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇷 法国 (France) 01 ⚡269.5M
-  server: 57.128.126.34
-  port: 1270
+- name: 🇫🇷 法国 (France) 01 ⚡267.1M
+  server: 46.105.222.154
+  port: 52014
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 02 ⚡264.1M
-  server: 79.137.99.183
-  port: 11371
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇫🇷 法国 (France) 02 ⚡238.6M
+  server: 57.128.117.185
+  port: 52014
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 03 (机场) ⚡262.1M
-  server: 46.105.222.157
-  port: 1270
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇫🇷 法国 (France) 03 ⚡218.5M
+  server: 46.105.222.155
+  port: 52014
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 04 ⚡258.9M
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇫🇷 法国 (France) 04 ⚡205.1M R41
+  server: 51.77.217.70
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 8d4b09cb-8b42-43d6-b875-7d0970a76b32
+  tls: true
+  reality-opts:
+    public-key: ekzDelSQeyL_mkDLybS2AbFV4Iw5zA632HfEmAUnSHA
+    short-id: a20cbc598110b179
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
+- name: 🇫🇷 法国 (France) 05 ⚡199.2M
   server: 162.19.82.57
   port: 1270
   udp: true
@@ -116,41 +134,15 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 05 ⚡253.4M R44
-  server: 57.129.76.106
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 06 (机场) ⚡250.5M
-  server: 91.134.35.7
+- name: 🇫🇷 法国 (France) 06 ⚡195.4M
+  server: 162.19.82.57
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 07 ⚡249.6M
-  server: 46.105.222.153
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 08 ⚡247.4M
-  server: 46.105.222.154
+- name: 🇫🇷 法国 (France) 07 ⚡194.9M
+  server: 46.105.222.157
   port: 1270
   udp: true
   type: vmess
@@ -160,36 +152,19 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 09 (机场) ⚡243.6M
-  server: 57.128.126.34
-  port: 19999
+- name: 🇫🇷 法国 (France) 08 ⚡194.6M
+  server: 79.137.99.183
+  port: 1270
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 10 ⚡242.1M R44
-  server: 57.129.76.111
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 11 ⚡235.3M R44
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 09 ⚡192.4M R44
   server: 57.129.76.106
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 12 ⚡233.6M R44
-  server: 57.129.76.107
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 13 ⚡233.1M R44
-  server: 57.129.76.107
   port: 8443
   udp: true
   type: vless
@@ -201,21 +176,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: adfstat.yandex.ru
   client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 14 ⚡211.2M
-  server: 46.105.222.153
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: adfstat.yandex.ru
-  client-fingerprint: random
-- name: 🇫🇷 法国 (France) 15 ⚡208.8M
-  server: 57.128.126.34
+- name: 🇫🇷 法国 (France) 10 ⚡188.9M
+  server: 162.19.82.57
   port: 11371
   udp: true
   type: vmess
@@ -225,8 +187,19 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 16 ⚡204.4M
-  server: 91.134.35.7
+- name: 🇫🇷 法国 (France) 11 ⚡188.8M
+  server: 57.128.117.185
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 12 ⚡187.6M
+  server: 46.105.222.157
   port: 52014
   udp: true
   type: vless
@@ -238,7 +211,22 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇫🇷 法国 (France) 17 ⚡202.0M
+- name: 🇫🇷 法国 (France) 13 ⚡186.4M
+  server: 108.138.42.128
+  port: 443
+  udp: true
+  type: vless
+  uuid: 276cd6d9-d314-48b4-9834-eefb0b7b585f
+  tls: true
+  servername: d14jyezfrcyf60.cloudfront.net
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: d14jyezfrcyf60.cloudfront.net
+- name: 🇫🇷 法国 (France) 14 ⚡186.2M
   server: 141.94.154.95
   port: 1270
   udp: true
@@ -249,67 +237,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 18 ⚡201.0M
-  server: 162.19.28.118
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 19 ⚡193.9M
-  server: 91.134.35.19
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 20 ⚡190.9M
-  server: 15.224.250.59
-  port: 443
-  udp: true
-  type: vless
-  uuid: 7122b26b-d44f-4013-84c7-be94e324dea7
-  tls: true
-  servername: aws96-2b5b.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=t3btdn8ivej77va5rf87uvm7zrp8vs5k42tdprssm14wd0qv7uvfanc21pkcc17m
-    headers:
-      Host: 15.224.250.59
-- name: 🇫🇷 法国 (France) 21 ⚡187.2M
+- name: 🇫🇷 法国 (France) 15 ⚡185.1M
   server: 46.105.222.154
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇫🇷 法国 (France) 22 (机场) ⚡187.0M
-  server: 46.105.222.154
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 23 ⚡186.3M
-  server: 91.134.35.7
   port: 1270
   udp: true
   type: vmess
@@ -319,7 +248,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 24 ⚡186.0M
+- name: 🇫🇷 法国 (France) 16 ⚡185.0M
+  server: 141.94.154.95
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: adfstat.yandex.ru
+  client-fingerprint: random
+- name: 🇫🇷 法国 (France) 17 ⚡184.6M
   server: 162.19.82.57
   port: 52014
   udp: true
@@ -332,15 +274,22 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇫🇷 法国 (France) 25 ⚡184.2M
-  server: 198.244.212.134
+- name: 🇫🇷 法国 (France) 18 ⚡180.0M
+  server: 141.94.154.95
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 26 ⚡184.0M
-  server: 57.128.117.185
+- name: 🇫🇷 法国 (France) 19 ⚡179.8M
+  server: 91.134.54.237
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 20 ⚡178.5M
+  server: 91.134.35.11
   port: 52014
   udp: true
   type: vless
@@ -352,19 +301,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇫🇷 法国 (France) 27 ⚡180.0M R44
-  server: 57.129.76.107
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 28 ⚡176.4M
-  server: 91.134.82.243
+- name: 🇫🇷 法国 (France) 21 ⚡178.4M
+  server: 91.134.54.237
   port: 52014
   udp: true
   type: vless
@@ -376,8 +314,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 29 ⚡175.8M
-  server: 57.128.117.185
+- name: 🇫🇷 法国 (France) 22 ⚡177.3M
+  server: 91.134.54.237
   port: 1270
   udp: true
   type: vmess
@@ -387,64 +325,8 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 30 (机场) ⚡175.7M
-  server: 46.105.222.157
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 31 (机场) ⚡175.6M
-  server: 79.137.99.183
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 32 (机场) ⚡172.9M
-  server: 79.137.99.183
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 33 ⚡172.6M
-  server: 91.134.35.106
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇫🇷 法国 (France) 34 ⚡172.0M R44
-  server: 57.129.76.111
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 35 (机场) ⚡171.0M
-  server: 162.19.82.57
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 36 ⚡165.6M R44
-  server: 57.129.76.111
+- name: 🇫🇷 法国 (France) 23 ⚡176.7M R44
+  server: 57.129.76.106
   port: 52014
   udp: true
   type: vless
@@ -456,7 +338,36 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 37 ⚡163.9M R62
+- name: 🇫🇷 法国 (France) 24 ⚡176.2M
+  server: 79.137.99.183
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 25 ⚡174.7M
+  server: 46.105.222.154
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 26 ⚡173.2M
+  server: 108.138.42.128
+  port: 443
+  udp: true
+  type: vless
+  uuid: 276cd6d9-d314-48b4-9834-eefb0b7b585f
+  tls: true
+  servername: dkfsoyk9ju2as.cloudfront.net
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: dkfsoyk9ju2as.cloudfront.net
+- name: 🇫🇷 法国 (France) 27 ⚡172.4M R62
   server: 167.17.64.215
   port: 1270
   udp: true
@@ -467,21 +378,21 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 38 ⚡163.2M R50
-  server: 198.244.201.129
+- name: 🇫🇷 法国 (France) 28 ⚡164.9M R44
+  server: 57.129.76.106
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 39 ⚡159.3M R67
-  server: 198.244.202.215
+- name: 🇫🇷 法国 (France) 29 ⚡156.6M
+  server: 198.244.212.134
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 40 ⚡159.3M R44
+- name: 🇫🇷 法国 (France) 30 ⚡154.3M R44
   server: 57.129.76.106
   port: 1270
   udp: true
@@ -492,50 +403,33 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 41 ⚡158.3M
-  server: 91.134.35.71
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 42 ⚡157.0M
-  server: 57.128.126.34
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇫🇷 法国 (France) 43 ⚡151.3M
-  server: 91.134.35.106
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 44 ⚡149.1M
+- name: 🇫🇷 法国 (France) 31 ⚡149.3M
   server: 57.128.117.185
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 45 ⚡144.7M R44
-  server: 57.129.76.106
+- name: 🇫🇷 法国 (France) 32 ⚡146.6M R44
+  server: 57.129.76.233
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 33 ⚡113.6M R60
+  server: 172.99.189.7
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 34 ⚡109.4M R60
+  server: 172.99.189.7
   port: 8443
   udp: true
   type: vless
@@ -547,7 +441,194 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: adfstat.yandex.ru
   client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 46 ⚡144.2M
+- name: 🇫🇷 法国 (France) 35 ⚡99.6M R60
+  server: 172.99.189.7
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 36 ⚡95.2M
+  server: 178.33.184.20
+  port: 1080
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: Sw80Z1-LNWjbCJ58jMqUQ2wSRy51Qx7g
+- name: 🇫🇷 法国 (France) 37 ⚡90.7M R44
+  server: 57.129.76.111
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 38 ⚡87.4M
+  server: 79.137.99.183
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 39 ⚡87.4M
+  server: 91.134.35.19
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 40 ⚡87.4M
+  server: 91.134.35.11
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 41 ⚡87.0M
+  server: 46.105.222.156
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 42 ⚡86.5M R50
+  server: 198.244.201.129
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 43 ⚡85.9M
+  server: 46.105.222.153
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇫🇷 法国 (France) 44 ⚡83.8M
+  server: 162.19.28.118
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇫🇷 法国 (France) 45 ⚡82.2M
+  server: 46.105.222.156
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 46 ⚡80.8M
+  server: 46.105.222.153
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: adfstat.yandex.ru
+  client-fingerprint: random
+- name: 🇫🇷 法国 (France) 47 ⚡80.1M
+  server: 91.134.82.243
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 48 ⚡80.1M
+  server: 46.105.222.153
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 49 ⚡80.0M R44
+  server: 57.129.76.107
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 50 ⚡79.0M R44
+  server: 57.129.76.111
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇫🇷 法国 (France) 51 ⚡78.8M R44
+  server: 57.129.76.107
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 52 ⚡77.8M
+  server: 57.128.126.34
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 53 ⚡76.8M
+  server: 91.134.35.19
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇫🇷 法国 (France) 54 ⚡76.6M
   server: 46.105.222.156
   port: 52014
   udp: true
@@ -560,40 +641,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 47 ⚡142.1M
-  server: 162.19.28.118
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 48 (机场) ⚡142.0M
-  server: 162.19.28.118
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 49 (机场) ⚡141.9M
-  server: 91.134.82.243
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 50 (机场) ⚡139.0M
-  server: 91.134.35.106
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 51 ⚡130.4M
-  server: 91.134.35.71
+- name: 🇫🇷 法国 (France) 55 ⚡73.3M
+  server: 57.128.126.34
   port: 52014
   udp: true
   type: vless
@@ -605,7 +654,54 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 52 ⚡128.0M R40
+- name: 🇫🇷 法国 (France) 56 ⚡68.7M
+  server: 57.128.126.34
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 57 ⚡68.5M R67
+  server: 198.244.202.215
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 58 ⚡68.3M
+  server: 162.19.28.118
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 59 ⚡67.8M
+  server: 57.128.126.34
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 60 ⚡66.5M
+  server: 46.105.222.153
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 61 ⚡65.9M R40
   server: 213.108.23.101
   port: 12448
   udp: true
@@ -618,15 +714,44 @@ proxies:
     short-id: 68a635afbe6a93a4
   servername: atelier.noralvio.com
   client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 53 ⚡125.0M
-  server: 141.94.154.95
+- name: 🇫🇷 法国 (France) 62 ⚡65.3M
+  server: 91.134.35.106
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 54 ⚡124.2M
-  server: 91.134.35.19
+- name: 🇫🇷 法国 (France) 63 ⚡65.0M
+  server: 91.134.35.106
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 64 ⚡64.8M R44
+  server: 57.129.76.111
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 65 ⚡64.4M
+  server: 91.134.35.71
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇷 法国 (France) 66 ⚡62.1M
+  server: 91.134.35.71
   port: 52014
   udp: true
   type: vless
@@ -638,131 +763,8 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 55 ⚡123.4M R44
-  server: 57.129.76.233
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 56 ⚡118.7M
-  server: 141.94.154.95
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: adfstat.yandex.ru
-  client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 57 ⚡117.0M
-  server: 46.105.222.155
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 58 ⚡116.8M R69
-  server: 167.17.64.189
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 59 (机场) ⚡112.0M
-  server: 46.105.222.156
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 60 ⚡108.7M
-  server: 91.134.35.11
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 61 (机场) ⚡107.0M R69
-  server: 167.17.64.189
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 62 ⚡107.0M R65
-  server: 172.99.189.239
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 63 ⚡103.7M R63
-  server: 172.99.189.176
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 64 ⚡100.5M R40
-  server: 95.181.167.79
-  port: 12448
-  udp: true
-  type: vless
-  uuid: ff50554c-83df-41bb-af9e-6867f52b4a3c
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: KimKwm4uXizjrkyIZ1XWHbSTte55w-ZH0jXYt2MWdRU
-    short-id: 68a635afbe6a93a4
-  servername: atelier.noralvio.com
-  client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 65 ⚡97.9M
-  server: 46.105.222.156
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 66 ⚡95.9M
-  server: 91.134.35.71
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 67 (机场) ⚡87.9M
-  server: 91.134.35.19
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 68 ⚡85.0M
-  server: 46.105.222.155
+- name: 🇫🇷 法国 (France) 67 ⚡61.9M
+  server: 91.134.82.243
   port: 52014
   udp: true
   type: vless
@@ -774,7 +776,14 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇫🇷 法国 (France) 69 ⚡75.3M
+- name: 🇫🇷 法国 (France) 68 ⚡61.7M
+  server: 46.105.222.157
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇫🇷 法国 (France) 69 ⚡58.4M
   server: 161.97.160.224
   port: 443
   udp: true
@@ -784,248 +793,10 @@ proxies:
   tls: true
   reality-opts:
     public-key: 33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0
-    short-id: e6
   servername: passport.yandex.ru
-  client-fingerprint: firefox
-- name: 🇫🇷 法国 (France) 70 ⚡75.0M
-  server: 46.105.222.153
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 71 ⚡74.9M
-  server: 91.134.35.11
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 72 ⚡74.7M R63
-  server: 172.99.189.176
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 73 ⚡73.2M R59
-  server: 167.17.64.104
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 74 (机场) ⚡72.9M R45
-  server: 79.127.134.247
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 75 ⚡72.7M R62
-  server: 172.99.189.7
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 76 (机场) ⚡72.5M R59
-  server: 167.17.64.104
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 77 ⚡66.0M R62
-  server: 172.99.189.7
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 78 (机场) ⚡66.0M
-  server: 46.105.222.155
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 79 ⚡66.0M
-  server: 91.134.35.19
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 80 ⚡65.7M
-  server: 91.134.35.11
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
   client-fingerprint: random
-- name: 🇫🇷 法国 (France) 81 ⚡65.0M
-  server: leviko-fr9337.shopingggg.ir
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 82 ⚡62.7M R62
-  server: 172.99.189.7
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: adfstat.yandex.ru
-  client-fingerprint: firefox
-- name: 🇫🇷 法国 (France) 83 ⚡62.5M
-  server: 193.111.124.129
-  port: 443
-  udp: true
-  type: vless
-  uuid: ba9b8244-7eaf-4a1b-8aea-f52b62625e88
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 8h8t5eBWL9oERK7xWHQLFJE5j6sZdgNDQAs3EGnNbho
-    short-id: b76dcf9e1183fe1b
-  servername: news.receptnik.com
-  client-fingerprint: firefox
-- name: 🇫🇷 法国 (France) 84 ⚡61.3M R45
-  server: 79.127.134.247
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 85 ⚡58.3M R45
-  server: leviko-fr9789.shopingggg.ir
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 86 ⚡57.6M
-  server: 172.99.189.126
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 87 ⚡55.9M R45
-  server: 172.99.189.175
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 88 ⚡55.5M R65
-  server: 172.99.189.239
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: adfstat.yandex.ru
-  client-fingerprint: firefox
-- name: 🇫🇷 法国 (France) 89 ⚡55.4M
-  server: 46.105.222.157
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 90 ⚡52.1M R45
-  server: 172.99.189.175
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇫🇷 法国 (France) 91 ⚡51.8M
-  server: 46.105.222.153
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 92 ⚡40.5M
-  server: 38.109.228.61
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇫🇷 法国 (France) 93 (机场) ⚡39.7M R66
-  server: 38.109.228.201
+- name: 🇫🇷 法国 (France) 70 ⚡56.9M
+  server: 91.134.35.71
   port: 19999
   udp: true
   type: ss
@@ -1085,99 +856,76 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇷 法国 (France) 01 ⚡269.5M
-  - 🇫🇷 法国 (France) 02 ⚡264.1M
-  - 🇫🇷 法国 (France) 03 (机场) ⚡262.1M
-  - 🇫🇷 法国 (France) 04 ⚡258.9M
-  - 🇫🇷 法国 (France) 05 ⚡253.4M R44
-  - 🇫🇷 法国 (France) 06 (机场) ⚡250.5M
-  - 🇫🇷 法国 (France) 07 ⚡249.6M
-  - 🇫🇷 法国 (France) 08 ⚡247.4M
-  - 🇫🇷 法国 (France) 09 (机场) ⚡243.6M
-  - 🇫🇷 法国 (France) 10 ⚡242.1M R44
-  - 🇫🇷 法国 (France) 11 ⚡235.3M R44
-  - 🇫🇷 法国 (France) 12 ⚡233.6M R44
-  - 🇫🇷 法国 (France) 13 ⚡233.1M R44
-  - 🇫🇷 法国 (France) 14 ⚡211.2M
-  - 🇫🇷 法国 (France) 15 ⚡208.8M
-  - 🇫🇷 法国 (France) 16 ⚡204.4M
-  - 🇫🇷 法国 (France) 17 ⚡202.0M
-  - 🇫🇷 法国 (France) 18 ⚡201.0M
-  - 🇫🇷 法国 (France) 19 ⚡193.9M
-  - 🇫🇷 法国 (France) 20 ⚡190.9M
-  - 🇫🇷 法国 (France) 21 ⚡187.2M
-  - 🇫🇷 法国 (France) 22 (机场) ⚡187.0M
-  - 🇫🇷 法国 (France) 23 ⚡186.3M
-  - 🇫🇷 法国 (France) 24 ⚡186.0M
-  - 🇫🇷 法国 (France) 25 ⚡184.2M
-  - 🇫🇷 法国 (France) 26 ⚡184.0M
-  - 🇫🇷 法国 (France) 27 ⚡180.0M R44
-  - 🇫🇷 法国 (France) 28 ⚡176.4M
-  - 🇫🇷 法国 (France) 29 ⚡175.8M
-  - 🇫🇷 法国 (France) 30 (机场) ⚡175.7M
-  - 🇫🇷 法国 (France) 31 (机场) ⚡175.6M
-  - 🇫🇷 法国 (France) 32 (机场) ⚡172.9M
-  - 🇫🇷 法国 (France) 33 ⚡172.6M
-  - 🇫🇷 法国 (France) 34 ⚡172.0M R44
-  - 🇫🇷 法国 (France) 35 (机场) ⚡171.0M
-  - 🇫🇷 法国 (France) 36 ⚡165.6M R44
-  - 🇫🇷 法国 (France) 37 ⚡163.9M R62
-  - 🇫🇷 法国 (France) 38 ⚡163.2M R50
-  - 🇫🇷 法国 (France) 39 ⚡159.3M R67
-  - 🇫🇷 法国 (France) 40 ⚡159.3M R44
-  - 🇫🇷 法国 (France) 41 ⚡158.3M
-  - 🇫🇷 法国 (France) 42 ⚡157.0M
-  - 🇫🇷 法国 (France) 43 ⚡151.3M
-  - 🇫🇷 法国 (France) 44 ⚡149.1M
-  - 🇫🇷 法国 (France) 45 ⚡144.7M R44
-  - 🇫🇷 法国 (France) 46 ⚡144.2M
-  - 🇫🇷 法国 (France) 47 ⚡142.1M
-  - 🇫🇷 法国 (France) 48 (机场) ⚡142.0M
-  - 🇫🇷 法国 (France) 49 (机场) ⚡141.9M
-  - 🇫🇷 法国 (France) 50 (机场) ⚡139.0M
-  - 🇫🇷 法国 (France) 51 ⚡130.4M
-  - 🇫🇷 法国 (France) 52 ⚡128.0M R40
-  - 🇫🇷 法国 (France) 53 ⚡125.0M
-  - 🇫🇷 法国 (France) 54 ⚡124.2M
-  - 🇫🇷 法国 (France) 55 ⚡123.4M R44
-  - 🇫🇷 法国 (France) 56 ⚡118.7M
-  - 🇫🇷 法国 (France) 57 ⚡117.0M
-  - 🇫🇷 法国 (France) 58 ⚡116.8M R69
-  - 🇫🇷 法国 (France) 59 (机场) ⚡112.0M
-  - 🇫🇷 法国 (France) 60 ⚡108.7M
-  - 🇫🇷 法国 (France) 61 (机场) ⚡107.0M R69
-  - 🇫🇷 法国 (France) 62 ⚡107.0M R65
-  - 🇫🇷 法国 (France) 63 ⚡103.7M R63
-  - 🇫🇷 法国 (France) 64 ⚡100.5M R40
-  - 🇫🇷 法国 (France) 65 ⚡97.9M
-  - 🇫🇷 法国 (France) 66 ⚡95.9M
-  - 🇫🇷 法国 (France) 67 (机场) ⚡87.9M
-  - 🇫🇷 法国 (France) 68 ⚡85.0M
-  - 🇫🇷 法国 (France) 69 ⚡75.3M
-  - 🇫🇷 法国 (France) 70 ⚡75.0M
-  - 🇫🇷 法国 (France) 71 ⚡74.9M
-  - 🇫🇷 法国 (France) 72 ⚡74.7M R63
-  - 🇫🇷 法国 (France) 73 ⚡73.2M R59
-  - 🇫🇷 法国 (France) 74 (机场) ⚡72.9M R45
-  - 🇫🇷 法国 (France) 75 ⚡72.7M R62
-  - 🇫🇷 法国 (France) 76 (机场) ⚡72.5M R59
-  - 🇫🇷 法国 (France) 77 ⚡66.0M R62
-  - 🇫🇷 法国 (France) 78 (机场) ⚡66.0M
-  - 🇫🇷 法国 (France) 79 ⚡66.0M
-  - 🇫🇷 法国 (France) 80 ⚡65.7M
-  - 🇫🇷 法国 (France) 81 ⚡65.0M
-  - 🇫🇷 法国 (France) 82 ⚡62.7M R62
-  - 🇫🇷 法国 (France) 83 ⚡62.5M
-  - 🇫🇷 法国 (France) 84 ⚡61.3M R45
-  - 🇫🇷 法国 (France) 85 ⚡58.3M R45
-  - 🇫🇷 法国 (France) 86 ⚡57.6M
-  - 🇫🇷 法国 (France) 87 ⚡55.9M R45
-  - 🇫🇷 法国 (France) 88 ⚡55.5M R65
-  - 🇫🇷 法国 (France) 89 ⚡55.4M
-  - 🇫🇷 法国 (France) 90 ⚡52.1M R45
-  - 🇫🇷 法国 (France) 91 ⚡51.8M
-  - 🇫🇷 法国 (France) 92 ⚡40.5M
-  - 🇫🇷 法国 (France) 93 (机场) ⚡39.7M R66
+  - 🇫🇷 法国 (France) 01 ⚡267.1M
+  - 🇫🇷 法国 (France) 02 ⚡238.6M
+  - 🇫🇷 法国 (France) 03 ⚡218.5M
+  - 🇫🇷 法国 (France) 04 ⚡205.1M R41
+  - 🇫🇷 法国 (France) 05 ⚡199.2M
+  - 🇫🇷 法国 (France) 06 ⚡195.4M
+  - 🇫🇷 法国 (France) 07 ⚡194.9M
+  - 🇫🇷 法国 (France) 08 ⚡194.6M
+  - 🇫🇷 法国 (France) 09 ⚡192.4M R44
+  - 🇫🇷 法国 (France) 10 ⚡188.9M
+  - 🇫🇷 法国 (France) 11 ⚡188.8M
+  - 🇫🇷 法国 (France) 12 ⚡187.6M
+  - 🇫🇷 法国 (France) 13 ⚡186.4M
+  - 🇫🇷 法国 (France) 14 ⚡186.2M
+  - 🇫🇷 法国 (France) 15 ⚡185.1M
+  - 🇫🇷 法国 (France) 16 ⚡185.0M
+  - 🇫🇷 法国 (France) 17 ⚡184.6M
+  - 🇫🇷 法国 (France) 18 ⚡180.0M
+  - 🇫🇷 法国 (France) 19 ⚡179.8M
+  - 🇫🇷 法国 (France) 20 ⚡178.5M
+  - 🇫🇷 法国 (France) 21 ⚡178.4M
+  - 🇫🇷 法国 (France) 22 ⚡177.3M
+  - 🇫🇷 法国 (France) 23 ⚡176.7M R44
+  - 🇫🇷 法国 (France) 24 ⚡176.2M
+  - 🇫🇷 法国 (France) 25 ⚡174.7M
+  - 🇫🇷 法国 (France) 26 ⚡173.2M
+  - 🇫🇷 法国 (France) 27 ⚡172.4M R62
+  - 🇫🇷 法国 (France) 28 ⚡164.9M R44
+  - 🇫🇷 法国 (France) 29 ⚡156.6M
+  - 🇫🇷 法国 (France) 30 ⚡154.3M R44
+  - 🇫🇷 法国 (France) 31 ⚡149.3M
+  - 🇫🇷 法国 (France) 32 ⚡146.6M R44
+  - 🇫🇷 法国 (France) 33 ⚡113.6M R60
+  - 🇫🇷 法国 (France) 34 ⚡109.4M R60
+  - 🇫🇷 法国 (France) 35 ⚡99.6M R60
+  - 🇫🇷 法国 (France) 36 ⚡95.2M
+  - 🇫🇷 法国 (France) 37 ⚡90.7M R44
+  - 🇫🇷 法国 (France) 38 ⚡87.4M
+  - 🇫🇷 法国 (France) 39 ⚡87.4M
+  - 🇫🇷 法国 (France) 40 ⚡87.4M
+  - 🇫🇷 法国 (France) 41 ⚡87.0M
+  - 🇫🇷 法国 (France) 42 ⚡86.5M R50
+  - 🇫🇷 法国 (France) 43 ⚡85.9M
+  - 🇫🇷 法国 (France) 44 ⚡83.8M
+  - 🇫🇷 法国 (France) 45 ⚡82.2M
+  - 🇫🇷 法国 (France) 46 ⚡80.8M
+  - 🇫🇷 法国 (France) 47 ⚡80.1M
+  - 🇫🇷 法国 (France) 48 ⚡80.1M
+  - 🇫🇷 法国 (France) 49 ⚡80.0M R44
+  - 🇫🇷 法国 (France) 50 ⚡79.0M R44
+  - 🇫🇷 法国 (France) 51 ⚡78.8M R44
+  - 🇫🇷 法国 (France) 52 ⚡77.8M
+  - 🇫🇷 法国 (France) 53 ⚡76.8M
+  - 🇫🇷 法国 (France) 54 ⚡76.6M
+  - 🇫🇷 法国 (France) 55 ⚡73.3M
+  - 🇫🇷 法国 (France) 56 ⚡68.7M
+  - 🇫🇷 法国 (France) 57 ⚡68.5M R67
+  - 🇫🇷 法国 (France) 58 ⚡68.3M
+  - 🇫🇷 法国 (France) 59 ⚡67.8M
+  - 🇫🇷 法国 (France) 60 ⚡66.5M
+  - 🇫🇷 法国 (France) 61 ⚡65.9M R40
+  - 🇫🇷 法国 (France) 62 ⚡65.3M
+  - 🇫🇷 法国 (France) 63 ⚡65.0M
+  - 🇫🇷 法国 (France) 64 ⚡64.8M R44
+  - 🇫🇷 法国 (France) 65 ⚡64.4M
+  - 🇫🇷 法国 (France) 66 ⚡62.1M
+  - 🇫🇷 法国 (France) 67 ⚡61.9M
+  - 🇫🇷 法国 (France) 68 ⚡61.7M
+  - 🇫🇷 法国 (France) 69 ⚡58.4M
+  - 🇫🇷 法国 (France) 70 ⚡56.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -1277,99 +1025,76 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇷 法国 (France) 01 ⚡269.5M
-  - 🇫🇷 法国 (France) 02 ⚡264.1M
-  - 🇫🇷 法国 (France) 03 (机场) ⚡262.1M
-  - 🇫🇷 法国 (France) 04 ⚡258.9M
-  - 🇫🇷 法国 (France) 05 ⚡253.4M R44
-  - 🇫🇷 法国 (France) 06 (机场) ⚡250.5M
-  - 🇫🇷 法国 (France) 07 ⚡249.6M
-  - 🇫🇷 法国 (France) 08 ⚡247.4M
-  - 🇫🇷 法国 (France) 09 (机场) ⚡243.6M
-  - 🇫🇷 法国 (France) 10 ⚡242.1M R44
-  - 🇫🇷 法国 (France) 11 ⚡235.3M R44
-  - 🇫🇷 法国 (France) 12 ⚡233.6M R44
-  - 🇫🇷 法国 (France) 13 ⚡233.1M R44
-  - 🇫🇷 法国 (France) 14 ⚡211.2M
-  - 🇫🇷 法国 (France) 15 ⚡208.8M
-  - 🇫🇷 法国 (France) 16 ⚡204.4M
-  - 🇫🇷 法国 (France) 17 ⚡202.0M
-  - 🇫🇷 法国 (France) 18 ⚡201.0M
-  - 🇫🇷 法国 (France) 19 ⚡193.9M
-  - 🇫🇷 法国 (France) 20 ⚡190.9M
-  - 🇫🇷 法国 (France) 21 ⚡187.2M
-  - 🇫🇷 法国 (France) 22 (机场) ⚡187.0M
-  - 🇫🇷 法国 (France) 23 ⚡186.3M
-  - 🇫🇷 法国 (France) 24 ⚡186.0M
-  - 🇫🇷 法国 (France) 25 ⚡184.2M
-  - 🇫🇷 法国 (France) 26 ⚡184.0M
-  - 🇫🇷 法国 (France) 27 ⚡180.0M R44
-  - 🇫🇷 法国 (France) 28 ⚡176.4M
-  - 🇫🇷 法国 (France) 29 ⚡175.8M
-  - 🇫🇷 法国 (France) 30 (机场) ⚡175.7M
-  - 🇫🇷 法国 (France) 31 (机场) ⚡175.6M
-  - 🇫🇷 法国 (France) 32 (机场) ⚡172.9M
-  - 🇫🇷 法国 (France) 33 ⚡172.6M
-  - 🇫🇷 法国 (France) 34 ⚡172.0M R44
-  - 🇫🇷 法国 (France) 35 (机场) ⚡171.0M
-  - 🇫🇷 法国 (France) 36 ⚡165.6M R44
-  - 🇫🇷 法国 (France) 37 ⚡163.9M R62
-  - 🇫🇷 法国 (France) 38 ⚡163.2M R50
-  - 🇫🇷 法国 (France) 39 ⚡159.3M R67
-  - 🇫🇷 法国 (France) 40 ⚡159.3M R44
-  - 🇫🇷 法国 (France) 41 ⚡158.3M
-  - 🇫🇷 法国 (France) 42 ⚡157.0M
-  - 🇫🇷 法国 (France) 43 ⚡151.3M
-  - 🇫🇷 法国 (France) 44 ⚡149.1M
-  - 🇫🇷 法国 (France) 45 ⚡144.7M R44
-  - 🇫🇷 法国 (France) 46 ⚡144.2M
-  - 🇫🇷 法国 (France) 47 ⚡142.1M
-  - 🇫🇷 法国 (France) 48 (机场) ⚡142.0M
-  - 🇫🇷 法国 (France) 49 (机场) ⚡141.9M
-  - 🇫🇷 法国 (France) 50 (机场) ⚡139.0M
-  - 🇫🇷 法国 (France) 51 ⚡130.4M
-  - 🇫🇷 法国 (France) 52 ⚡128.0M R40
-  - 🇫🇷 法国 (France) 53 ⚡125.0M
-  - 🇫🇷 法国 (France) 54 ⚡124.2M
-  - 🇫🇷 法国 (France) 55 ⚡123.4M R44
-  - 🇫🇷 法国 (France) 56 ⚡118.7M
-  - 🇫🇷 法国 (France) 57 ⚡117.0M
-  - 🇫🇷 法国 (France) 58 ⚡116.8M R69
-  - 🇫🇷 法国 (France) 59 (机场) ⚡112.0M
-  - 🇫🇷 法国 (France) 60 ⚡108.7M
-  - 🇫🇷 法国 (France) 61 (机场) ⚡107.0M R69
-  - 🇫🇷 法国 (France) 62 ⚡107.0M R65
-  - 🇫🇷 法国 (France) 63 ⚡103.7M R63
-  - 🇫🇷 法国 (France) 64 ⚡100.5M R40
-  - 🇫🇷 法国 (France) 65 ⚡97.9M
-  - 🇫🇷 法国 (France) 66 ⚡95.9M
-  - 🇫🇷 法国 (France) 67 (机场) ⚡87.9M
-  - 🇫🇷 法国 (France) 68 ⚡85.0M
-  - 🇫🇷 法国 (France) 69 ⚡75.3M
-  - 🇫🇷 法国 (France) 70 ⚡75.0M
-  - 🇫🇷 法国 (France) 71 ⚡74.9M
-  - 🇫🇷 法国 (France) 72 ⚡74.7M R63
-  - 🇫🇷 法国 (France) 73 ⚡73.2M R59
-  - 🇫🇷 法国 (France) 74 (机场) ⚡72.9M R45
-  - 🇫🇷 法国 (France) 75 ⚡72.7M R62
-  - 🇫🇷 法国 (France) 76 (机场) ⚡72.5M R59
-  - 🇫🇷 法国 (France) 77 ⚡66.0M R62
-  - 🇫🇷 法国 (France) 78 (机场) ⚡66.0M
-  - 🇫🇷 法国 (France) 79 ⚡66.0M
-  - 🇫🇷 法国 (France) 80 ⚡65.7M
-  - 🇫🇷 法国 (France) 81 ⚡65.0M
-  - 🇫🇷 法国 (France) 82 ⚡62.7M R62
-  - 🇫🇷 法国 (France) 83 ⚡62.5M
-  - 🇫🇷 法国 (France) 84 ⚡61.3M R45
-  - 🇫🇷 法国 (France) 85 ⚡58.3M R45
-  - 🇫🇷 法国 (France) 86 ⚡57.6M
-  - 🇫🇷 法国 (France) 87 ⚡55.9M R45
-  - 🇫🇷 法国 (France) 88 ⚡55.5M R65
-  - 🇫🇷 法国 (France) 89 ⚡55.4M
-  - 🇫🇷 法国 (France) 90 ⚡52.1M R45
-  - 🇫🇷 法国 (France) 91 ⚡51.8M
-  - 🇫🇷 法国 (France) 92 ⚡40.5M
-  - 🇫🇷 法国 (France) 93 (机场) ⚡39.7M R66
+  - 🇫🇷 法国 (France) 01 ⚡267.1M
+  - 🇫🇷 法国 (France) 02 ⚡238.6M
+  - 🇫🇷 法国 (France) 03 ⚡218.5M
+  - 🇫🇷 法国 (France) 04 ⚡205.1M R41
+  - 🇫🇷 法国 (France) 05 ⚡199.2M
+  - 🇫🇷 法国 (France) 06 ⚡195.4M
+  - 🇫🇷 法国 (France) 07 ⚡194.9M
+  - 🇫🇷 法国 (France) 08 ⚡194.6M
+  - 🇫🇷 法国 (France) 09 ⚡192.4M R44
+  - 🇫🇷 法国 (France) 10 ⚡188.9M
+  - 🇫🇷 法国 (France) 11 ⚡188.8M
+  - 🇫🇷 法国 (France) 12 ⚡187.6M
+  - 🇫🇷 法国 (France) 13 ⚡186.4M
+  - 🇫🇷 法国 (France) 14 ⚡186.2M
+  - 🇫🇷 法国 (France) 15 ⚡185.1M
+  - 🇫🇷 法国 (France) 16 ⚡185.0M
+  - 🇫🇷 法国 (France) 17 ⚡184.6M
+  - 🇫🇷 法国 (France) 18 ⚡180.0M
+  - 🇫🇷 法国 (France) 19 ⚡179.8M
+  - 🇫🇷 法国 (France) 20 ⚡178.5M
+  - 🇫🇷 法国 (France) 21 ⚡178.4M
+  - 🇫🇷 法国 (France) 22 ⚡177.3M
+  - 🇫🇷 法国 (France) 23 ⚡176.7M R44
+  - 🇫🇷 法国 (France) 24 ⚡176.2M
+  - 🇫🇷 法国 (France) 25 ⚡174.7M
+  - 🇫🇷 法国 (France) 26 ⚡173.2M
+  - 🇫🇷 法国 (France) 27 ⚡172.4M R62
+  - 🇫🇷 法国 (France) 28 ⚡164.9M R44
+  - 🇫🇷 法国 (France) 29 ⚡156.6M
+  - 🇫🇷 法国 (France) 30 ⚡154.3M R44
+  - 🇫🇷 法国 (France) 31 ⚡149.3M
+  - 🇫🇷 法国 (France) 32 ⚡146.6M R44
+  - 🇫🇷 法国 (France) 33 ⚡113.6M R60
+  - 🇫🇷 法国 (France) 34 ⚡109.4M R60
+  - 🇫🇷 法国 (France) 35 ⚡99.6M R60
+  - 🇫🇷 法国 (France) 36 ⚡95.2M
+  - 🇫🇷 法国 (France) 37 ⚡90.7M R44
+  - 🇫🇷 法国 (France) 38 ⚡87.4M
+  - 🇫🇷 法国 (France) 39 ⚡87.4M
+  - 🇫🇷 法国 (France) 40 ⚡87.4M
+  - 🇫🇷 法国 (France) 41 ⚡87.0M
+  - 🇫🇷 法国 (France) 42 ⚡86.5M R50
+  - 🇫🇷 法国 (France) 43 ⚡85.9M
+  - 🇫🇷 法国 (France) 44 ⚡83.8M
+  - 🇫🇷 法国 (France) 45 ⚡82.2M
+  - 🇫🇷 法国 (France) 46 ⚡80.8M
+  - 🇫🇷 法国 (France) 47 ⚡80.1M
+  - 🇫🇷 法国 (France) 48 ⚡80.1M
+  - 🇫🇷 法国 (France) 49 ⚡80.0M R44
+  - 🇫🇷 法国 (France) 50 ⚡79.0M R44
+  - 🇫🇷 法国 (France) 51 ⚡78.8M R44
+  - 🇫🇷 法国 (France) 52 ⚡77.8M
+  - 🇫🇷 法国 (France) 53 ⚡76.8M
+  - 🇫🇷 法国 (France) 54 ⚡76.6M
+  - 🇫🇷 法国 (France) 55 ⚡73.3M
+  - 🇫🇷 法国 (France) 56 ⚡68.7M
+  - 🇫🇷 法国 (France) 57 ⚡68.5M R67
+  - 🇫🇷 法国 (France) 58 ⚡68.3M
+  - 🇫🇷 法国 (France) 59 ⚡67.8M
+  - 🇫🇷 法国 (France) 60 ⚡66.5M
+  - 🇫🇷 法国 (France) 61 ⚡65.9M R40
+  - 🇫🇷 法国 (France) 62 ⚡65.3M
+  - 🇫🇷 法国 (France) 63 ⚡65.0M
+  - 🇫🇷 法国 (France) 64 ⚡64.8M R44
+  - 🇫🇷 法国 (France) 65 ⚡64.4M
+  - 🇫🇷 法国 (France) 66 ⚡62.1M
+  - 🇫🇷 法国 (France) 67 ⚡61.9M
+  - 🇫🇷 法国 (France) 68 ⚡61.7M
+  - 🇫🇷 法国 (France) 69 ⚡58.4M
+  - 🇫🇷 法国 (France) 70 ⚡56.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -1383,99 +1108,76 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇷 法国 (France) 01 ⚡269.5M
-  - 🇫🇷 法国 (France) 02 ⚡264.1M
-  - 🇫🇷 法国 (France) 03 (机场) ⚡262.1M
-  - 🇫🇷 法国 (France) 04 ⚡258.9M
-  - 🇫🇷 法国 (France) 05 ⚡253.4M R44
-  - 🇫🇷 法国 (France) 06 (机场) ⚡250.5M
-  - 🇫🇷 法国 (France) 07 ⚡249.6M
-  - 🇫🇷 法国 (France) 08 ⚡247.4M
-  - 🇫🇷 法国 (France) 09 (机场) ⚡243.6M
-  - 🇫🇷 法国 (France) 10 ⚡242.1M R44
-  - 🇫🇷 法国 (France) 11 ⚡235.3M R44
-  - 🇫🇷 法国 (France) 12 ⚡233.6M R44
-  - 🇫🇷 法国 (France) 13 ⚡233.1M R44
-  - 🇫🇷 法国 (France) 14 ⚡211.2M
-  - 🇫🇷 法国 (France) 15 ⚡208.8M
-  - 🇫🇷 法国 (France) 16 ⚡204.4M
-  - 🇫🇷 法国 (France) 17 ⚡202.0M
-  - 🇫🇷 法国 (France) 18 ⚡201.0M
-  - 🇫🇷 法国 (France) 19 ⚡193.9M
-  - 🇫🇷 法国 (France) 20 ⚡190.9M
-  - 🇫🇷 法国 (France) 21 ⚡187.2M
-  - 🇫🇷 法国 (France) 22 (机场) ⚡187.0M
-  - 🇫🇷 法国 (France) 23 ⚡186.3M
-  - 🇫🇷 法国 (France) 24 ⚡186.0M
-  - 🇫🇷 法国 (France) 25 ⚡184.2M
-  - 🇫🇷 法国 (France) 26 ⚡184.0M
-  - 🇫🇷 法国 (France) 27 ⚡180.0M R44
-  - 🇫🇷 法国 (France) 28 ⚡176.4M
-  - 🇫🇷 法国 (France) 29 ⚡175.8M
-  - 🇫🇷 法国 (France) 30 (机场) ⚡175.7M
-  - 🇫🇷 法国 (France) 31 (机场) ⚡175.6M
-  - 🇫🇷 法国 (France) 32 (机场) ⚡172.9M
-  - 🇫🇷 法国 (France) 33 ⚡172.6M
-  - 🇫🇷 法国 (France) 34 ⚡172.0M R44
-  - 🇫🇷 法国 (France) 35 (机场) ⚡171.0M
-  - 🇫🇷 法国 (France) 36 ⚡165.6M R44
-  - 🇫🇷 法国 (France) 37 ⚡163.9M R62
-  - 🇫🇷 法国 (France) 38 ⚡163.2M R50
-  - 🇫🇷 法国 (France) 39 ⚡159.3M R67
-  - 🇫🇷 法国 (France) 40 ⚡159.3M R44
-  - 🇫🇷 法国 (France) 41 ⚡158.3M
-  - 🇫🇷 法国 (France) 42 ⚡157.0M
-  - 🇫🇷 法国 (France) 43 ⚡151.3M
-  - 🇫🇷 法国 (France) 44 ⚡149.1M
-  - 🇫🇷 法国 (France) 45 ⚡144.7M R44
-  - 🇫🇷 法国 (France) 46 ⚡144.2M
-  - 🇫🇷 法国 (France) 47 ⚡142.1M
-  - 🇫🇷 法国 (France) 48 (机场) ⚡142.0M
-  - 🇫🇷 法国 (France) 49 (机场) ⚡141.9M
-  - 🇫🇷 法国 (France) 50 (机场) ⚡139.0M
-  - 🇫🇷 法国 (France) 51 ⚡130.4M
-  - 🇫🇷 法国 (France) 52 ⚡128.0M R40
-  - 🇫🇷 法国 (France) 53 ⚡125.0M
-  - 🇫🇷 法国 (France) 54 ⚡124.2M
-  - 🇫🇷 法国 (France) 55 ⚡123.4M R44
-  - 🇫🇷 法国 (France) 56 ⚡118.7M
-  - 🇫🇷 法国 (France) 57 ⚡117.0M
-  - 🇫🇷 法国 (France) 58 ⚡116.8M R69
-  - 🇫🇷 法国 (France) 59 (机场) ⚡112.0M
-  - 🇫🇷 法国 (France) 60 ⚡108.7M
-  - 🇫🇷 法国 (France) 61 (机场) ⚡107.0M R69
-  - 🇫🇷 法国 (France) 62 ⚡107.0M R65
-  - 🇫🇷 法国 (France) 63 ⚡103.7M R63
-  - 🇫🇷 法国 (France) 64 ⚡100.5M R40
-  - 🇫🇷 法国 (France) 65 ⚡97.9M
-  - 🇫🇷 法国 (France) 66 ⚡95.9M
-  - 🇫🇷 法国 (France) 67 (机场) ⚡87.9M
-  - 🇫🇷 法国 (France) 68 ⚡85.0M
-  - 🇫🇷 法国 (France) 69 ⚡75.3M
-  - 🇫🇷 法国 (France) 70 ⚡75.0M
-  - 🇫🇷 法国 (France) 71 ⚡74.9M
-  - 🇫🇷 法国 (France) 72 ⚡74.7M R63
-  - 🇫🇷 法国 (France) 73 ⚡73.2M R59
-  - 🇫🇷 法国 (France) 74 (机场) ⚡72.9M R45
-  - 🇫🇷 法国 (France) 75 ⚡72.7M R62
-  - 🇫🇷 法国 (France) 76 (机场) ⚡72.5M R59
-  - 🇫🇷 法国 (France) 77 ⚡66.0M R62
-  - 🇫🇷 法国 (France) 78 (机场) ⚡66.0M
-  - 🇫🇷 法国 (France) 79 ⚡66.0M
-  - 🇫🇷 法国 (France) 80 ⚡65.7M
-  - 🇫🇷 法国 (France) 81 ⚡65.0M
-  - 🇫🇷 法国 (France) 82 ⚡62.7M R62
-  - 🇫🇷 法国 (France) 83 ⚡62.5M
-  - 🇫🇷 法国 (France) 84 ⚡61.3M R45
-  - 🇫🇷 法国 (France) 85 ⚡58.3M R45
-  - 🇫🇷 法国 (France) 86 ⚡57.6M
-  - 🇫🇷 法国 (France) 87 ⚡55.9M R45
-  - 🇫🇷 法国 (France) 88 ⚡55.5M R65
-  - 🇫🇷 法国 (France) 89 ⚡55.4M
-  - 🇫🇷 法国 (France) 90 ⚡52.1M R45
-  - 🇫🇷 法国 (France) 91 ⚡51.8M
-  - 🇫🇷 法国 (France) 92 ⚡40.5M
-  - 🇫🇷 法国 (France) 93 (机场) ⚡39.7M R66
+  - 🇫🇷 法国 (France) 01 ⚡267.1M
+  - 🇫🇷 法国 (France) 02 ⚡238.6M
+  - 🇫🇷 法国 (France) 03 ⚡218.5M
+  - 🇫🇷 法国 (France) 04 ⚡205.1M R41
+  - 🇫🇷 法国 (France) 05 ⚡199.2M
+  - 🇫🇷 法国 (France) 06 ⚡195.4M
+  - 🇫🇷 法国 (France) 07 ⚡194.9M
+  - 🇫🇷 法国 (France) 08 ⚡194.6M
+  - 🇫🇷 法国 (France) 09 ⚡192.4M R44
+  - 🇫🇷 法国 (France) 10 ⚡188.9M
+  - 🇫🇷 法国 (France) 11 ⚡188.8M
+  - 🇫🇷 法国 (France) 12 ⚡187.6M
+  - 🇫🇷 法国 (France) 13 ⚡186.4M
+  - 🇫🇷 法国 (France) 14 ⚡186.2M
+  - 🇫🇷 法国 (France) 15 ⚡185.1M
+  - 🇫🇷 法国 (France) 16 ⚡185.0M
+  - 🇫🇷 法国 (France) 17 ⚡184.6M
+  - 🇫🇷 法国 (France) 18 ⚡180.0M
+  - 🇫🇷 法国 (France) 19 ⚡179.8M
+  - 🇫🇷 法国 (France) 20 ⚡178.5M
+  - 🇫🇷 法国 (France) 21 ⚡178.4M
+  - 🇫🇷 法国 (France) 22 ⚡177.3M
+  - 🇫🇷 法国 (France) 23 ⚡176.7M R44
+  - 🇫🇷 法国 (France) 24 ⚡176.2M
+  - 🇫🇷 法国 (France) 25 ⚡174.7M
+  - 🇫🇷 法国 (France) 26 ⚡173.2M
+  - 🇫🇷 法国 (France) 27 ⚡172.4M R62
+  - 🇫🇷 法国 (France) 28 ⚡164.9M R44
+  - 🇫🇷 法国 (France) 29 ⚡156.6M
+  - 🇫🇷 法国 (France) 30 ⚡154.3M R44
+  - 🇫🇷 法国 (France) 31 ⚡149.3M
+  - 🇫🇷 法国 (France) 32 ⚡146.6M R44
+  - 🇫🇷 法国 (France) 33 ⚡113.6M R60
+  - 🇫🇷 法国 (France) 34 ⚡109.4M R60
+  - 🇫🇷 法国 (France) 35 ⚡99.6M R60
+  - 🇫🇷 法国 (France) 36 ⚡95.2M
+  - 🇫🇷 法国 (France) 37 ⚡90.7M R44
+  - 🇫🇷 法国 (France) 38 ⚡87.4M
+  - 🇫🇷 法国 (France) 39 ⚡87.4M
+  - 🇫🇷 法国 (France) 40 ⚡87.4M
+  - 🇫🇷 法国 (France) 41 ⚡87.0M
+  - 🇫🇷 法国 (France) 42 ⚡86.5M R50
+  - 🇫🇷 法国 (France) 43 ⚡85.9M
+  - 🇫🇷 法国 (France) 44 ⚡83.8M
+  - 🇫🇷 法国 (France) 45 ⚡82.2M
+  - 🇫🇷 法国 (France) 46 ⚡80.8M
+  - 🇫🇷 法国 (France) 47 ⚡80.1M
+  - 🇫🇷 法国 (France) 48 ⚡80.1M
+  - 🇫🇷 法国 (France) 49 ⚡80.0M R44
+  - 🇫🇷 法国 (France) 50 ⚡79.0M R44
+  - 🇫🇷 法国 (France) 51 ⚡78.8M R44
+  - 🇫🇷 法国 (France) 52 ⚡77.8M
+  - 🇫🇷 法国 (France) 53 ⚡76.8M
+  - 🇫🇷 法国 (France) 54 ⚡76.6M
+  - 🇫🇷 法国 (France) 55 ⚡73.3M
+  - 🇫🇷 法国 (France) 56 ⚡68.7M
+  - 🇫🇷 法国 (France) 57 ⚡68.5M R67
+  - 🇫🇷 法国 (France) 58 ⚡68.3M
+  - 🇫🇷 法国 (France) 59 ⚡67.8M
+  - 🇫🇷 法国 (France) 60 ⚡66.5M
+  - 🇫🇷 法国 (France) 61 ⚡65.9M R40
+  - 🇫🇷 法国 (France) 62 ⚡65.3M
+  - 🇫🇷 法国 (France) 63 ⚡65.0M
+  - 🇫🇷 法国 (France) 64 ⚡64.8M R44
+  - 🇫🇷 法国 (France) 65 ⚡64.4M
+  - 🇫🇷 法国 (France) 66 ⚡62.1M
+  - 🇫🇷 法国 (France) 67 ⚡61.9M
+  - 🇫🇷 法国 (France) 68 ⚡61.7M
+  - 🇫🇷 法国 (France) 69 ⚡58.4M
+  - 🇫🇷 法国 (France) 70 ⚡56.9M
 rule-providers:
   private:
     type: http
