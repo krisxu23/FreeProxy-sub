@@ -72,37 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡167.7M
-  server: 104.26.0.1
-  port: 443
-  udp: true
-  type: vless
-  uuid: e56059f1-5a1a-4d0a-a2d0-58ecb4eb2f3f
-  tls: true
-  servername: ezaccess-project-f62c30.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: ezaccess-project-f62c30.pages.dev
-- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡120.7M
-  server: 104.18.41.145
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
-  tls: true
-  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /vl/SaXqikbSPA3ImtmZKAFin
-    headers:
-      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
-- name: 🇩🇪 德国 (Germany) 03 (机场) ⚡118.2M
+- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡173.8M
   server: k9-85j.pages.dev
   port: 443
   udp: true
@@ -116,7 +86,29 @@ proxies:
     path: /1WWzkWgNslKTcceU
     headers:
       Host: k9-85j.pages.dev
-- name: 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
+- name: 🇩🇪 德国 (Germany) 02 (家宽·机场) ⚡134.5M
+  server: 104.26.4.57
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr
+- name: 🇩🇪 德国 (Germany) 03 (机场) ⚡114.1M R68
+  server: 172.67.71.122
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr
+- name: 🇩🇪 德国 (Germany) 04 (机场) ⚡105.9M R50
   server: 104.20.6.134
   port: 443
   udp: true
@@ -131,8 +123,8 @@ proxies:
     path: /vl/D1utewa490l8iCymueVABy77F5t
     headers:
       Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
-- name: 🇩🇪 德国 (Germany) 05 (机场) ⚡45.3M
-  server: 104.26.4.57
+- name: 🇩🇪 德国 (Germany) 05 (机场) ⚡83.4M R55
+  server: 104.26.5.57
   port: 443
   udp: true
   type: trojan
@@ -142,6 +134,51 @@ proxies:
   network: ws
   ws-opts:
     path: /tr
+- name: 🇩🇪 德国 (Germany) 06 (机场) ⚡46.5M
+  server: 104.18.41.145
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin
+    headers:
+      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+- name: 🇩🇪 德国 (Germany) 07 (机场) ⚡40.1M
+  server: 104.21.43.115
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  tls: true
+  servername: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/77fpEQtFkK8EbA8c6?ed
+    headers:
+      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+- name: 🇩🇪 德国 (Germany) 08 (机场) ⚡40.0M R40
+  server: 172.67.235.78
+  port: 443
+  udp: true
+  type: vless
+  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
+  tls: true
+  servername: web-flow-263808-gw.poryya22o.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /1e0b190b5bbf9d36
+    headers:
+      Host: web-flow-263808-gw.poryya22o.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -199,11 +236,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡167.7M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡120.7M
-  - 🇩🇪 德国 (Germany) 03 (机场) ⚡118.2M
-  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
-  - 🇩🇪 德国 (Germany) 05 (机场) ⚡45.3M
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡173.8M
+  - 🇩🇪 德国 (Germany) 02 (家宽·机场) ⚡134.5M
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡114.1M R68
+  - 🇩🇪 德国 (Germany) 04 (机场) ⚡105.9M R50
+  - 🇩🇪 德国 (Germany) 05 (机场) ⚡83.4M R55
+  - 🇩🇪 德国 (Germany) 06 (机场) ⚡46.5M
+  - 🇩🇪 德国 (Germany) 07 (机场) ⚡40.1M
+  - 🇩🇪 德国 (Germany) 08 (机场) ⚡40.0M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -306,7 +346,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
+  - 🇩🇪 德国 (Germany) 02 (家宽·机场) ⚡134.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -320,7 +360,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
+  - 🇩🇪 德国 (Germany) 02 (家宽·机场) ⚡134.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -330,11 +370,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡167.7M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡120.7M
-  - 🇩🇪 德国 (Germany) 03 (机场) ⚡118.2M
-  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
-  - 🇩🇪 德国 (Germany) 05 (机场) ⚡45.3M
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡173.8M
+  - 🇩🇪 德国 (Germany) 02 (家宽·机场) ⚡134.5M
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡114.1M R68
+  - 🇩🇪 德国 (Germany) 04 (机场) ⚡105.9M R50
+  - 🇩🇪 德国 (Germany) 05 (机场) ⚡83.4M R55
+  - 🇩🇪 德国 (Germany) 06 (机场) ⚡46.5M
+  - 🇩🇪 德国 (Germany) 07 (机场) ⚡40.1M
+  - 🇩🇪 德国 (Germany) 08 (机场) ⚡40.0M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -348,11 +391,14 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡167.7M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡120.7M
-  - 🇩🇪 德国 (Germany) 03 (机场) ⚡118.2M
-  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
-  - 🇩🇪 德国 (Germany) 05 (机场) ⚡45.3M
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡173.8M
+  - 🇩🇪 德国 (Germany) 02 (家宽·机场) ⚡134.5M
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡114.1M R68
+  - 🇩🇪 德国 (Germany) 04 (机场) ⚡105.9M R50
+  - 🇩🇪 德国 (Germany) 05 (机场) ⚡83.4M R55
+  - 🇩🇪 德国 (Germany) 06 (机场) ⚡46.5M
+  - 🇩🇪 德国 (Germany) 07 (机场) ⚡40.1M
+  - 🇩🇪 德国 (Germany) 08 (机场) ⚡40.0M R40
 rule-providers:
   private:
     type: http

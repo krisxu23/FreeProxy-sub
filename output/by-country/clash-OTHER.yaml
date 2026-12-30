@@ -72,20 +72,72 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡111.2M
-  server: 188.114.98.0
+- name: 🌐 其他地区 (Other) 01 ⚡101.1M
+  server: 81.163.22.114
   port: 443
   udp: true
   type: vless
-  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  uuid: 00000000-0000-0001-0000-000000000000
   tls: true
-  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
   skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 02 ⚡101.1M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 03 ⚡101.1M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 04 ⚡101.1M
+  server: 81.163.22.114
+  port: 443
+  udp: true
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  tls: true
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 05 ⚡75.7M
+  server: 161.97.160.224
+  port: 443
+  udp: true
+  type: vless
+  uuid: b81b4d1b-7f20-48f1-82dc-d24bef898cab
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0
+    short-id: e6
+  servername: passport.yandex.ru
+  client-fingerprint: firefox
+- name: 🌐 其他地区 (Other) 06 ⚡75.7M
+  server: 161.97.160.224
+  port: 443
+  udp: true
+  type: vless
+  uuid: b81b4d1b-7f20-48f1-82dc-d24bef898cab
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0
+    short-id: e6
+  servername: passport.yandex.ru
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -140,7 +192,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡111.2M
+  - 🌐 其他地区 (Other) 01 ⚡101.1M
+  - 🌐 其他地区 (Other) 02 ⚡101.1M
+  - 🌐 其他地区 (Other) 03 ⚡101.1M
+  - 🌐 其他地区 (Other) 04 ⚡101.1M
+  - 🌐 其他地区 (Other) 05 ⚡75.7M
+  - 🌐 其他地区 (Other) 06 ⚡75.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +297,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡111.2M
+  - 🌐 其他地区 (Other) 01 ⚡101.1M
+  - 🌐 其他地区 (Other) 02 ⚡101.1M
+  - 🌐 其他地区 (Other) 03 ⚡101.1M
+  - 🌐 其他地区 (Other) 04 ⚡101.1M
+  - 🌐 其他地区 (Other) 05 ⚡75.7M
+  - 🌐 其他地区 (Other) 06 ⚡75.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +316,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡111.2M
+  - 🌐 其他地区 (Other) 01 ⚡101.1M
+  - 🌐 其他地区 (Other) 02 ⚡101.1M
+  - 🌐 其他地区 (Other) 03 ⚡101.1M
+  - 🌐 其他地区 (Other) 04 ⚡101.1M
+  - 🌐 其他地区 (Other) 05 ⚡75.7M
+  - 🌐 其他地区 (Other) 06 ⚡75.7M
 rule-providers:
   private:
     type: http
