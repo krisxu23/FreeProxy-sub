@@ -72,14 +72,26 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡134.2M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡154.1M
   server: 84.20.4.84
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 02 ⚡130.5M
+- name: 🇵🇱 波兰 (Poland) 02 ⚡150.0M R40
+  server: 54.37.136.194
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 371e3b92-fffd-425f-9184-4da999e4d87f
+  tls: true
+  reality-opts:
+    public-key: pm3ipyg_kGjvoIz3_y1nm4BnrknM6JevsjKPv9kgWw8
+    short-id: c11f8da39d01266b
+  servername: www.apple.com
+  client-fingerprint: chrome
+- name: 🇵🇱 波兰 (Poland) 03 ⚡109.5M
   server: 84.20.4.84
   port: 1270
   udp: true
@@ -89,14 +101,6 @@ proxies:
   cipher: auto
   tls: true
   servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 03 ⚡31.1M
-  server: arena-pl.lalibobi.online
-  port: 443
-  udp: true
-  type: hysteria2
-  password: 964fa421-264a-4449-acea-6b2aaac250c7
-  sni: arena-pl.lalibobi.online
   skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -152,9 +156,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡134.2M
-  - 🇵🇱 波兰 (Poland) 02 ⚡130.5M
-  - 🇵🇱 波兰 (Poland) 03 ⚡31.1M
+  - 🇵🇱 波兰 (Poland) 01 ⚡154.1M
+  - 🇵🇱 波兰 (Poland) 02 ⚡150.0M R40
+  - 🇵🇱 波兰 (Poland) 03 ⚡109.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,9 +258,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡134.2M
-  - 🇵🇱 波兰 (Poland) 02 ⚡130.5M
-  - 🇵🇱 波兰 (Poland) 03 ⚡31.1M
+  - 🇵🇱 波兰 (Poland) 01 ⚡154.1M
+  - 🇵🇱 波兰 (Poland) 02 ⚡150.0M R40
+  - 🇵🇱 波兰 (Poland) 03 ⚡109.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -270,9 +274,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡134.2M
-  - 🇵🇱 波兰 (Poland) 02 ⚡130.5M
-  - 🇵🇱 波兰 (Poland) 03 ⚡31.1M
+  - 🇵🇱 波兰 (Poland) 01 ⚡154.1M
+  - 🇵🇱 波兰 (Poland) 02 ⚡150.0M R40
+  - 🇵🇱 波兰 (Poland) 03 ⚡109.5M
 rule-providers:
   private:
     type: http
