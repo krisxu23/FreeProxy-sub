@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇽 墨西哥 (Mexico) 01 ⚡475.7M
+- name: 🇲🇽 墨西哥 (Mexico) 01 ⚡561.7M
   server: 178.93.231.7
   port: 52014
   udp: true
@@ -85,29 +85,14 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇲🇽 墨西哥 (Mexico) 02 ⚡467.1M
-  server: 178.93.231.17
-  port: 1270
+- name: 🇲🇽 墨西哥 (Mexico) 02 ⚡533.9M
+  server: 178.93.231.9
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 03 ⚡415.0M
-  server: 178.93.231.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇲🇽 墨西哥 (Mexico) 04 ⚡371.8M
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇲🇽 墨西哥 (Mexico) 03 ⚡384.1M
   server: 178.93.231.16
   port: 52014
   udp: true
@@ -119,21 +104,47 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇲🇽 墨西哥 (Mexico) 05 ⚡267.7M
-  server: 178.93.231.9
-  port: 19999
+  client-fingerprint: random
+- name: 🇲🇽 墨西哥 (Mexico) 04 ⚡261.7M
+  server: 178.93.231.17
+  port: 1270
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇲🇽 墨西哥 (Mexico) 06 ⚡255.6M
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 05 ⚡177.9M
+  server: 178.93.231.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇲🇽 墨西哥 (Mexico) 06 ⚡132.4M
   server: 178.93.231.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇲🇽 墨西哥 (Mexico) 07 ⚡123.7M
+  server: 178.93.231.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -188,12 +199,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇽 墨西哥 (Mexico) 01 ⚡475.7M
-  - 🇲🇽 墨西哥 (Mexico) 02 ⚡467.1M
-  - 🇲🇽 墨西哥 (Mexico) 03 ⚡415.0M
-  - 🇲🇽 墨西哥 (Mexico) 04 ⚡371.8M
-  - 🇲🇽 墨西哥 (Mexico) 05 ⚡267.7M
-  - 🇲🇽 墨西哥 (Mexico) 06 ⚡255.6M
+  - 🇲🇽 墨西哥 (Mexico) 01 ⚡561.7M
+  - 🇲🇽 墨西哥 (Mexico) 02 ⚡533.9M
+  - 🇲🇽 墨西哥 (Mexico) 03 ⚡384.1M
+  - 🇲🇽 墨西哥 (Mexico) 04 ⚡261.7M
+  - 🇲🇽 墨西哥 (Mexico) 05 ⚡177.9M
+  - 🇲🇽 墨西哥 (Mexico) 06 ⚡132.4M
+  - 🇲🇽 墨西哥 (Mexico) 07 ⚡123.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -293,12 +305,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇽 墨西哥 (Mexico) 01 ⚡475.7M
-  - 🇲🇽 墨西哥 (Mexico) 02 ⚡467.1M
-  - 🇲🇽 墨西哥 (Mexico) 03 ⚡415.0M
-  - 🇲🇽 墨西哥 (Mexico) 04 ⚡371.8M
-  - 🇲🇽 墨西哥 (Mexico) 05 ⚡267.7M
-  - 🇲🇽 墨西哥 (Mexico) 06 ⚡255.6M
+  - 🇲🇽 墨西哥 (Mexico) 01 ⚡561.7M
+  - 🇲🇽 墨西哥 (Mexico) 02 ⚡533.9M
+  - 🇲🇽 墨西哥 (Mexico) 03 ⚡384.1M
+  - 🇲🇽 墨西哥 (Mexico) 04 ⚡261.7M
+  - 🇲🇽 墨西哥 (Mexico) 05 ⚡177.9M
+  - 🇲🇽 墨西哥 (Mexico) 06 ⚡132.4M
+  - 🇲🇽 墨西哥 (Mexico) 07 ⚡123.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -312,12 +325,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇽 墨西哥 (Mexico) 01 ⚡475.7M
-  - 🇲🇽 墨西哥 (Mexico) 02 ⚡467.1M
-  - 🇲🇽 墨西哥 (Mexico) 03 ⚡415.0M
-  - 🇲🇽 墨西哥 (Mexico) 04 ⚡371.8M
-  - 🇲🇽 墨西哥 (Mexico) 05 ⚡267.7M
-  - 🇲🇽 墨西哥 (Mexico) 06 ⚡255.6M
+  - 🇲🇽 墨西哥 (Mexico) 01 ⚡561.7M
+  - 🇲🇽 墨西哥 (Mexico) 02 ⚡533.9M
+  - 🇲🇽 墨西哥 (Mexico) 03 ⚡384.1M
+  - 🇲🇽 墨西哥 (Mexico) 04 ⚡261.7M
+  - 🇲🇽 墨西哥 (Mexico) 05 ⚡177.9M
+  - 🇲🇽 墨西哥 (Mexico) 06 ⚡132.4M
+  - 🇲🇽 墨西哥 (Mexico) 07 ⚡123.7M
 rule-providers:
   private:
     type: http

@@ -72,7 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡154.4M R67
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡149.9M R67
+  server: 151.247.44.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡146.8M R67
   server: 151.247.44.17
   port: 1270
   udp: true
@@ -83,23 +94,26 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡107.7M
-  server: hk1031yd.luoyun2.com
-  port: 22881
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡102.0M
+  server: 156.226.169.36
+  port: 12753
   udp: true
-  type: hysteria2
-  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
-  sni: hk1031yd.luoyun2.com
-  skip-cert-verify: false
-  obfs: salamander
-  obfs-password: w8uG5sRFPzP6Gb3B
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡100.0M R67
-  server: 151.247.44.18
-  port: 19999
+  type: vmess
+  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /adfavvawd
+    headers:
+      Host: hk2.kkgezi.cloudns.be
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡91.4M R41
+  server: 38.207.142.92
+  port: 3443
   udp: true
   type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  cipher: chacha20-ietf-poly1305
+  password: woHsND8gRnonokyrw9G0NjfOvmd5IWpsEZZWKfHY2jM
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -154,9 +168,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡154.4M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡107.7M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡100.0M R67
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡149.9M R67
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡146.8M R67
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡102.0M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡91.4M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -256,9 +271,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡154.4M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡107.7M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡100.0M R67
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡149.9M R67
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡146.8M R67
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡102.0M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡91.4M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -272,9 +288,10 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡154.4M R67
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡107.7M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡100.0M R67
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡149.9M R67
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡146.8M R67
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡102.0M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡91.4M R41
 rule-providers:
   private:
     type: http
