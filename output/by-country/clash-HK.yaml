@@ -72,14 +72,17 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡52.8M
-  server: hkat.85s.me
-  port: 443
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡99.1M
+  server: 156.226.169.36
+  port: 12753
   udp: true
-  type: anytls
-  password: f5be2bba-8cf5-4214-8735-0ea27b86a6d4
-  sni: hkat.85s.me
-  skip-cert-verify: false
+  type: vmess
+  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /adfavvawd
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -134,7 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡52.8M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡99.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡52.8M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡99.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +251,7 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡52.8M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡99.1M
 rule-providers:
   private:
     type: http

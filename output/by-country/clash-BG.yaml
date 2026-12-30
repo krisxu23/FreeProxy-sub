@@ -72,31 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡120.3M R52
-  server: 217.12.210.29
-  port: 443
+- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡118.0M
+  server: 143.246.207.12
+  port: 8443
   udp: true
   type: vless
-  uuid: ea536de8-b654-44f4-b5f4-64f21d4c74a4
+  uuid: afb9a21c-f774-4a20-a594-34b846194854
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: J9jGr8C3jYAzAhv1gdV_W5TVwgSKvIJxJYhzNqG4c0I
-    short-id: 7c6ddbd9d5a814ad
-  servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡101.4M
-  server: 195.123.226.21
-  port: 443
-  udp: true
-  type: vless
-  uuid: 6589c320-db68-43cd-a273-b46299bab355
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
-  servername: gateway.icloud.com
-  client-fingerprint: chrome
+    public-key: JGhXGwr3nDHTevDIpkTWWUknvyayA-pPmyv8_BLPIk0
+    short-id: 6164056fb5b6be
+  servername: tg.aerthion.ru
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -151,8 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡120.3M R52
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡101.4M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡118.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,8 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡120.3M R52
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡101.4M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡118.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,8 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡120.3M R52
-  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡101.4M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡118.0M
 rule-providers:
   private:
     type: http

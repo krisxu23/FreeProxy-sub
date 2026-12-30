@@ -72,9 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇧 英国 (United Kingdom) 01 ⚡306.0M
-  server: 158.173.134.208
-  port: 1270
+- name: 🇬🇧 英国 (United Kingdom) 01 ⚡293.9M
+  server: 188.221.79.63
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 02 ⚡284.5M R68
+  server: 87.82.61.60
+  port: 11371
   udp: true
   type: vmess
   uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
@@ -83,7 +90,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 02 ⚡268.8M R61
+- name: 🇬🇧 英国 (United Kingdom) 03 ⚡271.2M R61
   server: 45.43.75.165
   port: 443
   udp: true
@@ -96,117 +103,7 @@ proxies:
     short-id: f5bb54654868998e
   servername: www.ubuntu.com
   client-fingerprint: random
-- name: 🇬🇧 英国 (United Kingdom) 03 ⚡164.9M R65
-  server: 38.114.120.130
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 04 ⚡157.0M
-  server: 13.143.171.36
-  port: 8443
-  udp: true
-  type: trojan
-  password: hgjkkjk66-vpnjantit.com
-  sni: be1.vpnjantit.com
-  skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 05 ⚡152.8M
-  server: 158.173.134.209
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 06 ⚡144.9M R51
-  server: 38.114.120.37
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇬🇧 英国 (United Kingdom) 07 ⚡131.2M
-  server: 158.220.84.72
-  port: 443
-  udp: true
-  type: vless
-  uuid: 9bcd93df-1076-4c4e-93da-b9cd6692883a
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JXS-oitxdu898PMH3VT1UZAyxyIBk4esnynFM2o-cyk
-    short-id: afbd2910579c9849
-  servername: www.ubuntu.com
-  client-fingerprint: random
-- name: 🇬🇧 英国 (United Kingdom) 08 ⚡127.6M R68
-  server: 87.82.61.60
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 09 ⚡126.4M R56
-  server: 149.7.16.228
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇬🇧 英国 (United Kingdom) 10 ⚡124.3M R68
-  server: 87.82.61.63
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 11 ⚡123.3M R65
-  server: 38.114.120.130
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇬🇧 英国 (United Kingdom) 12 ⚡120.8M
-  server: 158.173.134.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 13 ⚡119.3M R67
-  server: 172.99.190.19
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 14 ⚡117.5M R68
+- name: 🇬🇧 英国 (United Kingdom) 04 ⚡269.9M R68
   server: 87.82.61.61
   port: 52014
   udp: true
@@ -218,48 +115,16 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇬🇧 英国 (United Kingdom) 15 ⚡116.6M R50
-  server: 38.114.120.41
+  client-fingerprint: firefox
+- name: 🇬🇧 英国 (United Kingdom) 05 ⚡269.6M R68
+  server: 87.82.61.63
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 16 ⚡111.1M
-  server: 188.221.79.63
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 17 ⚡106.9M
-  server: 142.202.51.62
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 18 ⚡104.7M R55
-  server: 142.202.51.27
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 19 ⚡104.6M R56
-  server: 149.7.16.241
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 20 ⚡98.1M R55
-  server: 142.202.51.27
+- name: 🇬🇧 英国 (United Kingdom) 06 ⚡207.4M R65
+  server: 38.114.120.130
   port: 52014
   udp: true
   type: vless
@@ -270,23 +135,44 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇬🇧 英国 (United Kingdom) 21 ⚡92.1M R51
-  server: 38.114.120.37
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 07 ⚡198.6M
+  server: 107.181.134.76
+  port: 1010
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: I9SISkuoQELWX/M3jXmJ25jFZVffvObjzaPRaKzJQY4=:1aWDN9DQoVGNtv4ri53GnCTnt2Oac9O6VIm8gy++JLA=
+- name: 🇬🇧 英国 (United Kingdom) 08 ⚡196.5M R65
+  server: 38.114.120.130
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 22 ⚡92.0M R58
+- name: 🇬🇧 英国 (United Kingdom) 09 ⚡162.6M R55
+  server: 142.202.51.27
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 10 ⚡161.9M R67
+  server: 172.99.190.19
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 11 ⚡155.7M R58
   server: 149.7.16.64
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 23 ⚡89.3M R55
-  server: 142.202.51.27
+- name: 🇬🇧 英国 (United Kingdom) 12 ⚡149.8M
+  server: 158.173.134.208
   port: 1270
   udp: true
   type: vmess
@@ -296,8 +182,21 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 24 ⚡87.6M
-  server: be1.vpnjantit.com
+- name: 🇬🇧 英国 (United Kingdom) 13 ⚡139.9M R40
+  server: 194.164.31.175
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3c82bbe9-ad4c-4c13-a0d7-da693881b02f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Vihf0PrVFBwFQKhh5j25gjHFrU9OPjJAuvVcxPSmZ3E
+    short-id: a8f46df4
+  servername: apple.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 14 ⚡132.7M
+  server: 13.143.171.36
   port: 8443
   udp: true
   type: trojan
@@ -305,8 +204,21 @@ proxies:
   sni: be1.vpnjantit.com
   skip-cert-verify: false
   client-fingerprint: chrome
-- name: 🇬🇧 英国 (United Kingdom) 25 ⚡85.5M R58
-  server: 172.99.190.240
+- name: 🇬🇧 英国 (United Kingdom) 15 ⚡132.4M
+  server: 158.220.84.72
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9bcd93df-1076-4c4e-93da-b9cd6692883a
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JXS-oitxdu898PMH3VT1UZAyxyIBk4esnynFM2o-cyk
+    short-id: afbd2910579c9849
+  servername: www.ubuntu.com
+  client-fingerprint: firefox
+- name: 🇬🇧 英国 (United Kingdom) 16 ⚡123.6M R67
+  server: 172.99.190.19
   port: 52014
   udp: true
   type: vless
@@ -318,7 +230,38 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇬🇧 英国 (United Kingdom) 26 ⚡82.5M R56
+- name: 🇬🇧 英国 (United Kingdom) 17 ⚡123.0M
+  server: 158.173.134.209
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 18 ⚡121.9M R56
+  server: 149.7.16.228
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 19 ⚡119.2M
+  server: 158.173.134.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 20 ⚡117.8M R56
   server: 149.7.16.228
   port: 1270
   udp: true
@@ -329,26 +272,16 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 27 ⚡81.0M R67
-  server: 172.99.190.19
-  port: 1270
+- name: 🇬🇧 英国 (United Kingdom) 21 ⚡116.4M
+  server: be1.vpnjantit.com
+  port: 8443
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
+  type: trojan
+  password: hgjkkjk66-vpnjantit.com
+  sni: be1.vpnjantit.com
   skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 28 ⚡80.0M
-  server: 158.173.134.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 29 ⚡79.5M R56
-  server: 149.7.16.241
+- name: 🇬🇧 英国 (United Kingdom) 22 ⚡116.1M R51
+  server: 38.114.120.37
   port: 52014
   udp: true
   type: vless
@@ -360,39 +293,41 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇬🇧 英国 (United Kingdom) 30 ⚡72.3M R56
-  server: 149.7.16.241
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 31 ⚡71.0M R56
+- name: 🇬🇧 英国 (United Kingdom) 23 ⚡114.5M R56
   server: 149.7.16.228
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 32 ⚡67.7M R58
-  server: 172.99.190.240
-  port: 1270
+- name: 🇬🇧 英国 (United Kingdom) 24 ⚡114.3M R55
+  server: 142.202.51.27
+  port: 52014
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 33 ⚡65.2M R49
-  server: 149.7.16.32
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 25 ⚡113.1M R51
+  server: 38.114.120.37
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 34 ⚡63.8M R56
+- name: 🇬🇧 英国 (United Kingdom) 26 ⚡108.2M
+  server: 158.173.134.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 27 ⚡108.2M R56
   server: leviko-gb3457.shopingggg.ir
   port: 1270
   udp: true
@@ -403,7 +338,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 35 ⚡63.1M R49
+- name: 🇬🇧 英国 (United Kingdom) 28 ⚡107.9M R59
+  server: 172.99.190.240
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇬🇧 英国 (United Kingdom) 29 ⚡106.4M R49
   server: 149.7.16.32
   port: 52014
   udp: true
@@ -416,8 +364,48 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇬🇧 英国 (United Kingdom) 36 ⚡58.5M R67
+- name: 🇬🇧 英国 (United Kingdom) 30 ⚡103.3M R56
+  server: 149.7.16.241
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 31 ⚡101.0M R67
   server: 172.99.190.19
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 32 ⚡98.9M R55
+  server: 142.202.51.27
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 33 ⚡98.6M R49
+  server: 149.7.16.32
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 34 ⚡88.1M R55
+  server: 172.99.190.64
   port: 52014
   udp: true
   type: vless
@@ -428,15 +416,71 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇬🇧 英国 (United Kingdom) 37 ⚡54.5M R58
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 35 ⚡86.7M R59
   server: 172.99.190.240
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 38 ⚡30.5M R66
+- name: 🇬🇧 英国 (United Kingdom) 36 ⚡84.0M R49
+  server: 149.7.16.32
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 37 ⚡70.3M R56
+  server: 149.7.16.241
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 38 ⚡62.9M
+  server: 142.202.51.62
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 39 ⚡62.5M R50
+  server: 38.114.120.41
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 40 ⚡56.9M R56
+  server: 149.7.16.241
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 41 ⚡48.2M R59
+  server: 172.99.190.240
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 42 ⚡30.9M R66
   server: gb011.fjolskylduoryggisverndar.com
   port: 443
   udp: true
@@ -498,44 +542,48 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇧 英国 (United Kingdom) 01 ⚡306.0M
-  - 🇬🇧 英国 (United Kingdom) 02 ⚡268.8M R61
-  - 🇬🇧 英国 (United Kingdom) 03 ⚡164.9M R65
-  - 🇬🇧 英国 (United Kingdom) 04 ⚡157.0M
-  - 🇬🇧 英国 (United Kingdom) 05 ⚡152.8M
-  - 🇬🇧 英国 (United Kingdom) 06 ⚡144.9M R51
-  - 🇬🇧 英国 (United Kingdom) 07 ⚡131.2M
-  - 🇬🇧 英国 (United Kingdom) 08 ⚡127.6M R68
-  - 🇬🇧 英国 (United Kingdom) 09 ⚡126.4M R56
-  - 🇬🇧 英国 (United Kingdom) 10 ⚡124.3M R68
-  - 🇬🇧 英国 (United Kingdom) 11 ⚡123.3M R65
-  - 🇬🇧 英国 (United Kingdom) 12 ⚡120.8M
-  - 🇬🇧 英国 (United Kingdom) 13 ⚡119.3M R67
-  - 🇬🇧 英国 (United Kingdom) 14 ⚡117.5M R68
-  - 🇬🇧 英国 (United Kingdom) 15 ⚡116.6M R50
-  - 🇬🇧 英国 (United Kingdom) 16 ⚡111.1M
-  - 🇬🇧 英国 (United Kingdom) 17 ⚡106.9M
-  - 🇬🇧 英国 (United Kingdom) 18 ⚡104.7M R55
-  - 🇬🇧 英国 (United Kingdom) 19 ⚡104.6M R56
-  - 🇬🇧 英国 (United Kingdom) 20 ⚡98.1M R55
-  - 🇬🇧 英国 (United Kingdom) 21 ⚡92.1M R51
-  - 🇬🇧 英国 (United Kingdom) 22 ⚡92.0M R58
-  - 🇬🇧 英国 (United Kingdom) 23 ⚡89.3M R55
-  - 🇬🇧 英国 (United Kingdom) 24 ⚡87.6M
-  - 🇬🇧 英国 (United Kingdom) 25 ⚡85.5M R58
-  - 🇬🇧 英国 (United Kingdom) 26 ⚡82.5M R56
-  - 🇬🇧 英国 (United Kingdom) 27 ⚡81.0M R67
-  - 🇬🇧 英国 (United Kingdom) 28 ⚡80.0M
-  - 🇬🇧 英国 (United Kingdom) 29 ⚡79.5M R56
-  - 🇬🇧 英国 (United Kingdom) 30 ⚡72.3M R56
-  - 🇬🇧 英国 (United Kingdom) 31 ⚡71.0M R56
-  - 🇬🇧 英国 (United Kingdom) 32 ⚡67.7M R58
-  - 🇬🇧 英国 (United Kingdom) 33 ⚡65.2M R49
-  - 🇬🇧 英国 (United Kingdom) 34 ⚡63.8M R56
-  - 🇬🇧 英国 (United Kingdom) 35 ⚡63.1M R49
-  - 🇬🇧 英国 (United Kingdom) 36 ⚡58.5M R67
-  - 🇬🇧 英国 (United Kingdom) 37 ⚡54.5M R58
-  - 🇬🇧 英国 (United Kingdom) 38 ⚡30.5M R66
+  - 🇬🇧 英国 (United Kingdom) 01 ⚡293.9M
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡284.5M R68
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡271.2M R61
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡269.9M R68
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡269.6M R68
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡207.4M R65
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡198.6M
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡196.5M R65
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡162.6M R55
+  - 🇬🇧 英国 (United Kingdom) 10 ⚡161.9M R67
+  - 🇬🇧 英国 (United Kingdom) 11 ⚡155.7M R58
+  - 🇬🇧 英国 (United Kingdom) 12 ⚡149.8M
+  - 🇬🇧 英国 (United Kingdom) 13 ⚡139.9M R40
+  - 🇬🇧 英国 (United Kingdom) 14 ⚡132.7M
+  - 🇬🇧 英国 (United Kingdom) 15 ⚡132.4M
+  - 🇬🇧 英国 (United Kingdom) 16 ⚡123.6M R67
+  - 🇬🇧 英国 (United Kingdom) 17 ⚡123.0M
+  - 🇬🇧 英国 (United Kingdom) 18 ⚡121.9M R56
+  - 🇬🇧 英国 (United Kingdom) 19 ⚡119.2M
+  - 🇬🇧 英国 (United Kingdom) 20 ⚡117.8M R56
+  - 🇬🇧 英国 (United Kingdom) 21 ⚡116.4M
+  - 🇬🇧 英国 (United Kingdom) 22 ⚡116.1M R51
+  - 🇬🇧 英国 (United Kingdom) 23 ⚡114.5M R56
+  - 🇬🇧 英国 (United Kingdom) 24 ⚡114.3M R55
+  - 🇬🇧 英国 (United Kingdom) 25 ⚡113.1M R51
+  - 🇬🇧 英国 (United Kingdom) 26 ⚡108.2M
+  - 🇬🇧 英国 (United Kingdom) 27 ⚡108.2M R56
+  - 🇬🇧 英国 (United Kingdom) 28 ⚡107.9M R59
+  - 🇬🇧 英国 (United Kingdom) 29 ⚡106.4M R49
+  - 🇬🇧 英国 (United Kingdom) 30 ⚡103.3M R56
+  - 🇬🇧 英国 (United Kingdom) 31 ⚡101.0M R67
+  - 🇬🇧 英国 (United Kingdom) 32 ⚡98.9M R55
+  - 🇬🇧 英国 (United Kingdom) 33 ⚡98.6M R49
+  - 🇬🇧 英国 (United Kingdom) 34 ⚡88.1M R55
+  - 🇬🇧 英国 (United Kingdom) 35 ⚡86.7M R59
+  - 🇬🇧 英国 (United Kingdom) 36 ⚡84.0M R49
+  - 🇬🇧 英国 (United Kingdom) 37 ⚡70.3M R56
+  - 🇬🇧 英国 (United Kingdom) 38 ⚡62.9M
+  - 🇬🇧 英国 (United Kingdom) 39 ⚡62.5M R50
+  - 🇬🇧 英国 (United Kingdom) 40 ⚡56.9M R56
+  - 🇬🇧 英国 (United Kingdom) 41 ⚡48.2M R59
+  - 🇬🇧 英国 (United Kingdom) 42 ⚡30.9M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -635,44 +683,48 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 ⚡306.0M
-  - 🇬🇧 英国 (United Kingdom) 02 ⚡268.8M R61
-  - 🇬🇧 英国 (United Kingdom) 03 ⚡164.9M R65
-  - 🇬🇧 英国 (United Kingdom) 04 ⚡157.0M
-  - 🇬🇧 英国 (United Kingdom) 05 ⚡152.8M
-  - 🇬🇧 英国 (United Kingdom) 06 ⚡144.9M R51
-  - 🇬🇧 英国 (United Kingdom) 07 ⚡131.2M
-  - 🇬🇧 英国 (United Kingdom) 08 ⚡127.6M R68
-  - 🇬🇧 英国 (United Kingdom) 09 ⚡126.4M R56
-  - 🇬🇧 英国 (United Kingdom) 10 ⚡124.3M R68
-  - 🇬🇧 英国 (United Kingdom) 11 ⚡123.3M R65
-  - 🇬🇧 英国 (United Kingdom) 12 ⚡120.8M
-  - 🇬🇧 英国 (United Kingdom) 13 ⚡119.3M R67
-  - 🇬🇧 英国 (United Kingdom) 14 ⚡117.5M R68
-  - 🇬🇧 英国 (United Kingdom) 15 ⚡116.6M R50
-  - 🇬🇧 英国 (United Kingdom) 16 ⚡111.1M
-  - 🇬🇧 英国 (United Kingdom) 17 ⚡106.9M
-  - 🇬🇧 英国 (United Kingdom) 18 ⚡104.7M R55
-  - 🇬🇧 英国 (United Kingdom) 19 ⚡104.6M R56
-  - 🇬🇧 英国 (United Kingdom) 20 ⚡98.1M R55
-  - 🇬🇧 英国 (United Kingdom) 21 ⚡92.1M R51
-  - 🇬🇧 英国 (United Kingdom) 22 ⚡92.0M R58
-  - 🇬🇧 英国 (United Kingdom) 23 ⚡89.3M R55
-  - 🇬🇧 英国 (United Kingdom) 24 ⚡87.6M
-  - 🇬🇧 英国 (United Kingdom) 25 ⚡85.5M R58
-  - 🇬🇧 英国 (United Kingdom) 26 ⚡82.5M R56
-  - 🇬🇧 英国 (United Kingdom) 27 ⚡81.0M R67
-  - 🇬🇧 英国 (United Kingdom) 28 ⚡80.0M
-  - 🇬🇧 英国 (United Kingdom) 29 ⚡79.5M R56
-  - 🇬🇧 英国 (United Kingdom) 30 ⚡72.3M R56
-  - 🇬🇧 英国 (United Kingdom) 31 ⚡71.0M R56
-  - 🇬🇧 英国 (United Kingdom) 32 ⚡67.7M R58
-  - 🇬🇧 英国 (United Kingdom) 33 ⚡65.2M R49
-  - 🇬🇧 英国 (United Kingdom) 34 ⚡63.8M R56
-  - 🇬🇧 英国 (United Kingdom) 35 ⚡63.1M R49
-  - 🇬🇧 英国 (United Kingdom) 36 ⚡58.5M R67
-  - 🇬🇧 英国 (United Kingdom) 37 ⚡54.5M R58
-  - 🇬🇧 英国 (United Kingdom) 38 ⚡30.5M R66
+  - 🇬🇧 英国 (United Kingdom) 01 ⚡293.9M
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡284.5M R68
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡271.2M R61
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡269.9M R68
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡269.6M R68
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡207.4M R65
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡198.6M
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡196.5M R65
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡162.6M R55
+  - 🇬🇧 英国 (United Kingdom) 10 ⚡161.9M R67
+  - 🇬🇧 英国 (United Kingdom) 11 ⚡155.7M R58
+  - 🇬🇧 英国 (United Kingdom) 12 ⚡149.8M
+  - 🇬🇧 英国 (United Kingdom) 13 ⚡139.9M R40
+  - 🇬🇧 英国 (United Kingdom) 14 ⚡132.7M
+  - 🇬🇧 英国 (United Kingdom) 15 ⚡132.4M
+  - 🇬🇧 英国 (United Kingdom) 16 ⚡123.6M R67
+  - 🇬🇧 英国 (United Kingdom) 17 ⚡123.0M
+  - 🇬🇧 英国 (United Kingdom) 18 ⚡121.9M R56
+  - 🇬🇧 英国 (United Kingdom) 19 ⚡119.2M
+  - 🇬🇧 英国 (United Kingdom) 20 ⚡117.8M R56
+  - 🇬🇧 英国 (United Kingdom) 21 ⚡116.4M
+  - 🇬🇧 英国 (United Kingdom) 22 ⚡116.1M R51
+  - 🇬🇧 英国 (United Kingdom) 23 ⚡114.5M R56
+  - 🇬🇧 英国 (United Kingdom) 24 ⚡114.3M R55
+  - 🇬🇧 英国 (United Kingdom) 25 ⚡113.1M R51
+  - 🇬🇧 英国 (United Kingdom) 26 ⚡108.2M
+  - 🇬🇧 英国 (United Kingdom) 27 ⚡108.2M R56
+  - 🇬🇧 英国 (United Kingdom) 28 ⚡107.9M R59
+  - 🇬🇧 英国 (United Kingdom) 29 ⚡106.4M R49
+  - 🇬🇧 英国 (United Kingdom) 30 ⚡103.3M R56
+  - 🇬🇧 英国 (United Kingdom) 31 ⚡101.0M R67
+  - 🇬🇧 英国 (United Kingdom) 32 ⚡98.9M R55
+  - 🇬🇧 英国 (United Kingdom) 33 ⚡98.6M R49
+  - 🇬🇧 英国 (United Kingdom) 34 ⚡88.1M R55
+  - 🇬🇧 英国 (United Kingdom) 35 ⚡86.7M R59
+  - 🇬🇧 英国 (United Kingdom) 36 ⚡84.0M R49
+  - 🇬🇧 英国 (United Kingdom) 37 ⚡70.3M R56
+  - 🇬🇧 英国 (United Kingdom) 38 ⚡62.9M
+  - 🇬🇧 英国 (United Kingdom) 39 ⚡62.5M R50
+  - 🇬🇧 英国 (United Kingdom) 40 ⚡56.9M R56
+  - 🇬🇧 英国 (United Kingdom) 41 ⚡48.2M R59
+  - 🇬🇧 英国 (United Kingdom) 42 ⚡30.9M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -686,44 +738,48 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 ⚡306.0M
-  - 🇬🇧 英国 (United Kingdom) 02 ⚡268.8M R61
-  - 🇬🇧 英国 (United Kingdom) 03 ⚡164.9M R65
-  - 🇬🇧 英国 (United Kingdom) 04 ⚡157.0M
-  - 🇬🇧 英国 (United Kingdom) 05 ⚡152.8M
-  - 🇬🇧 英国 (United Kingdom) 06 ⚡144.9M R51
-  - 🇬🇧 英国 (United Kingdom) 07 ⚡131.2M
-  - 🇬🇧 英国 (United Kingdom) 08 ⚡127.6M R68
-  - 🇬🇧 英国 (United Kingdom) 09 ⚡126.4M R56
-  - 🇬🇧 英国 (United Kingdom) 10 ⚡124.3M R68
-  - 🇬🇧 英国 (United Kingdom) 11 ⚡123.3M R65
-  - 🇬🇧 英国 (United Kingdom) 12 ⚡120.8M
-  - 🇬🇧 英国 (United Kingdom) 13 ⚡119.3M R67
-  - 🇬🇧 英国 (United Kingdom) 14 ⚡117.5M R68
-  - 🇬🇧 英国 (United Kingdom) 15 ⚡116.6M R50
-  - 🇬🇧 英国 (United Kingdom) 16 ⚡111.1M
-  - 🇬🇧 英国 (United Kingdom) 17 ⚡106.9M
-  - 🇬🇧 英国 (United Kingdom) 18 ⚡104.7M R55
-  - 🇬🇧 英国 (United Kingdom) 19 ⚡104.6M R56
-  - 🇬🇧 英国 (United Kingdom) 20 ⚡98.1M R55
-  - 🇬🇧 英国 (United Kingdom) 21 ⚡92.1M R51
-  - 🇬🇧 英国 (United Kingdom) 22 ⚡92.0M R58
-  - 🇬🇧 英国 (United Kingdom) 23 ⚡89.3M R55
-  - 🇬🇧 英国 (United Kingdom) 24 ⚡87.6M
-  - 🇬🇧 英国 (United Kingdom) 25 ⚡85.5M R58
-  - 🇬🇧 英国 (United Kingdom) 26 ⚡82.5M R56
-  - 🇬🇧 英国 (United Kingdom) 27 ⚡81.0M R67
-  - 🇬🇧 英国 (United Kingdom) 28 ⚡80.0M
-  - 🇬🇧 英国 (United Kingdom) 29 ⚡79.5M R56
-  - 🇬🇧 英国 (United Kingdom) 30 ⚡72.3M R56
-  - 🇬🇧 英国 (United Kingdom) 31 ⚡71.0M R56
-  - 🇬🇧 英国 (United Kingdom) 32 ⚡67.7M R58
-  - 🇬🇧 英国 (United Kingdom) 33 ⚡65.2M R49
-  - 🇬🇧 英国 (United Kingdom) 34 ⚡63.8M R56
-  - 🇬🇧 英国 (United Kingdom) 35 ⚡63.1M R49
-  - 🇬🇧 英国 (United Kingdom) 36 ⚡58.5M R67
-  - 🇬🇧 英国 (United Kingdom) 37 ⚡54.5M R58
-  - 🇬🇧 英国 (United Kingdom) 38 ⚡30.5M R66
+  - 🇬🇧 英国 (United Kingdom) 01 ⚡293.9M
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡284.5M R68
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡271.2M R61
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡269.9M R68
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡269.6M R68
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡207.4M R65
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡198.6M
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡196.5M R65
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡162.6M R55
+  - 🇬🇧 英国 (United Kingdom) 10 ⚡161.9M R67
+  - 🇬🇧 英国 (United Kingdom) 11 ⚡155.7M R58
+  - 🇬🇧 英国 (United Kingdom) 12 ⚡149.8M
+  - 🇬🇧 英国 (United Kingdom) 13 ⚡139.9M R40
+  - 🇬🇧 英国 (United Kingdom) 14 ⚡132.7M
+  - 🇬🇧 英国 (United Kingdom) 15 ⚡132.4M
+  - 🇬🇧 英国 (United Kingdom) 16 ⚡123.6M R67
+  - 🇬🇧 英国 (United Kingdom) 17 ⚡123.0M
+  - 🇬🇧 英国 (United Kingdom) 18 ⚡121.9M R56
+  - 🇬🇧 英国 (United Kingdom) 19 ⚡119.2M
+  - 🇬🇧 英国 (United Kingdom) 20 ⚡117.8M R56
+  - 🇬🇧 英国 (United Kingdom) 21 ⚡116.4M
+  - 🇬🇧 英国 (United Kingdom) 22 ⚡116.1M R51
+  - 🇬🇧 英国 (United Kingdom) 23 ⚡114.5M R56
+  - 🇬🇧 英国 (United Kingdom) 24 ⚡114.3M R55
+  - 🇬🇧 英国 (United Kingdom) 25 ⚡113.1M R51
+  - 🇬🇧 英国 (United Kingdom) 26 ⚡108.2M
+  - 🇬🇧 英国 (United Kingdom) 27 ⚡108.2M R56
+  - 🇬🇧 英国 (United Kingdom) 28 ⚡107.9M R59
+  - 🇬🇧 英国 (United Kingdom) 29 ⚡106.4M R49
+  - 🇬🇧 英国 (United Kingdom) 30 ⚡103.3M R56
+  - 🇬🇧 英国 (United Kingdom) 31 ⚡101.0M R67
+  - 🇬🇧 英国 (United Kingdom) 32 ⚡98.9M R55
+  - 🇬🇧 英国 (United Kingdom) 33 ⚡98.6M R49
+  - 🇬🇧 英国 (United Kingdom) 34 ⚡88.1M R55
+  - 🇬🇧 英国 (United Kingdom) 35 ⚡86.7M R59
+  - 🇬🇧 英国 (United Kingdom) 36 ⚡84.0M R49
+  - 🇬🇧 英国 (United Kingdom) 37 ⚡70.3M R56
+  - 🇬🇧 英国 (United Kingdom) 38 ⚡62.9M
+  - 🇬🇧 英国 (United Kingdom) 39 ⚡62.5M R50
+  - 🇬🇧 英国 (United Kingdom) 40 ⚡56.9M R56
+  - 🇬🇧 英国 (United Kingdom) 41 ⚡48.2M R59
+  - 🇬🇧 英国 (United Kingdom) 42 ⚡30.9M R66
 rule-providers:
   private:
     type: http
