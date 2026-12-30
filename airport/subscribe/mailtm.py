@@ -103,6 +103,7 @@ class TemporaryMail(object):
                 return ("sig", getattr(message, "subject", ""), (getattr(message, "text", "") or "")[:200])
 
             messages = self.get_messages(account=account) or []
+            initial_messages = messages
             first_ok = bool(getattr(self, "_last_fetch_ok", True))
             while not first_ok and time.time() < endtime:
                 time.sleep(min(sleep, 1))
@@ -112,7 +113,7 @@ class TemporaryMail(object):
                 first_ok = bool(getattr(self, "_last_fetch_ok", True))
             if not first_ok:
                 return None
-            baseline = {key_of(message) for message in messages if not getattr(message, "failed", False)}
+            baseline = {key_of(message) for message in initial_messages if not getattr(message, "failed", False)}
             new_messages = [
                 message
                 for message in messages

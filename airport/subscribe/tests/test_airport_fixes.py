@@ -781,6 +781,11 @@ class DiscoveryFixesTest(unittest.TestCase):
             self.assertEqual(discovery.follow_redirect("https://example.com", retry=3), "")
         self.assertEqual(m.call_count, 1)
         sleeper.assert_not_called()
+        with mock.patch.object(
+            utils, "safe_urlopen", side_effect=urllib.error.URLError("unsafe legacy renegotiation disabled")
+        ) as m2, mock.patch.object(discovery.time, "sleep"):
+            self.assertEqual(discovery.follow_redirect("https://example.com", retry=2), "")
+        self.assertEqual(m2.call_count, 2)
         resp = mock.MagicMock()
         resp.__enter__.return_value = resp
         resp.geturl.return_value = "https://final.example.com"
@@ -947,12 +952,18 @@ class MailtmFixesTest(unittest.TestCase):
 
         old = mailtm.Message(text="welcome", id="1")
         new = mailtm.Message(text="code 123456", id="2")
+        failed = mailtm.Message(text="", id="0", failed=True)
         acc = mailtm.Account(address="a@b.com")
         with mock.patch.object(mailtm.time, "sleep", return_value=None):
-            got = FakeMail([[], [old], [old, new]], [False, True, True]).monitor_account(acc, timeout=1, sleep=1)
+            got = FakeMail([[], [new], [new]], [False, True, True]).monitor_account(acc, timeout=1, sleep=1)
         self.assertIs(got, new)
         with mock.patch.object(mailtm.time, "sleep", return_value=None):
-            self.assertIsNone(FakeMail([[], [], [old]], [False, False, True]).monitor_account(acc, timeout=1, sleep=1))
+            got_failed = FakeMail([[failed], [new], [new]], [False, True, True]).monitor_account(
+                acc, timeout=1, sleep=1
+            )
+        self.assertIs(got_failed, new)
+        with mock.patch.object(mailtm.time, "sleep", return_value=None):
+            self.assertIsNone(FakeMail([[], [], []], [False, False, False]).monitor_account(acc, timeout=1, sleep=1))
         with mock.patch.object(mailtm.time, "sleep", return_value=None):
             self.assertIs(FakeMail([[], [new]], [True, True]).monitor_account(acc, timeout=1, sleep=1), new)
 

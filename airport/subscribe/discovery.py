@@ -408,7 +408,7 @@ def follow_redirect(url: str, retry: int = 3) -> str:
             return response.geturl()
     except urllib.error.URLError as e:
         message = str(e)
-        if "SSRF blocked" in message or "unsafe" in message.lower():
+        if "SSRF blocked" in message:
             return ""
         time.sleep(random.randint(1, 3))
         return follow_redirect(url=url, retry=retry - 1)
