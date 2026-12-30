@@ -72,59 +72,49 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡151.3M
-  server: 104.18.155.229
-  port: 443
-  udp: true
-  type: vless
-  uuid: 42026ed0-7d74-4585-8e46-0fe6aa4d665a
-  tls: true
-  servername: www.genflix.co.id.r3xxe.eu.cc
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /au-do
-    headers:
-      Host: www.genflix.co.id.r3xxe.eu.cc
-- name: 🇦🇺 澳大利亚 (Australia) 02 ⚡116.9M
-  server: 158.173.18.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇺 澳大利亚 (Australia) 03 ⚡73.3M
-  server: 185.18.250.252
-  port: 443
-  udp: true
-  type: trojan
-  password: 74480619-b6a8-4ab8-94e1-1132fc18b2fa
-  sni: unnes.ac.id.r3xxe.eu.cc
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /au-mt
-- name: 🇦🇺 澳大利亚 (Australia) 04 ⚡65.4M
+- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡127.3M
   server: 158.173.18.209
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇺 澳大利亚 (Australia) 05 ⚡34.3M
-  server: 104.16.72.70
-  port: 443
+- name: 🇦🇺 澳大利亚 (Australia) 02 ⚡59.0M
+  server: 158.173.18.208
+  port: 1270
   udp: true
-  type: trojan
-  password: 74480619-b6a8-4ab8-94e1-1132fc18b2fa
-  sni: unnes.ac.id.r3xxe.eu.cc
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /au-mt
+- name: 🇦🇺 澳大利亚 (Australia) 03 ⚡58.6M
+  server: 158.173.18.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇦🇺 澳大利亚 (Australia) 04 ⚡57.8M
+  server: 158.173.18.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇺 澳大利亚 (Australia) 05 ⚡22.8M
+  server: o.0.8.h.x.t.w.8.d.au01-ae5.entry.v51124-4.qpon
+  port: 20062
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -179,11 +169,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡151.3M
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡116.9M
-  - 🇦🇺 澳大利亚 (Australia) 03 ⚡73.3M
-  - 🇦🇺 澳大利亚 (Australia) 04 ⚡65.4M
-  - 🇦🇺 澳大利亚 (Australia) 05 ⚡34.3M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡127.3M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡59.0M
+  - 🇦🇺 澳大利亚 (Australia) 03 ⚡58.6M
+  - 🇦🇺 澳大利亚 (Australia) 04 ⚡57.8M
+  - 🇦🇺 澳大利亚 (Australia) 05 ⚡22.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,11 +273,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡151.3M
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡116.9M
-  - 🇦🇺 澳大利亚 (Australia) 03 ⚡73.3M
-  - 🇦🇺 澳大利亚 (Australia) 04 ⚡65.4M
-  - 🇦🇺 澳大利亚 (Australia) 05 ⚡34.3M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡127.3M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡59.0M
+  - 🇦🇺 澳大利亚 (Australia) 03 ⚡58.6M
+  - 🇦🇺 澳大利亚 (Australia) 04 ⚡57.8M
+  - 🇦🇺 澳大利亚 (Australia) 05 ⚡22.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -301,11 +291,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡151.3M
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡116.9M
-  - 🇦🇺 澳大利亚 (Australia) 03 ⚡73.3M
-  - 🇦🇺 澳大利亚 (Australia) 04 ⚡65.4M
-  - 🇦🇺 澳大利亚 (Australia) 05 ⚡34.3M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡127.3M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡59.0M
+  - 🇦🇺 澳大利亚 (Australia) 03 ⚡58.6M
+  - 🇦🇺 澳大利亚 (Australia) 04 ⚡57.8M
+  - 🇦🇺 澳大利亚 (Australia) 05 ⚡22.8M
 rule-providers:
   private:
     type: http

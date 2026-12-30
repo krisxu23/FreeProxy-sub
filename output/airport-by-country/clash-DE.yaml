@@ -72,7 +72,22 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡152.2M
+- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡167.7M
+  server: 104.26.0.1
+  port: 443
+  udp: true
+  type: vless
+  uuid: e56059f1-5a1a-4d0a-a2d0-58ecb4eb2f3f
+  tls: true
+  servername: ezaccess-project-f62c30.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: ezaccess-project-f62c30.pages.dev
+- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡120.7M
   server: 104.18.41.145
   port: 443
   udp: true
@@ -87,21 +102,46 @@ proxies:
     path: /vl/SaXqikbSPA3ImtmZKAFin
     headers:
       Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
-- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡22.7M R63
-  server: 104.27.25.196
+- name: 🇩🇪 德国 (Germany) 03 (机场) ⚡118.2M
+  server: k9-85j.pages.dev
   port: 443
   udp: true
   type: vless
-  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
   tls: true
-  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+  servername: K9-85J.paGEs.Dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /1WWzkWgNslKTcceU
+    headers:
+      Host: k9-85j.pages.dev
+- name: 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
+  server: 104.20.6.134
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  tls: true
+  servername: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /c216a10ece89acba
+    path: /vl/D1utewa490l8iCymueVABy77F5t
     headers:
-      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+- name: 🇩🇪 德国 (Germany) 05 (机场) ⚡45.3M
+  server: 104.26.4.57
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -135,6 +175,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -146,6 +188,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -156,8 +199,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡152.2M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡22.7M R63
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡167.7M
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡120.7M
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡118.2M
+  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
+  - 🇩🇪 德国 (Germany) 05 (机场) ⚡45.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -182,6 +228,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -211,6 +258,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -234,6 +282,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -253,12 +302,39 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡152.2M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡22.7M R63
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡167.7M
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡120.7M
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡118.2M
+  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
+  - 🇩🇪 德国 (Germany) 05 (机场) ⚡45.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -272,8 +348,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡152.2M
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡22.7M R63
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡167.7M
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡120.7M
+  - 🇩🇪 德国 (Germany) 03 (机场) ⚡118.2M
+  - 🇩🇪 德国 (Germany) 04 (家宽·机场) ⚡117.4M
+  - 🇩🇪 德国 (Germany) 05 (机场) ⚡45.3M
 rule-providers:
   private:
     type: http

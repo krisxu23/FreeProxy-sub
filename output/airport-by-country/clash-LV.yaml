@@ -72,17 +72,31 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡135.6M
-  server: 103.73.67.112
-  port: 8401
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡164.7M
+  server: 195.123.208.230
+  port: 443
   udp: true
   type: vless
-  uuid: f092e035-8cce-474d-a7f2-bd776485aabb
+  uuid: 703403ba-a2e8-48b4-9bb2-1afaa39694a6
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: m-Z-PrMJkeKU6G03om7CpzokQBc7EYH-XiePbaXA9Qo
-  servername: aws.amazon.com
+    public-key: AeXSoF7BJ5RmBfZ7VMvR1RbjFMDTR4cflSTTEiis5WM
+    short-id: 0487227ce0c90d69
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡137.5M
+  server: 46.28.64.160
+  port: 443
+  udp: true
+  type: vless
+  uuid: 351955cd-fcd8-437a-85fa-1e8f223aa662
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: UdORWupnFMb9iXNe961xx4QrCuVwuEg9XCkLOE5eRSg
+    short-id: 532e18d89700dc9b
+  servername: www.ubuntu.com
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -117,8 +131,10 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 香港
-  - 香港-自动选择
+  - 家宽节点
+  - 家宽节点-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -128,7 +144,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 香港
+  - 家宽节点
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -138,7 +155,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡135.6M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡164.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡137.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -163,7 +181,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 香港
+  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -192,7 +211,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 香港
+  - 家宽节点
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -215,7 +235,8 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 香港
+  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,11 +255,12 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 香港
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
-  - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡135.6M
+  - 家宽节点-自动选择
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡164.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡137.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,9 +272,36 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 香港-自动选择
+  name: 家宽节点-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (机场) ⚡135.6M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡164.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡137.5M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  proxies:
+  - 其他节点-自动选择
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡164.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡137.5M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 其他节点-自动选择
+  proxies:
+  - 🇱🇻 拉脱维亚 (Latvia) 01 (家宽·GPT·机场) ⚡164.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 (家宽·GPT·机场) ⚡137.5M
 rule-providers:
   private:
     type: http

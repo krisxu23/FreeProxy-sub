@@ -72,8 +72,23 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 ⚡549.0M R69
-  server: 38.111.114.86
+- name: 🇨🇦 加拿大 (Canada) 01 ⚡535.0M
+  server: 3.97.54.16
+  port: 443
+  udp: true
+  type: vless
+  uuid: f08dd7d5-13d4-4bfa-9796-248feb4d1796
+  tls: true
+  servername: aws21-d83b.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2
+    headers:
+      Host: 3.97.54.16
+- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡530.2M R63
+  server: 178.93.212.98
   port: 1270
   udp: true
   type: vmess
@@ -83,14 +98,69 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 02 ⚡518.1M R69
+- name: 🇨🇦 加拿大 (Canada) 03 ⚡509.5M R69
+  server: 178.93.212.213
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 04 ⚡504.3M R69
+  server: 178.93.212.216
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 05 ⚡486.7M R69
+  server: 178.93.212.214
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇨🇦 加拿大 (Canada) 06 ⚡486.5M R69
+  server: 178.93.212.215
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 07 ⚡448.5M R60
+  server: 178.93.212.223
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇨🇦 加拿大 (Canada) 08 ⚡347.1M R69
   server: 38.111.114.86
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡432.5M
+- name: 🇨🇦 加拿大 (Canada) 09 (机场) ⚡334.2M
   server: 185.206.170.102
   port: 443
   udp: true
@@ -103,36 +173,7 @@ proxies:
     short-id: bf073f62c1c2f9d3
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇨🇦 加拿大 (Canada) 04 ⚡417.8M R69
-  server: 178.93.212.216
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 05 (机场) ⚡412.9M R60
-  server: 178.93.212.224
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 06 (机场) ⚡404.4M R63
-  server: 178.93.212.98
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 07 ⚡368.6M R63
+- name: 🇨🇦 加拿大 (Canada) 10 ⚡312.9M R63
   server: 178.93.212.96
   port: 11371
   udp: true
@@ -143,14 +184,18 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 08 ⚡366.4M R63
-  server: 178.93.212.99
-  port: 19999
+- name: 🇨🇦 加拿大 (Canada) 11 ⚡308.1M R69
+  server: 38.111.114.86
+  port: 1270
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇨🇦 加拿大 (Canada) 09 (机场) ⚡326.6M
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 12 (机场) ⚡292.8M
   server: 79.141.167.137
   port: 443
   udp: true
@@ -163,21 +208,48 @@ proxies:
     short-id: 52b943d92ae0740f
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇨🇦 加拿大 (Canada) 10 ⚡273.1M R63
-  server: 178.93.212.97
-  port: 52014
+- name: 🇨🇦 加拿大 (Canada) 13 ⚡271.9M R60
+  server: 178.93.212.222
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 14 ⚡270.6M
+  server: aws21-d83b.ir-learn.com
+  port: 443
   udp: true
   type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  uuid: f08dd7d5-13d4-4bfa-9796-248feb4d1796
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇨🇦 加拿大 (Canada) 11 ⚡164.1M R69
-  server: 178.93.212.215
+  servername: aws21-d83b.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2
+    headers:
+      Host: aws21-d83b.ir-learn.com
+- name: 🇨🇦 加拿大 (Canada) 15 ⚡264.8M R63
+  server: 178.93.212.99
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 16 ⚡232.9M R60
+  server: 178.93.212.225
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇦 加拿大 (Canada) 17 (机场) ⚡167.3M R60
+  server: 178.93.212.224
   port: 1270
   udp: true
   type: vmess
@@ -187,6 +259,21 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 18 ⚡48.6M R64
+  server: 45.133.16.41
+  port: 443
+  udp: true
+  type: vless
+  uuid: 87c467e9-f0af-4b03-8fbd-65fd375d3a26
+  tls: true
+  servername: pmpmppm.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: pmpmppm.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -241,17 +328,24 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 ⚡549.0M R69
-  - 🇨🇦 加拿大 (Canada) 02 ⚡518.1M R69
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡432.5M
-  - 🇨🇦 加拿大 (Canada) 04 ⚡417.8M R69
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡412.9M R60
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡404.4M R63
-  - 🇨🇦 加拿大 (Canada) 07 ⚡368.6M R63
-  - 🇨🇦 加拿大 (Canada) 08 ⚡366.4M R63
-  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡326.6M
-  - 🇨🇦 加拿大 (Canada) 10 ⚡273.1M R63
-  - 🇨🇦 加拿大 (Canada) 11 ⚡164.1M R69
+  - 🇨🇦 加拿大 (Canada) 01 ⚡535.0M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡530.2M R63
+  - 🇨🇦 加拿大 (Canada) 03 ⚡509.5M R69
+  - 🇨🇦 加拿大 (Canada) 04 ⚡504.3M R69
+  - 🇨🇦 加拿大 (Canada) 05 ⚡486.7M R69
+  - 🇨🇦 加拿大 (Canada) 06 ⚡486.5M R69
+  - 🇨🇦 加拿大 (Canada) 07 ⚡448.5M R60
+  - 🇨🇦 加拿大 (Canada) 08 ⚡347.1M R69
+  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡334.2M
+  - 🇨🇦 加拿大 (Canada) 10 ⚡312.9M R63
+  - 🇨🇦 加拿大 (Canada) 11 ⚡308.1M R69
+  - 🇨🇦 加拿大 (Canada) 12 (机场) ⚡292.8M
+  - 🇨🇦 加拿大 (Canada) 13 ⚡271.9M R60
+  - 🇨🇦 加拿大 (Canada) 14 ⚡270.6M
+  - 🇨🇦 加拿大 (Canada) 15 ⚡264.8M R63
+  - 🇨🇦 加拿大 (Canada) 16 ⚡232.9M R60
+  - 🇨🇦 加拿大 (Canada) 17 (机场) ⚡167.3M R60
+  - 🇨🇦 加拿大 (Canada) 18 ⚡48.6M R64
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -351,17 +445,24 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 ⚡549.0M R69
-  - 🇨🇦 加拿大 (Canada) 02 ⚡518.1M R69
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡432.5M
-  - 🇨🇦 加拿大 (Canada) 04 ⚡417.8M R69
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡412.9M R60
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡404.4M R63
-  - 🇨🇦 加拿大 (Canada) 07 ⚡368.6M R63
-  - 🇨🇦 加拿大 (Canada) 08 ⚡366.4M R63
-  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡326.6M
-  - 🇨🇦 加拿大 (Canada) 10 ⚡273.1M R63
-  - 🇨🇦 加拿大 (Canada) 11 ⚡164.1M R69
+  - 🇨🇦 加拿大 (Canada) 01 ⚡535.0M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡530.2M R63
+  - 🇨🇦 加拿大 (Canada) 03 ⚡509.5M R69
+  - 🇨🇦 加拿大 (Canada) 04 ⚡504.3M R69
+  - 🇨🇦 加拿大 (Canada) 05 ⚡486.7M R69
+  - 🇨🇦 加拿大 (Canada) 06 ⚡486.5M R69
+  - 🇨🇦 加拿大 (Canada) 07 ⚡448.5M R60
+  - 🇨🇦 加拿大 (Canada) 08 ⚡347.1M R69
+  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡334.2M
+  - 🇨🇦 加拿大 (Canada) 10 ⚡312.9M R63
+  - 🇨🇦 加拿大 (Canada) 11 ⚡308.1M R69
+  - 🇨🇦 加拿大 (Canada) 12 (机场) ⚡292.8M
+  - 🇨🇦 加拿大 (Canada) 13 ⚡271.9M R60
+  - 🇨🇦 加拿大 (Canada) 14 ⚡270.6M
+  - 🇨🇦 加拿大 (Canada) 15 ⚡264.8M R63
+  - 🇨🇦 加拿大 (Canada) 16 ⚡232.9M R60
+  - 🇨🇦 加拿大 (Canada) 17 (机场) ⚡167.3M R60
+  - 🇨🇦 加拿大 (Canada) 18 ⚡48.6M R64
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -375,17 +476,24 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 ⚡549.0M R69
-  - 🇨🇦 加拿大 (Canada) 02 ⚡518.1M R69
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡432.5M
-  - 🇨🇦 加拿大 (Canada) 04 ⚡417.8M R69
-  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡412.9M R60
-  - 🇨🇦 加拿大 (Canada) 06 (机场) ⚡404.4M R63
-  - 🇨🇦 加拿大 (Canada) 07 ⚡368.6M R63
-  - 🇨🇦 加拿大 (Canada) 08 ⚡366.4M R63
-  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡326.6M
-  - 🇨🇦 加拿大 (Canada) 10 ⚡273.1M R63
-  - 🇨🇦 加拿大 (Canada) 11 ⚡164.1M R69
+  - 🇨🇦 加拿大 (Canada) 01 ⚡535.0M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡530.2M R63
+  - 🇨🇦 加拿大 (Canada) 03 ⚡509.5M R69
+  - 🇨🇦 加拿大 (Canada) 04 ⚡504.3M R69
+  - 🇨🇦 加拿大 (Canada) 05 ⚡486.7M R69
+  - 🇨🇦 加拿大 (Canada) 06 ⚡486.5M R69
+  - 🇨🇦 加拿大 (Canada) 07 ⚡448.5M R60
+  - 🇨🇦 加拿大 (Canada) 08 ⚡347.1M R69
+  - 🇨🇦 加拿大 (Canada) 09 (机场) ⚡334.2M
+  - 🇨🇦 加拿大 (Canada) 10 ⚡312.9M R63
+  - 🇨🇦 加拿大 (Canada) 11 ⚡308.1M R69
+  - 🇨🇦 加拿大 (Canada) 12 (机场) ⚡292.8M
+  - 🇨🇦 加拿大 (Canada) 13 ⚡271.9M R60
+  - 🇨🇦 加拿大 (Canada) 14 ⚡270.6M
+  - 🇨🇦 加拿大 (Canada) 15 ⚡264.8M R63
+  - 🇨🇦 加拿大 (Canada) 16 ⚡232.9M R60
+  - 🇨🇦 加拿大 (Canada) 17 (机场) ⚡167.3M R60
+  - 🇨🇦 加拿大 (Canada) 18 ⚡48.6M R64
 rule-providers:
   private:
     type: http

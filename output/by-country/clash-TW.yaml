@@ -72,30 +72,27 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡77.1M
-  server: 104.26.4.57
-  port: 443
-  udp: true
-  type: trojan
-  password: bpb-trojan
-  sni: kargar001.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /tr
-- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡74.5M
-  server: 46.250.231.137
+- name: 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡162.8M R49
+  server: 35.236.181.93
   port: 443
   udp: true
   type: vless
-  uuid: 34e9c1d1-46ff-4561-bb56-4eafa8d3f195
+  uuid: e3c64d9b-ae65-4c95-b262-0821b77d0b69
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: nR5wnQRneBv-NV-NlHhbpbHFdn6JMMQvRXHJLoHk0DE
-    short-id: d073dd2e8fded097
-  servername: www.ubuntu.com
+    public-key: uIIATCsIbBkFm2RPUL6ZS4dGnebgpuZT__F-ZFY2j3U
+    short-id: af7c64
+  servername: www.apple.com
   client-fingerprint: chrome
+- name: 🇹🇼 中国台湾 (Taiwan) 02 ⚡105.3M
+  server: 9g96ulhy68tttw4t94.luoyun2.com
+  port: 11881
+  udp: true
+  type: anytls
+  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
+  sni: 9g96ulhy68tttw4t94.luoyun2.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -129,8 +126,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 新加坡
-  - 新加坡-自动选择
+  - 台湾
+  - 台湾-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -140,7 +137,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 新加坡
+  - 台湾
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -150,8 +147,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡77.1M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡74.5M
+  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡162.8M R49
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡105.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -176,7 +173,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 新加坡
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -205,7 +202,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 新加坡
+  - 台湾
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -228,7 +225,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 新加坡
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,12 +244,12 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 新加坡
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
+  name: 台湾
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
-  - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡77.1M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡74.5M
+  - 台湾-自动选择
+  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡162.8M R49
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡105.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -264,10 +261,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 新加坡-自动选择
+  name: 台湾-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡77.1M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡74.5M
+  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡162.8M R49
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡105.3M
 rule-providers:
   private:
     type: http
