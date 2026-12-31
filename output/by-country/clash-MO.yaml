@@ -72,14 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇰 MK 01 (家宽·原生·GPT+Gemini) ⚡13.6M R59
-  server: 06h5j3dbmoe80gsq68nepackfuas58luss33v0dr0puj5o67qbvlgbdf10.by-us-fmt-5-edge-3.bringyour.com
-  port: 7149
-  udp: false
-  type: http
-  tls: true
-  sni: 06h5j3dbmoe80gsq68nepackfuas58luss33v0dr0puj5o67qbvlgbdf10.by-us-fmt-5-edge-3.bringyour.com
-  skip-cert-verify: false
+- name: 🇲🇴 MO 01 ⚡196.2M
+  server: synctech.129890981988.top
+  port: 50025
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -113,8 +112,6 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -126,7 +123,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -137,7 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇰 MK 01 (家宽·原生·GPT+Gemini) ⚡13.6M R59
+  - 🇲🇴 MO 01 ⚡196.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -162,7 +158,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -192,7 +187,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -216,7 +210,6 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -236,35 +229,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇲🇰 MK 01 (家宽·原生·GPT+Gemini) ⚡13.6M R59
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇲🇰 MK 01 (家宽·原生·GPT+Gemini) ⚡13.6M R59
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇰 MK 01 (家宽·原生·GPT+Gemini) ⚡13.6M R59
+  - 🇲🇴 MO 01 ⚡196.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -278,7 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇰 MK 01 (家宽·原生·GPT+Gemini) ⚡13.6M R59
+  - 🇲🇴 MO 01 ⚡196.2M
 rule-providers:
   private:
     type: http

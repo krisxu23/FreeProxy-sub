@@ -72,14 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT) ⚡56.5M
-  server: www.revolverocelot.top
-  port: 45971
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: dfc2ee82-65ce-4af4-b73e-856a4a395893
-- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+- name: 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
   server: 13.159.19.63
   port: 49307
   udp: true
@@ -89,6 +82,14 @@ proxies:
   skip-cert-verify: false
   obfs: salamander
   obfs-password: 9mckbgfr60oe8ff5
+- name: 🇯🇵 日本 (Japan) 02 (家宽·GPT+Gemini) ⚡136.9M
+  server: 45.159.48.199
+  port: 443
+  udp: true
+  type: trojan
+  password: 1vW6ZKy9PzO_6WMFohwSqlsGaNoZIIjBg3klH5OYYcqrjo1g
+  sni: 45-159-48-199.sslip.io
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -146,8 +147,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT) ⚡56.5M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT+Gemini) ⚡136.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,8 +251,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT) ⚡56.5M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT+Gemini) ⚡136.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -265,8 +266,8 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT) ⚡56.5M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT+Gemini) ⚡136.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -276,8 +277,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT) ⚡56.5M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT+Gemini) ⚡136.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -291,8 +292,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT) ⚡56.5M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·GPT+Gemini) ⚡136.9M
 rule-providers:
   private:
     type: http

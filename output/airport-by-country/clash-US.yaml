@@ -72,17 +72,28 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡182.5M R63
-  server: 149.33.28.231
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡275.6M R45
+  server: 76.9.109.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡72.8M
+  server: 193.42.38.158
   port: 443
   udp: true
   type: vless
-  uuid: c2b8afb8-4421-4dd6-acc4-4000d6a9378d
+  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: eySQ9gQm-PivYVMlgvYkU46HSN4wBIGlbaEjh9RI9TU
-    short-id: 6a6680c01e3f601a
+    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
+    short-id: 2bbf564be527e2ca
   servername: www.ubuntu.com
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
@@ -118,8 +129,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 美国
+  - 美国-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -129,7 +140,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 美国
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -139,7 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡182.5M R63
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡275.6M R45
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡72.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -164,7 +176,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 美国
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -173,7 +185,7 @@ proxy-groups:
   name: AI
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg
   proxies: *id003
-  default-selected: 默认代理
+  default-selected: 美国
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -193,7 +205,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 美国
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -216,7 +228,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 美国
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -235,11 +247,12 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 美国
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡182.5M R63
+  - 美国-自动选择
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡275.6M R45
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡72.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,9 +264,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 其他节点-自动选择
+  name: 美国-自动选择
   proxies:
-  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡182.5M R63
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡275.6M R45
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡72.8M
 rule-providers:
   private:
     type: http
