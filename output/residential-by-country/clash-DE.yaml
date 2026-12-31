@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡31.2M
+- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡39.5M
   server: 142.11.231.182
   port: 10444
   udp: true
@@ -85,6 +85,21 @@ proxies:
     short-id: d8e18ea7
   servername: www.microsoft.com
   client-fingerprint: firefox
+- name: 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡151.6M
+  server: 94.247.142.1
+  port: 443
+  udp: true
+  type: vless
+  uuid: 528dbfe8-d8bc-4fc6-b043-7f8997cffbfe
+  tls: true
+  servername: fhDnGPNMch.0a6eW6e40i.WoRKErS.DeV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: fhDnGPNMch.0a6eW6e40i.WoRKErS.DeV
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,7 +157,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡31.2M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡39.5M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡151.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +261,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡31.2M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡39.5M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡151.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +276,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡31.2M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡39.5M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡151.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +287,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡31.2M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡39.5M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡151.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +302,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡31.2M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡39.5M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡151.6M
 rule-providers:
   private:
     type: http
