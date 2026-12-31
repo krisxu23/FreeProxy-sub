@@ -454,8 +454,9 @@ PROTOCOL_LABELS = {
     "ss": "Shadowsocks", "hysteria2": "Hysteria2", "tuic": "TUIC",
     "anytls": "AnyTLS", "http": "HTTPS", "socks5": "SOCKS5",
 }
-# 方案 A 预算保护: 未进优先层的开放 http(tls)/socks5 候选上限 (0=不限)
-MAX_SOCKS_HTTPS_CANDIDATES = int(os.environ.get("FREESUB_MAX_SOCKS_HTTPS_CANDIDATES", "5000"))
+# 方案 A 预算保护: HTTPS 与 SOCKS5 独立配额 (防止海量开放 SOCKS5 稀释稀缺 HTTPS / 认证 SOCKS5; 0=不限)
+MAX_HTTPS_CANDIDATES = int(os.environ.get("FREESUB_MAX_HTTPS_CANDIDATES", "5000"))
+MAX_SOCKS5_CANDIDATES = int(os.environ.get("FREESUB_MAX_SOCKS5_CANDIDATES", "60000"))
 
 COUNTRY_NAMES = {
     "HK": "中国香港 (Hong Kong)", "TW": "中国台湾 (Taiwan)", "JP": "日本 (Japan)",
@@ -2490,6 +2491,18 @@ def extract_nodes_from_text(text: str) -> set:
     return results
 
 
+def _extract_collector_nodes(text: str) -> set:
+    """读取内置 collector 产出的逐行 URI 池: 额外保留已通过 NodeParser 校验的无认证 https://host:port 节点。"""
+    results = extract_nodes_from_text(text)
+    if not text:
+        return results
+    for ln in text.lstrip("\ufeff").splitlines():
+        s = ln.strip()
+        if len(s) > 12 and s[:8].lower() == "https://" and parse_https(s) is not None:
+            results.add(s)
+    return results
+
+
 def resolve_date_url(url: str, ref_date: datetime = None) -> list[str]:
     """支持日期模板占位符 ({YYYY}/{MM}/{DD}/{YYYYMMDD}/{YYYY-MM-DD})，并生成昨日回退候选"""
     if not any(tok in url for tok in ("{YYYY}", "{YY}", "{MM}", "{DD}", "{YYYYMMDD}", "{YYYY-MM-DD}")):
@@ -2609,7 +2622,7 @@ def fetch_raw_nodes() -> list:
                 if len(raw_bytes) > MAX_COLLECTOR_POOL_BYTES:
                     raise ValueError(f"collector/{fname} 解压输出超过上限 {MAX_COLLECTOR_POOL_BYTES} bytes")
                 raw_text = raw_bytes.decode("utf-8", errors="ignore")
-                got = extract_nodes_from_text(raw_text)
+                got = _extract_collector_nodes(raw_text)
                 if got:
                     if fname == "tg-fresh.txt.gz":
                         TG_FRESH_RAW_URIS.update(got)
@@ -2698,7 +2711,7 @@ def fetch_raw_nodes() -> list:
                     last_status = r.status_code
                     if r.status_code == 200:
                         body_text = _response_body_text(r, cand_url)
-                        got = extract_nodes_from_text(body_text)
+                        got = _extract_collector_nodes(body_text) if _is_collector_state_url(cand_url) else extract_nodes_from_text(body_text)
                         sub_urls = _extract_sub_url_list(body_text, strict=True) if (is_airport and not got) else []
                         return url, cand_url, got, None, last_status, round((time.time() - t0) * 1000), is_airport, idx, sub_urls
                     last_err = f"HTTP {r.status_code}"
@@ -8249,7 +8262,16 @@ def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set
     tg_expand = os.environ.get("FREESUB_TG_EXPAND", "1" if FREESUB_TG_EXPAND else "0") != "0"
     TG_FRESH_KEYS = _build_tg_fresh_keys() if tg_expand and TG_FRESH_RAW_URIS else set()
 
-    tier_res_prev, tier_live, tier_airport, tier_vpngate, tier_hot, tier_tg_fresh, tier_rest = [], [], [], [], [], [], []
+    def _is_auth_proxy(it) -> bool:
+        ob = it[1] if len(it) > 1 and isinstance(it[1], dict) else {}
+        return bool(ob.get("username") and ob.get("password"))
+
+    def _is_tls_proxy(it) -> bool:
+        ob = it[1] if len(it) > 1 and isinstance(it[1], dict) else {}
+        return bool((ob.get("tls") or {}).get("enabled"))
+
+    tier_res_prev, tier_live, tier_airport, tier_vpngate, tier_hot, tier_tg_fresh = [], [], [], [], [], []
+    tier_https, tier_socks5, tier_rest = [], [], []
     for it in candidates:
         k = key_by_raw.get(it[0])
         if k in res_state_keys:
@@ -8261,8 +8283,10 @@ def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set
             tier_airport.append(it)
         elif it[4] == "openvpn":
             tier_vpngate.append(it)
-        elif it[4] in ("http", "socks5"):
-            tier_rest.append(it)
+        elif it[4] == "http":
+            tier_https.append(it)
+        elif it[4] == "socks5":
+            tier_socks5.append(it)
         elif len(seen_map.get(k, ())) >= 2:
             tier_hot.append(it)
         elif tg_expand and (it[0] in TG_FRESH_RAW_URIS or (k and k in TG_FRESH_KEYS)):
@@ -8274,21 +8298,54 @@ def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set
     if len(tier_rest) > 1:
         shift = (datetime.now(timezone.utc).hour * 5000) % len(tier_rest)
         tier_rest = tier_rest[shift:] + tier_rest[:shift]
-    if MAX_SOCKS_HTTPS_CANDIDATES > 0:
-        kept_rest, sh_kept, sh_dropped = [], 0, 0
-        for it in tier_rest:
-            if it[4] in ("http", "socks5"):
-                if sh_kept >= MAX_SOCKS_HTTPS_CANDIDATES:
-                    sh_dropped += 1
-                    continue
-                sh_kept += 1
-            kept_rest.append(it)
-        if sh_dropped:
-            print(f"[*] 开放 HTTPS/SOCKS5 预算保护: tier_rest 保留 {sh_kept} 条，丢弃超出上限 {sh_dropped} 条")
-        tier_rest = kept_rest
+
+    # HTTPS 独立配额: 优先认证与多源，全量保留稀缺节点
+    https_raw_cnt = len(tier_https)
+    if tier_https:
+        tier_https.sort(key=lambda it: (
+            0 if _is_auth_proxy(it) else 1,
+            -len(seen_map.get(key_by_raw.get(it[0]), ())),
+        ))
+        if MAX_HTTPS_CANDIDATES > 0 and len(tier_https) > MAX_HTTPS_CANDIDATES:
+            tier_https = tier_https[:MAX_HTTPS_CANDIDATES]
+
+    # SOCKS5 独立配额: 认证 → TLS → 多源热度 优先保留，剩余开放节点按小时轮转切片
+    s5_raw_cnt = len(tier_socks5)
+    s5_auth_kept = s5_tls_kept = s5_multi_kept = 0
+    if tier_socks5:
+        s5_hi, s5_open = [], []
+        for it in tier_socks5:
+            k = key_by_raw.get(it[0])
+            if _is_auth_proxy(it) or _is_tls_proxy(it) or len(seen_map.get(k, ())) >= 2:
+                s5_hi.append(it)
+            else:
+                s5_open.append(it)
+        s5_hi.sort(key=lambda it: (
+            0 if _is_auth_proxy(it) else 1,
+            0 if _is_tls_proxy(it) else 1,
+            -len(seen_map.get(key_by_raw.get(it[0]), ())),
+        ))
+        if len(s5_open) > 1:
+            s5_shift = (datetime.now(timezone.utc).hour * 10000) % len(s5_open)
+            s5_open = s5_open[s5_shift:] + s5_open[:s5_shift]
+        tier_socks5 = s5_hi + s5_open
+        if MAX_SOCKS5_CANDIDATES > 0 and len(tier_socks5) > MAX_SOCKS5_CANDIDATES:
+            tier_socks5 = tier_socks5[:MAX_SOCKS5_CANDIDATES]
+        s5_auth_kept = sum(1 for it in tier_socks5 if _is_auth_proxy(it))
+        s5_tls_kept = sum(1 for it in tier_socks5 if _is_tls_proxy(it))
+        s5_multi_kept = sum(1 for it in tier_socks5 if len(seen_map.get(key_by_raw.get(it[0]), ())) >= 2)
+
+    if https_raw_cnt or s5_raw_cnt:
+        dropped_sh = (https_raw_cnt - len(tier_https)) + (s5_raw_cnt - len(tier_socks5))
+        print(
+            f"[*] HTTPS/SOCKS5 预算保护: HTTPS 保留 {len(tier_https)}/{https_raw_cnt}, "
+            f"SOCKS5 保留 {len(tier_socks5)}/{s5_raw_cnt} "
+            f"(认证 {s5_auth_kept}, TLS {s5_tls_kept}, 多源 {s5_multi_kept}), 丢弃超出上限 {dropped_sh} 条"
+        )
+
     priority_raws = {it[0] for it in (tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh)}
-    ordered = tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh + tier_rest
-    print(f"[*] 探测队列编排: 历史家宽 {len(tier_res_prev)} → 上轮活池 {len(tier_live)} → 机场专线 {len(tier_airport)} → VPN Gate {len(tier_vpngate)} → 多源热门 {len(tier_hot)} → TG新鲜 {len(tier_tg_fresh)} → 轮转增量 {len(tier_rest)}")
+    ordered = tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh + tier_https + tier_rest + tier_socks5
+    print(f"[*] 探测队列编排: 历史家宽 {len(tier_res_prev)} → 上轮活池 {len(tier_live)} → 机场专线 {len(tier_airport)} → VPN Gate {len(tier_vpngate)} → 多源热门 {len(tier_hot)} → TG新鲜 {len(tier_tg_fresh)} → HTTPS {len(tier_https)} → 轮转增量 {len(tier_rest)} → SOCKS5 {len(tier_socks5)}")
     return ordered, priority_raws
 
 

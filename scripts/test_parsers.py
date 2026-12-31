@@ -2506,6 +2506,19 @@ def _phase23():
         ])
         _ext23 = mv.extract_nodes_from_text(_txt23)
         assert _ext23 == {"https://u1:p1@1.2.3.4:8443#okhttps", "socks5://5.6.7.8:1080#oksocks"}, _ext23
+        # collector 逐行池: 保留无认证 https://host:port 节点, 仍拒绝带路径网页/订阅 URL
+        _col23 = "\n".join([
+            "https://172.64.68.89:443?insecure=1#US_speednode",
+            "https://example.com:443/sub.yaml",
+            "https://u1:p1@1.2.3.4:8443#okhttps",
+            "socks5://5.6.7.8:1080#oksocks",
+        ])
+        _cext23 = mv._extract_collector_nodes(_col23)
+        assert _cext23 == {
+            "https://172.64.68.89:443?insecure=1#US_speednode",
+            "https://u1:p1@1.2.3.4:8443#okhttps",
+            "socks5://5.6.7.8:1080#oksocks",
+        }, _cext23
 
         # 3) _clash_yaml_to_uris: http+tls 保留, 明文 http 跳过, socks5 保留, 半残/null 丢弃
         _yaml23 = (
@@ -2592,18 +2605,32 @@ def _phase23():
                 assert _m23b["counts"]["socks_https"] == 0 and "socks-https-clash.yaml" not in _m23b["files"]
                 assert mv.verify_output_artifacts(_out23) == []
 
-        # 6) _queue_summary_tiers: http/socks5 进 tier_rest 并受 MAX_SOCKS_HTTPS_CANDIDATES 限制
+        # 6) _queue_summary_tiers: HTTPS 与 SOCKS5 独立配额; SOCKS5 按认证/TLS/多源优先保留
+        _h_noauth_u = "https://172.64.68.89:443?insecure=1#h"
+        _s_auth_u = "socks5://u:p@9.8.7.6:1080#sa"
+        _s_multi_u = "socks5://8.8.4.4:1080#sm"
         _q_items = [
             (f"socks5://1.1.1.{i}:1080", {"type": "socks5"}, f"1.1.1.{i}", 1080, "socks5")
             for i in range(1, 6)
-        ] + [(_v_uri, _node_v["outbound"], "9.9.9.9", 443, "vless")]
+        ] + [
+            (_s_auth_u, {"type": "socks5", "username": "u", "password": "p"}, "9.8.7.6", 1080, "socks5"),
+            (_s_multi_u, {"type": "socks5"}, "8.8.4.4", 1080, "socks5"),
+            (_h_noauth_u, {"type": "http", "tls": {"enabled": True}}, "172.64.68.89", 443, "http"),
+            (_v_uri, _node_v["outbound"], "9.9.9.9", 443, "vless"),
+        ]
         _kmap = {it[0]: (it[2], it[3], it[4], str(idx)) for idx, it in enumerate(_q_items)}
-        _seen = {v: [k, k] for k, v in _kmap.items()}
-        with _patch23.object(mv, "MAX_SOCKS_HTTPS_CANDIDATES", 2):
+        _seen = {v: [k] for k, v in _kmap.items()}
+        _seen[_kmap[_s_multi_u]] = [_s_multi_u, _s_multi_u, _s_multi_u]
+        _seen[_kmap[_v_uri]] = [_v_uri, _v_uri]
+        with _ctx23.ExitStack() as _st23q:
+            _st23q.enter_context(_patch23.object(mv, "MAX_HTTPS_CANDIDATES", 10))
+            _st23q.enter_context(_patch23.object(mv, "MAX_SOCKS5_CANDIDATES", 2))
             _ord23, _prio23 = mv._queue_summary_tiers(_q_items, _kmap, set(), set(), _seen)
         assert _v_uri in _prio23
-        assert sum(1 for it in _ord23 if it[4] == "socks5") == 2
-        assert not any(it[4] == "socks5" for it in _ord23 if it[0] in _prio23)
+        assert _h_noauth_u in [it[0] for it in _ord23]
+        _s5_kept23 = [it[0] for it in _ord23 if it[4] == "socks5"]
+        assert _s5_kept23 == [_s_auth_u, _s_multi_u], _s5_kept23
+        assert not any(it[4] in ("http", "socks5") for it in _ord23 if it[0] in _prio23)
 
         print("  ✅ 阶段23 全部断言通过 (HTTPS/SOCKS5 解析/导出/专栏顺序/预算保护)")
     except Exception as e:
