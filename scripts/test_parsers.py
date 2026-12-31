@@ -2458,6 +2458,158 @@ def _phase22():
         FAIL.append(f"[PHASE22] {type(e).__name__}: {e}")
 
 
+def _phase23():
+    print()
+    print("=" * 70)
+    print("阶段23: HTTPS / SOCKS5 节点解析、独立导出、README 专栏与预算上限")
+    print("=" * 70)
+    try:
+        import contextlib as _ctx23
+        import json as _json23
+        import os as _os23
+        import tempfile as _tmp23
+        from unittest.mock import patch as _patch23
+
+        # 1) parse_https & parse_socks5 正向与拒绝用例
+        _h_auth = mv.parse_node_uri("https://user1:pass%401@1.2.3.4:8443?sni=proxy.example.com&insecure=1#hs")
+        assert _h_auth and _h_auth[3] == "http" and _h_auth[0]["username"] == "user1" and _h_auth[0]["password"] == "pass@1"
+        assert _h_auth[0]["tls"]["enabled"] is True and _h_auth[0]["tls"]["server_name"] == "proxy.example.com" and _h_auth[0]["tls"]["insecure"] is True
+        _h_noauth = mv.parse_node_uri("https://[2001:db8::1]:443#h6")
+        assert _h_noauth and _h_noauth[1] == "2001:db8::1" and _h_noauth[2] == 443 and "username" not in _h_noauth[0]
+        _s_auth = mv.parse_node_uri("socks5://u1:p1@5.6.7.8:1080#s5")
+        assert _s_auth and _s_auth[3] == "socks5" and _s_auth[0]["username"] == "u1" and _s_auth[0]["password"] == "p1"
+        _s_tls = mv.parse_node_uri("socks5h://5.6.7.8:1081?tls=1&sni=s5.example.com#s5t")
+        assert _s_tls and _s_tls[0]["tls"]["enabled"] is True and _s_tls[0]["tls"]["server_name"] == "s5.example.com"
+
+        for _bad23 in (
+            "https://example.com:443/sub.yaml",
+            "https://user:pass@example.com:443/sub.yaml",
+            "https://example.com/no-port",
+            "https://null:pass@1.2.3.4:443",
+            "https://user:NULL@1.2.3.4:443",
+            "https://onlyuser@1.2.3.4:443",
+            "https://1.2.3.4:70000",
+            "socks5://null:pass@1.2.3.4:1080",
+            "socks5://user:null@1.2.3.4:1080",
+            "socks5://onlyuser@1.2.3.4:1080",
+            "socks5://1.2.3.4:1080/badpath",
+            "socks5://1.2.3.4:0",
+        ):
+            assert mv.parse_node_uri(_bad23) is None, f"should reject: {_bad23}"
+
+        # 2) extract_nodes_from_text: 不误抓普通网页/订阅 URL, 抓取带凭据无路径 https 与 socks5
+        _txt23 = "\n".join([
+            "Visit https://example.com/sub.txt or https://example.com:8443/api",
+            "https://u:p@example.com:443/sub.yaml",
+            "https://u1:p1@1.2.3.4:8443#okhttps",
+            "socks5://5.6.7.8:1080#oksocks",
+        ])
+        _ext23 = mv.extract_nodes_from_text(_txt23)
+        assert _ext23 == {"https://u1:p1@1.2.3.4:8443#okhttps", "socks5://5.6.7.8:1080#oksocks"}, _ext23
+
+        # 3) _clash_yaml_to_uris: http+tls 保留, 明文 http 跳过, socks5 保留, 半残/null 丢弃
+        _yaml23 = (
+            "proxies:\n"
+            "  - {name: plain, type: http, server: 1.1.1.1, port: 8080}\n"
+            "  - {name: htls, type: http, server: 1.1.1.2, port: 443, tls: true, sni: a.com, username: u, password: p}\n"
+            "  - {name: hhalf, type: http, server: 1.1.1.3, port: 443, tls: true, username: u}\n"
+            "  - {name: hnull, type: http, server: 1.1.1.4, port: 443, tls: true, username: 'null', password: p}\n"
+            "  - {name: s5ok, type: socks5, server: 2.2.2.1, port: 1080, username: su, password: sp}\n"
+            "  - {name: s5open, type: socks5, server: 2.2.2.2, port: 1080}\n"
+            "  - {name: s5bad, type: socks5, server: 2.2.2.3, port: 1080, username: su, password: 'null'}\n"
+        )
+        _y23 = mv._clash_yaml_to_uris(_yaml23)
+        assert len(_y23) == 3, _y23
+        assert any(u.startswith("https://u:p@1.1.1.2:443") for u in _y23)
+        assert any(u.startswith("socks5://su:sp@2.2.2.1:1080") for u in _y23)
+        assert any(u.startswith("socks5://2.2.2.2:1080") for u in _y23)
+
+        # 4) Clash/URI 导出往返 + cred_fingerprint 区分 username
+        _ch = mv.outbound_to_clash(_h_auth[0], "HTTPS-1")
+        assert _ch["type"] == "http" and _ch["tls"] is True and _ch["udp"] is False and _ch["username"] == "user1"
+        _cs = mv.outbound_to_clash(_s_auth[0], "S5-1")
+        assert _cs["type"] == "socks5" and _cs["udp"] is True and _cs["username"] == "u1"
+        assert mv.outbound_to_clash({"type": "http", "server": "1.1.1.1", "server_port": 80}, "bad") is None
+        assert mv.outbound_to_v2ray_link({"type": "http", "server": "1.1.1.1", "server_port": 80}, "bad") == ""
+        _lh = mv.outbound_to_v2ray_link(_h_auth[0], "HTTPS-1")
+        _ls = mv.outbound_to_v2ray_link(_s_auth[0], "S5-1")
+        assert mv.parse_node_uri(_lh)[0]["password"] == "pass@1"
+        assert mv.parse_node_uri(_ls)[0]["username"] == "u1"
+        _h_auth2 = dict(_h_auth[0], username="user2")
+        assert mv.cred_fingerprint(_h_auth[0], "http") != mv.cred_fingerprint(_h_auth2, "http")
+
+        # 5) export_all + manifest.json + verify_output_artifacts + README 专栏顺序 (家宽 与 机场 之间)
+        with _tmp23.TemporaryDirectory() as _td23:
+            _out23 = _os23.path.join(_td23, "output")
+            _os23.makedirs(_out23, exist_ok=True)
+            _node_h = {
+                "raw": _lh, "outbound": _h_auth[0], "server": "1.2.3.4", "port": 8443,
+                "proto": "http", "country": "US", "net_type": "datacenter", "confidence": 80,
+                "fraud_score": 5, "latency_ms": 90, "speed_mbps": 40.0,
+            }
+            _node_s = {
+                "raw": _ls, "outbound": _s_auth[0], "server": "5.6.7.8", "port": 1080,
+                "proto": "socks5", "country": "JP", "net_type": "datacenter", "confidence": 80,
+                "fraud_score": 5, "latency_ms": 110, "speed_mbps": 35.0,
+            }
+            _v_uri = "vless://b831381d-6324-4d53-ad4f-8cda48b30811@9.9.9.9:443?encryption=none#v"
+            _node_v = {
+                "raw": _v_uri, "outbound": mv.parse_node_uri(_v_uri)[0], "server": "9.9.9.9", "port": 443,
+                "proto": "vless", "country": "DE", "net_type": "datacenter", "confidence": 80,
+                "fraud_score": 5, "latency_ms": 80, "speed_mbps": 50.0,
+            }
+            with _ctx23.ExitStack() as _st23:
+                _st23.enter_context(_patch23.object(mv, "BASEDIR", _td23))
+                _st23.enter_context(_patch23.object(mv, "OUTPUT_DIR", _out23))
+                _st23.enter_context(_patch23.object(mv, "COUNTRY_DIR", _os23.path.join(_out23, "by-country")))
+                _st23.enter_context(_patch23.object(mv, "RESIDENTIAL_COUNTRY_DIR", _os23.path.join(_out23, "residential-by-country")))
+                _st23.enter_context(_patch23.object(mv, "AIRPORT_COUNTRY_DIR", _os23.path.join(_out23, "airport-by-country")))
+                _st23.enter_context(_patch23.object(mv, "VPNGATE_STATE_PATH", _os23.path.join(_out23, "vpngate_state.json")))
+                _tot23, _res23, _air23 = mv.export_all([_node_v, _node_h, _node_s], [], [_node_v, _node_h, _node_s])
+                assert _tot23 == 3
+                for _fn23 in ("socks-https.txt", "socks-https-clash.yaml", "socks-https-concord.yaml"):
+                    assert _os23.path.isfile(_os23.path.join(_out23, _fn23)), _fn23
+                with open(_os23.path.join(_out23, "manifest.json"), encoding="utf-8") as _mf23:
+                    _m23 = _json23.load(_mf23)
+                assert _m23["counts"]["socks_https"] == 2 and _m23["files"]["socks-https.txt"] == 2
+                assert _m23["protocols"]["http"] == 1 and _m23["protocols"]["socks5"] == 1
+                assert sum(_m23["protocols"].values()) == _m23["counts"]["total"]
+                assert mv.verify_output_artifacts(_out23) == []
+                mv.update_readme(_tot23, _res23, _air23)
+                with open(_os23.path.join(_td23, "README.md"), encoding="utf-8") as _rf23:
+                    _rm23 = _rf23.read()
+                _i_res = _rm23.index("## 🏠 住宅 IP 家宽订阅")
+                _i_sh = _rm23.index("## 🔌 HTTPS / SOCKS5 代理订阅")
+                _i_air = _rm23.index("## 🛫 机场独立线路订阅")
+                assert _i_res < _i_sh < _i_air, (_i_res, _i_sh, _i_air)
+                assert "`HTTPS`" in _rm23 and "`SOCKS5`" in _rm23 and "当前存活导出 **`2`** 个" in _rm23
+                # 0 个 https/socks5 节点时清理旧 socks-https-*.yaml
+                mv.export_all([_node_v], [], [_node_v])
+                assert not _os23.path.exists(_os23.path.join(_out23, "socks-https-clash.yaml"))
+                assert not _os23.path.exists(_os23.path.join(_out23, "socks-https-concord.yaml"))
+                with open(_os23.path.join(_out23, "manifest.json"), encoding="utf-8") as _mf23b:
+                    _m23b = _json23.load(_mf23b)
+                assert _m23b["counts"]["socks_https"] == 0 and "socks-https-clash.yaml" not in _m23b["files"]
+                assert mv.verify_output_artifacts(_out23) == []
+
+        # 6) _queue_summary_tiers: http/socks5 进 tier_rest 并受 MAX_SOCKS_HTTPS_CANDIDATES 限制
+        _q_items = [
+            (f"socks5://1.1.1.{i}:1080", {"type": "socks5"}, f"1.1.1.{i}", 1080, "socks5")
+            for i in range(1, 6)
+        ] + [(_v_uri, _node_v["outbound"], "9.9.9.9", 443, "vless")]
+        _kmap = {it[0]: (it[2], it[3], it[4], str(idx)) for idx, it in enumerate(_q_items)}
+        _seen = {v: [k, k] for k, v in _kmap.items()}
+        with _patch23.object(mv, "MAX_SOCKS_HTTPS_CANDIDATES", 2):
+            _ord23, _prio23 = mv._queue_summary_tiers(_q_items, _kmap, set(), set(), _seen)
+        assert _v_uri in _prio23
+        assert sum(1 for it in _ord23 if it[4] == "socks5") == 2
+        assert not any(it[4] == "socks5" for it in _ord23 if it[0] in _prio23)
+
+        print("  ✅ 阶段23 全部断言通过 (HTTPS/SOCKS5 解析/导出/专栏顺序/预算保护)")
+    except Exception as e:
+        FAIL.append(f"[PHASE23] {type(e).__name__}: {e}")
+
+
 def run_test():
     print("=" * 70)
     print(f"阶段1: 协议解析器单元测试 ({len(SAMPLES)} 个样本)")
@@ -4734,6 +4886,7 @@ def run_test():
     _phase20()
     _phase21()
     _phase22()
+    _phase23()
 
     print()
     print("=" * 70)

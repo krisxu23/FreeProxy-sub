@@ -39,11 +39,12 @@ public static class NodeParser
     private static readonly string[] Protocols =
     {
         "vmess://", "vless://", "trojan://", "ss://", "ssr://",
-        "hy2://", "hysteria2://", "hysteria://", "tuic://", "anytls://"
+        "hy2://", "hysteria2://", "hysteria://", "tuic://", "anytls://",
+        "socks5://", "socks5h://"
     };
 
     private static readonly Regex InlineUriRegex = new(
-        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls)://[^\s""'<>\\`]+",
+        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls|socks5h?)://[^\s""'<>\\`]+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex MarkdownSuffixRegex = new(
@@ -366,6 +367,39 @@ public static class NodeParser
                     });
                     list.Add($"anytls://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                 }
+                else if (type == "http" && tls)
+                {
+                    var user = YamlScalar(proxy, "username");
+                    var pw = YamlScalar(proxy, "password");
+                    if ((user is not null && IsMissingOrFakeCred(user)) || (pw is not null && IsMissingOrFakeCred(pw))) continue;
+                    var hasUser = !string.IsNullOrEmpty(user);
+                    var hasPw = !string.IsNullOrEmpty(pw);
+                    if (hasUser != hasPw) continue;
+                    var auth = hasUser ? $"{Uri.EscapeDataString(user!)}:{Uri.EscapeDataString(pw!)}@" : "";
+                    var q = BuildQuery(new()
+                    {
+                        ["sni"] = sni,
+                        ["insecure"] = skipCert ? "1" : null
+                    });
+                    list.Add($"https://{auth}{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
+                }
+                else if (type == "socks5")
+                {
+                    var user = YamlScalar(proxy, "username");
+                    var pw = YamlScalar(proxy, "password");
+                    if ((user is not null && IsMissingOrFakeCred(user)) || (pw is not null && IsMissingOrFakeCred(pw))) continue;
+                    var hasUser = !string.IsNullOrEmpty(user);
+                    var hasPw = !string.IsNullOrEmpty(pw);
+                    if (hasUser != hasPw) continue;
+                    var auth = hasUser ? $"{Uri.EscapeDataString(user!)}:{Uri.EscapeDataString(pw!)}@" : "";
+                    var q = BuildQuery(new()
+                    {
+                        ["tls"] = tls ? "1" : null,
+                        ["sni"] = tls ? sni : null,
+                        ["insecure"] = (tls && skipCert) ? "1" : null
+                    });
+                    list.Add($"socks5://{auth}{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
+                }
             }
         }
         catch { }
@@ -511,6 +545,37 @@ public static class NodeParser
                         if (IsMissingOrFakeCred(pw)) continue;
                         var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
                         list.Add($"anytls://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
+                    }
+                    else if (type == "http" && hasTls)
+                    {
+                        var user = JsonStr(ob, "username");
+                        var pw = JsonStr(ob, "password");
+                        if ((user is not null && IsMissingOrFakeCred(user)) || (pw is not null && IsMissingOrFakeCred(pw))) continue;
+                        var hasUser = !string.IsNullOrEmpty(user);
+                        var hasPw = !string.IsNullOrEmpty(pw);
+                        if (hasUser != hasPw) continue;
+                        var auth = hasUser ? $"{Uri.EscapeDataString(user!)}:{Uri.EscapeDataString(pw!)}@" : "";
+                        var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
+                        list.Add($"https://{auth}{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
+                    }
+                    else if (type == "socks")
+                    {
+                        var ver = JsonStr(ob, "version") ?? JsonInt(ob, "version")?.ToString();
+                        if (!string.IsNullOrEmpty(ver) && ver != "5") continue;
+                        var user = JsonStr(ob, "username");
+                        var pw = JsonStr(ob, "password");
+                        if ((user is not null && IsMissingOrFakeCred(user)) || (pw is not null && IsMissingOrFakeCred(pw))) continue;
+                        var hasUser = !string.IsNullOrEmpty(user);
+                        var hasPw = !string.IsNullOrEmpty(pw);
+                        if (hasUser != hasPw) continue;
+                        var auth = hasUser ? $"{Uri.EscapeDataString(user!)}:{Uri.EscapeDataString(pw!)}@" : "";
+                        var q = BuildQuery(new()
+                        {
+                            ["tls"] = hasTls ? "1" : null,
+                            ["sni"] = hasTls ? sni : null,
+                            ["insecure"] = (hasTls && insecure) ? "1" : null
+                        });
+                        list.Add($"socks5://{auth}{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                     }
                 }
                 catch { }
@@ -684,6 +749,16 @@ public static class NodeParser
             var atIdx = authPart.LastIndexOf('@');
             return atIdx > 0 && HasValidHostPort(authPart.AsSpan(atIdx + 1));
         }
+        if (proto is "socks5" or "socks5h" or "https")
+        {
+            var qIdx = withoutFrag.IndexOf('?');
+            var authPart = qIdx >= 0 ? withoutFrag[..qIdx] : withoutFrag;
+            var atIdx = authPart.LastIndexOf('@');
+            var hp = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
+            if (hp.EndsWith('/')) hp = hp[..^1];
+            if (hp.Contains('/')) return false;
+            return HasValidHostPort(hp);
+        }
         return false;
     }
 
@@ -777,6 +852,23 @@ public static class NodeParser
             }
             return true;
         }
+        if (proto is "socks5" or "socks5h" or "https")
+        {
+            var qIdx = rest.IndexOf('?');
+            var authPart = qIdx >= 0 ? rest[..qIdx] : rest;
+            var atIdx = authPart.LastIndexOf('@');
+            if (atIdx >= 0)
+            {
+                var cred = SafeUnescape(authPart[..atIdx]);
+                var colon = cred.IndexOf(':');
+                if (colon <= 0) return false;
+                if (IsMissingOrFakeCred(cred[..colon]) || IsMissingOrFakeCred(cred[(colon + 1)..])) return false;
+            }
+            var hp = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
+            if (hp.EndsWith('/')) hp = hp[..^1];
+            if (hp.Contains('/')) return false;
+            return HasValidHostPort(hp);
+        }
         return false;
     }
 
@@ -791,6 +883,7 @@ public static class NodeParser
             if (schemeIdx <= 0) return null;
             var proto = withoutFrag[..schemeIdx].ToLowerInvariant();
             if (proto == "hysteria2") proto = "hy2";
+            if (proto == "socks5h") proto = "socks5";
 
             if (proto == "vmess")
             {
@@ -824,7 +917,7 @@ public static class NodeParser
                 return $"{proto}|{add}:{port}|{ShortHash($"{id}|{net}|{tls}|{sni}|{host}|{path}|{scy}|{aid}")}";
             }
 
-            if (proto is "vless" or "trojan" or "hy2" or "hysteria" or "tuic" or "anytls")
+            if (proto is "vless" or "trojan" or "hy2" or "hysteria" or "tuic" or "anytls" or "socks5" or "https")
             {
                 var rest = withoutFrag[(schemeIdx + 3)..];
                 var qIdx = rest.IndexOf('?');

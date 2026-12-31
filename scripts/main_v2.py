@@ -452,8 +452,10 @@ RESIDENTIAL_NAME_PATTERNS = [
 PROTOCOL_LABELS = {
     "vless": "VLESS", "vmess": "VMESS", "trojan": "Trojan",
     "ss": "Shadowsocks", "hysteria2": "Hysteria2", "tuic": "TUIC",
-    "anytls": "AnyTLS",
+    "anytls": "AnyTLS", "http": "HTTPS", "socks5": "SOCKS5",
 }
+# 方案 A 预算保护: 未进优先层的开放 http(tls)/socks5 候选上限 (0=不限)
+MAX_SOCKS_HTTPS_CANDIDATES = int(os.environ.get("FREESUB_MAX_SOCKS_HTTPS_CANDIDATES", "5000"))
 
 COUNTRY_NAMES = {
     "HK": "中国香港 (Hong Kong)", "TW": "中国台湾 (Taiwan)", "JP": "日本 (Japan)",
@@ -2058,6 +2060,90 @@ def parse_ssh(uri: str):
     return outbound
 
 
+def _parse_optional_userpass(userinfo):
+    """解析可选的 user:password；若提供则两侧均不得为空或字面量 'null'。返回 (user, pw, ok)。"""
+    if userinfo is None or userinfo == "":
+        return None, None, True
+    if ":" not in userinfo:
+        return None, None, False
+    raw_u, _, raw_p = userinfo.partition(":")
+    u_unq = urllib.parse.unquote(raw_u)
+    p_unq = urllib.parse.unquote(raw_p)
+    if _is_fake_cred(u_unq) or _is_fake_cred(p_unq):
+        return None, None, False
+    return u_unq, p_unq, True
+
+
+def parse_https(uri: str):
+    """https://[user:pass@]host:port[?sni=..&insecure=1][#name] (拒绝带路径的普通网页/订阅 URL)"""
+    m = re.match(r"^https://(?:([^@/?#]+)@)?(\[[^\]]+\]|[^:/?#]+):(\d+)(?:/)?(?:\?([^#]*))?(?:#.*)?$", uri, re.I)
+    if not m:
+        return None
+    userinfo, host, port, query = m.groups()
+    port_i = int(port)
+    if not (1 <= port_i <= 65535):
+        return None
+    user_v, pw_v, ok = _parse_optional_userpass(userinfo)
+    if not ok:
+        return None
+    host = _norm_host(host)
+    if not host:
+        return None
+    params = _query_dict(query or "")
+    insecure = str(params.get("insecure", params.get("allowInsecure", "0"))).strip().lower() in ("1", "true")
+    outbound = {
+        "type": "http",
+        "tag": "node",
+        "server": host,
+        "server_port": port_i,
+        "tls": {
+            "enabled": True,
+            "server_name": params.get("sni") or params.get("peer") or host,
+            "insecure": insecure,
+        },
+    }
+    if user_v is not None and pw_v is not None:
+        outbound["username"] = user_v
+        outbound["password"] = pw_v
+    return outbound
+
+
+def parse_socks5(uri: str):
+    """socks5[h]://[user:pass@]host:port[?tls=1&sni=..&insecure=1][#name]"""
+    m = re.match(r"^socks5h?://(?:([^@/?#]+)@)?(\[[^\]]+\]|[^:/?#]+):(\d+)(?:/)?(?:\?([^#]*))?(?:#.*)?$", uri, re.I)
+    if not m:
+        return None
+    userinfo, host, port, query = m.groups()
+    port_i = int(port)
+    if not (1 <= port_i <= 65535):
+        return None
+    user_v, pw_v, ok = _parse_optional_userpass(userinfo)
+    if not ok:
+        return None
+    host = _norm_host(host)
+    if not host:
+        return None
+    params = _query_dict(query or "")
+    outbound = {
+        "type": "socks5",
+        "tag": "node",
+        "server": host,
+        "server_port": port_i,
+    }
+    if user_v is not None and pw_v is not None:
+        outbound["username"] = user_v
+        outbound["password"] = pw_v
+    tls_flag = str(params.get("tls", "")).strip().lower() in ("1", "true") or str(params.get("security", "")).strip().lower() == "tls"
+    if tls_flag:
+        insecure = str(params.get("insecure", params.get("allowInsecure", "0"))).strip().lower() in ("1", "true")
+        outbound["tls"] = {
+            "enabled": True,
+            "server_name": params.get("sni") or params.get("peer") or host,
+            "insecure": insecure,
+        }
+    return outbound
+
+
 PARSERS = {
     "vless://": parse_vless,
     "vmess://": parse_vmess,
@@ -2067,6 +2153,9 @@ PARSERS = {
     "hysteria2://": parse_hysteria2,
     "tuic://": parse_tuic,
     "anytls://": parse_anytls,
+    "https://": parse_https,
+    "socks5://": parse_socks5,
+    "socks5h://": parse_socks5,
     "ssh://": parse_ssh,
     "vpngate://": vgs.parse_vpngate_uri,
 }
@@ -2314,11 +2403,53 @@ def _clash_yaml_to_uris(text: str) -> set:
             if p.get("client-fingerprint"):
                 q["fp"] = str(p["client-fingerprint"])
             results.add(f"anytls://{urllib.parse.quote(str(p['password']), safe='')}@{host}:{port}?{urllib.parse.urlencode(q)}#{frag}")
+        elif t == "http" and _as_bool(p.get("tls")):
+            u_raw = p.get("username")
+            pw_raw = p.get("password")
+            if (u_raw is not None and _is_fake_cred(u_raw)) or (pw_raw is not None and _is_fake_cred(pw_raw)):
+                continue
+            has_u = u_raw is not None and str(u_raw).strip() != ""
+            has_pw = pw_raw is not None and str(pw_raw).strip() != ""
+            if has_u != has_pw:
+                continue
+            auth = f"{urllib.parse.quote(str(u_raw), safe='')}:{urllib.parse.quote(str(pw_raw), safe='')}@" if has_u else ""
+            q = {}
+            if sni:
+                q["sni"] = sni
+            if insecure:
+                q["insecure"] = "1"
+            q_str = f"?{urllib.parse.urlencode(q)}" if q else ""
+            results.add(f"https://{auth}{host}:{port}{q_str}#{frag}")
+        elif t == "socks5":
+            u_raw = p.get("username")
+            pw_raw = p.get("password")
+            if (u_raw is not None and _is_fake_cred(u_raw)) or (pw_raw is not None and _is_fake_cred(pw_raw)):
+                continue
+            has_u = u_raw is not None and str(u_raw).strip() != ""
+            has_pw = pw_raw is not None and str(pw_raw).strip() != ""
+            if has_u != has_pw:
+                continue
+            auth = f"{urllib.parse.quote(str(u_raw), safe='')}:{urllib.parse.quote(str(pw_raw), safe='')}@" if has_u else ""
+            q = {}
+            if _as_bool(p.get("tls")):
+                q["tls"] = "1"
+                if sni:
+                    q["sni"] = sni
+                if insecure:
+                    q["insecure"] = "1"
+            q_str = f"?{urllib.parse.urlencode(q)}" if q else ""
+            results.add(f"socks5://{auth}{host}:{port}{q_str}#{frag}")
         else:
             skipped_types[t or "unknown"] = skipped_types.get(t or "unknown", 0) + 1
     if skipped_types:
         print(f"[*] Clash YAML 跳过不支持的协议: {skipped_types}")
     return results
+
+
+_HTTPS_PROXY_URI_RE = re.compile(
+    r'(?<![A-Za-z0-9+.-])(https://[^/\s:@"\'<>\\]+:[^/\s@"\'<>\\]+@(?:\[[^\]]+\]|[^:/?#\s"\'<>\\]+):\d{1,5}(?:/)?(?:\?[^\s"\'<>\\#]*)?(?:#[^\s"\'<>\\]*)?)(?=$|[\s"\'<>\\,;\])\}])',
+    re.I,
+)
 
 
 def extract_nodes_from_text(text: str) -> set:
@@ -2328,19 +2459,25 @@ def extract_nodes_from_text(text: str) -> set:
     text = text.lstrip("\ufeff")
     probe = text.strip()
     # 最多三层 base64 解包 (订阅常见整体 base64); Clash YAML 直接跳过解包
+    # 注: 不在启发式里检查 "https://"，防止普通网页/订阅 URL 阻止 base64 解包
     for _ in range(3):
         if "proxies:" in probe or any(p in probe for p in ("vmess://", "vless://", "ss://", "trojan://",
-                                                             "hy2://", "hysteria2://", "tuic://", "anytls://")):
+                                                             "hy2://", "hysteria2://", "tuic://", "anytls://",
+                                                             "socks5://", "socks5h://")):
             break
         decoded = b64_decode(probe)
         if not decoded or decoded == probe:
             break
         probe = decoded
-    # 直接文本也可能混杂 base64 行
+    # 直接文本也可能混杂 base64 行 (https 代理仅匹配带 user:pass@ 且无路径的显式 URI)
     lines_blob = probe
-    pattern = (r'((?:vmess|vless|trojan|ss|hy2|hysteria2|tuic|anytls|ssh)://'
+    pattern = (r'((?:vmess|vless|trojan|ss|hy2|hysteria2|tuic|anytls|socks5h?|ssh)://'
                r'[^\s"\'<>\\]+)')
     for m in re.findall(pattern, lines_blob):
+        clean = m.strip().rstrip(".,;'\" )]}>")
+        if len(clean) > 12:
+            results.add(clean)
+    for m in _HTTPS_PROXY_URI_RE.findall(lines_blob):
         clean = m.strip().rstrip(".,;'\" )]}>")
         if len(clean) > 12:
             results.add(clean)
@@ -4977,6 +5114,29 @@ def _outbound_to_clash_impl(node: dict, name: str) -> dict:
             proxy["alpn"] = _safe_str_list(tls.get("alpn"))
         if (tls.get("utls") or {}).get("fingerprint"):
             proxy["client-fingerprint"] = tls["utls"]["fingerprint"]
+    elif t == "http":
+        tls = node.get("tls") or {}
+        if not tls.get("enabled"):
+            return None
+        proxy["type"] = "http"
+        proxy["udp"] = False
+        proxy["tls"] = True
+        proxy["sni"] = tls.get("server_name") or server
+        proxy["skip-cert-verify"] = bool(tls.get("insecure"))
+        if node.get("username") and node.get("password"):
+            proxy["username"] = str(node["username"])
+            proxy["password"] = str(node["password"])
+    elif t == "socks5":
+        proxy["type"] = "socks5"
+        proxy["udp"] = True
+        if node.get("username") and node.get("password"):
+            proxy["username"] = str(node["username"])
+            proxy["password"] = str(node["password"])
+        tls = node.get("tls") or {}
+        if tls.get("enabled"):
+            proxy["tls"] = True
+            proxy["sni"] = tls.get("server_name") or server
+            proxy["skip-cert-verify"] = bool(tls.get("insecure"))
     elif t == "openvpn":
         ovpn_proto = str(node.get("proto") or "tcp").lower()
         cipher = node.get("cipher") or "AES-128-CBC"
@@ -5188,6 +5348,32 @@ def outbound_to_v2ray_link(node: dict, name: str) -> str:
             q["fp"] = tls["utls"]["fingerprint"]
         query = urllib.parse.urlencode(q)
         return f"anytls://{urllib.parse.quote(node['password'], safe='')}@{server_uri}:{port}?{query}#{urllib.parse.quote(name)}"
+    if t == "http":
+        if not tls.get("enabled"):
+            return ""
+        auth = ""
+        if node.get("username") and node.get("password"):
+            auth = f"{urllib.parse.quote(str(node['username']), safe='')}:{urllib.parse.quote(str(node['password']), safe='')}@"
+        q = {}
+        if tls.get("server_name"):
+            q["sni"] = tls["server_name"]
+        if tls.get("insecure"):
+            q["insecure"] = "1"
+        q_str = f"?{urllib.parse.urlencode(q)}" if q else ""
+        return f"https://{auth}{server_uri}:{port}{q_str}#{urllib.parse.quote(name)}"
+    if t == "socks5":
+        auth = ""
+        if node.get("username") and node.get("password"):
+            auth = f"{urllib.parse.quote(str(node['username']), safe='')}:{urllib.parse.quote(str(node['password']), safe='')}@"
+        q = {}
+        if tls.get("enabled"):
+            q["tls"] = "1"
+            if tls.get("server_name"):
+                q["sni"] = tls["server_name"]
+            if tls.get("insecure"):
+                q["insecure"] = "1"
+        q_str = f"?{urllib.parse.urlencode(q)}" if q else ""
+        return f"socks5://{auth}{server_uri}:{port}{q_str}#{urllib.parse.quote(name)}"
     return ""
 
 
@@ -6446,6 +6632,24 @@ def export_all(unique_nodes, residential, non_residential):
     res_links, res_proxies = build_group(residential, force_res=True, include_openvpn=False)
     _atomic_write_text(os.path.join(OUTPUT_DIR, "residential.txt"), base64.b64encode("\n".join(res_links).encode()).decode())
 
+    # 2.1) HTTPS / SOCKS5 代理独立订阅 (总合计仍保留在上方 v2ray.txt / clash.yaml / concord.yaml 中)
+    socks_https_nodes = [
+        n for n in unique_nodes
+        if isinstance(n, dict)
+        and isinstance(n.get("outbound"), dict)
+        and n["outbound"].get("type") in ("http", "socks5")
+    ]
+    sh_links, sh_proxies = build_group(socks_https_nodes, include_openvpn=False)
+    _atomic_write_text(os.path.join(OUTPUT_DIR, "socks-https.txt"), base64.b64encode("\n".join(sh_links).encode()).decode())
+    if sh_proxies:
+        export_clash_yaml(sh_proxies, os.path.join(OUTPUT_DIR, "socks-https-clash.yaml"), concord=False)
+        export_clash_yaml(sh_proxies, os.path.join(OUTPUT_DIR, "socks-https-concord.yaml"), concord=True)
+    else:
+        for fn in ("socks-https-clash.yaml", "socks-https-concord.yaml"):
+            p = os.path.join(OUTPUT_DIR, fn)
+            if os.path.exists(p):
+                os.remove(p)
+
     # 2.2) 机场总订阅 (独立提取，总合计仍保留在上方 v2ray.txt / clash.yaml / concord.yaml 中)
     airport_nodes = [
         n for n in unique_nodes
@@ -6589,12 +6793,16 @@ def export_all(unique_nodes, residential, non_residential):
         "clash.yaml": len(all_proxies),
         "concord.yaml": len(all_proxies),
         "residential.txt": len(res_links),
+        "socks-https.txt": len(sh_links),
         "airport.txt": len(air_links),
     }
     if res_export_proxies:
         manifest_files["residential-clash.yaml"] = len(res_export_proxies)
         manifest_files["residential-mihomo.yaml"] = len(res_export_proxies)
         manifest_files["residential-concord.yaml"] = len(res_export_proxies)
+    if sh_proxies:
+        manifest_files["socks-https-clash.yaml"] = len(sh_proxies)
+        manifest_files["socks-https-concord.yaml"] = len(sh_proxies)
     if air_proxies:
         manifest_files["airport-clash.yaml"] = len(air_proxies)
         manifest_files["airport-concord.yaml"] = len(air_proxies)
@@ -6609,6 +6817,7 @@ def export_all(unique_nodes, residential, non_residential):
         "counts": {
             "total": len(all_links),
             "residential": len(res_export_proxies),
+            "socks_https": len(sh_links),
             "airport": len(air_links),
             "cn": len(cn_links),
         },
@@ -6623,7 +6832,7 @@ def export_all(unique_nodes, residential, non_residential):
         for s in uniq_skip[:5]:
             print(f"    - {s}")
 
-    print(f"[*] 导出完毕: 全量 {len(all_links)} | 纯净家宽 {len(res_export_proxies)} | 机场 {len(air_links)} | 大陆复测 {len(cn_links)}")
+    print(f"[*] 导出完毕: 全量 {len(all_links)} | 纯净家宽 {len(res_export_proxies)} | HTTPS/SOCKS5 {len(sh_links)} | 机场 {len(air_links)} | 大陆复测 {len(cn_links)}")
     return len(all_links), len(res_export_proxies), len(air_links)
 
 
@@ -7230,6 +7439,7 @@ def update_readme(total_count, res_count, airport_count=0):
     pool_valid_cnt = _count_plain_lines("valid-domains.txt")
     pool_active_cnt = _count_plain_lines("domains.txt")
     pool_blocked_cnt = _count_plain_lines("blocked-domains.txt")
+    sh_total = count_file(os.path.join(OUTPUT_DIR, "socks-https.txt"))
     updated_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     country_cnt = len(normal_counts)
     console_url = os.environ.get("SUBHUB_CONSOLE_URL", "https://freeproxy-sub.bursaonline.eu.org/").strip() or "https://freeproxy-sub.bursaonline.eu.org/"
@@ -7287,7 +7497,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 **连续双探针真测活 · ≥ {MIN_SPEED_MBPS:g} Mbps 全量实测速 · IPPure 原生家宽主审 · 机场订阅自动发现**
 
-[在线控制台]({console_url}) · [全部订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [机场专线](#-机场独立线路订阅) · [地区节点](#-国家与地区订阅)
+[在线控制台]({console_url}) · [全部订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [HTTPS / SOCKS5](#-https--socks5-代理订阅) · [机场专线](#-机场独立线路订阅) · [地区节点](#-国家与地区订阅)
 
 </div>
 
@@ -7307,6 +7517,7 @@ def update_readme(total_count, res_count, airport_count=0):
 | :--- | :--- | :---: | :---: | :---: |
 | **全量总池** | 汇总全部真测存活节点，默认推荐 | [CDN]({cdn_base}/clash.yaml) · [Raw]({raw_base}/clash.yaml) | [CDN]({cdn_base}/concord.yaml) · [Raw]({raw_base}/concord.yaml) | [CDN]({cdn_base}/v2ray.txt) · [Raw]({raw_base}/v2ray.txt) |
 | **家宽专区** | 纯粹家宽住宅 IP 节点（不含链式前置，可在代理软件内自行配置链式代理） | [CDN]({cdn_base}/residential-clash.yaml) · [Raw]({raw_base}/residential-clash.yaml) | [CDN]({cdn_base}/residential-concord.yaml) · [Raw]({raw_base}/residential-concord.yaml) | [CDN]({cdn_base}/residential.txt) · [Raw]({raw_base}/residential.txt) |
+| **HTTPS / SOCKS5** | 独立提取经严筛的 HTTPS（`tls: true`）与 SOCKS5 代理 | [CDN]({cdn_base}/socks-https-clash.yaml) · [Raw]({raw_base}/socks-https-clash.yaml) | [CDN]({cdn_base}/socks-https-concord.yaml) · [Raw]({raw_base}/socks-https-concord.yaml) | [CDN]({cdn_base}/socks-https.txt) · [Raw]({raw_base}/socks-https.txt) |
 | **机场专线** | 使用机场来源的独立提取结果 | [CDN]({cdn_base}/airport-clash.yaml) · [Raw]({raw_base}/airport-clash.yaml) | [CDN]({cdn_base}/airport-concord.yaml) · [Raw]({raw_base}/airport-concord.yaml) | [CDN]({cdn_base}/airport.txt) · [Raw]({raw_base}/airport.txt) |
 | **大陆复测 (CN)** | 经中国大陆连通性端点二段延迟复测优选（按 `cn_ms` 升序） | [CDN]({cdn_base}/cn-clash.yaml) · [Raw]({raw_base}/cn-clash.yaml) | [CDN]({cdn_base}/cn-concord.yaml) · [Raw]({raw_base}/cn-concord.yaml) | [CDN]({cdn_base}/cn-v2ray.txt) · [Raw]({raw_base}/cn-v2ray.txt) |
 
@@ -7341,6 +7552,17 @@ def update_readme(total_count, res_count, airport_count=0):
 {raw_base}/residential.txt
 ```
 
+**HTTPS / SOCKS5 代理**
+
+```text
+{cdn_base}/socks-https-clash.yaml
+{cdn_base}/socks-https-concord.yaml
+{raw_base}/socks-https-clash.yaml
+{raw_base}/socks-https-concord.yaml
+{cdn_base}/socks-https.txt
+{raw_base}/socks-https.txt
+```
+
 **机场专线**
 
 ```text
@@ -7366,6 +7588,30 @@ def update_readme(total_count, res_count, airport_count=0):
 | 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
 | :--- | :---: | :---: | :---: |
 {res_table}
+
+---
+
+## 🔌 HTTPS / SOCKS5 代理订阅
+
+单独汇总通过同一套严筛（双 HTTPS 探针、防 MITM、公网 IP 与 `"null"` 假凭据拦截、≥ {MIN_SPEED_MBPS:g} Mbps 或家宽独立门槛）的 **HTTPS**（仅接收 `tls: true` 结构化节点与带凭据无路径 URI，不抓取自由文本普通网页链接）与 **SOCKS5** 代理，方便独立复制使用。当前存活导出 **`{sh_total}`** 个。
+
+| 订阅类型 | 节点数 | Mihomo YAML | Concord YAML | Base64 (TXT) |
+| :--- | :---: | :---: | :---: | :---: |
+| **HTTPS / SOCKS5 合计** | **`{sh_total}`** | [CDN]({cdn_base}/socks-https-clash.yaml) · [Raw]({raw_base}/socks-https-clash.yaml) | [CDN]({cdn_base}/socks-https-concord.yaml) · [Raw]({raw_base}/socks-https-concord.yaml) | [CDN]({cdn_base}/socks-https.txt) · [Raw]({raw_base}/socks-https.txt) |
+
+<details>
+<summary><b>复制 HTTPS / SOCKS5 订阅地址</b></summary>
+
+```text
+{cdn_base}/socks-https-clash.yaml
+{cdn_base}/socks-https-concord.yaml
+{raw_base}/socks-https-clash.yaml
+{raw_base}/socks-https-concord.yaml
+{cdn_base}/socks-https.txt
+{raw_base}/socks-https.txt
+```
+
+</details>
 
 ---
 
@@ -7419,7 +7665,7 @@ flowchart LR
     F --> H["SubHub 控制台"]
 ```
 
-**支持协议**：`VLESS (Reality / Vision)`、`VMess`、`Trojan`、`Shadowsocks`、`Hysteria2`、`TUIC`、`AnyTLS`。
+**支持协议**：`VLESS (Reality / Vision)`、`VMess`、`Trojan`、`Shadowsocks`、`Hysteria2`、`TUIC`、`AnyTLS`、`HTTPS`、`SOCKS5`。
 
 ---
 
@@ -7526,6 +7772,7 @@ def cred_fingerprint(outbound: dict, proto: str) -> str:
             "cert": outbound.get("cert", ""),
             "key": outbound.get("key", ""),
             "user": outbound.get("user", ""),
+            "username": outbound.get("username", ""),
         }
         raw_json = json.dumps(fp_obj, sort_keys=True, ensure_ascii=False)
         return hashlib.sha1(raw_json.encode("utf-8")).hexdigest()[:16]
@@ -7628,7 +7875,7 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
     """发布前产物一致性门禁 (借鉴 free-vpn-anti-rkn verify_configs.py)
     A14: 覆盖 by-country / residential-by-country / airport-by-country 三个子目录, 并校验 v2ray.txt 与 clash.yaml 节点数一致。"""
     errs = []
-    linkable_types = {"vmess", "vless", "trojan", "ss", "shadowsocks", "hysteria2", "hy2", "tuic", "anytls"}
+    linkable_types = {"vmess", "vless", "trojan", "ss", "shadowsocks", "hysteria2", "hy2", "tuic", "anytls", "http", "socks5"}
 
     def _check_uri_txt(path: str, label: str, allow_empty: bool = False):
         if not os.path.isfile(path):
@@ -7729,7 +7976,7 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
         if clash_link_count < v2_uri_count or clash_link_count > v2_uri_count + slack:
             errs.append(f"count mismatch: v2ray.txt has {v2_uri_count} URIs but clash.yaml has {clash_link_count} linkable proxies")
     opt_counts = {}
-    for opt_name in ("concord.yaml", "residential-clash.yaml", "residential-mihomo.yaml", "residential-concord.yaml", "airport-clash.yaml", "airport-concord.yaml", "cn-clash.yaml", "cn-concord.yaml"):
+    for opt_name in ("concord.yaml", "residential-clash.yaml", "residential-mihomo.yaml", "residential-concord.yaml", "socks-https-clash.yaml", "socks-https-concord.yaml", "airport-clash.yaml", "airport-concord.yaml", "cn-clash.yaml", "cn-concord.yaml"):
         opt_path = os.path.join(output_dir, opt_name)
         if os.path.isfile(opt_path):
             cnt, link_cnt, ccfg = _check_clash_file(opt_path)
@@ -7806,20 +8053,24 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
             if cc not in txt_counts:
                 errs.append(f"missing {cc}.txt in {sub_dir}")
 
-    # 可选 cn-* 产物一致性校验 (无大陆复测产物时跳过，兼容历史快照)
-    cn_yaml_present = [yn for yn in ("cn-clash.yaml", "cn-concord.yaml") if os.path.isfile(os.path.join(output_dir, yn))]
-    cn_txt_path = os.path.join(output_dir, "cn-v2ray.txt")
-    if os.path.isfile(cn_txt_path) or cn_yaml_present:
-        cn_txt_cnt = _check_uri_txt(cn_txt_path, "output/cn-v2ray.txt", allow_empty=True)
-        if isinstance(cn_txt_cnt, int) and cn_txt_cnt > 0 and not cn_yaml_present:
-            errs.append(f"missing cn-clash.yaml (required when cn-v2ray.txt has {cn_txt_cnt} URIs)")
-        elif isinstance(cn_txt_cnt, int) and cn_yaml_present:
-            ref_pair = opt_counts.get(cn_yaml_present[0])
-            ref_link = ref_pair[1] if isinstance(ref_pair, tuple) else None
-            if isinstance(ref_link, int):
-                slack = max(10, int(cn_txt_cnt * 0.01))
-                if ref_link < cn_txt_cnt or ref_link > cn_txt_cnt + slack:
-                    errs.append(f"count mismatch: cn-v2ray.txt has {cn_txt_cnt} URIs but {cn_yaml_present[0]} has {ref_link} linkable proxies")
+    # 可选 cn-* / socks-https-* 产物一致性校验 (无对应产物时跳过，兼容历史快照)
+    for opt_txt_name, opt_yaml_names in (
+        ("cn-v2ray.txt", ("cn-clash.yaml", "cn-concord.yaml")),
+        ("socks-https.txt", ("socks-https-clash.yaml", "socks-https-concord.yaml")),
+    ):
+        opt_yaml_present = [yn for yn in opt_yaml_names if os.path.isfile(os.path.join(output_dir, yn))]
+        opt_txt_path = os.path.join(output_dir, opt_txt_name)
+        if os.path.isfile(opt_txt_path) or opt_yaml_present:
+            opt_txt_cnt = _check_uri_txt(opt_txt_path, f"output/{opt_txt_name}", allow_empty=True)
+            if isinstance(opt_txt_cnt, int) and opt_txt_cnt > 0 and not opt_yaml_present:
+                errs.append(f"missing {opt_yaml_names[0]} (required when {opt_txt_name} has {opt_txt_cnt} URIs)")
+            elif isinstance(opt_txt_cnt, int) and opt_yaml_present:
+                ref_pair = opt_counts.get(opt_yaml_present[0])
+                ref_link = ref_pair[1] if isinstance(ref_pair, tuple) else None
+                if isinstance(ref_link, int):
+                    slack = max(10, int(opt_txt_cnt * 0.01))
+                    if ref_link < opt_txt_cnt or ref_link > opt_txt_cnt + slack:
+                        errs.append(f"count mismatch: {opt_txt_name} has {opt_txt_cnt} URIs but {opt_yaml_present[0]} has {ref_link} linkable proxies")
 
     # 可选机读索引 manifest.json 校验
     manifest_path = os.path.join(output_dir, "manifest.json")
@@ -8010,6 +8261,8 @@ def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set
             tier_airport.append(it)
         elif it[4] == "openvpn":
             tier_vpngate.append(it)
+        elif it[4] in ("http", "socks5"):
+            tier_rest.append(it)
         elif len(seen_map.get(k, ())) >= 2:
             tier_hot.append(it)
         elif tg_expand and (it[0] in TG_FRESH_RAW_URIS or (k and k in TG_FRESH_KEYS)):
@@ -8021,6 +8274,18 @@ def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set
     if len(tier_rest) > 1:
         shift = (datetime.now(timezone.utc).hour * 5000) % len(tier_rest)
         tier_rest = tier_rest[shift:] + tier_rest[:shift]
+    if MAX_SOCKS_HTTPS_CANDIDATES > 0:
+        kept_rest, sh_kept, sh_dropped = [], 0, 0
+        for it in tier_rest:
+            if it[4] in ("http", "socks5"):
+                if sh_kept >= MAX_SOCKS_HTTPS_CANDIDATES:
+                    sh_dropped += 1
+                    continue
+                sh_kept += 1
+            kept_rest.append(it)
+        if sh_dropped:
+            print(f"[*] 开放 HTTPS/SOCKS5 预算保护: tier_rest 保留 {sh_kept} 条，丢弃超出上限 {sh_dropped} 条")
+        tier_rest = kept_rest
     priority_raws = {it[0] for it in (tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh)}
     ordered = tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh + tier_rest
     print(f"[*] 探测队列编排: 历史家宽 {len(tier_res_prev)} → 上轮活池 {len(tier_live)} → 机场专线 {len(tier_airport)} → VPN Gate {len(tier_vpngate)} → 多源热门 {len(tier_hot)} → TG新鲜 {len(tier_tg_fresh)} → 轮转增量 {len(tier_rest)}")

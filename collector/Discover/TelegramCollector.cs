@@ -144,7 +144,7 @@ internal static class TelegramCollector
     ];
 
     private static readonly Regex TgUriRegex = new(
-        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls)://[^\s""'<>\\`<]+",
+        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls|socks5h?)://[^\s""'<>\\`<]+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex TgPostIdRegex = new(
