@@ -97,7 +97,7 @@ class HysteriaVerifier(OutboundVerifier):
         if not verify_hop_interval(item, allow_range=False, max_value=2**63 - 1):
             return False
         for field in ("recv_window_conn", "recv-window-conn", "recv_window", "recv-window"):
-            if not ensure_integer(item, field):
+            if field in item and (not ensure_integer(item, field) or item[field] < 0):
                 return False
         return True
 

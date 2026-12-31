@@ -2868,6 +2868,32 @@ def test_free70_n01_n19_outbound_validation():
     assert verify(x) is True and "restls-opts" not in x
 
 
+@register
+def test_r3_hysteria_and_masque_fixes():
+    from outbound.hysteria import HysteriaVerifier
+    from outbound.vpn import MasqueVerifier
+
+    hy = {
+        "type": "hysteria",
+        "name": "h",
+        "server": "a.com",
+        "port": 443,
+        "up": "10 Mbps",
+        "down": "20 Mbps",
+        "recv_window_conn": 1024,
+        "recv-window": 2048,
+    }
+    assert HysteriaVerifier().verify_fields(hy, None) is True
+    assert hy["recv_window_conn"] == 1024 and hy["recv-window"] == 2048
+    assert HysteriaVerifier().verify_fields(dict(hy, **{"recv_window_conn": -1}), None) is False
+    assert HysteriaVerifier().verify_fields(dict(hy, **{"recv-window": -1}), None) is False
+
+    mv_obj = MasqueVerifier()
+    k1 = mv_obj.duplicate_key({"private-key": "priv", "public-key": "pub"})
+    k2 = mv_obj.duplicate_key({"private-key": "priv", "public-key": "pub", "peers": [{"public-key": "x"}]})
+    assert k1 == k2 == ("masque", "priv", "pub")
+
+
 def main():
     failed = []
     for fn in TESTS:

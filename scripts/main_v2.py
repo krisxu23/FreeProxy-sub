@@ -2463,6 +2463,31 @@ _HTTPS_PROXY_URI_RE = re.compile(
 )
 
 
+_NON_PROXY_HOST_PREFIXES = (
+    "github.", "gitlab.", "bitbucket.", "codeberg.", "git.", "raw.githubusercontent.", "api.",
+)
+_NON_PROXY_HOST_SUFFIXES = (".local", ".internal", ".localhost", ".arpa", ".lan")
+
+
+def _is_plausible_https_proxy_uri(uri: str) -> bool:
+    """过滤通用源文本中形如 https://user:tok@github.example.com:443 的非代理凭据 URL (FREE-R3-02)。"""
+    parsed = parse_https(uri)
+    if not parsed:
+        return False
+    host = _norm_host(parsed.get("server", ""))
+    if not host:
+        return False
+    if is_ip_literal(host):
+        try:
+            return _is_public_ip(ipaddress.ip_address(host))
+        except ValueError:
+            return False
+    h = host.lower().rstrip(".")
+    if "." not in h or h.endswith(_NON_PROXY_HOST_SUFFIXES) or h.startswith(_NON_PROXY_HOST_PREFIXES):
+        return False
+    return True
+
+
 def extract_nodes_from_text(text: str) -> set:
     results = set()
     if not text:
@@ -2490,7 +2515,7 @@ def extract_nodes_from_text(text: str) -> set:
             results.add(clean)
     for m in _HTTPS_PROXY_URI_RE.findall(lines_blob):
         clean = m.strip().rstrip(".,;'\" )]}>")
-        if len(clean) > 12:
+        if len(clean) > 12 and _is_plausible_https_proxy_uri(clean):
             results.add(clean)
     for candidate_text in (probe, text):
         if "proxies:" in candidate_text:
@@ -3904,7 +3929,8 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
                             timeout=PROBE_RETRY_TIMEOUT, allow_redirects=False, verify=True)
             return not (r.status_code in (204, 200) and len(r.content) == 0)
         except Exception:
-            return True
+            # FREE-R3-08: 网络抖动返回未知态 None, 不误标 MITM 淘汰节点; 但不视为已校验通过 (mitm_verified=False)
+            return None
 
     def _check_warp():
         s_local = get_probe_session()
@@ -3924,7 +3950,9 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
         exit_ip, exit_country, exit_asn, exit_asn_org, exit_isp = fut_ip.result()
         is_warp = fut_warp.result()
         udp_ok, dns_ok = fut_udp.result()
-        mitm_risk = fut_mitm.result() if fut_mitm else False
+        raw_mitm = fut_mitm.result() if fut_mitm else False
+        mitm_risk = raw_mitm is True
+        mitm_verified = raw_mitm is False
 
     # --- 4) 断流检测: TTFB 后开始计传输时间, 区分测速源拦截(403/429等)与真实断流 ---
     speed_bps = 0
@@ -3993,6 +4021,7 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
         "exit_asn_org_online": str(exit_asn_org or "")[:120],
         "exit_isp_online": str(exit_isp or "")[:120],
         "mitm_risk": mitm_risk,
+        "mitm_verified": mitm_verified,
         "is_warp": is_warp,
         "udp_ok": udp_ok,
         "dns_ok": dns_ok,
@@ -5639,6 +5668,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
                 "is_warp": bool(r.get("is_warp")),
                 "is_airport": is_airport,
                 "mitm_risk": bool(r.get("mitm_risk")),
+                "mitm_verified": bool(r.get("mitm_verified")),
                 "is_stalled": bool(r.get("is_stalled")),
             }
             # 保留分片阶段已完成的 IPPure 与实测速结果，避免 merge 重复执行
@@ -5769,14 +5799,14 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
             if sec_reason:
                 n["security_note"] = sec_reason
             if insecure_tls:
-                if id(n) in res_ids and not n.get("mitm_risk"):
+                if id(n) in res_ids and n.get("mitm_verified") is True:
                     res_insecure_tls_kept += 1
                 else:
                     insecure_tls_dropped += 1
                     if (
                         SOCKS_HTTPS_ALLOW_INSECURE_TLS
                         and n.get("proto") in ("http", "socks5")
-                        and not n.get("mitm_risk")
+                        and n.get("mitm_verified") is True
                     ):
                         sh_extra_cands.append(n)
                         sh_insecure_tls_kept += 1
@@ -9119,7 +9149,7 @@ def _enrich_shard_alive(alive_out: list, shard_index: int, deadline_ts: float = 
             is_sh_allow_insec = (
                 SOCKS_HTTPS_ALLOW_INSECURE_TLS
                 and r.get("proto") in ("http", "socks5")
-                and not r.get("mitm_risk")
+                and r.get("mitm_verified") is True
             )
             if r.get("insecure_tls") and not is_sh_allow_insec:
                 continue

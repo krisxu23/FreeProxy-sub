@@ -657,15 +657,4 @@ class MasqueVerifier(OutboundVerifier):
         return None
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
-        peers = item.get("peers")
-        peer_key: tuple[object, ...] = ()
-        if isinstance(peers, list):
-            normalized = []
-            for peer in peers:
-                if not isinstance(peer, dict):
-                    continue
-                allowed = peer.get("allowed-ips")
-                allowed_key = tuple(str(ip) for ip in allowed) if isinstance(allowed, list) else (str(allowed),) if allowed else ()
-                normalized.append((str(peer.get("public-key", "")), allowed_key))
-            peer_key = tuple(sorted(normalized))
-        return (self.type_name, item.get("private-key", ""), item.get("public-key", ""), peer_key)
+        return (self.type_name, item.get("private-key", ""), item.get("public-key", ""))

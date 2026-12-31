@@ -2638,11 +2638,12 @@ def _phase23():
         _v_ok_uri = "vless://b831381d-6324-4d53-ad4f-8cda48b30811@9.9.9.9:443?security=tls&sni=a.com#vok"
         _r_hi = {
             "raw": _hi_uri, "outbound": mv.parse_node_uri(_hi_uri)[0], "server": "172.64.68.89", "port": 443,
-            "proto": "http", "alive": True, "is_stalled": False, "mitm_risk": False, "latency_ms": 220,
+            "proto": "http", "alive": True, "is_stalled": False, "mitm_risk": False, "mitm_verified": True, "latency_ms": 220,
             "exit_ip": "172.64.68.89", "country": "US", "net_type": "datacenter", "confidence": 80,
             "fraud_score": 15, "speed_probed": True, "speed_mbps": 18.0, "speed_probe_failed": False,
         }
         _r_hi_dup = dict(_r_hi, raw="https://172.64.68.90:443?insecure=1#hidup", server="172.64.68.90", speed_mbps=9.0)
+        _r_hi_unv = dict(_r_hi, raw="https://172.64.68.91:443?insecure=1#hiunv", server="172.64.68.91", exit_ip="172.64.68.91", mitm_verified=False)
         _r_ht = {
             "raw": _ht_uri, "outbound": mv.parse_node_uri(_ht_uri)[0], "server": "1.2.3.4", "port": 443,
             "proto": "http", "alive": True, "is_stalled": False, "mitm_risk": False, "latency_ms": 180,
@@ -2667,7 +2668,7 @@ def _phase23():
                 _st23e.enter_context(_patch23.object(mv, "VPNGATE_STATE_PATH", _os23.path.join(_out23e, "vpngate_state.json")))
                 _st23e.enter_context(_patch23.object(mv, "SOCKS_HTTPS_ALLOW_INSECURE_TLS", True))
                 _st23e.enter_context(_patch23.object(mv, "SOCKS_HTTPS_MIN_SPEED_MBPS", 5.0))
-                _u23, _res23e, _non23e = mv.classify_and_export([_r_vok, _r_ht, _r_hi, _r_hi_dup])
+                _u23, _res23e, _non23e = mv.classify_and_export([_r_vok, _r_ht, _r_hi, _r_hi_dup, _r_hi_unv])
                 assert {n["raw"] for n in _u23} == {_v_ok_uri, _ht_uri}, _u23
                 assert [n["raw"] for n in mv.SOCKS_HTTPS_EXTRA_NODES] == [_hi_uri], mv.SOCKS_HTTPS_EXTRA_NODES
                 _tot23e, _, _ = mv.export_all(_u23, _res23e, _non23e)
@@ -2704,6 +2705,21 @@ def _phase23():
             "https://8.8.4.4:443?insecure=0",
         }, _hl_got23
         assert len(mv.HTTPS_PROXY_LIST_URLS) == 3 and mv.MAX_HTTPS_CANDIDATES >= 8000
+
+        # FREE-R3-02: 通用文本中带凭据的非代理 URL 不应被收进代理池
+        assert mv.extract_nodes_from_text("clone: https://user:tok@github.example.com:443") == set()
+        assert mv.extract_nodes_from_text("local: https://admin:pw@router.local:8443") == set()
+        assert mv.extract_nodes_from_text("short: https://admin:pw@intranet:8443") == set()
+        assert mv.extract_nodes_from_text("priv: https://u:p@192.168.1.1:8443") == set()
+        assert "https://u:p@proxy.example.com:443" in mv.extract_nodes_from_text("ok: https://u:p@proxy.example.com:443")
+        assert "https://u:p@8.8.8.8:8443" in mv.extract_nodes_from_text("ok: https://u:p@8.8.8.8:8443")
+
+        # FREE-R3-08: _check_mitm 三态返回 (异常返回 None, mitm_risk=False 且 mitm_verified=False)
+        _mv_src23 = open(os.path.join(os.path.dirname(mv.__file__), "main_v2.py"), encoding="utf-8").read()
+        assert "raw_mitm = fut_mitm.result() if fut_mitm else False" in _mv_src23
+        assert "mitm_risk = raw_mitm is True" in _mv_src23
+        assert "mitm_verified = raw_mitm is False" in _mv_src23
+        assert 'n.get("mitm_verified") is True' in _mv_src23
 
         print("  ✅ 阶段23 全部断言通过 (HTTPS/SOCKS5 解析/导出/专栏顺序/预算保护)")
     except Exception as e:
