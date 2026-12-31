@@ -72,18 +72,25 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡158.3M
-  server: 218.38.146.249
+- name: 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡150.1M
+  server: 45.203.216.146
+  port: 50013
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
+- name: 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡1.2M ⚠R
+  server: 203.227.191.97
   port: 443
   udp: true
   type: vless
-  uuid: 7dc278be-437f-4688-8a7b-09a487f13a54
+  uuid: a816c16c-e49c-4504-b57c-8b984ba79c65
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: oM7hQ5fAGlO5ZXu8S_3LhlKViIVatet-OROLFBrLdAk
-    short-id: a9c59bbc
-  servername: www.mathworks.com
+    public-key: Q_N-kqitydYrE6X3Z4luYHH2YFpE1aIK8sd9hcOP03w
+    short-id: 48a23b8e56c6a285
+  servername: www.apple.com
   client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -142,7 +149,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡158.3M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡150.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡1.2M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +253,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡158.3M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡150.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡1.2M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +268,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡158.3M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡150.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡1.2M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +279,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡158.3M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡150.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡1.2M ⚠R
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +294,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT) ⚡158.3M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡150.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT) ⚡1.2M ⚠R
 rule-providers:
   private:
     type: http

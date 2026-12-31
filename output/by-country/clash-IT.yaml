@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇹 意大利 (Italy) 01 ⚡131.5M R42
+- name: 🇮🇹 意大利 (Italy) 01 ⚡60.4M R42
   server: 57.131.38.163
   port: 2053
   udp: true
@@ -84,6 +84,19 @@ proxies:
     short-id: 26add55edd7d1e11
   servername: www.cloudflare.com
   client-fingerprint: chrome
+- name: 🇮🇹 意大利 (Italy) 02 ⚡39.6M
+  server: 213.109.192.190
+  port: 443
+  udp: true
+  type: vless
+  uuid: 20eb78d7-e975-4ec0-8002-aa36cdcde91e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: bGs_UYETHOAXGOCA2hw6mr6ELRK83fNkmyXv42-DPhc
+    short-id: 4ed57c6cd3bc1096
+  servername: www.ubuntu.com
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -138,7 +151,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇹 意大利 (Italy) 01 ⚡131.5M R42
+  - 🇮🇹 意大利 (Italy) 01 ⚡60.4M R42
+  - 🇮🇹 意大利 (Italy) 02 ⚡39.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -238,7 +252,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇹 意大利 (Italy) 01 ⚡131.5M R42
+  - 🇮🇹 意大利 (Italy) 01 ⚡60.4M R42
+  - 🇮🇹 意大利 (Italy) 02 ⚡39.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,7 +267,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇹 意大利 (Italy) 01 ⚡131.5M R42
+  - 🇮🇹 意大利 (Italy) 01 ⚡60.4M R42
+  - 🇮🇹 意大利 (Italy) 02 ⚡39.6M
 rule-providers:
   private:
     type: http

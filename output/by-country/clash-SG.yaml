@@ -72,14 +72,46 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 ⚡139.1M R63
+- name: 🇸🇬 新加坡 (Singapore) 01 ⚡153.8M R63
   server: synctech.129890981988.top
   port: 50018
   udp: true
   type: ss
   cipher: 2022-blake3-aes-128-gcm
   password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
-- name: 🇸🇬 新加坡 (Singapore) 02 ⚡138.7M
+- name: 🇸🇬 新加坡 (Singapore) 02 ⚡153.2M R63
+  server: synctech.129890981988.top
+  port: 50017
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
+- name: 🇸🇬 新加坡 (Singapore) 03 ⚡142.6M R53
+  server: 82.110.49.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇬 新加坡 (Singapore) 04 ⚡132.5M R63
+  server: 45.203.216.146
+  port: 50016
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
+- name: 🇸🇬 新加坡 (Singapore) 05 ⚡131.6M R63
+  server: synctech.129890981988.top
+  port: 50016
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
+- name: 🇸🇬 新加坡 (Singapore) 06 ⚡117.8M
   server: 15.235.212.184
   port: 1270
   udp: true
@@ -90,27 +122,47 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇬 新加坡 (Singapore) 03 ⚡108.8M R53
-  server: 82.110.49.18
-  port: 19999
+- name: 🇸🇬 新加坡 (Singapore) 07 ⚡112.7M R58
+  server: freea.glyphara.com
+  port: 30402
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 04 ⚡106.0M
+  type: vless
+  uuid: caa47502-04f4-4c46-a31e-4e25033b7e41
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: uTOYAGREMpfEr3cQFcLwgMAWwwxjS3e2Yw32kCdN3Ew
+    short-id: f5f6e6f4
+  servername: itunes.apple.com
+  client-fingerprint: firefox
+- name: 🇸🇬 新加坡 (Singapore) 08 ⚡94.3M
   server: 15.235.212.184
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 05 ⚡24.5M
-  server: a.0.n.h.x.u.l.8.d.sg02-ae5.entry.v51124-4.qpon
-  port: 20077
+- name: 🇸🇬 新加坡 (Singapore) 09 ⚡94.2M R53
+  server: 82.110.49.18
+  port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
-  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 10 ⚡56.6M
+  server: 203.13.69.57
+  port: 8443
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: weQth6GlWiM2xSPAtbqXzA==
+- name: 🇸🇬 新加坡 (Singapore) 11 ⚡30.2M R54
+  server: 194.15.115.25
+  port: 8444
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: tunnel-ghugfds
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -165,11 +217,17 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 ⚡139.1M R63
-  - 🇸🇬 新加坡 (Singapore) 02 ⚡138.7M
-  - 🇸🇬 新加坡 (Singapore) 03 ⚡108.8M R53
-  - 🇸🇬 新加坡 (Singapore) 04 ⚡106.0M
-  - 🇸🇬 新加坡 (Singapore) 05 ⚡24.5M
+  - 🇸🇬 新加坡 (Singapore) 01 ⚡153.8M R63
+  - 🇸🇬 新加坡 (Singapore) 02 ⚡153.2M R63
+  - 🇸🇬 新加坡 (Singapore) 03 ⚡142.6M R53
+  - 🇸🇬 新加坡 (Singapore) 04 ⚡132.5M R63
+  - 🇸🇬 新加坡 (Singapore) 05 ⚡131.6M R63
+  - 🇸🇬 新加坡 (Singapore) 06 ⚡117.8M
+  - 🇸🇬 新加坡 (Singapore) 07 ⚡112.7M R58
+  - 🇸🇬 新加坡 (Singapore) 08 ⚡94.3M
+  - 🇸🇬 新加坡 (Singapore) 09 ⚡94.2M R53
+  - 🇸🇬 新加坡 (Singapore) 10 ⚡56.6M
+  - 🇸🇬 新加坡 (Singapore) 11 ⚡30.2M R54
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,11 +327,17 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
   - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 ⚡139.1M R63
-  - 🇸🇬 新加坡 (Singapore) 02 ⚡138.7M
-  - 🇸🇬 新加坡 (Singapore) 03 ⚡108.8M R53
-  - 🇸🇬 新加坡 (Singapore) 04 ⚡106.0M
-  - 🇸🇬 新加坡 (Singapore) 05 ⚡24.5M
+  - 🇸🇬 新加坡 (Singapore) 01 ⚡153.8M R63
+  - 🇸🇬 新加坡 (Singapore) 02 ⚡153.2M R63
+  - 🇸🇬 新加坡 (Singapore) 03 ⚡142.6M R53
+  - 🇸🇬 新加坡 (Singapore) 04 ⚡132.5M R63
+  - 🇸🇬 新加坡 (Singapore) 05 ⚡131.6M R63
+  - 🇸🇬 新加坡 (Singapore) 06 ⚡117.8M
+  - 🇸🇬 新加坡 (Singapore) 07 ⚡112.7M R58
+  - 🇸🇬 新加坡 (Singapore) 08 ⚡94.3M
+  - 🇸🇬 新加坡 (Singapore) 09 ⚡94.2M R53
+  - 🇸🇬 新加坡 (Singapore) 10 ⚡56.6M
+  - 🇸🇬 新加坡 (Singapore) 11 ⚡30.2M R54
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -287,11 +351,17 @@ proxy-groups:
   hidden: true
   name: 新加坡-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 ⚡139.1M R63
-  - 🇸🇬 新加坡 (Singapore) 02 ⚡138.7M
-  - 🇸🇬 新加坡 (Singapore) 03 ⚡108.8M R53
-  - 🇸🇬 新加坡 (Singapore) 04 ⚡106.0M
-  - 🇸🇬 新加坡 (Singapore) 05 ⚡24.5M
+  - 🇸🇬 新加坡 (Singapore) 01 ⚡153.8M R63
+  - 🇸🇬 新加坡 (Singapore) 02 ⚡153.2M R63
+  - 🇸🇬 新加坡 (Singapore) 03 ⚡142.6M R53
+  - 🇸🇬 新加坡 (Singapore) 04 ⚡132.5M R63
+  - 🇸🇬 新加坡 (Singapore) 05 ⚡131.6M R63
+  - 🇸🇬 新加坡 (Singapore) 06 ⚡117.8M
+  - 🇸🇬 新加坡 (Singapore) 07 ⚡112.7M R58
+  - 🇸🇬 新加坡 (Singapore) 08 ⚡94.3M
+  - 🇸🇬 新加坡 (Singapore) 09 ⚡94.2M R53
+  - 🇸🇬 新加坡 (Singapore) 10 ⚡56.6M
+  - 🇸🇬 新加坡 (Singapore) 11 ⚡30.2M R54
 rule-providers:
   private:
     type: http

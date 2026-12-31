@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇪 瑞典 (Sweden) 01 ⚡91.3M R51
+- name: 🇸🇪 瑞典 (Sweden) 01 ⚡130.3M R51
   server: 62.93.166.133
   port: 1270
   udp: true
@@ -83,7 +83,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 02 ⚡81.7M R42
+- name: 🇸🇪 瑞典 (Sweden) 02 ⚡117.3M R42
   server: 62.93.166.137
   port: 52014
   udp: true
@@ -95,8 +95,19 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇸🇪 瑞典 (Sweden) 03 ⚡58.8M R42
+  client-fingerprint: chrome
+- name: 🇸🇪 瑞典 (Sweden) 03 ⚡70.9M R69
+  server: 62.93.166.143
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇪 瑞典 (Sweden) 04 ⚡70.1M R42
   server: 62.93.166.137
   port: 1270
   udp: true
@@ -107,19 +118,17 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 04 ⚡35.3M R66
-  server: edge.dzen-se-1.com
-  port: 443
+- name: 🇸🇪 瑞典 (Sweden) 05 ⚡66.8M R45
+  server: 62.93.166.144
+  port: 1270
   udp: true
-  type: vless
-  uuid: f10742d5-8660-44aa-a5db-2074c03be851
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: 9F7JxyyP-TNLt0dY2xOB0_34I8W0xXIpFY7rZ7-L0Gg
-    short-id: 19aa22f681923dc8
-  servername: edge.dzen-se-1.com
-  client-fingerprint: firefox
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -174,10 +183,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡91.3M R51
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡81.7M R42
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡58.8M R42
-  - 🇸🇪 瑞典 (Sweden) 04 ⚡35.3M R66
+  - 🇸🇪 瑞典 (Sweden) 01 ⚡130.3M R51
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡117.3M R42
+  - 🇸🇪 瑞典 (Sweden) 03 ⚡70.9M R69
+  - 🇸🇪 瑞典 (Sweden) 04 ⚡70.1M R42
+  - 🇸🇪 瑞典 (Sweden) 05 ⚡66.8M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,10 +287,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡91.3M R51
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡81.7M R42
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡58.8M R42
-  - 🇸🇪 瑞典 (Sweden) 04 ⚡35.3M R66
+  - 🇸🇪 瑞典 (Sweden) 01 ⚡130.3M R51
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡117.3M R42
+  - 🇸🇪 瑞典 (Sweden) 03 ⚡70.9M R69
+  - 🇸🇪 瑞典 (Sweden) 04 ⚡70.1M R42
+  - 🇸🇪 瑞典 (Sweden) 05 ⚡66.8M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -294,10 +305,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡91.3M R51
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡81.7M R42
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡58.8M R42
-  - 🇸🇪 瑞典 (Sweden) 04 ⚡35.3M R66
+  - 🇸🇪 瑞典 (Sweden) 01 ⚡130.3M R51
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡117.3M R42
+  - 🇸🇪 瑞典 (Sweden) 03 ⚡70.9M R69
+  - 🇸🇪 瑞典 (Sweden) 04 ⚡70.1M R42
+  - 🇸🇪 瑞典 (Sweden) 05 ⚡66.8M R45
 rule-providers:
   private:
     type: http

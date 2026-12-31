@@ -72,7 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇷 巴西 (Brazil) 01 (机场) ⚡75.2M R42
+- name: 🇧🇷 巴西 (Brazil) 01 ⚡177.7M R41
+  server: 151.244.213.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 02 (机场) ⚡62.4M R42
   server: 151.243.137.69
   port: 443
   udp: true
@@ -139,7 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡75.2M R42
+  - 🇧🇷 巴西 (Brazil) 01 ⚡177.7M R41
+  - 🇧🇷 巴西 (Brazil) 02 (机场) ⚡62.4M R42
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +251,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡75.2M R42
+  - 🇧🇷 巴西 (Brazil) 01 ⚡177.7M R41
+  - 🇧🇷 巴西 (Brazil) 02 (机场) ⚡62.4M R42
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +266,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡75.2M R42
+  - 🇧🇷 巴西 (Brazil) 01 ⚡177.7M R41
+  - 🇧🇷 巴西 (Brazil) 02 (机场) ⚡62.4M R42
 rule-providers:
   private:
     type: http

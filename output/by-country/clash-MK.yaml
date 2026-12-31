@@ -72,19 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡176.1M
-  server: 188.241.16.211
+- name: 🇲🇰 MK 01 ⚡24.5M R41
+  server: 31.59.83.175
   port: 443
   udp: true
-  type: vless
-  uuid: 9e5ca10a-8a82-4479-80de-c4f6045ff888
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: LlFiL8hk33yWWUgW_mTrTizRE4VD4TQV8sKuRXiIYB4
-    short-id: 737ab3e088bc33c4
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  type: hysteria2
+  password: 6942d8ff-7b47-4fe9-9425-19de27a97331
+  sni: mk-hy2.static-s3.org
+  skip-cert-verify: false
+  alpn:
+  - h3
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +136,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡176.1M
+  - 🇲🇰 MK 01 ⚡24.5M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +236,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡176.1M
+  - 🇲🇰 MK 01 ⚡24.5M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +250,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇹 葡萄牙 (Portugal) 01 (机场) ⚡176.1M
+  - 🇲🇰 MK 01 ⚡24.5M R41
 rule-providers:
   private:
     type: http

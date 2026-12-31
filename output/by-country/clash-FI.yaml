@@ -72,40 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇮 芬兰 (Finland) 01 ⚡153.9M R41
-  server: fi-hs-002.superfast-vpn.com
+- name: 🇫🇮 芬兰 (Finland) 01 ⚡103.7M R51
+  server: 66.151.34.234
   port: 443
   udp: true
   type: vless
-  uuid: f3140068-90eb-429e-ad22-86844c02c149
-  flow: xtls-rprx-vision
+  uuid: c5499b59-f1f5-4245-83b7-dcc057ca4971
   tls: true
   reality-opts:
-    public-key: kM30Ll52VB0UECmMPVeh7M6TztabnVmCG9TAUrWE40U
-    short-id: '74105510'
-  servername: www.googletagmanager.com
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 02 ⚡150.1M R41
-  server: 2.29.15.198
-  port: 53135
-  udp: true
-  type: ss
-  cipher: 2022-blake3-aes-256-gcm
-  password: B3rIJVpVzq3857H4AzFt10GVOx2O3GPx5iv8dIQfQ1s=
-- name: 🇫🇮 芬兰 (Finland) 03 ⚡148.5M
-  server: 65.109.219.49
-  port: 443
-  udp: true
-  type: vless
-  uuid: fc27b8cf-e2d4-4e72-a6bb-b87c73476257
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 5jZHFhjZlqvsukF_WDvL5JRukrPOyqQb144NbPJdjV4
-    short-id: e0a9a29791b649a4
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 04 ⚡139.6M
+    public-key: 4eQItUpygXb5-K6w56pQXpYshFZs8TPSsSZhT_AA3VY
+    short-id: '92'
+  servername: 5post-gate.x5.ru
+  client-fingerprint: firefox
+- name: 🇫🇮 芬兰 (Finland) 02 ⚡89.6M
   server: 107.149.35.16
   port: 52014
   udp: true
@@ -118,25 +97,31 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇫🇮 芬兰 (Finland) 05 ⚡120.3M R51
-  server: 66.151.34.234
-  port: 443
+- name: 🇫🇮 芬兰 (Finland) 03 ⚡75.3M
+  server: 107.149.35.15
+  port: 11371
   udp: true
-  type: vless
-  uuid: c5499b59-f1f5-4245-83b7-dcc057ca4971
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: 4eQItUpygXb5-K6w56pQXpYshFZs8TPSsSZhT_AA3VY
-    short-id: '92'
-  servername: 5post-gate.x5.ru
-  client-fingerprint: chrome
-- name: 🇫🇮 芬兰 (Finland) 06 ⚡101.5M
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇫🇮 芬兰 (Finland) 04 ⚡55.4M
   server: fi-hs-006.superfast-vpn.com
   port: 35264
   udp: true
   type: ss
   cipher: 2022-blake3-aes-256-gcm
   password: GsxW85//047TbNrdAEkiN4pqeU/vQBTFM/7azOHldxI=
+- name: 🇫🇮 芬兰 (Finland) 05 ⚡52.5M
+  server: 107.149.35.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -191,12 +176,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇮 芬兰 (Finland) 01 ⚡153.9M R41
-  - 🇫🇮 芬兰 (Finland) 02 ⚡150.1M R41
-  - 🇫🇮 芬兰 (Finland) 03 ⚡148.5M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡139.6M
-  - 🇫🇮 芬兰 (Finland) 05 ⚡120.3M R51
-  - 🇫🇮 芬兰 (Finland) 06 ⚡101.5M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡103.7M R51
+  - 🇫🇮 芬兰 (Finland) 02 ⚡89.6M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡75.3M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡55.4M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡52.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -296,12 +280,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇮 芬兰 (Finland) 01 ⚡153.9M R41
-  - 🇫🇮 芬兰 (Finland) 02 ⚡150.1M R41
-  - 🇫🇮 芬兰 (Finland) 03 ⚡148.5M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡139.6M
-  - 🇫🇮 芬兰 (Finland) 05 ⚡120.3M R51
-  - 🇫🇮 芬兰 (Finland) 06 ⚡101.5M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡103.7M R51
+  - 🇫🇮 芬兰 (Finland) 02 ⚡89.6M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡75.3M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡55.4M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡52.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -315,12 +298,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇮 芬兰 (Finland) 01 ⚡153.9M R41
-  - 🇫🇮 芬兰 (Finland) 02 ⚡150.1M R41
-  - 🇫🇮 芬兰 (Finland) 03 ⚡148.5M
-  - 🇫🇮 芬兰 (Finland) 04 ⚡139.6M
-  - 🇫🇮 芬兰 (Finland) 05 ⚡120.3M R51
-  - 🇫🇮 芬兰 (Finland) 06 ⚡101.5M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡103.7M R51
+  - 🇫🇮 芬兰 (Finland) 02 ⚡89.6M
+  - 🇫🇮 芬兰 (Finland) 03 ⚡75.3M
+  - 🇫🇮 芬兰 (Finland) 04 ⚡55.4M
+  - 🇫🇮 芬兰 (Finland) 05 ⚡52.5M
 rule-providers:
   private:
     type: http

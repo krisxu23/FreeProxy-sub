@@ -72,7 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 ⚡173.7M
+- name: 🇩🇪 德国 (Germany) 01 ⚡250.7M
+  server: 212.60.154.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 02 ⚡215.2M
   server: 45.13.226.225
   port: 443
   udp: true
@@ -84,88 +95,15 @@ proxies:
     public-key: 0Ja5mPh9DFuigzQVeCBS-IXirEU4SrK6Q5IL0zhkJTE
     short-id: ddb51529ec3fe73a
   servername: www.ubuntu.com
-  client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 02 ⚡147.6M
-  server: 158.173.140.9
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 03 ⚡134.8M
-  server: 158.173.140.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 04 ⚡122.1M
-  server: vip.zetro.ir
-  port: 443
-  udp: true
-  type: vmess
-  uuid: 13aef15c-173b-41c2-9faa-f55034125182
-  alterId: 0
-  cipher: auto
-- name: 🇩🇪 德国 (Germany) 05 ⚡110.8M R60
-  server: static1.berluno.ir
-  port: 1155
-  udp: true
-  type: vless
-  uuid: 90aad21c-d690-4140-b459-934eb4c31dc3
-  tls: true
-  reality-opts:
-    public-key: Tqaj1t2O6IgtkpPSv864aEteMBYI8soPDCYsaJ93BRE
-    short-id: 6ab3373ea7da156f
-  servername: tgju.org
-  client-fingerprint: edge
-- name: 🇩🇪 德国 (Germany) 06 ⚡108.8M
-  server: 212.60.154.8
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 07 ⚡100.0M R40
-  server: 45.132.245.195
-  port: 31012
-  udp: true
-  type: vless
-  uuid: f50c6965-df53-46fb-8015-bb7633af6835
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 0gn5xUYhgS8PJZGSuJDhT3jNchLO4d0HN0a3r3mXEXw
-    short-id: 73c3c657
-  servername: apple.com
-  client-fingerprint: random
-- name: 🇩🇪 德国 (Germany) 08 ⚡69.0M
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 03 ⚡186.8M
   server: 212.60.154.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 09 ⚡65.8M
-  server: 212.60.154.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇩🇪 德国 (Germany) 10 ⚡62.3M
+- name: 🇩🇪 德国 (Germany) 04 ⚡172.4M
   server: 212.60.154.7
   port: 52014
   udp: true
@@ -178,14 +116,18 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 11 ⚡51.5M R67
-  server: 152.233.20.230
-  port: 19999
+- name: 🇩🇪 德国 (Germany) 05 ⚡170.9M
+  server: 212.60.154.6
+  port: 11371
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 12 ⚡43.5M
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 06 ⚡107.3M
   server: 94.247.142.1
   port: 443
   udp: true
@@ -194,12 +136,99 @@ proxies:
   tls: true
   servername: fhDnGPNMch.0a6eW6e40i.WoRKErS.DeV
   skip-cert-verify: false
-  client-fingerprint: firefox
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
       Host: fhDnGPNMch.0a6eW6e40i.WoRKErS.DeV
+- name: 🇩🇪 德国 (Germany) 07 ⚡104.8M R40
+  server: 45.132.245.195
+  port: 31012
+  udp: true
+  type: vless
+  uuid: f50c6965-df53-46fb-8015-bb7633af6835
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 0gn5xUYhgS8PJZGSuJDhT3jNchLO4d0HN0a3r3mXEXw
+    short-id: 73c3c657
+  servername: apple.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 08 ⚡103.6M
+  server: vip.zetro.ir
+  port: 443
+  udp: true
+  type: vmess
+  uuid: 13aef15c-173b-41c2-9faa-f55034125182
+  alterId: 0
+  cipher: auto
+- name: 🇩🇪 德国 (Germany) 09 ⚡98.1M
+  server: de-tube-02.wl-hub.stre4m.net
+  port: 443
+  udp: true
+  type: vless
+  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 10 ⚡96.2M R65
+  server: 158.173.140.209
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 11 ⚡87.3M
+  server: 212.60.154.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 12 ⚡80.7M
+  server: 212.60.154.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 13 ⚡77.6M
+  server: 158.173.140.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 14 ⚡68.3M
+  server: 104.224.47.223
+  port: 443
+  udp: true
+  type: vless
+  uuid: 67289a8d-0af5-40cb-84ba-8574bf65650e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -254,18 +283,20 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 ⚡173.7M
-  - 🇩🇪 德国 (Germany) 02 ⚡147.6M
-  - 🇩🇪 德国 (Germany) 03 ⚡134.8M
-  - 🇩🇪 德国 (Germany) 04 ⚡122.1M
-  - 🇩🇪 德国 (Germany) 05 ⚡110.8M R60
-  - 🇩🇪 德国 (Germany) 06 ⚡108.8M
-  - 🇩🇪 德国 (Germany) 07 ⚡100.0M R40
-  - 🇩🇪 德国 (Germany) 08 ⚡69.0M
-  - 🇩🇪 德国 (Germany) 09 ⚡65.8M
-  - 🇩🇪 德国 (Germany) 10 ⚡62.3M
-  - 🇩🇪 德国 (Germany) 11 ⚡51.5M R67
-  - 🇩🇪 德国 (Germany) 12 ⚡43.5M
+  - 🇩🇪 德国 (Germany) 01 ⚡250.7M
+  - 🇩🇪 德国 (Germany) 02 ⚡215.2M
+  - 🇩🇪 德国 (Germany) 03 ⚡186.8M
+  - 🇩🇪 德国 (Germany) 04 ⚡172.4M
+  - 🇩🇪 德国 (Germany) 05 ⚡170.9M
+  - 🇩🇪 德国 (Germany) 06 ⚡107.3M
+  - 🇩🇪 德国 (Germany) 07 ⚡104.8M R40
+  - 🇩🇪 德国 (Germany) 08 ⚡103.6M
+  - 🇩🇪 德国 (Germany) 09 ⚡98.1M
+  - 🇩🇪 德国 (Germany) 10 ⚡96.2M R65
+  - 🇩🇪 德国 (Germany) 11 ⚡87.3M
+  - 🇩🇪 德国 (Germany) 12 ⚡80.7M
+  - 🇩🇪 德国 (Germany) 13 ⚡77.6M
+  - 🇩🇪 德国 (Germany) 14 ⚡68.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -365,18 +396,20 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 ⚡173.7M
-  - 🇩🇪 德国 (Germany) 02 ⚡147.6M
-  - 🇩🇪 德国 (Germany) 03 ⚡134.8M
-  - 🇩🇪 德国 (Germany) 04 ⚡122.1M
-  - 🇩🇪 德国 (Germany) 05 ⚡110.8M R60
-  - 🇩🇪 德国 (Germany) 06 ⚡108.8M
-  - 🇩🇪 德国 (Germany) 07 ⚡100.0M R40
-  - 🇩🇪 德国 (Germany) 08 ⚡69.0M
-  - 🇩🇪 德国 (Germany) 09 ⚡65.8M
-  - 🇩🇪 德国 (Germany) 10 ⚡62.3M
-  - 🇩🇪 德国 (Germany) 11 ⚡51.5M R67
-  - 🇩🇪 德国 (Germany) 12 ⚡43.5M
+  - 🇩🇪 德国 (Germany) 01 ⚡250.7M
+  - 🇩🇪 德国 (Germany) 02 ⚡215.2M
+  - 🇩🇪 德国 (Germany) 03 ⚡186.8M
+  - 🇩🇪 德国 (Germany) 04 ⚡172.4M
+  - 🇩🇪 德国 (Germany) 05 ⚡170.9M
+  - 🇩🇪 德国 (Germany) 06 ⚡107.3M
+  - 🇩🇪 德国 (Germany) 07 ⚡104.8M R40
+  - 🇩🇪 德国 (Germany) 08 ⚡103.6M
+  - 🇩🇪 德国 (Germany) 09 ⚡98.1M
+  - 🇩🇪 德国 (Germany) 10 ⚡96.2M R65
+  - 🇩🇪 德国 (Germany) 11 ⚡87.3M
+  - 🇩🇪 德国 (Germany) 12 ⚡80.7M
+  - 🇩🇪 德国 (Germany) 13 ⚡77.6M
+  - 🇩🇪 德国 (Germany) 14 ⚡68.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -390,18 +423,20 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 ⚡173.7M
-  - 🇩🇪 德国 (Germany) 02 ⚡147.6M
-  - 🇩🇪 德国 (Germany) 03 ⚡134.8M
-  - 🇩🇪 德国 (Germany) 04 ⚡122.1M
-  - 🇩🇪 德国 (Germany) 05 ⚡110.8M R60
-  - 🇩🇪 德国 (Germany) 06 ⚡108.8M
-  - 🇩🇪 德国 (Germany) 07 ⚡100.0M R40
-  - 🇩🇪 德国 (Germany) 08 ⚡69.0M
-  - 🇩🇪 德国 (Germany) 09 ⚡65.8M
-  - 🇩🇪 德国 (Germany) 10 ⚡62.3M
-  - 🇩🇪 德国 (Germany) 11 ⚡51.5M R67
-  - 🇩🇪 德国 (Germany) 12 ⚡43.5M
+  - 🇩🇪 德国 (Germany) 01 ⚡250.7M
+  - 🇩🇪 德国 (Germany) 02 ⚡215.2M
+  - 🇩🇪 德国 (Germany) 03 ⚡186.8M
+  - 🇩🇪 德国 (Germany) 04 ⚡172.4M
+  - 🇩🇪 德国 (Germany) 05 ⚡170.9M
+  - 🇩🇪 德国 (Germany) 06 ⚡107.3M
+  - 🇩🇪 德国 (Germany) 07 ⚡104.8M R40
+  - 🇩🇪 德国 (Germany) 08 ⚡103.6M
+  - 🇩🇪 德国 (Germany) 09 ⚡98.1M
+  - 🇩🇪 德国 (Germany) 10 ⚡96.2M R65
+  - 🇩🇪 德国 (Germany) 11 ⚡87.3M
+  - 🇩🇪 德国 (Germany) 12 ⚡80.7M
+  - 🇩🇪 德国 (Germany) 13 ⚡77.6M
+  - 🇩🇪 德国 (Germany) 14 ⚡68.3M
 rule-providers:
   private:
     type: http
