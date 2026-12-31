@@ -72,31 +72,26 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡153.9M R40
-  server: 54.37.136.194
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 371e3b92-fffd-425f-9184-4da999e4d87f
-  tls: true
-  reality-opts:
-    public-key: pm3ipyg_kGjvoIz3_y1nm4BnrknM6JevsjKPv9kgWw8
-    short-id: c11f8da39d01266b
-  servername: www.apple.com
-  client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 02 ⚡61.8M
-  server: 82.118.22.161
+- name: 🇵🇱 波兰 (Poland) 01 ⚡154.4M R61
+  server: buffer.play.stream-stars.org
   port: 443
   udp: true
   type: vless
-  uuid: 05488656-d4bf-4634-8b2e-e4ff5a56c7e2
-  flow: xtls-rprx-vision
+  uuid: 208c8c44-6f96-4ece-b4df-cc59198e9fa1
   tls: true
-  reality-opts:
-    public-key: xY1KpNxaIGmi6jfeudYQ_aaLGQqWK_uHStnwUFd2_2E
-    short-id: fa3ea655619a3e78
-  servername: www.cloudflare.com
-  client-fingerprint: firefox
+  servername: buffer.play.stream-stars.org
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /gateway/v1/ws/570c719f1118256ffa81a02c1a80d70c
+- name: 🇵🇱 波兰 (Poland) 02 ⚡92.9M
+  server: arena-pl.lalibobi.online
+  port: 443
+  udp: true
+  type: hysteria2
+  password: cba11bd8-5b5f-436b-a006-3df053b31a83
+  sni: arena-pl.lalibobi.online
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -151,8 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡153.9M R40
-  - 🇵🇱 波兰 (Poland) 02 ⚡61.8M
+  - 🇵🇱 波兰 (Poland) 01 ⚡154.4M R61
+  - 🇵🇱 波兰 (Poland) 02 ⚡92.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,8 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡153.9M R40
-  - 🇵🇱 波兰 (Poland) 02 ⚡61.8M
+  - 🇵🇱 波兰 (Poland) 01 ⚡154.4M R61
+  - 🇵🇱 波兰 (Poland) 02 ⚡92.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,8 +262,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡153.9M R40
-  - 🇵🇱 波兰 (Poland) 02 ⚡61.8M
+  - 🇵🇱 波兰 (Poland) 01 ⚡154.4M R61
+  - 🇵🇱 波兰 (Poland) 02 ⚡92.9M
 rule-providers:
   private:
     type: http
