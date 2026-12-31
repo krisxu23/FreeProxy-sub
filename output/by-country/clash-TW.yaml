@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡125.0M R45
+- name: 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡153.6M R45
   server: 35.236.181.93
   port: 443
   udp: true
@@ -85,6 +85,35 @@ proxies:
     short-id: af7c64
   servername: www.apple.com
   client-fingerprint: chrome
+- name: 🇹🇼 中国台湾 (Taiwan) 02 ⚡144.3M
+  server: hr3ejw2bj1.luoyun2.com
+  port: 11881
+  udp: true
+  type: anytls
+  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
+  sni: hr3ejw2bj1.luoyun2.com
+  skip-cert-verify: false
+- name: 🇹🇼 中国台湾 (Taiwan) 03 ⚡133.7M
+  server: rab2ygv1nm.luoyun2.com
+  port: 11881
+  udp: true
+  type: anytls
+  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
+  sni: rab2ygv1nm.luoyun2.com
+  skip-cert-verify: false
+- name: 🇹🇼 中国台湾 (Taiwan) 04 ⚡118.1M R46
+  server: freea.glyphara.com
+  port: 30202
+  udp: true
+  type: vless
+  uuid: c8deb01e-30fc-4866-8a12-87709034e05c
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 9ahErgB4NKffqiZe3HHRx7Wb5br086fhnI75YuCdN0U
+    short-id: 10fa499e
+  servername: itunes.apple.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +168,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡125.0M R45
+  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡153.6M R45
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡144.3M
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡133.7M
+  - 🇹🇼 中国台湾 (Taiwan) 04 ⚡118.1M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +271,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
   - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡125.0M R45
+  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡153.6M R45
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡144.3M
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡133.7M
+  - 🇹🇼 中国台湾 (Taiwan) 04 ⚡118.1M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +288,10 @@ proxy-groups:
   hidden: true
   name: 台湾-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡125.0M R45
+  - 🇹🇼 中国台湾 (Taiwan) 01 (机场) ⚡153.6M R45
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡144.3M
+  - 🇹🇼 中国台湾 (Taiwan) 03 ⚡133.7M
+  - 🇹🇼 中国台湾 (Taiwan) 04 ⚡118.1M R46
 rule-providers:
   private:
     type: http

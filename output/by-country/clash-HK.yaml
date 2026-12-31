@@ -72,20 +72,38 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡154.5M
-  server: 85.155.149.171
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡171.3M R44
+  server: 172.67.165.245
   port: 443
   udp: true
   type: vless
-  uuid: 9285b55d-ad50-4908-a1ad-9be28427c462
-  flow: xtls-rprx-vision
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
   tls: true
-  reality-opts:
-    public-key: TA40HnnTC91oXccGREVMJzWD_eOUbD2ZNeCowk6oOh0
-    short-id: 131762b75bb6de0e
-  servername: www.ubuntu.com
-  client-fingerprint: firefox
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡89.7M
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡105.3M
+  server: a.s.n.h.d.u.a.9.6.hk04-ae5.entry.v51124-3a.qpon
+  port: 805
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: 85eb68cb-a974-32c3-bf3d-14e43b45f41c
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡96.9M
+  server: o.0.8.3.o.t.w.8.d.hk05-ae5.entry.v51124-4.qpon
+  port: 1814
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡92.4M
   server: 156.226.169.36
   port: 12753
   udp: true
@@ -96,15 +114,6 @@ proxies:
   network: ws
   ws-opts:
     path: /adfavvawd
-    headers:
-      Host: hk2.kkgezi.cloudns.be
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡42.0M
-  server: vpn.ruby-chatgpt.cn
-  port: 8313
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: lengyue!
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -159,9 +168,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡154.5M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡89.7M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡42.0M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡171.3M R44
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡105.3M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡96.9M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡92.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,9 +271,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡154.5M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡89.7M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡42.0M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡171.3M R44
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡105.3M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡96.9M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡92.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,9 +288,10 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡154.5M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡89.7M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡42.0M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡171.3M R44
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡105.3M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡96.9M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡92.4M
 rule-providers:
   private:
     type: http
