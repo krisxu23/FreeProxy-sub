@@ -72,57 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡138.0M R51
-  server: lv.bloody-vpn.fun
-  port: 443
-  udp: true
-  type: vless
-  uuid: 2ac8e704-85c5-4253-9a49-669fa5a102f7
-  tls: true
-  servername: lv.bloody-vpn.fun
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /vpn
-- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡135.4M
-  server: 31.76.104.19
-  port: 2083
-  udp: true
-  type: vless
-  uuid: c41d4411-a8d7-4ac4-83ed-4f0398f171ed
-  tls: true
-  servername: onecloudstream.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /vless-ws
-- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡128.7M R51
-  server: lv.bloody-vpn.fun
-  port: 443
-  udp: true
-  type: trojan
-  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
-  sni: lv.bloody-vpn.fun
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 04 ⚡122.8M
-  server: 196.240.54.54
-  port: 443
-  udp: true
-  type: vless
-  uuid: bec8374b-9c90-485d-904b-8295612c6439
-  tls: true
-  servername: lta.successpay.top
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: grpclv1086a99489
-- name: 🇱🇻 拉脱维亚 (Latvia) 05 ⚡114.7M R51
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡132.9M R51
   server: 31.58.46.233
   port: 443
   udp: true
@@ -130,6 +80,7 @@ proxies:
   password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
   sni: lv.bloody-vpn.fun
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: grpc
   grpc-opts:
     grpc-service-name: reserve
@@ -187,11 +138,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡138.0M R51
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡135.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡128.7M R51
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡122.8M
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡114.7M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡132.9M R51
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -291,11 +238,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡138.0M R51
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡135.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡128.7M R51
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡122.8M
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡114.7M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡132.9M R51
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -309,11 +252,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡138.0M R51
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡135.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡128.7M R51
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡122.8M
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡114.7M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡132.9M R51
 rule-providers:
   private:
     type: http

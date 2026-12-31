@@ -72,68 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇨 塞舌尔 (Seychelles) 01 ⚡204.4M
-  server: 188.114.96.6
+- name: 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡76.6M
+  server: 104.17.208.207
   port: 8443
   udp: true
   type: vless
-  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  uuid: 9983627b-bb13-483d-b789-05024496a239
   tls: true
-  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  servername: tjc.ensf.top
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /
+    path: /api/v1/tjc_payment_intent
     headers:
-      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
-- name: 🇸🇨 塞舌尔 (Seychelles) 02 ⚡196.0M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
-  tls: true
-  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /9ea36182644d0f1f
-    headers:
-      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇸🇨 塞舌尔 (Seychelles) 03 ⚡151.6M
-  server: fans.liverpool.qzz.io
-  port: 2083
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: fans.liverpool.qzz.io
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: fans.liverpool.qzz.io
-- name: 🇸🇨 塞舌尔 (Seychelles) 04 ⚡115.6M
-  server: 104.16.82.253
-  port: 2087
-  udp: true
-  type: vless
-  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
-  tls: true
-  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /c216a10ece89acba
-    headers:
-      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+      Host: tjc.ensf.top
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -167,6 +119,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -178,6 +132,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -188,10 +143,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡204.4M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡196.0M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡151.6M
-  - 🇸🇨 塞舌尔 (Seychelles) 04 ⚡115.6M
+  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡76.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -216,6 +168,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -245,6 +198,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -268,6 +222,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -287,14 +242,35 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡76.6M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡76.6M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡204.4M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡196.0M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡151.6M
-  - 🇸🇨 塞舌尔 (Seychelles) 04 ⚡115.6M
+  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡76.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -308,10 +284,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡204.4M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡196.0M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡151.6M
-  - 🇸🇨 塞舌尔 (Seychelles) 04 ⚡115.6M
+  - 🇨🇳 中国大陆 (China) 01 (家宽·原生·Claude) ⚡76.6M
 rule-providers:
   private:
     type: http

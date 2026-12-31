@@ -72,23 +72,25 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡279.1M R50
-  server: 172.67.247.113
-  port: 443
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡386.0M R50
+  server: 172.66.157.141
+  port: 2083
   udp: true
   type: vless
-  uuid: 9921b176-e013-4b66-adc3-a6bc33c3ab7d
+  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
   tls: true
-  servername: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
+  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /8a3c663fe6311479
+    path: /c216a10ece89acba
     headers:
-      Host: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡182.0M R50
-  server: dry-snow-82af.xncncnxnnsnz.workers.dev
+      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡213.9M R50
+  server: 188.114.96.6
   port: 8443
   udp: true
   type: vless
@@ -102,7 +104,20 @@ proxies:
     path: /
     headers:
       Host: dry-snow-82af.xncncnxnnsnz.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡169.6M R50
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡145.3M R50
+  server: dry-snow-82af.xncncnxnnsnz.workers.dev
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  tls: true
+  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: edge
+  network: ws
+  ws-opts:
+    path: /
+- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡143.9M R50
   server: courses.mftplus.qzz.io
   port: 2096
   udp: true
@@ -111,89 +126,25 @@ proxies:
   tls: true
   servername: courses.mftplus.qzz.io
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /eyJqdW5rIjoidVkzQm1ROUg4dyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0
-    headers:
-      Host: courses.mftplus.qzz.io
-- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡156.8M R50
-  server: 188.114.98.0
+- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡132.0M R50
+  server: 104.26.5.57
   port: 443
   udp: true
-  type: vless
-  uuid: 9921b176-e013-4b66-adc3-a6bc33c3ab7d
-  tls: true
-  servername: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /8a3c663fe6311479
-    headers:
-      Host: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡156.0M R50
-  server: 188.114.96.9
-  port: 443
-  udp: true
-  type: vless
-  uuid: 2e305ebe-f6e6-4689-b32f-cd04ab5ff541
-  tls: true
-  servername: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj
-    headers:
-      Host: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
-- name: 🇷🇺 俄罗斯 (Russia) 06 ⚡133.5M R50
-  server: k9-85j.pages.dev
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
-  tls: true
-  servername: k9-85j.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: k9-85j.pages.dev
-- name: 🇷🇺 俄罗斯 (Russia) 07 ⚡131.3M R50
-  server: 188.114.96.9
-  port: 443
-  udp: true
-  type: vless
-  uuid: 2e305ebe-f6e6-4689-b32f-cd04ab5ff541
-  tls: true
-  servername: IdB8ONMVbntuYT5t7t6cEJfw8vLrb.paGEs.DeV
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj
-    headers:
-      Host: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
-- name: 🇷🇺 俄罗斯 (Russia) 08 ⚡131.1M R50
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
-  tls: true
-  servername: k9-85j.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /1WWzkWgNslKTcceU
-    headers:
-      Host: k9-85j.pages.dev
+    path: /tr
     max-early-data: 2560
     early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 09 ⚡130.7M R50
+- name: 🇷🇺 俄罗斯 (Russia) 06 ⚡126.3M R50
   server: k9-85j.pages.dev
   port: 443
   udp: true
@@ -207,277 +158,38 @@ proxies:
     path: /1WWzkWgNslKTcceU
     headers:
       Host: k9-85j.pages.dev
-- name: 🇷🇺 俄罗斯 (Russia) 10 ⚡127.6M R50
-  server: 172.66.44.124
-  port: 8443
-  udp: true
-  type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
-  tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: randomized
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-- name: 🇷🇺 俄罗斯 (Russia) 11 ⚡124.2M R50
-  server: 188.114.98.0
+- name: 🇷🇺 俄罗斯 (Russia) 07 ⚡121.1M R50
+  server: 104.18.41.145
   port: 443
   udp: true
   type: vless
-  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
   tls: true
-  servername: web-flow-263808-gw.poryya22o.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /1e0b190b5bbf9d36
-    headers:
-      Host: web-flow-263808-gw.poryya22o.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 12 ⚡122.3M R50
-  server: 188.114.98.5
-  port: 443
-  udp: true
-  type: vless
-  uuid: c3647117-baf4-4072-a872-fc762fc24ec9
-  tls: true
-  servername: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
+  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /9ea36182644d0f1f
+    path: /vl/SaXqikbSPA3ImtmZKAFin
     headers:
-      Host: cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 13 ⚡121.4M R50
-  server: 172.66.44.124
-  port: 8443
-  udp: true
-  type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
-  tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /9BozNyvQ8VdRvsYX
-    headers:
-      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 14 ⚡120.5M
-  server: 168.113.187.116
-  port: 443
-  udp: true
-  type: vless
-  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
-  flow: xtls-rprx-vision
-  tls: true
-  servername: files.vpvi.store
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇷🇺 俄罗斯 (Russia) 15 ⚡119.0M R50
-  server: 23.227.38.74
-  port: 2083
-  udp: true
-  type: vless
-  uuid: f06b7460-1371-4dfa-a37d-be983ae74827
-  tls: true
-  servername: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
-- name: 🇷🇺 俄罗斯 (Russia) 16 ⚡115.9M R50
-  server: 104.21.3.133
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: FaNs.livErpoOl.qZZ.io
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: fans.liverpool.qzz.io
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 17 ⚡112.4M
-  server: russia-tcp.h1.vpnprime.ru
-  port: 443
-  udp: true
-  type: vless
-  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
-  tls: true
-  reality-opts:
-    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
-    short-id: ec25ece1e3a2ca63
-  servername: 90ac46t.msk1.safetunn.shop
-  client-fingerprint: firefox
-- name: 🇷🇺 俄罗斯 (Russia) 18 ⚡107.4M R50
-  server: fans.liverpool.qzz.io
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: fans.liverpool.qzz.io
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: fans.liverpool.qzz.io
-- name: 🇷🇺 俄罗斯 (Russia) 19 ⚡101.2M R50
-  server: courses.mftplus.qzz.io
-  port: 2096
-  udp: true
-  type: vless
-  uuid: b9ede7a5-5b4b-4aee-ac37-2c307e587e47
-  tls: true
-  servername: CoURsEs.MftPLus.QZZ.IO
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoidVkzQm1ROUg4dyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: courses.mftplus.qzz.io
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 20 ⚡101.0M R50
-  server: 104.19.9.47
+      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+- name: 🇷🇺 俄罗斯 (Russia) 08 ⚡116.9M R50
+  server: 104.18.0.181
   port: 2096
   udp: true
   type: trojan
   password: vP!XvZBNdw.e*ddSgmH!
-  sni: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
+  sni: n0q4XPrJ2D4X4PRCQ29L8JKCZd0.pAGES.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /tr/lqCTAonDgcErIZylZuNyy
+    path: /tr/ZFttmjSqvda5ohOQ
+    headers:
+      Host: n0q4xprj2d4x4prcq29l8jkczd0.pages.dev
     max-early-data: 2560
     early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 21 ⚡100.7M R50
-  server: 104.21.19.28
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3e2bbfcd-a54e-469b-8f48-94b56e5a70a6
-  tls: true
-  servername: msg-queue-149b8c-gw.monitor-hub-d73f45.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /01b6fe8d1179dfdf
-    headers:
-      Host: msg-queue-149b8c-gw.monitor-hub-d73f45.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 22 ⚡94.2M R50
-  server: 188.114.97.6
-  port: 443
-  udp: true
-  type: vless
-  uuid: e56059f1-5a1a-4d0a-a2d0-58ecb4eb2f3f
-  tls: true
-  servername: ezaccess-project-f62c30.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: ezaccess-project-f62c30.pages.dev
-- name: 🇷🇺 俄罗斯 (Russia) 23 ⚡93.2M R50
-  server: 104.21.3.133
-  port: 2083
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: fans.liverpool.qzz.io
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: '%2FeyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0%3D'
-    headers:
-      Host: fans.liverpool.qzz.io
-- name: 🇷🇺 俄罗斯 (Russia) 24 ⚡93.0M R50
-  server: 23.227.38.74
-  port: 2083
-  udp: true
-  type: vless
-  uuid: f06b7460-1371-4dfa-a37d-be983ae74827
-  tls: true
-  servername: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
-- name: 🇷🇺 俄罗斯 (Russia) 25 ⚡89.1M
-  server: 94.228.173.228
-  port: 443
-  udp: true
-  type: vless
-  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
-  tls: true
-  reality-opts:
-    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
-    short-id: ec25ece1e3a2ca63
-  servername: 90ac46t.msk1.safetunn.shop
-  client-fingerprint: firefox
-- name: 🇷🇺 俄罗斯 (Russia) 26 ⚡86.6M R50
-  server: fans.liverpool.qzz.io
-  port: 2083
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: fans.liverpool.qzz.io
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: fans.liverpool.qzz.io
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 27 ⚡86.5M R50
-  server: 104.25.140.242
-  port: 443
-  udp: true
-  type: vless
-  uuid: ccf77c73-e06f-4bca-8fa7-08806ada8360
-  tls: true
-  servername: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /ef76a487a3a6a1fb
-    headers:
-      Host: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 28 ⚡86.2M R50
+- name: 🇷🇺 俄罗斯 (Russia) 09 ⚡112.9M R50
   server: 172.66.47.45
   port: 443
   udp: true
@@ -492,38 +204,100 @@ proxies:
     path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
     headers:
       Host: ezaccess-project-f62c30.pages.dev
-- name: 🇷🇺 俄罗斯 (Russia) 29 ⚡77.9M R43
-  server: 188.68.220.111
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 10 ⚡108.4M R50
+  server: 188.114.98.0
   port: 443
   udp: true
   type: vless
-  uuid: bbc9327b-666a-42c2-b6df-0e41f4ca2322
+  uuid: 2e305ebe-f6e6-4689-b32f-cd04ab5ff541
   tls: true
-  servername: ru1.node.aleque.net
+  servername: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
   skip-cert-verify: false
-  client-fingerprint: qq
+  client-fingerprint: unsafe
   network: ws
   ws-opts:
-    path: /rw
+    path: /vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj
     headers:
-      Host: ru1.node.aleque.net
-- name: 🇷🇺 俄罗斯 (Russia) 30 ⚡77.8M R50
-  server: 172.67.208.235
-  port: 2096
+      Host: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 11 ⚡105.0M R50
+  server: 104.21.3.133
+  port: 2053
   udp: true
   type: vless
-  uuid: b9ede7a5-5b4b-4aee-ac37-2c307e587e47
+  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
   tls: true
-  servername: courses.mftplus.qzz.io
+  servername: FaNs.livErpoOl.qZZ.io
   skip-cert-verify: false
-  client-fingerprint: edge
+  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /eyJqdW5rIjoidVkzQm1ROUg4dyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
     headers:
-      Host: courses.mftplus.qzz.io
-- name: 🇷🇺 俄罗斯 (Russia) 31 ⚡55.7M R50
-  server: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+      Host: fans.liverpool.qzz.io
+- name: 🇷🇺 俄罗斯 (Russia) 12 ⚡102.1M R50
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 92720ee3-27b3-4204-ad2f-d5c8570a4404
+  tls: true
+  servername: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /0df6c30383d404f8
+    headers:
+      Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 13 ⚡99.1M R50
+  server: k9-85j.pages.dev
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  tls: true
+  servername: k9-85j.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: randomized
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: k9-85j.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 14 ⚡96.6M R50
+  server: 104.20.6.134
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  tls: true
+  servername: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/D1utewa490l8iCymueVABy77F5t
+    headers:
+      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 15 ⚡96.5M R50
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  tls: true
+  servername: k9-85j.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /1WWzkWgNslKTcceU
+    headers:
+      Host: k9-85j.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 16 ⚡95.5M R50
+  server: 188.114.98.0
   port: 443
   udp: true
   type: vless
@@ -533,22 +307,134 @@ proxies:
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /
-- name: 🇷🇺 俄罗斯 (Russia) 32 ⚡49.3M R50
-  server: 104.25.140.242
+    path: /9BozNyvQ8VdRvsYX
+    headers:
+      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 17 ⚡93.4M
+  server: russia-tcp.h1.vpnprime.ru
   port: 443
   udp: true
   type: vless
-  uuid: ccf77c73-e06f-4bca-8fa7-08806ada8360
+  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
   tls: true
-  servername: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+  reality-opts:
+    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
+    short-id: ec25ece1e3a2ca63
+  servername: 90ac46t.msk1.safetunn.shop
+  client-fingerprint: edge
+- name: 🇷🇺 俄罗斯 (Russia) 18 (机场) ⚡90.9M R50
+  server: 172.67.235.78
+  port: 443
+  udp: true
+  type: vless
+  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
+  tls: true
+  servername: web-flow-263808-gw.poryya22o.workers.dev
   skip-cert-verify: false
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /ef76a487a3a6a1fb
+    path: /1e0b190b5bbf9d36
     headers:
-      Host: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+      Host: web-flow-263808-gw.poryya22o.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 19 ⚡89.5M R50
+  server: 104.21.209.174
+  port: 443
+  udp: true
+  type: vless
+  uuid: 92720ee3-27b3-4204-ad2f-d5c8570a4404
+  tls: true
+  servername: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /0df6c30383d404f8
+    headers:
+      Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 20 ⚡85.5M R50
+  server: singapore.com
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 21 ⚡83.2M R50
+  server: 66.81.247.6
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 79e9e299-2111-41ee-bb0f-89ca828d702b
+  tls: true
+  servername: 75TfgW6TkQ.wvSmRjYWB5.wOrKERS.DEV
+  skip-cert-verify: false
+  client-fingerprint: android
+  network: ws
+  ws-opts:
+    path: '%2F'
+    headers:
+      Host: 75TfgW6TkQ.wvSmRjYWB5.wOrKERS.DEV
+- name: 🇷🇺 俄罗斯 (Russia) 22 ⚡73.5M R50
+  server: russia.com
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /tr
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 23 ⚡68.3M R50
+  server: singapore.com
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: randomized
+  network: ws
+  ws-opts:
+    path: /tr
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 24 ⚡48.7M R50
+  server: 172.67.71.122
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /tr
+- name: 🇷🇺 俄罗斯 (Russia) 25 ⚡43.8M R50
+  server: 188.114.96.9
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2e305ebe-f6e6-4689-b32f-cd04ab5ff541
+  tls: true
+  servername: IdB8ONMVbntuYT5t7t6cEJfw8vLrb.paGEs.DeV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj
+    headers:
+      Host: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
     max-early-data: 2560
     early-data-header-name: Sec-WebSocket-Protocol
 - name: 🇨🇳 直连 | 双栈
@@ -605,38 +491,31 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡279.1M R50
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡182.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡169.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡156.8M R50
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡156.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 06 ⚡133.5M R50
-  - 🇷🇺 俄罗斯 (Russia) 07 ⚡131.3M R50
-  - 🇷🇺 俄罗斯 (Russia) 08 ⚡131.1M R50
-  - 🇷🇺 俄罗斯 (Russia) 09 ⚡130.7M R50
-  - 🇷🇺 俄罗斯 (Russia) 10 ⚡127.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 11 ⚡124.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 12 ⚡122.3M R50
-  - 🇷🇺 俄罗斯 (Russia) 13 ⚡121.4M R50
-  - 🇷🇺 俄罗斯 (Russia) 14 ⚡120.5M
-  - 🇷🇺 俄罗斯 (Russia) 15 ⚡119.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 16 ⚡115.9M R50
-  - 🇷🇺 俄罗斯 (Russia) 17 ⚡112.4M
-  - 🇷🇺 俄罗斯 (Russia) 18 ⚡107.4M R50
-  - 🇷🇺 俄罗斯 (Russia) 19 ⚡101.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 20 ⚡101.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 21 ⚡100.7M R50
-  - 🇷🇺 俄罗斯 (Russia) 22 ⚡94.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 23 ⚡93.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 24 ⚡93.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 25 ⚡89.1M
-  - 🇷🇺 俄罗斯 (Russia) 26 ⚡86.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 27 ⚡86.5M R50
-  - 🇷🇺 俄罗斯 (Russia) 28 ⚡86.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 29 ⚡77.9M R43
-  - 🇷🇺 俄罗斯 (Russia) 30 ⚡77.8M R50
-  - 🇷🇺 俄罗斯 (Russia) 31 ⚡55.7M R50
-  - 🇷🇺 俄罗斯 (Russia) 32 ⚡49.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡386.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡213.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡145.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡143.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡132.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡126.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡121.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡116.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 09 ⚡112.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 10 ⚡108.4M R50
+  - 🇷🇺 俄罗斯 (Russia) 11 ⚡105.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 12 ⚡102.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 13 ⚡99.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 14 ⚡96.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 15 ⚡96.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 16 ⚡95.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 17 ⚡93.4M
+  - 🇷🇺 俄罗斯 (Russia) 18 (机场) ⚡90.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 19 ⚡89.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 20 ⚡85.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 21 ⚡83.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 22 ⚡73.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 23 ⚡68.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 24 ⚡48.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 25 ⚡43.8M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -736,38 +615,31 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡279.1M R50
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡182.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡169.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡156.8M R50
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡156.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 06 ⚡133.5M R50
-  - 🇷🇺 俄罗斯 (Russia) 07 ⚡131.3M R50
-  - 🇷🇺 俄罗斯 (Russia) 08 ⚡131.1M R50
-  - 🇷🇺 俄罗斯 (Russia) 09 ⚡130.7M R50
-  - 🇷🇺 俄罗斯 (Russia) 10 ⚡127.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 11 ⚡124.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 12 ⚡122.3M R50
-  - 🇷🇺 俄罗斯 (Russia) 13 ⚡121.4M R50
-  - 🇷🇺 俄罗斯 (Russia) 14 ⚡120.5M
-  - 🇷🇺 俄罗斯 (Russia) 15 ⚡119.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 16 ⚡115.9M R50
-  - 🇷🇺 俄罗斯 (Russia) 17 ⚡112.4M
-  - 🇷🇺 俄罗斯 (Russia) 18 ⚡107.4M R50
-  - 🇷🇺 俄罗斯 (Russia) 19 ⚡101.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 20 ⚡101.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 21 ⚡100.7M R50
-  - 🇷🇺 俄罗斯 (Russia) 22 ⚡94.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 23 ⚡93.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 24 ⚡93.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 25 ⚡89.1M
-  - 🇷🇺 俄罗斯 (Russia) 26 ⚡86.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 27 ⚡86.5M R50
-  - 🇷🇺 俄罗斯 (Russia) 28 ⚡86.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 29 ⚡77.9M R43
-  - 🇷🇺 俄罗斯 (Russia) 30 ⚡77.8M R50
-  - 🇷🇺 俄罗斯 (Russia) 31 ⚡55.7M R50
-  - 🇷🇺 俄罗斯 (Russia) 32 ⚡49.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡386.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡213.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡145.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡143.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡132.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡126.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡121.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡116.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 09 ⚡112.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 10 ⚡108.4M R50
+  - 🇷🇺 俄罗斯 (Russia) 11 ⚡105.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 12 ⚡102.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 13 ⚡99.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 14 ⚡96.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 15 ⚡96.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 16 ⚡95.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 17 ⚡93.4M
+  - 🇷🇺 俄罗斯 (Russia) 18 (机场) ⚡90.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 19 ⚡89.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 20 ⚡85.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 21 ⚡83.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 22 ⚡73.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 23 ⚡68.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 24 ⚡48.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 25 ⚡43.8M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -781,38 +653,31 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡279.1M R50
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡182.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡169.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡156.8M R50
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡156.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 06 ⚡133.5M R50
-  - 🇷🇺 俄罗斯 (Russia) 07 ⚡131.3M R50
-  - 🇷🇺 俄罗斯 (Russia) 08 ⚡131.1M R50
-  - 🇷🇺 俄罗斯 (Russia) 09 ⚡130.7M R50
-  - 🇷🇺 俄罗斯 (Russia) 10 ⚡127.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 11 ⚡124.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 12 ⚡122.3M R50
-  - 🇷🇺 俄罗斯 (Russia) 13 ⚡121.4M R50
-  - 🇷🇺 俄罗斯 (Russia) 14 ⚡120.5M
-  - 🇷🇺 俄罗斯 (Russia) 15 ⚡119.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 16 ⚡115.9M R50
-  - 🇷🇺 俄罗斯 (Russia) 17 ⚡112.4M
-  - 🇷🇺 俄罗斯 (Russia) 18 ⚡107.4M R50
-  - 🇷🇺 俄罗斯 (Russia) 19 ⚡101.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 20 ⚡101.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 21 ⚡100.7M R50
-  - 🇷🇺 俄罗斯 (Russia) 22 ⚡94.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 23 ⚡93.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 24 ⚡93.0M R50
-  - 🇷🇺 俄罗斯 (Russia) 25 ⚡89.1M
-  - 🇷🇺 俄罗斯 (Russia) 26 ⚡86.6M R50
-  - 🇷🇺 俄罗斯 (Russia) 27 ⚡86.5M R50
-  - 🇷🇺 俄罗斯 (Russia) 28 ⚡86.2M R50
-  - 🇷🇺 俄罗斯 (Russia) 29 ⚡77.9M R43
-  - 🇷🇺 俄罗斯 (Russia) 30 ⚡77.8M R50
-  - 🇷🇺 俄罗斯 (Russia) 31 ⚡55.7M R50
-  - 🇷🇺 俄罗斯 (Russia) 32 ⚡49.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡386.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡213.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡145.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡143.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡132.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡126.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡121.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡116.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 09 ⚡112.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 10 ⚡108.4M R50
+  - 🇷🇺 俄罗斯 (Russia) 11 ⚡105.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 12 ⚡102.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 13 ⚡99.1M R50
+  - 🇷🇺 俄罗斯 (Russia) 14 ⚡96.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 15 ⚡96.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 16 ⚡95.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 17 ⚡93.4M
+  - 🇷🇺 俄罗斯 (Russia) 18 (机场) ⚡90.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 19 ⚡89.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 20 ⚡85.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 21 ⚡83.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 22 ⚡73.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 23 ⚡68.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 24 ⚡48.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 25 ⚡43.8M R50
 rule-providers:
   private:
     type: http
