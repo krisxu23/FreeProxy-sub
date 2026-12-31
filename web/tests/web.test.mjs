@@ -84,6 +84,7 @@ test('parseReadmeTables parses current README structure', () => {
   assert.ok(tables.airport.length > 0)
   assert.ok(Array.isArray(tables.country))
   assert.ok(tables.residential.some((r) => r.code === 'ALL'))
+  assert.ok(tables.socksHttps.some((r) => r.code === 'ALL'))
   assert.ok(tables.airport.some((r) => r.code === 'ALL'))
 })
 
@@ -907,6 +908,31 @@ test('parseReadmeTables, resolveSubTarget, summaryGet, and subGet support 5-colu
   assert.ok(requested[0].endsWith('/output/socks-https-clash.yaml'))
   assert.ok(requested[1].endsWith('/output/socks-https.txt'))
   assert.ok(requested[2].endsWith('/output/socks-https-concord.yaml'))
+})
+
+test('summary handler coalesces concurrent in-flight requests', async () => {
+  let readmeCalls = 0
+  const handler = async (url) => {
+    const u = String(url)
+    if (u.endsWith('/README.md')) {
+      readmeCalls += 1
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      return new Response(realReadme, { status: 200 })
+    }
+    if (u.endsWith('/output/sources_health.json')) return new Response(realHealthRaw, { status: 200 })
+    if (u.includes('/airport-pool/')) return new Response('a\nb\n', { status: 200 })
+    throw new Error(`unexpected url ${u}`)
+  }
+  await withFetch(handler, async () => {
+    const [resA, resB] = await Promise.all([summaryGet({ env: {} }), summaryGet({ env: {} })])
+    assert.equal(resA.status, 200)
+    assert.equal(resB.status, 200)
+    assert.ok(resA.headers.get('cache-control').includes('stale-while-revalidate=60'))
+    const [bodyA, bodyB] = await Promise.all([resA.json(), resB.json()])
+    assert.equal(bodyA.totals.nodes, bodyB.totals.nodes)
+    assert.equal(bodyA.totals.socksHttps, bodyB.totals.socksHttps)
+  })
+  assert.equal(readmeCalls, 1)
 })
 
 test('pipeline copy reflects 14 shards and merge stages', () => {

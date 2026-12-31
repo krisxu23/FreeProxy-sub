@@ -15,15 +15,18 @@ import {
   readNonEmptyLines,
 } from '../_shared.js'
 
+const SUMMARY_UPSTREAM_CACHE_TTL_SEC = 12
+const inflightSummary = new Map()
+
 export async function onRequestOptions() {
   return corsPreflightResponse()
 }
 
-export async function onRequestGet({ env }) {
+async function buildSummary(env) {
   const owner = getOwner(env)
   const settled = await Promise.allSettled([
-    fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'README.md'), env, 30),
-    fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'output/sources_health.json'), env, 30),
+    fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'README.md'), env, SUMMARY_UPSTREAM_CACHE_TTL_SEC),
+    fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'output/sources_health.json'), env, SUMMARY_UPSTREAM_CACHE_TTL_SEC),
     fetchAirportPoolText(owner, 'subscribes.txt', env, 300),
     fetchAirportPoolText(owner, 'valid-domains.txt', env, 300),
     fetchAirportPoolText(owner, 'domains.txt', env, 300),
@@ -41,7 +44,7 @@ export async function onRequestGet({ env }) {
   const blockedRaw = val(5)
 
   if (!readmeOk && !healthOk) {
-    return jsonResponse({ error: 'All core upstream sources failed' }, 502, 10, true)
+    return { payload: { error: 'All core upstream sources failed' }, status: 502, maxAge: 10, isPrivate: true }
   }
 
   const tables = parseReadmeTables(readme)
@@ -62,8 +65,8 @@ export async function onRequestGet({ env }) {
     healthOk && (collectorDegraded || (failedSources > 0 && failedSources >= Math.max(5, Math.ceil(totalSources * 0.1))))
   const degraded = fetchFailed || !readmeOk || !healthOk || sourcesDegraded
 
-  return jsonResponse(
-    {
+  return {
+    payload: {
       mode: 'cloudflare-pages',
       degraded,
       readmeOk,
@@ -92,7 +95,25 @@ export async function onRequestGet({ env }) {
       sourcesTruncated: sources.length > shownSources.length,
       keyProtected: Boolean((env?.SUB_KEY || '').trim()),
     },
-    200,
-    degraded ? 15 : 30,
-  )
+    status: 200,
+    maxAge: degraded ? 15 : 30,
+    isPrivate: false,
+  }
+}
+
+export async function onRequestGet({ env }) {
+  const owner = getOwner(env)
+  const key = `${owner}|${Boolean((env?.SUB_KEY || '').trim())}|${Boolean((env?.GITHUB_TOKEN || '').trim())}`
+  let pending = inflightSummary.get(key)
+  if (!pending) {
+    pending = buildSummary(env).finally(() => {
+      if (inflightSummary.get(key) === pending) inflightSummary.delete(key)
+    })
+    inflightSummary.set(key, pending)
+  }
+  const result = await pending
+  const extraHeaders = result.isPrivate
+    ? {}
+    : { 'Cache-Control': `public, max-age=${result.maxAge}, stale-while-revalidate=60` }
+  return jsonResponse(result.payload, result.status, result.maxAge, result.isPrivate, extraHeaders)
 }

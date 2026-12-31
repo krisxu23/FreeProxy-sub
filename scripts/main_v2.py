@@ -460,13 +460,52 @@ PROTOCOL_LABELS = {
     "ss": "Shadowsocks", "hysteria2": "Hysteria2", "tuic": "TUIC",
     "anytls": "AnyTLS", "http": "HTTPS", "socks5": "SOCKS5",
 }
+
+
+def _env_int(name: str, default: int, min_value: int = None) -> int:
+    """容错解析整数环境变量: 非法/空值/低于下限时回退默认值, 避免模块导入阶段崩溃。"""
+    raw = os.environ.get(name)
+    if raw is None or str(raw).strip() == "":
+        return default
+    try:
+        val = int(str(raw).strip())
+    except (TypeError, ValueError, OverflowError):
+        print(f"[!] 环境变量 {name}={raw!r} 非法，回退默认 {default}")
+        return default
+    if min_value is not None and val < min_value:
+        print(f"[!] 环境变量 {name}={val} 小于下限 {min_value}，回退默认 {default}")
+        return default
+    return val
+
+
+def _env_float(name: str, default: float, min_value: float = None) -> float:
+    """容错解析浮点环境变量: 非法/非有限/低于下限时回退默认值。"""
+    raw = os.environ.get(name)
+    if raw is None or str(raw).strip() == "":
+        return default
+    try:
+        val = float(str(raw).strip())
+    except (TypeError, ValueError, OverflowError):
+        print(f"[!] 环境变量 {name}={raw!r} 非法，回退默认 {default}")
+        return default
+    if not math.isfinite(val):
+        print(f"[!] 环境变量 {name}={raw!r} 非有限值，回退默认 {default}")
+        return default
+    if min_value is not None and val < min_value:
+        print(f"[!] 环境变量 {name}={val} 小于下限 {min_value}，回退默认 {default}")
+        return default
+    return val
+
+
 # 方案 A 预算保护: HTTPS 与 SOCKS5 独立配额 (防止海量开放 SOCKS5 稀释稀缺 HTTPS / 认证 SOCKS5; 0=不限)
-MAX_HTTPS_CANDIDATES = int(os.environ.get("FREESUB_MAX_HTTPS_CANDIDATES", "8000"))
-MAX_SOCKS5_CANDIDATES = int(os.environ.get("FREESUB_MAX_SOCKS5_CANDIDATES", "150000"))
-# 独立 HTTPS/SOCKS5 专区策略 (不放宽全量主池标准; 仅对已过双 HTTPS 防 MITM 校验的自签代理标 ⚠TLS 后排)
+MAX_HTTPS_CANDIDATES = _env_int("FREESUB_MAX_HTTPS_CANDIDATES", 8000, min_value=0)
+MAX_SOCKS5_CANDIDATES = _env_int("FREESUB_MAX_SOCKS5_CANDIDATES", 150000, min_value=0)
+# 独立 HTTPS/SOCKS5 专区策略 (不放宽全量主池标准; 仅对已完成双 HTTPS 防 MITM 校验且通过的自签代理标 ⚠TLS 后排)
 SOCKS_HTTPS_ALLOW_INSECURE_TLS = os.environ.get("FREESUB_SOCKS_HTTPS_ALLOW_INSECURE_TLS", "1") != "0"
-SOCKS_HTTPS_MIN_SPEED_MBPS = float(os.environ.get("FREESUB_SOCKS_HTTPS_MIN_SPEED_MBPS", "5.0"))
-SOCKS_HTTPS_EXTRA_NODES = []  # 仅进入 output/socks-https.* 的 anti-MITM ⚠TLS 节点 (绝不混入主池)
+SOCKS_HTTPS_MIN_SPEED_MBPS = _env_float("FREESUB_SOCKS_HTTPS_MIN_SPEED_MBPS", 5.0, min_value=0.0)
+# 专区候选独立测速配额与预算切片 (避免海量开放 HTTPS/SOCKS5 挤占主池/家宽测速名额)
+SOCKS_HTTPS_SPEED_MAX_NODES = _env_int("FREESUB_SOCKS_HTTPS_SPEED_MAX_NODES", 2000, min_value=0)
+SOCKS_HTTPS_SPEED_BUDGET_SEC = _env_int("FREESUB_SOCKS_HTTPS_SPEED_BUDGET_SEC", 180, min_value=0)
 
 COUNTRY_NAMES = {
     "HK": "中国香港 (Hong Kong)", "TW": "中国台湾 (Taiwan)", "JP": "日本 (Japan)",
@@ -850,7 +889,7 @@ def _is_public_ip(ip_obj) -> bool:
     )
 
 
-def _is_safe_public_url(url: str) -> bool:
+def _is_safe_public_url(url: str, require_https: bool = False) -> bool:
     try:
         parsed = urllib.parse.urlparse((url or "").strip())
         scheme = (parsed.scheme or "").lower()
@@ -860,6 +899,8 @@ def _is_safe_public_url(url: str) -> bool:
     except Exception:
         return False
     if scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
+        return False
+    if require_https and (scheme != "https" or port != 443):
         return False
     if not (1 <= port <= 65535):
         return False
@@ -1076,14 +1117,14 @@ def _response_body_text(r, url: str = "") -> str:
 
 
 def http_get(url: str, timeout: int = 15, headers: dict = None, max_bytes: int = MAX_FETCH_RESPONSE_BYTES,
-             deadline: float = None) -> requests.Response:
+             deadline: float = None, require_https: bool = False) -> requests.Response:
     h = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     if headers:
         h.update(headers)
     sess = get_direct_session()
     cur_url = url
     for _ in range(4):
-        if not _is_safe_public_url(cur_url):
+        if not _is_safe_public_url(cur_url, require_https=require_https):
             raise ValueError(f"SSRF blocked unsafe URL: {cur_url[:80]}")
         req_timeout = timeout
         if deadline is not None:
@@ -2462,7 +2503,6 @@ _HTTPS_PROXY_URI_RE = re.compile(
     re.I,
 )
 
-
 _NON_PROXY_HOST_PREFIXES = (
     "github.", "gitlab.", "bitbucket.", "codeberg.", "git.", "raw.githubusercontent.", "api.",
 )
@@ -2580,6 +2620,36 @@ def _extract_https_proxy_list_nodes(text: str) -> set:
         if parse_https(uri) is not None:
             results.add(uri)
     return results
+
+
+def _fetch_https_proxy_list_source(h_url: str, fetch_deadline: float = None):
+    """拉取单个 HTTPS 专项列表: 强制 https/443, 重试不越过预算, 返回 (nodes, status_code, error, elapsed_ms)。"""
+    t0 = time.time()
+    last_err, last_status, got = None, None, set()
+    for attempt in range(2):
+        if fetch_deadline and time.time() >= fetch_deadline:
+            last_err = last_err or "prepare fetch budget exceeded"
+            break
+        try:
+            hr = http_get(
+                h_url, timeout=20, deadline=fetch_deadline,
+                max_bytes=MAX_FETCH_RESPONSE_BYTES, require_https=True,
+            )
+            last_status = hr.status_code
+            if hr.status_code == 200:
+                got = _extract_https_proxy_list_nodes(_response_body_text(hr, h_url))
+                last_err = None
+                break
+            last_err = f"HTTP {hr.status_code}"
+            if hr.status_code in (404, 410):
+                break
+        except Exception as e:
+            last_err = _sanitize_error_msg(e, is_airport=False)
+        if attempt < 1:
+            if fetch_deadline and time.time() + 2 >= fetch_deadline:
+                break
+            time.sleep(2)
+    return got, last_status, last_err, round((time.time() - t0) * 1000)
 
 
 def resolve_date_url(url: str, ref_date: datetime = None) -> list[str]:
@@ -3005,31 +3075,14 @@ def fetch_raw_nodes() -> list:
                 })
                 print(f"[!] VPN Gate 拉取失败: {e}")
 
-    # 专项 HTTPS 代理列表 (仅拉取 HTTPS_PROXY_LIST_URLS 白名单, 严格逐行 IP:PORT 校验)
+    # 专项 HTTPS 代理列表 (仅拉取 HTTPS_PROXY_LIST_URLS 白名单, 强制 https/443, 严格逐行 IP:PORT 校验)
     for h_url in HTTPS_PROXY_LIST_URLS:
         if fetch_deadline and time.time() >= fetch_deadline:
             break
-        t0 = time.time()
-        last_err, last_status, got = None, None, set()
-        for attempt in range(2):
-            if fetch_deadline and time.time() >= fetch_deadline:
-                last_err = last_err or "prepare fetch budget exceeded"
-                break
-            try:
-                hr = http_get(h_url, timeout=20, deadline=fetch_deadline, max_bytes=MAX_FETCH_RESPONSE_BYTES)
-                last_status = hr.status_code
-                if hr.status_code == 200:
-                    got = _extract_https_proxy_list_nodes(_response_body_text(hr, h_url))
-                    last_err = None
-                    break
-                last_err = f"HTTP {hr.status_code}"
-                if hr.status_code in (404, 410):
-                    break
-            except Exception as e:
-                last_err = _sanitize_error_msg(e, is_airport=False)
-            if attempt < 1:
-                time.sleep(2)
-        elapsed_ms = round((time.time() - t0) * 1000)
+        if not str(h_url).lower().startswith("https://"):
+            print(f"[!] HTTPS专项 源非 https 已跳过: {str(h_url)[:80]}")
+            continue
+        got, last_status, last_err, elapsed_ms = _fetch_https_proxy_list_source(h_url, fetch_deadline)
         if got:
             for u in got:
                 RAW_SOURCE_MAP.setdefault(u, h_url)
@@ -3041,7 +3094,7 @@ def fetch_raw_nodes() -> list:
             "url": h_url,
             "resolved_url": h_url,
             "source_type": "https_list",
-            "ok": bool(got and not last_err),
+            "ok": last_status == 200 and last_err is None,
             "status_code": last_status,
             "raw_count": len(got),
             "error": last_err,
@@ -5562,10 +5615,9 @@ def scamalytics_fraud_score(ip: str) -> int:
         return -1
 
 
-def classify_and_export(test_results: list, deadline_ts: float = None):
-    """deadline_ts: job 级总截止时间 (A1), 各外部复核阶段都不得越过它。"""
-    global SOCKS_HTTPS_EXTRA_NODES
-    SOCKS_HTTPS_EXTRA_NODES = []
+def classify_and_export(test_results: list, deadline_ts: float = None, sh_extra_out: list = None):
+    """deadline_ts: job 级总截止时间 (A1), 各外部复核阶段都不得越过它。
+    sh_extra_out: 可选输出列表，由调用方传入并显式转交 export_all，避免模块级全局状态残留。"""
     print("[*] 出口 IP 离线初标 (MaxMind GeoLite2；在线权威统一走 IPPure) ...")
     country_reader = asn_reader = None
     openasn_reader = _open_openasn_db()
@@ -5668,7 +5720,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
                 "is_warp": bool(r.get("is_warp")),
                 "is_airport": is_airport,
                 "mitm_risk": bool(r.get("mitm_risk")),
-                "mitm_verified": bool(r.get("mitm_verified")),
+                "mitm_verified": r.get("mitm_verified") if isinstance(r.get("mitm_verified"), bool) else None,
                 "is_stalled": bool(r.get("is_stalled")),
             }
             # 保留分片阶段已完成的 IPPure 与实测速结果，避免 merge 重复执行
@@ -5814,7 +5866,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
         else:
             continue
         filtered_nodes.append(n)
-    if weak_dropped or insecure_tls_dropped or res_insecure_tls_kept:
+    if weak_dropped or insecure_tls_dropped or res_insecure_tls_kept or sh_insecure_tls_kept:
         print(
             f"[*] 安全策略剔除: 弱加密/明文 {weak_dropped} 个 | 普通/机场不信任 TLS {insecure_tls_dropped} 个 "
             f"| 家宽保留 ⚠TLS(已过端到端防MITM) {res_insecure_tls_kept} 个 "
@@ -5852,9 +5904,17 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
     need_spd_res = [n for n in residential if not n.get("speed_probed") and not n.get("speed_probe_failed")]
     need_spd_non = [n for n in non_residential if not n.get("speed_probed") and not n.get("speed_probe_failed")]
     need_spd_sh = [n for n in sh_extra_cands if not n.get("speed_probed") and not n.get("speed_probe_failed")]
-    if need_spd_res or need_spd_non or need_spd_sh:
+    if need_spd_res or need_spd_non:
         speed_deadline_ts = _cap_deadline(_budget_deadline(SPEED_PROBE_BUDGET_SEC), deadline_ts, 0.75)
-        probe_top_nodes_speed(need_spd_res, need_spd_non + need_spd_sh, deadline_ts=speed_deadline_ts)
+        probe_top_nodes_speed(need_spd_res, need_spd_non, deadline_ts=speed_deadline_ts)
+    if need_spd_sh:
+        # 专区候选独立预算切片与配额上限，避免海量开放 HTTPS/SOCKS5 挤占主池/家宽测速名额
+        if SOCKS_HTTPS_SPEED_MAX_NODES > 0 and len(need_spd_sh) > SOCKS_HTTPS_SPEED_MAX_NODES:
+            need_spd_sh = sorted(need_spd_sh, key=_safe_latency_ms)[:SOCKS_HTTPS_SPEED_MAX_NODES]
+        sh_speed_deadline_ts = _cap_deadline(
+            _budget_deadline(SOCKS_HTTPS_SPEED_BUDGET_SEC), deadline_ts, 0.9
+        )
+        probe_top_nodes_speed([], need_spd_sh, deadline_ts=sh_speed_deadline_ts)
 
     # 严格真实吞吐硬门槛 (普通/机场 ≥ MIN_SPEED_MBPS，家宽 ≥ RES_MIN_SPEED_MBPS)
     def _pass_speed(node, min_mbps: float) -> bool:
@@ -5879,9 +5939,11 @@ def classify_and_export(test_results: list, deadline_ts: float = None):
                 continue
             _sh_seen_ips.add(eip)
         _sh_dedup.append(n)
-    SOCKS_HTTPS_EXTRA_NODES = _sh_dedup
+    if isinstance(sh_extra_out, list):
+        sh_extra_out.clear()
+        sh_extra_out.extend(_sh_dedup)
     if sh_extra_cands:
-        print(f"[*] HTTPS/SOCKS5 专区⚠TLS独立筛选(≥{SOCKS_HTTPS_MIN_SPEED_MBPS:g}Mbps, ≤{MAX_LATENCY_MS}ms, fraud<{MAX_FRAUD_SCORE}): {len(SOCKS_HTTPS_EXTRA_NODES)}/{len(sh_extra_cands)} (按出口IP去重后)")
+        print(f"[*] HTTPS/SOCKS5 专区⚠TLS独立筛选(≥{SOCKS_HTTPS_MIN_SPEED_MBPS:g}Mbps, ≤{MAX_LATENCY_MS}ms, fraud<{MAX_FRAUD_SCORE}): {len(_sh_dedup)}/{len(sh_extra_cands)} (按出口IP去重后)")
     spd_dropped_res = res_before_spd - len(residential)
     spd_dropped_non = non_before_spd - len(non_residential)
     print(f"[*] 吞吐硬门槛: 普通/机场(≥{MIN_SPEED_MBPS:g}Mbps) {len(non_residential)}/{non_before_spd} (剔除 {spd_dropped_non}) | 家宽(≥{RES_MIN_SPEED_MBPS:g}Mbps) {len(residential)}/{res_before_spd} (剔除 {spd_dropped_res})")
@@ -6767,7 +6829,7 @@ def _swap_directory(new_dir: str, final_dir: str) -> None:
     shutil.rmtree(old_dir, ignore_errors=True)
 
 
-def export_all(unique_nodes, residential, non_residential):
+def export_all(unique_nodes, residential, non_residential, sh_extra_nodes=None):
     ensure_directories()
     # 链式复测失败节点已降级普通区, 任何情况下都不得进入家宽产物
     residential = [n for n in residential if isinstance(n, dict) and not n.get("chain_failed")]
@@ -6820,8 +6882,8 @@ def export_all(unique_nodes, residential, non_residential):
     ]
     sh_seen_raw = {n.get("raw") for n in sh_main_nodes if n.get("raw")}
     sh_seen_ips = {n.get("exit_ip") for n in sh_main_nodes if n.get("exit_ip")}
-    sh_extra_nodes = []
-    for n in (SOCKS_HTTPS_EXTRA_NODES or []):
+    sh_extra_selected = []
+    for n in (sh_extra_nodes or []):
         if not isinstance(n, dict) or not isinstance(n.get("outbound"), dict):
             continue
         if n["outbound"].get("type") not in ("http", "socks5"):
@@ -6834,9 +6896,9 @@ def export_all(unique_nodes, residential, non_residential):
             sh_seen_raw.add(raw_u)
         if eip:
             sh_seen_ips.add(eip)
-        sh_extra_nodes.append(n)
+        sh_extra_selected.append(n)
     socks_https_nodes = sorted(
-        sh_main_nodes + sh_extra_nodes,
+        sh_main_nodes + sh_extra_selected,
         key=lambda x: (
             1 if x.get("insecure_tls") else 0,
             -_safe_float_field(x.get("speed_mbps"), 0.0),
@@ -7036,7 +7098,7 @@ def export_all(unique_nodes, residential, non_residential):
         for s in uniq_skip[:5]:
             print(f"    - {s}")
 
-    print(f"[*] 导出完毕: 全量 {len(all_links)} | 纯净家宽 {len(res_export_proxies)} | HTTPS/SOCKS5 {len(sh_links)} (主池 {len(sh_main_nodes)} + 专区⚠TLS {len(sh_extra_nodes)}) | 机场 {len(air_links)} | 大陆复测 {len(cn_links)}")
+    print(f"[*] 导出完毕: 全量 {len(all_links)} | 纯净家宽 {len(res_export_proxies)} | HTTPS/SOCKS5 {len(sh_links)} (主池 {len(sh_main_nodes)} + 专区⚠TLS {len(sh_extra_selected)}) | 机场 {len(air_links)} | 大陆复测 {len(cn_links)}")
     return len(all_links), len(res_export_proxies), len(air_links)
 
 
@@ -7375,9 +7437,9 @@ def generate_subscribe_svg(
     for x, label, value, note, stroke, accent in cards:
         card_rows.append(
             f'<rect x="{x}" y="22" width="248" height="134" rx="14" fill="#0f172a" fill-opacity="0.62" stroke="{stroke}" stroke-opacity="0.45"/>'
-            f'<text x="{x + 124}" y="58" text-anchor="middle" fill="#f8fafc" font-size="15.5" font-weight="700" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(label)}</text>'
+            f'<text x="{x + 124}" y="58" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(label)}</text>'
             f'<text x="{x + 124}" y="108" text-anchor="middle" fill="{accent}" font-size="42" font-weight="800" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">{value}</text>'
-            f'<text x="{x + 124}" y="140" text-anchor="middle" fill="#a8b7cb" font-size="12.5" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(note)}</text>'
+            f'<text x="{x + 124}" y="140" text-anchor="middle" fill="#a8b7cb" font-size="14" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(note)}</text>'
         )
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 210" width="1100" height="210" role="img" aria-label="FreeProxy-sub Subscription Summary">
   <defs>
@@ -8273,12 +8335,29 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
                 errs.append(f"missing {cc}.txt in {sub_dir}")
 
     # 可选 cn-* / socks-https-* 产物一致性校验 (无对应产物时跳过，兼容历史快照)
+    # 当 README 已声明 HTTPS / SOCKS5 专栏时，socks-https.txt 必须存在，避免空契约静默通过
+    readme_has_socks_https = False
+    try:
+        readme_path = os.path.join(os.path.dirname(os.path.abspath(output_dir)), "README.md")
+        if os.path.isfile(readme_path):
+            with open(readme_path, "r", encoding="utf-8") as rf:
+                readme_has_socks_https = "## 🔌" in rf.read()
+    except Exception:
+        readme_has_socks_https = False
     for opt_txt_name, opt_yaml_names in (
         ("cn-v2ray.txt", ("cn-clash.yaml", "cn-concord.yaml")),
         ("socks-https.txt", ("socks-https-clash.yaml", "socks-https-concord.yaml")),
     ):
         opt_yaml_present = [yn for yn in opt_yaml_names if os.path.isfile(os.path.join(output_dir, yn))]
         opt_txt_path = os.path.join(output_dir, opt_txt_name)
+        if (
+            opt_txt_name == "socks-https.txt"
+            and readme_has_socks_https
+            and not os.path.isfile(opt_txt_path)
+            and not opt_yaml_present
+        ):
+            errs.append("missing output/socks-https.txt (README declares HTTPS / SOCKS5 section)")
+            continue
         if os.path.isfile(opt_txt_path) or opt_yaml_present:
             opt_txt_cnt = _check_uri_txt(opt_txt_path, f"output/{opt_txt_name}", allow_empty=True)
             if isinstance(opt_txt_cnt, int) and opt_txt_cnt > 0 and not opt_yaml_present:
@@ -8470,11 +8549,17 @@ def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set
 
     def _is_auth_proxy(it) -> bool:
         ob = it[1] if len(it) > 1 and isinstance(it[1], dict) else {}
-        return bool(ob.get("username") and ob.get("password"))
+        u, p = ob.get("username"), ob.get("password")
+        if isinstance(u, bool) or isinstance(p, bool):
+            return False
+        return bool(u and p)
 
     def _is_tls_proxy(it) -> bool:
         ob = it[1] if len(it) > 1 and isinstance(it[1], dict) else {}
-        return bool((ob.get("tls") or {}).get("enabled"))
+        tls = ob.get("tls")
+        if isinstance(tls, dict):
+            return bool(tls.get("enabled"))
+        return bool(tls)
 
     tier_res_prev, tier_live, tier_airport, tier_vpngate, tier_hot, tier_tg_fresh = [], [], [], [], [], []
     tier_https, tier_socks5, tier_rest = [], [], []
@@ -8549,7 +8634,19 @@ def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set
             f"(认证 {s5_auth_kept}, TLS {s5_tls_kept}, 多源 {s5_multi_kept}), 丢弃超出上限 {dropped_sh} 条"
         )
 
-    priority_raws = {it[0] for it in (tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh)}
+    # 高价值 HTTPS/SOCKS5 (认证/TLS/多源) 并入优先层，避免与开放 SOCKS5 一样被快速探测误杀
+    sh_priority = [
+        it for it in tier_https
+        if _is_auth_proxy(it) or _is_tls_proxy(it) or len(seen_map.get(key_by_raw.get(it[0]), ())) >= 2
+    ] + [
+        it for it in tier_socks5
+        if _is_auth_proxy(it) or _is_tls_proxy(it) or len(seen_map.get(key_by_raw.get(it[0]), ())) >= 2
+    ]
+    priority_raws = {
+        it[0] for it in (
+            tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh + sh_priority
+        )
+    }
     ordered = tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh + tier_https + tier_rest + tier_socks5
     print(f"[*] 探测队列编排: 历史家宽 {len(tier_res_prev)} → 上轮活池 {len(tier_live)} → 机场专线 {len(tier_airport)} → VPN Gate {len(tier_vpngate)} → 多源热门 {len(tier_hot)} → TG新鲜 {len(tier_tg_fresh)} → HTTPS {len(tier_https)} → 轮转增量 {len(tier_rest)} → SOCKS5 {len(tier_socks5)}")
     return ordered, priority_raws
@@ -8592,11 +8689,10 @@ def main():
 
 
 def _main_impl():
-    global RES_HINT_RAWS, FUNNEL_STATS, SOCKS_HTTPS_EXTRA_NODES
+    global RES_HINT_RAWS, FUNNEL_STATS
     _MAIN_STATUS_STATE["terminal_written"] = False
     RES_HINT_RAWS = set()
     FUNNEL_STATS = {}
-    SOCKS_HTTPS_EXTRA_NODES = []
     t_start = time.time()
     print(f"==== 免费节点测活订阅池 v2 · 启动于 {datetime.now(timezone.utc).isoformat()} ====")
     _write_run_status_file("running", "main started", phase="main")
@@ -8717,7 +8813,10 @@ def _main_impl():
     prev_export_count = load_previous_export_count(OUTPUT_DIR)
     prev_policy = load_filter_policy(OUTPUT_DIR)
     policy_changed = prev_policy.get("policy_version") != FILTER_POLICY_VERSION
-    unique_nodes, residential, non_residential = classify_and_export(test_results, deadline_ts=deadline_ts)
+    sh_extra_nodes = []
+    unique_nodes, residential, non_residential = classify_and_export(
+        test_results, deadline_ts=deadline_ts, sh_extra_out=sh_extra_nodes
+    )
     if not unique_nodes:
         print("[!] 分类后无存活节点 — 保留上次 output")
         _write_main_terminal("aborted_no_alive", "分类后无存活节点")
@@ -8730,7 +8829,7 @@ def _main_impl():
         _write_main_terminal("aborted_shrink_guard", shrink_msg, len(unique_nodes), len(residential))
         return
     probe_nodes_cn_delay(unique_nodes, deadline_ts=deadline_ts)
-    total, res, airport_cnt = export_all(unique_nodes, residential, non_residential)
+    total, res, airport_cnt = export_all(unique_nodes, residential, non_residential, sh_extra_nodes=sh_extra_nodes)
     save_filter_policy(OUTPUT_DIR, exported_count=len(unique_nodes))
     res_pool_size = update_residential_state(RESIDENTIAL_STATE_PATH, residential)
     source_yield = _compute_source_yield(raw_nodes, test_results, unique_nodes, residential)
@@ -9275,13 +9374,12 @@ def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
 
 def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     """阶段3 (CI merge-export): 合并全部分片真活节点，执行回填/链式复测/IPPure/全量测速/导出。"""
-    global AIRPORT_RAW_URIS, AIRPORT_KEYS, RAW_SOURCE_MAP, RES_HINT_RAWS, FUNNEL_STATS, SOCKS_HTTPS_EXTRA_NODES
+    global AIRPORT_RAW_URIS, AIRPORT_KEYS, RAW_SOURCE_MAP, RES_HINT_RAWS, FUNNEL_STATS
     AIRPORT_RAW_URIS = set()
     AIRPORT_KEYS = set()
     RAW_SOURCE_MAP = {}
     RES_HINT_RAWS = set()
     FUNNEL_STATS = {}
-    SOCKS_HTTPS_EXTRA_NODES = []
     t_start = time.time()
     print(f"==== 分片汇总导出阶段 merge · {datetime.now(timezone.utc).isoformat()} ====")
 
@@ -9480,7 +9578,10 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
         prev_export_count = load_previous_export_count(OUTPUT_DIR)
         prev_policy = load_filter_policy(OUTPUT_DIR)
         policy_changed = prev_policy.get("policy_version") != FILTER_POLICY_VERSION
-        unique_nodes, residential, non_residential = classify_and_export(test_results, deadline_ts=merge_deadline_ts)
+        sh_extra_nodes = []
+        unique_nodes, residential, non_residential = classify_and_export(
+            test_results, deadline_ts=merge_deadline_ts, sh_extra_out=sh_extra_nodes
+        )
         if not unique_nodes:
             _write_run_status("aborted_no_alive", "分类后无存活节点")
             raise RuntimeError("分类后无存活节点 — 保留上次 output")
@@ -9494,7 +9595,7 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             _write_run_status("aborted_shrink_guard", shrink_msg, len(unique_nodes), len(residential))
             raise RuntimeError(f"反雪崩保护触发: {shrink_msg}")
         probe_nodes_cn_delay(unique_nodes, deadline_ts=merge_deadline_ts)
-        total, res, airport_cnt = export_all(unique_nodes, residential, non_residential)
+        total, res, airport_cnt = export_all(unique_nodes, residential, non_residential, sh_extra_nodes=sh_extra_nodes)
         save_filter_policy(OUTPUT_DIR, exported_count=len(unique_nodes))
         FUNNEL_STATS["res_state_pool_size"] = update_residential_state(RESIDENTIAL_STATE_PATH, residential)
 

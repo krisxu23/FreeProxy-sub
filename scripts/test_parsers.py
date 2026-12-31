@@ -1617,7 +1617,7 @@ def _phase20():
             with _gz20.open(_os20.path.join(_rd20, "result-0.json.gz"), "wt", encoding="utf-8") as _f20:
                 _json20.dump([_node20b], _f20)
             _cap20c = []
-            def _fake_classify20(results, deadline_ts=None):
+            def _fake_classify20(results, deadline_ts=None, sh_extra_out=None):
                 _cap20c.extend(results)
                 raise RuntimeError("stop merge")
             with _patch20.object(mv, "OUTPUT_DIR", _out20), \
@@ -2630,7 +2630,26 @@ def _phase23():
         assert _h_noauth_u in [it[0] for it in _ord23]
         _s5_kept23 = [it[0] for it in _ord23 if it[4] == "socks5"]
         assert _s5_kept23 == [_s_auth_u, _s_multi_u], _s5_kept23
-        assert not any(it[4] in ("http", "socks5") for it in _ord23 if it[0] in _prio23)
+        # 高价值 HTTPS/SOCKS5 (TLS/认证/多源) 必须进入优先层
+        assert _h_noauth_u in _prio23 and _s_auth_u in _prio23 and _s_multi_u in _prio23
+
+        # 6.1) R3-03/R3-05: 布尔 tls 不崩溃; 开放 SOCKS5 不进优先层; bool 凭据不算认证
+        _s_open_u = "socks5://6.6.6.6:1080#sopen"
+        _s_bool_tls_u = "socks5://7.7.7.7:1080#sbt"
+        _s_bool_auth_u = "socks5://8.8.8.8:1080#sba"
+        _q_items2 = [
+            (_s_open_u, {"type": "socks5"}, "6.6.6.6", 1080, "socks5"),
+            (_s_bool_tls_u, {"type": "socks5", "tls": True}, "7.7.7.7", 1080, "socks5"),
+            (_s_bool_auth_u, {"type": "socks5", "username": True, "password": True}, "8.8.8.8", 1080, "socks5"),
+        ]
+        _kmap2 = {it[0]: (it[2], it[3], it[4], str(idx)) for idx, it in enumerate(_q_items2)}
+        with _ctx23.ExitStack() as _st23t:
+            _st23t.enter_context(_patch23.object(mv, "MAX_SOCKS5_CANDIDATES", 0))
+            _st23t.enter_context(_patch23.object(mv, "MAX_HTTPS_CANDIDATES", 0))
+            _ord23t, _prio23t = mv._queue_summary_tiers(_q_items2, _kmap2, set(), set(), {})
+        assert {it[0] for it in _ord23t} == {_s_open_u, _s_bool_tls_u, _s_bool_auth_u}, _ord23t
+        assert _s_bool_tls_u in _prio23t
+        assert _s_open_u not in _prio23t and _s_bool_auth_u not in _prio23t
 
         # 7) classify_and_export + export_all: HTTPS/SOCKS5 专区保留 anti-MITM ⚠TLS, 主池保持严格隔离
         _hi_uri = "https://172.64.68.89:443?insecure=1#hi"
@@ -2638,12 +2657,18 @@ def _phase23():
         _v_ok_uri = "vless://b831381d-6324-4d53-ad4f-8cda48b30811@9.9.9.9:443?security=tls&sni=a.com#vok"
         _r_hi = {
             "raw": _hi_uri, "outbound": mv.parse_node_uri(_hi_uri)[0], "server": "172.64.68.89", "port": 443,
-            "proto": "http", "alive": True, "is_stalled": False, "mitm_risk": False, "mitm_verified": True, "latency_ms": 220,
+            "proto": "http", "alive": True, "is_stalled": False, "mitm_risk": False, "mitm_verified": True,
+            "latency_ms": 220,
             "exit_ip": "172.64.68.89", "country": "US", "net_type": "datacenter", "confidence": 80,
             "fraud_score": 15, "speed_probed": True, "speed_mbps": 18.0, "speed_probe_failed": False,
         }
         _r_hi_dup = dict(_r_hi, raw="https://172.64.68.90:443?insecure=1#hidup", server="172.64.68.90", speed_mbps=9.0)
-        _r_hi_unv = dict(_r_hi, raw="https://172.64.68.91:443?insecure=1#hiunv", server="172.64.68.91", exit_ip="172.64.68.91", mitm_verified=False)
+        # 未完成双 HTTPS 防 MITM 校验 (mitm_verified 缺失/None) 的自签代理不得进入专区
+        _r_hi_unverified = dict(
+            _r_hi, raw="https://172.64.68.91:443?insecure=1#hiunv", server="172.64.68.91",
+            exit_ip="172.64.68.91", mitm_verified=None,
+        )
+        _r_hi_unverified.pop("mitm_verified", None)
         _r_ht = {
             "raw": _ht_uri, "outbound": mv.parse_node_uri(_ht_uri)[0], "server": "1.2.3.4", "port": 443,
             "proto": "http", "alive": True, "is_stalled": False, "mitm_risk": False, "latency_ms": 180,
@@ -2668,16 +2693,24 @@ def _phase23():
                 _st23e.enter_context(_patch23.object(mv, "VPNGATE_STATE_PATH", _os23.path.join(_out23e, "vpngate_state.json")))
                 _st23e.enter_context(_patch23.object(mv, "SOCKS_HTTPS_ALLOW_INSECURE_TLS", True))
                 _st23e.enter_context(_patch23.object(mv, "SOCKS_HTTPS_MIN_SPEED_MBPS", 5.0))
-                _u23, _res23e, _non23e = mv.classify_and_export([_r_vok, _r_ht, _r_hi, _r_hi_dup, _r_hi_unv])
+                _sh_extra23 = []
+                _u23, _res23e, _non23e = mv.classify_and_export(
+                    [_r_vok, _r_ht, _r_hi, _r_hi_dup, _r_hi_unverified], sh_extra_out=_sh_extra23
+                )
                 assert {n["raw"] for n in _u23} == {_v_ok_uri, _ht_uri}, _u23
-                assert [n["raw"] for n in mv.SOCKS_HTTPS_EXTRA_NODES] == [_hi_uri], mv.SOCKS_HTTPS_EXTRA_NODES
-                _tot23e, _, _ = mv.export_all(_u23, _res23e, _non23e)
+                assert [n["raw"] for n in _sh_extra23] == [_hi_uri], _sh_extra23
+                # 未显式传入 sh_extra_nodes 时不得泄漏上一轮专区节点 (无模块级全局状态)
+                _tot23e0, _, _ = mv.export_all(_u23, _res23e, _non23e)
+                assert _tot23e0 == 2
+                with open(_os23.path.join(_out23e, "manifest.json"), encoding="utf-8") as _mf23e0:
+                    _m23e0 = _json23.load(_mf23e0)
+                assert _m23e0["counts"]["socks_https"] == 1, _m23e0
+                _tot23e, _, _ = mv.export_all(_u23, _res23e, _non23e, sh_extra_nodes=_sh_extra23)
                 assert _tot23e == 2  # 主池仅 2 个可信 TLS
                 with open(_os23.path.join(_out23e, "manifest.json"), encoding="utf-8") as _mf23e:
                     _m23e = _json23.load(_mf23e)
                 assert _m23e["counts"]["total"] == 2 and _m23e["counts"]["socks_https"] == 2
                 assert mv.verify_output_artifacts(_out23e) == []
-                mv.SOCKS_HTTPS_EXTRA_NODES = []
 
         # 8) _extract_https_proxy_list_nodes: 仅接受公网 IP 字面量 + 合法端口, 拒绝域名/路径/私网/多播
         _hl23 = "\n".join([
@@ -2706,7 +2739,100 @@ def _phase23():
         }, _hl_got23
         assert len(mv.HTTPS_PROXY_LIST_URLS) == 3 and mv.MAX_HTTPS_CANDIDATES >= 8000
 
-        # FREE-R3-02: 通用文本中带凭据的非代理 URL 不应被收进代理池
+        # 9) R3-09: 专区候选独立测速预算切片与配额上限, 不挤占主池测速
+        _sh_spd_calls = []
+
+        def _fake_speed23(res_nodes, non_nodes, deadline_ts=None):
+            _sh_spd_calls.append((list(res_nodes), list(non_nodes), deadline_ts))
+            for n in list(res_nodes) + list(non_nodes):
+                n["speed_probed"] = True
+                n["speed_mbps"] = 60.0
+                n["speed_probe_failed"] = False
+
+        _r_vok_nospd = dict(
+            _r_vok, raw="vless://b831381d-6324-4d53-ad4f-8cda48b30811@9.9.9.8:443?security=tls&sni=a.com#vok2",
+            server="9.9.9.8", exit_ip="9.9.9.8", speed_probed=False, speed_mbps=None,
+        )
+        _r_hi_nospd1 = dict(
+            _r_hi, raw="https://172.64.68.92:443?insecure=1#hi2", server="172.64.68.92",
+            exit_ip="172.64.68.92", speed_probed=False, speed_mbps=None,
+        )
+        _r_hi_nospd2 = dict(
+            _r_hi, raw="https://172.64.68.93:443?insecure=1#hi3", server="172.64.68.93",
+            exit_ip="172.64.68.93", speed_probed=False, speed_mbps=None,
+        )
+        with _tmp23.TemporaryDirectory() as _td23s:
+            _out23s = _os23.path.join(_td23s, "output")
+            _os23.makedirs(_out23s, exist_ok=True)
+            with _ctx23.ExitStack() as _st23s:
+                _st23s.enter_context(_patch23.object(mv, "BASEDIR", _td23s))
+                _st23s.enter_context(_patch23.object(mv, "OUTPUT_DIR", _out23s))
+                _st23s.enter_context(_patch23.object(mv, "COUNTRY_DIR", _os23.path.join(_out23s, "by-country")))
+                _st23s.enter_context(_patch23.object(mv, "RESIDENTIAL_COUNTRY_DIR", _os23.path.join(_out23s, "residential-by-country")))
+                _st23s.enter_context(_patch23.object(mv, "AIRPORT_COUNTRY_DIR", _os23.path.join(_out23s, "airport-by-country")))
+                _st23s.enter_context(_patch23.object(mv, "VPNGATE_STATE_PATH", _os23.path.join(_out23s, "vpngate_state.json")))
+                _st23s.enter_context(_patch23.object(mv, "SOCKS_HTTPS_ALLOW_INSECURE_TLS", True))
+                _st23s.enter_context(_patch23.object(mv, "SOCKS_HTTPS_MIN_SPEED_MBPS", 5.0))
+                _st23s.enter_context(_patch23.object(mv, "SOCKS_HTTPS_SPEED_MAX_NODES", 1))
+                _st23s.enter_context(_patch23.object(mv, "probe_top_nodes_speed", side_effect=_fake_speed23))
+                _sh_out23s = []
+                mv.classify_and_export(
+                    [_r_vok_nospd, _r_hi_nospd1, _r_hi_nospd2], sh_extra_out=_sh_out23s
+                )
+        assert len(_sh_spd_calls) == 2, _sh_spd_calls
+        assert [n["raw"] for n in _sh_spd_calls[0][1]] == [_r_vok_nospd["raw"]]
+        assert len(_sh_spd_calls[1][1]) == 1  # 专区配额上限 1
+        assert _sh_spd_calls[1][2] is not None  # 独立预算切片
+
+        # 10) R3-06: 专项 HTTPS 列表重试不越过预算, 200 空内容记为健康
+        class _FakeResp23:
+            def __init__(self, status_code, text):
+                self.status_code = status_code
+                self.content = text.encode("utf-8")
+                self.text = text
+
+        with _patch23.object(mv, "http_get", return_value=_FakeResp23(200, "")):
+            _g23, _st23, _er23, _ = mv._fetch_https_proxy_list_source("https://8.8.8.8/list.txt")
+        assert _g23 == set() and _st23 == 200 and _er23 is None
+        _calls23 = []
+
+        def _hg23(url, **kw):
+            _calls23.append(kw)
+            if len(_calls23) == 1:
+                return _FakeResp23(500, "")
+            return _FakeResp23(200, "84.17.47.150:9002\n")
+
+        with _patch23.object(mv, "http_get", side_effect=_hg23), \
+             _patch23.object(mv.time, "sleep", return_value=None):
+            _g23b, _st23b, _er23b, _ = mv._fetch_https_proxy_list_source("https://8.8.8.8/list.txt")
+        assert _g23b == {"https://84.17.47.150:9002?insecure=1"} and _st23b == 200 and _er23b is None
+        assert _calls23[0].get("require_https") is True
+        _sleeps23 = []
+        with _patch23.object(mv, "http_get", return_value=_FakeResp23(500, "")), \
+             _patch23.object(mv.time, "sleep", side_effect=lambda s: _sleeps23.append(s)):
+            _g23c, _st23c, _er23c, _ = mv._fetch_https_proxy_list_source(
+                "https://8.8.8.8/list.txt", fetch_deadline=mv.time.time() + 1.0
+            )
+        assert _sleeps23 == [] and _st23c == 500 and _er23c
+
+        # 11) R3-04: 专项 HTTPS 源强制 https/443
+        assert mv._is_safe_public_url("https://8.8.8.8/list.txt", require_https=True) is True
+        assert mv._is_safe_public_url("http://8.8.8.8/list.txt", require_https=True) is False
+        assert mv._is_safe_public_url("https://8.8.8.8:8443/list.txt", require_https=True) is False
+
+        # 12) R3-08: 环境变量容错解析, 非法/负数回退默认值
+        with _patch23.dict(_os23.environ, {"FREESUB_TEST_INT": "abc", "FREESUB_TEST_FLOAT": "nan"}):
+            assert mv._env_int("FREESUB_TEST_INT", 7, min_value=0) == 7
+            assert mv._env_float("FREESUB_TEST_FLOAT", 1.5, min_value=0.0) == 1.5
+        with _patch23.dict(_os23.environ, {"FREESUB_TEST_INT": "-5", "FREESUB_TEST_FLOAT": "-1"}):
+            assert mv._env_int("FREESUB_TEST_INT", 7, min_value=0) == 7
+            assert mv._env_float("FREESUB_TEST_FLOAT", 1.5, min_value=0.0) == 1.5
+        with _patch23.dict(_os23.environ, {"FREESUB_TEST_INT": " 12 ", "FREESUB_TEST_FLOAT": "2.5"}):
+            assert mv._env_int("FREESUB_TEST_INT", 7, min_value=0) == 12
+            assert mv._env_float("FREESUB_TEST_FLOAT", 1.5, min_value=0.0) == 2.5
+        assert mv.MAX_HTTPS_CANDIDATES >= 0 and mv.MAX_SOCKS5_CANDIDATES >= 0 and mv.SOCKS_HTTPS_MIN_SPEED_MBPS >= 0
+
+        # 13) FREE-R3-02: 通用文本中带凭据的非代理 URL 不应被收进代理池
         assert mv.extract_nodes_from_text("clone: https://user:tok@github.example.com:443") == set()
         assert mv.extract_nodes_from_text("local: https://admin:pw@router.local:8443") == set()
         assert mv.extract_nodes_from_text("short: https://admin:pw@intranet:8443") == set()
@@ -2714,12 +2840,11 @@ def _phase23():
         assert "https://u:p@proxy.example.com:443" in mv.extract_nodes_from_text("ok: https://u:p@proxy.example.com:443")
         assert "https://u:p@8.8.8.8:8443" in mv.extract_nodes_from_text("ok: https://u:p@8.8.8.8:8443")
 
-        # FREE-R3-08: _check_mitm 三态返回 (异常返回 None, mitm_risk=False 且 mitm_verified=False)
+        # 14) FREE-R3-08: _check_mitm 三态返回 (异常返回 None, mitm_risk=False 且 mitm_verified=False)
         _mv_src23 = open(os.path.join(os.path.dirname(mv.__file__), "main_v2.py"), encoding="utf-8").read()
         assert "raw_mitm = fut_mitm.result() if fut_mitm else False" in _mv_src23
         assert "mitm_risk = raw_mitm is True" in _mv_src23
         assert "mitm_verified = raw_mitm is False" in _mv_src23
-        assert 'n.get("mitm_verified") is True' in _mv_src23
 
         print("  ✅ 阶段23 全部断言通过 (HTTPS/SOCKS5 解析/导出/专栏顺序/预算保护)")
     except Exception as e:
@@ -3307,7 +3432,7 @@ def run_test():
                 assert os.path.isfile(out_p) and os.path.isfile(out_p + ".meta.json")
 
             seen_merged = {"n": 0}
-            def _fake_cls(results, deadline_ts=None):
+            def _fake_cls(results, deadline_ts=None, sh_extra_out=None):
                 seen_merged["n"] = len(results)
                 return [], [], []
             with _patch.object(mv, "setup_environment", return_value=None), \
@@ -3634,10 +3759,14 @@ def run_test():
             assert state_f in ay_txt, f"airport.yml missing Release restore for {state_f}"
         assert 'gh release download airport-pool -p "$f"' in ay_txt
 
-        # R2-03: 单机 main() 必须把 deadline_ts 传给 classify_and_export
+        # R2-03: 单机 main() / merge 路径必须把 deadline_ts 传给 classify_and_export
+        import re as _re13
         with open(os.path.join(repo_root, "scripts/main_v2.py"), encoding="utf-8") as mvf:
             mv_txt = mvf.read()
-        assert "classify_and_export(test_results, deadline_ts=deadline_ts)" in mv_txt
+        _cls_calls13 = _re13.findall(r"classify_and_export\((.*?)\)", mv_txt, _re13.S)
+        _cls_calls13 = [c for c in _cls_calls13 if "test_results" in c and ":" not in c]
+        assert len(_cls_calls13) >= 2, _cls_calls13
+        assert all("deadline_ts=" in c for c in _cls_calls13), _cls_calls13
         assert "classify_and_export(test_results)" not in mv_txt
 
         # R2-04: merge 条件容忍分片 failure + merge_shards 缺片/损坏计数并继续
