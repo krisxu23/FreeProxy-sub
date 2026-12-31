@@ -2632,6 +2632,52 @@ def _phase23():
         assert _s5_kept23 == [_s_auth_u, _s_multi_u], _s5_kept23
         assert not any(it[4] in ("http", "socks5") for it in _ord23 if it[0] in _prio23)
 
+        # 7) classify_and_export + export_all: HTTPS/SOCKS5 专区保留 anti-MITM ⚠TLS, 主池保持严格隔离
+        _hi_uri = "https://172.64.68.89:443?insecure=1#hi"
+        _ht_uri = "https://1.2.3.4:443#ht"
+        _v_ok_uri = "vless://b831381d-6324-4d53-ad4f-8cda48b30811@9.9.9.9:443?security=tls&sni=a.com#vok"
+        _r_hi = {
+            "raw": _hi_uri, "outbound": mv.parse_node_uri(_hi_uri)[0], "server": "172.64.68.89", "port": 443,
+            "proto": "http", "alive": True, "is_stalled": False, "mitm_risk": False, "latency_ms": 220,
+            "exit_ip": "172.64.68.89", "country": "US", "net_type": "datacenter", "confidence": 80,
+            "fraud_score": 15, "speed_probed": True, "speed_mbps": 18.0, "speed_probe_failed": False,
+        }
+        _r_hi_dup = dict(_r_hi, raw="https://172.64.68.90:443?insecure=1#hidup", server="172.64.68.90", speed_mbps=9.0)
+        _r_ht = {
+            "raw": _ht_uri, "outbound": mv.parse_node_uri(_ht_uri)[0], "server": "1.2.3.4", "port": 443,
+            "proto": "http", "alive": True, "is_stalled": False, "mitm_risk": False, "latency_ms": 180,
+            "exit_ip": "1.2.3.4", "country": "US", "net_type": "datacenter", "confidence": 80,
+            "fraud_score": 10, "speed_probed": True, "speed_mbps": 35.0, "speed_probe_failed": False,
+        }
+        _r_vok = {
+            "raw": _v_ok_uri, "outbound": mv.parse_node_uri(_v_ok_uri)[0], "server": "9.9.9.9", "port": 443,
+            "proto": "vless", "alive": True, "is_stalled": False, "mitm_risk": False, "latency_ms": 90,
+            "exit_ip": "9.9.9.9", "country": "DE", "net_type": "datacenter", "confidence": 80,
+            "fraud_score": 5, "speed_probed": True, "speed_mbps": 60.0, "speed_probe_failed": False,
+        }
+        with _tmp23.TemporaryDirectory() as _td23e:
+            _out23e = _os23.path.join(_td23e, "output")
+            _os23.makedirs(_out23e, exist_ok=True)
+            with _ctx23.ExitStack() as _st23e:
+                _st23e.enter_context(_patch23.object(mv, "BASEDIR", _td23e))
+                _st23e.enter_context(_patch23.object(mv, "OUTPUT_DIR", _out23e))
+                _st23e.enter_context(_patch23.object(mv, "COUNTRY_DIR", _os23.path.join(_out23e, "by-country")))
+                _st23e.enter_context(_patch23.object(mv, "RESIDENTIAL_COUNTRY_DIR", _os23.path.join(_out23e, "residential-by-country")))
+                _st23e.enter_context(_patch23.object(mv, "AIRPORT_COUNTRY_DIR", _os23.path.join(_out23e, "airport-by-country")))
+                _st23e.enter_context(_patch23.object(mv, "VPNGATE_STATE_PATH", _os23.path.join(_out23e, "vpngate_state.json")))
+                _st23e.enter_context(_patch23.object(mv, "SOCKS_HTTPS_ALLOW_INSECURE_TLS", True))
+                _st23e.enter_context(_patch23.object(mv, "SOCKS_HTTPS_MIN_SPEED_MBPS", 5.0))
+                _u23, _res23e, _non23e = mv.classify_and_export([_r_vok, _r_ht, _r_hi, _r_hi_dup])
+                assert {n["raw"] for n in _u23} == {_v_ok_uri, _ht_uri}, _u23
+                assert [n["raw"] for n in mv.SOCKS_HTTPS_EXTRA_NODES] == [_hi_uri], mv.SOCKS_HTTPS_EXTRA_NODES
+                _tot23e, _, _ = mv.export_all(_u23, _res23e, _non23e)
+                assert _tot23e == 2  # 主池仅 2 个可信 TLS
+                with open(_os23.path.join(_out23e, "manifest.json"), encoding="utf-8") as _mf23e:
+                    _m23e = _json23.load(_mf23e)
+                assert _m23e["counts"]["total"] == 2 and _m23e["counts"]["socks_https"] == 2
+                assert mv.verify_output_artifacts(_out23e) == []
+                mv.SOCKS_HTTPS_EXTRA_NODES = []
+
         print("  ✅ 阶段23 全部断言通过 (HTTPS/SOCKS5 解析/导出/专栏顺序/预算保护)")
     except Exception as e:
         FAIL.append(f"[PHASE23] {type(e).__name__}: {e}")
