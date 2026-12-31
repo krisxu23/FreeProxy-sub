@@ -72,18 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡175.6M R69
-  server: p2real5.greewebservices.ir
-  port: 1350
+- name: 🇮🇸 冰岛 (Iceland) 01 ⚡73.9M
+  server: 45.133.192.254
+  port: 19999
   udp: true
-  type: vless
-  uuid: ecf027e7-32c3-4f86-8c09-8db9a4380d54
-  tls: true
-  reality-opts:
-    public-key: xQnXh5EfPDhcEBB7rRiLca33GYrMEeUa35domLL_yA8
-    short-id: 9b60d3
-  servername: play.googleapis.com
-  client-fingerprint: chrome
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -138,7 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡175.6M R69
+  - 🇮🇸 冰岛 (Iceland) 01 ⚡73.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -238,7 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡175.6M R69
+  - 🇮🇸 冰岛 (Iceland) 01 ⚡73.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,7 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡175.6M R69
+  - 🇮🇸 冰岛 (Iceland) 01 ⚡73.9M
 rule-providers:
   private:
     type: http

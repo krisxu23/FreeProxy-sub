@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇹 意大利 (Italy) 01 ⚡136.5M R42
+- name: 🇮🇹 意大利 (Italy) 01 ⚡155.6M R42
   server: 57.131.38.163
   port: 2053
   udp: true
@@ -84,20 +84,7 @@ proxies:
     short-id: 26add55edd7d1e11
   servername: www.cloudflare.com
   client-fingerprint: chrome
-- name: 🇮🇹 意大利 (Italy) 02 ⚡68.0M R65
-  server: 202.50.253.34
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇮🇹 意大利 (Italy) 03 (机场) ⚡34.7M
+- name: 🇮🇹 意大利 (Italy) 02 ⚡64.2M
   server: 213.109.192.190
   port: 443
   udp: true
@@ -109,7 +96,20 @@ proxies:
     public-key: bGs_UYETHOAXGOCA2hw6mr6ELRK83fNkmyXv42-DPhc
     short-id: 4ed57c6cd3bc1096
   servername: www.ubuntu.com
-  client-fingerprint: chrome
+  client-fingerprint: firefox
+- name: 🇮🇹 意大利 (Italy) 03 ⚡60.0M
+  server: 82.118.16.187
+  port: 443
+  udp: true
+  type: vless
+  uuid: dc2259c4-388e-4285-ba18-df619b6672b6
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: R5ycsjJ-v024902dMSqTsSdqxUwCFEXMebdBEWFt9VU
+    short-id: cd6065902eea7a02
+  servername: www.cloudflare.com
+  client-fingerprint: safari
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -164,9 +164,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇹 意大利 (Italy) 01 ⚡136.5M R42
-  - 🇮🇹 意大利 (Italy) 02 ⚡68.0M R65
-  - 🇮🇹 意大利 (Italy) 03 (机场) ⚡34.7M
+  - 🇮🇹 意大利 (Italy) 01 ⚡155.6M R42
+  - 🇮🇹 意大利 (Italy) 02 ⚡64.2M
+  - 🇮🇹 意大利 (Italy) 03 ⚡60.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,9 +266,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇹 意大利 (Italy) 01 ⚡136.5M R42
-  - 🇮🇹 意大利 (Italy) 02 ⚡68.0M R65
-  - 🇮🇹 意大利 (Italy) 03 (机场) ⚡34.7M
+  - 🇮🇹 意大利 (Italy) 01 ⚡155.6M R42
+  - 🇮🇹 意大利 (Italy) 02 ⚡64.2M
+  - 🇮🇹 意大利 (Italy) 03 ⚡60.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -282,9 +282,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇹 意大利 (Italy) 01 ⚡136.5M R42
-  - 🇮🇹 意大利 (Italy) 02 ⚡68.0M R65
-  - 🇮🇹 意大利 (Italy) 03 (机场) ⚡34.7M
+  - 🇮🇹 意大利 (Italy) 01 ⚡155.6M R42
+  - 🇮🇹 意大利 (Italy) 02 ⚡64.2M
+  - 🇮🇹 意大利 (Italy) 03 ⚡60.0M
 rule-providers:
   private:
     type: http

@@ -72,99 +72,40 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡133.9M R49
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡145.7M R64
   server: synctech.129890981988.top
-  port: 50001
+  port: 50004
   udp: true
   type: ss
   cipher: 2022-blake3-aes-128-gcm
   password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡126.2M R53
-  server: synctech.129890981988.top
-  port: 50005
+- name: 🇭🇰 中国香港 (Hong Kong) 02 (机场) ⚡143.2M
+  server: 103.73.67.112
+  port: 8401
   udp: true
-  type: ss
-  cipher: 2022-blake3-aes-128-gcm
-  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡122.7M R52
+  type: vless
+  uuid: f092e035-8cce-474d-a7f2-bd776485aabb
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: m-Z-PrMJkeKU6G03om7CpzokQBc7EYH-XiePbaXA9Qo
+  servername: aws.amazon.com
+  client-fingerprint: chrome
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡125.3M R52
   server: 91.110.234.25
   port: 8443
   udp: true
   type: ss
   cipher: 2022-blake3-aes-128-gcm
   password: bKIHb0CgTGgMgRsBOqI02w==
-- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡104.8M R43
-  server: 16.106.48.199
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 8ab86707-6dc1-43bc-8a90-39000f8ee7c0
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: IUwuvwwZB62A-Due0C3vUEWXNmZD1oizU4LjWBA_rkI
-    short-id: 855e3367
-  servername: aws.amazon.com
-  client-fingerprint: chrome
-- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡92.3M
-  server: 39.109.101.59
-  port: 443
-  udp: true
-  type: vless
-  uuid: 938463b7-7a71-4d2a-872b-9db71009f440
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: gHy2BRFzbZlrW8568goKqlCQ-YpsG64iJuGMP_wtVTg
-    short-id: b23efa60
-  servername: www.microsoft.com
-  client-fingerprint: firefox
-- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡91.2M
-  server: 39.109.101.59
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 938463b7-7a71-4d2a-872b-9db71009f440
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: gHy2BRFzbZlrW8568goKqlCQ-YpsG64iJuGMP_wtVTg
-    short-id: b23efa60
-  servername: www.microsoft.com
-  client-fingerprint: firefox
-- name: 🇭🇰 中国香港 (Hong Kong) 07 ⚡89.7M
-  server: 156.226.169.36
-  port: 12753
-  udp: true
-  type: vmess
-  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /adfavvawd
-- name: 🇭🇰 中国香港 (Hong Kong) 08 ⚡88.1M
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡106.3M
   server: 34.92.102.222
   port: 30354
   udp: true
   type: ss
   cipher: chacha20-ietf-poly1305
   password: '429057462395'
-- name: 🇭🇰 中国香港 (Hong Kong) 09 ⚡87.0M
-  server: 34.92.90.33
-  port: 80
-  udp: true
-  type: ss
-  cipher: 2022-blake3-aes-256-gcm
-  password: Z1M3CBIV2wB1HMh+1w3WIPCBhRdMkhWCjUjxQIpRbZw=
-- name: 🇭🇰 中国香港 (Hong Kong) 10 ⚡74.7M
-  server: 5.h.w.g.m.c.d.3.b.hk04-ae5.entry.v51124-1.qpon
-  port: 804
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: c34c21b6-e9b4-3780-8f30-2c8308877b41
-- name: 🇭🇰 中国香港 (Hong Kong) 11 ⚡73.2M R63
+- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡99.6M R63
   server: 108.165.255.247
   port: 443
   udp: true
@@ -177,35 +118,65 @@ proxies:
     short-id: 4937bba3910cddd1
   servername: www.microsoft.com
   client-fingerprint: chrome
-- name: 🇭🇰 中国香港 (Hong Kong) 12 ⚡63.8M R42
-  server: 8.134.134.200
+- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡89.5M
+  server: 156.226.169.36
+  port: 12753
+  udp: true
+  type: vmess
+  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /adfavvawd
+- name: 🇭🇰 中国香港 (Hong Kong) 07 ⚡78.4M
+  server: 34.92.90.33
+  port: 80
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: Z1M3CBIV2wB1HMh+1w3WIPCBhRdMkhWCjUjxQIpRbZw=
+- name: 🇭🇰 中国香港 (Hong Kong) 08 ⚡68.6M
+  server: 187.53.95.81
   port: 443
+  udp: true
+  type: vless
+  uuid: fd2e5f14-5296-424e-b26b-64d2f3498276
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: m-vBFxysFHf1J2DSOU1KIwyH5RSCxKi8z-VjBGINkSA
+    short-id: 759e7645
+  servername: www.microsoft.com
+  client-fingerprint: chrome
+- name: 🇭🇰 中国香港 (Hong Kong) 09 ⚡60.6M R42
+  server: 8.138.8.97
+  port: 80
   udp: true
   type: ss
   cipher: 2022-blake3-aes-128-gcm
   password: +H4crhFNvNrUlu03F+giEA==:nK2r8fJlheJu6SbXLRxznw==
-- name: 🇭🇰 中国香港 (Hong Kong) 13 ⚡31.5M
-  server: 185.178.72.17
-  port: 20700
-  udp: true
-  type: vless
-  uuid: 0f2c3daf-fc17-490e-a301-84c8301e776d
-  tls: true
-  servername: 185.178.72.17
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: httpupgrade
-  httpupgrade-opts:
-    path: /
-    headers:
-      Host: ''
-- name: 🇭🇰 中国香港 (Hong Kong) 14 ⚡24.8M R46
-  server: 154.9.252.21
-  port: 32513
+- name: 🇭🇰 中国香港 (Hong Kong) 10 ⚡37.6M R49
+  server: synctech.129890981988.top
+  port: 50001
   udp: true
   type: ss
-  cipher: aes-256-gcm
-  password: 0ab9f4613f7530efd0430eaf10299f56
+  cipher: 2022-blake3-aes-128-gcm
+  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
+- name: 🇭🇰 中国香港 (Hong Kong) 11 ⚡26.1M
+  server: masterplus.mlbaz.ir
+  port: 555
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
+- name: 🇭🇰 中国香港 (Hong Kong) 12 ⚡25.7M
+  server: 185.199.71.118
+  port: 555
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -260,20 +231,18 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡133.9M R49
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡126.2M R53
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡122.7M R52
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡104.8M R43
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡92.3M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡91.2M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡89.7M
-  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡88.1M
-  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡87.0M
-  - 🇭🇰 中国香港 (Hong Kong) 10 ⚡74.7M
-  - 🇭🇰 中国香港 (Hong Kong) 11 ⚡73.2M R63
-  - 🇭🇰 中国香港 (Hong Kong) 12 ⚡63.8M R42
-  - 🇭🇰 中国香港 (Hong Kong) 13 ⚡31.5M
-  - 🇭🇰 中国香港 (Hong Kong) 14 ⚡24.8M R46
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡145.7M R64
+  - 🇭🇰 中国香港 (Hong Kong) 02 (机场) ⚡143.2M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡125.3M R52
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡106.3M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡99.6M R63
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡89.5M
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡78.4M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡68.6M
+  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡60.6M R42
+  - 🇭🇰 中国香港 (Hong Kong) 10 ⚡37.6M R49
+  - 🇭🇰 中国香港 (Hong Kong) 11 ⚡26.1M
+  - 🇭🇰 中国香港 (Hong Kong) 12 ⚡25.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -373,20 +342,18 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡133.9M R49
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡126.2M R53
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡122.7M R52
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡104.8M R43
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡92.3M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡91.2M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡89.7M
-  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡88.1M
-  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡87.0M
-  - 🇭🇰 中国香港 (Hong Kong) 10 ⚡74.7M
-  - 🇭🇰 中国香港 (Hong Kong) 11 ⚡73.2M R63
-  - 🇭🇰 中国香港 (Hong Kong) 12 ⚡63.8M R42
-  - 🇭🇰 中国香港 (Hong Kong) 13 ⚡31.5M
-  - 🇭🇰 中国香港 (Hong Kong) 14 ⚡24.8M R46
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡145.7M R64
+  - 🇭🇰 中国香港 (Hong Kong) 02 (机场) ⚡143.2M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡125.3M R52
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡106.3M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡99.6M R63
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡89.5M
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡78.4M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡68.6M
+  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡60.6M R42
+  - 🇭🇰 中国香港 (Hong Kong) 10 ⚡37.6M R49
+  - 🇭🇰 中国香港 (Hong Kong) 11 ⚡26.1M
+  - 🇭🇰 中国香港 (Hong Kong) 12 ⚡25.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -400,20 +367,18 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡133.9M R49
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡126.2M R53
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡122.7M R52
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡104.8M R43
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡92.3M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡91.2M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡89.7M
-  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡88.1M
-  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡87.0M
-  - 🇭🇰 中国香港 (Hong Kong) 10 ⚡74.7M
-  - 🇭🇰 中国香港 (Hong Kong) 11 ⚡73.2M R63
-  - 🇭🇰 中国香港 (Hong Kong) 12 ⚡63.8M R42
-  - 🇭🇰 中国香港 (Hong Kong) 13 ⚡31.5M
-  - 🇭🇰 中国香港 (Hong Kong) 14 ⚡24.8M R46
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡145.7M R64
+  - 🇭🇰 中国香港 (Hong Kong) 02 (机场) ⚡143.2M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡125.3M R52
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡106.3M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡99.6M R63
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡89.5M
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡78.4M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡68.6M
+  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡60.6M R42
+  - 🇭🇰 中国香港 (Hong Kong) 10 ⚡37.6M R49
+  - 🇭🇰 中国香港 (Hong Kong) 11 ⚡26.1M
+  - 🇭🇰 中国香港 (Hong Kong) 12 ⚡25.7M
 rule-providers:
   private:
     type: http
