@@ -72,18 +72,15 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡36.8M
-  server: 216.167.97.183
-  port: 40410
+- name: 🌐 其他地区 (Other) 01 ⚡104.1M
+  server: 81.163.22.114
+  port: 443
   udp: true
   type: vless
-  uuid: 0ef50eb6-5115-4809-8092-ae42e254aa83
-  flow: xtls-rprx-vision
+  uuid: 00000000-0000-0001-0000-000000000000
   tls: true
-  reality-opts:
-    public-key: wjtEpjV0phpqGgcRiq6B4ReVdJfCxaVW-SHCQVBi4mw
-    short-id: d24288ca
-  servername: explore.amd.com
+  servername: oecxdhvdfbmwptoldi.fcloudservices.lat
+  skip-cert-verify: false
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -139,7 +136,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡36.8M
+  - 🌐 其他地区 (Other) 01 ⚡104.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +236,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡36.8M
+  - 🌐 其他地区 (Other) 01 ⚡104.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +250,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡36.8M
+  - 🌐 其他地区 (Other) 01 ⚡104.1M
 rule-providers:
   private:
     type: http

@@ -72,7 +72,35 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡132.9M R51
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡147.6M
+  server: 31.76.104.19
+  port: 2083
+  udp: true
+  type: vless
+  uuid: c41d4411-a8d7-4ac4-83ed-4f0398f171ed
+  tls: true
+  servername: onecloudstream.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /vless-ws
+    headers:
+      Host: onecloudstream.com
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡132.8M R51
+  server: lv.bloody-vpn.fun
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2ac8e704-85c5-4253-9a49-669fa5a102f7
+  tls: true
+  servername: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /vpn
+    headers:
+      Host: lv.bloody-vpn.fun
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡117.2M R51
   server: 31.58.46.233
   port: 443
   udp: true
@@ -138,7 +166,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡132.9M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡147.6M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡132.8M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡117.2M R51
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -238,7 +268,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡132.9M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡147.6M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡132.8M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡117.2M R51
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,7 +284,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡132.9M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡147.6M
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡132.8M R51
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡117.2M R51
 rule-providers:
   private:
     type: http

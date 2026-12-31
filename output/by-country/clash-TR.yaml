@@ -72,49 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇲 亚美尼亚 (Armenia) 01 ⚡112.5M
-  server: 104.16.82.253
-  port: 2087
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡136.7M
+  server: trtn.fusetea.ir
+  port: 4050
   udp: true
-  type: vless
-  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
-  tls: true
-  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /c216a10ece89acba
-    headers:
-      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇦🇲 亚美尼亚 (Armenia) 02 ⚡103.6M
-  server: 104.19.9.47
-  port: 2096
-  udp: true
-  type: trojan
-  password: vP!XvZBNdw.e*ddSgmH!
-  sni: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /tr/lqCTAonDgcErIZylZuNyy
-- name: 🇦🇲 亚美尼亚 (Armenia) 03 ⚡44.6M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
-  tls: true
-  servername: web-flow-263808-gw.poryya22o.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /1e0b190b5bbf9d36
-    headers:
-      Host: web-flow-263808-gw.poryya22o.workers.dev
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: 0tOUnml_H3lHtCC4DUt6FQIt4V3aU452
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -169,9 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡112.5M
-  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡103.6M
-  - 🇦🇲 亚美尼亚 (Armenia) 03 ⚡44.6M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡136.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,9 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡112.5M
-  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡103.6M
-  - 🇦🇲 亚美尼亚 (Armenia) 03 ⚡44.6M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡136.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -287,9 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡112.5M
-  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡103.6M
-  - 🇦🇲 亚美尼亚 (Armenia) 03 ⚡44.6M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡136.7M
 rule-providers:
   private:
     type: http
