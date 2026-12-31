@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇪 比利时 (Belgium) 01 (机场) ⚡196.4M
+- name: 🇧🇪 比利时 (Belgium) 01 (机场) ⚡159.1M
   server: 82.152.192.168
   port: 52014
   udp: true
@@ -85,6 +85,17 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
+- name: 🇧🇪 比利时 (Belgium) 02 (机场) ⚡140.8M R48
+  server: 82.152.192.66
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡196.4M
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡159.1M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡140.8M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +251,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡196.4M
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡159.1M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡140.8M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +266,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡196.4M
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡159.1M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡140.8M R48
 rule-providers:
   private:
     type: http
