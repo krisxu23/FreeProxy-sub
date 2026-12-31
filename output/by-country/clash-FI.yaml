@@ -72,7 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇮 芬兰 (Finland) 01 ⚡120.7M
+- name: 🇫🇮 芬兰 (Finland) 01 ⚡97.4M R51
+  server: 66.151.34.234
+  port: 443
+  udp: true
+  type: vless
+  uuid: c5499b59-f1f5-4245-83b7-dcc057ca4971
+  tls: true
+  reality-opts:
+    public-key: 4eQItUpygXb5-K6w56pQXpYshFZs8TPSsSZhT_AA3VY
+    short-id: '92'
+  servername: 5post-gate.x5.ru
+  client-fingerprint: firefox
+- name: 🇫🇮 芬兰 (Finland) 02 ⚡81.9M
   server: 65.109.219.49
   port: 443
   udp: true
@@ -139,7 +151,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇮 芬兰 (Finland) 01 ⚡120.7M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡97.4M R51
+  - 🇫🇮 芬兰 (Finland) 02 ⚡81.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +252,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇮 芬兰 (Finland) 01 ⚡120.7M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡97.4M R51
+  - 🇫🇮 芬兰 (Finland) 02 ⚡81.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +267,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇮 芬兰 (Finland) 01 ⚡120.7M
+  - 🇫🇮 芬兰 (Finland) 01 ⚡97.4M R51
+  - 🇫🇮 芬兰 (Finland) 02 ⚡81.9M
 rule-providers:
   private:
     type: http

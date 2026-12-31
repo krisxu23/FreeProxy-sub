@@ -72,7 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇪 爱尔兰 (Ireland) 01 ⚡179.5M
+- name: 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡220.8M R63
+  server: 149.33.28.231
+  port: 443
+  udp: true
+  type: vless
+  uuid: c2b8afb8-4421-4dd6-acc4-4000d6a9378d
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: eySQ9gQm-PivYVMlgvYkU46HSN4wBIGlbaEjh9RI9TU
+    short-id: 6a6680c01e3f601a
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇮🇪 爱尔兰 (Ireland) 02 ⚡199.5M
   server: ireland.ai133.dpdns.org
   port: 443
   udp: true
@@ -82,6 +95,17 @@ proxies:
   skip-cert-verify: false
   obfs: salamander
   obfs-password: 8b57153c524f119831a3922e1863c231
+- name: 🇮🇪 爱尔兰 (Ireland) 03 ⚡106.5M
+  server: 149.34.243.244
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -136,7 +160,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡179.5M
+  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡220.8M R63
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡199.5M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡106.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -236,7 +262,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡179.5M
+  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡220.8M R63
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡199.5M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡106.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,7 +278,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡179.5M
+  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡220.8M R63
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡199.5M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡106.5M
 rule-providers:
   private:
     type: http

@@ -72,13 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇻🇳 越南 (Vietnam) 01 ⚡119.9M
-  server: synctech.129890981988.top
-  port: 50049
+- name: 🇮🇹 意大利 (Italy) 01 (机场) ⚡34.7M
+  server: 213.109.192.190
+  port: 443
   udp: true
-  type: ss
-  cipher: 2022-blake3-aes-128-gcm
-  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
+  type: vless
+  uuid: 20eb78d7-e975-4ec0-8002-aa36cdcde91e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: bGs_UYETHOAXGOCA2hw6mr6ELRK83fNkmyXv42-DPhc
+    short-id: 4ed57c6cd3bc1096
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇻🇳 越南 (Vietnam) 01 ⚡119.9M
+  - 🇮🇹 意大利 (Italy) 01 (机场) ⚡34.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇻🇳 越南 (Vietnam) 01 ⚡119.9M
+  - 🇮🇹 意大利 (Italy) 01 (机场) ⚡34.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇻🇳 越南 (Vietnam) 01 ⚡119.9M
+  - 🇮🇹 意大利 (Italy) 01 (机场) ⚡34.7M
 rule-providers:
   private:
     type: http
