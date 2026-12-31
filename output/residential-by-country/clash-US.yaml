@@ -72,14 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (家宽·原生·GPT) ⚡578.1M ⚠R
-  server: 69.10.173.62
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡514.1M ⚠R
+- name: 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡538.0M ⚠R
   server: 74.208.55.79
   port: 2053
   udp: true
@@ -91,7 +84,22 @@ proxies:
     short-id: 792f4a18f25a3fdb
   servername: www.apple.com
   client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡418.8M
+- name: 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡403.1M
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
+  tls: true
+  servername: flow-vault-hiizyn.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /ws?ip=159.60.146.82:443
+    headers:
+      Host: flow-vault-hiizyn.pages.dev
+- name: 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini·机场) ⚡380.1M
   server: 159.60.146.82
   port: 443
   udp: true
@@ -100,12 +108,28 @@ proxies:
   tls: true
   servername: flow-vault-hiizyn.pages.dev
   skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /ws?ip=159.60.146.82:443fp=chrome
+    headers:
+      Host: flow-vault-hiizyn.pages.dev
+- name: 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡372.0M
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
+  tls: true
+  servername: flow-vault-hiizyn.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: unsafe
   network: ws
   ws-opts:
     path: /ws?ip=159.60.146.82:443
     headers:
       Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡351.0M
+- name: 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡361.1M
   server: 159.60.146.82
   port: 443
   udp: true
@@ -120,53 +144,7 @@ proxies:
     path: /ws?ip=159.60.146.82:443
     headers:
       Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡340.1M
-  server: 159.60.146.82
-  port: 443
-  udp: true
-  type: vless
-  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
-  tls: true
-  servername: flow-vault-hiizyn.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /ws?ip=159.60.146.82:443
-    headers:
-      Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 06 (家宽·原生) ⚡274.6M
-  server: 104.18.33.45
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
-  tls: true
-  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇺🇸 美国 (United States) 07 (家宽·原生·Gemini) ⚡220.2M
-  server: 172.66.44.211
-  port: 2083
-  udp: true
-  type: vless
-  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
-  tls: true
-  servername: wk1.f1w.de5.net
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: wk1.f1w.de5.net
-- name: 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡208.4M
+- name: 🇺🇸 美国 (United States) 06 (家宽·原生·GPT+Gemini) ⚡360.4M
   server: 188.114.98.0
   port: 443
   udp: true
@@ -180,7 +158,36 @@ proxies:
     path: /ws?ip=159.60.146.82:443
     headers:
       Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡205.3M
+- name: 🇺🇸 美国 (United States) 07 (家宽·原生·GPT+Gemini) ⚡335.4M
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
+  tls: true
+  servername: flow-vault-hiizyn.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws?ip=159.60.146.82:443
+    headers:
+      Host: flow-vault-hiizyn.pages.dev
+- name: 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡305.7M
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
+  tls: true
+  servername: flow-vault-hiizyn.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: unsafe
+  network: ws
+  ws-opts:
+    path: /ws?ip=159.60.146.82:443
+    headers:
+      Host: flow-vault-hiizyn.pages.dev
+- name: 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡247.6M
   server: 154.40.137.87
   port: 443
   udp: true
@@ -193,22 +200,7 @@ proxies:
     short-id: 93923204863bd5bd
   servername: www.apple.com
   client-fingerprint: random
-- name: 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡188.9M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
-  tls: true
-  servername: flow-vault-hiizyn.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /ws?ip=159.60.146.82:443
-    headers:
-      Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini·机场) ⚡179.4M
+- name: 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡15.7M
   server: 159.60.146.82
   port: 443
   udp: true
@@ -223,85 +215,7 @@ proxies:
     path: /ws?ip=159.60.146.82:443fp=chrome
     headers:
       Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 12 (家宽·原生·GPT+Gemini) ⚡147.9M
-  server: ld.235231.xyz
-  port: 443
-  udp: true
-  type: vless
-  uuid: 65d3f9b3-d289-4a8e-9c87-90bba156de30
-  tls: true
-  servername: ld.235231.xyz
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: ld.235231.xyz
-- name: 🇺🇸 美国 (United States) 13 (家宽·原生·GPT+Gemini) ⚡138.2M
-  server: ld.235231.xyz
-  port: 443
-  udp: true
-  type: vless
-  uuid: 65d3f9b3-d289-4a8e-9c87-90bba156de30
-  tls: true
-  servername: ld.235231.xyz
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: ld.235231.xyz
-- name: 🇺🇸 美国 (United States) 14 (家宽·原生·GPT+Gemini) ⚡54.5M
-  server: 104.16.82.253
-  port: 2087
-  udp: true
-  type: vless
-  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
-  tls: true
-  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /c216a10ece89acba
-    headers:
-      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇺🇸 美国 (United States) 15 (家宽·原生·GPT+Gemini) ⚡46.4M
-  server: 188.114.98.27
-  port: 443
-  udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-    max-early-data: 2048
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇺🇸 美国 (United States) 16 (家宽·原生·GPT) ⚡34.1M
-  server: 172.64.145.202
-  port: 2083
-  udp: true
-  type: vless
-  uuid: d342d11e-d424-4583-b36e-524ab1f0afa4
-  tls: true
-  servername: newwk1.f1w.de5.net
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: '%2F'
-    headers:
-      Host: newwk1.f1w.de5.net
-- name: 🇺🇸 美国 (United States) 17 (家宽·原生·GPT+Gemini) ⚡15.2M R62
+- name: 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini) ⚡10.1M R62
   server: 38.125.120.177
   port: 443
   udp: true
@@ -313,55 +227,28 @@ proxies:
     public-key: LgR1YOZUolFwgJp_c3lUldgcriz9W0-7bwiC0o_owl8
     short-id: 472c65f5eb2cec18
   servername: www.apple.com
-  client-fingerprint: firefox
-- name: 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡560.0M R42
-  server: 23.175.145.172
+  client-fingerprint: random
+- name: 🇺🇸 美国 (United States) 12 (家宽·GPT+Gemini) ⚡322.1M
+  server: 68.233.32.20
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡490.9M
-  server: 142.214.215.218
-  port: 52014
+- name: 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡315.4M R53
+  server: 5.34.178.120
+  port: 443
   udp: true
   type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  uuid: 23b848b7-93e5-4d96-b36d-ed704912e5b7
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡425.2M
-  server: leviko-us6857.shopingggg.ir
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡413.8M
-  server: 140.150.199.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡407.9M
-  server: 23.175.145.21
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 23 (家宽·GPT) ⚡379.9M ⚠R
+    public-key: 4RaNuv9yehmcfpdzvRxCWWzEWERWzZSIHqcgg3l35Cw
+    short-id: e16bbf1a5bee2321
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 14 (家宽·GPT) ⚡298.1M
   server: 142.214.215.218
   port: 8443
   udp: true
@@ -374,14 +261,14 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: adfstat.yandex.ru
   client-fingerprint: random
-- name: 🇺🇸 美国 (United States) 24 (家宽·GPT) ⚡375.9M
-  server: 68.233.32.20
+- name: 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡294.1M R42
+  server: 23.175.145.172
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 25 (家宽·GPT) ⚡328.3M
+- name: 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡289.4M
   server: 68.233.32.24
   port: 1270
   udp: true
@@ -392,22 +279,21 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 26 (家宽·GPT) ⚡321.9M
-  server: sg-edge-01.pages.dev
-  port: 2053
+- name: 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡260.2M
+  server: 140.150.199.18
+  port: 19999
   udp: true
-  type: vless
-  uuid: 0d816ecc-f404-4717-84ff-2fc551012c09
-  tls: true
-  servername: sg-edge-01.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: sg-edge-01.pages.dev
-- name: 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡280.1M
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 18 (家宽·GPT+Gemini) ⚡234.6M
+  server: 140.150.199.34
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡220.0M
   server: 140.150.199.42
   port: 1270
   udp: true
@@ -418,27 +304,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 28 (家宽·GPT+Gemini) ⚡268.6M
-  server: 140.150.199.26
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇺🇸 美国 (United States) 29 (家宽·GPT) ⚡216.3M R53
-  server: 5.34.178.120
-  port: 443
+- name: 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡216.9M
+  server: 68.233.32.21
+  port: 52014
   udp: true
   type: vless
-  uuid: 23b848b7-93e5-4d96-b36d-ed704912e5b7
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 4RaNuv9yehmcfpdzvRxCWWzEWERWzZSIHqcgg3l35Cw
-    short-id: e16bbf1a5bee2321
-  servername: www.cloudflare.com
-  client-fingerprint: random
-- name: 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡202.7M
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡199.8M
   server: 140.150.199.50
   port: 1270
   udp: true
@@ -449,30 +328,43 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 31 (家宽·GPT+Gemini) ⚡147.1M
-  server: 140.150.199.34
-  port: 1270
+- name: 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡161.8M
+  server: 68.233.32.23
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡9.3M R42
-  server: 23.175.145.21
-  port: 1270
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡29.5M
+  server: i.v.e.3.s.t.l.8.d.us02-ae5.entry.v51124-4.qpon
+  port: 20017
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 33 (家宽·广播·GPT+Gemini) ⚡334.7M
-  server: 188.114.98.0
+  type: ss
+  cipher: aes-256-gcm
+  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
+- name: 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡25.2M
+  server: o.p.8.h.d.t.6.9.6.us01-ae5.entry.v51124-3a.qpon
+  port: 20011
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: 85eb68cb-a974-32c3-bf3d-14e43b45f41c
+- name: 🇺🇸 美国 (United States) 25 (家宽) ⚡24.1M
+  server: a.1.5.c.x.u.5.8.d.us01-ae5.entry.v51124-4.qpon
+  port: 20012
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
+- name: 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡17.1M
+  server: h.1.8.c.s.t.l.8.d.us02-ae5.entry.v51124-4.qpon
+  port: 20017
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
+- name: 🇺🇸 美国 (United States) 27 (家宽·广播·GPT+Gemini) ⚡262.3M
+  server: 159.60.146.82
   port: 443
   udp: true
   type: vless
@@ -480,13 +372,12 @@ proxies:
   tls: true
   servername: flow-vault-hiizyn.pages.dev
   skip-cert-verify: false
-  client-fingerprint: unsafe
   network: ws
   ws-opts:
     path: /ws?ip=159.60.146.82:443
     headers:
       Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 34 (家宽·广播·GPT+Gemini) ⚡312.0M
+- name: 🇺🇸 美国 (United States) 28 (家宽·广播·GPT+Gemini) ⚡91.2M
   server: 159.60.146.82
   port: 443
   udp: true
@@ -498,74 +389,11 @@ proxies:
   client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /ws?ip=159.60.146.82:443fp=chrome
-    headers:
-      Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 35 (家宽·广播) ⚡206.9M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
-  tls: true
-  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
-- name: 🇺🇸 美国 (United States) 36 (家宽·广播·GPT+Gemini) ⚡200.8M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
-  tls: true
-  servername: flow-vault-hiizyn.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
     path: /ws?ip=159.60.146.82:443
     headers:
       Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 37 (家宽·广播·GPT+Gemini) ⚡130.6M
-  server: 172.66.44.124
-  port: 2096
-  udp: true
-  type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
-  tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: randomized
-  network: ws
-  ws-opts:
-    path: /9BozNyvQ8VdRvsYX
-    headers:
-      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇺🇸 美国 (United States) 38 (家宽·广播·GPT+Gemini) ⚡48.5M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: bb2a729c-6185-4170-8769-6f5b9f64d5b8
-  tls: true
-  servername: cloud-sync-3d1512-gw.maziarkish.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /11290579a72cdb4e
-    headers:
-      Host: cloud-sync-3d1512-gw.maziarkish.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇺🇸 美国 (United States) 39 (家宽·原生·GPT+Gemini) ⚡372.1M ⚠TLS
-  server: 188.114.98.0
+- name: 🇺🇸 美国 (United States) 29 (家宽·原生·GPT+Gemini) ⚡531.3M ⚠TLS
+  server: 159.60.146.82
   port: 443
   udp: true
   type: vless
@@ -578,7 +406,7 @@ proxies:
     path: /ws?ip=159.60.146.82:443
     headers:
       Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 40 (家宽·原生·GPT+Gemini) ⚡352.4M ⚠TLS
+- name: 🇺🇸 美国 (United States) 30 (家宽·原生·GPT+Gemini) ⚡362.6M ⚠TLS
   server: 159.60.146.82
   port: 443
   udp: true
@@ -593,7 +421,7 @@ proxies:
     path: /ws?ip=159.60.146.82:443fp=chrome
     headers:
       Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 41 (家宽·原生·GPT+Gemini) ⚡261.6M ⚠TLS
+- name: 🇺🇸 美国 (United States) 31 (家宽·原生·GPT+Gemini) ⚡315.8M ⚠TLS
   server: 159.60.146.82
   port: 443
   udp: true
@@ -605,77 +433,6 @@ proxies:
   network: ws
   ws-opts:
     path: /ws?ip=159.60.146.82:443fp=chrome
-    headers:
-      Host: flow-vault-hiizyn.pages.dev
-- name: 🇺🇸 美国 (United States) 42 (家宽·原生·GPT) ⚡253.1M ⚠TLS
-  server: 162.159.250.246
-  port: 443
-  udp: true
-  type: vless
-  uuid: a8b1d666-d3ba-4b17-90c4-ba7514c74f78
-  tls: true
-  servername: xstack.mahanfixe.workers.dev
-  skip-cert-verify: true
-  network: ws
-  ws-opts:
-    path: /xiron
-    headers:
-      Host: xstack.mahanfixe.workers.dev
-- name: 🇺🇸 美国 (United States) 43 (家宽·原生) ⚡237.8M ⚠TLS
-  server: 104.18.33.45
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
-  tls: true
-  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
-  skip-cert-verify: true
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇺🇸 美国 (United States) 44 (家宽·原生) ⚡160.8M ⚠TLS
-  server: 172.66.0.118
-  port: 443
-  udp: true
-  type: trojan
-  password: zhs000666
-  sni: 666-4sd.pages.dev
-  skip-cert-verify: true
-  network: ws
-  ws-opts:
-    path: /
-- name: 🇺🇸 美国 (United States) 45 (家宽·原生·GPT+Gemini) ⚡39.9M ⚠TLS
-  server: ld.235231.xyz
-  port: 443
-  udp: true
-  type: vless
-  uuid: 65d3f9b3-d289-4a8e-9c87-90bba156de30
-  tls: true
-  servername: ld.235231.xyz
-  skip-cert-verify: true
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: ld.235231.xyz
-- name: 🇺🇸 美国 (United States) 46 (家宽·广播·GPT+Gemini) ⚡349.8M ⚠TLS
-  server: 159.60.146.82
-  port: 443
-  udp: true
-  type: vless
-  uuid: e98a123b-7a6f-444d-985d-ad2c389a85ec
-  tls: true
-  servername: flow-vault-hiizyn.pages.dev
-  skip-cert-verify: true
-  network: ws
-  ws-opts:
-    path: /ws?ip=159.60.146.82:443
     headers:
       Host: flow-vault-hiizyn.pages.dev
 - name: 🇨🇳 直连 | 双栈
@@ -735,52 +492,37 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT) ⚡578.1M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡514.1M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡418.8M
-  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡351.0M
-  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡340.1M
-  - 🇺🇸 美国 (United States) 06 (家宽·原生) ⚡274.6M
-  - 🇺🇸 美国 (United States) 07 (家宽·原生·Gemini) ⚡220.2M
-  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡208.4M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡205.3M
-  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡188.9M
-  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini·机场) ⚡179.4M
-  - 🇺🇸 美国 (United States) 12 (家宽·原生·GPT+Gemini) ⚡147.9M
-  - 🇺🇸 美国 (United States) 13 (家宽·原生·GPT+Gemini) ⚡138.2M
-  - 🇺🇸 美国 (United States) 14 (家宽·原生·GPT+Gemini) ⚡54.5M
-  - 🇺🇸 美国 (United States) 15 (家宽·原生·GPT+Gemini) ⚡46.4M
-  - 🇺🇸 美国 (United States) 16 (家宽·原生·GPT) ⚡34.1M
-  - 🇺🇸 美国 (United States) 17 (家宽·原生·GPT+Gemini) ⚡15.2M R62
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡560.0M R42
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡490.9M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡425.2M
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡413.8M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡407.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT) ⚡379.9M ⚠R
-  - 🇺🇸 美国 (United States) 24 (家宽·GPT) ⚡375.9M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT) ⚡328.3M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT) ⚡321.9M
-  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡280.1M
-  - 🇺🇸 美国 (United States) 28 (家宽·GPT+Gemini) ⚡268.6M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT) ⚡216.3M R53
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡202.7M
-  - 🇺🇸 美国 (United States) 31 (家宽·GPT+Gemini) ⚡147.1M
-  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡9.3M R42
-  - 🇺🇸 美国 (United States) 33 (家宽·广播·GPT+Gemini) ⚡334.7M
-  - 🇺🇸 美国 (United States) 34 (家宽·广播·GPT+Gemini) ⚡312.0M
-  - 🇺🇸 美国 (United States) 35 (家宽·广播) ⚡206.9M
-  - 🇺🇸 美国 (United States) 36 (家宽·广播·GPT+Gemini) ⚡200.8M
-  - 🇺🇸 美国 (United States) 37 (家宽·广播·GPT+Gemini) ⚡130.6M
-  - 🇺🇸 美国 (United States) 38 (家宽·广播·GPT+Gemini) ⚡48.5M
-  - 🇺🇸 美国 (United States) 39 (家宽·原生·GPT+Gemini) ⚡372.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 40 (家宽·原生·GPT+Gemini) ⚡352.4M ⚠TLS
-  - 🇺🇸 美国 (United States) 41 (家宽·原生·GPT+Gemini) ⚡261.6M ⚠TLS
-  - 🇺🇸 美国 (United States) 42 (家宽·原生·GPT) ⚡253.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 43 (家宽·原生) ⚡237.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 44 (家宽·原生) ⚡160.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 45 (家宽·原生·GPT+Gemini) ⚡39.9M ⚠TLS
-  - 🇺🇸 美国 (United States) 46 (家宽·广播·GPT+Gemini) ⚡349.8M ⚠TLS
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡538.0M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡403.1M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini·机场) ⚡380.1M
+  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡372.0M
+  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡361.1M
+  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT+Gemini) ⚡360.4M
+  - 🇺🇸 美国 (United States) 07 (家宽·原生·GPT+Gemini) ⚡335.4M
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡305.7M
+  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡247.6M
+  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡15.7M
+  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini) ⚡10.1M R62
+  - 🇺🇸 美国 (United States) 12 (家宽·GPT+Gemini) ⚡322.1M
+  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡315.4M R53
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT) ⚡298.1M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡294.1M R42
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡289.4M
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡260.2M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT+Gemini) ⚡234.6M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡220.0M
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡216.9M
+  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡199.8M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡161.8M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡29.5M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡25.2M
+  - 🇺🇸 美国 (United States) 25 (家宽) ⚡24.1M
+  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡17.1M
+  - 🇺🇸 美国 (United States) 27 (家宽·广播·GPT+Gemini) ⚡262.3M
+  - 🇺🇸 美国 (United States) 28 (家宽·广播·GPT+Gemini) ⚡91.2M
+  - 🇺🇸 美国 (United States) 29 (家宽·原生·GPT+Gemini) ⚡531.3M ⚠TLS
+  - 🇺🇸 美国 (United States) 30 (家宽·原生·GPT+Gemini) ⚡362.6M ⚠TLS
+  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT+Gemini) ⚡315.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -883,52 +625,37 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT) ⚡578.1M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡514.1M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡418.8M
-  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡351.0M
-  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡340.1M
-  - 🇺🇸 美国 (United States) 06 (家宽·原生) ⚡274.6M
-  - 🇺🇸 美国 (United States) 07 (家宽·原生·Gemini) ⚡220.2M
-  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡208.4M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡205.3M
-  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡188.9M
-  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini·机场) ⚡179.4M
-  - 🇺🇸 美国 (United States) 12 (家宽·原生·GPT+Gemini) ⚡147.9M
-  - 🇺🇸 美国 (United States) 13 (家宽·原生·GPT+Gemini) ⚡138.2M
-  - 🇺🇸 美国 (United States) 14 (家宽·原生·GPT+Gemini) ⚡54.5M
-  - 🇺🇸 美国 (United States) 15 (家宽·原生·GPT+Gemini) ⚡46.4M
-  - 🇺🇸 美国 (United States) 16 (家宽·原生·GPT) ⚡34.1M
-  - 🇺🇸 美国 (United States) 17 (家宽·原生·GPT+Gemini) ⚡15.2M R62
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡560.0M R42
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡490.9M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡425.2M
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡413.8M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡407.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT) ⚡379.9M ⚠R
-  - 🇺🇸 美国 (United States) 24 (家宽·GPT) ⚡375.9M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT) ⚡328.3M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT) ⚡321.9M
-  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡280.1M
-  - 🇺🇸 美国 (United States) 28 (家宽·GPT+Gemini) ⚡268.6M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT) ⚡216.3M R53
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡202.7M
-  - 🇺🇸 美国 (United States) 31 (家宽·GPT+Gemini) ⚡147.1M
-  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡9.3M R42
-  - 🇺🇸 美国 (United States) 33 (家宽·广播·GPT+Gemini) ⚡334.7M
-  - 🇺🇸 美国 (United States) 34 (家宽·广播·GPT+Gemini) ⚡312.0M
-  - 🇺🇸 美国 (United States) 35 (家宽·广播) ⚡206.9M
-  - 🇺🇸 美国 (United States) 36 (家宽·广播·GPT+Gemini) ⚡200.8M
-  - 🇺🇸 美国 (United States) 37 (家宽·广播·GPT+Gemini) ⚡130.6M
-  - 🇺🇸 美国 (United States) 38 (家宽·广播·GPT+Gemini) ⚡48.5M
-  - 🇺🇸 美国 (United States) 39 (家宽·原生·GPT+Gemini) ⚡372.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 40 (家宽·原生·GPT+Gemini) ⚡352.4M ⚠TLS
-  - 🇺🇸 美国 (United States) 41 (家宽·原生·GPT+Gemini) ⚡261.6M ⚠TLS
-  - 🇺🇸 美国 (United States) 42 (家宽·原生·GPT) ⚡253.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 43 (家宽·原生) ⚡237.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 44 (家宽·原生) ⚡160.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 45 (家宽·原生·GPT+Gemini) ⚡39.9M ⚠TLS
-  - 🇺🇸 美国 (United States) 46 (家宽·广播·GPT+Gemini) ⚡349.8M ⚠TLS
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡538.0M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡403.1M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini·机场) ⚡380.1M
+  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡372.0M
+  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡361.1M
+  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT+Gemini) ⚡360.4M
+  - 🇺🇸 美国 (United States) 07 (家宽·原生·GPT+Gemini) ⚡335.4M
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡305.7M
+  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡247.6M
+  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡15.7M
+  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini) ⚡10.1M R62
+  - 🇺🇸 美国 (United States) 12 (家宽·GPT+Gemini) ⚡322.1M
+  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡315.4M R53
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT) ⚡298.1M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡294.1M R42
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡289.4M
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡260.2M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT+Gemini) ⚡234.6M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡220.0M
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡216.9M
+  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡199.8M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡161.8M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡29.5M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡25.2M
+  - 🇺🇸 美国 (United States) 25 (家宽) ⚡24.1M
+  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡17.1M
+  - 🇺🇸 美国 (United States) 27 (家宽·广播·GPT+Gemini) ⚡262.3M
+  - 🇺🇸 美国 (United States) 28 (家宽·广播·GPT+Gemini) ⚡91.2M
+  - 🇺🇸 美国 (United States) 29 (家宽·原生·GPT+Gemini) ⚡531.3M ⚠TLS
+  - 🇺🇸 美国 (United States) 30 (家宽·原生·GPT+Gemini) ⚡362.6M ⚠TLS
+  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT+Gemini) ⚡315.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -942,52 +669,37 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT) ⚡578.1M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡514.1M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡418.8M
-  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡351.0M
-  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡340.1M
-  - 🇺🇸 美国 (United States) 06 (家宽·原生) ⚡274.6M
-  - 🇺🇸 美国 (United States) 07 (家宽·原生·Gemini) ⚡220.2M
-  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡208.4M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡205.3M
-  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡188.9M
-  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini·机场) ⚡179.4M
-  - 🇺🇸 美国 (United States) 12 (家宽·原生·GPT+Gemini) ⚡147.9M
-  - 🇺🇸 美国 (United States) 13 (家宽·原生·GPT+Gemini) ⚡138.2M
-  - 🇺🇸 美国 (United States) 14 (家宽·原生·GPT+Gemini) ⚡54.5M
-  - 🇺🇸 美国 (United States) 15 (家宽·原生·GPT+Gemini) ⚡46.4M
-  - 🇺🇸 美国 (United States) 16 (家宽·原生·GPT) ⚡34.1M
-  - 🇺🇸 美国 (United States) 17 (家宽·原生·GPT+Gemini) ⚡15.2M R62
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡560.0M R42
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡490.9M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡425.2M
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡413.8M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡407.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT) ⚡379.9M ⚠R
-  - 🇺🇸 美国 (United States) 24 (家宽·GPT) ⚡375.9M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT) ⚡328.3M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT) ⚡321.9M
-  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡280.1M
-  - 🇺🇸 美国 (United States) 28 (家宽·GPT+Gemini) ⚡268.6M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT) ⚡216.3M R53
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡202.7M
-  - 🇺🇸 美国 (United States) 31 (家宽·GPT+Gemini) ⚡147.1M
-  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡9.3M R42
-  - 🇺🇸 美国 (United States) 33 (家宽·广播·GPT+Gemini) ⚡334.7M
-  - 🇺🇸 美国 (United States) 34 (家宽·广播·GPT+Gemini) ⚡312.0M
-  - 🇺🇸 美国 (United States) 35 (家宽·广播) ⚡206.9M
-  - 🇺🇸 美国 (United States) 36 (家宽·广播·GPT+Gemini) ⚡200.8M
-  - 🇺🇸 美国 (United States) 37 (家宽·广播·GPT+Gemini) ⚡130.6M
-  - 🇺🇸 美国 (United States) 38 (家宽·广播·GPT+Gemini) ⚡48.5M
-  - 🇺🇸 美国 (United States) 39 (家宽·原生·GPT+Gemini) ⚡372.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 40 (家宽·原生·GPT+Gemini) ⚡352.4M ⚠TLS
-  - 🇺🇸 美国 (United States) 41 (家宽·原生·GPT+Gemini) ⚡261.6M ⚠TLS
-  - 🇺🇸 美国 (United States) 42 (家宽·原生·GPT) ⚡253.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 43 (家宽·原生) ⚡237.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 44 (家宽·原生) ⚡160.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 45 (家宽·原生·GPT+Gemini) ⚡39.9M ⚠TLS
-  - 🇺🇸 美国 (United States) 46 (家宽·广播·GPT+Gemini) ⚡349.8M ⚠TLS
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡538.0M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡403.1M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini·机场) ⚡380.1M
+  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡372.0M
+  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡361.1M
+  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT+Gemini) ⚡360.4M
+  - 🇺🇸 美国 (United States) 07 (家宽·原生·GPT+Gemini) ⚡335.4M
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡305.7M
+  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡247.6M
+  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡15.7M
+  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini) ⚡10.1M R62
+  - 🇺🇸 美国 (United States) 12 (家宽·GPT+Gemini) ⚡322.1M
+  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡315.4M R53
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT) ⚡298.1M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡294.1M R42
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡289.4M
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡260.2M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT+Gemini) ⚡234.6M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡220.0M
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡216.9M
+  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡199.8M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡161.8M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡29.5M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡25.2M
+  - 🇺🇸 美国 (United States) 25 (家宽) ⚡24.1M
+  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡17.1M
+  - 🇺🇸 美国 (United States) 27 (家宽·广播·GPT+Gemini) ⚡262.3M
+  - 🇺🇸 美国 (United States) 28 (家宽·广播·GPT+Gemini) ⚡91.2M
+  - 🇺🇸 美国 (United States) 29 (家宽·原生·GPT+Gemini) ⚡531.3M ⚠TLS
+  - 🇺🇸 美国 (United States) 30 (家宽·原生·GPT+Gemini) ⚡362.6M ⚠TLS
+  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT+Gemini) ⚡315.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -997,52 +709,37 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT) ⚡578.1M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡514.1M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡418.8M
-  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡351.0M
-  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡340.1M
-  - 🇺🇸 美国 (United States) 06 (家宽·原生) ⚡274.6M
-  - 🇺🇸 美国 (United States) 07 (家宽·原生·Gemini) ⚡220.2M
-  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡208.4M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡205.3M
-  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡188.9M
-  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini·机场) ⚡179.4M
-  - 🇺🇸 美国 (United States) 12 (家宽·原生·GPT+Gemini) ⚡147.9M
-  - 🇺🇸 美国 (United States) 13 (家宽·原生·GPT+Gemini) ⚡138.2M
-  - 🇺🇸 美国 (United States) 14 (家宽·原生·GPT+Gemini) ⚡54.5M
-  - 🇺🇸 美国 (United States) 15 (家宽·原生·GPT+Gemini) ⚡46.4M
-  - 🇺🇸 美国 (United States) 16 (家宽·原生·GPT) ⚡34.1M
-  - 🇺🇸 美国 (United States) 17 (家宽·原生·GPT+Gemini) ⚡15.2M R62
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡560.0M R42
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡490.9M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡425.2M
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡413.8M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡407.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT) ⚡379.9M ⚠R
-  - 🇺🇸 美国 (United States) 24 (家宽·GPT) ⚡375.9M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT) ⚡328.3M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT) ⚡321.9M
-  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡280.1M
-  - 🇺🇸 美国 (United States) 28 (家宽·GPT+Gemini) ⚡268.6M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT) ⚡216.3M R53
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡202.7M
-  - 🇺🇸 美国 (United States) 31 (家宽·GPT+Gemini) ⚡147.1M
-  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡9.3M R42
-  - 🇺🇸 美国 (United States) 33 (家宽·广播·GPT+Gemini) ⚡334.7M
-  - 🇺🇸 美国 (United States) 34 (家宽·广播·GPT+Gemini) ⚡312.0M
-  - 🇺🇸 美国 (United States) 35 (家宽·广播) ⚡206.9M
-  - 🇺🇸 美国 (United States) 36 (家宽·广播·GPT+Gemini) ⚡200.8M
-  - 🇺🇸 美国 (United States) 37 (家宽·广播·GPT+Gemini) ⚡130.6M
-  - 🇺🇸 美国 (United States) 38 (家宽·广播·GPT+Gemini) ⚡48.5M
-  - 🇺🇸 美国 (United States) 39 (家宽·原生·GPT+Gemini) ⚡372.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 40 (家宽·原生·GPT+Gemini) ⚡352.4M ⚠TLS
-  - 🇺🇸 美国 (United States) 41 (家宽·原生·GPT+Gemini) ⚡261.6M ⚠TLS
-  - 🇺🇸 美国 (United States) 42 (家宽·原生·GPT) ⚡253.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 43 (家宽·原生) ⚡237.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 44 (家宽·原生) ⚡160.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 45 (家宽·原生·GPT+Gemini) ⚡39.9M ⚠TLS
-  - 🇺🇸 美国 (United States) 46 (家宽·广播·GPT+Gemini) ⚡349.8M ⚠TLS
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡538.0M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡403.1M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini·机场) ⚡380.1M
+  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡372.0M
+  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡361.1M
+  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT+Gemini) ⚡360.4M
+  - 🇺🇸 美国 (United States) 07 (家宽·原生·GPT+Gemini) ⚡335.4M
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡305.7M
+  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡247.6M
+  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡15.7M
+  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini) ⚡10.1M R62
+  - 🇺🇸 美国 (United States) 12 (家宽·GPT+Gemini) ⚡322.1M
+  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡315.4M R53
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT) ⚡298.1M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡294.1M R42
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡289.4M
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡260.2M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT+Gemini) ⚡234.6M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡220.0M
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡216.9M
+  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡199.8M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡161.8M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡29.5M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡25.2M
+  - 🇺🇸 美国 (United States) 25 (家宽) ⚡24.1M
+  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡17.1M
+  - 🇺🇸 美国 (United States) 27 (家宽·广播·GPT+Gemini) ⚡262.3M
+  - 🇺🇸 美国 (United States) 28 (家宽·广播·GPT+Gemini) ⚡91.2M
+  - 🇺🇸 美国 (United States) 29 (家宽·原生·GPT+Gemini) ⚡531.3M ⚠TLS
+  - 🇺🇸 美国 (United States) 30 (家宽·原生·GPT+Gemini) ⚡362.6M ⚠TLS
+  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT+Gemini) ⚡315.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -1056,52 +753,37 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT) ⚡578.1M ⚠R
-  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡514.1M ⚠R
-  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini) ⚡418.8M
-  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡351.0M
-  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡340.1M
-  - 🇺🇸 美国 (United States) 06 (家宽·原生) ⚡274.6M
-  - 🇺🇸 美国 (United States) 07 (家宽·原生·Gemini) ⚡220.2M
-  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡208.4M
-  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡205.3M
-  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡188.9M
-  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini·机场) ⚡179.4M
-  - 🇺🇸 美国 (United States) 12 (家宽·原生·GPT+Gemini) ⚡147.9M
-  - 🇺🇸 美国 (United States) 13 (家宽·原生·GPT+Gemini) ⚡138.2M
-  - 🇺🇸 美国 (United States) 14 (家宽·原生·GPT+Gemini) ⚡54.5M
-  - 🇺🇸 美国 (United States) 15 (家宽·原生·GPT+Gemini) ⚡46.4M
-  - 🇺🇸 美国 (United States) 16 (家宽·原生·GPT) ⚡34.1M
-  - 🇺🇸 美国 (United States) 17 (家宽·原生·GPT+Gemini) ⚡15.2M R62
-  - 🇺🇸 美国 (United States) 18 (家宽·GPT) ⚡560.0M R42
-  - 🇺🇸 美国 (United States) 19 (家宽·GPT) ⚡490.9M
-  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡425.2M
-  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡413.8M
-  - 🇺🇸 美国 (United States) 22 (家宽·GPT+Gemini) ⚡407.9M
-  - 🇺🇸 美国 (United States) 23 (家宽·GPT) ⚡379.9M ⚠R
-  - 🇺🇸 美国 (United States) 24 (家宽·GPT) ⚡375.9M
-  - 🇺🇸 美国 (United States) 25 (家宽·GPT) ⚡328.3M
-  - 🇺🇸 美国 (United States) 26 (家宽·GPT) ⚡321.9M
-  - 🇺🇸 美国 (United States) 27 (家宽·GPT+Gemini) ⚡280.1M
-  - 🇺🇸 美国 (United States) 28 (家宽·GPT+Gemini) ⚡268.6M
-  - 🇺🇸 美国 (United States) 29 (家宽·GPT) ⚡216.3M R53
-  - 🇺🇸 美国 (United States) 30 (家宽·GPT+Gemini) ⚡202.7M
-  - 🇺🇸 美国 (United States) 31 (家宽·GPT+Gemini) ⚡147.1M
-  - 🇺🇸 美国 (United States) 32 (家宽·GPT+Gemini) ⚡9.3M R42
-  - 🇺🇸 美国 (United States) 33 (家宽·广播·GPT+Gemini) ⚡334.7M
-  - 🇺🇸 美国 (United States) 34 (家宽·广播·GPT+Gemini) ⚡312.0M
-  - 🇺🇸 美国 (United States) 35 (家宽·广播) ⚡206.9M
-  - 🇺🇸 美国 (United States) 36 (家宽·广播·GPT+Gemini) ⚡200.8M
-  - 🇺🇸 美国 (United States) 37 (家宽·广播·GPT+Gemini) ⚡130.6M
-  - 🇺🇸 美国 (United States) 38 (家宽·广播·GPT+Gemini) ⚡48.5M
-  - 🇺🇸 美国 (United States) 39 (家宽·原生·GPT+Gemini) ⚡372.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 40 (家宽·原生·GPT+Gemini) ⚡352.4M ⚠TLS
-  - 🇺🇸 美国 (United States) 41 (家宽·原生·GPT+Gemini) ⚡261.6M ⚠TLS
-  - 🇺🇸 美国 (United States) 42 (家宽·原生·GPT) ⚡253.1M ⚠TLS
-  - 🇺🇸 美国 (United States) 43 (家宽·原生) ⚡237.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 44 (家宽·原生) ⚡160.8M ⚠TLS
-  - 🇺🇸 美国 (United States) 45 (家宽·原生·GPT+Gemini) ⚡39.9M ⚠TLS
-  - 🇺🇸 美国 (United States) 46 (家宽·广播·GPT+Gemini) ⚡349.8M ⚠TLS
+  - 🇺🇸 美国 (United States) 01 (家宽·原生·GPT+Gemini) ⚡538.0M ⚠R
+  - 🇺🇸 美国 (United States) 02 (家宽·原生·GPT+Gemini) ⚡403.1M
+  - 🇺🇸 美国 (United States) 03 (家宽·原生·GPT+Gemini·机场) ⚡380.1M
+  - 🇺🇸 美国 (United States) 04 (家宽·原生·GPT+Gemini) ⚡372.0M
+  - 🇺🇸 美国 (United States) 05 (家宽·原生·GPT+Gemini) ⚡361.1M
+  - 🇺🇸 美国 (United States) 06 (家宽·原生·GPT+Gemini) ⚡360.4M
+  - 🇺🇸 美国 (United States) 07 (家宽·原生·GPT+Gemini) ⚡335.4M
+  - 🇺🇸 美国 (United States) 08 (家宽·原生·GPT+Gemini) ⚡305.7M
+  - 🇺🇸 美国 (United States) 09 (家宽·原生·GPT+Gemini) ⚡247.6M
+  - 🇺🇸 美国 (United States) 10 (家宽·原生·GPT+Gemini) ⚡15.7M
+  - 🇺🇸 美国 (United States) 11 (家宽·原生·GPT+Gemini) ⚡10.1M R62
+  - 🇺🇸 美国 (United States) 12 (家宽·GPT+Gemini) ⚡322.1M
+  - 🇺🇸 美国 (United States) 13 (家宽·GPT) ⚡315.4M R53
+  - 🇺🇸 美国 (United States) 14 (家宽·GPT) ⚡298.1M
+  - 🇺🇸 美国 (United States) 15 (家宽·GPT+Gemini) ⚡294.1M R42
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini) ⚡289.4M
+  - 🇺🇸 美国 (United States) 17 (家宽·GPT+Gemini) ⚡260.2M
+  - 🇺🇸 美国 (United States) 18 (家宽·GPT+Gemini) ⚡234.6M
+  - 🇺🇸 美国 (United States) 19 (家宽·GPT+Gemini) ⚡220.0M
+  - 🇺🇸 美国 (United States) 20 (家宽·GPT) ⚡216.9M
+  - 🇺🇸 美国 (United States) 21 (家宽·GPT+Gemini) ⚡199.8M
+  - 🇺🇸 美国 (United States) 22 (家宽·GPT) ⚡161.8M
+  - 🇺🇸 美国 (United States) 23 (家宽·GPT+Gemini) ⚡29.5M
+  - 🇺🇸 美国 (United States) 24 (家宽·GPT+Gemini) ⚡25.2M
+  - 🇺🇸 美国 (United States) 25 (家宽) ⚡24.1M
+  - 🇺🇸 美国 (United States) 26 (家宽·GPT+Gemini) ⚡17.1M
+  - 🇺🇸 美国 (United States) 27 (家宽·广播·GPT+Gemini) ⚡262.3M
+  - 🇺🇸 美国 (United States) 28 (家宽·广播·GPT+Gemini) ⚡91.2M
+  - 🇺🇸 美国 (United States) 29 (家宽·原生·GPT+Gemini) ⚡531.3M ⚠TLS
+  - 🇺🇸 美国 (United States) 30 (家宽·原生·GPT+Gemini) ⚡362.6M ⚠TLS
+  - 🇺🇸 美国 (United States) 31 (家宽·原生·GPT+Gemini) ⚡315.8M ⚠TLS
 rule-providers:
   private:
     type: http
