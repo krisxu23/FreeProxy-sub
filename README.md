@@ -28,7 +28,7 @@
 **怎么选**：日常优先使用全量总池；明确需要住宅 IP 时使用家宽专区；偏好机场线路时使用机场专线。Mihomo / Clash 系客户端选择 YAML，支持 Base64 订阅的客户端选择 TXT。所有导出节点已按真实吞吐降序、中位延迟升序排列。
 
 <div align="center">
-  <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区与机场专线节点数" width="100%" />
+  <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区、HTTPS/SOCKS5 与机场专线节点数" width="100%" />
 </div>
 
 | 订阅池 | 适用场景 | Mihomo YAML (`url-test`) | Concord / FlClash YAML (`smart` 零告警) | Base64 TXT |
