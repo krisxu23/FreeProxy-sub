@@ -72,57 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场) ⚡654.0M
-  server: 195.123.240.202
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4bd9a50d-204f-4df6-a8a8-120f4c4d0e61
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: aHhylDmJKn--tWe46ToBKG37oQcAIkK1LEqMUv271ls
-    short-id: b62a206e928f79e5
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 02 (机场) ⚡484.5M
-  server: 193.42.38.158
-  port: 443
-  udp: true
-  type: vless
-  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
-    short-id: 2bbf564be527e2ca
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 03 (机场) ⚡391.0M
-  server: 98.142.251.115
-  port: 443
-  udp: true
-  type: vless
-  uuid: 2beff321-b4f8-43f9-ad90-a78833749406
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: ZvC8yC7lAmp7WPwUhcy6LLauM8O-gMmUpBh6kJQO8QA
-    short-id: f7f234377cf6af72
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 04 (机场) ⚡360.4M R45
-  server: 76.9.109.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 05 (机场) ⚡204.2M
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡408.7M
   server: 79.141.172.225
   port: 443
   udp: true
@@ -135,6 +85,43 @@ proxies:
     short-id: 6520e95e18259743
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡397.3M
+  server: 193.42.38.158
+  port: 443
+  udp: true
+  type: vless
+  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
+    short-id: 2bbf564be527e2ca
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡318.2M
+  server: 195.123.240.202
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4bd9a50d-204f-4df6-a8a8-120f4c4d0e61
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: aHhylDmJKn--tWe46ToBKG37oQcAIkK1LEqMUv271ls
+    short-id: b62a206e928f79e5
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 04 (机场) ⚡232.9M R45
+  server: 76.9.109.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -189,11 +176,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡654.0M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡484.5M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡391.0M
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡360.4M R45
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡204.2M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡408.7M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡397.3M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡318.2M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡232.9M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -293,11 +279,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡654.0M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡484.5M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡391.0M
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡360.4M R45
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡204.2M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡408.7M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡397.3M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡318.2M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡232.9M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -311,11 +296,10 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡654.0M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡484.5M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡391.0M
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡360.4M R45
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡204.2M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡408.7M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡397.3M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡318.2M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡232.9M R45
 rule-providers:
   private:
     type: http

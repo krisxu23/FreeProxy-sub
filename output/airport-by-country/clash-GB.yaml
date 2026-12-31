@@ -72,29 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡38.2M
-  server: ercefigyhlynzpzaax.ffssslsonline.buzz
+- name: 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡164.7M R68
+  server: 45.43.75.165
   port: 443
   udp: true
   type: vless
-  uuid: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
+  uuid: cc86a20a-0eb2-433c-bb2c-a4bf0bf4b2d8
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: zgkTzXOw0NXuaQVKrsWDyMf63cnJ8vuXSctDRDWIYxg
-    short-id: 586d97f1697041
-  servername: fastcdn.hoyoverse.com
-  client-fingerprint: ios
-- name: 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡35.6M
-  server: twmoon1-cdn-route.couldflare-cdn.com
-  port: 1443
-  udp: false
-  type: http
-  tls: true
-  sni: twmoon1-cdn-route.couldflare-cdn.com
-  skip-cert-verify: false
-  username: mrwdfNTD8M79LCukCieldrqZWqs=
-  password: exaxgqkKkd0TAMrCxeonWg==
+    public-key: H3p7T8-YsWTBLOHSgMEnvA9kJeJb4lPJA552ATNcuig
+    short-id: f5bb54654868998e
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -128,10 +118,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 台湾
-  - 台湾-自动选择
-  - 家宽节点
-  - 家宽节点-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -141,8 +129,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 台湾
-  - 家宽节点
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -152,8 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡38.2M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡35.6M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡164.7M R68
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -178,8 +164,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 台湾
-  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -208,8 +193,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 台湾
-  - 家宽节点
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -232,8 +216,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 台湾
-  - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,12 +235,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 台湾
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
-  - 台湾-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡38.2M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡35.6M
+  - 其他节点-自动选择
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡164.7M R68
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,36 +251,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 台湾-自动选择
+  name: 其他节点-自动选择
   proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡38.2M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡35.6M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡38.2M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡35.6M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇹🇼 中国台湾 (Taiwan) 01 (家宽·原生·GPT+Gemini) ⚡38.2M
-  - 🇹🇼 中国台湾 (Taiwan) 02 (家宽·原生·GPT+Gemini) ⚡35.6M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡164.7M R68
 rule-providers:
   private:
     type: http
