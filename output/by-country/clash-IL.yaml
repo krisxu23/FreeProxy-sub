@@ -72,22 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇱 以色列 (Israel) 01 ⚡388.5M
-  server: 104.24.30.89
-  port: 443
+- name: 🇮🇱 以色列 (Israel) 01 ⚡186.6M
+  server: 79.176.255.15
+  port: 11371
   udp: true
-  type: vless
-  uuid: aebe5a70-0ca3-46ce-8208-8b5bab1346ce
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: rayan-007.nastaran.dpdns.org
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: '%2F%3Fed%3D2560'
-    headers:
-      Host: rayan-007.nastaran.dpdns.org
-- name: 🇮🇱 以色列 (Israel) 02 ⚡177.5M
+- name: 🇮🇱 以色列 (Israel) 02 ⚡170.6M
   server: 79.176.255.17
   port: 1270
   udp: true
@@ -98,7 +94,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 03 ⚡172.4M
+- name: 🇮🇱 以色列 (Israel) 03 ⚡169.9M
   server: 79.176.255.7
   port: 52014
   udp: true
@@ -111,7 +107,18 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇮🇱 以色列 (Israel) 04 ⚡161.9M
+- name: 🇮🇱 以色列 (Israel) 04 ⚡169.0M
+  server: 79.176.255.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇮🇱 以色列 (Israel) 05 ⚡168.6M
   server: 79.176.255.16
   port: 52014
   udp: true
@@ -123,19 +130,22 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇮🇱 以色列 (Israel) 05 ⚡160.8M
-  server: 79.176.255.15
-  port: 11371
+  client-fingerprint: random
+- name: 🇮🇱 以色列 (Israel) 06 ⚡160.9M
+  server: leviko-il7549.shopingggg.ir
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 06 ⚡151.9M
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇮🇱 以色列 (Israel) 07 ⚡140.3M
+  server: 79.176.255.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇮🇱 以色列 (Israel) 08 ⚡127.4M
   server: 79.176.255.8
   port: 1270
   udp: true
@@ -146,32 +156,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 07 ⚡147.0M
-  server: 79.176.255.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇱 以色列 (Israel) 08 ⚡125.7M
-  server: leviko-il7549.shopingggg.ir
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇮🇱 以色列 (Israel) 09 ⚡80.4M
-  server: 79.176.255.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇮🇱 以色列 (Israel) 10 ⚡78.9M
+- name: 🇮🇱 以色列 (Israel) 09 ⚡124.4M
   server: 79.176.255.9
   port: 19999
   udp: true
@@ -232,16 +217,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇱 以色列 (Israel) 01 ⚡388.5M
-  - 🇮🇱 以色列 (Israel) 02 ⚡177.5M
-  - 🇮🇱 以色列 (Israel) 03 ⚡172.4M
-  - 🇮🇱 以色列 (Israel) 04 ⚡161.9M
-  - 🇮🇱 以色列 (Israel) 05 ⚡160.8M
-  - 🇮🇱 以色列 (Israel) 06 ⚡151.9M
-  - 🇮🇱 以色列 (Israel) 07 ⚡147.0M
-  - 🇮🇱 以色列 (Israel) 08 ⚡125.7M
-  - 🇮🇱 以色列 (Israel) 09 ⚡80.4M
-  - 🇮🇱 以色列 (Israel) 10 ⚡78.9M
+  - 🇮🇱 以色列 (Israel) 01 ⚡186.6M
+  - 🇮🇱 以色列 (Israel) 02 ⚡170.6M
+  - 🇮🇱 以色列 (Israel) 03 ⚡169.9M
+  - 🇮🇱 以色列 (Israel) 04 ⚡169.0M
+  - 🇮🇱 以色列 (Israel) 05 ⚡168.6M
+  - 🇮🇱 以色列 (Israel) 06 ⚡160.9M
+  - 🇮🇱 以色列 (Israel) 07 ⚡140.3M
+  - 🇮🇱 以色列 (Israel) 08 ⚡127.4M
+  - 🇮🇱 以色列 (Israel) 09 ⚡124.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -341,16 +325,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇱 以色列 (Israel) 01 ⚡388.5M
-  - 🇮🇱 以色列 (Israel) 02 ⚡177.5M
-  - 🇮🇱 以色列 (Israel) 03 ⚡172.4M
-  - 🇮🇱 以色列 (Israel) 04 ⚡161.9M
-  - 🇮🇱 以色列 (Israel) 05 ⚡160.8M
-  - 🇮🇱 以色列 (Israel) 06 ⚡151.9M
-  - 🇮🇱 以色列 (Israel) 07 ⚡147.0M
-  - 🇮🇱 以色列 (Israel) 08 ⚡125.7M
-  - 🇮🇱 以色列 (Israel) 09 ⚡80.4M
-  - 🇮🇱 以色列 (Israel) 10 ⚡78.9M
+  - 🇮🇱 以色列 (Israel) 01 ⚡186.6M
+  - 🇮🇱 以色列 (Israel) 02 ⚡170.6M
+  - 🇮🇱 以色列 (Israel) 03 ⚡169.9M
+  - 🇮🇱 以色列 (Israel) 04 ⚡169.0M
+  - 🇮🇱 以色列 (Israel) 05 ⚡168.6M
+  - 🇮🇱 以色列 (Israel) 06 ⚡160.9M
+  - 🇮🇱 以色列 (Israel) 07 ⚡140.3M
+  - 🇮🇱 以色列 (Israel) 08 ⚡127.4M
+  - 🇮🇱 以色列 (Israel) 09 ⚡124.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -364,16 +347,15 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇱 以色列 (Israel) 01 ⚡388.5M
-  - 🇮🇱 以色列 (Israel) 02 ⚡177.5M
-  - 🇮🇱 以色列 (Israel) 03 ⚡172.4M
-  - 🇮🇱 以色列 (Israel) 04 ⚡161.9M
-  - 🇮🇱 以色列 (Israel) 05 ⚡160.8M
-  - 🇮🇱 以色列 (Israel) 06 ⚡151.9M
-  - 🇮🇱 以色列 (Israel) 07 ⚡147.0M
-  - 🇮🇱 以色列 (Israel) 08 ⚡125.7M
-  - 🇮🇱 以色列 (Israel) 09 ⚡80.4M
-  - 🇮🇱 以色列 (Israel) 10 ⚡78.9M
+  - 🇮🇱 以色列 (Israel) 01 ⚡186.6M
+  - 🇮🇱 以色列 (Israel) 02 ⚡170.6M
+  - 🇮🇱 以色列 (Israel) 03 ⚡169.9M
+  - 🇮🇱 以色列 (Israel) 04 ⚡169.0M
+  - 🇮🇱 以色列 (Israel) 05 ⚡168.6M
+  - 🇮🇱 以色列 (Israel) 06 ⚡160.9M
+  - 🇮🇱 以色列 (Israel) 07 ⚡140.3M
+  - 🇮🇱 以色列 (Israel) 08 ⚡127.4M
+  - 🇮🇱 以色列 (Israel) 09 ⚡124.4M
 rule-providers:
   private:
     type: http
