@@ -72,7 +72,46 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇪 比利时 (Belgium) 01 (机场) ⚡244.3M R48
+- name: 🇧🇪 比利时 (Belgium) 01 (机场) ⚡239.7M
+  server: 82.152.192.168
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇧🇪 比利时 (Belgium) 02 (机场) ⚡203.7M
+  server: 94.126.225.119
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3e5a3850-35d1-4e6d-9028-33a65af4903b
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 0UU8Ko7mNFGspv-PWgpn5I4NUmKP81TJLJJDcUn_iCY
+    short-id: 0158b5b2be800c56
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇧🇪 比利时 (Belgium) 03 (机场) ⚡97.3M
+  server: 82.152.192.192
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇧🇪 比利时 (Belgium) 04 (机场) ⚡84.1M R48
   server: 82.152.192.66
   port: 1270
   udp: true
@@ -137,7 +176,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡244.3M R48
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡239.7M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡203.7M
+  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡97.3M
+  - 🇧🇪 比利时 (Belgium) 04 (机场) ⚡84.1M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +279,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡244.3M R48
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡239.7M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡203.7M
+  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡97.3M
+  - 🇧🇪 比利时 (Belgium) 04 (机场) ⚡84.1M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +296,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡244.3M R48
+  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡239.7M
+  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡203.7M
+  - 🇧🇪 比利时 (Belgium) 03 (机场) ⚡97.3M
+  - 🇧🇪 比利时 (Belgium) 04 (机场) ⚡84.1M R48
 rule-providers:
   private:
     type: http

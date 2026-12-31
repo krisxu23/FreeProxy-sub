@@ -72,7 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡112.1M
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡102.4M
+  server: russia-tcp.h1.vpnprime.ru
+  port: 443
+  udp: true
+  type: vless
+  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
+  tls: true
+  reality-opts:
+    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
+    short-id: ec25ece1e3a2ca63
+  servername: 90ac46t.msk1.safetunn.shop
+  client-fingerprint: chrome
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡97.8M
   server: 94.228.173.228
   port: 443
   udp: true
@@ -84,18 +96,21 @@ proxies:
     short-id: ec25ece1e3a2ca63
   servername: 90ac46t.msk1.safetunn.shop
   client-fingerprint: firefox
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡111.5M
-  server: russia-tcp.h1.vpnprime.ru
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡92.6M R50
+  server: 94.247.142.1
   port: 443
   udp: true
   type: vless
-  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
+  uuid: 528dbfe8-d8bc-4fc6-b043-7f8997cffbfe
   tls: true
-  reality-opts:
-    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
-    short-id: ec25ece1e3a2ca63
-  servername: 90ac46t.msk1.safetunn.shop
-  client-fingerprint: edge
+  servername: fhDnGPNMch.0a6eW6e40i.WoRKErS.DeV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: fhDnGPNMch.0a6eW6e40i.WoRKErS.DeV
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -150,8 +165,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡112.1M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡111.5M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡102.4M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡97.8M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡92.6M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,8 +267,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡112.1M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡111.5M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡102.4M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡97.8M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡92.6M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,8 +283,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡112.1M
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡111.5M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡102.4M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡97.8M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡92.6M R50
 rule-providers:
   private:
     type: http
