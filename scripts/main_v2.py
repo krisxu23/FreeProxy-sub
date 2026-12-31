@@ -7331,21 +7331,23 @@ def generate_subscribe_svg(
     country_cnt: int,
     updated_utc: str,
     out_path: str,
+    socks_https_count: int = 0,
 ) -> None:
     """Generate a self-hosted full-width subscription summary card for README."""
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     cards = [
-        (24, "🚀 全量总池", total_count, f"双探针零失败 · ≥{MIN_SPEED_MBPS:g}Mbps 严筛（含家宽与机场）", "#38bdf8", "#06b6d4"),
-        (386, "🏠 家宽专区", res_count, f"IPPure 主审 · ≥{RES_MIN_SPEED_MBPS:g}Mbps · ≤{RES_MAX_LATENCY_MS}ms · 宽评<{RES_MAX_FRAUD_SCORE}", "#34d399", "#10b981"),
-        (748, "🛫 机场专线", airport_count, f"来自 {pool_subs_cnt} 条健康机场订阅", "#a78bfa", "#8b5cf6"),
+        (24, "🚀 全量总池", total_count, f"双探针 · ≥{MIN_SPEED_MBPS:g}Mbps 严筛", "#38bdf8", "#06b6d4"),
+        (292, "🏠 家宽专区", res_count, f"IPPure · ≥{RES_MIN_SPEED_MBPS:g}Mbps · 宽评<{RES_MAX_FRAUD_SCORE}", "#34d399", "#10b981"),
+        (560, "🔌 HTTPS / SOCKS5", socks_https_count, f"防 MITM · ≥{SOCKS_HTTPS_MIN_SPEED_MBPS:g}Mbps", "#fbbf24", "#f59e0b"),
+        (828, "🛫 机场专线", airport_count, f"来自 {pool_subs_cnt} 条健康订阅", "#a78bfa", "#8b5cf6"),
     ]
     card_rows = []
     for x, label, value, note, stroke, accent in cards:
         card_rows.append(
-            f'<rect x="{x}" y="22" width="328" height="134" rx="14" fill="#0f172a" fill-opacity="0.62" stroke="{stroke}" stroke-opacity="0.45"/>'
-            f'<text x="{x + 164}" y="58" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(label)}</text>'
-            f'<text x="{x + 164}" y="108" text-anchor="middle" fill="{accent}" font-size="44" font-weight="800" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">{value}</text>'
-            f'<text x="{x + 164}" y="141" text-anchor="middle" fill="#a8b7cb" font-size="14" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(note)}</text>'
+            f'<rect x="{x}" y="22" width="248" height="134" rx="14" fill="#0f172a" fill-opacity="0.62" stroke="{stroke}" stroke-opacity="0.45"/>'
+            f'<text x="{x + 124}" y="58" text-anchor="middle" fill="#f8fafc" font-size="15.5" font-weight="700" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(label)}</text>'
+            f'<text x="{x + 124}" y="108" text-anchor="middle" fill="{accent}" font-size="42" font-weight="800" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">{value}</text>'
+            f'<text x="{x + 124}" y="140" text-anchor="middle" fill="#a8b7cb" font-size="12.5" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{_xml_esc(note)}</text>'
         )
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 210" width="1100" height="210" role="img" aria-label="FreeProxy-sub Subscription Summary">
   <defs>
@@ -7389,14 +7391,26 @@ def generate_stats_svg(
         "GB": "GB 英国", "FR": "FR 法国", "SG": "SG 新加坡", "CA": "CA 加拿大",
         "CH": "CH 瑞士", "BE": "BE 比利时", "IT": "IT 意大利", "SE": "SE 瑞典",
         "HK": "HK 香港", "TW": "TW 台湾", "KR": "KR 韩国", "VN": "VN 越南",
-        "TR": "TR 土耳其", "ES": "ES 西班牙", "LK": "LK 斯里兰卡", "OTHER": "OTHER",
+        "TR": "TR 土耳其", "ES": "ES 西班牙", "LK": "LK 斯里兰卡", "KZ": "KZ 哈萨克",
+        "OTHER": "OTHER",
     }
+
+    def _short_country_label(cc: str) -> str:
+        if cc in short_names:
+            return short_names[cc]
+        full = COUNTRY_NAMES.get(cc, "")
+        if full:
+            zh = full.split(" (", 1)[0]
+            if zh.startswith("中国") and zh != "中国大陆":
+                zh = zh[2:]
+            return f"{cc} {zh}"
+        return cc
 
     bar_rows = []
     for idx, (cc, cnt) in enumerate(top_countries):
         y = 74 + idx * 32
         w = max(8, int(cnt / max_cty * 370))
-        lbl = _xml_esc(short_names.get(cc, cc))
+        lbl = _xml_esc(_short_country_label(cc))
         bar_rows.append(
             f'<text x="48" y="{y + 15}" fill="#dbe6f3" font-size="14.5" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{lbl}</text>'
             f'<rect x="150" y="{y + 2}" width="370" height="16" rx="8" fill="#1e293b" fill-opacity="0.72"/>'
@@ -7408,7 +7422,7 @@ def generate_stats_svg(
     for idx, (cc, cnt) in enumerate(top_res):
         y = 74 + idx * 24
         w = max(8, int(cnt / max_res * 260))
-        lbl = _xml_esc(short_names.get(cc, cc))
+        lbl = _xml_esc(_short_country_label(cc))
         res_rows.append(
             f'<text x="646" y="{y + 12}" fill="#dbe6f3" font-size="14" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">{lbl}</text>'
             f'<rect x="742" y="{y + 1}" width="260" height="12" rx="6" fill="#1e293b" fill-opacity="0.72"/>'
@@ -7638,6 +7652,7 @@ def update_readme(total_count, res_count, airport_count=0):
         country_cnt=country_cnt,
         updated_utc=updated_utc,
         out_path=os.path.join(BASEDIR, "assets", "subscribe.svg"),
+        socks_https_count=sh_total,
     )
 
     vpngate_note = (
@@ -7684,7 +7699,7 @@ def update_readme(total_count, res_count, airport_count=0):
 **怎么选**：日常优先使用全量总池；明确需要住宅 IP 时使用家宽专区；偏好机场线路时使用机场专线。Mihomo / Clash 系客户端选择 YAML，支持 Base64 订阅的客户端选择 TXT。所有导出节点已按真实吞吐降序、中位延迟升序排列。
 
 <div align="center">
-  <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区与机场专线节点数" width="100%" />
+  <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区、HTTPS/SOCKS5 与机场专线节点数" width="100%" />
 </div>
 
 | 订阅池 | 适用场景 | Mihomo YAML (`url-test`) | Concord / FlClash YAML (`smart` 零告警) | Base64 TXT |

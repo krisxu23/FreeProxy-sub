@@ -22,8 +22,8 @@ export async function onRequestOptions() {
 export async function onRequestGet({ env }) {
   const owner = getOwner(env)
   const settled = await Promise.allSettled([
-    fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'README.md'), env, 120),
-    fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'output/sources_health.json'), env, 120),
+    fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'README.md'), env, 30),
+    fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'output/sources_health.json'), env, 30),
     fetchAirportPoolText(owner, 'subscribes.txt', env, 300),
     fetchAirportPoolText(owner, 'valid-domains.txt', env, 300),
     fetchAirportPoolText(owner, 'domains.txt', env, 300),
@@ -93,6 +93,6 @@ export async function onRequestGet({ env }) {
       keyProtected: Boolean((env?.SUB_KEY || '').trim()),
     },
     200,
-    degraded ? 30 : 120,
+    degraded ? 15 : 30,
   )
 }
