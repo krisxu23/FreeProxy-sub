@@ -1,6 +1,7 @@
 export type ViewId = 'overview' | 'subscriptions' | 'sources' | 'guide'
 export type LinkMode = 'gateway' | 'cdn' | 'raw'
 export type SubFormat = 'yaml' | 'txt'
+export type SubCategory = 'all' | 'residential' | 'socks-https' | 'airport' | 'country'
 export type PoolTab = 'valid' | 'domains' | 'blocked' | 'subscribes'
 
 export interface RegionRow {
@@ -10,6 +11,7 @@ export interface RegionRow {
   count: number
   txtPath: string
   yamlPath: string
+  concordYamlPath?: string
 }
 
 export interface SourceHealthItem {
@@ -33,6 +35,7 @@ export interface SummaryData {
   totals: {
     nodes: number
     residential: number
+    socksHttps: number
     airport: number
     rawUnique: number
     sourcesOk: number
@@ -52,6 +55,7 @@ export interface SummaryData {
   }
   tables: {
     residential: RegionRow[]
+    socksHttps: RegionRow[]
     airport: RegionRow[]
     country: RegionRow[]
   }

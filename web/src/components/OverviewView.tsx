@@ -67,10 +67,11 @@ export function OverviewView({
     { name: '异常/超时', value: totals.sourcesFailed, color: dark ? '#fb7185' : '#e11d48' },
   ].filter((x) => x.value > 0)
 
-  const quickItems: Array<{ label: string; badge: string; category: 'all' | 'residential' | 'airport'; format: 'yaml' | 'txt'; accent: string }> = [
+  const quickItems: Array<{ label: string; badge: string; category: 'all' | 'residential' | 'socks-https' | 'airport'; format: 'yaml' | 'txt'; accent: string }> = [
     { label: '总订阅 Clash', badge: `${totals.nodes}`, category: 'all', format: 'yaml', accent: 'var(--cyan)' },
     { label: '总订阅 Base64', badge: `${totals.nodes}`, category: 'all', format: 'txt', accent: 'var(--primary)' },
     { label: '全部家宽合计', badge: `${totals.residential}`, category: 'residential', format: 'yaml', accent: 'var(--ok)' },
+    { label: 'HTTPS / SOCKS5', badge: `${totals.socksHttps}`, category: 'socks-https', format: 'yaml', accent: 'var(--warn)' },
     { label: '全部机场合计', badge: `${totals.airport}`, category: 'airport', format: 'yaml', accent: 'var(--violet)' },
   ]
 
@@ -80,7 +81,9 @@ export function OverviewView({
         ? null
         : item.category === 'residential'
           ? tables.residential.find((r) => r.code === 'ALL') || null
-          : tables.airport.find((r) => r.code === 'ALL') || null
+          : item.category === 'socks-https'
+            ? tables.socksHttps?.find((r) => r.code === 'ALL') || null
+            : tables.airport.find((r) => r.code === 'ALL') || null
     return buildSubUrl(item.category, row, item.format, linkMode, subKey)
   }
 
@@ -175,7 +178,7 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           {quickItems.map((item) => {
             const isCopied = copiedKey === item.label
             const url = getUrl(item)

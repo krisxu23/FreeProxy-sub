@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, Copy, Globe2, Home, LayoutDashboard, Layers, Moon, Plane, Search, Server, Sun } from 'lucide-react'
+import { BookOpen, Copy, Globe2, Home, LayoutDashboard, Layers, Moon, Plane, Plug, Search, Server, Sun } from 'lucide-react'
 import { toast } from 'sonner'
 import { copyText } from '../lib/clipboard'
 import { buildSubUrl } from '../lib/constants'
-import type { LinkMode, RegionRow, SummaryData, ViewId } from '../types'
+import type { LinkMode, RegionRow, SubCategory, SummaryData, ViewId } from '../types'
 
 interface CommandPaletteProps {
   open: boolean
@@ -47,7 +47,7 @@ export function CommandPalette({
     }
   }, [open])
 
-  const copySub = async (label: string, cat: 'all' | 'residential' | 'airport' | 'country', row: RegionRow | null) => {
+  const copySub = async (label: string, cat: SubCategory, row: RegionRow | null) => {
     const url = buildSubUrl(cat, row, 'yaml', linkMode, subKey)
     if (!url) {
       toast.error('订阅链接暂不可用，请稍后重试')
@@ -68,11 +68,15 @@ export function CommandPalette({
       { id: 'toggle-theme', group: '快速跳转', label: dark ? '切换浅色模式' : '切换深色模式', meta: '外观', icon: dark ? Sun : Moon, action: () => { onToggleTheme(); onClose() } },
     ]
     const resAll = data.tables.residential.find((r) => r.code === 'ALL') || null
+    const shAll = data.tables.socksHttps?.find((r) => r.code === 'ALL') || null
     const airAll = data.tables.airport.find((r) => r.code === 'ALL') || null
     const quickSubs: CommandItem[] = [
       { id: 'copy-all', group: '一键复制订阅', label: '🚀 全部测活节点总池 (Clash)', meta: `${data.totals.nodes} 节点`, icon: Copy, action: () => copySub('全部节点总池', 'all', null) },
       ...(resAll && buildSubUrl('residential', resAll, 'yaml', linkMode, subKey)
         ? [{ id: 'copy-res', group: '一键复制订阅', label: '🏠 全部家宽合计 (Clash)', meta: `${data.totals.residential} 节点`, icon: Home, action: () => copySub('全部家宽合计', 'residential', resAll) }]
+        : []),
+      ...(shAll && buildSubUrl('socks-https', shAll, 'yaml', linkMode, subKey)
+        ? [{ id: 'copy-socks-https', group: '一键复制订阅', label: '🔌 HTTPS / SOCKS5 代理 (Clash)', meta: `${data.totals.socksHttps} 节点`, icon: Plug, action: () => copySub('HTTPS / SOCKS5 代理', 'socks-https', shAll) }]
         : []),
       ...(airAll && buildSubUrl('airport', airAll, 'yaml', linkMode, subKey)
         ? [{ id: 'copy-air', group: '一键复制订阅', label: '🛫 全部机场合计 (Clash)', meta: `${data.totals.airport} 节点`, icon: Plane, action: () => copySub('全部机场合计', 'airport', airAll) }]

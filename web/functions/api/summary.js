@@ -73,6 +73,7 @@ export async function onRequestGet({ env }) {
       totals: {
         nodes: totalMatch ? Number(totalMatch[1]) : 0,
         residential: tables.residential.find((r) => r.code === 'ALL')?.count ?? 0,
+        socksHttps: tables.socksHttps.find((r) => r.code === 'ALL')?.count ?? 0,
         airport: tables.airport.find((r) => r.code === 'ALL')?.count ?? 0,
         rawUnique: counts.rawUnique,
         sourcesOk: counts.okSources,

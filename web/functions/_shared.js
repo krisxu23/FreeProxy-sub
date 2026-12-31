@@ -171,7 +171,7 @@ export function readNonEmptyLines(text) {
 }
 
 export function parseReadmeTables(md) {
-  const sections = { residential: [], airport: [], country: [] }
+  const sections = { residential: [], socksHttps: [], airport: [], country: [] }
   let current = null
   const seenCountry = new Set()
 
@@ -179,6 +179,10 @@ export function parseReadmeTables(md) {
     const line = raw.trim()
     if (line.startsWith('## 🏠')) {
       current = 'residential'
+      continue
+    }
+    if (line.startsWith('## 🔌')) {
+      current = 'socksHttps'
       continue
     }
     if (line.startsWith('## 🛫')) {
@@ -199,20 +203,32 @@ export function parseReadmeTables(md) {
     const rawName = cells[0].replace(/\*\*/g, '').trim()
     const countMatch = cells[1].match(/[\d,]+/)
     const count = countMatch ? Number(countMatch[0].replace(/,/g, '')) : 0
-    const txtMatch = cells[2].match(/output\/([^)\s]+\.txt)/)
-    const yamlMatch = cells[3].match(/output\/([^)\s]+\.yaml)/)
-    const txtPath = txtMatch ? txtMatch[1] : ''
-    const yamlPath = yamlMatch ? yamlMatch[1] : ''
+    let txtPath = ''
+    let yamlPath = ''
+    let concordYamlPath = ''
+    if (current === 'socksHttps' && cells.length >= 5) {
+      yamlPath = cells[2].match(/output\/([^)\s]+\.yaml)/)?.[1] || ''
+      concordYamlPath = cells[3].match(/output\/([^)\s]+\.yaml)/)?.[1] || ''
+      txtPath = cells[4].match(/output\/([^)\s]+\.txt)/)?.[1] || ''
+    } else {
+      const txtMatch = cells[2].match(/output\/([^)\s]+\.txt)/)
+      const yamlMatch = cells[3].match(/output\/([^)\s]+\.yaml)/)
+      txtPath = txtMatch ? txtMatch[1] : ''
+      yamlPath = yamlMatch ? yamlMatch[1] : ''
+    }
     const codeMatch = txtPath.match(/([A-Z]+)\.txt$/) || yamlPath.match(/([A-Z]+)\.yaml$/)
     const code = rawName.includes('合计') ? 'ALL' : codeMatch ? codeMatch[1] : 'OTHER'
     const firstSpace = rawName.indexOf(' ')
-    const flag = firstSpace > 0 ? rawName.slice(0, firstSpace) : '🌐'
-    const label = firstSpace > 0 ? rawName.slice(firstSpace + 1).trim() : rawName
+    const hasPlainPrefix = current === 'socksHttps' && /^[A-Za-z0-9]/.test(rawName)
+    const flag = hasPlainPrefix ? '🔌' : firstSpace > 0 ? rawName.slice(0, firstSpace) : '🌐'
+    const label = hasPlainPrefix ? rawName : firstSpace > 0 ? rawName.slice(firstSpace + 1).trim() : rawName
     if (current === 'country') {
       if (seenCountry.has(code)) continue
       seenCountry.add(code)
     }
-    sections[current].push({ flag, label, code, count, txtPath, yamlPath })
+    const item = { flag, label, code, count, txtPath, yamlPath }
+    if (concordYamlPath) item.concordYamlPath = concordYamlPath
+    sections[current].push(item)
   }
   return sections
 }
@@ -356,6 +372,9 @@ export const STATIC_SUB_MAP = Object.freeze({
   'res.yaml': ['FreeProxy-sub', 'output/residential-clash.yaml'],
   'res.concord.yaml': ['FreeProxy-sub', 'output/residential-concord.yaml'],
   'res.txt': ['FreeProxy-sub', 'output/residential.txt'],
+  'socks-https.yaml': ['FreeProxy-sub', 'output/socks-https-clash.yaml'],
+  'socks-https.concord.yaml': ['FreeProxy-sub', 'output/socks-https-concord.yaml'],
+  'socks-https.txt': ['FreeProxy-sub', 'output/socks-https.txt'],
   'airport.yaml': ['FreeProxy-sub', 'output/airport-clash.yaml'],
   'airport.concord.yaml': ['FreeProxy-sub', 'output/airport-concord.yaml'],
   'airport.txt': ['FreeProxy-sub', 'output/airport.txt'],

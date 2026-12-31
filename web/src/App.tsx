@@ -11,7 +11,7 @@ import { SourcesView } from './components/SourcesView'
 import { SubscriptionsView } from './components/SubscriptionsView'
 import { fetchPreview, fetchSummary } from './lib/api'
 import { formatRelativeTime, getStoredSubKey, setStoredSubKey } from './lib/constants'
-import type { LinkMode, SummaryData, ViewId } from './types'
+import type { LinkMode, SubCategory, SummaryData, ViewId } from './types'
 
 const VIEW_TITLES: Record<ViewId, { title: string; subtitle: string }> = {
   overview: { title: '总览仪表盘', subtitle: 'FreeProxy-sub 节点情报 · 机场池 · Mihomo 全协议真测' },
@@ -22,7 +22,7 @@ const VIEW_TITLES: Record<ViewId, { title: string; subtitle: string }> = {
 
 export default function App() {
   const [view, setView] = useState<ViewId>('overview')
-  const [subTab, setSubTab] = useState<'all' | 'residential' | 'airport' | 'country'>('residential')
+  const [subTab, setSubTab] = useState<SubCategory>('residential')
   const [linkMode, setLinkMode] = useState<LinkMode>('gateway')
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [data, setData] = useState<SummaryData | null>(null)
@@ -88,8 +88,8 @@ export default function App() {
 
   const handleNavigate = (nextView: ViewId, nextSubTab?: string) => {
     setView(nextView)
-    if (nextSubTab && ['all', 'residential', 'airport', 'country'].includes(nextSubTab)) {
-      setSubTab(nextSubTab as 'all' | 'residential' | 'airport' | 'country')
+    if (nextSubTab && ['all', 'residential', 'socks-https', 'airport', 'country'].includes(nextSubTab)) {
+      setSubTab(nextSubTab as SubCategory)
     }
   }
 

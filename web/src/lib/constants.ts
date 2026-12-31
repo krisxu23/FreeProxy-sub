@@ -1,4 +1,4 @@
-import type { LinkMode, RegionRow, SubFormat } from '../types'
+import type { LinkMode, RegionRow, SubCategory, SubFormat } from '../types'
 
 export const REPO_OWNER = ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_GH_OWNER) || 'krisxu23'
 
@@ -35,7 +35,7 @@ export const REPO_LINK_LABELS: Record<keyof typeof REPO_LINKS, string> = {
 }
 
 export function buildSubUrl(
-  category: 'all' | 'residential' | 'airport' | 'country',
+  category: SubCategory,
   row: RegionRow | null,
   format: SubFormat,
   mode: LinkMode,
@@ -52,6 +52,8 @@ export function buildSubUrl(
     if (row.code === 'ALL') {
       if (category === 'residential') {
         gatewayPath = format === 'yaml' ? '/sub/res.yaml' : '/sub/res.txt'
+      } else if (category === 'socks-https') {
+        gatewayPath = format === 'yaml' ? '/sub/socks-https.yaml' : '/sub/socks-https.txt'
       } else if (category === 'airport') {
         gatewayPath = format === 'yaml' ? '/sub/airport.yaml' : '/sub/airport.txt'
       } else {
@@ -59,6 +61,8 @@ export function buildSubUrl(
       }
     } else if (category === 'residential') {
       gatewayPath = `/sub/res/${row.code}.${format}`
+    } else if (category === 'socks-https') {
+      gatewayPath = format === 'yaml' ? '/sub/socks-https.yaml' : '/sub/socks-https.txt'
     } else if (category === 'airport') {
       gatewayPath = `/sub/airport/${row.code}.${format}`
     } else {

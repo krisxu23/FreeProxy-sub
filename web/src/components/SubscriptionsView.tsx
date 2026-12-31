@@ -3,11 +3,11 @@ import { Check, Copy, Eye, QrCode, Search, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { copyText } from '../lib/clipboard'
 import { buildSubUrl } from '../lib/constants'
-import type { LinkMode, RegionRow, SubFormat, SummaryData } from '../types'
+import type { LinkMode, RegionRow, SubCategory, SubFormat, SummaryData } from '../types'
 
 interface SubscriptionsViewProps {
   data: SummaryData
-  initialTab?: 'all' | 'residential' | 'airport' | 'country'
+  initialTab?: SubCategory
   linkMode: LinkMode
   subKey: string
   onLinkModeChange: (mode: LinkMode) => void
@@ -18,6 +18,7 @@ interface SubscriptionsViewProps {
 const TABS = [
   { id: 'all', label: '总订阅' },
   { id: 'residential', label: '家宽专区' },
+  { id: 'socks-https', label: 'HTTPS/SOCKS5' },
   { id: 'airport', label: '机场专线' },
   { id: 'country', label: '全部国家' },
 ] as const
@@ -31,14 +32,17 @@ export function SubscriptionsView({
   onOpenQr,
   onOpenPreview,
 }: SubscriptionsViewProps) {
-  const [tab, setTab] = useState<'all' | 'residential' | 'airport' | 'country'>(initialTab)
+  const [tab, setTab] = useState<SubCategory>(initialTab)
   const [format, setFormat] = useState<SubFormat>('yaml')
   const [query, setQuery] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
-  const rows: Array<{ category: 'all' | 'residential' | 'airport' | 'country'; row: RegionRow | null; title: string; count: number; yamlPath: string; pinned?: boolean }> = useMemo(() => {
+  const rows: Array<{ category: SubCategory; row: RegionRow | null; title: string; count: number; yamlPath: string; pinned?: boolean }> = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (tab === 'all') {
+      const resAll = data.tables.residential.find((r) => r.code === 'ALL')
+      const shAll = data.tables.socksHttps?.find((r) => r.code === 'ALL')
+      const airAll = data.tables.airport.find((r) => r.code === 'ALL')
       return [
         {
           category: 'all',
@@ -48,11 +52,11 @@ export function SubscriptionsView({
           yamlPath: 'clash.yaml',
           pinned: true,
         },
-        ...(data.tables.residential.find((r) => r.code === 'ALL')
+        ...(resAll
           ? [
               {
                 category: 'residential' as const,
-                row: data.tables.residential.find((r) => r.code === 'ALL')!,
+                row: resAll,
                 title: '🏠 全部家宽合计',
                 count: data.totals.residential,
                 yamlPath: 'residential-clash.yaml',
@@ -60,11 +64,23 @@ export function SubscriptionsView({
               },
             ]
           : []),
-        ...(data.tables.airport.find((r) => r.code === 'ALL')
+        ...(shAll
+          ? [
+              {
+                category: 'socks-https' as const,
+                row: shAll,
+                title: '🔌 HTTPS / SOCKS5 代理',
+                count: data.totals.socksHttps,
+                yamlPath: shAll.yamlPath || 'socks-https-clash.yaml',
+                pinned: true,
+              },
+            ]
+          : []),
+        ...(airAll
           ? [
               {
                 category: 'airport' as const,
-                row: data.tables.airport.find((r) => r.code === 'ALL')!,
+                row: airAll,
                 title: '🛫 全部机场合计',
                 count: data.totals.airport,
                 yamlPath: 'airport-clash.yaml',
@@ -74,9 +90,9 @@ export function SubscriptionsView({
           : []),
       ]
     }
-    const list = data.tables[tab] || []
+    const list = tab === 'socks-https' ? data.tables.socksHttps || [] : data.tables[tab] || []
     return list
-      .filter((r) => !q || r.label.toLowerCase().includes(q) || r.code.toLowerCase().includes(q))
+      .filter((r) => tab === 'socks-https' || !q || r.label.toLowerCase().includes(q) || r.code.toLowerCase().includes(q))
       .map((r) => ({
         category: tab,
         row: r,
@@ -174,7 +190,7 @@ export function SubscriptionsView({
           </div>
         </div>
 
-        {tab !== 'all' && (
+        {tab !== 'all' && tab !== 'socks-https' && (
           <div className="relative">
             <Search className="h-4 w-4 text-[var(--cyan)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -189,7 +205,7 @@ export function SubscriptionsView({
       </div>
 
       {tab === 'all' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {rows.map((item) => {
             const key = `${item.category}-${item.row?.code || 'ALL'}`
             const url = buildSubUrl(item.category, item.row, format, linkMode, subKey)
@@ -250,7 +266,9 @@ export function SubscriptionsView({
           {/* Mobile card list (no horizontal clipping at 390px) */}
           <div className="md:hidden divide-y divide-[var(--border)]">
             {rows.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[var(--fg-subtle)]">未找到匹配的地区订阅</div>
+              <div className="py-10 text-center text-xs text-[var(--fg-subtle)]">
+                {tab === 'socks-https' ? '当前暂无 HTTPS / SOCKS5 代理订阅数据' : '未找到匹配的地区订阅'}
+              </div>
             ) : (
               rows.map((item) => {
                 const key = `m-${item.category}-${item.row?.code || 'ALL'}-${item.title}`
@@ -324,7 +342,7 @@ export function SubscriptionsView({
                 {rows.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-10 text-center text-xs text-[var(--fg-subtle)]">
-                      未找到匹配的地区订阅
+                      {tab === 'socks-https' ? '当前暂无 HTTPS / SOCKS5 代理订阅数据' : '未找到匹配的地区订阅'}
                     </td>
                   </tr>
                 ) : (

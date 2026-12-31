@@ -91,6 +91,7 @@ function localDataPlugin(): Plugin {
             const tables = parseReadmeTables(readme)
             const totalMatch = readme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
             const resTotal = tables.residential.find((r) => r.code === 'ALL')?.count ?? 0
+            const socksHttpsTotal = tables.socksHttps.find((r) => r.code === 'ALL')?.count ?? 0
             const airportTotal = tables.airport.find((r) => r.code === 'ALL')?.count ?? 0
             const totalNodes = totalMatch ? Number(totalMatch[1]) : 0
 
@@ -132,6 +133,7 @@ function localDataPlugin(): Plugin {
                 totals: {
                   nodes: totalNodes,
                   residential: resTotal,
+                  socksHttps: socksHttpsTotal,
                   airport: airportTotal,
                   rawUnique: counts.rawUnique,
                   sourcesOk: counts.okSources,

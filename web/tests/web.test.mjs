@@ -804,10 +804,109 @@ test('buildSubUrl handles null rows and country ALL without airport fallback', (
   assert.equal(constants.buildSubUrl('country', otherRow, 'yaml', 'gateway', ''), 'https://sub.example.com/sub/country/OTHER.yaml')
   assert.equal(constants.buildSubUrl('country', otherRow, 'txt', 'cdn'), 'https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/OTHER.txt')
   assert.equal(constants.buildSubUrl('all', null, 'yaml', 'raw'), 'https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/clash.yaml')
+  const shAllRow = {
+    flag: '🔌',
+    label: 'HTTPS / SOCKS5 合计',
+    code: 'ALL',
+    count: 6,
+    txtPath: 'socks-https.txt',
+    yamlPath: 'socks-https-clash.yaml',
+    concordYamlPath: 'socks-https-concord.yaml',
+  }
+  assert.equal(constants.buildSubUrl('socks-https', null, 'yaml', 'gateway', ''), '')
+  assert.equal(constants.buildSubUrl('socks-https', shAllRow, 'yaml', 'gateway', ''), 'https://sub.example.com/sub/socks-https.yaml')
+  assert.equal(constants.buildSubUrl('socks-https', shAllRow, 'txt', 'gateway', 'secret'), 'https://sub.example.com/sub/socks-https.txt?key=secret')
+  assert.equal(constants.buildSubUrl('socks-https', shAllRow, 'yaml', 'cdn'), 'https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml')
+  assert.equal(constants.buildSubUrl('socks-https', shAllRow, 'txt', 'raw'), 'https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https.txt')
   assert.equal(
     constants.buildSubUrl('residential', { ...allRow, txtPath: '', yamlPath: '' }, 'yaml', 'gateway', ''),
     '',
   )
+})
+
+test('parseReadmeTables, resolveSubTarget, summaryGet, and subGet support 5-column HTTPS / SOCKS5 section', async () => {
+  const mdWithSocksHttps = [
+    '<!-- summary-compat: Mihomo / Clash (YAML 格式)** | `1088` -->',
+    '## 🏠 住宅 IP 家宽订阅',
+    '| 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |',
+    '| :--- | :---: | :---: | :---: |',
+    '| 🌍 **全部家宽合计** | **`43`** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-clash.yaml) |',
+    '## 🔌 HTTPS / SOCKS5 代理订阅',
+    '| 订阅类型 | 节点数 | Mihomo YAML | Concord YAML | Base64 (TXT) |',
+    '| :--- | :---: | :---: | :---: | :---: |',
+    '| **HTTPS / SOCKS5 合计** | **`6`** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-concord.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https.txt) |',
+    '## 🛫 机场独立线路订阅',
+    '| 机场地区 | 节点数 | Base64 (TXT) | Clash (YAML) |',
+    '| :--- | :---: | :---: | :---: |',
+    '| 🌍 **全部机场合计** | **`24`** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml) |',
+  ].join('\n')
+
+  const parsed = parseReadmeTables(mdWithSocksHttps)
+  assert.equal(parsed.socksHttps.length, 1)
+  assert.deepEqual(parsed.socksHttps[0], {
+    flag: '🔌',
+    label: 'HTTPS / SOCKS5 合计',
+    code: 'ALL',
+    count: 6,
+    txtPath: 'socks-https.txt',
+    yamlPath: 'socks-https-clash.yaml',
+    concordYamlPath: 'socks-https-concord.yaml',
+  })
+
+  assert.deepEqual(resolveSubTarget('socks-https.yaml'), ['FreeProxy-sub', 'output/socks-https-clash.yaml'])
+  assert.deepEqual(resolveSubTarget('socks-https.concord.yaml'), ['FreeProxy-sub', 'output/socks-https-concord.yaml'])
+  assert.deepEqual(resolveSubTarget('socks-https.txt'), ['FreeProxy-sub', 'output/socks-https.txt'])
+
+  await withFetch(summaryFetch({ readme: mdWithSocksHttps, health: realHealthRaw }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.equal(body.totals.socksHttps, 6)
+    assert.equal(body.tables.socksHttps.length, 1)
+    assert.equal(body.tables.socksHttps[0].yamlPath, 'socks-https-clash.yaml')
+  })
+
+  await withFetch(
+    summaryFetch({ readme: '## 🏠 住宅 IP 家宽订阅\n| 家宽地区 | 节点数 | TXT | YAML |\n| :--- | :---: | :---: | :---: |\n| 🌍 **全部家宽合计** | **`1`** | [T](output/residential.txt) | [Y](output/residential-clash.yaml) |', health: realHealthRaw }),
+    async () => {
+      const res = await summaryGet({ env: {} })
+      assert.equal(res.status, 200)
+      const body = await res.json()
+      assert.equal(body.totals.socksHttps, 0)
+      assert.deepEqual(body.tables.socksHttps, [])
+    },
+  )
+
+  const requested = []
+  await withFetch(
+    async (url) => {
+      requested.push(String(url))
+      return new Response('proxies: []\n', { status: 200 })
+    },
+    async () => {
+      const rYaml = await subGet({
+        request: new Request('https://example.com/sub/socks-https.yaml'),
+        env: {},
+        params: { path: ['socks-https.yaml'] },
+      })
+      assert.equal(rYaml.status, 200)
+      const rTxt = await subGet({
+        request: new Request('https://example.com/sub/socks-https.txt'),
+        env: {},
+        params: { path: ['socks-https.txt'] },
+      })
+      assert.equal(rTxt.status, 200)
+      const rConcord = await subGet({
+        request: new Request('https://example.com/sub/socks-https.concord.yaml'),
+        env: {},
+        params: { path: ['socks-https.concord.yaml'] },
+      })
+      assert.equal(rConcord.status, 200)
+    },
+  )
+  assert.ok(requested[0].endsWith('/output/socks-https-clash.yaml'))
+  assert.ok(requested[1].endsWith('/output/socks-https.txt'))
+  assert.ok(requested[2].endsWith('/output/socks-https-concord.yaml'))
 })
 
 test('pipeline copy reflects 14 shards and merge stages', () => {
