@@ -72,13 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇿🇦 南非 (South Africa) 01 ⚡96.1M
-  server: 102.209.116.7
-  port: 19999
+- name: 🇷🇴 罗马尼亚 (Romania) 01 (家宽·广播) ⚡34.8M
+  server: 81.163.26.47
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: bbc9327b-666a-42c2-b6df-0e41f4ca2322
+  tls: true
+  servername: ro.node.aleque-cdn.net
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /entry/aleque/ro
+    headers:
+      Host: ro.node.aleque-cdn.net
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -112,6 +120,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -123,6 +133,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -133,7 +144,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇿🇦 南非 (South Africa) 01 ⚡96.1M
+  - 🇷🇴 罗马尼亚 (Romania) 01 (家宽·广播) ⚡34.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -158,6 +169,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -187,6 +199,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -210,6 +223,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -229,11 +243,35 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇷🇴 罗马尼亚 (Romania) 01 (家宽·广播) ⚡34.8M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇷🇴 罗马尼亚 (Romania) 01 (家宽·广播) ⚡34.8M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇿🇦 南非 (South Africa) 01 ⚡96.1M
+  - 🇷🇴 罗马尼亚 (Romania) 01 (家宽·广播) ⚡34.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +285,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇿🇦 南非 (South Africa) 01 ⚡96.1M
+  - 🇷🇴 罗马尼亚 (Romania) 01 (家宽·广播) ⚡34.8M
 rule-providers:
   private:
     type: http
