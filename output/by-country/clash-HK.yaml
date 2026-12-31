@@ -72,30 +72,24 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡181.4M R64
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡182.3M R64
   server: synctech.129890981988.top
-  port: 50002
+  port: 50004
   udp: true
   type: ss
   cipher: 2022-blake3-aes-128-gcm
   password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡130.2M R49
-  server: synctech.129890981988.top
-  port: 50001
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡109.2M
+  server: 156.226.169.36
+  port: 12753
   udp: true
-  type: ss
-  cipher: 2022-blake3-aes-128-gcm
-  password: YTIxN2Y2YjU0YTQ2NWM2OQ==:N2RjMjc4YmUtNDM3Zi00Ng==
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡68.6M
-  server: 38.180.95.5
-  port: 22881
-  udp: true
-  type: hysteria2
-  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
-  sni: hk1031yd.luoyun2.com
-  skip-cert-verify: false
-  obfs: salamander
-  obfs-password: w8uG5sRFPzP6Gb3B
+  type: vmess
+  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /adfavvawd
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -150,9 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡181.4M R64
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡130.2M R49
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡68.6M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡182.3M R64
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡109.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,9 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡181.4M R64
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡130.2M R49
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡68.6M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡182.3M R64
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡109.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,9 +260,8 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡181.4M R64
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡130.2M R49
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡68.6M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡182.3M R64
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡109.2M
 rule-providers:
   private:
     type: http

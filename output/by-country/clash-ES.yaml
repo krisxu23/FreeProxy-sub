@@ -72,17 +72,26 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 ⚡242.2M
-  server: 143.246.139.184
+- name: 🇪🇸 西班牙 (Spain) 01 ⚡102.9M R45
+  server: 94.249.176.40
   port: 443
   udp: true
   type: vless
-  uuid: 63d426f3-6924-4a7d-be5e-bff2968dd0da
+  uuid: 06285b43-b428-4512-9e49-715154406d4a
   flow: xtls-rprx-vision
   tls: true
-  servername: sp-dl.sabzipoloo.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
+  reality-opts:
+    public-key: 6Rsny92BIrTdJ5B-ulcFeBkVpMkRvhygYUKgqjyowGc
+    short-id: 3934f1af744c49b9
+  servername: cache2-mad1.steamcontent.com
+  client-fingerprint: firefox
+- name: 🇪🇸 西班牙 (Spain) 02 ⚡97.0M R59
+  server: 93.177.115.54
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 ⚡242.2M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡102.9M R45
+  - 🇪🇸 西班牙 (Spain) 02 ⚡97.0M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 ⚡242.2M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡102.9M R45
+  - 🇪🇸 西班牙 (Spain) 02 ⚡97.0M R59
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +262,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 ⚡242.2M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡102.9M R45
+  - 🇪🇸 西班牙 (Spain) 02 ⚡97.0M R59
 rule-providers:
   private:
     type: http

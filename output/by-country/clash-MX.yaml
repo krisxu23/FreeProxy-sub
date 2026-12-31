@@ -72,19 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇷 巴西 (Brazil) 01 (机场) ⚡57.5M R42
-  server: 151.243.137.69
-  port: 443
+- name: 🇲🇽 墨西哥 (Mexico) 01 ⚡93.7M R60
+  server: 38.60.224.173
+  port: 32153
   udp: true
-  type: vless
-  uuid: 93cd0a98-d0f4-4d4b-87af-e026bdf3d131
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: N4ym-y5_K6P6Uza5pW9G7EORhpWce4glDJ_T4uI72BI
-    short-id: 6e2db02bd362b772
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  type: vmess
+  uuid: 5cf1f470-3f70-4589-a2a4-4657ea3a1edf
+  alterId: 0
+  cipher: auto
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +134,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡57.5M R42
+  - 🇲🇽 墨西哥 (Mexico) 01 ⚡93.7M R60
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +234,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡57.5M R42
+  - 🇲🇽 墨西哥 (Mexico) 01 ⚡93.7M R60
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +248,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡57.5M R42
+  - 🇲🇽 墨西哥 (Mexico) 01 ⚡93.7M R60
 rule-providers:
   private:
     type: http
