@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇪 瑞典 (Sweden) 01 ⚡138.3M R51
+- name: 🇸🇪 瑞典 (Sweden) 01 ⚡132.2M R51
   server: 62.93.166.133
   port: 1270
   udp: true
@@ -83,30 +83,17 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 02 ⚡87.6M R45
-  server: 62.93.166.144
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇸🇪 瑞典 (Sweden) 03 ⚡51.0M R66
-  server: edge.dzen-se-1.com
+- name: 🇸🇪 瑞典 (Sweden) 02 ⚡58.0M
+  server: 83.166.235.220
   port: 443
   udp: true
   type: vless
-  uuid: f10742d5-8660-44aa-a5db-2074c03be851
+  uuid: 87574c59-5e91-4ca6-bd25-22ddb6f1b5d4
   flow: xtls-rprx-vision
   tls: true
-  reality-opts:
-    public-key: 9F7JxyyP-TNLt0dY2xOB0_34I8W0xXIpFY7rZ7-L0Gg
-    short-id: 19aa22f681923dc8
-  servername: edge.dzen-se-1.com
-  client-fingerprint: firefox
+  servername: app2.mdstm.com
+  skip-cert-verify: false
+  client-fingerprint: android
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -161,9 +148,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡138.3M R51
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡87.6M R45
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡51.0M R66
+  - 🇸🇪 瑞典 (Sweden) 01 ⚡132.2M R51
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡58.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -263,9 +249,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡138.3M R51
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡87.6M R45
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡51.0M R66
+  - 🇸🇪 瑞典 (Sweden) 01 ⚡132.2M R51
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡58.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -279,9 +264,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇪 瑞典 (Sweden) 01 ⚡138.3M R51
-  - 🇸🇪 瑞典 (Sweden) 02 ⚡87.6M R45
-  - 🇸🇪 瑞典 (Sweden) 03 ⚡51.0M R66
+  - 🇸🇪 瑞典 (Sweden) 01 ⚡132.2M R51
+  - 🇸🇪 瑞典 (Sweden) 02 ⚡58.0M
 rule-providers:
   private:
     type: http

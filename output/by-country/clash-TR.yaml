@@ -72,19 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇹 意大利 (Italy) 01 (机场) ⚡40.4M
-  server: 213.109.192.190
-  port: 443
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡78.5M R40
+  server: h.1.5.c.o.y.5.8.d.tr01-ae5.entry.v51124-4.qpon
+  port: 20037
   udp: true
-  type: vless
-  uuid: 20eb78d7-e975-4ec0-8002-aa36cdcde91e
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: bGs_UYETHOAXGOCA2hw6mr6ELRK83fNkmyXv42-DPhc
-    short-id: 4ed57c6cd3bc1096
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  type: ss
+  cipher: aes-256-gcm
+  password: 6875cf42-7263-35b5-b96f-8323d14cd85f
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇹 意大利 (Italy) 01 (机场) ⚡40.4M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡78.5M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇹 意大利 (Italy) 01 (机场) ⚡40.4M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡78.5M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇹 意大利 (Italy) 01 (机场) ⚡40.4M
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡78.5M R40
 rule-providers:
   private:
     type: http

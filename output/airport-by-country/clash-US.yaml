@@ -72,7 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场) ⚡275.6M R45
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡682.4M
+  server: 143.246.138.123
+  port: 443
+  udp: true
+  type: vless
+  uuid: 6203df6c-58ef-4cc6-af5a-7e293057fb48
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Paj_MAQXUwvQseElftM9WGuDef-EUbRkZPsPzzHsI2c
+    short-id: 0b470b3f4abe9ca2
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡256.7M R45
   server: 76.9.109.17
   port: 1270
   udp: true
@@ -83,19 +96,6 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 02 (机场) ⚡72.8M
-  server: 193.42.38.158
-  port: 443
-  udp: true
-  type: vless
-  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
-    short-id: 2bbf564be527e2ca
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -150,8 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡275.6M R45
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡72.8M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡682.4M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡256.7M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,8 +251,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡275.6M R45
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡72.8M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡682.4M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡256.7M R45
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,8 +266,8 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡275.6M R45
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡72.8M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡682.4M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡256.7M R45
 rule-providers:
   private:
     type: http
