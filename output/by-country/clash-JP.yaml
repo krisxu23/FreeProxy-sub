@@ -72,39 +72,38 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 ⚡138.6M
-  server: 64.176.58.253
-  port: 8444
+- name: 🇯🇵 日本 (Japan) 01 ⚡224.2M
+  server: 136.176.200.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇯🇵 日本 (Japan) 02 ⚡204.3M
+  server: 136.176.200.18
+  port: 19999
   udp: true
   type: ss
-  cipher: 2022-blake3-aes-128-gcm
-  password: VIJ+wuvgdM65pBsmgo4DzA==
-- name: 🇯🇵 日本 (Japan) 02 ⚡118.2M R44
-  server: 8.211.150.75
-  port: 56697
-  udp: true
-  type: vless
-  uuid: 1c6a4944-f1a2-4a16-93c8-1a92f9d18d44
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: jsr16BEVIstMHJsqLmXCXQt7dyf8o30Q9UaV2WbH3m8
-  servername: aws.amazon.com
-  client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 03 ⚡112.4M
-  server: a71f0c39e2bd-6f84-42c7-b931-8ed2f50a7c16.8391204756.top
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇯🇵 日本 (Japan) 03 ⚡117.3M R57
+  server: de0bc027-teisg0-thtg7i-1lkt0.jp5.hyhuawei.com
   port: 443
   udp: true
-  type: vless
-  uuid: 7dc278be-437f-4688-8a7b-09a487f13a54
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: zHkwtR5dk5aS-NU0sJNFnb3JjXqcSDC9-1TXFeO5IHQ
-    short-id: '73110277'
-  servername: www.oki.com
-  client-fingerprint: firefox
-- name: 🇯🇵 日本 (Japan) 04 ⚡85.7M R57
+  type: tuic
+  uuid: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
+  password: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
+  sni: de0bc027-teisg0-thtg7i-1lkt0.jp5.hyhuawei.com
+  skip-cert-verify: false
+  congestion-controller: bbr
+  udp-relay-mode: native
+  alpn:
+  - h3
+- name: 🇯🇵 日本 (Japan) 04 ⚡103.4M R57
   server: 104.105.139.38
   port: 443
   udp: true
@@ -117,19 +116,6 @@ proxies:
   udp-relay-mode: native
   alpn:
   - h3
-- name: 🇯🇵 日本 (Japan) 05 (机场) ⚡42.7M R56
-  server: 96.62.214.20
-  port: 443
-  udp: true
-  type: vless
-  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
-    short-id: 4c9c63a5f4c30175
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -184,11 +170,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 ⚡138.6M
-  - 🇯🇵 日本 (Japan) 02 ⚡118.2M R44
-  - 🇯🇵 日本 (Japan) 03 ⚡112.4M
-  - 🇯🇵 日本 (Japan) 04 ⚡85.7M R57
-  - 🇯🇵 日本 (Japan) 05 (机场) ⚡42.7M R56
+  - 🇯🇵 日本 (Japan) 01 ⚡224.2M
+  - 🇯🇵 日本 (Japan) 02 ⚡204.3M
+  - 🇯🇵 日本 (Japan) 03 ⚡117.3M R57
+  - 🇯🇵 日本 (Japan) 04 ⚡103.4M R57
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -288,11 +273,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 ⚡138.6M
-  - 🇯🇵 日本 (Japan) 02 ⚡118.2M R44
-  - 🇯🇵 日本 (Japan) 03 ⚡112.4M
-  - 🇯🇵 日本 (Japan) 04 ⚡85.7M R57
-  - 🇯🇵 日本 (Japan) 05 (机场) ⚡42.7M R56
+  - 🇯🇵 日本 (Japan) 01 ⚡224.2M
+  - 🇯🇵 日本 (Japan) 02 ⚡204.3M
+  - 🇯🇵 日本 (Japan) 03 ⚡117.3M R57
+  - 🇯🇵 日本 (Japan) 04 ⚡103.4M R57
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -306,11 +290,10 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 ⚡138.6M
-  - 🇯🇵 日本 (Japan) 02 ⚡118.2M R44
-  - 🇯🇵 日本 (Japan) 03 ⚡112.4M
-  - 🇯🇵 日本 (Japan) 04 ⚡85.7M R57
-  - 🇯🇵 日本 (Japan) 05 (机场) ⚡42.7M R56
+  - 🇯🇵 日本 (Japan) 01 ⚡224.2M
+  - 🇯🇵 日本 (Japan) 02 ⚡204.3M
+  - 🇯🇵 日本 (Japan) 03 ⚡117.3M R57
+  - 🇯🇵 日本 (Japan) 04 ⚡103.4M R57
 rule-providers:
   private:
     type: http

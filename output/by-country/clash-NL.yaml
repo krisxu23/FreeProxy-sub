@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 ⚡228.9M R62
+- name: 🇳🇱 荷兰 (Netherlands) 01 ⚡250.1M R62
   server: 185.181.165.172
   port: 443
   udp: true
@@ -85,14 +85,7 @@ proxies:
     short-id: 69b3801f8bc7f02b
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 02 ⚡228.6M
-  server: a-12def5266318.auivert.ir
-  port: 1443
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: 52d94ade1836ec4024f7b6abb6765a00
-- name: 🇳🇱 荷兰 (Netherlands) 03 ⚡143.0M
+- name: 🇳🇱 荷兰 (Netherlands) 02 ⚡169.2M
   server: 198.105.112.30
   port: 443
   udp: true
@@ -105,6 +98,52 @@ proxies:
     short-id: f40f9a1f47ea4429
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 03 ⚡90.8M
+  server: 201.11.239.224
+  port: 1443
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: 52d94ade1836ec4024f7b6abb6765a00
+- name: 🇳🇱 荷兰 (Netherlands) 04 ⚡77.3M R57
+  server: 185.181.165.241
+  port: 443
+  udp: true
+  type: vless
+  uuid: c25d0d61-e7e1-4ff5-a93e-ec4096bb190a
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 8MdrTKtthdvEjsSBAQ1HdLvGbDk6UMEQGHUx-cU6GW4
+    short-id: ba641dc5b89780c3
+  servername: www.ubuntu.com
+  client-fingerprint: firefox
+- name: 🇳🇱 荷兰 (Netherlands) 05 ⚡70.1M R48
+  server: bd5ba9t.nl7.fenwould.pics
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9b3c2648-fc92-4f29-bfbd-c1e34bbfb744
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 1MaVTrmBYQN8aejEdIL-bbvzId9MVtk6elBuC0pU7Cc
+    short-id: 8ba45f443b3b7fb9
+  servername: bd5ba9t.nl7.fenwould.pics
+  client-fingerprint: firefox
+- name: 🇳🇱 荷兰 (Netherlands) 06 ⚡53.1M R48
+  server: 82.41.188.73
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9b3c2648-fc92-4f29-bfbd-c1e34bbfb744
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 1MaVTrmBYQN8aejEdIL-bbvzId9MVtk6elBuC0pU7Cc
+    short-id: 8ba45f443b3b7fb9
+  servername: bd5ba9t.nl7.fenwould.pics
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -159,9 +198,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 ⚡228.9M R62
-  - 🇳🇱 荷兰 (Netherlands) 02 ⚡228.6M
-  - 🇳🇱 荷兰 (Netherlands) 03 ⚡143.0M
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡250.1M R62
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡169.2M
+  - 🇳🇱 荷兰 (Netherlands) 03 ⚡90.8M
+  - 🇳🇱 荷兰 (Netherlands) 04 ⚡77.3M R57
+  - 🇳🇱 荷兰 (Netherlands) 05 ⚡70.1M R48
+  - 🇳🇱 荷兰 (Netherlands) 06 ⚡53.1M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,9 +303,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 ⚡228.9M R62
-  - 🇳🇱 荷兰 (Netherlands) 02 ⚡228.6M
-  - 🇳🇱 荷兰 (Netherlands) 03 ⚡143.0M
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡250.1M R62
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡169.2M
+  - 🇳🇱 荷兰 (Netherlands) 03 ⚡90.8M
+  - 🇳🇱 荷兰 (Netherlands) 04 ⚡77.3M R57
+  - 🇳🇱 荷兰 (Netherlands) 05 ⚡70.1M R48
+  - 🇳🇱 荷兰 (Netherlands) 06 ⚡53.1M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,9 +322,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 ⚡228.9M R62
-  - 🇳🇱 荷兰 (Netherlands) 02 ⚡228.6M
-  - 🇳🇱 荷兰 (Netherlands) 03 ⚡143.0M
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡250.1M R62
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡169.2M
+  - 🇳🇱 荷兰 (Netherlands) 03 ⚡90.8M
+  - 🇳🇱 荷兰 (Netherlands) 04 ⚡77.3M R57
+  - 🇳🇱 荷兰 (Netherlands) 05 ⚡70.1M R48
+  - 🇳🇱 荷兰 (Netherlands) 06 ⚡53.1M R48
 rule-providers:
   private:
     type: http
