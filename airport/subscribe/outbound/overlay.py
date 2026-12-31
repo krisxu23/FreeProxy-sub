@@ -24,6 +24,13 @@ def _is_safe_relative_path(value: object) -> bool:
     return bool(parts) and all(part != ".." for part in parts)
 
 
+def _valid_zt_address(value: object) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{10}", value):
+        return False
+    number = int(value, 16)
+    return number != 0 and (number >> 32) != 0xFF
+
+
 def _verify_str_list(item: dict[str, object], field: str) -> bool:
     if field not in item:
         return True
@@ -143,8 +150,13 @@ class ZeroTierVerifier(OutboundVerifier):
         network = item.get("network")
         if not isinstance(network, str) or not re.fullmatch(r"[0-9a-fA-F]{16}", network):
             return False
-        if network.strip() == "0" * 16:
+        network_value = int(network, 16)
+        if network_value == 0:
             return False
+        if network_value >> 56 != 0xFF:
+            controller = (network_value >> 24) & 0xFFFFFFFFFF
+            if controller == 0 or (controller >> 32) == 0xFF:
+                return False
         item["network"] = network.lower()
         if "identity-secret" in item:
             secret = item.get("identity-secret")
@@ -153,7 +165,7 @@ class ZeroTierVerifier(OutboundVerifier):
             parts = secret.strip().split(":")
             if (
                 len(parts) != 4
-                or not re.fullmatch(r"[0-9a-fA-F]{10}", parts[0])
+                or not _valid_zt_address(parts[0])
                 or parts[1] != "0"
                 or not re.fullmatch(r"[0-9a-fA-F]{128}", parts[2])
                 or not re.fullmatch(r"[0-9a-fA-F]{128}", parts[3])
@@ -203,9 +215,7 @@ class ZeroTierVerifier(OutboundVerifier):
                     return False
                 if world.strip() == "0" * 16:
                     return False
-                if not isinstance(seed, str) or not re.fullmatch(r"[0-9a-fA-F]{10}", seed.strip()):
-                    return False
-                if seed.strip() == "0" * 10:
+                if not isinstance(seed, str) or not _valid_zt_address(seed.strip()):
                     return False
                 world_key = world.strip().lower()
                 if world_key in seen_worlds:
@@ -239,7 +249,7 @@ class ZeroTierVerifier(OutboundVerifier):
                 return False
             target = target.strip()
             if target:
-                if not re.fullmatch(r"[0-9a-fA-F]{10}", target) or target == "0" * 10:
+                if not _valid_zt_address(target):
                     return False
                 item["remote-trace-target"] = target
             else:

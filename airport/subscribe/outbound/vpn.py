@@ -52,18 +52,11 @@ def _normalize_cidr_field(item: dict[str, object], field: str) -> bool | None:
     if field not in item:
         return None
     value = item[field]
-    if isinstance(value, str):
-        text = value.strip()
-        if not text or "," in text:
-            return False
-        items = [text]
-    elif isinstance(value, list):
-        if len(value) != 1 or not isinstance(value[0], str) or not value[0].strip():
-            return False
-        items = [value[0].strip()]
-    else:
+    if not isinstance(value, str):
         return False
-    text = items[0]
+    text = value.strip()
+    if not text or "," in text:
+        return False
     if "/" in text:
         prefix = text.rsplit("/", 1)[1]
         if not prefix.isascii() or not prefix.isdigit():
@@ -81,6 +74,34 @@ def _normalize_cidr_field(item: dict[str, object], field: str) -> bool | None:
             return False
     item[field] = text
     return True
+
+
+def _valid_cidr_text(text: str) -> bool:
+    if not text or "," in text:
+        return False
+    if "/" in text:
+        prefix = text.rsplit("/", 1)[1]
+        if not prefix.isascii() or not prefix.isdigit():
+            return False
+    try:
+        ipaddress.ip_network(text, strict=False)
+    except ValueError:
+        return False
+    return True
+
+
+def _ensure_str_or_number(container: dict[str, object], key: str) -> bool:
+    if key not in container:
+        return True
+    value = container[key]
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, str):
+        return True
+    if isinstance(value, (int, float)):
+        container[key] = str(value)
+        return True
+    return False
 
 
 def _validate_local_addresses(item: dict[str, object], required: bool = True) -> bool:
@@ -351,7 +372,7 @@ class WireGuardVerifier(OutboundVerifier):
             amnezia = item.get("amnezia-wg-option")
             if type(amnezia) != dict:
                 return False
-            for key in ("jc", "jmin", "jmax", "s1", "s2", "s3", "s4", "version", "itime", "j1", "j2", "j3"):
+            for key in ("jc", "jmin", "jmax", "s1", "s2", "s3", "s4", "version", "itime"):
                 if key in amnezia:
                     if not ensure_integer(amnezia, key) or amnezia[key] < 0:
                         return False
@@ -373,10 +394,15 @@ class WireGuardVerifier(OutboundVerifier):
                         amnezia[key] = text
                     else:
                         return False
-            for key in ("i1", "i2", "i3", "i4", "i5"):
-                if key in amnezia and not isinstance(amnezia[key], str):
-                    return False
             for key in (
+                "i1",
+                "i2",
+                "i3",
+                "i4",
+                "i5",
+                "j1",
+                "j2",
+                "j3",
                 "content-padding-addition",
                 "rekey-after-time",
                 "rekey-timeout",
@@ -384,9 +410,8 @@ class WireGuardVerifier(OutboundVerifier):
                 "keepalive-timeout",
                 "max-handshake-attempts",
             ):
-                if key in amnezia:
-                    if not ensure_integer(amnezia, key) or amnezia[key] < 0:
-                        return False
+                if not _ensure_str_or_number(amnezia, key):
+                    return False
             for key in ("random-trailers", "disable-cookies"):
                 if key in amnezia and type(amnezia[key]) != bool:
                     return False
@@ -440,14 +465,19 @@ class WireGuardVerifier(OutboundVerifier):
                         peer["pre-shared-key"] = psk
                 if "reserved" in peer:
                     reserved = peer.get("reserved")
-                    if not isinstance(reserved, (list, tuple)) or len(reserved) != 3:
+                    if not isinstance(reserved, (list, tuple)):
                         return False
-                    values = []
-                    for value in reserved:
-                        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 255:
+                    if reserved:
+                        if len(reserved) != 3:
                             return False
-                        values.append(value)
-                    peer["reserved"] = values
+                        values = []
+                        for value in reserved:
+                            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 255:
+                                return False
+                            values.append(value)
+                        peer["reserved"] = values
+                    else:
+                        peer["reserved"] = []
                 if "persistent-keepalive" in peer:
                     if not ensure_integer(peer, "persistent-keepalive") or peer["persistent-keepalive"] < 0:
                         return False
@@ -458,11 +488,10 @@ class WireGuardVerifier(OutboundVerifier):
                     return False
                 normalized = []
                 for ip in allowed_ips:
-                    try:
-                        ipaddress.ip_network(ip.strip(), strict=False)
-                    except ValueError:
+                    text = ip.strip()
+                    if not _valid_cidr_text(text):
                         return False
-                    normalized.append(ip.strip())
+                    normalized.append(text)
                 peer["allowed-ips"] = normalized
             return True
         public_key = item.get("public-key")

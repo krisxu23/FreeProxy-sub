@@ -36,6 +36,15 @@ def _valid_path_root(value: str) -> str | None:
     return text
 
 
+def _valid_custom_pattern(text: str) -> bool:
+    cleaned = text.strip().replace(" ", "").lower()
+    if len(cleaned) != 8:
+        return False
+    if any(ch not in "xpv" for ch in cleaned):
+        return False
+    return cleaned.count("x") == 2 and cleaned.count("p") == 2 and cleaned.count("v") == 4
+
+
 class SudokuVerifier(OutboundVerifier):
     type_name = "sudoku"
     mihomo_only = True
@@ -69,6 +78,7 @@ class SudokuVerifier(OutboundVerifier):
         if is_v2 and not _valid_x25519_key(wrap(item.get("key", ""))):
             return False
 
+        table_type = ""
         if "table-type" in item:
             table = wrap(item.get("table-type", "")).lower()
             table = SUDOKU_TABLE_ALIASES.get(table, table)
@@ -80,6 +90,7 @@ class SudokuVerifier(OutboundVerifier):
                 item["table-type"] = table
             else:
                 item.pop("table-type", None)
+            table_type = table
         if "multiplex" in item:
             multiplex = wrap(item.get("multiplex", "")).lower()
             if multiplex not in SUDOKU_MULTIPLEX:
@@ -180,28 +191,30 @@ class SudokuVerifier(OutboundVerifier):
             if not is_v2 and conns != 0:
                 return False
             item["conns"] = conns
+        custom_tables = []
+        if "custom-tables" in item:
+            tables = item.get("custom-tables")
+            if not isinstance(tables, list) or not all(isinstance(part, str) and part.strip() for part in tables):
+                return False
+            custom_tables = [part.strip() for part in tables]
+            item["custom-tables"] = custom_tables
+        custom_table = ""
         if "custom-table" in item:
             table = item.get("custom-table")
             if not isinstance(table, str):
                 return False
             table = table.strip()
             if table:
-                if not re.fullmatch(r"[xpv]{4,}", table):
-                    return False
                 item["custom-table"] = table
+                custom_table = table
             else:
                 item.pop("custom-table", None)
-        if "custom-tables" in item:
-            tables = item.get("custom-tables")
-            if not isinstance(tables, list) or not all(isinstance(part, str) and part.strip() for part in tables):
-                return False
-            normalized_tables = []
-            for part in tables:
-                part = part.strip()
-                if not re.fullmatch(r"[xpv]{4,}", part):
+        if table_type != "prefer_ascii":
+            if custom_tables:
+                if not all(_valid_custom_pattern(part) for part in custom_tables):
                     return False
-                normalized_tables.append(part)
-            item["custom-tables"] = normalized_tables
+            elif custom_table and not _valid_custom_pattern(custom_table):
+                return False
         if "httpmask" in item:
             httpmask = item.get("httpmask")
             if type(httpmask) != dict:
@@ -210,18 +223,18 @@ class SudokuVerifier(OutboundVerifier):
                 return False
             if "tls" in httpmask and type(httpmask["tls"]) != bool:
                 return False
+            disabled = httpmask.get("disable") is True
             if "host" in httpmask:
                 host = httpmask.get("host")
                 if not isinstance(host, str):
                     return False
                 host = host.strip()
                 if host:
-                    if "/" in host:
+                    if not disabled and "/" in host:
                         return False
                     httpmask["host"] = host
                 else:
                     httpmask.pop("host", None)
-            disabled = httpmask.get("disable") is True
             if not disabled:
                 if "mode" in httpmask:
                     if httpmask.get("mode") is None:

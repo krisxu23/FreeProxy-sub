@@ -15,7 +15,6 @@ from .common import (
     verify_ech_opts,
     verify_hop_interval,
     verify_strict_traffic,
-    verify_traffic,
     wrap,
 )
 
@@ -83,6 +82,8 @@ class HysteriaVerifier(OutboundVerifier):
             else:
                 item["obfs-protocol"] = obfs_protocol
         if "auth" in item:
+            if isinstance(item.get("auth"), bool):
+                return False
             auth = wrap(item.get("auth", ""))
             if not auth:
                 item.pop("auth", None)
@@ -143,13 +144,45 @@ class Hysteria2Verifier(OutboundVerifier):
             if field in item:
                 if not ensure_integer(item, field) or item[field] < 0:
                     return False
+        for field in ("password", "obfs"):
+            if field in item and isinstance(item[field], bool):
+                return False
         if "realm-opts" in item:
             realm = item.get("realm-opts")
             if type(realm) != dict:
                 return False
-            for key, value in realm.items():
-                if not isinstance(key, str) or not isinstance(value, (str, int, float)) or isinstance(value, bool):
+            if "enable" in realm and type(realm["enable"]) != bool:
+                return False
+            for key in (
+                "server-url",
+                "token",
+                "realm-id",
+                "sni",
+                "name-cert-verify",
+                "fingerprint",
+                "certificate",
+                "private-key",
+            ):
+                if key in realm:
+                    value = realm[key]
+                    if isinstance(value, bool):
+                        return False
+                    if isinstance(value, str):
+                        continue
+                    if isinstance(value, (int, float)):
+                        realm[key] = str(value)
+                        continue
                     return False
+            if "skip-cert-verify" in realm and type(realm["skip-cert-verify"]) != bool:
+                return False
+            for key in ("stun-servers", "alpn"):
+                if key in realm:
+                    values = realm[key]
+                    if not isinstance(values, list) or not all(
+                        isinstance(part, str) and part.strip() for part in values
+                    ):
+                        return False
+                    realm[key] = [part.strip() for part in values]
 
         obfs = wrap(item.get("obfs", ""))
         if obfs:

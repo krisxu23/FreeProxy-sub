@@ -233,12 +233,14 @@ class ShadowsocksVerifier(OutboundVerifier):
                 "conn",
                 "autoexpire",
                 "scavengettl",
+                "mtu",
                 "ratelimit",
                 "sndwnd",
                 "rcvwnd",
                 "datashard",
                 "parityshard",
                 "dscp",
+                "nodelay",
                 "interval",
                 "resend",
                 "nc",
@@ -252,7 +254,7 @@ class ShadowsocksVerifier(OutboundVerifier):
                 if key in plugin_opts:
                     if not ensure_integer(plugin_opts, key) or plugin_opts[key] < 0:
                         return False
-            for key in ("nocomp", "acknodelay", "nodelay"):
+            for key in ("nocomp", "acknodelay"):
                 if key in plugin_opts and type(plugin_opts[key]) != bool:
                     return False
             return True

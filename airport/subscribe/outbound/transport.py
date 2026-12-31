@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import utils
 from .common import ensure_bool, ensure_integer, verify_ech_opts, wrap
 from .tls import (
@@ -326,7 +328,17 @@ XHTTP_STR_FIELDS = (
     "uplink-data-placement",
     "uplink-data-key",
 )
-XHTTP_PREDEFINED_TABLES = ("uuid", "hex", "base36", "alphanum", "alpha", "num", "alphabet")
+XHTTP_PREDEFINED_TABLES = {
+    "ALPHABET": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "Alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+    "BASE36": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "Base62": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+    "HEX": "0123456789ABCDEF",
+    "alphabet": "abcdefghijklmnopqrstuvwxyz",
+    "base36": "0123456789abcdefghijklmnopqrstuvwxyz",
+    "hex": "0123456789abcdef",
+    "number": "0123456789",
+}
 
 
 def _verify_xhttp_download_settings(settings: object) -> bool:
@@ -382,33 +394,70 @@ def _verify_xhttp_download_settings(settings: object) -> bool:
     return True
 
 
+def _parse_xhttp_session_length(raw: object) -> tuple[int, int] | None:
+    if raw is None:
+        return 16, 32
+    if isinstance(raw, bool):
+        return None
+    if isinstance(raw, int):
+        return (raw, raw) if raw >= 0 else None
+    if isinstance(raw, float):
+        if raw != raw or raw in (float("inf"), float("-inf")) or not raw.is_integer():
+            return None
+        value = int(raw)
+        return (value, value) if value >= 0 else None
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    if not text:
+        return 16, 32
+    parts = text.split("-")
+    if len(parts) == 1:
+        part = parts[0].strip()
+        if not re.fullmatch(r"[+-]?[0-9]+", part):
+            return None
+        value = int(part)
+        return (value, value) if value >= 0 else None
+    if len(parts) != 2:
+        return None
+    left, right = parts[0].strip(), parts[1].strip()
+    if not re.fullmatch(r"[+-]?[0-9]+", left) or not re.fullmatch(r"[+-]?[0-9]+", right):
+        return None
+    min_value, max_value = int(left), int(right)
+    if min_value < 0 or max_value < min_value:
+        return None
+    return min_value, max_value
+
+
 def _verify_xhttp_session_table(xhttp_opts: dict[str, object]) -> bool:
     table = xhttp_opts.get("session-table")
     if not isinstance(table, str) or not table.isascii():
         return False
-    if not table or table.lower() in XHTTP_PREDEFINED_TABLES:
+    if not table or table == "uuid":
         return True
-    length = 16
-    if "session-length" in xhttp_opts:
-        raw_length = xhttp_opts.get("session-length")
-        if isinstance(raw_length, int) and not isinstance(raw_length, bool):
-            length = raw_length
-        elif isinstance(raw_length, str):
-            try:
-                length = int(raw_length.split("-", 1)[0])
-            except ValueError:
-                return False
-        else:
-            return False
-    if length <= 0:
+    table = XHTTP_PREDEFINED_TABLES.get(table, table)
+    parsed = _parse_xhttp_session_length(xhttp_opts.get("session-length"))
+    if parsed is None:
+        return False
+    min_len, max_len = parsed
+    if min_len <= 0:
         return False
     base = len(table)
-    if base <= 1:
+    if base == 0:
         return False
     threshold = 2 << 30
-    room = 1
-    for _ in range(length):
-        room *= base
+    if base == 1:
+        return (max_len - min_len + 1) >= threshold
+    term = 1
+    for _ in range(min_len):
+        term *= base
+        if term >= threshold:
+            return True
+    room = 0
+    for k in range(min_len, max_len + 1):
+        if k > min_len:
+            term *= base
+        room += term
         if room >= threshold:
             return True
     return False
@@ -456,6 +505,12 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
         return False
 
     for key in XHTTP_RANGE_FIELDS:
+        if key == "session-length" and xhttp_opts.get("session-table", "") in ("", "uuid"):
+            if key in xhttp_opts:
+                value = xhttp_opts[key]
+                if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+                    return False
+            continue
         min_positive = key == "session-length"
         max_positive = key in XHTTP_RANGE_POSITIVE_MAX
         if not apply_xhttp_range_field(xhttp_opts, key, min_positive=min_positive, max_positive=max_positive):

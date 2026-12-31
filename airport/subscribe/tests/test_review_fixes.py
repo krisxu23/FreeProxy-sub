@@ -16,6 +16,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import unittest
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import MagicMock, patch
@@ -2812,8 +2813,17 @@ def test_free70_n01_n19_outbound_validation():
     assert verify(dict(mieru, **{"port": "", "port-range": "1000-2000abc"})) is True
     assert verify(dict(mieru, **{"port": "", "port-range": "+1000-2000"})) is True
 
-    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "abc"}})) is False
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "abc"}})) is True
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "abc", "session-length": "16"}})) is False
     assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "abc", "session-length": "1-2"}})) is False
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "HEX", "session-length": "8"}})) is True
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "Hex", "session-length": "8"}})) is False
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "uuid", "session-length": "1"}})) is True
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "uuid", "session-length": "abc"}})) is True
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "uuid", "session-length": True}})) is False
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-length": "abc"}})) is True
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "HEX", "session-length": "7-8"}})) is True
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "HEX", "session-length": "7"}})) is False
     assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"download-settings": {"tls": "yes"}}})) is False
     assert verify(dict(vless, network="grpc", **{"grpc-opts": {"grpc-user-agent": True}})) is False
     assert verify(dict(vmess, network="http", **{"http-opts": {"method": True}})) is False
@@ -2869,10 +2879,219 @@ def test_free70_n01_n19_outbound_validation():
 
 
 @register
-def test_r3_hysteria_and_masque_fixes():
+def test_free70_remaining_outbound_gaps():
+    ss = {"type": "ss", "name": "n", "server": "a.com", "port": 443, "cipher": "aes-128-gcm", "password": "p"}
+    assert verify(dict(ss, plugin="kcptun", **{"plugin-opts": {"key": "k", "nodelay": 1}})) is True
+    assert verify(dict(ss, plugin="kcptun", **{"plugin-opts": {"key": "k", "nodelay": True}})) is False
+    assert verify(dict(ss, plugin="kcptun", **{"plugin-opts": {"key": "k", "mtu": 1400}})) is True
+    assert verify(dict(ss, plugin="kcptun", **{"plugin-opts": {"key": "k", "mtu": "abc"}})) is False
+
+    wg_priv = base64.b64encode(b"a" * 32).decode()
+    wg_pub = base64.b64encode(b"b" * 32).decode()
+    wg = {
+        "type": "wireguard",
+        "name": "n",
+        "private-key": wg_priv,
+        "ip": "10.0.0.2/32",
+        "peers": [{"public-key": wg_pub, "allowed-ips": ["0.0.0.0/0"]}],
+    }
+    assert verify(dict(wg, **{"amnezia-wg-option": {"j1": "10-20"}})) is True
+    assert verify(dict(wg, **{"amnezia-wg-option": {"j1": 123}})) is True
+    assert verify(dict(wg, **{"amnezia-wg-option": {"j1": True}})) is False
+    assert verify(dict(wg, **{"amnezia-wg-option": {"rekey-after-time": "120"}})) is True
+    assert verify(dict(wg, **{"amnezia-wg-option": {"rekey-after-time": 120}})) is True
+    assert verify(dict(wg, **{"amnezia-wg-option": {"rekey-after-time": True}})) is False
+    assert verify(dict(wg, **{"amnezia-wg-option": {"content-padding-addition": "10"}})) is True
+    assert verify(dict(wg, **{"amnezia-wg-option": {"content-padding-addition": True}})) is False
+    peer_reserved = dict(wg, peers=[{"public-key": wg_pub, "allowed-ips": ["0.0.0.0/0"], "reserved": []}])
+    assert verify(peer_reserved) is True
+    assert verify(dict(wg, peers=[{"public-key": wg_pub, "allowed-ips": ["10.0.0.0/255.255.255.0"]}])) is False
+
+    hy2 = {"type": "hysteria2", "name": "n", "server": "a.com", "port": 443}
+    assert verify(dict(hy2, password=True)) is False
+    assert verify(dict(hy2, obfs=True)) is False
+    assert verify(dict(hy2, up="100 Mbps", down="100 Mbps")) is True
+    assert verify(dict(hy2, down="100.5 Mbps")) is False
+    sq = {"type": "shadowquic", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p"}
+    assert verify(dict(sq, up="100 Mbps", down="100 Mbps")) is True
+    assert verify(dict(sq, up="100 mbps")) is False
+    assert verify(
+        dict(
+            hy2,
+            **{
+                "realm-opts": {
+                    "enable": True,
+                    "server-url": "https://realm.example",
+                    "token": "t",
+                    "realm-id": "r",
+                    "stun-servers": ["stun:1.2.3.4:3478"],
+                    "sni": "s",
+                    "skip-cert-verify": True,
+                    "name-cert-verify": "n",
+                    "fingerprint": "f",
+                    "certificate": "c",
+                    "private-key": "k",
+                    "alpn": ["h3"],
+                }
+            },
+        )
+    ) is True
+    assert verify(dict(hy2, **{"realm-opts": {"enable": "yes"}})) is False
+    assert verify(dict(hy2, **{"realm-opts": {"server-url": True}})) is False
+    assert verify(dict(hy2, **{"realm-opts": {"stun-servers": "x"}})) is False
+    assert verify(dict(hy2, **{"realm-opts": {"alpn": "x"}})) is False
+    assert verify(dict(hy2, **{"realm-opts": {"skip-cert-verify": "yes"}})) is False
+
+    hy = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "p", "up": "10 Mbps", "down": "10 Mbps"}
+    assert verify(dict(hy, auth=True)) is False
+    cert = "-----BEGIN CERTIFICATE-----\nTUlJQ2VnSUpBTUlC\n-----END CERTIFICATE-----"
+    ovpn = {"type": "openvpn", "name": "n", "server": "a.com", "port": 1194, "ca": cert, "username": "u"}
+    assert verify(dict(ovpn, username=True)) is False
+    snell = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "p"}
+    assert verify(
+        dict(snell, **{"obfs-opts": {"mode": "restls", "host": "h", "password": "p", "version-hint": "v", "name-cert-verify": True}})
+    ) is False
+
+    uuid = "b831381d-6324-4d53-ad4f-8cda48b30811"
+    tuic = {"type": "tuic", "name": "n", "server": "a.com", "port": 443, "uuid": uuid, "password": "p"}
+    assert verify(dict(tuic, token=True)) is False
+    assert verify(dict(tuic, uuid=True)) is False
+    vless_tls = {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": uuid, "tls": True}
+    x = dict(vless_tls, **{"shadow-tls-opts": {"host": "h"}})
+    assert verify(x) is True and "shadow-tls-opts" not in x
+    x = dict(vless_tls, **{"shadow-tls-opts": {"version": 0}})
+    assert verify(x) is True and "shadow-tls-opts" not in x
+    x = dict(vless_tls, **{"shadow-tls-opts": {"version": 2}})
+    assert verify(x) is True and x["shadow-tls-opts"]["version"] == 2
+    x = dict(vless_tls, **{"restls-opts": {"host": "h"}})
+    assert verify(x) is True and "restls-opts" not in x
+    x = dict(vless_tls, **{"restls-opts": {"password": "", "version-hint": "", "restls-script": ""}})
+    assert verify(x) is True and "restls-opts" not in x
+    x = dict(vless_tls, **{"jls-opts": {"username": "", "password": ""}})
+    assert verify(x) is True and "jls-opts" not in x
+    assert verify(dict(vless_tls, **{"jls-opts": {}})) is False
+    assert verify(dict(vless_tls, **{"jls-opts": {"username": "u"}})) is False
+
+    vmess = {
+        "type": "vmess",
+        "name": "n",
+        "server": "a.com",
+        "port": 443,
+        "uuid": uuid,
+        "alterId": 0,
+        "cipher": "auto",
+        "network": "tcp",
+    }
+    vmess_tls = dict(vmess, tls=True)
+    tm_key = base64.b64encode(b"k" * 32).decode()
+    assert verify(dict(vmess_tls, **{"tlsmirror-opts": {"primary-key": tm_key}})) is True
+    assert verify(dict(vmess, **{"tlsmirror-opts": {"primary-key": tm_key}})) is False
+    assert verify(dict(vmess_tls, **{"tlsmirror-opts": {"primary-key": "abc"}})) is False
+    x = dict(vmess_tls, **{"tlsmirror-opts": {"primary-key": ""}})
+    assert verify(x) is True and "tlsmirror-opts" not in x
+    assert verify(
+        dict(vmess_tls, **{"tlsmirror-opts": {"primary-key": tm_key, "explicit-nonce-ciphersuites": [4865]}})
+    ) is True
+    assert verify(
+        dict(vmess_tls, **{"tlsmirror-opts": {"primary-key": tm_key, "explicit-nonce-ciphersuites": ["x"]}})
+    ) is False
+    assert verify(
+        dict(vmess_tls, **{"tlsmirror-opts": {"primary-key": tm_key, "sequence-watermarking-enabled": "yes"}})
+    ) is False
+    assert verify(
+        dict(vmess_tls, **{"tlsmirror-opts": {"primary-key": tm_key, "transport-layer-padding": {"enabled": True}}})
+    ) is True
+    assert verify(
+        dict(vmess_tls, **{"tlsmirror-opts": {"primary-key": tm_key, "transport-layer-padding": {"enabled": "yes"}}})
+    ) is False
+
+    zt = {"type": "zerotier", "name": "n", "network": "0123456789abcdef"}
+    assert verify(dict(zt, **{"identity-secret": "0000000000:0:" + "a" * 128 + ":" + "b" * 128})) is False
+    assert verify(dict(zt, **{"identity-secret": "ff00000000:0:" + "a" * 128 + ":" + "b" * 128})) is False
+    assert verify(dict(zt, **{"remote-trace-target": "ff00000000"})) is False
+    assert verify(dict(zt, orbit=[{"world": "0123456789abcdef", "seed": "0000000000"}])) is False
+    assert verify(dict(zt, network="0000000000000001")) is False
+    assert verify(dict(zt, network="ff00000000000000")) is True
+
+    sudoku = {"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k"}
+    assert verify(dict(sudoku, **{"custom-table": "xpxvvpvv"})) is True
+    assert verify(dict(sudoku, **{"custom-table": "XPXVVPVV"})) is True
+    assert verify(dict(sudoku, **{"custom-table": "x p x p v v v v"})) is True
+    assert verify(dict(sudoku, **{"custom-table": "xpxvvpv"})) is False
+    assert verify(dict(sudoku, **{"custom-table": "xxxxvvvv"})) is False
+    assert verify(dict(sudoku, **{"custom-tables": ["xpxvvpvv"]})) is True
+    assert verify(dict(sudoku, **{"custom-tables": ["zzzz"]})) is False
+    assert verify(dict(sudoku, **{"custom-table": "zzzz", "table-type": "prefer_ascii"})) is True
+    v2_key = base64.urlsafe_b64encode(b"k" * 32).decode().rstrip("=")
+    v2_server = base64.urlsafe_b64encode(b"s" * 32).decode().rstrip("=")
+    v2 = dict(sudoku, key=v2_key, **{"server-key": v2_server})
+    assert verify(dict(v2, **{"httpmask": {"disable": True, "host": "a/b"}})) is True
+
+    def varint(value):
+        out = bytearray()
+        while True:
+            byte = value & 0x7F
+            value >>= 7
+            if value:
+                out.append(byte | 0x80)
+            else:
+                out.append(byte)
+                return bytes(out)
+
+    def field_varint(number, value):
+        return varint(number << 3) + varint(value)
+
+    def field_bytes(number, payload):
+        return varint((number << 3) | 2) + varint(len(payload)) + payload
+
+    def tp(payload):
+        return base64.b64encode(payload).decode()
+
+    mieru = {"type": "mieru", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p"}
+    assert verify(dict(mieru, **{"port-range": "1000-2000"})) is True
+    assert verify(dict(mieru, **{"port-range": "1000-2000abc"})) is True
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_varint(1, 1))})) is True
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(5, field_varint(1, 255)))})) is True
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(5, field_varint(1, 256)))})) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(4, field_varint(3, 12)))})) is True
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(4, field_varint(3, 13)))})) is False
+    assert verify(
+        dict(mieru, **{"traffic-pattern": tp(field_bytes(4, field_varint(3, 5) + field_varint(4, 4)))})
+    ) is False
+    assert verify(
+        dict(mieru, **{"traffic-pattern": tp(field_bytes(4, field_bytes(5, b"000102030405060708090a0b")))})
+    ) is True
+    assert verify(
+        dict(mieru, **{"traffic-pattern": tp(field_bytes(4, field_bytes(5, b"000102030405060708090a0b0c")))})
+    ) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(4, field_bytes(5, b"zz")))})) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(4, field_bytes(5, b"\xff")))})) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(3, field_varint(2, 100)))})) is True
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(3, field_varint(2, 101)))})) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(3, field_varint(3, 1)))})) is True
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(3, field_varint(3, 2)))})) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(3, field_varint(6, 1)))})) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(3, field_varint(6, 2)))})) is True
+    assert verify(
+        dict(mieru, **{"traffic-pattern": tp(field_bytes(3, field_varint(4, 100) + field_varint(5, 50)))})
+    ) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(6, field_varint(1, 4)))})) is True
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(6, field_varint(1, 5)))})) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(6, field_varint(2, 16)))})) is True
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(6, field_varint(2, 17)))})) is False
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_varint(7, 1))})) is True
+    assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(1, b"x"))})) is False
+
+
+@register
+def test_r3_outbound_fixes():
+    import base64
     from outbound.hysteria import HysteriaVerifier
+    from outbound.mieru import _to_int32
+    from outbound.tls import verify_shadow_tls_opts, verify_tlsmirror_opts
     from outbound.vpn import MasqueVerifier
 
+    # FREE-R3-03: hysteria recv_window* 保留兼容键名 (见 test_free29_n11) 并拒绝负值
     hy = {
         "type": "hysteria",
         "name": "h",
@@ -2888,10 +3107,42 @@ def test_r3_hysteria_and_masque_fixes():
     assert HysteriaVerifier().verify_fields(dict(hy, **{"recv_window_conn": -1}), None) is False
     assert HysteriaVerifier().verify_fields(dict(hy, **{"recv-window": -1}), None) is False
 
+    # FREE-R3-04: shadow-tls 纯空白密码应清空并删除整个 opts
+    st = {"shadow-tls-opts": {"password": "   "}}
+    assert verify_shadow_tls_opts(st) is True
+    assert "shadow-tls-opts" not in st
+    st2 = {"shadow-tls-opts": {"password": "  sec  "}}
+    assert verify_shadow_tls_opts(st2) is True
+    assert st2["shadow-tls-opts"]["password"] == "sec" and st2["shadow-tls-opts"]["version"] == 2
+
+    # FREE-R3-05: tlsmirror primary-key 必须为规范标准 base64
+    canon = base64.b64encode(b"\x01" * 32).decode("utf-8")
+    tm_ok = {"tlsmirror-opts": {"primary-key": canon}}
+    assert verify_tlsmirror_opts(tm_ok) is True
+    # 末位多余比特 (仍可 b64decode 为相同长度或非规范重编码)
+    raw_bad = canon[:-2] + "B="
+    tm_bad = {"tlsmirror-opts": {"primary-key": raw_bad}}
+    assert verify_tlsmirror_opts(tm_bad) is False
+
+    # FREE-R3-06: MasqueVerifier.duplicate_key 忽略无效 peers 字段
     mv_obj = MasqueVerifier()
     k1 = mv_obj.duplicate_key({"private-key": "priv", "public-key": "pub"})
     k2 = mv_obj.duplicate_key({"private-key": "priv", "public-key": "pub", "peers": [{"public-key": "x"}]})
     assert k1 == k2 == ("masque", "priv", "pub")
+
+    # FREE-R3-07: mieru _to_int32 拒绝超 32 位折叠畸形值
+    assert _to_int32(5) == 5
+    assert _to_int32(0xFFFFFFFFFFFFFFFF) == -1
+    assert _to_int32((1 << 32) + 5) is None
+    assert _to_int32(0x80000000) is None
+    assert _to_int32(1 << 64) is None
+
+
+def load_tests(loader, tests, pattern):
+    suite = unittest.TestSuite()
+    for fn in TESTS:
+        suite.addTest(unittest.FunctionTestCase(fn))
+    return suite
 
 
 def main():

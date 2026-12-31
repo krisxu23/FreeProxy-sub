@@ -149,29 +149,34 @@ def verify_shadow_tls_opts(item: dict[str, object], field: str = "shadow-tls-opt
     opts = item.get(field)
     if type(opts) != dict:
         return False
-    if not opts:
+    password = opts.get("password", "")
+    if "password" in opts and not isinstance(password, str):
+        return False
+    password = password.strip() if isinstance(password, str) else ""
+    version = opts.get("version", 0)
+    if "version" in opts:
+        if isinstance(version, bool):
+            return False
+        if isinstance(version, int):
+            version_value = version
+        elif isinstance(version, str) and version.strip().isascii() and version.strip().isdigit():
+            version_value = int(version.strip())
+        else:
+            return False
+    else:
+        version_value = 0
+    if password == "" and version_value == 0:
         item.pop(field, None)
         return True
-    if not _verify_optional_str_field(opts, "password", required=True):
-        return False
-    if "host" in opts and not _verify_optional_str_field(opts, "host"):
-        return False
-    version = opts.get("version")
-    if version is None:
-        version_value = 2
-    elif isinstance(version, bool):
-        return False
-    elif isinstance(version, int):
-        version_value = version
-    elif isinstance(version, str) and version.strip().isascii() and version.strip().isdigit():
-        version_value = int(version.strip())
-    else:
-        return False
     if version_value == 0:
         version_value = 2
     if not 1 <= version_value <= 3:
         return False
     opts["version"] = version_value
+    if "password" in opts:
+        opts["password"] = password
+    if "host" in opts and not _verify_optional_str_field(opts, "host"):
+        return False
     return _verify_opt_extra_fields(opts)
 
 
@@ -181,14 +186,27 @@ def verify_restls_opts(item: dict[str, object], field: str = "restls-opts") -> b
     opts = item.get(field)
     if type(opts) != dict:
         return False
-    if not opts:
+    values = {}
+    for key in ("password", "version-hint", "restls-script"):
+        if key in opts:
+            value = opts[key]
+            if not isinstance(value, str):
+                return False
+            values[key] = value.strip()
+        else:
+            values[key] = ""
+    if values["password"] == "" and values["version-hint"] == "" and values["restls-script"] == "":
         item.pop(field, None)
         return True
-    if not _verify_optional_str_field(opts, "password", required=True):
+    if not values["password"]:
         return False
-    for key in ("host", "version-hint", "restls-script"):
-        if key in opts and not _verify_optional_str_field(opts, key):
-            return False
+    for key in ("password", "version-hint", "restls-script"):
+        if key in opts:
+            if not values[key]:
+                return False
+            opts[key] = values[key]
+    if "host" in opts and not _verify_optional_str_field(opts, "host"):
+        return False
     return _verify_opt_extra_fields(opts)
 
 
@@ -196,14 +214,122 @@ def verify_jls_opts(item: dict[str, object], field: str = "jls-opts") -> bool:
     if field not in item:
         return True
     opts = item.get(field)
-    if type(opts) != dict or not opts:
+    if type(opts) != dict:
         return False
-    for key in ("username", "password"):
-        if not _verify_optional_str_field(opts, key, required=True):
-            return False
+    if "username" not in opts or "password" not in opts:
+        return False
+    username = opts.get("username")
+    password = opts.get("password")
+    if not isinstance(username, str) or not isinstance(password, str):
+        return False
+    if username == "" and password == "":
+        item.pop(field, None)
+        return True
+    if not username.strip() or not password.strip():
+        return False
+    opts["username"] = username.strip()
+    opts["password"] = password.strip()
     if "host" in opts and not _verify_optional_str_field(opts, "host"):
         return False
     return _verify_opt_extra_fields(opts)
+
+
+def _tlsmirror_uint(value: object, max_value: int) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if 0 <= value <= max_value else None
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")) or not value.is_integer():
+            return None
+        number = int(value)
+        return number if 0 <= number <= max_value else None
+    if isinstance(value, str):
+        text = value.strip()
+        if not text or not text.isascii() or not text.isdigit():
+            return None
+        number = int(text)
+        return number if 0 <= number <= max_value else None
+    return None
+
+
+def _tlsmirror_int(value: object, min_value: int, max_value: int) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if min_value <= value <= max_value else None
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")) or not value.is_integer():
+            return None
+        number = int(value)
+        return number if min_value <= number <= max_value else None
+    if isinstance(value, str):
+        text = value.strip()
+        if not text or not text.isascii():
+            return None
+        try:
+            number = int(text)
+        except ValueError:
+            return None
+        return number if min_value <= number <= max_value else None
+    return None
+
+
+def _verify_tlsmirror_time_spec(value: object) -> bool:
+    if type(value) != dict:
+        return False
+    for key in ("base-nanoseconds", "uniform-random-multiplier-nanoseconds"):
+        if key in value:
+            number = _tlsmirror_uint(value[key], 2**64 - 1)
+            if number is None:
+                return False
+            value[key] = number
+    return True
+
+
+def _verify_tlsmirror_traffic_step(step: object) -> bool:
+    if type(step) != dict:
+        return False
+    for key in ("name", "host", "path", "method"):
+        if key in step and type(step[key]) != str:
+            return False
+    for key in ("connection-ready", "connection-recall-exit", "h2-do-not-wait-for-download-finish"):
+        if key in step and type(step[key]) != bool:
+            return False
+    if "wait-time" in step and not _verify_tlsmirror_time_spec(step["wait-time"]):
+        return False
+    if "headers" in step:
+        headers = step["headers"]
+        if not isinstance(headers, list):
+            return False
+        for header in headers:
+            if type(header) != dict:
+                return False
+            for key in ("name", "value"):
+                if key in header and type(header[key]) != str:
+                    return False
+            if "values" in header:
+                values = header["values"]
+                if not isinstance(values, list) or not all(isinstance(part, str) for part in values):
+                    return False
+    if "next-step" in step:
+        candidates = step["next-step"]
+        if not isinstance(candidates, list):
+            return False
+        for candidate in candidates:
+            if type(candidate) != dict:
+                return False
+            if "weight" in candidate:
+                weight = _tlsmirror_int(candidate["weight"], -(2**31), 2**31 - 1)
+                if weight is None:
+                    return False
+                candidate["weight"] = weight
+            if "goto-location" in candidate:
+                location = _tlsmirror_int(candidate["goto-location"], -(2**63), 2**63 - 1)
+                if location is None:
+                    return False
+                candidate["goto-location"] = location
+    return True
 
 
 def verify_tlsmirror_opts(item: dict[str, object], field: str = "tlsmirror-opts") -> bool:
@@ -215,9 +341,59 @@ def verify_tlsmirror_opts(item: dict[str, object], field: str = "tlsmirror-opts"
     if not opts:
         item.pop(field, None)
         return True
-    for key in ("primary-key", "primary-key-id"):
-        if key in opts and type(opts[key]) != str:
+    primary_key = opts.get("primary-key")
+    if primary_key is None or (isinstance(primary_key, str) and not primary_key.strip()):
+        item.pop(field, None)
+        return True
+    if not isinstance(primary_key, str):
+        return False
+    primary_key = primary_key.strip()
+    try:
+        raw_key = base64.b64decode(primary_key, validate=True)
+    except Exception:
+        return False
+    if len(raw_key) != 32:
+        return False
+    if base64.b64encode(raw_key).decode("utf-8") != primary_key:
+        return False
+    opts["primary-key"] = primary_key
+    if "explicit-nonce-ciphersuites" in opts:
+        suites = opts["explicit-nonce-ciphersuites"]
+        if not isinstance(suites, list):
             return False
+        normalized = []
+        for suite in suites:
+            number = _tlsmirror_uint(suite, 65535)
+            if number is None:
+                return False
+            normalized.append(number)
+        opts["explicit-nonce-ciphersuites"] = normalized
+    if "defer-instance-derived-write-time" in opts:
+        if not _verify_tlsmirror_time_spec(opts["defer-instance-derived-write-time"]):
+            return False
+    if "transport-layer-padding" in opts:
+        padding = opts["transport-layer-padding"]
+        if type(padding) != dict:
+            return False
+        if "enabled" in padding and type(padding["enabled"]) != bool:
+            return False
+    if "connection-enrolment" in opts:
+        enrolment = opts["connection-enrolment"]
+        if type(enrolment) != dict:
+            return False
+        for key in ("primary-ingress-outbound", "primary-egress-outbound"):
+            if key in enrolment and type(enrolment[key]) != str:
+                return False
+    if "embedded-traffic-generator" in opts:
+        generator = opts["embedded-traffic-generator"]
+        if type(generator) != dict:
+            return False
+        if "steps" in generator:
+            steps = generator["steps"]
+            if not isinstance(steps, list) or not all(_verify_tlsmirror_traffic_step(step) for step in steps):
+                return False
+    if "sequence-watermarking-enabled" in opts and type(opts["sequence-watermarking-enabled"]) != bool:
+        return False
     return True
 
 

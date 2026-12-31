@@ -34,6 +34,9 @@ class TuicVerifier(OutboundVerifier):
     mihomo_only = True
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
+        for field in ("token", "uuid", "password"):
+            if field in item and isinstance(item[field], bool):
+                return False
         token = wrap(item.get("token", ""))
         uuid = wrap(item.get("uuid", ""))
         password = wrap(item.get("password", ""))
