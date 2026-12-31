@@ -72,14 +72,90 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 ⚡240.6M
+- name: 🇩🇪 德国 (Germany) 01 ⚡202.2M
+  server: 45.13.226.225
+  port: 443
+  udp: true
+  type: vless
+  uuid: b28b961d-a230-4259-918d-57230f1a74eb
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 0Ja5mPh9DFuigzQVeCBS-IXirEU4SrK6Q5IL0zhkJTE
+    short-id: ddb51529ec3fe73a
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 02 ⚡182.6M R40
+  server: 45.132.245.195
+  port: 31012
+  udp: true
+  type: vless
+  uuid: f50c6965-df53-46fb-8015-bb7633af6835
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 0gn5xUYhgS8PJZGSuJDhT3jNchLO4d0HN0a3r3mXEXw
+    short-id: 73c3c657
+  servername: apple.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 03 ⚡171.6M
+  server: frankfurt.ai133.dpdns.org
+  port: 443
+  udp: true
+  type: hysteria2
+  password: frankfurt01.f00524d3
+  sni: frankfurt.ai133.dpdns.org
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: c47b9b15b0055cc6135c72eafd059f7f
+- name: 🇩🇪 德国 (Germany) 04 ⚡155.4M
+  server: 158.173.140.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇩🇪 德国 (Germany) 05 ⚡150.1M
+  server: star0.kharabetam.de
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 3afeca27-8f56-4573-aa5d-1b6739586e54
+  tls: true
+  servername: cld.kharabetam.de
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /NoBodyKnowS
+    headers:
+      Host: cld.kharabetam.de
+- name: 🇩🇪 德国 (Germany) 06 ⚡143.1M R67
+  server: 152.233.20.230
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇩🇪 德国 (Germany) 07 ⚡128.6M
   server: 158.173.140.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇩🇪 德国 (Germany) 02 ⚡238.8M
+- name: 🇩🇪 德国 (Germany) 08 ⚡80.6M
+  server: 2.31.83.122
+  port: 4680
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: 1JvlmtT4v8y1yGczDtT6Ww==:OIelAFKgOqz9XDeigEIFGA==
+- name: 🇩🇪 德国 (Germany) 09 ⚡66.3M
   server: 212.60.154.16
   port: 52014
   udp: true
@@ -92,24 +168,6 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: chrome
-- name: 🇩🇪 德国 (Germany) 03 ⚡236.5M
-  server: frankfurt.ai133.dpdns.org
-  port: 443
-  udp: true
-  type: hysteria2
-  password: frankfurt01.f00524d3
-  sni: frankfurt.ai133.dpdns.org
-  skip-cert-verify: false
-  obfs: salamander
-  obfs-password: c47b9b15b0055cc6135c72eafd059f7f
-- name: 🇩🇪 德国 (Germany) 04 ⚡181.7M
-  server: vip.zetro.ir
-  port: 443
-  udp: true
-  type: vmess
-  uuid: 13aef15c-173b-41c2-9faa-f55034125182
-  alterId: 0
-  cipher: auto
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -164,10 +222,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 ⚡240.6M
-  - 🇩🇪 德国 (Germany) 02 ⚡238.8M
-  - 🇩🇪 德国 (Germany) 03 ⚡236.5M
-  - 🇩🇪 德国 (Germany) 04 ⚡181.7M
+  - 🇩🇪 德国 (Germany) 01 ⚡202.2M
+  - 🇩🇪 德国 (Germany) 02 ⚡182.6M R40
+  - 🇩🇪 德国 (Germany) 03 ⚡171.6M
+  - 🇩🇪 德国 (Germany) 04 ⚡155.4M
+  - 🇩🇪 德国 (Germany) 05 ⚡150.1M
+  - 🇩🇪 德国 (Germany) 06 ⚡143.1M R67
+  - 🇩🇪 德国 (Germany) 07 ⚡128.6M
+  - 🇩🇪 德国 (Germany) 08 ⚡80.6M
+  - 🇩🇪 德国 (Germany) 09 ⚡66.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,10 +330,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 ⚡240.6M
-  - 🇩🇪 德国 (Germany) 02 ⚡238.8M
-  - 🇩🇪 德国 (Germany) 03 ⚡236.5M
-  - 🇩🇪 德国 (Germany) 04 ⚡181.7M
+  - 🇩🇪 德国 (Germany) 01 ⚡202.2M
+  - 🇩🇪 德国 (Germany) 02 ⚡182.6M R40
+  - 🇩🇪 德国 (Germany) 03 ⚡171.6M
+  - 🇩🇪 德国 (Germany) 04 ⚡155.4M
+  - 🇩🇪 德国 (Germany) 05 ⚡150.1M
+  - 🇩🇪 德国 (Germany) 06 ⚡143.1M R67
+  - 🇩🇪 德国 (Germany) 07 ⚡128.6M
+  - 🇩🇪 德国 (Germany) 08 ⚡80.6M
+  - 🇩🇪 德国 (Germany) 09 ⚡66.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,10 +352,15 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 ⚡240.6M
-  - 🇩🇪 德国 (Germany) 02 ⚡238.8M
-  - 🇩🇪 德国 (Germany) 03 ⚡236.5M
-  - 🇩🇪 德国 (Germany) 04 ⚡181.7M
+  - 🇩🇪 德国 (Germany) 01 ⚡202.2M
+  - 🇩🇪 德国 (Germany) 02 ⚡182.6M R40
+  - 🇩🇪 德国 (Germany) 03 ⚡171.6M
+  - 🇩🇪 德国 (Germany) 04 ⚡155.4M
+  - 🇩🇪 德国 (Germany) 05 ⚡150.1M
+  - 🇩🇪 德国 (Germany) 06 ⚡143.1M R67
+  - 🇩🇪 德国 (Germany) 07 ⚡128.6M
+  - 🇩🇪 德国 (Germany) 08 ⚡80.6M
+  - 🇩🇪 德国 (Germany) 09 ⚡66.3M
 rule-providers:
   private:
     type: http

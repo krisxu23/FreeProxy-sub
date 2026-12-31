@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇱 荷兰 (Netherlands) 01 ⚡102.0M R62
+- name: 🇳🇱 荷兰 (Netherlands) 01 ⚡245.8M R62
   server: 185.181.165.172
   port: 443
   udp: true
@@ -85,7 +85,35 @@ proxies:
     short-id: 69b3801f8bc7f02b
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇳🇱 荷兰 (Netherlands) 02 ⚡78.5M R48
+- name: 🇳🇱 荷兰 (Netherlands) 02 ⚡190.4M R57
+  server: 185.181.165.241
+  port: 443
+  udp: true
+  type: vless
+  uuid: c25d0d61-e7e1-4ff5-a93e-ec4096bb190a
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 8MdrTKtthdvEjsSBAQ1HdLvGbDk6UMEQGHUx-cU6GW4
+    short-id: ba641dc5b89780c3
+  servername: www.ubuntu.com
+  client-fingerprint: random
+- name: 🇳🇱 荷兰 (Netherlands) 03 ⚡132.5M
+  server: xinnusvpn.duckdns.org
+  port: 8443
+  udp: true
+  type: vless
+  uuid: c90395e6-2140-47ad-a54d-9b166729d3ef
+  tls: true
+  servername: xinnusvpn.duckdns.org
+  skip-cert-verify: false
+  client-fingerprint: ios
+  network: ws
+  ws-opts:
+    path: /wsnl
+    headers:
+      Host: xinnusvpn.duckdns.org
+- name: 🇳🇱 荷兰 (Netherlands) 04 ⚡81.9M R48
   server: bd5ba9t.nl7.fenwould.pics
   port: 443
   udp: true
@@ -97,20 +125,7 @@ proxies:
     public-key: 1MaVTrmBYQN8aejEdIL-bbvzId9MVtk6elBuC0pU7Cc
     short-id: 8ba45f443b3b7fb9
   servername: bd5ba9t.nl7.fenwould.pics
-  client-fingerprint: firefox
-- name: 🇳🇱 荷兰 (Netherlands) 03 ⚡72.1M R48
-  server: 82.41.188.73
-  port: 443
-  udp: true
-  type: vless
-  uuid: 9b3c2648-fc92-4f29-bfbd-c1e34bbfb744
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 1MaVTrmBYQN8aejEdIL-bbvzId9MVtk6elBuC0pU7Cc
-    short-id: 8ba45f443b3b7fb9
-  servername: bd5ba9t.nl7.fenwould.pics
-  client-fingerprint: firefox
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -165,9 +180,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇱 荷兰 (Netherlands) 01 ⚡102.0M R62
-  - 🇳🇱 荷兰 (Netherlands) 02 ⚡78.5M R48
-  - 🇳🇱 荷兰 (Netherlands) 03 ⚡72.1M R48
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡245.8M R62
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡190.4M R57
+  - 🇳🇱 荷兰 (Netherlands) 03 ⚡132.5M
+  - 🇳🇱 荷兰 (Netherlands) 04 ⚡81.9M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,9 +283,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇱 荷兰 (Netherlands) 01 ⚡102.0M R62
-  - 🇳🇱 荷兰 (Netherlands) 02 ⚡78.5M R48
-  - 🇳🇱 荷兰 (Netherlands) 03 ⚡72.1M R48
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡245.8M R62
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡190.4M R57
+  - 🇳🇱 荷兰 (Netherlands) 03 ⚡132.5M
+  - 🇳🇱 荷兰 (Netherlands) 04 ⚡81.9M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,9 +300,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇱 荷兰 (Netherlands) 01 ⚡102.0M R62
-  - 🇳🇱 荷兰 (Netherlands) 02 ⚡78.5M R48
-  - 🇳🇱 荷兰 (Netherlands) 03 ⚡72.1M R48
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡245.8M R62
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡190.4M R57
+  - 🇳🇱 荷兰 (Netherlands) 03 ⚡132.5M
+  - 🇳🇱 荷兰 (Netherlands) 04 ⚡81.9M R48
 rule-providers:
   private:
     type: http
