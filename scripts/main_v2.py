@@ -90,6 +90,12 @@ SOURCE_URLS = [
     "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity",
     "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_BASE64.txt",
 ]
+# ===== 经真实 TLS 握手实测的 HTTPS 代理专项列表 (仅解析 IP:PORT 或 https://IP:PORT; 不放开自由文本正则) =====
+HTTPS_PROXY_LIST_URLS = [
+    "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/protocols/https/data.txt",
+    "https://raw.githubusercontent.com/databay-labs/free-proxy-list/master/https.txt",
+    "https://raw.githubusercontent.com/Vann-Dev/proxy-list/main/proxies/https.txt",
+]
 SOURCE_DIRECTORY_URLS = [
     # 动态公开源目录 (启动时提取 status=="ok" 的 GitHub Raw / jsDelivr 源并去重并入)
     "https://proxynodehub.go.altare.global/api/status",
@@ -455,7 +461,7 @@ PROTOCOL_LABELS = {
     "anytls": "AnyTLS", "http": "HTTPS", "socks5": "SOCKS5",
 }
 # 方案 A 预算保护: HTTPS 与 SOCKS5 独立配额 (防止海量开放 SOCKS5 稀释稀缺 HTTPS / 认证 SOCKS5; 0=不限)
-MAX_HTTPS_CANDIDATES = int(os.environ.get("FREESUB_MAX_HTTPS_CANDIDATES", "5000"))
+MAX_HTTPS_CANDIDATES = int(os.environ.get("FREESUB_MAX_HTTPS_CANDIDATES", "8000"))
 MAX_SOCKS5_CANDIDATES = int(os.environ.get("FREESUB_MAX_SOCKS5_CANDIDATES", "150000"))
 # 独立 HTTPS/SOCKS5 专区策略 (不放宽全量主池标准; 仅对已过双 HTTPS 防 MITM 校验的自签代理标 ⚠TLS 后排)
 SOCKS_HTTPS_ALLOW_INSECURE_TLS = os.environ.get("FREESUB_SOCKS_HTTPS_ALLOW_INSECURE_TLS", "1") != "0"
@@ -2507,6 +2513,50 @@ def _extract_collector_nodes(text: str) -> set:
     return results
 
 
+_HTTPS_LIST_LINE_RE = re.compile(
+    r"^(?:https://)?(\[[^\]]+\]|[^:/?#\s]+):(\d{1,5})(?:/)?(?:\?([^#\s]*))?(?:#\S*)?$",
+    re.I,
+)
+
+
+def _extract_https_proxy_list_nodes(text: str) -> set:
+    """严格解析专项 HTTPS 代理列表 (仅接受公网 IP 字面量 + 合法端口, 拒绝域名/路径/私网/多播/假凭据)。"""
+    results = set()
+    if not text:
+        return results
+    for ln in text.lstrip("\ufeff").splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#") or "<" in s or " " in s or "\t" in s:
+            continue
+        m = _HTTPS_LIST_LINE_RE.match(s)
+        if not m:
+            continue
+        raw_host, port_s, query = m.groups()
+        host = _norm_host(raw_host)
+        if not host or not is_ip_literal(host):
+            continue
+        try:
+            ip_obj = ipaddress.ip_address(host)
+        except ValueError:
+            continue
+        if not _is_public_ip(ip_obj):
+            continue
+        port = int(port_s)
+        if not (1 <= port <= 65535):
+            continue
+        hp = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+        if query:
+            if re.search(r"(?:^|&)(?:insecure|allowInsecure)=", query, re.I):
+                uri = f"https://{hp}?{query}"
+            else:
+                uri = f"https://{hp}?{query}&insecure=1"
+        else:
+            uri = f"https://{hp}?insecure=1"
+        if parse_https(uri) is not None:
+            results.add(uri)
+    return results
+
+
 def resolve_date_url(url: str, ref_date: datetime = None) -> list[str]:
     """支持日期模板占位符 ({YYYY}/{MM}/{DD}/{YYYYMMDD}/{YYYY-MM-DD})，并生成昨日回退候选"""
     if not any(tok in url for tok in ("{YYYY}", "{YY}", "{MM}", "{DD}", "{YYYYMMDD}", "{YYYY-MM-DD}")):
@@ -2929,6 +2979,49 @@ def fetch_raw_nodes() -> list:
                     "elapsed_ms": round((time.time() - t_vg) * 1000),
                 })
                 print(f"[!] VPN Gate 拉取失败: {e}")
+
+    # 专项 HTTPS 代理列表 (仅拉取 HTTPS_PROXY_LIST_URLS 白名单, 严格逐行 IP:PORT 校验)
+    for h_url in HTTPS_PROXY_LIST_URLS:
+        if fetch_deadline and time.time() >= fetch_deadline:
+            break
+        t0 = time.time()
+        last_err, last_status, got = None, None, set()
+        for attempt in range(2):
+            if fetch_deadline and time.time() >= fetch_deadline:
+                last_err = last_err or "prepare fetch budget exceeded"
+                break
+            try:
+                hr = http_get(h_url, timeout=20, deadline=fetch_deadline, max_bytes=MAX_FETCH_RESPONSE_BYTES)
+                last_status = hr.status_code
+                if hr.status_code == 200:
+                    got = _extract_https_proxy_list_nodes(_response_body_text(hr, h_url))
+                    last_err = None
+                    break
+                last_err = f"HTTP {hr.status_code}"
+                if hr.status_code in (404, 410):
+                    break
+            except Exception as e:
+                last_err = _sanitize_error_msg(e, is_airport=False)
+            if attempt < 1:
+                time.sleep(2)
+        elapsed_ms = round((time.time() - t0) * 1000)
+        if got:
+            for u in got:
+                RAW_SOURCE_MAP.setdefault(u, h_url)
+            nodes.update(got)
+            print(f"[+] HTTPS专项 {h_url} → {len(got)} 节点")
+        elif last_err:
+            print(f"[!] HTTPS专项 {h_url} 失败: {last_err}")
+        health_records.append({
+            "url": h_url,
+            "resolved_url": h_url,
+            "source_type": "https_list",
+            "ok": bool(got and not last_err),
+            "status_code": last_status,
+            "raw_count": len(got),
+            "error": last_err,
+            "elapsed_ms": elapsed_ms,
+        })
 
     try:
         ensure_directories()

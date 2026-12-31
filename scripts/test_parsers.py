@@ -2678,6 +2678,33 @@ def _phase23():
                 assert mv.verify_output_artifacts(_out23e) == []
                 mv.SOCKS_HTTPS_EXTRA_NODES = []
 
+        # 8) _extract_https_proxy_list_nodes: 仅接受公网 IP 字面量 + 合法端口, 拒绝域名/路径/私网/多播
+        _hl23 = "\n".join([
+            "# comment line",
+            "https://84.17.47.150:9002",
+            "1.1.1.1:443",
+            "[2606:4700:4700::1111]:8443",
+            "https://8.8.8.8:443?sni=dns.google",
+            "https://8.8.4.4:443?insecure=0",
+            "0.0.0.0:80",
+            "127.0.0.1:443",
+            "198.18.0.1:443",
+            "224.0.0.1:443",
+            "https://example.com:443/sub.yaml",
+            "example.com:443",
+            "<html>bad</html>",
+            "1.1.1.1:99999",
+        ])
+        _hl_got23 = mv._extract_https_proxy_list_nodes(_hl23)
+        assert _hl_got23 == {
+            "https://84.17.47.150:9002?insecure=1",
+            "https://1.1.1.1:443?insecure=1",
+            "https://[2606:4700:4700::1111]:8443?insecure=1",
+            "https://8.8.8.8:443?sni=dns.google&insecure=1",
+            "https://8.8.4.4:443?insecure=0",
+        }, _hl_got23
+        assert len(mv.HTTPS_PROXY_LIST_URLS) == 3 and mv.MAX_HTTPS_CANDIDATES >= 8000
+
         print("  ✅ 阶段23 全部断言通过 (HTTPS/SOCKS5 解析/导出/专栏顺序/预算保护)")
     except Exception as e:
         FAIL.append(f"[PHASE23] {type(e).__name__}: {e}")
@@ -3112,6 +3139,7 @@ def run_test():
                  _patch.object(mv, "OUTPUT_DIR", td_col), \
                  _patch.object(mv, "SOURCE_URLS", ["https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz"]), \
                  _patch.object(mv, "SOURCE_DIRECTORY_URLS", []), \
+                 _patch.object(mv, "HTTPS_PROXY_LIST_URLS", []), \
                  _patch.object(mv, "_get_airport_source_urls", return_value=[]), \
                  _patch.object(mv, "FREESUB_ENABLE_VPNGATE", False), \
                  _patch.object(mv, "http_get", side_effect=AssertionError("must not fetch local collector file over HTTP")):
@@ -3403,6 +3431,7 @@ def run_test():
                      "https://github.com/krisxu23/FreeProxy-sub/releases/download/collector-state/clean-high-signal.txt.gz",
                  ]), \
                  _patch.object(mv, "SOURCE_DIRECTORY_URLS", []), \
+                 _patch.object(mv, "HTTPS_PROXY_LIST_URLS", []), \
                  _patch.object(mv, "_get_airport_source_urls", return_value=[]), \
                  _patch.object(mv, "FREESUB_ENABLE_VPNGATE", False), \
                  _patch.object(mv, "http_get", side_effect=AssertionError("must read local tg-fresh")):
@@ -4243,6 +4272,7 @@ def run_test():
                  _patch15.object(mv, "BASEDIR", _td15), \
                  _patch15.object(mv, "SOURCE_URLS", []), \
                  _patch15.object(mv, "SOURCE_DIRECTORY_URLS", []), \
+                 _patch15.object(mv, "HTTPS_PROXY_LIST_URLS", []), \
                  _patch15.object(mv, "_get_airport_source_urls", return_value=[]), \
                  _patch15.object(mv, "FREESUB_ENABLE_VPNGATE", False), \
                  _patch15.object(mv, "OUTPUT_DIR", _td15), \
