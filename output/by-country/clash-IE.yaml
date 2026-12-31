@@ -72,20 +72,60 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡202.1M R55
-  server: 149.33.28.231
+- name: 🇮🇪 爱尔兰 (Ireland) 01 ⚡254.6M
+  server: 149.34.243.244
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇮🇪 爱尔兰 (Ireland) 02 ⚡224.2M
+  server: 34.255.236.200
   port: 443
   udp: true
   type: vless
-  uuid: c2b8afb8-4421-4dd6-acc4-4000d6a9378d
-  flow: xtls-rprx-vision
+  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
   tls: true
-  reality-opts:
-    public-key: eySQ9gQm-PivYVMlgvYkU46HSN4wBIGlbaEjh9RI9TU
-    short-id: 6a6680c01e3f601a
-  servername: www.ubuntu.com
+  servername: aws23-5f99.ir-learn.com
+  skip-cert-verify: false
   client-fingerprint: chrome
-- name: 🇮🇪 爱尔兰 (Ireland) 02 ⚡199.0M
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu?ed#Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET
+    headers:
+      Host: aws23-5f99.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 03 ⚡219.3M
+  server: aws23-5f99.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
+  tls: true
+  servername: aws23-5f99.ir-learn.com
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key%3Dzeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
+    headers:
+      Host: aws23-5f99.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 04 ⚡216.3M
+  server: aws22-55f9.ir-learn.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: dc928b4f-eb57-4323-922f-431402cfb5b6
+  tls: true
+  servername: aws22-55f9.ir-learn.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /Cpanel/Api/Logs/key=kpstb9kellqitkw6ozatix4tljfm503fbha83r6ei3jcc7me00zz1p285s2kphdj
+- name: 🇮🇪 爱尔兰 (Ireland) 05 ⚡196.5M
   server: 51.24.252.205
   port: 443
   udp: true
@@ -98,47 +138,19 @@ proxies:
   network: ws
   ws-opts:
     path: /Cpanel/Api/Logs/key=sizj2d94osy1kus5vapiph9bfy63clwxsri3zj23dsowmruep9scpmv2qeuofikw
-    headers:
-      Host: 51.24.252.205
-- name: 🇮🇪 爱尔兰 (Ireland) 03 ⚡180.0M
-  server: 149.34.243.244
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇮🇪 爱尔兰 (Ireland) 04 ⚡134.5M
-  server: aws23-5f99.ir-learn.com
+- name: 🇮🇪 爱尔兰 (Ireland) 06 ⚡68.1M R55
+  server: 149.33.28.231
   port: 443
   udp: true
   type: vless
-  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
+  uuid: c2b8afb8-4421-4dd6-acc4-4000d6a9378d
+  flow: xtls-rprx-vision
   tls: true
-  servername: aws23-5f99.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
-    headers:
-      Host: aws23-5f99.ir-learn.com
-- name: 🇮🇪 爱尔兰 (Ireland) 05 ⚡112.2M
-  server: 34.255.236.200
-  port: 443
-  udp: true
-  type: vless
-  uuid: 8ebb90ec-bc3e-4a67-b230-040cb9fd2229
-  tls: true
-  servername: aws23-5f99.ir-learn.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=zeycbuposcufu3uki6vctw6uicg7idwpngkik274sbbbs2jbrfsxp5mg3kp4txzu
+  reality-opts:
+    public-key: eySQ9gQm-PivYVMlgvYkU46HSN4wBIGlbaEjh9RI9TU
+    short-id: 6a6680c01e3f601a
+  servername: www.ubuntu.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -193,11 +205,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡202.1M R55
-  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡199.0M
-  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡180.0M
-  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡134.5M
-  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡112.2M
+  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡254.6M
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡224.2M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡219.3M
+  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡216.3M
+  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡196.5M
+  - 🇮🇪 爱尔兰 (Ireland) 06 ⚡68.1M R55
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -297,11 +310,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡202.1M R55
-  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡199.0M
-  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡180.0M
-  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡134.5M
-  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡112.2M
+  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡254.6M
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡224.2M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡219.3M
+  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡216.3M
+  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡196.5M
+  - 🇮🇪 爱尔兰 (Ireland) 06 ⚡68.1M R55
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -315,11 +329,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇪 爱尔兰 (Ireland) 01 (机场) ⚡202.1M R55
-  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡199.0M
-  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡180.0M
-  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡134.5M
-  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡112.2M
+  - 🇮🇪 爱尔兰 (Ireland) 01 ⚡254.6M
+  - 🇮🇪 爱尔兰 (Ireland) 02 ⚡224.2M
+  - 🇮🇪 爱尔兰 (Ireland) 03 ⚡219.3M
+  - 🇮🇪 爱尔兰 (Ireland) 04 ⚡216.3M
+  - 🇮🇪 爱尔兰 (Ireland) 05 ⚡196.5M
+  - 🇮🇪 爱尔兰 (Ireland) 06 ⚡68.1M R55
 rule-providers:
   private:
     type: http

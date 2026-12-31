@@ -72,13 +72,32 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 (家宽·Claude)
-  server: i.6.n.c.r.t.6.9.6.ru01-ae5.entry.v51124-3a.qpon
-  port: 20031
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡50.7M R53
+  server: 96.62.214.20
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: 85eb68cb-a974-32c3-bf3d-14e43b45f41c
+  type: vless
+  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
+    short-id: 4c9c63a5f4c30175
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡31.3M
+  server: node2.565651.xyz
+  port: 443
+  udp: true
+  type: vless
+  uuid: bf6f8771-654f-4072-a1c9-dadb3b36da56
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: FE18081Cm-WUzpu6JyGpmlJqHEZpDmeWCAcisuRKtX4
+    short-id: e295fe30ac8e9c41
+  servername: www.cloudflare.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -112,10 +131,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
-  - 其他节点
-  - 其他节点-自动选择
+  - 日本
+  - 日本-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -125,8 +142,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
-  - 其他节点
+  - 日本
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -136,7 +152,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 (家宽·Claude)
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡50.7M R53
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡31.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -161,8 +178,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
-  - 其他节点
+  - 日本
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -191,8 +207,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
-  - 其他节点
+  - 日本
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -215,8 +230,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
-  - 其他节点
+  - 日本
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -235,11 +249,12 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  name: 日本
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
-  - 家宽节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 (家宽·Claude)
+  - 日本-自动选择
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡50.7M R53
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡31.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,33 +266,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 家宽节点-自动选择
+  name: 日本-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 (家宽·Claude)
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
-  proxies:
-  - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 (家宽·Claude)
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 其他节点-自动选择
-  proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 (家宽·Claude)
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡50.7M R53
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡31.3M
 rule-providers:
   private:
     type: http

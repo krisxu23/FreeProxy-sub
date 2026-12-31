@@ -72,23 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 ⚡177.0M
-  server: 188.114.98.0
-  port: 443
+- name: 🇸🇬 新加坡 (Singapore) 01 ⚡149.1M
+  server: 217.119.143.8
+  port: 11371
   udp: true
-  type: vless
-  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: web-flow-263808-gw.poryya22o.workers.dev
+  servername: xmfhlpy.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /1e0b190b5bbf9d36
-    headers:
-      Host: web-flow-263808-gw.poryya22o.workers.dev
-- name: 🇸🇬 新加坡 (Singapore) 02 ⚡146.7M
-  server: 95.134.118.8
+- name: 🇸🇬 新加坡 (Singapore) 02 ⚡147.2M
+  server: 217.119.143.10
   port: 1270
   udp: true
   type: vmess
@@ -98,7 +94,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇬 新加坡 (Singapore) 03 ⚡145.1M
+- name: 🇸🇬 新加坡 (Singapore) 03 ⚡145.2M
   server: 95.134.118.7
   port: 52014
   udp: true
@@ -110,9 +106,33 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇸🇬 新加坡 (Singapore) 04 ⚡142.5M
-  server: 15.235.212.184
+  client-fingerprint: chrome
+- name: 🇸🇬 新加坡 (Singapore) 04 ⚡144.1M
+  server: 155.117.215.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇸🇬 新加坡 (Singapore) 05 ⚡141.7M
+  server: 95.134.118.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇬 新加坡 (Singapore) 06 ⚡141.3M R53
+  server: 82.110.49.17
   port: 1270
   udp: true
   type: vmess
@@ -122,14 +142,43 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇬 新加坡 (Singapore) 05 ⚡140.7M
-  server: 155.117.215.9
+- name: 🇸🇬 新加坡 (Singapore) 07 ⚡140.6M
+  server: 164.37.216.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇬 新加坡 (Singapore) 08 ⚡140.5M
+  server: 155.117.215.18
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 06 ⚡137.3M
+- name: 🇸🇬 新加坡 (Singapore) 09 ⚡139.6M
+  server: 164.37.216.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 10 ⚡137.8M
+  server: 155.117.215.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇬 新加坡 (Singapore) 11 ⚡137.6M
   server: 147.136.86.16
   port: 52014
   udp: true
@@ -141,9 +190,74 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇸🇬 新加坡 (Singapore) 12 ⚡136.0M
+  server: 15.235.212.184
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 13 ⚡135.9M
+  server: 87.229.48.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
   client-fingerprint: random
-- name: 🇸🇬 新加坡 (Singapore) 07 ⚡131.3M R50
-  server: 158.173.142.8
+- name: 🇸🇬 新加坡 (Singapore) 14 ⚡135.7M R51
+  server: 149.88.107.37
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 15 ⚡134.3M
+  server: 155.117.215.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 16 ⚡133.6M R53
+  server: 82.110.49.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 17 ⚡132.4M
+  server: 87.229.48.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇸🇬 新加坡 (Singapore) 18 ⚡129.6M R53
+  server: 82.110.49.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇸🇬 新加坡 (Singapore) 19 ⚡129.1M
+  server: 15.235.212.184
   port: 1270
   udp: true
   type: vmess
@@ -153,76 +267,54 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇸🇬 新加坡 (Singapore) 08 ⚡107.6M R51
-  server: 149.88.107.37
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 09 ⚡104.3M
-  server: 15.235.212.184
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 10 ⚡97.2M
-  server: 147.136.86.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 11 ⚡93.7M R50
+- name: 🇸🇬 新加坡 (Singapore) 20 ⚡110.2M R50
   server: 158.173.142.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇸🇬 新加坡 (Singapore) 12 ⚡77.3M R60
-  server: 163.128.99.186
+- name: 🇸🇬 新加坡 (Singapore) 21 ⚡100.6M
+  server: 217.119.143.11
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 22 ⚡97.4M
+  server: 147.136.86.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇸🇬 新加坡 (Singapore) 23 ⚡83.5M R52
+  server: 66.90.116.135
   port: 443
   udp: true
   type: vless
-  uuid: 08e8f802-15b1-4874-8ed5-724a869a359e
+  uuid: 6b9aec02-7ea9-4760-bbfa-738341571e01
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: PoU5h5MDdFiwPAjLSl0CkT4IKS_-UzfiAajXTerGv00
-    short-id: 52cec7b7cc6880ad
+    public-key: lRT7oW-CFYOSZ6xr-e3vF4eMb1ieDO05vTpO0CA18wI
+    short-id: 3694f3a8e358a29d
   servername: www.apple.com
   client-fingerprint: chrome
-- name: 🇸🇬 新加坡 (Singapore) 13 ⚡76.8M
-  server: 104.17.3.81
+- name: 🇸🇬 新加坡 (Singapore) 24 ⚡83.1M
+  server: 172.67.247.113
   port: 443
   udp: true
   type: vless
-  uuid: fc60147e-76b8-4bc5-b691-90b2da79e3d2
+  uuid: 9921b176-e013-4b66-adc3-a6bc33c3ab7d
   tls: true
-  servername: nautica-cff.kloningstrife002.workers.dev
+  servername: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /129.150.36.188-53435
+    path: /8a3c663fe6311479
     headers:
-      Host: nautica-cff.kloningstrife002.workers.dev
-- name: 🇸🇬 新加坡 (Singapore) 14 ⚡48.5M R51
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 20e565e1-3858-40bf-94e8-4ec9624fc985
-  tls: true
-  servername: wallweb8.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: wallweb8.pages.dev
+      Host: cdn-edge-334a28-gw.build-svc-987d46.workers.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -277,20 +369,30 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 ⚡177.0M
-  - 🇸🇬 新加坡 (Singapore) 02 ⚡146.7M
-  - 🇸🇬 新加坡 (Singapore) 03 ⚡145.1M
-  - 🇸🇬 新加坡 (Singapore) 04 ⚡142.5M
-  - 🇸🇬 新加坡 (Singapore) 05 ⚡140.7M
-  - 🇸🇬 新加坡 (Singapore) 06 ⚡137.3M
-  - 🇸🇬 新加坡 (Singapore) 07 ⚡131.3M R50
-  - 🇸🇬 新加坡 (Singapore) 08 ⚡107.6M R51
-  - 🇸🇬 新加坡 (Singapore) 09 ⚡104.3M
-  - 🇸🇬 新加坡 (Singapore) 10 ⚡97.2M
-  - 🇸🇬 新加坡 (Singapore) 11 ⚡93.7M R50
-  - 🇸🇬 新加坡 (Singapore) 12 ⚡77.3M R60
-  - 🇸🇬 新加坡 (Singapore) 13 ⚡76.8M
-  - 🇸🇬 新加坡 (Singapore) 14 ⚡48.5M R51
+  - 🇸🇬 新加坡 (Singapore) 01 ⚡149.1M
+  - 🇸🇬 新加坡 (Singapore) 02 ⚡147.2M
+  - 🇸🇬 新加坡 (Singapore) 03 ⚡145.2M
+  - 🇸🇬 新加坡 (Singapore) 04 ⚡144.1M
+  - 🇸🇬 新加坡 (Singapore) 05 ⚡141.7M
+  - 🇸🇬 新加坡 (Singapore) 06 ⚡141.3M R53
+  - 🇸🇬 新加坡 (Singapore) 07 ⚡140.6M
+  - 🇸🇬 新加坡 (Singapore) 08 ⚡140.5M
+  - 🇸🇬 新加坡 (Singapore) 09 ⚡139.6M
+  - 🇸🇬 新加坡 (Singapore) 10 ⚡137.8M
+  - 🇸🇬 新加坡 (Singapore) 11 ⚡137.6M
+  - 🇸🇬 新加坡 (Singapore) 12 ⚡136.0M
+  - 🇸🇬 新加坡 (Singapore) 13 ⚡135.9M
+  - 🇸🇬 新加坡 (Singapore) 14 ⚡135.7M R51
+  - 🇸🇬 新加坡 (Singapore) 15 ⚡134.3M
+  - 🇸🇬 新加坡 (Singapore) 16 ⚡133.6M R53
+  - 🇸🇬 新加坡 (Singapore) 17 ⚡132.4M
+  - 🇸🇬 新加坡 (Singapore) 18 ⚡129.6M R53
+  - 🇸🇬 新加坡 (Singapore) 19 ⚡129.1M
+  - 🇸🇬 新加坡 (Singapore) 20 ⚡110.2M R50
+  - 🇸🇬 新加坡 (Singapore) 21 ⚡100.6M
+  - 🇸🇬 新加坡 (Singapore) 22 ⚡97.4M
+  - 🇸🇬 新加坡 (Singapore) 23 ⚡83.5M R52
+  - 🇸🇬 新加坡 (Singapore) 24 ⚡83.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -390,20 +492,30 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
   - 新加坡-自动选择
-  - 🇸🇬 新加坡 (Singapore) 01 ⚡177.0M
-  - 🇸🇬 新加坡 (Singapore) 02 ⚡146.7M
-  - 🇸🇬 新加坡 (Singapore) 03 ⚡145.1M
-  - 🇸🇬 新加坡 (Singapore) 04 ⚡142.5M
-  - 🇸🇬 新加坡 (Singapore) 05 ⚡140.7M
-  - 🇸🇬 新加坡 (Singapore) 06 ⚡137.3M
-  - 🇸🇬 新加坡 (Singapore) 07 ⚡131.3M R50
-  - 🇸🇬 新加坡 (Singapore) 08 ⚡107.6M R51
-  - 🇸🇬 新加坡 (Singapore) 09 ⚡104.3M
-  - 🇸🇬 新加坡 (Singapore) 10 ⚡97.2M
-  - 🇸🇬 新加坡 (Singapore) 11 ⚡93.7M R50
-  - 🇸🇬 新加坡 (Singapore) 12 ⚡77.3M R60
-  - 🇸🇬 新加坡 (Singapore) 13 ⚡76.8M
-  - 🇸🇬 新加坡 (Singapore) 14 ⚡48.5M R51
+  - 🇸🇬 新加坡 (Singapore) 01 ⚡149.1M
+  - 🇸🇬 新加坡 (Singapore) 02 ⚡147.2M
+  - 🇸🇬 新加坡 (Singapore) 03 ⚡145.2M
+  - 🇸🇬 新加坡 (Singapore) 04 ⚡144.1M
+  - 🇸🇬 新加坡 (Singapore) 05 ⚡141.7M
+  - 🇸🇬 新加坡 (Singapore) 06 ⚡141.3M R53
+  - 🇸🇬 新加坡 (Singapore) 07 ⚡140.6M
+  - 🇸🇬 新加坡 (Singapore) 08 ⚡140.5M
+  - 🇸🇬 新加坡 (Singapore) 09 ⚡139.6M
+  - 🇸🇬 新加坡 (Singapore) 10 ⚡137.8M
+  - 🇸🇬 新加坡 (Singapore) 11 ⚡137.6M
+  - 🇸🇬 新加坡 (Singapore) 12 ⚡136.0M
+  - 🇸🇬 新加坡 (Singapore) 13 ⚡135.9M
+  - 🇸🇬 新加坡 (Singapore) 14 ⚡135.7M R51
+  - 🇸🇬 新加坡 (Singapore) 15 ⚡134.3M
+  - 🇸🇬 新加坡 (Singapore) 16 ⚡133.6M R53
+  - 🇸🇬 新加坡 (Singapore) 17 ⚡132.4M
+  - 🇸🇬 新加坡 (Singapore) 18 ⚡129.6M R53
+  - 🇸🇬 新加坡 (Singapore) 19 ⚡129.1M
+  - 🇸🇬 新加坡 (Singapore) 20 ⚡110.2M R50
+  - 🇸🇬 新加坡 (Singapore) 21 ⚡100.6M
+  - 🇸🇬 新加坡 (Singapore) 22 ⚡97.4M
+  - 🇸🇬 新加坡 (Singapore) 23 ⚡83.5M R52
+  - 🇸🇬 新加坡 (Singapore) 24 ⚡83.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -417,20 +529,30 @@ proxy-groups:
   hidden: true
   name: 新加坡-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 ⚡177.0M
-  - 🇸🇬 新加坡 (Singapore) 02 ⚡146.7M
-  - 🇸🇬 新加坡 (Singapore) 03 ⚡145.1M
-  - 🇸🇬 新加坡 (Singapore) 04 ⚡142.5M
-  - 🇸🇬 新加坡 (Singapore) 05 ⚡140.7M
-  - 🇸🇬 新加坡 (Singapore) 06 ⚡137.3M
-  - 🇸🇬 新加坡 (Singapore) 07 ⚡131.3M R50
-  - 🇸🇬 新加坡 (Singapore) 08 ⚡107.6M R51
-  - 🇸🇬 新加坡 (Singapore) 09 ⚡104.3M
-  - 🇸🇬 新加坡 (Singapore) 10 ⚡97.2M
-  - 🇸🇬 新加坡 (Singapore) 11 ⚡93.7M R50
-  - 🇸🇬 新加坡 (Singapore) 12 ⚡77.3M R60
-  - 🇸🇬 新加坡 (Singapore) 13 ⚡76.8M
-  - 🇸🇬 新加坡 (Singapore) 14 ⚡48.5M R51
+  - 🇸🇬 新加坡 (Singapore) 01 ⚡149.1M
+  - 🇸🇬 新加坡 (Singapore) 02 ⚡147.2M
+  - 🇸🇬 新加坡 (Singapore) 03 ⚡145.2M
+  - 🇸🇬 新加坡 (Singapore) 04 ⚡144.1M
+  - 🇸🇬 新加坡 (Singapore) 05 ⚡141.7M
+  - 🇸🇬 新加坡 (Singapore) 06 ⚡141.3M R53
+  - 🇸🇬 新加坡 (Singapore) 07 ⚡140.6M
+  - 🇸🇬 新加坡 (Singapore) 08 ⚡140.5M
+  - 🇸🇬 新加坡 (Singapore) 09 ⚡139.6M
+  - 🇸🇬 新加坡 (Singapore) 10 ⚡137.8M
+  - 🇸🇬 新加坡 (Singapore) 11 ⚡137.6M
+  - 🇸🇬 新加坡 (Singapore) 12 ⚡136.0M
+  - 🇸🇬 新加坡 (Singapore) 13 ⚡135.9M
+  - 🇸🇬 新加坡 (Singapore) 14 ⚡135.7M R51
+  - 🇸🇬 新加坡 (Singapore) 15 ⚡134.3M
+  - 🇸🇬 新加坡 (Singapore) 16 ⚡133.6M R53
+  - 🇸🇬 新加坡 (Singapore) 17 ⚡132.4M
+  - 🇸🇬 新加坡 (Singapore) 18 ⚡129.6M R53
+  - 🇸🇬 新加坡 (Singapore) 19 ⚡129.1M
+  - 🇸🇬 新加坡 (Singapore) 20 ⚡110.2M R50
+  - 🇸🇬 新加坡 (Singapore) 21 ⚡100.6M
+  - 🇸🇬 新加坡 (Singapore) 22 ⚡97.4M
+  - 🇸🇬 新加坡 (Singapore) 23 ⚡83.5M R52
+  - 🇸🇬 新加坡 (Singapore) 24 ⚡83.1M
 rule-providers:
   private:
     type: http
