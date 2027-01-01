@@ -72,39 +72,30 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡97.6M
-  server: b.h.w.p.y.0.d.3.b.hk02-ae5.entry.v51124-1.qpon
-  port: 14560
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: c34c21b6-e9b4-3780-8f30-2c8308877b41
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡91.5M
-  server: 39.109.101.59
-  port: 8443
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡113.0M R43
+  server: 16.106.48.199
+  port: 2053
   udp: true
   type: vless
-  uuid: 938463b7-7a71-4d2a-872b-9db71009f440
+  uuid: 8ab86707-6dc1-43bc-8a90-39000f8ee7c0
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: gHy2BRFzbZlrW8568goKqlCQ-YpsG64iJuGMP_wtVTg
-    short-id: b23efa60
-  servername: www.microsoft.com
-  client-fingerprint: chrome
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡60.9M R48
-  server: freea.glyphara.com
-  port: 30101
+    public-key: IUwuvwwZB62A-Due0C3vUEWXNmZD1oizU4LjWBA_rkI
+    short-id: 855e3367
+  servername: aws.amazon.com
+  client-fingerprint: random
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡92.7M
+  server: 156.226.169.36
+  port: 12753
   udp: true
-  type: vless
-  uuid: 3a2c2ea8-b360-4807-b4a0-edd71e1f7b7f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: egnl0iFXY3IZYfvHwoNd72sCaULkoFRoL78wQiFwcDU
-    short-id: 176d4445
-  servername: itunes.apple.com
-  client-fingerprint: firefox
+  type: vmess
+  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /adfavvawd
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -159,9 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡97.6M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡91.5M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡60.9M R48
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡113.0M R43
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡92.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,9 +251,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡97.6M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡91.5M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡60.9M R48
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡113.0M R43
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡92.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,9 +266,8 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡97.6M
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡91.5M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡60.9M R48
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡113.0M R43
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡92.7M
 rule-providers:
   private:
     type: http
