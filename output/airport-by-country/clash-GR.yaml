@@ -72,51 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡126.2M
-  server: 31.70.206.203
+- name: 🇬🇷 希腊 (Greece) 01 (家宽·机场) ⚡11.4M
+  server: 217.12.194.217
   port: 443
   udp: true
   type: vless
-  uuid: cb50423e-92a1-4afb-b767-8bd6bc435b67
+  uuid: b15a7cb2-c3eb-4334-8050-f08e7c5dc4a5
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: k9BuzZPnzofDcPTaa7ROHNIc9ww2jy3tLAJ04GuKvAQ
-    short-id: c44bcdb731f12c41
-  servername: storage.yandexcloud.net
-  client-fingerprint: edge
-- name: 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡45.8M
-  server: 104.21.19.28
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3e2bbfcd-a54e-469b-8f48-94b56e5a70a6
-  tls: true
-  servername: msg-queue-149b8c-gw.monitor-hub-d73f45.workers.dev
-  skip-cert-verify: false
+    public-key: vZO734nnntJznVMUaKMXOVWp5g7MMb2qAX0HSSYlZxg
+    short-id: f4f407b71158930d
+  servername: www.ubuntu.com
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /01b6fe8d1179dfdf
-    headers:
-      Host: msg-queue-149b8c-gw.monitor-hub-d73f45.workers.dev
-- name: 🇩🇪 德国 (Germany) 03 (家宽·GPT) ⚡2.4M ⚠TLS
-  server: 31.97.58.104
-  port: 443
-  udp: true
-  type: vless
-  uuid: f034d04f-b831-45b5-b12e-837b92545636
-  tls: true
-  servername: build-relay-c38080.z0t0dt2rdg.workers.dev
-  skip-cert-verify: true
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: build-relay-c38080.z0t0dt2rdg.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -174,9 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡126.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡45.8M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT) ⚡2.4M ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·机场) ⚡11.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -279,9 +245,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡126.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡45.8M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT) ⚡2.4M ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·机场) ⚡11.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -295,9 +259,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡126.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡45.8M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT) ⚡2.4M ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·机场) ⚡11.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -307,9 +269,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡126.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡45.8M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT) ⚡2.4M ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·机场) ⚡11.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -323,9 +283,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡126.2M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡45.8M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT) ⚡2.4M ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·机场) ⚡11.4M
 rule-providers:
   private:
     type: http
