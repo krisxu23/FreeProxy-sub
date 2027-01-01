@@ -72,39 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 ⚡172.0M R68
-  server: 93.177.115.79
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
-- name: 🇪🇸 西班牙 (Spain) 02 ⚡165.5M R68
-  server: 93.177.115.81
-  port: 19999
+- name: 🇪🇸 西班牙 (Spain) 01 ⚡112.3M
+  server: 45.86.229.170
+  port: 56019
   udp: true
   type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 03 ⚡161.4M
-  server: 46.28.71.247
-  port: 443
-  udp: true
-  type: vless
-  uuid: 12c53e32-e589-47d6-b857-e4132294f767
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: v4MuZIvFrTPT5GHMSaPryUAbIZlLstmsUTzmC1E-JTE
-    short-id: 0dfc23fe80778c00
-  servername: www.cloudflare.com
-  client-fingerprint: ios
+  cipher: chacha20-ietf-poly1305
+  password: ObtKsL3n3IqPZqXC1G8FmR
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -159,9 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 ⚡172.0M R68
-  - 🇪🇸 西班牙 (Spain) 02 ⚡165.5M R68
-  - 🇪🇸 西班牙 (Spain) 03 ⚡161.4M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡112.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,9 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 ⚡172.0M R68
-  - 🇪🇸 西班牙 (Spain) 02 ⚡165.5M R68
-  - 🇪🇸 西班牙 (Spain) 03 ⚡161.4M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡112.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,9 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 ⚡172.0M R68
-  - 🇪🇸 西班牙 (Spain) 02 ⚡165.5M R68
-  - 🇪🇸 西班牙 (Spain) 03 ⚡161.4M
+  - 🇪🇸 西班牙 (Spain) 01 ⚡112.3M
 rule-providers:
   private:
     type: http

@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡110.6M
+- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡171.4M
   server: hl-api-01.cloudpeak.hosting
   port: 443
   udp: true
@@ -87,7 +87,7 @@ proxies:
     path: /upload
     headers:
       Host: hl-api-01.cloudpeak.hosting
-- name: 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡94.4M
+- name: 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡92.3M
   server: 188.114.98.0
   port: 443
   udp: true
@@ -96,25 +96,27 @@ proxies:
   tls: true
   servername: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
   skip-cert-verify: false
-  client-fingerprint: chrome
+  client-fingerprint: unsafe
   network: ws
   ws-opts:
     path: /0df6c30383d404f8
     headers:
       Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
-- name: 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡84.0M
-  server: 188.114.96.0
-  port: 2096
+- name: 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡62.5M
+  server: 94.247.142.1
+  port: 443
   udp: true
-  type: trojan
-  password: vP!XvZBNdw.e*ddSgmH!
-  sni: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
+  type: vless
+  uuid: bfbcca95-0a46-458b-8544-278c14f28cfc
+  tls: true
+  servername: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
   skip-cert-verify: false
+  client-fingerprint: firefox
   network: ws
   ws-opts:
-    path: /tr/lqCTAonDgcErIZylZuNyy
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
+    path: /
+    headers:
+      Host: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -172,9 +174,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡110.6M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡94.4M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡84.0M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡171.4M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡92.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡62.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,9 +279,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡110.6M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡94.4M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡84.0M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡171.4M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡92.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡62.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -293,9 +295,9 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡110.6M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡94.4M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡84.0M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡171.4M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡92.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡62.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -305,9 +307,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡110.6M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡94.4M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡84.0M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡171.4M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡92.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡62.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -321,9 +323,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡110.6M
-  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡94.4M
-  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡84.0M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡171.4M
+  - 🇩🇪 德国 (Germany) 02 (家宽·GPT+Gemini) ⚡92.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·GPT+Gemini) ⚡62.5M
 rule-providers:
   private:
     type: http

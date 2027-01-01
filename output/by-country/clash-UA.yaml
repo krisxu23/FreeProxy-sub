@@ -72,18 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇦 乌克兰 (Ukraine) 01 ⚡176.0M
-  server: 178.94.237.15
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇦 乌克兰 (Ukraine) 02 ⚡170.2M
+- name: 🇺🇦 乌克兰 (Ukraine) 01 ⚡156.2M
   server: 178.94.237.16
   port: 52014
   udp: true
@@ -96,7 +85,54 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: firefox
-- name: 🇺🇦 乌克兰 (Ukraine) 03 ⚡47.0M
+- name: 🇺🇦 乌克兰 (Ukraine) 02 ⚡143.6M
+  server: 178.94.237.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇦 乌克兰 (Ukraine) 03 ⚡143.0M
+  server: 178.94.237.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇺🇦 乌克兰 (Ukraine) 04 ⚡101.9M R47
+  server: y.x.w.p.y.0.f.3.b.ua01-ae5.entry.v51124-1.qpon
+  port: 20070
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: c34c21b6-e9b4-3780-8f30-2c8308877b41
+- name: 🇺🇦 乌克兰 (Ukraine) 05 ⚡77.2M
+  server: 178.94.237.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇦 乌克兰 (Ukraine) 06 ⚡65.7M
+  server: 178.94.237.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇦 乌克兰 (Ukraine) 07 ⚡52.8M
   server: 178.94.237.9
   port: 19999
   udp: true
@@ -157,9 +193,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡176.0M
-  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡170.2M
-  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡47.0M
+  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡156.2M
+  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡143.6M
+  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡143.0M
+  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡101.9M R47
+  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡77.2M
+  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡65.7M
+  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡52.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,9 +299,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡176.0M
-  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡170.2M
-  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡47.0M
+  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡156.2M
+  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡143.6M
+  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡143.0M
+  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡101.9M R47
+  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡77.2M
+  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡65.7M
+  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡52.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -275,9 +319,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡176.0M
-  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡170.2M
-  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡47.0M
+  - 🇺🇦 乌克兰 (Ukraine) 01 ⚡156.2M
+  - 🇺🇦 乌克兰 (Ukraine) 02 ⚡143.6M
+  - 🇺🇦 乌克兰 (Ukraine) 03 ⚡143.0M
+  - 🇺🇦 乌克兰 (Ukraine) 04 ⚡101.9M R47
+  - 🇺🇦 乌克兰 (Ukraine) 05 ⚡77.2M
+  - 🇺🇦 乌克兰 (Ukraine) 06 ⚡65.7M
+  - 🇺🇦 乌克兰 (Ukraine) 07 ⚡52.8M
 rule-providers:
   private:
     type: http

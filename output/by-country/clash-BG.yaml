@@ -72,11 +72,31 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡128.4M
-  server: 194.182.178.90
-  port: 1080
+- name: 🇧🇬 保加利亚 (Bulgaria) 01 ⚡196.7M
+  server: 195.123.226.21
+  port: 443
   udp: true
-  type: socks5
+  type: vless
+  uuid: 6589c320-db68-43cd-a273-b46299bab355
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
+  servername: gateway.icloud.com
+  client-fingerprint: chrome
+- name: 🇧🇬 保加利亚 (Bulgaria) 02 ⚡190.9M
+  server: 195.123.226.21
+  port: 443
+  udp: true
+  type: vless
+  uuid: 6589c320-db68-43cd-a273-b46299bab355
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: rabtI-ymNXBUvYYRwAw8DiR-1pdP7U0WPIaCBHEkgzo
+    short-id: 77bb0d07bddbc832
+  servername: gateway.icloud.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -131,7 +151,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡128.4M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡196.7M
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡190.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -231,7 +252,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡128.4M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡196.7M
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡190.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +267,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡128.4M
+  - 🇧🇬 保加利亚 (Bulgaria) 01 ⚡196.7M
+  - 🇧🇬 保加利亚 (Bulgaria) 02 ⚡190.9M
 rule-providers:
   private:
     type: http
