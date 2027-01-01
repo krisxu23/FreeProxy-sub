@@ -72,20 +72,32 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡125.3M
-  server: 158.173.18.9
-  port: 19999
+- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡43.1M
+  server: 194.77.69.204
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇦🇺 澳大利亚 (Australia) 02 ⚡54.0M
-  server: 158.173.18.209
-  port: 19999
+  type: vless
+  uuid: 1450ad35-749d-4cf2-af05-61fca3044904
+  tls: true
+  servername: hl-api-01.cloudpeak.hosting
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /upload
+    headers:
+      Host: hl-api-01.cloudpeak.hosting
+- name: 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡1.4M
+  server: 194.77.69.247
+  port: 443
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: bf71cd88-704e-48d7-a914-5cd03bb2763e
+  flow: xtls-rprx-vision
+  tls: true
+  servername: de11.hagrid-connected.com
+  skip-cert-verify: false
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -119,6 +131,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -130,6 +144,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -140,8 +155,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡125.3M
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡54.0M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡43.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡1.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -166,6 +181,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -195,6 +211,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -218,6 +235,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -237,12 +255,38 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡43.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡1.4M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡43.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡1.4M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡125.3M
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡54.0M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡43.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡1.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -256,8 +300,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡125.3M
-  - 🇦🇺 澳大利亚 (Australia) 02 ⚡54.0M
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡43.1M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡1.4M
 rule-providers:
   private:
     type: http
