@@ -72,33 +72,44 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场) ⚡295.6M
-  server: 193.42.38.158
-  port: 443
+- name: 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  server: 185.116.173.16
+  port: 52014
   udp: true
   type: vless
-  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
-    short-id: 2bbf564be527e2ca
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 02 (机场) ⚡201.4M
-  server: 195.123.240.202
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡589.4M
+  server: 143.246.138.123
   port: 443
   udp: true
   type: vless
-  uuid: 4bd9a50d-204f-4df6-a8a8-120f4c4d0e61
+  uuid: 6203df6c-58ef-4cc6-af5a-7e293057fb48
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: aHhylDmJKn--tWe46ToBKG37oQcAIkK1LEqMUv271ls
-    short-id: b62a206e928f79e5
+    public-key: Paj_MAQXUwvQseElftM9WGuDef-EUbRkZPsPzzHsI2c
+    short-id: 0b470b3f4abe9ca2
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 03 (机场) ⚡167.2M
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡226.2M R45
+  server: 76.9.109.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 04 (机场) ⚡194.8M
   server: 195.123.217.226
   port: 443
   udp: true
@@ -109,6 +120,19 @@ proxies:
   reality-opts:
     public-key: JOFRhs2gRd2i2jViV4LIprSTCW4L1KjTBV1D77kvPEg
     short-id: fbdbf5ffcf9db4f5
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 05 (机场) ⚡81.8M
+  server: 193.42.38.158
+  port: 443
+  udp: true
+  type: vless
+  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
+    short-id: 2bbf564be527e2ca
   servername: www.ubuntu.com
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
@@ -146,6 +170,8 @@ proxy-groups:
   - 直连
   - 美国
   - 美国-自动选择
+  - 家宽节点
+  - 家宽节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -156,6 +182,7 @@ proxy-groups:
   proxies:
   - 自动选择
   - 美国
+  - 家宽节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -165,9 +192,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡295.6M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡201.4M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡167.2M
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡589.4M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡226.2M R45
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡194.8M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡81.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -193,6 +222,7 @@ proxy-groups:
   - 自动选择
   - 手动选择
   - 美国
+  - 家宽节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -222,6 +252,7 @@ proxy-groups:
   - 自动选择
   - 手动选择
   - 美国
+  - 家宽节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -245,6 +276,7 @@ proxy-groups:
   - 默认代理
   - 直连
   - 美国
+  - 家宽节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,9 +299,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡295.6M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡201.4M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡167.2M
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡589.4M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡226.2M R45
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡194.8M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡81.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,9 +317,35 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡295.6M
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡201.4M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡167.2M
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡589.4M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡226.2M R45
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡194.8M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡81.8M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
 rule-providers:
   private:
     type: http

@@ -67,7 +67,55 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡791.5M
+- name: 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  server: 185.116.173.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡728.8M R60
+  server: 178.93.212.224
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡589.4M
+  server: 143.246.138.123
+  port: 443
+  udp: true
+  type: vless
+  uuid: 6203df6c-58ef-4cc6-af5a-7e293057fb48
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Paj_MAQXUwvQseElftM9WGuDef-EUbRkZPsPzzHsI2c
+    short-id: 0b470b3f4abe9ca2
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇨🇦 加拿大 (Canada) 04 (机场) ⚡377.5M R66
+  server: 178.93.212.98
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇨🇦 加拿大 (Canada) 05 (机场) ⚡289.7M
   server: 185.206.170.102
   port: 443
   udp: true
@@ -80,83 +128,7 @@ proxies:
     short-id: bf073f62c1c2f9d3
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡592.6M
-  server: 79.141.167.137
-  port: 443
-  udp: true
-  type: vless
-  uuid: f04d31ee-b6f8-41e3-9465-d91d5713f68d
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: IB0cimaWIrzQla0Lz2jPyQQkoSx7d99kU5TxMroOqVg
-    short-id: 52b943d92ae0740f
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡381.2M R66
-  server: 178.93.212.98
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 04 (机场) ⚡295.6M
-  server: 193.42.38.158
-  port: 443
-  udp: true
-  type: vless
-  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
-    short-id: 2bbf564be527e2ca
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 05 (机场) ⚡201.4M
-  server: 195.123.240.202
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4bd9a50d-204f-4df6-a8a8-120f4c4d0e61
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: aHhylDmJKn--tWe46ToBKG37oQcAIkK1LEqMUv271ls
-    short-id: b62a206e928f79e5
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇧🇪 比利时 (Belgium) 06 (机场) ⚡193.6M
-  server: 94.126.225.119
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3e5a3850-35d1-4e6d-9028-33a65af4903b
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 0UU8Ko7mNFGspv-PWgpn5I4NUmKP81TJLJJDcUn_iCY
-    short-id: 0158b5b2be800c56
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 07 (机场) ⚡167.2M
-  server: 195.123.217.226
-  port: 443
-  udp: true
-  type: vless
-  uuid: 6688df19-344d-43a4-a88e-74818287e3d2
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JOFRhs2gRd2i2jViV4LIprSTCW4L1KjTBV1D77kvPEg
-    short-id: fbdbf5ffcf9db4f5
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 08 (家宽·广播·GPT+Gemini·机场) ⚡142.8M R62
+- name: 🇪🇸 西班牙 (Spain) 06 (家宽·广播·GPT+Gemini·机场) ⚡245.5M R62
   server: 212.227.41.13
   port: 443
   udp: true
@@ -169,8 +141,21 @@ proxies:
     short-id: a9e2c0f421a8e8b0
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇧🇪 比利时 (Belgium) 09 (机场) ⚡111.7M R48
-  server: 82.152.192.66
+- name: 🇵🇹 葡萄牙 (Portugal) 07 (机场) ⚡237.4M
+  server: 188.241.16.211
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9e5ca10a-8a82-4479-80de-c4f6045ff888
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: LlFiL8hk33yWWUgW_mTrTizRE4VD4TQV8sKuRXiIYB4
+    short-id: 737ab3e088bc33c4
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 08 (机场) ⚡226.2M R45
+  server: 76.9.109.17
   port: 1270
   udp: true
   type: vmess
@@ -180,7 +165,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇧🇪 比利时 (Belgium) 10 (机场) ⚡103.8M
+- name: 🇮🇪 爱尔兰 (Ireland) 09 (机场) ⚡212.9M R63
+  server: 149.33.28.231
+  port: 443
+  udp: true
+  type: vless
+  uuid: c2b8afb8-4421-4dd6-acc4-4000d6a9378d
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: eySQ9gQm-PivYVMlgvYkU46HSN4wBIGlbaEjh9RI9TU
+    short-id: 6a6680c01e3f601a
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇧🇪 比利时 (Belgium) 10 (机场) ⚡196.0M R44
   server: 82.152.192.168
   port: 52014
   udp: true
@@ -193,126 +191,78 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
   client-fingerprint: random
-- name: 🇷🇴 罗马尼亚 (Romania) 11 (机场) ⚡99.6M
-  server: 85.90.196.146
+- name: 🇺🇸 美国 (United States) 11 (机场) ⚡194.8M
+  server: 195.123.217.226
   port: 443
   udp: true
   type: vless
-  uuid: e9c74198-8649-48c3-af41-6b9463d2f8c9
+  uuid: 6688df19-344d-43a4-a88e-74818287e3d2
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: x2ZB8fQ2tcPnrJGKwEeoLDsaiMdqXoVkvetGuSyjngI
-    short-id: 01312a10bde874ca
+    public-key: JOFRhs2gRd2i2jViV4LIprSTCW4L1KjTBV1D77kvPEg
+    short-id: fbdbf5ffcf9db4f5
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇧🇷 巴西 (Brazil) 12 (机场) ⚡74.4M R64
-  server: 151.244.213.51
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 13 (机场) ⚡73.7M R64
-  server: 151.244.213.52
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇵🇱 波兰 (Poland) 14 (机场) ⚡70.1M
-  server: 178.20.46.61
-  port: 2053
-  udp: true
-  type: vless
-  uuid: ec25f1e3-9a28-4222-ab0e-1f2d8ac8d426
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: e-PWE_TTSNjorZpA48yifjGLdzNnlo04IVDOzVHKNnQ
-    short-id: be6f7f3b9e3a816c
-  servername: spbu.ru
-  client-fingerprint: qq
-- name: 🇱🇻 拉脱维亚 (Latvia) 15 (家宽·GPT·机场) ⚡69.0M
-  server: 46.28.64.160
+- name: 🇹🇼 中国台湾 (Taiwan) 12 (机场) ⚡134.5M R47
+  server: 35.236.181.93
   port: 443
   udp: true
   type: vless
-  uuid: 351955cd-fcd8-437a-85fa-1e8f223aa662
+  uuid: e3c64d9b-ae65-4c95-b262-0821b77d0b69
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: UdORWupnFMb9iXNe961xx4QrCuVwuEg9XCkLOE5eRSg
-    short-id: 532e18d89700dc9b
-  servername: www.ubuntu.com
+    public-key: uIIATCsIbBkFm2RPUL6ZS4dGnebgpuZT__F-ZFY2j3U
+    short-id: af7c64
+  servername: www.apple.com
   client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 16 (机场) ⚡68.7M R56
-  server: 96.62.214.20
+- name: 🇨🇱 智利 (Chile) 13 (机场) ⚡87.9M
+  server: 130.94.104.132
   port: 443
   udp: true
   type: vless
-  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
+  uuid: 8380a294-f800-4fa1-aa02-fdaaf1e60316
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
-    short-id: 4c9c63a5f4c30175
+    public-key: H_NDltkkoiXHN7v6zYSlt3lCIUetCY_Bxx9V3Saf83s
+    short-id: fc3c7dcee5b06c3b
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇧🇷 巴西 (Brazil) 17 (机场) ⚡64.5M R64
-  server: 151.244.213.53
-  port: 1270
+- name: 🇺🇸 美国 (United States) 14 (机场) ⚡81.8M
+  server: 193.42.38.158
+  port: 443
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
+  type: vless
+  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
+  flow: xtls-rprx-vision
   tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇧🇷 巴西 (Brazil) 18 (机场) ⚡61.9M R49
+  reality-opts:
+    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
+    short-id: 2bbf564be527e2ca
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇧🇷 巴西 (Brazil) 15 (机场) ⚡74.1M R61
+  server: 140.99.164.184
+  port: 443
+  udp: true
+  type: vless
+  uuid: 0a769f28-2789-49bf-97ce-e7d6bb736577
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 4EvWElXORymcSnAccMgLPWP3NJBhR9DQpTi3bfsUSk8
+    short-id: d99d912db48510d1
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇧🇷 巴西 (Brazil) 16 (机场) ⚡63.4M R49
   server: 151.244.213.27
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇫🇷 法国 (France) 19 (机场) ⚡23.0M
-  server: 185.194.217.195
-  port: 443
-  udp: true
-  type: vless
-  uuid: 260904d4-2062-4f10-9480-3a0115dc8338
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: bdcuYOy6g6hYqnGJt53JV0M-crFiMeiup0ADp6h0O1Q
-    short-id: 3d22da55714fbd22
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇬🇷 希腊 (Greece) 20 (家宽·GPT·机场) ⚡10.3M
-  server: 217.12.194.217
-  port: 443
-  udp: true
-  type: vless
-  uuid: b15a7cb2-c3eb-4334-8050-f08e7c5dc4a5
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: vZO734nnntJznVMUaKMXOVWp5g7MMb2qAX0HSSYlZxg
-    short-id: f4f407b71158930d
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -346,10 +296,10 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 日本
-  - 日本-智能选择
   - 美国
   - 美国-智能选择
+  - 台湾
+  - 台湾-智能选择
   - 家宽节点
   - 家宽节点-智能选择
   - 其他节点
@@ -363,8 +313,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 智能选择
-  - 日本
   - 美国
+  - 台湾
   - 家宽节点
   - 其他节点
   - 手动选择
@@ -376,26 +326,22 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡791.5M
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡592.6M
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡381.2M R66
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡295.6M
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡201.4M
-  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚡193.6M
-  - 🇺🇸 美国 (United States) 07 (机场) ⚡167.2M
-  - 🇪🇸 西班牙 (Spain) 08 (家宽·广播·GPT+Gemini·机场) ⚡142.8M R62
-  - 🇧🇪 比利时 (Belgium) 09 (机场) ⚡111.7M R48
-  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡103.8M
-  - 🇷🇴 罗马尼亚 (Romania) 11 (机场) ⚡99.6M
-  - 🇧🇷 巴西 (Brazil) 12 (机场) ⚡74.4M R64
-  - 🇧🇷 巴西 (Brazil) 13 (机场) ⚡73.7M R64
-  - 🇵🇱 波兰 (Poland) 14 (机场) ⚡70.1M
-  - 🇱🇻 拉脱维亚 (Latvia) 15 (家宽·GPT·机场) ⚡69.0M
-  - 🇯🇵 日本 (Japan) 16 (机场) ⚡68.7M R56
-  - 🇧🇷 巴西 (Brazil) 17 (机场) ⚡64.5M R64
-  - 🇧🇷 巴西 (Brazil) 18 (机场) ⚡61.9M R49
-  - 🇫🇷 法国 (France) 19 (机场) ⚡23.0M
-  - 🇬🇷 希腊 (Greece) 20 (家宽·GPT·机场) ⚡10.3M
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡728.8M R60
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡589.4M
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡377.5M R66
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡289.7M
+  - 🇪🇸 西班牙 (Spain) 06 (家宽·广播·GPT+Gemini·机场) ⚡245.5M R62
+  - 🇵🇹 葡萄牙 (Portugal) 07 (机场) ⚡237.4M
+  - 🇺🇸 美国 (United States) 08 (机场) ⚡226.2M R45
+  - 🇮🇪 爱尔兰 (Ireland) 09 (机场) ⚡212.9M R63
+  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡196.0M R44
+  - 🇺🇸 美国 (United States) 11 (机场) ⚡194.8M
+  - 🇹🇼 中国台湾 (Taiwan) 12 (机场) ⚡134.5M R47
+  - 🇨🇱 智利 (Chile) 13 (机场) ⚡87.9M
+  - 🇺🇸 美国 (United States) 14 (机场) ⚡81.8M
+  - 🇧🇷 巴西 (Brazil) 15 (机场) ⚡74.1M R61
+  - 🇧🇷 巴西 (Brazil) 16 (机场) ⚡63.4M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -420,8 +366,8 @@ proxy-groups:
   - 默认代理
   - 智能选择
   - 手动选择
-  - 日本
   - 美国
+  - 台湾
   - 家宽节点
   - 其他节点
 - timeout: 5000
@@ -452,8 +398,8 @@ proxy-groups:
   - 默认代理
   - 智能选择
   - 手动选择
-  - 日本
   - 美国
+  - 台湾
   - 家宽节点
   - 其他节点
   - 直连
@@ -478,8 +424,8 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 日本
   - 美国
+  - 台湾
   - 家宽节点
   - 其他节点
 - timeout: 5000
@@ -500,37 +446,15 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 日本
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
-  proxies:
-  - 日本-智能选择
-  - 🇯🇵 日本 (Japan) 16 (机场) ⚡68.7M R56
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
-  type: smart
-  hidden: true
-  name: 日本-智能选择
-  proxies:
-  - 🇯🇵 日本 (Japan) 16 (机场) ⚡68.7M R56
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 美国
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-智能选择
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡295.6M
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡201.4M
-  - 🇺🇸 美国 (United States) 07 (机场) ⚡167.2M
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡589.4M
+  - 🇺🇸 美国 (United States) 08 (机场) ⚡226.2M R45
+  - 🇺🇸 美国 (United States) 11 (机场) ⚡194.8M
+  - 🇺🇸 美国 (United States) 14 (机场) ⚡81.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -544,9 +468,35 @@ proxy-groups:
   hidden: true
   name: 美国-智能选择
   proxies:
-  - 🇺🇸 美国 (United States) 04 (机场) ⚡295.6M
-  - 🇺🇸 美国 (United States) 05 (机场) ⚡201.4M
-  - 🇺🇸 美国 (United States) 07 (机场) ⚡167.2M
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡589.4M
+  - 🇺🇸 美国 (United States) 08 (机场) ⚡226.2M R45
+  - 🇺🇸 美国 (United States) 11 (机场) ⚡194.8M
+  - 🇺🇸 美国 (United States) 14 (机场) ⚡81.8M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 台湾
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
+  proxies:
+  - 台湾-智能选择
+  - 🇹🇼 中国台湾 (Taiwan) 12 (机场) ⚡134.5M R47
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 台湾-智能选择
+  proxies:
+  - 🇹🇼 中国台湾 (Taiwan) 12 (机场) ⚡134.5M R47
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -556,9 +506,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-智能选择
-  - 🇪🇸 西班牙 (Spain) 08 (家宽·广播·GPT+Gemini·机场) ⚡142.8M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 15 (家宽·GPT·机场) ⚡69.0M
-  - 🇬🇷 希腊 (Greece) 20 (家宽·GPT·机场) ⚡10.3M
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  - 🇪🇸 西班牙 (Spain) 06 (家宽·广播·GPT+Gemini·机场) ⚡245.5M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -572,9 +521,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-智能选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 08 (家宽·广播·GPT+Gemini·机场) ⚡142.8M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 15 (家宽·GPT·机场) ⚡69.0M
-  - 🇬🇷 希腊 (Greece) 20 (家宽·GPT·机场) ⚡10.3M
+  - 🇺🇸 美国 (United States) 01 (家宽·GPT+Gemini·机场) ⚡817.8M
+  - 🇪🇸 西班牙 (Spain) 06 (家宽·广播·GPT+Gemini·机场) ⚡245.5M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -584,22 +532,16 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡791.5M
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡592.6M
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡381.2M R66
-  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚡193.6M
-  - 🇪🇸 西班牙 (Spain) 08 (家宽·广播·GPT+Gemini·机场) ⚡142.8M R62
-  - 🇧🇪 比利时 (Belgium) 09 (机场) ⚡111.7M R48
-  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡103.8M
-  - 🇷🇴 罗马尼亚 (Romania) 11 (机场) ⚡99.6M
-  - 🇧🇷 巴西 (Brazil) 12 (机场) ⚡74.4M R64
-  - 🇧🇷 巴西 (Brazil) 13 (机场) ⚡73.7M R64
-  - 🇵🇱 波兰 (Poland) 14 (机场) ⚡70.1M
-  - 🇱🇻 拉脱维亚 (Latvia) 15 (家宽·GPT·机场) ⚡69.0M
-  - 🇧🇷 巴西 (Brazil) 17 (机场) ⚡64.5M R64
-  - 🇧🇷 巴西 (Brazil) 18 (机场) ⚡61.9M R49
-  - 🇫🇷 法国 (France) 19 (机场) ⚡23.0M
-  - 🇬🇷 希腊 (Greece) 20 (家宽·GPT·机场) ⚡10.3M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡728.8M R60
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡377.5M R66
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡289.7M
+  - 🇪🇸 西班牙 (Spain) 06 (家宽·广播·GPT+Gemini·机场) ⚡245.5M R62
+  - 🇵🇹 葡萄牙 (Portugal) 07 (机场) ⚡237.4M
+  - 🇮🇪 爱尔兰 (Ireland) 09 (机场) ⚡212.9M R63
+  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡196.0M R44
+  - 🇨🇱 智利 (Chile) 13 (机场) ⚡87.9M
+  - 🇧🇷 巴西 (Brazil) 15 (机场) ⚡74.1M R61
+  - 🇧🇷 巴西 (Brazil) 16 (机场) ⚡63.4M R49
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -613,22 +555,16 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡791.5M
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡592.6M
-  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡381.2M R66
-  - 🇧🇪 比利时 (Belgium) 06 (机场) ⚡193.6M
-  - 🇪🇸 西班牙 (Spain) 08 (家宽·广播·GPT+Gemini·机场) ⚡142.8M R62
-  - 🇧🇪 比利时 (Belgium) 09 (机场) ⚡111.7M R48
-  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡103.8M
-  - 🇷🇴 罗马尼亚 (Romania) 11 (机场) ⚡99.6M
-  - 🇧🇷 巴西 (Brazil) 12 (机场) ⚡74.4M R64
-  - 🇧🇷 巴西 (Brazil) 13 (机场) ⚡73.7M R64
-  - 🇵🇱 波兰 (Poland) 14 (机场) ⚡70.1M
-  - 🇱🇻 拉脱维亚 (Latvia) 15 (家宽·GPT·机场) ⚡69.0M
-  - 🇧🇷 巴西 (Brazil) 17 (机场) ⚡64.5M R64
-  - 🇧🇷 巴西 (Brazil) 18 (机场) ⚡61.9M R49
-  - 🇫🇷 法国 (France) 19 (机场) ⚡23.0M
-  - 🇬🇷 希腊 (Greece) 20 (家宽·GPT·机场) ⚡10.3M
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡728.8M R60
+  - 🇨🇦 加拿大 (Canada) 04 (机场) ⚡377.5M R66
+  - 🇨🇦 加拿大 (Canada) 05 (机场) ⚡289.7M
+  - 🇪🇸 西班牙 (Spain) 06 (家宽·广播·GPT+Gemini·机场) ⚡245.5M R62
+  - 🇵🇹 葡萄牙 (Portugal) 07 (机场) ⚡237.4M
+  - 🇮🇪 爱尔兰 (Ireland) 09 (机场) ⚡212.9M R63
+  - 🇧🇪 比利时 (Belgium) 10 (机场) ⚡196.0M R44
+  - 🇨🇱 智利 (Chile) 13 (机场) ⚡87.9M
+  - 🇧🇷 巴西 (Brazil) 15 (机场) ⚡74.1M R61
+  - 🇧🇷 巴西 (Brazil) 16 (机场) ⚡63.4M R49
 rule-providers:
   private:
     type: http
