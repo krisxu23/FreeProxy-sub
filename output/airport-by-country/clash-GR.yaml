@@ -72,18 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini)
-  server: 216.144.233.50
-  port: 23103
+- name: 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡11.9M
+  server: 217.12.194.217
+  port: 443
   udp: true
   type: vless
-  uuid: 1b777abb-e104-408e-b2a0-db3a38f433e4
+  uuid: b15a7cb2-c3eb-4334-8050-f08e7c5dc4a5
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: 8DXCULqdASe-VnpQUvrlqiHUg6O272H0Xj3NUxmk1Qw
-    short-id: 68fe8b46be07cec2
-  servername: www.bing.com
+    public-key: vZO734nnntJznVMUaKMXOVWp5g7MMb2qAX0HSSYlZxg
+    short-id: f4f407b71158930d
+  servername: www.ubuntu.com
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -118,10 +118,10 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 日本
-  - 日本-自动选择
   - 家宽节点
   - 家宽节点-自动选择
+  - 其他节点
+  - 其他节点-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -131,8 +131,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 日本
   - 家宽节点
+  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -142,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini)
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡11.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -167,8 +167,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 日本
   - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -197,8 +197,8 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 日本
   - 家宽节点
+  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -221,8 +221,8 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 日本
   - 家宽节点
+  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -241,35 +241,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 日本
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
-  proxies:
-  - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini)
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 日本-自动选择
-  proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini)
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 家宽节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini)
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡11.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +259,31 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (家宽·原生·GPT+Gemini)
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡11.9M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  proxies:
+  - 其他节点-自动选择
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡11.9M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 其他节点-自动选择
+  proxies:
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡11.9M
 rule-providers:
   private:
     type: http

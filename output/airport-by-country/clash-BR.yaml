@@ -72,14 +72,25 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇷 巴西 (Brazil) 01 (机场) ⚡119.5M
+- name: 🇧🇷 巴西 (Brazil) 01 (机场) ⚡188.8M
+  server: 151.244.213.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇧🇷 巴西 (Brazil) 02 (机场) ⚡63.7M
   server: 151.244.213.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇧🇷 巴西 (Brazil) 02 (机场) ⚡73.7M R44
+- name: 🇧🇷 巴西 (Brazil) 03 (机场) ⚡50.9M R44
   server: 151.243.137.69
   port: 443
   udp: true
@@ -92,13 +103,6 @@ proxies:
     short-id: 6e2db02bd362b772
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇧🇷 巴西 (Brazil) 03 (机场) ⚡43.2M R49
-  server: 151.244.213.27
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -153,9 +157,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡119.5M
-  - 🇧🇷 巴西 (Brazil) 02 (机场) ⚡73.7M R44
-  - 🇧🇷 巴西 (Brazil) 03 (机场) ⚡43.2M R49
+  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡188.8M
+  - 🇧🇷 巴西 (Brazil) 02 (机场) ⚡63.7M
+  - 🇧🇷 巴西 (Brazil) 03 (机场) ⚡50.9M R44
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -255,9 +259,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡119.5M
-  - 🇧🇷 巴西 (Brazil) 02 (机场) ⚡73.7M R44
-  - 🇧🇷 巴西 (Brazil) 03 (机场) ⚡43.2M R49
+  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡188.8M
+  - 🇧🇷 巴西 (Brazil) 02 (机场) ⚡63.7M
+  - 🇧🇷 巴西 (Brazil) 03 (机场) ⚡50.9M R44
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,9 +275,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡119.5M
-  - 🇧🇷 巴西 (Brazil) 02 (机场) ⚡73.7M R44
-  - 🇧🇷 巴西 (Brazil) 03 (机场) ⚡43.2M R49
+  - 🇧🇷 巴西 (Brazil) 01 (机场) ⚡188.8M
+  - 🇧🇷 巴西 (Brazil) 02 (机场) ⚡63.7M
+  - 🇧🇷 巴西 (Brazil) 03 (机场) ⚡50.9M R44
 rule-providers:
   private:
     type: http

@@ -72,28 +72,24 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡127.1M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡157.5M
+  server: 84.20.4.84
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇵🇱 波兰 (Poland) 02 ⚡135.7M
   server: 84.20.4.84
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 02 ⚡22.2M R66
-  server: 82.24.145.26
-  port: 443
-  udp: true
-  type: vless
-  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  tls: true
-  reality-opts:
-    public-key: TYZ5XAp6nBsEM8Y0T5uVU47LW3f-lV2X6SPAXDfqX2E
-    short-id: 943707aa6d8f9300
-  servername: dc56f0g.pl6.hopnode.icu
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: f285e2f0f29d
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -148,8 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡127.1M
-  - 🇵🇱 波兰 (Poland) 02 ⚡22.2M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡157.5M
+  - 🇵🇱 波兰 (Poland) 02 ⚡135.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -249,8 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡127.1M
-  - 🇵🇱 波兰 (Poland) 02 ⚡22.2M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡157.5M
+  - 🇵🇱 波兰 (Poland) 02 ⚡135.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -264,8 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡127.1M
-  - 🇵🇱 波兰 (Poland) 02 ⚡22.2M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡157.5M
+  - 🇵🇱 波兰 (Poland) 02 ⚡135.7M
 rule-providers:
   private:
     type: http
