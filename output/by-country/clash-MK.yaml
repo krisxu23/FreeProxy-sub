@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇰 MK 01 ⚡91.5M R41
+- name: 🇲🇰 MK 01 ⚡96.6M R41
   server: 31.59.83.175
   port: 443
   udp: true
@@ -80,6 +80,8 @@ proxies:
   password: 75d74301-ecd7-4869-8325-137e35119a83
   sni: mk-hy2.static-s3.org
   skip-cert-verify: false
+  alpn:
+  - h3
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -134,7 +136,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇰 MK 01 ⚡91.5M R41
+  - 🇲🇰 MK 01 ⚡96.6M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +236,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇰 MK 01 ⚡91.5M R41
+  - 🇲🇰 MK 01 ⚡96.6M R41
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +250,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇰 MK 01 ⚡91.5M R41
+  - 🇲🇰 MK 01 ⚡96.6M R41
 rule-providers:
   private:
     type: http

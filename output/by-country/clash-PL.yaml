@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡203.6M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡209.4M
   server: 84.20.4.84
   port: 1270
   udp: true
@@ -83,7 +83,23 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 02 ⚡182.6M R40
+- name: 🇵🇱 波兰 (Poland) 02 ⚡183.7M
+  server: 84.20.4.84
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 03 ⚡132.2M
+  server: nownl.cishosts.org
+  port: 8443
+  udp: true
+  type: trojan
+  password: ATz41fjxcH3PdCXLEfYtwLo7QcFK4jrm
+  sni: nownl.cishosts.org
+  skip-cert-verify: false
+  client-fingerprint: safari
+- name: 🇵🇱 波兰 (Poland) 04 ⚡58.0M R40
   server: 54.37.136.194
   port: 2053
   udp: true
@@ -95,34 +111,6 @@ proxies:
     short-id: c11f8da39d01266b
   servername: www.apple.com
   client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 03 ⚡134.1M
-  server: 178.20.46.61
-  port: 2053
-  udp: true
-  type: vless
-  uuid: ec25f1e3-9a28-4222-ab0e-1f2d8ac8d426
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: e-PWE_TTSNjorZpA48yifjGLdzNnlo04IVDOzVHKNnQ
-    short-id: be6f7f3b9e3a816c
-  servername: spbu.ru
-  client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 04 ⚡111.2M
-  server: 84.20.4.84
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 05 ⚡25.1M
-  server: arena-pl.lalibobi.online
-  port: 443
-  udp: true
-  type: hysteria2
-  password: cba11bd8-5b5f-436b-a006-3df053b31a83
-  sni: arena-pl.lalibobi.online
-  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -177,11 +165,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡203.6M
-  - 🇵🇱 波兰 (Poland) 02 ⚡182.6M R40
-  - 🇵🇱 波兰 (Poland) 03 ⚡134.1M
-  - 🇵🇱 波兰 (Poland) 04 ⚡111.2M
-  - 🇵🇱 波兰 (Poland) 05 ⚡25.1M
+  - 🇵🇱 波兰 (Poland) 01 ⚡209.4M
+  - 🇵🇱 波兰 (Poland) 02 ⚡183.7M
+  - 🇵🇱 波兰 (Poland) 03 ⚡132.2M
+  - 🇵🇱 波兰 (Poland) 04 ⚡58.0M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,11 +268,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡203.6M
-  - 🇵🇱 波兰 (Poland) 02 ⚡182.6M R40
-  - 🇵🇱 波兰 (Poland) 03 ⚡134.1M
-  - 🇵🇱 波兰 (Poland) 04 ⚡111.2M
-  - 🇵🇱 波兰 (Poland) 05 ⚡25.1M
+  - 🇵🇱 波兰 (Poland) 01 ⚡209.4M
+  - 🇵🇱 波兰 (Poland) 02 ⚡183.7M
+  - 🇵🇱 波兰 (Poland) 03 ⚡132.2M
+  - 🇵🇱 波兰 (Poland) 04 ⚡58.0M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -299,11 +285,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡203.6M
-  - 🇵🇱 波兰 (Poland) 02 ⚡182.6M R40
-  - 🇵🇱 波兰 (Poland) 03 ⚡134.1M
-  - 🇵🇱 波兰 (Poland) 04 ⚡111.2M
-  - 🇵🇱 波兰 (Poland) 05 ⚡25.1M
+  - 🇵🇱 波兰 (Poland) 01 ⚡209.4M
+  - 🇵🇱 波兰 (Poland) 02 ⚡183.7M
+  - 🇵🇱 波兰 (Poland) 03 ⚡132.2M
+  - 🇵🇱 波兰 (Poland) 04 ⚡58.0M R40
 rule-providers:
   private:
     type: http

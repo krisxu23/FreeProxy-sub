@@ -72,14 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡128.4M R52
-  server: 91.110.234.25
-  port: 8443
-  udp: true
-  type: ss
-  cipher: 2022-blake3-aes-128-gcm
-  password: bKIHb0CgTGgMgRsBOqI02w==
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡116.9M
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡91.8M
   server: 156.226.169.36
   port: 12753
   udp: true
@@ -90,70 +83,43 @@ proxies:
   network: ws
   ws-opts:
     path: /adfavvawd
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡93.6M R63
-  server: 108.165.255.247
-  port: 443
-  udp: true
-  type: vless
-  uuid: 788e3dcd-678d-4f3b-9d05-21bba808d0a3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: mqhLngU5Ca_Hl55BBlHU1QhNtMuac176HZhMpDY1vgA
-    short-id: 4937bba3910cddd1
-  servername: www.microsoft.com
-  client-fingerprint: firefox
-- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡62.4M
+    headers:
+      Host: hk2.kkgezi.cloudns.be
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡78.9M
   server: 34.92.90.33
   port: 80
   udp: true
   type: ss
   cipher: 2022-blake3-aes-256-gcm
   password: Z1M3CBIV2wB1HMh+1w3WIPCBhRdMkhWCjUjxQIpRbZw=
-- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡56.9M R48
-  server: freea.glyphara.com
-  port: 30101
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡53.8M
+  server: vpn.ruby-chatgpt.cn
+  port: 8313
   udp: true
-  type: vless
-  uuid: 3706f742-0c61-4771-be34-f0ebd179ff86
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: egnl0iFXY3IZYfvHwoNd72sCaULkoFRoL78wQiFwcDU
-    short-id: 176d4445
-  servername: itunes.apple.com
-  client-fingerprint: firefox
-- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡31.4M
-  server: 185.199.71.118
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: lengyue!
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡28.9M
+  server: vpn.ruby-chatgpt.cn
+  port: 8388
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: FZh5icSzB5JbuesNccpBP7LL
+- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡22.6M
+  server: masterplus.mlbaz.ir
   port: 555
   udp: true
   type: ss
   cipher: 2022-blake3-aes-256-gcm
   password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
-- name: 🇭🇰 中国香港 (Hong Kong) 07 ⚡29.2M
-  server: b0ae2b60-tmm5c0-tyn7s3-1q3dm.hk3.hyhuawei.com
-  port: 443
+- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡21.5M R46
+  server: 154.9.252.21
+  port: 32513
   udp: true
-  type: hysteria2
-  password: c1785de0-212f-11ef-92aa-f23c9164ca5d
-  sni: b0ae2b60-tmm5c0-tyn7s3-1q3dm.hk3.hyhuawei.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 08 ⚡27.1M
-  server: 00cd2fb5-tpneo0-u6diit-1rfon.hk3.hyhuawei.com
-  port: 443
-  udp: true
-  type: hysteria2
-  password: aed1cc24-351d-11ef-ba52-f23c9164ca5d
-  sni: 00cd2fb5-tpneo0-u6diit-1rfon.hk3.hyhuawei.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 09 ⚡24.8M
-  server: 5af305e9-tmm5c0-ttyjoe-ieln.hk3.hyhuawei.com
-  port: 443
-  udp: true
-  type: hysteria2
-  password: f5c0eda2-4b97-11ed-bd7c-f23c913c8d2b
-  sni: 5af305e9-tmm5c0-ttyjoe-ieln.hk3.hyhuawei.com
-  skip-cert-verify: false
+  type: ss
+  cipher: aes-256-gcm
+  password: 0ab9f4613f7530efd0430eaf10299f56
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -208,15 +174,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡128.4M R52
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡116.9M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡93.6M R63
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡62.4M
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡56.9M R48
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡31.4M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡29.2M
-  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡27.1M
-  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡24.8M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡91.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡78.9M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡53.8M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡28.9M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡22.6M
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡21.5M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -316,15 +279,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡128.4M R52
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡116.9M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡93.6M R63
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡62.4M
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡56.9M R48
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡31.4M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡29.2M
-  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡27.1M
-  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡24.8M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡91.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡78.9M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡53.8M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡28.9M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡22.6M
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡21.5M R46
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -338,15 +298,12 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡128.4M R52
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡116.9M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡93.6M R63
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡62.4M
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡56.9M R48
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡31.4M
-  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡29.2M
-  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡27.1M
-  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡24.8M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡91.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡78.9M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡53.8M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡28.9M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡22.6M
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡21.5M R46
 rule-providers:
   private:
     type: http
