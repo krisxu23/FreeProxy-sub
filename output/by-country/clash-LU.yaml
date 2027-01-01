@@ -72,8 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇺 卢森堡 (Luxembourg) 01 ⚡86.8M R66
-  server: leviko-lu7118.shopingggg.ir
+- name: 🇱🇺 卢森堡 (Luxembourg) 01 ⚡80.9M R66
+  server: 92.223.88.176
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇱🇺 卢森堡 (Luxembourg) 02 ⚡66.6M R66
+  server: 92.223.88.176
   port: 19999
   udp: true
   type: ss
@@ -133,7 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡86.8M R66
+  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡80.9M R66
+  - 🇱🇺 卢森堡 (Luxembourg) 02 ⚡66.6M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡86.8M R66
+  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡80.9M R66
+  - 🇱🇺 卢森堡 (Luxembourg) 02 ⚡66.6M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡86.8M R66
+  - 🇱🇺 卢森堡 (Luxembourg) 01 ⚡80.9M R66
+  - 🇱🇺 卢森堡 (Luxembourg) 02 ⚡66.6M R66
 rule-providers:
   private:
     type: http
