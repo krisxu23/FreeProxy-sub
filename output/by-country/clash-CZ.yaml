@@ -72,19 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇷 法国 (France) 01 (机场) ⚡80.2M
-  server: 185.194.217.195
+- name: 🇨🇿 捷克 (Czech) 01 ⚡87.5M
+  server: 91.199.147.41
   port: 443
   udp: true
   type: vless
-  uuid: 260904d4-2062-4f10-9480-3a0115dc8338
-  flow: xtls-rprx-vision
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
   tls: true
-  reality-opts:
-    public-key: bdcuYOy6g6hYqnGJt53JV0M-crFiMeiup0ADp6h0O1Q
-    short-id: 3d22da55714fbd22
-  servername: www.ubuntu.com
+  servername: mhox6xz96zge3qv5hisufj9b.pages.dev
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin
+    headers:
+      Host: mhox6xz96zge3qv5hisufj9b.pages.dev
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇷 法国 (France) 01 (机场) ⚡80.2M
+  - 🇨🇿 捷克 (Czech) 01 ⚡87.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +241,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇷 法国 (France) 01 (机场) ⚡80.2M
+  - 🇨🇿 捷克 (Czech) 01 ⚡87.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +255,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇷 法国 (France) 01 (机场) ⚡80.2M
+  - 🇨🇿 捷克 (Czech) 01 ⚡87.5M
 rule-providers:
   private:
     type: http
