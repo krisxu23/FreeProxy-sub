@@ -2855,6 +2855,123 @@ def _phase23():
         FAIL.append(f"[PHASE23] {type(e).__name__}: {e}")
 
 
+def _phase24():
+    print("阶段24: scripts 复审 S1-S6 回归 (YAML 别名守卫/非 CI 私网拦截/AAAA 混合记录/meta 校验)")
+    import urllib.parse
+    try:
+        # S1/S6: 正常大订阅 (无锚点) 不被节点上限误杀, 且只解析一次 (不调用 compose)
+        _big_lines = ["proxies:"]
+        for _i in range(12000):
+            _big_lines.append(
+                f"  - {{name: n{_i}, type: ss, server: 1.2.3.{_i % 250 + 1}, port: 443, cipher: aes-128-gcm, password: p{_i}}}")
+        _big_yaml = "\n".join(_big_lines)
+        _orig_compose = mv.yaml.compose
+        _compose_calls = []
+
+        def _spy_compose(*a, **k):
+            _compose_calls.append(1)
+            return _orig_compose(*a, **k)
+
+        mv.yaml.compose = _spy_compose
+        try:
+            _big_uris = mv._clash_yaml_to_uris(_big_yaml)
+        finally:
+            mv.yaml.compose = _orig_compose
+        assert len(_big_uris) == 12000, f"正常大订阅被误杀: {len(_big_uris)}"
+        assert len(_compose_calls) == 0, f"无锚点文档不应重复 compose: {len(_compose_calls)}"
+
+        # S1: billion laughs 别名膨胀仍被拦截
+        _bl_yaml = (
+            'a: &a ["lol","lol","lol","lol","lol","lol","lol","lol","lol"]\n'
+            "b: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a]\n"
+            "c: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b]\n"
+            "d: &d [*c,*c,*c,*c,*c,*c,*c,*c,*c]\n"
+            "e: &e [*d,*d,*d,*d,*d,*d,*d,*d,*d]\n"
+            "f: &f [*e,*e,*e,*e,*e,*e,*e,*e,*e]\n"
+            "g: &g [*f,*f,*f,*f,*f,*f,*f,*f,*f]\n"
+            "h: &h [*g,*g,*g,*g,*g,*g,*g,*g,*g]\n"
+            "i: &i [*h,*h,*h,*h,*h,*h,*h,*h,*h]\n"
+            "proxies: *i\n"
+        )
+        assert mv._clash_yaml_to_uris(_bl_yaml) == set(), "billion laughs 未被拦截"
+
+        # S1: 正常锚点合并文档仍可解析
+        _anchor_yaml = (
+            "base: &b {type: ss, server: 1.2.3.4, port: 443, cipher: aes-128-gcm, password: pw}\n"
+            "proxies:\n  - <<: *b\n    name: a1\n  - <<: *b\n    name: a2\n"
+        )
+        assert len(mv._clash_yaml_to_uris(_anchor_yaml)) == 2, "合法锚点文档解析失败"
+
+        # S2/S3: DoH 解析 mock
+        class _FakeResp:
+            def __init__(self, data):
+                self.status_code = 200
+                self._d = data
+
+            def json(self):
+                return self._d
+
+        class _FakeSess:
+            def __init__(self, answers):
+                self.answers = answers
+                self.queries = []
+
+            def get(self, url, **kw):
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query).get("type", ["?"])[0]
+                self.queries.append(q)
+                return _FakeResp({"Answer": self.answers.get(q, [])})
+
+        _orig_direct = mv.get_direct_session
+        _orig_ci = os.environ.get("GITHUB_ACTIONS")
+        try:
+            # S3-a: A 记录混合公网+私网 -> 整域拦截
+            _sess = _FakeSess({"A": [{"type": 1, "data": "93.184.216.34"}, {"type": 1, "data": "10.0.0.5"}], "AAAA": []})
+            mv.get_direct_session = lambda: _sess
+            mv._DNS_CACHE.clear(); mv._DNS_NEG_CACHE.clear(); mv._BLOCKED_PROBE_HOSTS.clear()
+            assert mv.resolve_hosts("rebind1.example.test") == []
+            assert mv._is_blocked_probe_host("rebind1.example.test")
+            assert "A" in _sess.queries and "AAAA" in _sess.queries
+
+            # S3-b: 公网 A + 私网 AAAA -> 整域拦截
+            _sess = _FakeSess({"A": [{"type": 1, "data": "93.184.216.34"}], "AAAA": [{"type": 28, "data": "fd00::1"}]})
+            mv.get_direct_session = lambda: _sess
+            mv._DNS_CACHE.clear(); mv._DNS_NEG_CACHE.clear(); mv._BLOCKED_PROBE_HOSTS.clear()
+            assert mv.resolve_hosts("rebind2.example.test") == []
+            assert mv._is_blocked_probe_host("rebind2.example.test")
+
+            # S3-c: 全公网 A + AAAA -> 返回全部记录
+            _sess = _FakeSess({"A": [{"type": 1, "data": "93.184.216.34"}],
+                               "AAAA": [{"type": 28, "data": "2606:2800:220:1:248:1893:25c8:1946"}]})
+            mv.get_direct_session = lambda: _sess
+            mv._DNS_CACHE.clear(); mv._DNS_NEG_CACHE.clear(); mv._BLOCKED_PROBE_HOSTS.clear()
+            _ips = mv.resolve_hosts("good.example.test")
+            assert len(_ips) == 2 and not mv._is_blocked_probe_host("good.example.test")
+
+            # S2: 非 CI 路径下, 解析到私网的域名节点必须丢弃, 不得经 deferred 放回测活
+            _sess = _FakeSess({"A": [{"type": 1, "data": "10.1.2.3"}], "AAAA": []})
+            mv.get_direct_session = lambda: _sess
+            mv._DNS_CACHE.clear(); mv._DNS_NEG_CACHE.clear(); mv._BLOCKED_PROBE_HOSTS.clear()
+            os.environ.pop("GITHUB_ACTIONS", None)
+            _cand = ("vless://u@rebind3.example.test:443?security=tls#n", {"proto": "vless"},
+                     "rebind3.example.test", 443, "vless")
+            assert mv.prefilter_candidates([_cand]) == [], "非 CI 路径私网域名节点被放行"
+            assert mv.FUNNEL_STATS.get("prefilter_blocked") == 1
+            # 私网 IP 字面量同样拦截
+            _cand_lit = ("vless://u@192.168.1.10:443?security=tls#n", {"proto": "vless"},
+                         "192.168.1.10", 443, "vless")
+            assert mv.prefilter_candidates([_cand_lit]) == []
+        finally:
+            mv.get_direct_session = _orig_direct
+            if _orig_ci is None:
+                os.environ.pop("GITHUB_ACTIONS", None)
+            else:
+                os.environ["GITHUB_ACTIONS"] = _orig_ci
+
+        print("  ✅ 阶段24 全部断言通过 (S1-S6 回归)")
+    except Exception as e:
+        FAIL.append(f"[PHASE24] {type(e).__name__}: {e}")
+
+
 def run_test():
     print("=" * 70)
     print(f"阶段1: 协议解析器单元测试 ({len(SAMPLES)} 个样本)")
@@ -5146,6 +5263,7 @@ def run_test():
     _phase21()
     _phase22()
     _phase23()
+    _phase24()
 
     print()
     print("=" * 70)

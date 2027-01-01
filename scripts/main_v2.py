@@ -2324,53 +2324,73 @@ def _clash_transport_to_query(q: dict, net: str, p: dict) -> None:
             q["host"] = str(host_v)
 
 
-_YAML_ALIAS_MAX_NODES = 200_000  # R4-05: YAML 节点上限, 阻断锚点别名指数放大 (billion-laughs) 导致内存耗尽
+_YAML_ALIAS_MAX_NODES = 200_000  # R4-05: YAML 展开节点上限, 阻断锚点别名指数放大 (billion-laughs) 导致内存耗尽
+_YAML_ALIAS_MAX_RATIO = 8  # R4-05 补充: 展开/唯一节点比上限, 避免正常大订阅因绝对节点数被误杀
+_YAML_ANCHOR_HINT_RE = re.compile(r"(?:^|[\s\[{,])(?:&|[*])[^\s,\[\]{}]+", re.MULTILINE)
 
 
-def _yaml_expanded_node_count_ok(node, limit: int = _YAML_ALIAS_MAX_NODES) -> bool:
-    """按 DAG 记忆化计算 YAML 展开后的节点总数 (含别名重复计数), 超限返回 False。
-    复杂度 O(唯一节点数), 不会被别名链放大成指数遍历。"""
+def _yaml_alias_expansion_ok(node, limit: int = _YAML_ALIAS_MAX_NODES,
+                             max_ratio: int = _YAML_ALIAS_MAX_RATIO) -> bool:
+    """按 DAG 记忆化计算 YAML 展开节点总数与唯一节点数 (复杂度 O(唯一节点数))。
+    展开数 <= limit 直接放行; 超过 limit 时仅当 展开数 <= 唯一节点数 * max_ratio 放行,
+    正常的大订阅文档 (节点多但无别名复用) 不会被绝对节点数误判为别名膨胀。"""
     if node is None:
         return True
+    hard_cap = max(limit * 1024, limit)
     memo = {}
     in_progress = set()
+    unique = 0
+    overflow = False
 
     def count(n) -> int:
+        nonlocal unique, overflow
         nid = id(n)
         if nid in memo:
             return memo[nid]
         if nid in in_progress:
             return 1  # 循环引用防御
         in_progress.add(nid)
+        unique += 1
         total = 1
         if isinstance(n, yaml.SequenceNode):
             for child in n.value:
                 total += count(child)
-                if total > limit:
+                if total > hard_cap:
+                    overflow = True
+                    total = hard_cap
                     break
         elif isinstance(n, yaml.MappingNode):
             for k, v in n.value:
                 total += count(k) + count(v)
-                if total > limit:
+                if total > hard_cap:
+                    overflow = True
+                    total = hard_cap
                     break
         in_progress.discard(nid)
         memo[nid] = total
         return total
 
-    return count(node) <= limit
+    expanded = count(node)
+    if overflow:
+        return False
+    if expanded <= limit:
+        return True
+    return expanded <= unique * max_ratio
 
 
 def _clash_yaml_to_uris(text: str) -> set:
     results = set()
     if "proxies:" not in text:
         return results
-    try:
-        root_node = yaml.compose(text)
-    except Exception:
-        return results
-    if not _yaml_expanded_node_count_ok(root_node):
-        print("[!] Clash YAML 节点数超过安全上限 (疑似别名膨胀)，已跳过解析")
-        return results
+    # S6: 仅当文本含锚点/别名标记时才做 compose 预检, 普通文档只解析一次
+    if _YAML_ANCHOR_HINT_RE.search(text):
+        try:
+            root_node = yaml.compose(text)
+        except Exception:
+            return results
+        if not _yaml_alias_expansion_ok(root_node):
+            print("[!] Clash YAML 别名展开超过安全上限 (疑似别名膨胀)，已跳过解析")
+            return results
     try:
         doc = yaml.safe_load(text)
     except Exception:
@@ -3118,6 +3138,9 @@ def fetch_raw_nodes() -> list:
                     deadline=fetch_deadline,
                 )
                 nodes.update(vg_uris)
+                vg_label = vg_src or "vpngate://api/iphone"
+                for u_raw in vg_uris:
+                    RAW_SOURCE_MAP.setdefault(u_raw, vg_label)
                 health_records.append({
                     "url": "vpngate://api/iphone",
                     "resolved_url": vg_src,
@@ -3320,7 +3343,7 @@ def _is_blocked_probe_host(host: str) -> bool:
 
 
 def resolve_hosts(host: str) -> list:
-    """线程安全的 DoH 多记录解析 (返回全部公网 A 记录, 无 A 时返回公网 AAAA; 失败退回系统 DNS)。
+    """线程安全的 DoH 多记录解析 (查询 A 与 AAAA 全部记录, 返回公网 IP; 任一记录非公网则整域拦截; 失败退回系统 DNS)。
     缓存值统一为 IP 列表 (带 TTL); 负缓存仅在非 CI 环境生效 (CI 下一次 DNS 抖动不能直接判死节点)。"""
     if not host:
         return []
@@ -3361,7 +3384,6 @@ def resolve_hosts(host: str) -> list:
         # 1) DoH (Cloudflare 1.1.1.1, 走线程隔离 DIRECT_SESSION 可过墙)
         sess = get_direct_session()
         for qtype, rtype in (("A", 1), ("AAAA", 28)):
-            got = []
             try:
                 r = sess.get(
                     f"https://cloudflare-dns.com/dns-query?name={urllib.parse.quote(host)}&type={qtype}",
@@ -3370,14 +3392,10 @@ def resolve_hosts(host: str) -> list:
                     for a in (r.json().get("Answer") or []):
                         if a.get("type") == rtype and a.get("data"):
                             v = a["data"].strip()
-                            if v and v not in got:
-                                got.append(v)
+                            if v and v not in resolved_any:
+                                resolved_any.append(v)
             except Exception:
                 pass
-            if got:
-                resolved_any = got
-                ips = _filter_public_ips(got)
-                break  # 有 A 记录即用 A; 无 A 再查 AAAA
         # 2) 系统 DNS 兜底 (同时支持 IPv4 / IPv6, 收集全部地址, 带超时)
         if not resolved_any:
             seen = []
@@ -3386,7 +3404,11 @@ def resolve_hosts(host: str) -> list:
                 if addr and addr not in seen:
                     seen.append(addr)
             resolved_any = seen
-            ips = _filter_public_ips(seen)
+        # R4-01/S3: 只要任一解析结果非公网 (A/AAAA 混合私网或 DNS rebinding), 整域拦截,
+        # 不返回公网子集 —— Mihomo 会二次解析, 混合记录仍可能被导向内网
+        ips = _filter_public_ips(resolved_any)
+        if resolved_any and len(ips) < len(resolved_any):
+            ips = []
         if ips:
             with _DNS_LOCK:
                 _dns_cache_put(host, ips)
@@ -3574,35 +3596,37 @@ def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
     res_hint_new = set()
     res_hint_passed = 0
     res_hint_dropped = 0
+    blocked_cnt = 0
 
     def _knock(item):
         try:
             if not isinstance(item, (list, tuple)) or len(item) != 5:
-                return False, False
+                return False, False, False
             raw, outbound, server, port, proto = item
             if isinstance(port, bool):
                 port = 0
             try:
                 port = int(port)
             except (TypeError, ValueError):
-                return False, False
+                return False, False, False
             t_proto = str(outbound.get("proto") or "").lower() if isinstance(outbound, dict) else ""
             is_udp = proto in ("hysteria2", "tuic") or (proto == "openvpn" and t_proto == "udp")
             try:
                 ips = resolve_hosts(server)
             except Exception:
                 ips = []
-            # R4-01: 解析到私网/回环地址的域名节点直接拒绝, 不按 "DNS 失败放行" 处理
+            # R4-01/S2: 解析到私网/回环地址的域名节点直接拒绝, 不按 "DNS 失败放行" 处理;
+            # blocked=True 时无论 CI 与否都丢弃, 不得进入 deferred 后被本地路径放回测活
             if _is_blocked_probe_host(server):
-                return False, False
+                return False, False, True
             raw_hashable = isinstance(raw, (str, int, float, bytes, tuple))
             is_res_hint = (raw_hashable and raw in RES_HINT_RAWS) or any(
                 _is_residential_asn_ip(ip, asn_reader, openasn_reader) for ip in ips[:4])
             if is_udp:
-                return True, is_res_hint
+                return True, is_res_hint, False
             if not ips:
                 # A7: DNS 失败不等于端口死亡 (CI 一次抖动不应整批淘汰) — 放行交给真实测活裁决
-                return True, is_res_hint
+                return True, is_res_hint, False
             eff_timeout = PORT_KNOCK_RES_TIMEOUT if is_res_hint else PORT_KNOCK_TIMEOUT
             for ip in ips:
                 try:
@@ -3612,12 +3636,12 @@ def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
                     continue
                 try:
                     with socket.create_connection((ip, port), timeout=eff_timeout):
-                        return True, is_res_hint
+                        return True, is_res_hint, False
                 except Exception:
                     continue
-            return False, is_res_hint
+            return False, is_res_hint, False
         except Exception:
-            return False, False
+            return False, False, False
 
     try:
         with ThreadPoolExecutor(max_workers=512) as ex:
@@ -3625,7 +3649,10 @@ def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
             chunk_size = 10000
             for start in range(0, total, chunk_size):
                 chunk = candidates[start:start + chunk_size]
-                for item, (ok, is_rh) in zip(chunk, ex.map(_knock, chunk)):
+                for item, (ok, is_rh, blocked) in zip(chunk, ex.map(_knock, chunk)):
+                    if blocked:
+                        blocked_cnt += 1
+                        continue
                     if is_rh:
                         try:
                             res_hint_new.add(item[0])
@@ -3650,6 +3677,7 @@ def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
         "prefilter_total": len(candidates),
         "prefilter_passed": len(passed),
         "prefilter_dropped": len(deferred),
+        "prefilter_blocked": blocked_cnt,
         "prefilter_res_hint_total": len(res_hint_new),
         "prefilter_res_hint_passed": res_hint_passed,
         "prefilter_res_hint_dropped": res_hint_dropped,
@@ -3664,9 +3692,9 @@ def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
 
     in_ci = os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
     if in_ci:
-        print(f"[+] 预检通过: {len(passed)} | 离线家宽ASN预标: {len(res_hint_new)} (过 {res_hint_passed}/弃 {res_hint_dropped}) | CI 淘汰死端口: {len(deferred)}")
+        print(f"[+] 预检通过: {len(passed)} | 离线家宽ASN预标: {len(res_hint_new)} (过 {res_hint_passed}/弃 {res_hint_dropped}) | 私网拦截: {blocked_cnt} | CI 淘汰死端口: {len(deferred)}")
         return passed
-    print(f"[+] 预检通过: {len(passed)} | 离线家宽ASN预标: {len(res_hint_new)} (过 {res_hint_passed}/弃 {res_hint_dropped}) | 预检未过(本地调试保留): {len(deferred)}")
+    print(f"[+] 预检通过: {len(passed)} | 离线家宽ASN预标: {len(res_hint_new)} (过 {res_hint_passed}/弃 {res_hint_dropped}) | 私网拦截: {blocked_cnt} | 预检未过(本地调试保留): {len(deferred)}")
     return passed + deferred
 
 
@@ -9636,20 +9664,52 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
                     sm = json.load(mf)
                 if not isinstance(sm, dict):
                     raise ValueError(f"meta 不是对象: {type(sm).__name__}")
-                shard_mitm += int(sm.get("mitm_dropped") or 0)
-                shard_stalled += int(sm.get("stalled_dropped") or 0)
+                # S4: 先完整校验/解析到局部变量, 全部成功后再合并, 避免半截 meta 污染已累加统计
+                m_mitm = sm.get("mitm_dropped") or 0
+                m_stalled = sm.get("stalled_dropped") or 0
+                if isinstance(m_mitm, bool) or not isinstance(m_mitm, (int, float)):
+                    raise ValueError("meta.mitm_dropped 非数值")
+                if isinstance(m_stalled, bool) or not isinstance(m_stalled, (int, float)):
+                    raise ValueError("meta.stalled_dropped 非数值")
+                m_mitm = int(m_mitm)
+                m_stalled = int(m_stalled)
                 fs = sm.get("funnel_stats") or {}
+                if not isinstance(fs, dict):
+                    raise ValueError("meta.funnel_stats 非对象")
+                m_prefilter = {}
                 for k in agg_prefilter:
-                    agg_prefilter[k] += int(fs.get(k) or 0)
+                    v = fs.get(k)
+                    if v is None:
+                        v = 0
+                    if isinstance(v, bool) or not isinstance(v, (int, float)):
+                        raise ValueError(f"meta.funnel_stats.{k} 非数值")
+                    m_prefilter[k] = int(v)
             except Exception as exc:
                 # R4-21: 不再静默吞掉损坏的 meta, 明确告警并计入损坏统计
                 corrupt_metas += 1
                 print(f"[!] 读取分片 meta 失败 {mp}: {type(exc).__name__}: {str(exc)[:80]}")
+                continue
+            shard_mitm += m_mitm
+            shard_stalled += m_stalled
+            for k, v in m_prefilter.items():
+                agg_prefilter[k] += v
+        missing_metas = max(0, len(res_files) - len(meta_files))
+        if missing_metas:
+            print(f"[!] 告警: {missing_metas} 个分片缺少 meta 文件，漏斗统计不完整")
         FUNNEL_STATS.update(agg_prefilter)
         FUNNEL_STATS["shards_merged"] = len(res_files)
         FUNNEL_STATS["shards_expected"] = expected_shards
+        if missing_metas:
+            FUNNEL_STATS["missing_metas"] = missing_metas
+            partial_shards = True
         if corrupt_metas:
             FUNNEL_STATS["corrupt_metas"] = corrupt_metas
+            partial_shards = True
+            if expected_shards > 0:
+                valid_metas = len(meta_files) - corrupt_metas
+                if valid_metas < max(1, math.ceil(expected_shards * MIN_SHARD_SUCCESS_RATIO)):
+                    _write_run_status("aborted_corrupt_metas", f"分片 meta 损坏过多 (有效 {valid_metas}/{expected_shards}, 损坏 {corrupt_metas})")
+                    raise RuntimeError(f"分片 meta 损坏过多 ({valid_metas}/{expected_shards}, 损坏 {corrupt_metas} < {MIN_SHARD_SUCCESS_RATIO:.0%}) — 中止合并并保留上次 output")
 
         corrupt_shards = 0
         for rf in res_files:
