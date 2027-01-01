@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡149.0M R40
+- name: 🇵🇱 波兰 (Poland) 01 ⚡181.8M R40
   server: 54.37.136.194
   port: 2053
   udp: true
@@ -84,7 +84,25 @@ proxies:
     short-id: c11f8da39d01266b
   servername: www.apple.com
   client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 02 ⚡122.9M
+- name: 🇵🇱 波兰 (Poland) 02 ⚡136.8M
+  server: 84.20.4.84
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 03 ⚡125.2M
+  server: 84.20.4.84
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇵🇱 波兰 (Poland) 04 ⚡57.0M
   server: arena-pl.lalibobi.online
   port: 443
   udp: true
@@ -92,7 +110,7 @@ proxies:
   password: cba11bd8-5b5f-436b-a006-3df053b31a83
   sni: arena-pl.lalibobi.online
   skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 03 ⚡113.7M
+- name: 🇵🇱 波兰 (Poland) 05 ⚡46.8M
   server: 109.107.189.78
   port: 443
   udp: true
@@ -100,32 +118,21 @@ proxies:
   password: cba11bd8-5b5f-436b-a006-3df053b31a83
   sni: arena-pl.lalibobi.online
   skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 04 ⚡107.2M
-  server: 178.20.46.61
-  port: 2053
-  udp: true
-  type: vless
-  uuid: ec25f1e3-9a28-4222-ab0e-1f2d8ac8d426
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: e-PWE_TTSNjorZpA48yifjGLdzNnlo04IVDOzVHKNnQ
-    short-id: be6f7f3b9e3a816c
-  servername: spbu.ru
-  client-fingerprint: chrome
-- name: 🇵🇱 波兰 (Poland) 05 ⚡20.9M R66
-  server: c739cet.pl6.hopnode.icu
+- name: 🇵🇱 波兰 (Poland) 06 ⚡26.5M R66
+  server: 188.132.174.143
   port: 443
   udp: true
   type: vless
   uuid: 55bd4521-3f45-4749-9855-6f37d0140984
-  flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: KacNsEOTNhsYhKkrscOSYyaMTpauvoIgUUx9KKDS-GI
-    short-id: 4fe1be6dc5eb3a59
-  servername: c739cet.pl6.hopnode.icu
+    public-key: TYZ5XAp6nBsEM8Y0T5uVU47LW3f-lV2X6SPAXDfqX2E
+    short-id: 943707aa6d8f9300
+  servername: dc56f0g.pl6.hopnode.icu
   client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: f285e2f0f29d
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -180,11 +187,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡149.0M R40
-  - 🇵🇱 波兰 (Poland) 02 ⚡122.9M
-  - 🇵🇱 波兰 (Poland) 03 ⚡113.7M
-  - 🇵🇱 波兰 (Poland) 04 ⚡107.2M
-  - 🇵🇱 波兰 (Poland) 05 ⚡20.9M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡181.8M R40
+  - 🇵🇱 波兰 (Poland) 02 ⚡136.8M
+  - 🇵🇱 波兰 (Poland) 03 ⚡125.2M
+  - 🇵🇱 波兰 (Poland) 04 ⚡57.0M
+  - 🇵🇱 波兰 (Poland) 05 ⚡46.8M
+  - 🇵🇱 波兰 (Poland) 06 ⚡26.5M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,11 +292,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡149.0M R40
-  - 🇵🇱 波兰 (Poland) 02 ⚡122.9M
-  - 🇵🇱 波兰 (Poland) 03 ⚡113.7M
-  - 🇵🇱 波兰 (Poland) 04 ⚡107.2M
-  - 🇵🇱 波兰 (Poland) 05 ⚡20.9M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡181.8M R40
+  - 🇵🇱 波兰 (Poland) 02 ⚡136.8M
+  - 🇵🇱 波兰 (Poland) 03 ⚡125.2M
+  - 🇵🇱 波兰 (Poland) 04 ⚡57.0M
+  - 🇵🇱 波兰 (Poland) 05 ⚡46.8M
+  - 🇵🇱 波兰 (Poland) 06 ⚡26.5M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -302,11 +311,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡149.0M R40
-  - 🇵🇱 波兰 (Poland) 02 ⚡122.9M
-  - 🇵🇱 波兰 (Poland) 03 ⚡113.7M
-  - 🇵🇱 波兰 (Poland) 04 ⚡107.2M
-  - 🇵🇱 波兰 (Poland) 05 ⚡20.9M R66
+  - 🇵🇱 波兰 (Poland) 01 ⚡181.8M R40
+  - 🇵🇱 波兰 (Poland) 02 ⚡136.8M
+  - 🇵🇱 波兰 (Poland) 03 ⚡125.2M
+  - 🇵🇱 波兰 (Poland) 04 ⚡57.0M
+  - 🇵🇱 波兰 (Poland) 05 ⚡46.8M
+  - 🇵🇱 波兰 (Poland) 06 ⚡26.5M R66
 rule-providers:
   private:
     type: http

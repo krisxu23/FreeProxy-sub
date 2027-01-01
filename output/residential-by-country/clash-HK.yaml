@@ -72,50 +72,36 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡142.3M
-  server: 1fd0c4d5-tk7400-tlbcwm-1rfon.pccw3.hyhuawei.com
+- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡185.8M
+  server: 8c09515a-tk7400-tlvq5w-1jcwu.pccw3.hyhuawei.com
   port: 443
   udp: true
   type: tuic
-  uuid: aed1cc24-351d-11ef-ba52-f23c9164ca5d
-  password: aed1cc24-351d-11ef-ba52-f23c9164ca5d
-  sni: 1fd0c4d5-tk7400-tlbcwm-1rfon.pccw3.hyhuawei.com
+  uuid: f93486ce-cc84-11ed-9e98-f23c913c8d2b
+  password: f93486ce-cc84-11ed-9e98-f23c913c8d2b
+  sni: 8c09515a-tk7400-tlvq5w-1jcwu.pccw3.hyhuawei.com
   skip-cert-verify: false
   congestion-controller: bbr
   udp-relay-mode: native
   alpn:
   - h3
-- name: 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Claude) ⚡94.5M R46
-  server: 104.16.77.112
+- name: 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡92.2M
+  server: 71db9f3f-tmm5c0-tyn7s3-1q3dm.nw4.hyhuawei.com
   port: 443
   udp: true
-  type: vless
-  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
-  tls: true
-  servername: cfapex-tvbs747.pages.dev
+  type: hysteria2
+  password: c1785de0-212f-11ef-92aa-f23c9164ca5d
+  sni: 71db9f3f-tmm5c0-tyn7s3-1q3dm.nw4.hyhuawei.com
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: cfapex-tvbs747.pages.dev
-    max-early-data: 2048
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡91.0M R52
-  server: 209.9.201.184
+- name: 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Claude) ⚡77.7M
+  server: 20247da3-tmm5c0-u1dz9j-12hj8.hk3.hyhuawei.com
   port: 443
   udp: true
-  type: vless
-  uuid: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: k3nlGRWkGBxBsj97xuUU2n50Z2tcSpwVwp343h-6f3A
-    short-id: e9d638b375f67e5b
-  servername: fastcdn.hoyoverse.com
-  client-fingerprint: firefox
-- name: 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.2M
+  type: hysteria2
+  password: 5acc7a7c-d7ea-11eb-8673-f23c9164ca5d
+  sni: 20247da3-tmm5c0-u1dz9j-12hj8.hk3.hyhuawei.com
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.5M
   server: hypecvyatnfdqcqvky.ffssslsonline.buzz
   port: 13021
   udp: true
@@ -123,35 +109,14 @@ proxies:
   password: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
   sni: yydsxgjkhkbscwl.jiedddym.com
   skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡69.6M
-  server: 42.200.230.114
-  port: 443
-  udp: true
-  type: vless
-  uuid: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 9yekigKaUTSYpxtiZ0LFCP7Axfy9s-TCHhX4wY0lZGA
-    short-id: f3d8f175622f37
-  servername: fastcdn.hoyoverse.com
-  client-fingerprint: chrome
-- name: 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡67.6M
-  server: 007618a8-tmm5c0-tvvhcz-tl32.hk3.hyhuawei.com
-  port: 443
-  udp: true
-  type: hysteria2
-  password: 5c02ab88-7b9c-11ea-8fc9-f23c913c8d2b
-  sni: 007618a8-tmm5c0-tvvhcz-tl32.hk3.hyhuawei.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 07 (家宽·Gemini+Claude) ⚡64.2M
+- name: 🇭🇰 中国香港 (Hong Kong) 05 (家宽·Gemini+Claude) ⚡14.4M
   server: 202.81.230.109
   port: 8388
   udp: true
   type: ss
   cipher: chacha20-ietf-poly1305
   password: O4YwsBZpivojUY8c
-- name: 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡89.2M ⚠TLS
+- name: 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡122.6M ⚠TLS
   server: cn02.somethingstranges.com
   port: 12105
   udp: true
@@ -159,9 +124,9 @@ proxies:
   password: IhON69C2
   sni: download.mihoyo.yuanshen.com
   skip-cert-verify: true
-- name: 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·Claude) ⚡76.8M ⚠TLS
-  server: oshk01.somethingstranges.com
-  port: 8888
+- name: 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡62.2M ⚠TLS
+  server: cn02.somethingstranges.com
+  port: 12107
   udp: true
   type: anytls
   password: IhON69C2
@@ -224,15 +189,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡142.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Claude) ⚡94.5M R46
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡91.0M R52
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡69.6M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡67.6M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·Gemini+Claude) ⚡64.2M
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡89.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·Claude) ⚡76.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡185.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡92.2M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Claude) ⚡77.7M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·Gemini+Claude) ⚡14.4M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡122.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡62.2M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -335,15 +298,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡142.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Claude) ⚡94.5M R46
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡91.0M R52
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡69.6M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡67.6M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·Gemini+Claude) ⚡64.2M
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡89.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·Claude) ⚡76.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡185.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡92.2M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Claude) ⚡77.7M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·Gemini+Claude) ⚡14.4M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡122.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡62.2M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -357,15 +318,13 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡142.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Claude) ⚡94.5M R46
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡91.0M R52
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡69.6M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡67.6M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·Gemini+Claude) ⚡64.2M
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡89.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·Claude) ⚡76.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡185.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡92.2M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Claude) ⚡77.7M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·Gemini+Claude) ⚡14.4M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡122.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡62.2M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -375,15 +334,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡142.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Claude) ⚡94.5M R46
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡91.0M R52
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡69.6M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡67.6M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·Gemini+Claude) ⚡64.2M
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡89.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·Claude) ⚡76.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡185.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡92.2M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Claude) ⚡77.7M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·Gemini+Claude) ⚡14.4M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡122.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡62.2M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -397,15 +354,13 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡142.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Claude) ⚡94.5M R46
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡91.0M R52
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·GPT+Gemini) ⚡69.6M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡67.6M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·Gemini+Claude) ⚡64.2M
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡89.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 09 (家宽·原生·Claude) ⚡76.8M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡185.8M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡92.2M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·Claude) ⚡77.7M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡71.5M
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·Gemini+Claude) ⚡14.4M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡122.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡62.2M ⚠TLS
 rule-providers:
   private:
     type: http

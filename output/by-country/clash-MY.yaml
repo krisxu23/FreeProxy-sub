@@ -72,18 +72,23 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 ⚡93.6M R62
-  server: 45.92.219.47
+- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡116.7M
+  server: 104.16.249.249
   port: 443
   udp: true
   type: vless
-  uuid: ecc0e60a-f2cc-4266-8353-b228df89730a
-  flow: xtls-rprx-vision
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
   tls: true
-  reality-opts:
-    public-key: GBO_paFyK9FihgPMH8r_vHa4IKMkSGfvAQ2fhPK_1H4
-  servername: ty.galactichub.online
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -138,7 +143,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡93.6M R62
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡116.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -238,7 +243,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡93.6M R62
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡116.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,7 +257,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡93.6M R62
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡116.7M
 rule-providers:
   private:
     type: http
