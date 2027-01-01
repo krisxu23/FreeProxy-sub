@@ -72,7 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇹🇷 土耳其 (Turkey) 01 ⚡100.8M R62
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡127.1M
+  server: p11real4.greewebservices.ir
+  port: 1050
+  udp: true
+  type: vless
+  uuid: 44cc6934-2633-43f6-b9e8-7f5fe73b299c
+  tls: true
+  reality-opts:
+    public-key: xQnXh5EfPDhcEBB7rRiLca33GYrMEeUa35domLL_yA8
+    short-id: 9b60d3
+  servername: play.googleapis.com
+  client-fingerprint: chrome
+- name: 🇹🇷 土耳其 (Turkey) 02 ⚡102.0M R62
   server: 45.92.219.47
   port: 443
   udp: true
@@ -138,7 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡100.8M R62
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡127.1M
+  - 🇹🇷 土耳其 (Turkey) 02 ⚡102.0M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -238,7 +251,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡100.8M R62
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡127.1M
+  - 🇹🇷 土耳其 (Turkey) 02 ⚡102.0M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,7 +266,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇹🇷 土耳其 (Turkey) 01 ⚡100.8M R62
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡127.1M
+  - 🇹🇷 土耳其 (Turkey) 02 ⚡102.0M R62
 rule-providers:
   private:
     type: http
