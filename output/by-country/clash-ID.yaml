@@ -72,29 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡92.9M
+- name: 🇮🇩 印尼 (Indonesia) 01 ⚡89.9M
   server: 70.153.19.3
-  port: 443
+  port: 26989
   udp: true
-  type: hysteria2
-  password: 30865a66c21717f28896e2c6aa2b67b194bbee2315044caf
-  sni: 70-153-19-3.sslip.io
-  skip-cert-verify: false
-- name: 🇮🇩 印尼 (Indonesia) 02 ⚡26.5M
-  server: kozel.cc.cd
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3b01a777-55e7-49f6-8637-d94ee69607c6
-  tls: true
-  servername: kozel.cc.cd
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /118.151.222.66=17317fp=chrome
-    headers:
-      Host: kozel.cc.cd
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: GAWJMZGJPAN+bjUu97DMZA==
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -149,8 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡92.9M
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡26.5M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡89.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,8 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡92.9M
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡26.5M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡89.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -265,8 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡92.9M
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡26.5M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡89.9M
 rule-providers:
   private:
     type: http

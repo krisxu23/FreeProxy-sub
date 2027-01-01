@@ -72,21 +72,8 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 ⚡241.1M R66
-  server: 93.177.115.61
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 02 ⚡240.6M R59
-  server: 93.177.115.51
+- name: 🇪🇸 西班牙 (Spain) 01 ⚡216.1M R68
+  server: 93.177.115.78
   port: 11371
   udp: true
   type: vmess
@@ -96,44 +83,7 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇪🇸 西班牙 (Spain) 03 ⚡178.2M
-  server: 217.154.185.87
-  port: 443
-  udp: true
-  type: vless
-  uuid: 92e8d9dc-8e3b-4f81-a278-d18c6bf1b962
-  tls: true
-  servername: app-base-njw3ky.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /ws?ip=217.154.185.87:443
-    headers:
-      Host: app-base-njw3ky.pages.dev
-- name: 🇪🇸 西班牙 (Spain) 04 ⚡150.3M
-  server: 185.236.25.18
-  port: 443
-  udp: true
-  type: vless
-  uuid: 4fdc12a9-b2d0-46ca-acb3-0d6fcfdd1625
-  tls: true
-  reality-opts:
-    public-key: wsTPA5ud70dfMBWUcRrSqnhHGgwQHJAAgh4kb_1SAiA
-    short-id: 15911a8bdcf11123
-  servername: es-2.cdn.fast1984.io
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: grpc
-- name: 🇪🇸 西班牙 (Spain) 05 ⚡102.2M R68
-  server: 93.177.115.81
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇪🇸 西班牙 (Spain) 06 ⚡97.4M R68
+- name: 🇪🇸 西班牙 (Spain) 02 ⚡206.6M R68
   server: 93.177.115.79
   port: 52014
   udp: true
@@ -145,18 +95,14 @@ proxies:
     public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
     short-id: d4b7e8c1a9f2b3e5
   servername: cloudflare.com
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 07 ⚡72.0M R68
-  server: 93.177.115.78
-  port: 11371
+  client-fingerprint: firefox
+- name: 🇪🇸 西班牙 (Spain) 03 ⚡201.4M R68
+  server: 93.177.115.81
+  port: 19999
   udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -211,13 +157,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 ⚡241.1M R66
-  - 🇪🇸 西班牙 (Spain) 02 ⚡240.6M R59
-  - 🇪🇸 西班牙 (Spain) 03 ⚡178.2M
-  - 🇪🇸 西班牙 (Spain) 04 ⚡150.3M
-  - 🇪🇸 西班牙 (Spain) 05 ⚡102.2M R68
-  - 🇪🇸 西班牙 (Spain) 06 ⚡97.4M R68
-  - 🇪🇸 西班牙 (Spain) 07 ⚡72.0M R68
+  - 🇪🇸 西班牙 (Spain) 01 ⚡216.1M R68
+  - 🇪🇸 西班牙 (Spain) 02 ⚡206.6M R68
+  - 🇪🇸 西班牙 (Spain) 03 ⚡201.4M R68
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -317,13 +259,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 ⚡241.1M R66
-  - 🇪🇸 西班牙 (Spain) 02 ⚡240.6M R59
-  - 🇪🇸 西班牙 (Spain) 03 ⚡178.2M
-  - 🇪🇸 西班牙 (Spain) 04 ⚡150.3M
-  - 🇪🇸 西班牙 (Spain) 05 ⚡102.2M R68
-  - 🇪🇸 西班牙 (Spain) 06 ⚡97.4M R68
-  - 🇪🇸 西班牙 (Spain) 07 ⚡72.0M R68
+  - 🇪🇸 西班牙 (Spain) 01 ⚡216.1M R68
+  - 🇪🇸 西班牙 (Spain) 02 ⚡206.6M R68
+  - 🇪🇸 西班牙 (Spain) 03 ⚡201.4M R68
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -337,13 +275,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 ⚡241.1M R66
-  - 🇪🇸 西班牙 (Spain) 02 ⚡240.6M R59
-  - 🇪🇸 西班牙 (Spain) 03 ⚡178.2M
-  - 🇪🇸 西班牙 (Spain) 04 ⚡150.3M
-  - 🇪🇸 西班牙 (Spain) 05 ⚡102.2M R68
-  - 🇪🇸 西班牙 (Spain) 06 ⚡97.4M R68
-  - 🇪🇸 西班牙 (Spain) 07 ⚡72.0M R68
+  - 🇪🇸 西班牙 (Spain) 01 ⚡216.1M R68
+  - 🇪🇸 西班牙 (Spain) 02 ⚡206.6M R68
+  - 🇪🇸 西班牙 (Spain) 03 ⚡201.4M R68
 rule-providers:
   private:
     type: http

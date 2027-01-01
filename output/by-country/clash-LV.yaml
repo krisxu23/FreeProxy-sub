@@ -72,51 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡203.4M
-  server: 104.165.205.81
-  port: 9443
-  udp: true
-  type: hysteria2
-  password: e3c3b722-1264-4cdc-a97c-b0a1bb73cd67
-  sni: onecloudstream.com
-  skip-cert-verify: false
-- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡128.5M
-  server: 195.123.213.218
-  port: 443
-  udp: true
-  type: vless
-  uuid: d59ebc9b-7dbb-4794-a033-c6688b986d70
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: yPYdZ8v0Sq9aIWHXPQHzmYPLCCJEc4AHFC5FJrNzKSw
-    short-id: 3893b2c91ed5b2e3
-  servername: www.cloudflare.com
-  client-fingerprint: firefox
-- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡125.7M R59
-  server: 31.58.46.233
-  port: 443
-  udp: true
-  type: trojan
-  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
-  sni: lv.bloody-vpn.fun
-  skip-cert-verify: false
-  network: grpc
-  grpc-opts:
-    grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 04 ⚡83.1M R59
-  server: lv.bloody-vpn.fun
-  port: 443
-  udp: true
-  type: trojan
-  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
-  sni: lv.bloody-vpn.fun
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 05 ⚡78.7M R59
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡135.5M R59
   server: lv.bloody-vpn.fun
   port: 443
   udp: true
@@ -130,6 +86,37 @@ proxies:
     path: /vpn
     headers:
       Host: lv.bloody-vpn.fun
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡134.8M R59
+  server: 31.58.46.233
+  port: 443
+  udp: true
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: reserve
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡134.2M R59
+  server: lv.bloody-vpn.fun
+  port: 443
+  udp: true
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  network: grpc
+  grpc-opts:
+    grpc-service-name: reserve
+- name: 🇱🇻 拉脱维亚 (Latvia) 04 ⚡114.8M
+  server: 104.165.205.81
+  port: 9443
+  udp: true
+  type: hysteria2
+  password: e3c3b722-1264-4cdc-a97c-b0a1bb73cd67
+  sni: onecloudstream.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -184,11 +171,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡203.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡128.5M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡125.7M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡83.1M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡78.7M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡135.5M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡134.8M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡134.2M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡114.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -288,11 +274,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡203.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡128.5M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡125.7M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡83.1M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡78.7M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡135.5M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡134.8M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡134.2M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡114.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -306,11 +291,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡203.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡128.5M
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡125.7M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡83.1M R59
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡78.7M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡135.5M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡134.8M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡134.2M R59
+  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡114.8M
 rule-providers:
   private:
     type: http

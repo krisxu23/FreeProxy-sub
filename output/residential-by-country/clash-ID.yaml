@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
+- name: 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡27.2M
   server: kozel.cc.cd
   port: 443
   udp: true
@@ -81,28 +81,10 @@ proxies:
   tls: true
   servername: kozel.cc.cd
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /118.151.222.66=17317
-    headers:
-      Host: kozel.cc.cd
-- name: 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡7.0M
-  server: 188.114.97.6
-  port: 443
-  udp: true
-  type: vless
-  uuid: 1246e51a-97cd-4d5c-9842-76dd3420bbe2
-  tls: true
-  servername: investor.fb.com.r3xxe.eu.cc
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /id-tksi
-    headers:
-      Host: investor.fb.com.r3xxe.eu.cc
-- name: 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡84.0M ⚠TLS
+    path: /118.151.222.66=17317fp=chrome
+- name: 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡83.4M ⚠TLS
   server: 104.18.1.196
   port: 443
   udp: true
@@ -114,6 +96,28 @@ proxies:
   network: ws
   ws-opts:
     path: /103.119.64.181-10023
+    headers:
+      Host: vpn.ex-vpn.my.id
+- name: 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡82.3M ⚠TLS
+  server: cn18.somethingstranges.com
+  port: 12627
+  udp: true
+  type: anytls
+  password: IhON69C2
+  sni: download.mihoyo.yuanshen.com
+  skip-cert-verify: true
+- name: 🇮🇩 印尼 (Indonesia) 04 (家宽·原生·GPT+Gemini) ⚡4.8M ⚠TLS
+  server: 104.18.1.196
+  port: 443
+  udp: true
+  type: vless
+  uuid: 098f469c-8596-438a-be6a-17c74adf6ffa
+  tls: true
+  servername: vpn.ex-vpn.my.id
+  skip-cert-verify: true
+  network: ws
+  ws-opts:
+    path: /36.95.152.58-12137
     headers:
       Host: vpn.ex-vpn.my.id
 - name: 🇨🇳 直连 | 双栈
@@ -173,9 +177,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
-  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡7.0M
-  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡84.0M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡27.2M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡83.4M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡82.3M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 04 (家宽·原生·GPT+Gemini) ⚡4.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -278,9 +283,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
-  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡7.0M
-  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡84.0M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡27.2M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡83.4M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡82.3M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 04 (家宽·原生·GPT+Gemini) ⚡4.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -294,9 +300,10 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
-  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡7.0M
-  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡84.0M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡27.2M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡83.4M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡82.3M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 04 (家宽·原生·GPT+Gemini) ⚡4.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -306,9 +313,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
-  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡7.0M
-  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡84.0M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡27.2M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡83.4M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡82.3M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 04 (家宽·原生·GPT+Gemini) ⚡4.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -322,9 +330,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡13.2M
-  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡7.0M
-  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡84.0M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 01 (家宽·原生·GPT+Gemini) ⚡27.2M
+  - 🇮🇩 印尼 (Indonesia) 02 (家宽·原生·GPT+Gemini) ⚡83.4M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 03 (家宽·原生·GPT+Gemini) ⚡82.3M ⚠TLS
+  - 🇮🇩 印尼 (Indonesia) 04 (家宽·原生·GPT+Gemini) ⚡4.8M ⚠TLS
 rule-providers:
   private:
     type: http
