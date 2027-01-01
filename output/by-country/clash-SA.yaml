@@ -72,35 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡103.4M
-  server: 70.153.19.3
-  port: 443
-  udp: true
-  type: hysteria2
-  password: 30865a66c21717f28896e2c6aa2b67b194bbee2315044caf
-  sni: 70-153-19-3.sslip.io
-  skip-cert-verify: false
-- name: 🇮🇩 印尼 (Indonesia) 02 ⚡98.0M
-  server: 172.235.244.154
-  port: 2443
-  udp: true
-  type: hysteria2
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  sni: ja.freeguard.org
-  skip-cert-verify: false
-- name: 🇮🇩 印尼 (Indonesia) 03 ⚡93.4M
-  server: 70.153.19.3
+- name: 🇸🇦 沙特 (Saudi Arabia) 01 ⚡79.9M
+  server: 185.253.118.245
   port: 443
   udp: true
   type: vless
-  uuid: 24f739d7-f1b4-489c-9de2-f7298932024e
+  uuid: a08a6704-b6c0-4893-bdf2-da13f935e58f
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: Re9U2SaDqO6J4mDF90i5SCR9zChpJ7UBzq1CLzHHhC8
-    short-id: 0815833e41f183bd
-  servername: gateway.icloud.com
-  client-fingerprint: chrome
+    public-key: kZW07oEpyKVyNC17AFRYRxpBNMIl4dvg0cke2jWVdmw
+    short-id: cd62f7ddf72a2dcc
+  servername: www.ubuntu.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -155,9 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡103.4M
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡98.0M
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡93.4M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡79.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,9 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡103.4M
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡98.0M
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡93.4M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡79.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -273,9 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡103.4M
-  - 🇮🇩 印尼 (Indonesia) 02 ⚡98.0M
-  - 🇮🇩 印尼 (Indonesia) 03 ⚡93.4M
+  - 🇸🇦 沙特 (Saudi Arabia) 01 ⚡79.9M
 rule-providers:
   private:
     type: http
