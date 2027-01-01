@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡247.2M R68
+- name: 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡264.7M R68
   server: 45.43.75.165
   port: 443
   udp: true
@@ -85,53 +85,114 @@ proxies:
     short-id: f5bb54654868998e
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇬🇧 英国 (United Kingdom) 02 ⚡161.6M
-  server: 188.221.79.63
+- name: 🇬🇧 英国 (United Kingdom) 02 ⚡220.7M R54
+  server: 142.202.51.27
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 03 ⚡157.8M
-  server: 104.21.43.115
-  port: 443
+- name: 🇬🇧 英国 (United Kingdom) 03 ⚡185.8M R56
+  server: 149.7.16.241
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 04 ⚡180.9M R58
+  server: 172.99.190.240
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 05 ⚡180.6M R58
+  server: 172.99.190.240
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 06 ⚡176.2M R58
+  server: 172.99.190.240
+  port: 52014
   udp: true
   type: vless
-  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
   tls: true
-  servername: nETra-28E601.rUzgarsiS053GmaiLCoMSAccOunT.wOrKErs.DEV
-  skip-cert-verify: false
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: '%2Fvl%2F77fpEQtFkK8EbA8c6%3Fed%3D2560'
-    headers:
-      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
-- name: 🇬🇧 英国 (United Kingdom) 04 ⚡151.8M
-  server: 172.66.44.200
+- name: 🇬🇧 英国 (United Kingdom) 07 ⚡164.5M
+  server: 188.114.98.0
   port: 443
   udp: true
   type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  uuid: bb2a729c-6185-4170-8769-6f5b9f64d5b8
   tls: true
-  servername: K9-85J.paGEs.Dev
+  servername: cloud-sync-3d1512-gw.maziarkish.workers.dev
   skip-cert-verify: false
-  client-fingerprint: randomized
+  client-fingerprint: unsafe
   network: ws
   ws-opts:
-    path: /1WWzkWgNslKTcceU
+    path: /11290579a72cdb4e
     headers:
-      Host: k9-85j.pages.dev
+      Host: cloud-sync-3d1512-gw.maziarkish.workers.dev
     max-early-data: 2560
     early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇬🇧 英国 (United Kingdom) 05 ⚡145.6M R52
+- name: 🇬🇧 英国 (United Kingdom) 08 ⚡161.1M R54
+  server: 142.202.51.27
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 09 ⚡157.2M R45
+  server: 57.129.132.223
+  port: 80
+  udp: true
+  type: vmess
+  uuid: a25cbf11-2908-4a1b-a3a8-9a571777dca3
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /vmess/?ed
+    headers:
+      Host: g
+- name: 🇬🇧 英国 (United Kingdom) 10 ⚡149.2M R52
   server: 146.19.130.115
   port: 8500
   udp: true
   type: ss
   cipher: 2022-blake3-aes-256-gcm
   password: BQE5ltlpYvuXb1lYBXoJzI5nrlswVAMbNMNkIETJOiE=:84/frH/j6t7lawrY7RX8LbHDEOCm/UOZ/6XK72S5CGQ=
-- name: 🇬🇧 英国 (United Kingdom) 06 ⚡126.1M
+- name: 🇬🇧 英国 (United Kingdom) 11 ⚡131.7M
+  server: 13.143.171.36
+  port: 8443
+  udp: true
+  type: trojan
+  password: hgjkkjk66-vpnjantit.com
+  sni: be1.vpnjantit.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 12 ⚡127.2M
   server: 158.220.84.72
   port: 443
   udp: true
@@ -144,45 +205,7 @@ proxies:
     short-id: afbd2910579c9849
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇬🇧 英国 (United Kingdom) 07 ⚡113.8M
-  server: k9-85j.pages.dev
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
-  tls: true
-  servername: K9-85J.paGEs.Dev
-  skip-cert-verify: false
-  client-fingerprint: randomized
-  network: ws
-  ws-opts:
-    path: /1WWzkWgNslKTcceU
-    headers:
-      Host: k9-85j.pages.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇬🇧 英国 (United Kingdom) 08 ⚡113.5M
-  server: 172.66.44.124
-  port: 8443
-  udp: true
-  type: vless
-  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
-  tls: true
-  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /9boznyvq8vdrvsyx
-    headers:
-      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-- name: 🇬🇧 英国 (United Kingdom) 09 ⚡84.6M R50
-  server: 38.114.120.41
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 10 ⚡77.2M
+- name: 🇬🇧 英国 (United Kingdom) 13 ⚡114.6M
   server: 158.173.134.8
   port: 1270
   udp: true
@@ -193,40 +216,14 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 11 ⚡76.2M
-  server: fans.liverpool.qzz.io
-  port: 2053
-  udp: true
-  type: vless
-  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-  tls: true
-  servername: FaNs.livErpoOl.qZZ.io
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0
-    headers:
-      Host: fans.liverpool.qzz.io
-- name: 🇬🇧 英国 (United Kingdom) 12 ⚡73.8M
-  server: 158.173.134.9
+- name: 🇬🇧 英国 (United Kingdom) 14 ⚡111.2M R50
+  server: 38.114.120.41
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇬🇧 英国 (United Kingdom) 13 ⚡71.8M R56
-  server: 149.7.16.241
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 14 ⚡43.2M
+- name: 🇬🇧 英国 (United Kingdom) 15 ⚡99.7M
   server: be1.vpnjantit.com
   port: 8443
   udp: true
@@ -234,35 +231,78 @@ proxies:
   password: hgjkkjk66-vpnjantit.com
   sni: be1.vpnjantit.com
   skip-cert-verify: false
-- name: 🇬🇧 英国 (United Kingdom) 15 ⚡38.2M
-  server: 188.114.99.0
+- name: 🇬🇧 英国 (United Kingdom) 16 ⚡88.2M
+  server: 188.114.97.6
   port: 443
   udp: true
   type: vless
-  uuid: bfbcca95-0a46-458b-8544-278c14f28cfc
+  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
   tls: true
-  servername: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
+  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
   skip-cert-verify: false
   client-fingerprint: unsafe
   network: ws
   ws-opts:
+    path: '%2F9BozNyvQ8VdRvsYX%3Fed%3D2560'
+    headers:
+      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+- name: 🇬🇧 英国 (United Kingdom) 17 ⚡77.2M R55
+  server: y.h.o.p.m.2.b.3.b.gb01-ae5.entry.v51124-1.qpon
+  port: 20020
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: c34c21b6-e9b4-3780-8f30-2c8308877b41
+- name: 🇬🇧 英国 (United Kingdom) 18 ⚡72.0M
+  server: 188.221.79.63
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 19 ⚡70.6M
+  server: 162.159.153.4
+  port: 443
+  udp: true
+  type: vless
+  uuid: f2a73750-3087-48ff-a763-1348c15dce68
+  tls: true
+  servername: rAyAn-007.mAxImA.DpDnS.OrG
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
     path: /
     headers:
-      Host: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
-- name: 🇬🇧 英国 (United Kingdom) 16 ⚡37.0M
-  server: 104.21.79.17
+      Host: rAyAn-007.mAxImA.DpDnS.OrG
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇬🇧 英国 (United Kingdom) 20 ⚡69.8M
+  server: 158.173.134.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 21 ⚡47.9M
+  server: 172.67.71.122
   port: 443
   udp: true
   type: trojan
-  password: 790c6741-ea40-4af2-99e5-8eaf193d8acc
-  sni: wEb-50b051-Fd1a77.KInGneT7dMN.Biz.id
+  password: bpb-trojan
+  sni: kargar001.pages.dev
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /tr/xgIpW572ghv1vWk0aW9
+    path: /tr
     max-early-data: 2560
     early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇬🇧 英国 (United Kingdom) 22 ⚡29.8M
+  server: 94.72.102.202
+  port: 39238
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: w+EsWigMI1Ya2+YRtwPJqPOJXPgUNbRJUduADbSb59o=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -317,22 +357,28 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡247.2M R68
-  - 🇬🇧 英国 (United Kingdom) 02 ⚡161.6M
-  - 🇬🇧 英国 (United Kingdom) 03 ⚡157.8M
-  - 🇬🇧 英国 (United Kingdom) 04 ⚡151.8M
-  - 🇬🇧 英国 (United Kingdom) 05 ⚡145.6M R52
-  - 🇬🇧 英国 (United Kingdom) 06 ⚡126.1M
-  - 🇬🇧 英国 (United Kingdom) 07 ⚡113.8M
-  - 🇬🇧 英国 (United Kingdom) 08 ⚡113.5M
-  - 🇬🇧 英国 (United Kingdom) 09 ⚡84.6M R50
-  - 🇬🇧 英国 (United Kingdom) 10 ⚡77.2M
-  - 🇬🇧 英国 (United Kingdom) 11 ⚡76.2M
-  - 🇬🇧 英国 (United Kingdom) 12 ⚡73.8M
-  - 🇬🇧 英国 (United Kingdom) 13 ⚡71.8M R56
-  - 🇬🇧 英国 (United Kingdom) 14 ⚡43.2M
-  - 🇬🇧 英国 (United Kingdom) 15 ⚡38.2M
-  - 🇬🇧 英国 (United Kingdom) 16 ⚡37.0M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡264.7M R68
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡220.7M R54
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡185.8M R56
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡180.9M R58
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡180.6M R58
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡176.2M R58
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡164.5M
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡161.1M R54
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡157.2M R45
+  - 🇬🇧 英国 (United Kingdom) 10 ⚡149.2M R52
+  - 🇬🇧 英国 (United Kingdom) 11 ⚡131.7M
+  - 🇬🇧 英国 (United Kingdom) 12 ⚡127.2M
+  - 🇬🇧 英国 (United Kingdom) 13 ⚡114.6M
+  - 🇬🇧 英国 (United Kingdom) 14 ⚡111.2M R50
+  - 🇬🇧 英国 (United Kingdom) 15 ⚡99.7M
+  - 🇬🇧 英国 (United Kingdom) 16 ⚡88.2M
+  - 🇬🇧 英国 (United Kingdom) 17 ⚡77.2M R55
+  - 🇬🇧 英国 (United Kingdom) 18 ⚡72.0M
+  - 🇬🇧 英国 (United Kingdom) 19 ⚡70.6M
+  - 🇬🇧 英国 (United Kingdom) 20 ⚡69.8M
+  - 🇬🇧 英国 (United Kingdom) 21 ⚡47.9M
+  - 🇬🇧 英国 (United Kingdom) 22 ⚡29.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -432,22 +478,28 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡247.2M R68
-  - 🇬🇧 英国 (United Kingdom) 02 ⚡161.6M
-  - 🇬🇧 英国 (United Kingdom) 03 ⚡157.8M
-  - 🇬🇧 英国 (United Kingdom) 04 ⚡151.8M
-  - 🇬🇧 英国 (United Kingdom) 05 ⚡145.6M R52
-  - 🇬🇧 英国 (United Kingdom) 06 ⚡126.1M
-  - 🇬🇧 英国 (United Kingdom) 07 ⚡113.8M
-  - 🇬🇧 英国 (United Kingdom) 08 ⚡113.5M
-  - 🇬🇧 英国 (United Kingdom) 09 ⚡84.6M R50
-  - 🇬🇧 英国 (United Kingdom) 10 ⚡77.2M
-  - 🇬🇧 英国 (United Kingdom) 11 ⚡76.2M
-  - 🇬🇧 英国 (United Kingdom) 12 ⚡73.8M
-  - 🇬🇧 英国 (United Kingdom) 13 ⚡71.8M R56
-  - 🇬🇧 英国 (United Kingdom) 14 ⚡43.2M
-  - 🇬🇧 英国 (United Kingdom) 15 ⚡38.2M
-  - 🇬🇧 英国 (United Kingdom) 16 ⚡37.0M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡264.7M R68
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡220.7M R54
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡185.8M R56
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡180.9M R58
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡180.6M R58
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡176.2M R58
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡164.5M
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡161.1M R54
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡157.2M R45
+  - 🇬🇧 英国 (United Kingdom) 10 ⚡149.2M R52
+  - 🇬🇧 英国 (United Kingdom) 11 ⚡131.7M
+  - 🇬🇧 英国 (United Kingdom) 12 ⚡127.2M
+  - 🇬🇧 英国 (United Kingdom) 13 ⚡114.6M
+  - 🇬🇧 英国 (United Kingdom) 14 ⚡111.2M R50
+  - 🇬🇧 英国 (United Kingdom) 15 ⚡99.7M
+  - 🇬🇧 英国 (United Kingdom) 16 ⚡88.2M
+  - 🇬🇧 英国 (United Kingdom) 17 ⚡77.2M R55
+  - 🇬🇧 英国 (United Kingdom) 18 ⚡72.0M
+  - 🇬🇧 英国 (United Kingdom) 19 ⚡70.6M
+  - 🇬🇧 英国 (United Kingdom) 20 ⚡69.8M
+  - 🇬🇧 英国 (United Kingdom) 21 ⚡47.9M
+  - 🇬🇧 英国 (United Kingdom) 22 ⚡29.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -461,22 +513,28 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡247.2M R68
-  - 🇬🇧 英国 (United Kingdom) 02 ⚡161.6M
-  - 🇬🇧 英国 (United Kingdom) 03 ⚡157.8M
-  - 🇬🇧 英国 (United Kingdom) 04 ⚡151.8M
-  - 🇬🇧 英国 (United Kingdom) 05 ⚡145.6M R52
-  - 🇬🇧 英国 (United Kingdom) 06 ⚡126.1M
-  - 🇬🇧 英国 (United Kingdom) 07 ⚡113.8M
-  - 🇬🇧 英国 (United Kingdom) 08 ⚡113.5M
-  - 🇬🇧 英国 (United Kingdom) 09 ⚡84.6M R50
-  - 🇬🇧 英国 (United Kingdom) 10 ⚡77.2M
-  - 🇬🇧 英国 (United Kingdom) 11 ⚡76.2M
-  - 🇬🇧 英国 (United Kingdom) 12 ⚡73.8M
-  - 🇬🇧 英国 (United Kingdom) 13 ⚡71.8M R56
-  - 🇬🇧 英国 (United Kingdom) 14 ⚡43.2M
-  - 🇬🇧 英国 (United Kingdom) 15 ⚡38.2M
-  - 🇬🇧 英国 (United Kingdom) 16 ⚡37.0M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡264.7M R68
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡220.7M R54
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡185.8M R56
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡180.9M R58
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡180.6M R58
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡176.2M R58
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡164.5M
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡161.1M R54
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡157.2M R45
+  - 🇬🇧 英国 (United Kingdom) 10 ⚡149.2M R52
+  - 🇬🇧 英国 (United Kingdom) 11 ⚡131.7M
+  - 🇬🇧 英国 (United Kingdom) 12 ⚡127.2M
+  - 🇬🇧 英国 (United Kingdom) 13 ⚡114.6M
+  - 🇬🇧 英国 (United Kingdom) 14 ⚡111.2M R50
+  - 🇬🇧 英国 (United Kingdom) 15 ⚡99.7M
+  - 🇬🇧 英国 (United Kingdom) 16 ⚡88.2M
+  - 🇬🇧 英国 (United Kingdom) 17 ⚡77.2M R55
+  - 🇬🇧 英国 (United Kingdom) 18 ⚡72.0M
+  - 🇬🇧 英国 (United Kingdom) 19 ⚡70.6M
+  - 🇬🇧 英国 (United Kingdom) 20 ⚡69.8M
+  - 🇬🇧 英国 (United Kingdom) 21 ⚡47.9M
+  - 🇬🇧 英国 (United Kingdom) 22 ⚡29.8M
 rule-providers:
   private:
     type: http

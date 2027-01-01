@@ -72,39 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇨 塞舌尔 (Seychelles) 01 ⚡135.8M
-  server: 104.26.0.1
-  port: 443
-  udp: true
-  type: vless
-  uuid: e56059f1-5a1a-4d0a-a2d0-58ecb4eb2f3f
-  tls: true
-  servername: ezaccess-project-f62c30.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
-    headers:
-      Host: ezaccess-project-f62c30.pages.dev
-- name: 🇸🇨 塞舌尔 (Seychelles) 02 ⚡86.8M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: ccf77c73-e06f-4bca-8fa7-08806ada8360
-  tls: true
-  servername: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /ef76a487a3a6a1fb
-    headers:
-      Host: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇸🇨 塞舌尔 (Seychelles) 03 ⚡45.4M
+- name: 🇸🇨 塞舌尔 (Seychelles) 01 ⚡185.4M
   server: 104.21.3.133
   port: 2083
   udp: true
@@ -113,9 +81,42 @@ proxies:
   tls: true
   servername: fans.liverpool.qzz.io
   skip-cert-verify: false
+  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0
+    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: fans.liverpool.qzz.io
+- name: 🇸🇨 塞舌尔 (Seychelles) 02 ⚡148.2M
+  server: 104.27.127.133
+  port: 2083
+  udp: true
+  type: vless
+  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
+  tls: true
+  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /c216a10ece89acba
+    headers:
+      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇸🇨 塞舌尔 (Seychelles) 03 ⚡110.7M
+  server: fans.liverpool.qzz.io
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
+  tls: true
+  servername: fans.liverpool.qzz.io
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
     headers:
       Host: fans.liverpool.qzz.io
 - name: 🇨🇳 直连 | 双栈
@@ -172,9 +173,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡135.8M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡86.8M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡45.4M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡185.4M
+  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡148.2M
+  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡110.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -274,9 +275,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡135.8M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡86.8M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡45.4M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡185.4M
+  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡148.2M
+  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡110.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -290,9 +291,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡135.8M
-  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡86.8M
-  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡45.4M
+  - 🇸🇨 塞舌尔 (Seychelles) 01 ⚡185.4M
+  - 🇸🇨 塞舌尔 (Seychelles) 02 ⚡148.2M
+  - 🇸🇨 塞舌尔 (Seychelles) 03 ⚡110.7M
 rule-providers:
   private:
     type: http
