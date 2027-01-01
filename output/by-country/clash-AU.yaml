@@ -72,13 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡48.8M
-  server: 158.173.18.209
+- name: 🇦🇺 澳大利亚 (Australia) 01 ⚡117.9M
+  server: 158.173.18.9
   port: 19999
   udp: true
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇦🇺 澳大利亚 (Australia) 02 ⚡102.8M
+  server: b.x.w.a.u.c.b.3.b.au01-ae5.entry.v51124-1.qpon
+  port: 20060
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: c34c21b6-e9b4-3780-8f30-2c8308877b41
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -133,7 +140,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡48.8M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡117.9M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡102.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -233,7 +241,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡48.8M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡117.9M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡102.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -247,7 +256,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇺 澳大利亚 (Australia) 01 ⚡48.8M
+  - 🇦🇺 澳大利亚 (Australia) 01 ⚡117.9M
+  - 🇦🇺 澳大利亚 (Australia) 02 ⚡102.8M
 rule-providers:
   private:
     type: http
