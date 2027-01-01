@@ -12,6 +12,17 @@ namespace ProxyNodeHub;
 
 public sealed record ConditionalFetchResult(string? Content, string? ETag, string? LastModified, bool NotModified);
 
+/// <summary>R4-22: 携带 Retry-After 的限流异常, 供调用方做有界退避。</summary>
+public sealed class GitHubRateLimitException : HttpRequestException
+{
+    public TimeSpan RetryAfter { get; }
+    public GitHubRateLimitException(System.Net.HttpStatusCode status, TimeSpan retryAfter)
+        : base($"GitHub API rate limited ({(int)status})")
+    {
+        RetryAfter = retryAfter;
+    }
+}
+
 // ── 加速代理信息 ──
 public class ProxyMirror
 {
@@ -100,6 +111,12 @@ public class GitHubService : IDisposable
             finally { limit.Release(); }
             return mirror;
         }));
+        // R4-10: 测速结果回写 AllProxies, 否则 GetUrlAsync 的按延迟回退分支 (LatencyMs > 0) 永远不触发
+        foreach (var mirror in results)
+        {
+            var target = AllProxies.FirstOrDefault(p => p.Name == mirror.Name);
+            if (target != null) target.LatencyMs = mirror.LatencyMs;
+        }
         return results.OrderBy(p => p.LatencyMs < 0 ? long.MaxValue : p.LatencyMs).ThenBy(p => !p.IsDefault).ToList();
     }
 
@@ -128,12 +145,40 @@ public class GitHubService : IDisposable
 
     public void Dispose() { _httpApi.Dispose(); _httpRaw.Dispose(); }
 
+    // R4-22: 从响应头读取 Retry-After / X-RateLimit-Reset
+    private static TimeSpan RetryAfterFromHeaders(HttpResponseMessage resp)
+    {
+        if (resp.Headers.RetryAfter is { } ra)
+        {
+            if (ra.Delta is { } delta) return delta;
+            if (ra.Date is { } date)
+            {
+                var d = date - DateTimeOffset.UtcNow;
+                return d > TimeSpan.Zero ? d : TimeSpan.Zero;
+            }
+        }
+        if (resp.Headers.TryGetValues("X-RateLimit-Reset", out var values))
+        {
+            var raw = values.FirstOrDefault();
+            if (long.TryParse(raw, out var reset))
+            {
+                var d = DateTimeOffset.FromUnixTimeSeconds(reset) - DateTimeOffset.UtcNow;
+                return d > TimeSpan.Zero ? d : TimeSpan.Zero;
+            }
+        }
+        return TimeSpan.FromSeconds(30);
+    }
+
     // ── REST: 搜索 ──
     public async Task<List<GitHubRepo>> SearchReposAsync(string query, int perPage, CancellationToken ct = default, int page = 1)
     {
         ct.ThrowIfCancellationRequested();
             var url = $"{ApiBase}/search/repositories?q={Uri.EscapeDataString(query)}&sort=updated&order=desc&per_page={perPage}&page={page}";
             using var resp = await _httpApi.GetAsync(url, ct);
+            if (resp.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests)
+            {
+                throw new GitHubRateLimitException(resp.StatusCode, RetryAfterFromHeaders(resp));
+            }
             resp.EnsureSuccessStatusCode();
             var json = await resp.Content.ReadAsStringAsync(ct);
             using var doc = JsonDocument.Parse(json);
@@ -146,11 +191,27 @@ public class GitHubService : IDisposable
     }
 
     // ── REST: 最近提交 ──
+    private static string SafeFullName(string fullName)
+    {
+        // R4-13: fullName 必须形如 owner/repo, 防止把 ../ 或 query 注入带 PAT 的 API URL
+        if (string.IsNullOrWhiteSpace(fullName)) return "";
+        var parts = fullName.Split('/');
+        if (parts.Length != 2) return "";
+        foreach (var part in parts)
+        {
+            if (part.Length == 0 || part is "." or "..") return "";
+            if (part.Any(c => !(char.IsLetterOrDigit(c) || c is '_' or '.' or '-'))) return "";
+        }
+        return Uri.EscapeDataString(parts[0]) + "/" + Uri.EscapeDataString(parts[1]);
+    }
+
     public async Task<List<GitHubCommit>> GetRecentCommitsAsync(string fullName, int days = 7, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
+            var safeFullName = SafeFullName(fullName);
+            if (safeFullName.Length == 0) return new();
             var since = DateTime.UtcNow.AddDays(-days).ToString("yyyy-MM-ddTHH:mm:ssZ");
-            using var resp = await _httpApi.GetAsync($"{ApiBase}/repos/{fullName}/commits?since={since}&per_page=100", ct);
+            using var resp = await _httpApi.GetAsync($"{ApiBase}/repos/{safeFullName}/commits?since={since}&per_page=100", ct);
             resp.EnsureSuccessStatusCode();
             var json = await resp.Content.ReadAsStringAsync(ct);
             return JsonSerializer.Deserialize(json, CoreJsonContext.Default.ListGitHubCommit) ?? throw new JsonException("Missing commit array.");
@@ -160,7 +221,9 @@ public class GitHubService : IDisposable
     public async Task<List<string>> GetFileTreeAsync(string fullName, CancellationToken ct = default, string branch = "main")
     {
         ct.ThrowIfCancellationRequested();
-            using var resp = await _httpApi.GetAsync($"{ApiBase}/repos/{fullName}/git/trees/{Uri.EscapeDataString(branch)}?recursive=1", ct);
+            var safeFullName = SafeFullName(fullName);
+            if (safeFullName.Length == 0) return new();
+            using var resp = await _httpApi.GetAsync($"{ApiBase}/repos/{safeFullName}/git/trees/{Uri.EscapeDataString(branch)}?recursive=1", ct);
             if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return new();
             resp.EnsureSuccessStatusCode();
             var json = await resp.Content.ReadAsStringAsync(ct);
@@ -414,9 +477,17 @@ public class GitHubService : IDisposable
          (uri.Host == "codeberg.org" &&
           System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath, @"^/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/raw/branch/[A-Za-z0-9_.-]+/[^/].*$")));
 
-    public static string RawUrl(string fullName, string path, string branch) =>
-        $"https://raw.githubusercontent.com/{fullName}/{Uri.EscapeDataString(branch)}/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}";
+    public static string RawUrl(string fullName, string path, string branch)
+    {
+        // R4-13: fullName 未通过形状校验时返回空串, 由调用方按无结果处理
+        var safeFullName = SafeFullName(fullName);
+        if (safeFullName.Length == 0) return "";
+        return $"https://raw.githubusercontent.com/{safeFullName}/{Uri.EscapeDataString(branch)}/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}";
+    }
 
-    public Task<string?> GetRawFileAsync(string fullName, string path, string branch = "main", CancellationToken ct = default) =>
-        GetUrlAsync(RawUrl(fullName, path, branch), ct);
+    public Task<string?> GetRawFileAsync(string fullName, string path, string branch = "main", CancellationToken ct = default)
+    {
+        var url = RawUrl(fullName, path, branch);
+        return url.Length == 0 ? Task.FromResult<string?>(null) : GetUrlAsync(url, ct);
+    }
 }

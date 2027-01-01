@@ -14,8 +14,7 @@ import urllib
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from http.client import HTTPMessage
-from typing import IO, Dict
+from typing import Dict
 
 import utils
 from logger import logger
@@ -71,7 +70,13 @@ def _decode_body(body: bytes) -> str:
         return body.decode("utf-8", errors="ignore")
 
 
-class TemporaryMail(object):
+class _TemporaryMailMeta(type):
+    @property
+    def NoRedirect(cls):
+        return utils._NoRedirectHandler
+
+
+class TemporaryMail(object, metaclass=_TemporaryMailMeta):
     """temporary mails collctions: https://www.cnblogs.com/perfectdata/p/15902582.html"""
 
     def __init__(self) -> None:
@@ -685,18 +690,6 @@ class MailTM(TemporaryMail):
 
 
 class MOAKT(TemporaryMail):
-    class NoRedirect(urllib.request.HTTPRedirectHandler):
-        def http_error_302(
-            self,
-            req: urllib.request.Request,
-            fp: IO[bytes],
-            code: int,
-            msg: str,
-            headers: HTTPMessage,
-        ) -> IO[bytes]:
-            return fp
-
-        http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
     def __init__(self) -> None:
         self.api_address = "https://www.moakt.com/zh"
@@ -730,8 +723,6 @@ class MOAKT(TemporaryMail):
 
         data = bytes(json.dumps(payload), encoding="UTF8")
         try:
-            # 禁止重定向
-            opener = urllib.request.build_opener(self.NoRedirect)
             post_headers = dict(self.headers)
             post_headers["Content-Type"] = "application/json"
             request = urllib.request.Request(
@@ -740,7 +731,8 @@ class MOAKT(TemporaryMail):
                 headers=post_headers,
                 method="POST",
             )
-            with opener.open(request, timeout=10) as response:
+            # 不跟随重定向, 但走 SSRF 钉扎的 safe_urlopen
+            with utils.safe_urlopen(request, timeout=10, context=utils.CTX, follow_redirects=False) as response:
                 if not response or response.getcode() not in [200, 302]:
                     return None
                 _ck = utils.extract_cookie(utils.set_cookie_headers(response))

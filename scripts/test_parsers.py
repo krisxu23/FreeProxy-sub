@@ -444,11 +444,15 @@ def _phase18():
                     "exit_ip": "9.9.9.9", "exit_asn_online": "AS999", "latency_ms": None, "udp_ok": False,
                     "server": "9.9.9.9", "port": 443, "proto": "vless",
                     "outbound": {"type": "vless", "server": "9.9.9.9", "server_port": 443, "uuid": "relay"}}
+        def _fake_batch18(b, chain_relay=None, fast_liveness=False, tested_out=None):
+            if tested_out is not None:
+                tested_out.update(it[0] for it in b)
+            return []
         with _patch18.object(mv, "classify_network_type", return_value=("datacenter", 80)), \
-             _patch18.object(mv, "test_batch_nodes", return_value=[]), \
+             _patch18.object(mv, "test_batch_nodes", side_effect=_fake_batch18), \
              _patch18.object(mv, "_open_openasn_db", return_value=None):
             mv.chain_retest([_res18, _relay18])
-        assert _res18.get("_chain_failed") is True
+        assert _res18.get("_chain_failed") is True, _res18.get("_chain_failed")
 
         # ---------- FREE-36-N07: ai_tags 非列表 ----------
         assert mv.compute_node_score({"latency_ms": 10, "ai_tags": 5}) == mv.compute_node_score({"latency_ms": 10, "ai_tags": []})
@@ -2842,7 +2846,7 @@ def _phase23():
 
         # 14) FREE-R3-08: _check_mitm 三态返回 (异常返回 None, mitm_risk=False 且 mitm_verified=False)
         _mv_src23 = open(os.path.join(os.path.dirname(mv.__file__), "main_v2.py"), encoding="utf-8").read()
-        assert "raw_mitm = fut_mitm.result() if fut_mitm else False" in _mv_src23
+        assert "raw_mitm = val" in _mv_src23
         assert "mitm_risk = raw_mitm is True" in _mv_src23
         assert "mitm_verified = raw_mitm is False" in _mv_src23
 
@@ -3968,11 +3972,16 @@ def run_test():
         ovpn_cand = _mk_node14("vpngate://10.0.0.2:1194", "10.0.0.2", "openvpn",
                                {"type": "openvpn", "proto": "udp", "server": "10.0.0.2", "server_port": 1194, "ca": "x"})
         tested = []
+        def _fake_batch14(b, chain_relay=None, fast_liveness=False, tested_out=None):
+            tested.extend(b)
+            if tested_out is not None:
+                tested_out.update(it[0] for it in b)
+            return []
         with _patch.object(mv, "classify_network_type",
                            side_effect=lambda ip, *a, **k: ("residential", 90) if str(ip).startswith("10.") else ("datacenter", 80)), \
-             _patch.object(mv, "test_batch_nodes", side_effect=lambda b, **k: tested.extend(b) or []):
+             _patch.object(mv, "test_batch_nodes", side_effect=_fake_batch14):
             mv.chain_retest([relay, orig, clone, ovpn_cand])
-        assert orig.get("_chain_failed") is True and clone.get("_chain_failed") is True
+        assert orig.get("_chain_failed") is True and clone.get("_chain_failed") is True, (orig.get("_chain_failed"), clone.get("_chain_failed"), tested)
         assert not ovpn_cand.get("_chain_failed") and all(it[2] != "10.0.0.2" for it in tested)
         d_orig = _mk_node14("vless://u@10.0.0.9:443?security=tls#d", "10.0.0.9", "vless",
                             {"type": "vless", "uuid": "u", "server": "10.0.0.9", "server_port": 443, "tls": {"enabled": True}})
@@ -4965,7 +4974,9 @@ def run_test():
         _fake_time15 = _types15.SimpleNamespace(time=lambda: _clock15["t"], sleep=lambda s: None)
         _batch_calls15 = []
         _barrier15 = _th15.Barrier(3)
-        def _fake_batch15(batch, chain_relay=None, fast_liveness=False):
+        def _fake_batch15(batch, chain_relay=None, fast_liveness=False, tested_out=None):
+            if tested_out is not None:
+                tested_out.update(it[0] for it in batch)
             _batch_calls15.append(len(batch))
             _barrier15.wait(timeout=5)
             _clock15["t"] += 10.0
@@ -4975,7 +4986,7 @@ def run_test():
              _patch15.object(mv, "test_batch_nodes", side_effect=_fake_batch15), \
              _patch15.object(mv, "_open_openasn_db", return_value=None):
             mv.chain_retest([_res1_15, _res2_15, _res3_15, _res4_15, _relay15], deadline_ts=1005.0)
-        assert _batch_calls15 == [1, 1, 1]
+        assert _batch_calls15 == [1, 1, 1], _batch_calls15
         assert _res1_15.get("_chain_failed") and _res2_15.get("_chain_failed") and _res3_15.get("_chain_failed")
         assert not _res4_15.get("_chain_failed")
 

@@ -231,21 +231,31 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
 _OPENER_LOCAL = threading.local()
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def http_error_302(self, req, fp, code, msg, headers):
+        return fp
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+
 def _build_safe_opener(
-    proxy: str = "", context: ssl.SSLContext | None = None, allow_local_controller: bool = False
+    proxy: str = "",
+    context: ssl.SSLContext | None = None,
+    allow_local_controller: bool = False,
+    follow_redirects: bool = True,
 ) -> urllib.request.OpenerDirector:
     cache = getattr(_OPENER_LOCAL, "cache", None)
     if cache is None:
         cache = {}
         _OPENER_LOCAL.cache = cache
-    key = (proxy, context, allow_local_controller)
+    key = (proxy, context, allow_local_controller, follow_redirects)
     opener = cache.get(key)
     if opener is not None:
         return opener
 
-    handlers: list[urllib.request.BaseHandler] = [
-        _SafeRedirectHandler(allow_local_controller=allow_local_controller),
-    ]
+    handlers: list[urllib.request.BaseHandler] = []
+    if follow_redirects:
+        handlers.append(_SafeRedirectHandler(allow_local_controller=allow_local_controller))
     if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
         # H6: 仅默认放行回环本地代理（开发机过墙）或显式授权的非回环代理；否则走 pinned 直连
         _ph = (urllib.parse.urlparse(proxy).hostname or "").strip("[]").lower()
@@ -279,6 +289,7 @@ def safe_urlopen(
     proxy: str = "",
     context: ssl.SSLContext | None = None,
     allow_local_controller: bool = False,
+    follow_redirects: bool = True,
 ):
     target_url = request_or_url.full_url if isinstance(request_or_url, urllib.request.Request) else str(request_or_url)
     allowed, reason = _validate_url_with_retry(target_url, allow_local_controller=allow_local_controller)
@@ -290,7 +301,10 @@ def safe_urlopen(
     _set_pin(target_url, addresses, allow_local_controller)
     try:
         return _build_safe_opener(
-            proxy=proxy, context=context, allow_local_controller=allow_local_controller
+            proxy=proxy,
+            context=context,
+            allow_local_controller=allow_local_controller,
+            follow_redirects=follow_redirects,
         ).open(request_or_url, timeout=timeout)
     finally:
         _clear_pin()

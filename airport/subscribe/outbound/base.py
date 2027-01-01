@@ -135,9 +135,6 @@ def proxy_exists(proxy: dict[str, object], hosts: dict[str, list[dict[str, objec
         return False
 
     protocol = utils.trim(str(proxy.get("type", ""))).lower()
-    if protocol in ("http", "socks5"):
-        return any(utils.trim(str(p.get("type", ""))).lower() == protocol for p in existing)
-
     verifier = get_verifier(protocol)
     if verifier is None:
         return False

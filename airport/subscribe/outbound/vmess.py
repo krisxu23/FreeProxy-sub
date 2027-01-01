@@ -107,6 +107,9 @@ class VmessVerifier(OutboundVerifier):
             item.pop("reality-opts", None)
             item.pop("mkcp-opts", None)
             item.pop("mekya-opts", None)
+            # R4-17: 非 mihomo 分支统一清理全部安全模式字段
+            for field in ("shadow-tls-opts", "restls-opts", "jls-opts", "tlsmirror-opts"):
+                item.pop(field, None)
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:

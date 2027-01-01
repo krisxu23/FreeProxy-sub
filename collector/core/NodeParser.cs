@@ -40,11 +40,11 @@ public static class NodeParser
     {
         "vmess://", "vless://", "trojan://", "ss://", "ssr://",
         "hy2://", "hysteria2://", "hysteria://", "tuic://", "anytls://",
-        "socks5://", "socks5h://"
+        "socks5://", "socks5h://", "https://"
     };
 
     private static readonly Regex InlineUriRegex = new(
-        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls|socks5h?)://[^\s""'<>\\`]+",
+        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls|socks5h?|https)://[^\s""'<>\\`]+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex MarkdownSuffixRegex = new(

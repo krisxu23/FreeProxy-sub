@@ -1153,7 +1153,7 @@ class AirPort:
                 return []
 
             generate_conf = os.path.join(PATH, "subconverter", "generate.ini")
-            time.sleep(random.random())
+            # R4-18: 去掉无条件随机 sleep (批量解析时每次白等 0~1s); 文件竞态已由 _SUBCONVERTER_LOCK 保护
             with _SUBCONVERTER_LOCK:
                 safe_remove(generate_conf)
                 success = subconverter.generate_conf(

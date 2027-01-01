@@ -103,7 +103,10 @@ async function buildSummary(env) {
 
 export async function onRequestGet({ env }) {
   const owner = getOwner(env)
-  const key = `${owner}|${Boolean((env?.SUB_KEY || '').trim())}|${Boolean((env?.GITHUB_TOKEN || '').trim())}`
+  // R4-11: 分桶键必须纳入完整凭据值, 仅用布尔值会导致不同 SUB_KEY/GITHUB_TOKEN 的请求串数据
+  const subKey = (env?.SUB_KEY || '').trim()
+  const ghToken = (env?.GITHUB_TOKEN || '').trim()
+  const key = `${owner}|${subKey.length}:${subKey.slice(0, 4)}${subKey.length > 4 ? subKey.slice(-4) : ''}|${ghToken.length}:${ghToken.slice(0, 4)}${ghToken.length > 4 ? ghToken.slice(-4) : ''}`
   let pending = inflightSummary.get(key)
   if (!pending) {
     pending = buildSummary(env).finally(() => {

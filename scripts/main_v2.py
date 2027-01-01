@@ -57,6 +57,42 @@ except ImportError as e:
 
 import vpngate_source as vgs
 
+
+def _env_int(name: str, default: int, min_value: int = None) -> int:
+    """容错解析整数环境变量: 非法/空值/低于下限时回退默认值, 避免模块导入阶段崩溃。"""
+    raw = os.environ.get(name)
+    if raw is None or str(raw).strip() == "":
+        return default
+    try:
+        val = int(str(raw).strip())
+    except (TypeError, ValueError, OverflowError):
+        print(f"[!] 环境变量 {name}={raw!r} 非法，回退默认 {default}")
+        return default
+    if min_value is not None and val < min_value:
+        print(f"[!] 环境变量 {name}={val} 小于下限 {min_value}，回退默认 {default}")
+        return default
+    return val
+
+
+def _env_float(name: str, default: float, min_value: float = None) -> float:
+    """容错解析浮点环境变量: 非法/非有限/低于下限时回退默认值。"""
+    raw = os.environ.get(name)
+    if raw is None or str(raw).strip() == "":
+        return default
+    try:
+        val = float(str(raw).strip())
+    except (TypeError, ValueError, OverflowError):
+        print(f"[!] 环境变量 {name}={raw!r} 非法，回退默认 {default}")
+        return default
+    if not math.isfinite(val):
+        print(f"[!] 环境变量 {name}={raw!r} 非有限值，回退默认 {default}")
+        return default
+    if min_value is not None and val < min_value:
+        print(f"[!] 环境变量 {name}={val} 小于下限 {min_value}，回退默认 {default}")
+        return default
+    return val
+
+
 # ══════════════════════════════════════════════════════════════════
 # 配置
 # ══════════════════════════════════════════════════════════════════
@@ -158,9 +194,9 @@ CN_LIVENESS_URLS = [
     "http://connect.rom.miui.com/generate_204",
     "http://wifi.vivo.com.cn/generate_204",
 ]
-CN_RETEST_TIMEOUT = float(os.environ.get("FREESUB_CN_RETEST_TIMEOUT", "4.0"))
-CN_RETEST_MAX_NODES = int(os.environ.get("FREESUB_CN_RETEST_MAX_NODES", "512"))
-CN_RETEST_BUDGET_SEC = int(os.environ.get("FREESUB_CN_RETEST_BUDGET_SEC", "180"))
+CN_RETEST_TIMEOUT = _env_float("FREESUB_CN_RETEST_TIMEOUT", 4.0, min_value=0.0)
+CN_RETEST_MAX_NODES = _env_int("FREESUB_CN_RETEST_MAX_NODES", 512, min_value=0)
+CN_RETEST_BUDGET_SEC = _env_int("FREESUB_CN_RETEST_BUDGET_SEC", 180, min_value=0)
 SPEED_TEST_URLS = [               # 测速端点多路 (实测部分节点商屏蔽 speed.cloudflare.com)
     "https://speed.cloudflare.com/__down?bytes=" + str(SPEED_TEST_BYTES),
     "https://cachefly.cachefly.net/10mb.test",
@@ -171,32 +207,32 @@ BATCH_PROBES_SIZE   = 256           # 单个 Concord 进程承载的并发探测
 MAX_WORKERS_FETCH   = 8
 MAX_WORKERS_CLASSIFY = 32
 IP_INTEL_CACHE_TTL  = 86400         # IP 情报本地缓存有效期 (秒)
-TOTAL_TIME_BUDGET_SEC = int(os.environ.get("FREESUB_TIME_BUDGET_SEC", str(85 * 60)))  # 测活阶段 85 分钟软预算 (适配 2h 调度，留 ~35m 给后半程，0=不限时)
+TOTAL_TIME_BUDGET_SEC = _env_int("FREESUB_TIME_BUDGET_SEC", 85 * 60, min_value=0)  # 测活阶段 85 分钟软预算 (适配 2h 调度，留 ~35m 给后半程，0=不限时)
 
 # 反雪崩/防收缩保护与严格质量/全量实测速阈值
 MIN_SHRINK_RATIO      = 0.4         # 本轮存活 < 上轮 40% 且上轮 >= 30 时拒绝覆盖
 MIN_SHRINK_FLOOR      = 30
-MIN_SPEED_MBPS        = float(os.environ.get("FREESUB_MIN_SPEED_MBPS", "20.0"))      # 普通/机场硬门槛 (>=20 Mbps = 2.5 MB/s)
-RES_MIN_SPEED_MBPS    = float(os.environ.get("FREESUB_RES_MIN_SPEED_MBPS", "0.5"))   # 稀缺家宽独立门槛 (默认 >=0.5 Mbps)
-MAX_LATENCY_MS        = int(os.environ.get("FREESUB_MAX_LATENCY_MS", "800"))         # 普通/机场最大中位延迟 (ms)
-RES_MAX_LATENCY_MS    = int(os.environ.get("FREESUB_RES_MAX_LATENCY_MS", "2000"))    # 稀缺家宽最大中位延迟 (ms)
-MAX_FRAUD_SCORE       = int(os.environ.get("FREESUB_MAX_FRAUD_SCORE", "70"))         # 普通/机场风控剔除阈值 (fraud >= 70 丢弃)
-RES_MAX_FRAUD_SCORE   = int(os.environ.get("FREESUB_RES_MAX_FRAUD_SCORE", "90"))     # 稀缺家宽宽松风控阈值 (仅剔除 fraud >= 90，确认真家宽优先)
+MIN_SPEED_MBPS        = _env_float("FREESUB_MIN_SPEED_MBPS", 20.0, min_value=0.0)      # 普通/机场硬门槛 (>=20 Mbps = 2.5 MB/s)
+RES_MIN_SPEED_MBPS    = _env_float("FREESUB_RES_MIN_SPEED_MBPS", 0.5, min_value=0.0)   # 稀缺家宽独立门槛 (默认 >=0.5 Mbps)
+MAX_LATENCY_MS        = _env_int("FREESUB_MAX_LATENCY_MS", 800, min_value=1)         # 普通/机场最大中位延迟 (ms)
+RES_MAX_LATENCY_MS    = _env_int("FREESUB_RES_MAX_LATENCY_MS", 2000, min_value=1)    # 稀缺家宽最大中位延迟 (ms)
+MAX_FRAUD_SCORE       = _env_int("FREESUB_MAX_FRAUD_SCORE", 70, min_value=0)         # 普通/机场风控剔除阈值 (fraud >= 70 丢弃)
+RES_MAX_FRAUD_SCORE   = _env_int("FREESUB_RES_MAX_FRAUD_SCORE", 90, min_value=0)     # 稀缺家宽宽松风控阈值 (仅剔除 fraud >= 90，确认真家宽优先)
 SPEED_PROBE_TOP_N     = 0           # 0 = 不截断，对全部通过硬过滤的候选做统一实测速
 SPEED_PROBE_BYTES     = 30_000_000  # 30MB 高上限 (3.5s 内不限速，可实测 60-100+ Mbps)
 SPEED_PROBE_TIMEOUT   = 3.5         # 单节点实测速窗口 (秒)
 RES_SPEED_PROBE_TIMEOUT = 6.0       # 稀缺家宽候选实测速窗口 (秒，多源重试降低误杀)
 SPEED_PROBE_WORKERS   = 16          # 并发测速上限 (兼顾吞吐与 Runner 网卡稳定)
-SPEED_PROBE_BUDGET_SEC = int(os.environ.get("FREESUB_SPEED_PROBE_BUDGET_SEC", "0"))  # 0 = 不限时，跑完为止
+SPEED_PROBE_BUDGET_SEC = _env_int("FREESUB_SPEED_PROBE_BUDGET_SEC", 0, min_value=0)  # 0 = 不限时，跑完为止
 IPPURE_INFO_URL       = "https://my.ippure.com/v1/info"
 IPPURE_TIMEOUT        = 5.0
 IPPURE_MAX_ATTEMPTS   = 3
 IPPURE_WORKERS        = 16
-IPPURE_BUDGET_SEC     = int(os.environ.get("FREESUB_IPPURE_BUDGET_SEC", "0"))  # 0 = 不限时，但受 job 级总预算约束
-SHARD_JOB_BUDGET_SEC  = int(os.environ.get("FREESUB_SHARD_JOB_BUDGET_SEC", str(32 * 60)))  # probe-shard job 总上限 (job timeout 35m)
-MERGE_JOB_BUDGET_SEC  = int(os.environ.get("FREESUB_MERGE_JOB_BUDGET_SEC", str(26 * 60)))  # merge-export job 总上限 (job timeout 30m)
-SHARD_POST_RESERVE_SEC = int(os.environ.get("FREESUB_SHARD_POST_RESERVE_SEC", str(3 * 60)))  # probe 后处理 (写结果/上传 artifact) 预留
-MERGE_POST_RESERVE_SEC = int(os.environ.get("FREESUB_MERGE_POST_RESERVE_SEC", str(4 * 60)))  # merge 后处理 (导出/README/校验/提交) 预留
+IPPURE_BUDGET_SEC     = _env_int("FREESUB_IPPURE_BUDGET_SEC", 0, min_value=0)  # 0 = 不限时，但受 job 级总预算约束
+SHARD_JOB_BUDGET_SEC  = _env_int("FREESUB_SHARD_JOB_BUDGET_SEC", 32 * 60, min_value=0)  # probe-shard job 总上限 (job timeout 35m)
+MERGE_JOB_BUDGET_SEC  = _env_int("FREESUB_MERGE_JOB_BUDGET_SEC", 26 * 60, min_value=0)  # merge-export job 总上限 (job timeout 30m)
+SHARD_POST_RESERVE_SEC = _env_int("FREESUB_SHARD_POST_RESERVE_SEC", 3 * 60, min_value=0)  # probe 后处理 (写结果/上传 artifact) 预留
+MERGE_POST_RESERVE_SEC = _env_int("FREESUB_MERGE_POST_RESERVE_SEC", 4 * 60, min_value=0)  # merge 后处理 (导出/README/校验/提交) 预留
 DEFAULT_SHARD_COUNT = 14
 PROBE_MAX_THREADS     = 128         # 单批并发探测线程上限 (防 2 批 × 256 线程叠加)
 BISECT_SPLIT_THRESHOLD = 4          # 二分回退: 超过该数量继续对半拆分, 否则单节点并行
@@ -460,41 +496,6 @@ PROTOCOL_LABELS = {
     "ss": "Shadowsocks", "hysteria2": "Hysteria2", "tuic": "TUIC",
     "anytls": "AnyTLS", "http": "HTTPS", "socks5": "SOCKS5",
 }
-
-
-def _env_int(name: str, default: int, min_value: int = None) -> int:
-    """容错解析整数环境变量: 非法/空值/低于下限时回退默认值, 避免模块导入阶段崩溃。"""
-    raw = os.environ.get(name)
-    if raw is None or str(raw).strip() == "":
-        return default
-    try:
-        val = int(str(raw).strip())
-    except (TypeError, ValueError, OverflowError):
-        print(f"[!] 环境变量 {name}={raw!r} 非法，回退默认 {default}")
-        return default
-    if min_value is not None and val < min_value:
-        print(f"[!] 环境变量 {name}={val} 小于下限 {min_value}，回退默认 {default}")
-        return default
-    return val
-
-
-def _env_float(name: str, default: float, min_value: float = None) -> float:
-    """容错解析浮点环境变量: 非法/非有限/低于下限时回退默认值。"""
-    raw = os.environ.get(name)
-    if raw is None or str(raw).strip() == "":
-        return default
-    try:
-        val = float(str(raw).strip())
-    except (TypeError, ValueError, OverflowError):
-        print(f"[!] 环境变量 {name}={raw!r} 非法，回退默认 {default}")
-        return default
-    if not math.isfinite(val):
-        print(f"[!] 环境变量 {name}={raw!r} 非有限值，回退默认 {default}")
-        return default
-    if min_value is not None and val < min_value:
-        print(f"[!] 环境变量 {name}={val} 小于下限 {min_value}，回退默认 {default}")
-        return default
-    return val
 
 
 # 方案 A 预算保护: HTTPS 与 SOCKS5 独立配额 (防止海量开放 SOCKS5 稀释稀缺 HTTPS / 认证 SOCKS5; 0=不限)
@@ -831,6 +832,20 @@ def get_probe_session() -> requests.Session:
         _THREAD_LOCAL.probe_session = sess
     return sess
 
+
+_META_PROBE_EXECUTOR = None
+_META_PROBE_LOCK = threading.Lock()
+
+
+def _get_meta_probe_executor() -> ThreadPoolExecutor:
+    """R4-15: 模块级共享元信息探测执行器, 避免每节点反复创建/销毁线程池。"""
+    global _META_PROBE_EXECUTOR
+    if _META_PROBE_EXECUTOR is None:
+        with _META_PROBE_LOCK:
+            if _META_PROBE_EXECUTOR is None:
+                _META_PROBE_EXECUTOR = ThreadPoolExecutor(max_workers=16, thread_name_prefix="meta-probe")
+    return _META_PROBE_EXECUTOR
+
 # 兼容单线程调用保留的别名
 DIRECT_SESSION = requests.Session()
 DIRECT_SESSION.trust_env = True
@@ -846,7 +861,7 @@ PROBE_SESSION.headers.update({"User-Agent": USER_AGENT})
 MAX_FETCH_RESPONSE_BYTES = 32 * 1024 * 1024  # 32 MiB 单订阅响应硬上限
 MAX_DOWNLOAD_FILE_BYTES = 200 * 1024 * 1024  # 200 MiB 外部数据库/内核硬上限
 MAX_SECONDARY_AIRPORT_SUBS = 200
-PREPARE_FETCH_BUDGET_SEC = int(os.environ.get("FREESUB_PREPARE_BUDGET_SEC", str(10 * 60)))
+PREPARE_FETCH_BUDGET_SEC = _env_int("FREESUB_PREPARE_BUDGET_SEC", 10 * 60, min_value=0)
 MIN_SHARD_SUCCESS_RATIO = 0.7
 ALLOWED_FETCH_PORTS = {80, 443, 8080, 8443, 2052, 2082, 2086, 2095, 2053, 2083, 2087, 2096, 3000, 8000, 8880, 9000}
 
@@ -1331,6 +1346,10 @@ def download_file(url: str, dest: str, timeout: int = 300, retries: int = 3,
                 last_err = e
                 if attempt < retries - 1:
                     wait = 3 * (attempt + 1)
+                    # R4-20: 重试等待前检查 deadline, 预算不足则不再 sleep 直接退出
+                    if deadline is not None and time.time() + wait >= deadline:
+                        print(f"[!] 下载剩余预算不足，放弃重试: {str(e)[:70]}")
+                        break
                     print(f"[!] 下载失败 (第{attempt+1}次): {str(e)[:70]} — {wait}s 后重试")
                     time.sleep(wait)
         if len(mirrors) > 1 and mirror != mirrors[-1]:
@@ -2302,9 +2321,52 @@ def _clash_transport_to_query(q: dict, net: str, p: dict) -> None:
             q["host"] = str(host_v)
 
 
+_YAML_ALIAS_MAX_NODES = 200_000  # R4-05: YAML 节点上限, 阻断锚点别名指数放大 (billion-laughs) 导致内存耗尽
+
+
+def _yaml_expanded_node_count_ok(node, limit: int = _YAML_ALIAS_MAX_NODES) -> bool:
+    """按 DAG 记忆化计算 YAML 展开后的节点总数 (含别名重复计数), 超限返回 False。
+    复杂度 O(唯一节点数), 不会被别名链放大成指数遍历。"""
+    if node is None:
+        return True
+    memo = {}
+    in_progress = set()
+
+    def count(n) -> int:
+        nid = id(n)
+        if nid in memo:
+            return memo[nid]
+        if nid in in_progress:
+            return 1  # 循环引用防御
+        in_progress.add(nid)
+        total = 1
+        if isinstance(n, yaml.SequenceNode):
+            for child in n.value:
+                total += count(child)
+                if total > limit:
+                    break
+        elif isinstance(n, yaml.MappingNode):
+            for k, v in n.value:
+                total += count(k) + count(v)
+                if total > limit:
+                    break
+        in_progress.discard(nid)
+        memo[nid] = total
+        return total
+
+    return count(node) <= limit
+
+
 def _clash_yaml_to_uris(text: str) -> set:
     results = set()
     if "proxies:" not in text:
+        return results
+    try:
+        root_node = yaml.compose(text)
+    except Exception:
+        return results
+    if not _yaml_expanded_node_count_ok(root_node):
+        print("[!] Clash YAML 节点数超过安全上限 (疑似别名膨胀)，已跳过解析")
         return results
     try:
         doc = yaml.safe_load(text)
@@ -3126,6 +3188,7 @@ def fetch_raw_nodes() -> list:
 # DoH 域名解析 (Cloudflare): 防 DNS 污染 (本地大陆网络); Actions 上顺带跳过其国内 DNS 限制
 _DNS_CACHE = {}  # host -> (expiry_monotonic, [ips]) 或兼容旧格式 [ips]
 _DNS_NEG_CACHE = {}  # host -> expiry monotonic timestamp
+_BLOCKED_PROBE_HOSTS = set()  # R4-01: 指向私网/回环的 host (IP 字面量或 DNS 全非公网), 测活前必须拦截
 _DNS_NEG_TTL = 60.0
 _DNS_CACHE_TTL = 600.0
 _DNS_LOCK = threading.Lock()
@@ -3231,6 +3294,28 @@ def _filter_public_ips(addrs: list) -> list:
     return out
 
 
+def _is_private_ip_literal(host: str) -> bool:
+    """R4-01: host 为 IP 字面量且非公网地址 (回环/私网/链路本地/保留段) 时返回 True。"""
+    h = str(host or "").strip().strip("[]")
+    if not h or not is_ip_literal(h):
+        return False
+    try:
+        return not _is_public_ip(ipaddress.ip_address(h))
+    except ValueError:
+        return False
+
+
+def _is_blocked_probe_host(host: str) -> bool:
+    """R4-01: 节点 server 为私网/回环 IP 字面量, 或其 DNS 解析结果全部非公网时为 True。
+    测活阶段 Concord 会直连这些地址, 必须在进入测活/预检前拦截, 防止内网 SSRF。"""
+    h = str(host or "").strip().strip("[]")
+    if not h:
+        return False
+    if _is_private_ip_literal(h):
+        return True
+    return h.lower() in _BLOCKED_PROBE_HOSTS
+
+
 def resolve_hosts(host: str) -> list:
     """线程安全的 DoH 多记录解析 (返回全部公网 A 记录, 无 A 时返回公网 AAAA; 失败退回系统 DNS)。
     缓存值统一为 IP 列表 (带 TTL); 负缓存仅在非 CI 环境生效 (CI 下一次 DNS 抖动不能直接判死节点)。"""
@@ -3269,6 +3354,7 @@ def resolve_hosts(host: str) -> list:
 
         doh_timeout = 2.5 if in_ci else 5.0
         ips = []
+        resolved_any = []  # 解析到的全部原始地址 (含非公网), 用于区分"DNS 失败"与"解析到私网"
         # 1) DoH (Cloudflare 1.1.1.1, 走线程隔离 DIRECT_SESSION 可过墙)
         sess = get_direct_session()
         for qtype, rtype in (("A", 1), ("AAAA", 28)):
@@ -3286,22 +3372,27 @@ def resolve_hosts(host: str) -> list:
             except Exception:
                 pass
             if got:
-                ips = got
+                resolved_any = got
+                ips = _filter_public_ips(got)
                 break  # 有 A 记录即用 A; 无 A 再查 AAAA
         # 2) 系统 DNS 兜底 (同时支持 IPv4 / IPv6, 收集全部地址, 带超时)
-        if not ips:
+        if not resolved_any:
             seen = []
             for info in _getaddrinfo_timeout(host, timeout=3.0):
                 addr = info[4][0]
                 if addr and addr not in seen:
                     seen.append(addr)
+            resolved_any = seen
             ips = _filter_public_ips(seen)
-        else:
-            ips = _filter_public_ips(ips)
         if ips:
             with _DNS_LOCK:
                 _dns_cache_put(host, ips)
             return list(ips)
+        # R4-01: 解析到了地址但全部非公网 (回环/私网/链路本地/保留段) —— 记入探测黑名单,
+        # 测活前拦截, 不得当作 "DNS 失败放行" 交给 Concord 直连内网。
+        if resolved_any:
+            with _DNS_LOCK:
+                _BLOCKED_PROBE_HOSTS.add(host.lower())
         with _DNS_LOCK:
             if in_ci:
                 # CI: 仅做极短防抖 (5s), 不把瞬时 DNS 失败扩大成整轮判死
@@ -3351,9 +3442,19 @@ def _load_extra_residential_asns(path: str = None, force_reload: bool = False, s
     return result
 
 
+_ALL_RESIDENTIAL_ASNS_CACHE = None
+
+
 def _get_all_residential_asns():
+    # R4-15: 结果按 (RESIDENTIAL_ASNS, extra) 身份缓存, 避免每个候选 IP 都重新合并集合
+    global _ALL_RESIDENTIAL_ASNS_CACHE
     extra = _load_extra_residential_asns()
-    return RESIDENTIAL_ASNS | extra if extra else RESIDENTIAL_ASNS
+    cached = _ALL_RESIDENTIAL_ASNS_CACHE
+    if cached is not None and cached[0] is RESIDENTIAL_ASNS and cached[1] == extra:
+        return cached[2]
+    merged = RESIDENTIAL_ASNS | extra if extra else RESIDENTIAL_ASNS
+    _ALL_RESIDENTIAL_ASNS_CACHE = (RESIDENTIAL_ASNS, extra, merged)
+    return merged
 
 
 def _open_openasn_db(path: str = None):
@@ -3444,6 +3545,17 @@ def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
     CI 海外环境下直接淘汰 TCP 预检失败的死节点 (hy2/tuic/UDP-OpenVPN 已放行);
     对命中 OpenASN / residential-asn-dataset / RESIDENTIAL_ASNS 的直连候选放宽 TCP 超时并提升探测优先级。"""
     global RES_HINT_RAWS
+    # R4-01: 私网/回环 IP 字面量节点直接丢弃, 绝不进入预检/分支队列/测活
+    _kept = []
+    _blocked_literal = 0
+    for it in candidates:
+        if isinstance(it, (list, tuple)) and len(it) == 5 and _is_blocked_probe_host(it[2]):
+            _blocked_literal += 1
+            continue
+        _kept.append(it)
+    if _blocked_literal:
+        print(f"[!] 预检前拦截私网/回环 IP 节点: {_blocked_literal} 个")
+    candidates = _kept
     extra_res_cnt = len(_load_extra_residential_asns())
     asn_reader = None
     openasn_reader = None
@@ -3477,6 +3589,9 @@ def prefilter_candidates(candidates: list, priority_raws: set = None) -> list:
                 ips = resolve_hosts(server)
             except Exception:
                 ips = []
+            # R4-01: 解析到私网/回环地址的域名节点直接拒绝, 不按 "DNS 失败放行" 处理
+            if _is_blocked_probe_host(server):
+                return False, False
             raw_hashable = isinstance(raw, (str, int, float, bytes, tuple))
             is_res_hint = (raw_hashable and raw in RES_HINT_RAWS) or any(
                 _is_residential_asn_ip(ip, asn_reader, openasn_reader) for ip in ips[:4])
@@ -3994,18 +4109,35 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
             return False
 
     meta_workers = 4 if need_mitm_recheck else 3
-    with ThreadPoolExecutor(max_workers=meta_workers) as meta_ex:
-        fut_ip = meta_ex.submit(_fetch_exit_ip)
-        fut_warp = meta_ex.submit(_check_warp)
-        fut_udp = meta_ex.submit(check_udp_dns, socks_port, 2.5)
-        fut_mitm = meta_ex.submit(_check_mitm) if need_mitm_recheck else None
+    # R4-15: 复用模块级共享执行器, 避免每个存活节点都新建/销毁一个 4 线程池
+    meta_ex = _get_meta_probe_executor()
+    futs = {
+        meta_ex.submit(_fetch_exit_ip): "ip",
+        meta_ex.submit(_check_warp): "warp",
+        meta_ex.submit(check_udp_dns, socks_port, 2.5): "udp",
+    }
+    if need_mitm_recheck:
+        futs[meta_ex.submit(_check_mitm)] = "mitm"
 
-        exit_ip, exit_country, exit_asn, exit_asn_org, exit_isp = fut_ip.result()
-        is_warp = fut_warp.result()
-        udp_ok, dns_ok = fut_udp.result()
-        raw_mitm = fut_mitm.result() if fut_mitm else False
-        mitm_risk = raw_mitm is True
-        mitm_verified = raw_mitm is False
+    exit_ip = exit_country = exit_asn = exit_asn_org = exit_isp = None
+    is_warp = False
+    udp_ok = dns_ok = False
+    raw_mitm = False
+    for fut, kind in futs.items():
+        try:
+            val = fut.result()
+        except Exception:
+            val = None
+        if kind == "ip":
+            exit_ip, exit_country, exit_asn, exit_asn_org, exit_isp = val if val else (None, None, None, None, None)
+        elif kind == "warp":
+            is_warp = bool(val)
+        elif kind == "udp":
+            udp_ok, dns_ok = val if val else (False, False)
+        else:
+            raw_mitm = val
+    mitm_risk = raw_mitm is True
+    mitm_verified = raw_mitm is False
 
     # --- 4) 断流检测: TTFB 后开始计传输时间, 区分测速源拦截(403/429等)与真实断流 ---
     speed_bps = 0
@@ -4100,27 +4232,31 @@ def _wait_ready_ports(proc, ports: list, timeout: float = 6.0, settle_sec: float
         except Exception:
             return False
 
-    while time.time() < deadline and pending:
-        if _proc_exited(proc):
-            return ready
-        with ThreadPoolExecutor(max_workers=min(64, len(pending))) as p_ex:
+    # R4-15: 整个等待循环复用一个执行器, 避免每 0.12s 新建一次线程池
+    p_ex = ThreadPoolExecutor(max_workers=min(64, max(1, len(pending))))
+    try:
+        while time.time() < deadline and pending:
+            if _proc_exited(proc):
+                return ready
             flags = list(p_ex.map(_try_port, pending))
-        next_pending = []
-        newly_ready = 0
-        for p, ok in zip(pending, flags):
-            if ok:
-                ready.append(p)
-                newly_ready += 1
-            else:
-                next_pending.append(p)
-        if newly_ready:
-            last_ready_change = time.time()
-        pending = next_pending
-        if not pending:
-            break
-        if ready and last_ready_change is not None and (time.time() - last_ready_change) >= settle_sec:
-            break
-        time.sleep(0.12)
+            next_pending = []
+            newly_ready = 0
+            for p, ok in zip(pending, flags):
+                if ok:
+                    ready.append(p)
+                    newly_ready += 1
+                else:
+                    next_pending.append(p)
+            if newly_ready:
+                last_ready_change = time.time()
+            pending = next_pending
+            if not pending:
+                break
+            if ready and last_ready_change is not None and (time.time() - last_ready_change) >= settle_sec:
+                break
+            time.sleep(0.12)
+    finally:
+        p_ex.shutdown(wait=False)
     return ready
 
 
@@ -4727,11 +4863,6 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
             continue
 
         batches = [items_to_test[i:i + BATCH_PROBES_SIZE] for i in range(0, len(items_to_test), BATCH_PROBES_SIZE)]
-        supports_tested_out = False
-        try:
-            supports_tested_out = "tested_out" in inspect.signature(test_batch_nodes).parameters
-        except (TypeError, ValueError):
-            supports_tested_out = False
         if batches:
             max_workers = min(3, len(batches))
             with ThreadPoolExecutor(max_workers=max_workers) as ex:
@@ -4751,11 +4882,8 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
                         except StopIteration:
                             exhausted = True
                             return
-                        batch_tested = set() if supports_tested_out else None
-                        if supports_tested_out:
-                            fut = ex.submit(test_batch_nodes, batch, chain_relay=relay_out, tested_out=batch_tested)
-                        else:
-                            fut = ex.submit(test_batch_nodes, batch, chain_relay=relay_out)
+                        batch_tested = set()
+                        fut = ex.submit(test_batch_nodes, batch, chain_relay=relay_out, tested_out=batch_tested)
                         pending[fut] = (batch, batch_tested)
 
                 _submit_next()
@@ -4770,16 +4898,10 @@ def chain_retest(test_results: list, deadline_ts: float = None) -> list:
                             batch_res = []
                             batch_ok = False
                         if batch_ok:
-                            if supports_tested_out:
-                                for raw_val in batch_tested:
-                                    k = key_for_raw.get(raw_val)
-                                    if k:
-                                        tested_keys.add(k)
-                            else:
-                                for item in batch:
-                                    k = key_for_raw.get(item[0])
-                                    if k:
-                                        tested_keys.add(k)
+                            for raw_val in batch_tested:
+                                k = key_for_raw.get(raw_val)
+                                if k:
+                                    tested_keys.add(k)
                         for recheck in batch_res:
                             if recheck and recheck.get("alive") and not recheck.get("is_stalled"):
                                 k = key_for_raw.get(recheck.get("raw"))
@@ -9096,10 +9218,16 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
             _write_json_gz(os.path.join(shard_dir, f"shard-{si}.json.gz"), items)
 
         # 仅存储有重复的 extra URI，供 merge 阶段精确回填 (避免冗余体积)
+        # R4-14: 同时记录每个 extra URI 的来源 src_id, 使 merge 的 source_yield 与单机口径一致
         dedup_extra = {}
+        extra_src_map = {}
         for k, uris in seen_keys.items():
             if len(uris) > 1:
                 dedup_extra[_key_to_str(k)] = uris[1:]
+                for eu in uris[1:]:
+                    sid = _src_id(eu)
+                    if sid >= 0:
+                        extra_src_map[eu] = sid
 
         raw_source_counts = {}
         for u in raw_nodes:
@@ -9116,6 +9244,7 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
             "sources": src_list,
             "raw_source_counts": raw_source_counts,
             "dedup_extra": dedup_extra,
+            "extra_src_map": extra_src_map,
             "prepare_elapsed_sec": round(time.time() - t_start, 2),
         }
         _write_json_gz(os.path.join(shard_dir, "meta.json.gz"), meta)
@@ -9318,11 +9447,7 @@ def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
             meta_by_raw[uri] = (bool(is_air), sid)
 
         candidates = prefilter_candidates(candidates, priority_raws=priority_raws)
-        try:
-            shard_budget_sec = int(os.environ.get("FREESUB_SHARD_BUDGET_SEC", str(25 * 60)))
-        except (TypeError, ValueError):
-            print("[!] FREESUB_SHARD_BUDGET_SEC 非法，回退默认 25 分钟")
-            shard_budget_sec = 25 * 60
+        shard_budget_sec = _env_int("FREESUB_SHARD_BUDGET_SEC", 25 * 60, min_value=0)
         deadline_ts = _budget_deadline(shard_budget_sec, t_start)  # 测活阶段预算
         if SHARD_JOB_BUDGET_SEC > 0:
             job_deadline_ts = _budget_deadline(max(1, SHARD_JOB_BUDGET_SEC - SHARD_POST_RESERVE_SEC), t_start)  # job 级总预算 (含 enrich, 预留后处理)
@@ -9438,6 +9563,14 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             for k, v in dedup_extra.items():
                 if not isinstance(k, str) or not isinstance(v, list) or any(not isinstance(x, str) for x in v):
                     raise ValueError("meta.dedup_extra 条目非法")
+            extra_src_map = meta.get("extra_src_map")
+            if extra_src_map is None:
+                extra_src_map = {}
+            if not isinstance(extra_src_map, dict):
+                raise ValueError("meta.extra_src_map 非对象")
+            for k, v in extra_src_map.items():
+                if not isinstance(k, str) or isinstance(v, bool) or not isinstance(v, int):
+                    raise ValueError("meta.extra_src_map 条目非法")
             raw_source_counts = meta.get("raw_source_counts")
             if raw_source_counts is None:
                 raw_source_counts = {}
@@ -9489,20 +9622,27 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
                          "shard_ippure_targets": 0, "shard_speed_targets": 0, "shard_speed_ok": 0}
         shard_mitm = 0
         shard_stalled = 0
+        corrupt_metas = 0
         for mp in meta_files:
             try:
                 with open(mp, "r", encoding="utf-8") as mf:
                     sm = json.load(mf)
+                if not isinstance(sm, dict):
+                    raise ValueError(f"meta 不是对象: {type(sm).__name__}")
                 shard_mitm += int(sm.get("mitm_dropped") or 0)
                 shard_stalled += int(sm.get("stalled_dropped") or 0)
                 fs = sm.get("funnel_stats") or {}
                 for k in agg_prefilter:
                     agg_prefilter[k] += int(fs.get(k) or 0)
-            except Exception:
-                pass
+            except Exception as exc:
+                # R4-21: 不再静默吞掉损坏的 meta, 明确告警并计入损坏统计
+                corrupt_metas += 1
+                print(f"[!] 读取分片 meta 失败 {mp}: {type(exc).__name__}: {str(exc)[:80]}")
         FUNNEL_STATS.update(agg_prefilter)
         FUNNEL_STATS["shards_merged"] = len(res_files)
         FUNNEL_STATS["shards_expected"] = expected_shards
+        if corrupt_metas:
+            FUNNEL_STATS["corrupt_metas"] = corrupt_metas
 
         corrupt_shards = 0
         for rf in res_files:
@@ -9561,6 +9701,10 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
                     clone["raw"] = eu
                     _normalize_node_fields(clone)
                     expanded.append(clone)
+                    # R4-14: 回填 URI 也登记来源, 使 source_yield 与单机口径一致
+                    esid = extra_src_map.get(eu)
+                    if isinstance(esid, int) and 0 <= esid < len(src_list):
+                        RAW_SOURCE_MAP.setdefault(eu, src_list[esid])
                     backfilled += 1
             if backfilled:
                 print(f"[+] 重复节点回填: +{backfilled} (精确指纹继承)")

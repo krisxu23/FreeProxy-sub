@@ -499,20 +499,22 @@ def aggregate(args: argparse.Namespace) -> None:
                     except (OSError, ValueError):
                         time.sleep(0.2)
                 if not ready:
-                    logger.warning("clash external controller not ready before timeout")
+                    # R4-08: 控制器未就绪时不再对全量代理空跑 check (结果必为空), 跳过测活走下方无代理退出路径
+                    logger.error("clash external controller not ready before timeout")
+                    masks = []
+                else:
+                    params = [
+                        [p, controller, 5000, args.url, args.delay, False]
+                        for p in proxies
+                        if isinstance(p, dict)
+                    ]
 
-                params = [
-                    [p, controller, 5000, args.url, args.delay, False]
-                    for p in proxies
-                    if isinstance(p, dict)
-                ]
-
-                masks = utils.multi_thread_run(
-                    func=clash.check,
-                    tasks=params,
-                    num_threads=args.num,
-                    show_progress=display,
-                )
+                    masks = utils.multi_thread_run(
+                        func=clash.check,
+                        tasks=params,
+                        num_threads=args.num,
+                        show_progress=display,
+                    )
             finally:
                 try:
                     process.terminate()

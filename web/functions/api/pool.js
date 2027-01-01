@@ -54,8 +54,9 @@ export async function onRequestGet({ request, env }) {
       isSubscribes ? { Vary: 'X-Sub-Key' } : undefined,
     )
   } catch (err) {
+    // R4-24: 不把上游异常文本原样返回给客户端
     return jsonResponse(
-      { error: err?.message || 'Upstream fetch failed' },
+      { error: 'Upstream fetch failed' },
       502,
       10,
       true,

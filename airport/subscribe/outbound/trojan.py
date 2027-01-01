@@ -50,7 +50,9 @@ class TrojanVerifier(OutboundVerifier):
             if not verify_security_modes(item, require_tls=False):
                 return False
         else:
-            item.pop("reality-opts", None)
+            # R4-17: 非 mihomo 分支统一清理全部安全模式字段
+            for field in ("reality-opts", "shadow-tls-opts", "restls-opts", "jls-opts", "tlsmirror-opts"):
+                item.pop(field, None)
 
         if "ss-opts" in item:
             ss_opts = item.get("ss-opts")

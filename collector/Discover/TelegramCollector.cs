@@ -144,7 +144,7 @@ internal static class TelegramCollector
     ];
 
     private static readonly Regex TgUriRegex = new(
-        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls|socks5h?)://[^\s""'<>\\`<]+",
+        @"(?:vmess|vless|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|anytls|socks5h?|https)://[^\s""'<>\\`<]+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex TgPostIdRegex = new(
@@ -155,9 +155,39 @@ internal static class TelegramCollector
         @"<div\b[^>]*\bclass\s*=\s*""[^""]*\btgme_widget_message_text\b[^""]*""[^>]*>",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    private static readonly Regex ScriptStyleRegex = new(
-        @"<(script|style)\b[^>]*>.*?</\1\s*>",
-        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
+    // R4-23: 用线性扫描替代 `<(script|style)...>.*?</\1>` 正则, 避免未闭合标签下的 O(n²) 回溯
+    private static string StripScriptStyle(string html)
+    {
+        if (string.IsNullOrEmpty(html)) return html;
+        var sb = new System.Text.StringBuilder(html.Length);
+        var i = 0;
+        var n = html.Length;
+        while (i < n)
+        {
+            if (html[i] == '<' && i + 1 < n && (html[i + 1] == 's' || html[i + 1] == 'S'))
+            {
+                var rest = html.AsSpan(i);
+                var isScript = rest.Length > 7 && rest.Slice(0, 7).Equals("<script", StringComparison.OrdinalIgnoreCase)
+                    && (rest.Length == 7 || rest[7] == '>' || rest[7] == ' ' || rest[7] == '\t' || rest[7] == '\n' || rest[7] == '\r' || rest[7] == '/');
+                var isStyle = rest.Length > 6 && rest.Slice(0, 6).Equals("<style", StringComparison.OrdinalIgnoreCase)
+                    && (rest.Length == 6 || rest[6] == '>' || rest[6] == ' ' || rest[6] == '\t' || rest[6] == '\n' || rest[6] == '\r' || rest[6] == '/');
+                if (isScript || isStyle)
+                {
+                    var openEnd = html.IndexOf('>', i);
+                    if (openEnd < 0) { sb.Append(html, i, n - i); break; }
+                    var closeTag = isScript ? "</script" : "</style";
+                    var closeIdx = html.IndexOf(closeTag, openEnd + 1, StringComparison.OrdinalIgnoreCase);
+                    if (closeIdx < 0) { i = n; break; }  // 未闭合: 丢弃剩余内容
+                    var closeEnd = html.IndexOf('>', closeIdx);
+                    i = closeEnd < 0 ? n : closeEnd + 1;
+                    continue;
+                }
+            }
+            sb.Append(html[i]);
+            i++;
+        }
+        return sb.ToString();
+    }
 
     private static readonly Regex CodeBlockRegex = new(
         @"<(?:pre|code)[^>]*>(.*?)</(?:pre|code)>",
@@ -684,7 +714,7 @@ internal static class TelegramCollector
         if (blocks.Count == 0)
         {
             if (MsgTextOpenRegex.IsMatch(html) && !HasNonReplyMsgText(html)) return results;
-            var cleaned = ScriptStyleRegex.Replace(html, "");
+            var cleaned = StripScriptStyle(html);
             var text = WebUtility.HtmlDecode(HtmlTagRegex.Replace(HtmlBreakRegex.Replace(cleaned, "\n"), ""));
             foreach (var line in NodeParser.SplitNodeLines(text))
             {
@@ -696,6 +726,9 @@ internal static class TelegramCollector
                 {
                     var wrapped = m.Index > 0 && text[m.Index - 1] is '[' or '{' or '(';
                     var uri = NodeParser.TrimNodeUri(m.Value, wrapped);
+                    // https 仅接受"显式带端口且无路径"的代理节点，过滤普通网页链接
+                    if (uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                        && !NodeParser.IsPlausibleNodeLine(uri)) continue;
                     if (uri.Length > 12) results.Add(uri);
                 }
             }

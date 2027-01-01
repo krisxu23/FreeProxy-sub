@@ -35,7 +35,8 @@ class _UserPassVerifier(OutboundVerifier):
         return None
 
     def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
-        return (self.type_name,)
+        # R4-09: 同端点不同账号密码是不同节点, 去重键必须包含凭据
+        return (self.type_name, str(item.get("username") or ""), str(item.get("password") or ""))
 
 
 class HttpVerifier(_UserPassVerifier):

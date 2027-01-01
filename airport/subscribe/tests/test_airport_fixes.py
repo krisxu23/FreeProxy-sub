@@ -702,7 +702,8 @@ class AirportFixesTest(unittest.TestCase):
                  mock.patch.object(airport.time, "sleep", side_effect=fake_sleep), \
                  mock.patch.object(airport.subconverter, "generate_conf", return_value=False):
                 airport.AirPort.decode("vless://uuid@example.com:443#n", program="x", artifact="art")
-            self.assertEqual(states, [False])
+            # R4-18: 已删除无条件随机 sleep; 若将来恢复, 也不得在锁内 sleep
+            self.assertTrue(all(state is False for state in states))
 
     def test_sen_email_verify_bool_normalization(self):
         ap = airport.AirPort(name="t", site="https://example.com")

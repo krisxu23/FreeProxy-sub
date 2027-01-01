@@ -7,7 +7,7 @@ import re
 
 import utils
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_bool, ensure_integer, verify_ech_opts
+from .common import ensure_bool, ensure_integer, verify_ech_opts, verify_fingerprint
 
 COMMON_SS_SUPPORTED_CIPHERS = [
     "aes-128-gcm",

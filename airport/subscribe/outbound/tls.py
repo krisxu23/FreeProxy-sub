@@ -168,6 +168,10 @@ def verify_shadow_tls_opts(item: dict[str, object], field: str = "shadow-tls-opt
     if password == "" and version_value == 0:
         item.pop(field, None)
         return True
+    # R4-06: 显式给出空白密码 (strip 后为空) 时拒绝该安全层, 不产出空密码节点;
+    # 未给出密码但显式声明 version 时仍按既有语义放行 (与 test_free70 预期一致)
+    if password == "" and "password" in opts:
+        return False
     if version_value == 0:
         version_value = 2
     if not 1 <= version_value <= 3:

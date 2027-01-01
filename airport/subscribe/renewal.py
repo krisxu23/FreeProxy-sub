@@ -37,6 +37,20 @@ HEADER = {
 
 PATH = os.path.abspath(os.path.dirname(__file__))
 
+_SENSITIVE_BODY_RE = re.compile(
+    r'("(?:auth_data|token|access_token|refresh_token|authorization|password|passwd|secret|api_key|session)"\s*:\s*")([^"]*)(")',
+    re.IGNORECASE,
+)
+
+
+def _safe_log_body(body, limit: int = 500) -> str:
+    """R4-07: 记录响应体前脱敏 auth_data/token 等敏感字段并截断, 避免把凭据写入日志。"""
+    text = str(body or "")
+    text = _SENSITIVE_BODY_RE.sub(lambda m: m.group(1) + "***" + m.group(3), text)
+    if len(text) > limit:
+        return text[:limit] + "...(truncated)"
+    return text
+
 PACKAGES = [
     "month_price",
     "quarter_price",
@@ -200,9 +214,9 @@ def login(
                     data = json.loads(body).get("data", {})
                     authorization = data.get("auth_data", "") if isinstance(data, dict) else ""
                 except Exception:
-                    logger.error(body)
+                    logger.error(_safe_log_body(body))
             else:
-                logger.info(body)
+                logger.info(_safe_log_body(body))
             return cookies, authorization
 
     except Exception as e:
@@ -239,9 +253,9 @@ def order(
             result = json.loads(body)
             return result.get("data", None) if isinstance(result, dict) else None
         except Exception:
-            logger.error(f"[OrderError] invalid response, URL: {utils.extract_domain(url)}, body: {body[:500]}")
+            logger.error(f"[OrderError] invalid response, URL: {utils.extract_domain(url)}, body: {_safe_log_body(body)}")
             return None
-    logger.error(body)
+    logger.error(_safe_log_body(body))
     return None
 
 
@@ -292,9 +306,9 @@ def payment(
             result = json.loads(body)
             return _truthy_flag(result.get("data", False)) if isinstance(result, dict) else False
         except Exception:
-            logger.error(f"[PaymentError] invalid response, URL: {utils.extract_domain(url)}, body: {body[:500]}")
+            logger.error(f"[PaymentError] invalid response, URL: {utils.extract_domain(url)}, body: {_safe_log_body(body)}")
             return False
-    logger.info(body)
+    logger.info(_safe_log_body(body))
     return False
 
 

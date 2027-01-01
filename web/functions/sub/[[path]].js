@@ -31,7 +31,8 @@ export async function onRequestGet({ request, env, params }) {
       return textResponse(text, 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store' })
     } catch (err) {
       const st = err?.status === 404 ? 404 : 502
-      return textResponse(err?.message || 'Upstream fetch failed', st)
+      // R4-24: 不把上游异常文本原样返回给客户端
+      return textResponse(st === 404 ? 'Not Found' : 'Bad Gateway', st, { 'Cache-Control': 'no-store' })
     }
   }
 
@@ -51,6 +52,7 @@ export async function onRequestGet({ request, env, params }) {
     })
   } catch (err) {
     const st = err?.status === 404 ? 404 : 502
-    return textResponse(err?.message || 'Upstream fetch failed', st)
+    // R4-24: 不把上游异常文本原样返回给客户端, 且禁止缓存错误响应
+    return textResponse(st === 404 ? 'Not Found' : 'Bad Gateway', st, { 'Cache-Control': 'no-store' })
   }
 }

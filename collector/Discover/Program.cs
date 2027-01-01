@@ -294,10 +294,15 @@ internal static class Program
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
                 {
+                    // R4-22: 403/429 优先读取 Retry-After 做有界退避重试, 仅当等待过长或取消请求时才提前结束搜索
+                    var wait = (ex as GitHubRateLimitException)?.RetryAfter ?? TimeSpan.FromSeconds(30);
+                    var cap = TimeSpan.FromSeconds(90);
+                    if (wait > cap) wait = cap;
+                    if (wait < TimeSpan.FromSeconds(2)) wait = TimeSpan.FromSeconds(2);
                     failedSearches++;
-                    rateLimited = true;
-                    Log($"搜索触发 GitHub API 限流 ({(int?)ex.StatusCode})，提前进入仓库分析阶段（已命中 {found.Count}）。");
-                    break;
+                    Log($"搜索触发 GitHub API 限流 ({(int?)ex.StatusCode})，等待 {wait.TotalSeconds:F0}s 后重试当前查询。");
+                    await Task.Delay(wait, ct);
+                    continue;
                 }
                 catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException or IOException)
                 {
