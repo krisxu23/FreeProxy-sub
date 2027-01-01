@@ -72,32 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇧🇪 比利时 (Belgium) 01 (机场) ⚡246.5M R44
-  server: 82.152.192.168
-  port: 52014
+- name: 🇹🇷 土耳其 (Turkey) 01 ⚡71.8M R40
+  server: y.h.h.a.u.m.f.3.b.tr01-ae5.entry.v51124-1.qpon
+  port: 20035
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇧🇪 比利时 (Belgium) 02 (机场) ⚡246.2M R41
-  server: 82.152.192.192
-  port: 52014
-  udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
+  type: ss
+  cipher: aes-256-gcm
+  password: c34c21b6-e9b4-3780-8f30-2c8308877b41
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -152,8 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡246.5M R44
-  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡246.2M R41
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡71.8M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,8 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡246.5M R44
-  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡246.2M R41
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡71.8M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -268,8 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇧🇪 比利时 (Belgium) 01 (机场) ⚡246.5M R44
-  - 🇧🇪 比利时 (Belgium) 02 (机场) ⚡246.2M R41
+  - 🇹🇷 土耳其 (Turkey) 01 ⚡71.8M R40
 rule-providers:
   private:
     type: http
