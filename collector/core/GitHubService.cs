@@ -17,7 +17,7 @@ public sealed class GitHubRateLimitException : HttpRequestException
 {
     public TimeSpan RetryAfter { get; }
     public GitHubRateLimitException(System.Net.HttpStatusCode status, TimeSpan retryAfter)
-        : base($"GitHub API rate limited ({(int)status})")
+        : base($"GitHub API rate limited ({(int)status})", null, status)
     {
         RetryAfter = retryAfter;
     }
@@ -160,7 +160,8 @@ public class GitHubService : IDisposable
         if (resp.Headers.TryGetValues("X-RateLimit-Reset", out var values))
         {
             var raw = values.FirstOrDefault();
-            if (long.TryParse(raw, out var reset))
+            // R5: 校验 Unix 时间戳范围, 畸形 X-RateLimit-Reset 不应抛 ArgumentOutOfRangeException 中断搜索
+            if (long.TryParse(raw, out var reset) && reset >= 0 && reset <= 253402300799L)
             {
                 var d = DateTimeOffset.FromUnixTimeSeconds(reset) - DateTimeOffset.UtcNow;
                 return d > TimeSpan.Zero ? d : TimeSpan.Zero;

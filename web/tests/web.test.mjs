@@ -762,8 +762,16 @@ test('preview handler validates path, sends Range, and only reads proxies sectio
     async () => new Response('', { status: 404 }),
     async () => {
       const res = await previewGet({ request: new Request('https://example.com/api/preview?file=clash.yaml'), env: {} })
-      assert.equal(res.status, 502)
+      assert.equal(res.status, 404)
       assert.equal(res.headers.get('access-control-allow-origin'), '*')
+    },
+  )
+  await withFetch(
+    async () => new Response('', { status: 500 }),
+    async () => {
+      const res = await previewGet({ request: new Request('https://example.com/api/preview?file=clash.yaml'), env: {} })
+      assert.equal(res.status, 502)
+      assert.equal((await res.json()).error, 'Upstream fetch failed')
     },
   )
 })

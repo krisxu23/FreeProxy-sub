@@ -843,7 +843,10 @@ def _get_meta_probe_executor() -> ThreadPoolExecutor:
     if _META_PROBE_EXECUTOR is None:
         with _META_PROBE_LOCK:
             if _META_PROBE_EXECUTOR is None:
-                _META_PROBE_EXECUTOR = ThreadPoolExecutor(max_workers=16, thread_name_prefix="meta-probe")
+                # R5: 池容量需覆盖并发测活批 (PROBE_MAX_THREADS × 每节点 3~4 个元任务),
+                # 过小会把各节点的元信息探测串行化, 显著拖慢测活
+                _META_PROBE_EXECUTOR = ThreadPoolExecutor(
+                    max_workers=PROBE_MAX_THREADS * 4, thread_name_prefix="meta-probe")
     return _META_PROBE_EXECUTOR
 
 # 兼容单线程调用保留的别名
@@ -9108,7 +9111,8 @@ def _write_json_gz(path: str, payload) -> None:
                 pass
 
 
-MAX_JSON_GZ_BYTES = 64 * 1024 * 1024
+# R5: meta.json.gz 含全部重复节点 URI (百万级节点时解压约 40-60MB), 64MiB 会误杀正常产物
+MAX_JSON_GZ_BYTES = 128 * 1024 * 1024
 
 
 def _read_json_gz(path: str):
@@ -9218,16 +9222,16 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
             _write_json_gz(os.path.join(shard_dir, f"shard-{si}.json.gz"), items)
 
         # 仅存储有重复的 extra URI，供 merge 阶段精确回填 (避免冗余体积)
-        # R4-14: 同时记录每个 extra URI 的来源 src_id, 使 merge 的 source_yield 与单机口径一致
+        # R4-14/R5: 每个 extra URI 的来源 src_id 以等长整数数组存放, 不再重复存一份 URI 键
+        # (旧 extra_src_map 会把 meta 体积翻倍并突破解压上限)
         dedup_extra = {}
-        extra_src_map = {}
+        dedup_extra_src = {}
         for k, uris in seen_keys.items():
             if len(uris) > 1:
-                dedup_extra[_key_to_str(k)] = uris[1:]
-                for eu in uris[1:]:
-                    sid = _src_id(eu)
-                    if sid >= 0:
-                        extra_src_map[eu] = sid
+                ks = _key_to_str(k)
+                extra_uris = uris[1:]
+                dedup_extra[ks] = extra_uris
+                dedup_extra_src[ks] = [_src_id(eu) for eu in extra_uris]
 
         raw_source_counts = {}
         for u in raw_nodes:
@@ -9244,7 +9248,7 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
             "sources": src_list,
             "raw_source_counts": raw_source_counts,
             "dedup_extra": dedup_extra,
-            "extra_src_map": extra_src_map,
+            "dedup_extra_src": dedup_extra_src,
             "prepare_elapsed_sec": round(time.time() - t_start, 2),
         }
         _write_json_gz(os.path.join(shard_dir, "meta.json.gz"), meta)
@@ -9563,14 +9567,17 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             for k, v in dedup_extra.items():
                 if not isinstance(k, str) or not isinstance(v, list) or any(not isinstance(x, str) for x in v):
                     raise ValueError("meta.dedup_extra 条目非法")
-            extra_src_map = meta.get("extra_src_map")
-            if extra_src_map is None:
-                extra_src_map = {}
-            if not isinstance(extra_src_map, dict):
-                raise ValueError("meta.extra_src_map 非对象")
-            for k, v in extra_src_map.items():
-                if not isinstance(k, str) or isinstance(v, bool) or not isinstance(v, int):
-                    raise ValueError("meta.extra_src_map 条目非法")
+            dedup_extra_src = meta.get("dedup_extra_src")
+            if dedup_extra_src is None:
+                dedup_extra_src = {}
+            if not isinstance(dedup_extra_src, dict):
+                raise ValueError("meta.dedup_extra_src 非对象")
+            for k, v in dedup_extra_src.items():
+                if (not isinstance(k, str) or not isinstance(v, list)
+                        or any(isinstance(x, bool) or not isinstance(x, int) for x in v)):
+                    raise ValueError("meta.dedup_extra_src 条目非法")
+                if k in dedup_extra and len(v) != len(dedup_extra[k]):
+                    raise ValueError("meta.dedup_extra_src 长度与 dedup_extra 不一致")
             raw_source_counts = meta.get("raw_source_counts")
             if raw_source_counts is None:
                 raw_source_counts = {}
@@ -9696,13 +9703,14 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
                 r = result_by_k.get(ks)
                 if not r or not r.get("alive"):
                     continue
-                for eu in extra_uris:
+                src_ids = dedup_extra_src.get(ks) or []
+                for idx, eu in enumerate(extra_uris):
                     clone = dict(r)
                     clone["raw"] = eu
                     _normalize_node_fields(clone)
                     expanded.append(clone)
                     # R4-14: 回填 URI 也登记来源, 使 source_yield 与单机口径一致
-                    esid = extra_src_map.get(eu)
+                    esid = src_ids[idx] if idx < len(src_ids) else -1
                     if isinstance(esid, int) and 0 <= esid < len(src_list):
                         RAW_SOURCE_MAP.setdefault(eu, src_list[esid])
                     backfilled += 1

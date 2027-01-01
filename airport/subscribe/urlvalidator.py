@@ -102,7 +102,17 @@ def isurl(url: str) -> bool:
     if len(host) > MAX_HOST_LENGTH:
         return False
 
-    return PATTERN.match(url) is not None
+    m = PATTERN.match(url)
+    if m is None:
+        return False
+    # R5: 正则把 CGNAT/基准网段等归入 public_ip, 这里用统一判定再校验一次
+    if m.groupdict().get('public_ip'):
+        try:
+            ip = ipaddress.ip_address(host)
+        except ValueError:
+            return False
+        return _is_public_ip_obj(ip)
+    return True
 
 
 _BENCHMARK_NET_V4 = ipaddress.ip_network("198.18.0.0/15")

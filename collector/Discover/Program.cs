@@ -272,43 +272,55 @@ internal static class Program
 
         async Task RunSearchPageAsync(IEnumerable<string> qs, int page)
         {
+            const int maxRateLimitRetries = 2;
             foreach (var query in qs)
             {
                 if (rateLimited) break;
                 ct.ThrowIfCancellationRequested();
-                try
+                for (var attempt = 0; ; attempt++)
                 {
-                    foreach (var repo in await github.SearchReposAsync(query, 100, ct, page: page))
+                    try
                     {
-                        if (repo.Fork || GitHubAnalyzer.IsStale(repo) || exclusions.Contains(repo.FullName))
-                            continue;
-                        if (DiscoveryEngine.IsKnownToolRepo(repo.FullName) ||
-                            features.Get(repo.FullName)?.Category == RepoCategory.NotNodeRepo)
+                        foreach (var repo in await github.SearchReposAsync(query, 100, ct, page: page))
                         {
-                            filteredTools++;
-                            continue;
+                            if (repo.Fork || GitHubAnalyzer.IsStale(repo) || exclusions.Contains(repo.FullName))
+                                continue;
+                            if (DiscoveryEngine.IsKnownToolRepo(repo.FullName) ||
+                                features.Get(repo.FullName)?.Category == RepoCategory.NotNodeRepo)
+                            {
+                                filteredTools++;
+                                continue;
+                            }
+                            found.TryAdd(repo.FullName, repo);
                         }
-                        found.TryAdd(repo.FullName, repo);
+                        break;
+                    }
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                    catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
+                    {
+                        // R5: 对当前查询做有界退避重试 (最多 2 次), 超过后停止本轮剩余搜索避免耗尽预算
+                        var wait = (ex as GitHubRateLimitException)?.RetryAfter ?? TimeSpan.FromSeconds(30);
+                        var cap = TimeSpan.FromSeconds(90);
+                        if (wait > cap) wait = cap;
+                        if (wait < TimeSpan.FromSeconds(2)) wait = TimeSpan.FromSeconds(2);
+                        failedSearches++;
+                        if (attempt >= maxRateLimitRetries)
+                        {
+                            rateLimited = true;
+                            Log($"搜索持续触发 GitHub API 限流 ({(int?)ex.StatusCode})，停止本轮剩余搜索。");
+                            break;
+                        }
+                        Log($"搜索触发 GitHub API 限流 ({(int?)ex.StatusCode})，等待 {wait.TotalSeconds:F0}s 后重试当前查询 ({attempt + 1}/{maxRateLimitRetries})。");
+                        await Task.Delay(wait, ct);
+                    }
+                    catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException or IOException)
+                    {
+                        failedSearches++;
+                        Log($"搜索请求失败：{ex.GetType().Name}。");
+                        break;
                     }
                 }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-                catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
-                {
-                    // R4-22: 403/429 优先读取 Retry-After 做有界退避重试, 仅当等待过长或取消请求时才提前结束搜索
-                    var wait = (ex as GitHubRateLimitException)?.RetryAfter ?? TimeSpan.FromSeconds(30);
-                    var cap = TimeSpan.FromSeconds(90);
-                    if (wait > cap) wait = cap;
-                    if (wait < TimeSpan.FromSeconds(2)) wait = TimeSpan.FromSeconds(2);
-                    failedSearches++;
-                    Log($"搜索触发 GitHub API 限流 ({(int?)ex.StatusCode})，等待 {wait.TotalSeconds:F0}s 后重试当前查询。");
-                    await Task.Delay(wait, ct);
-                    continue;
-                }
-                catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException or IOException)
-                {
-                    failedSearches++;
-                    Log($"搜索请求失败：{ex.GetType().Name}。");
-                }
+                if (rateLimited) break;
                 // 搜索接口独立 30 req/min 预算，保持 2.05s 间隔严格低于限流阈值
                 await Task.Delay(TimeSpan.FromMilliseconds(2050), ct);
                 if (page > 1 && found.Count >= repoCount) break;
@@ -908,8 +920,9 @@ internal static class Program
                 var prev = registry.Subscriptions.TryGetValue(url, out var r) ? r : new SubHealthRecord();
                 prev.FailStreak = 0;
                 prev.LastOkEpoch = nowEpoch;
-                if (!string.IsNullOrWhiteSpace(etag)) prev.ETag = etag;
-                if (!string.IsNullOrWhiteSpace(lastMod)) prev.LastModified = lastMod;
+                // R5: 验证器必须与缓存正文同步覆盖 (无验证器则清空), 避免旧 ETag 与新缓存错配导致 304 自锁
+                prev.ETag = string.IsNullOrWhiteSpace(etag) ? null : etag;
+                prev.LastModified = string.IsNullOrWhiteSpace(lastMod) ? null : lastMod;
                 registry.Subscriptions[url] = prev;
             }
         }
@@ -1256,11 +1269,8 @@ internal static class Program
             .OrderByDescending(g => g.Count())
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
 
-        // H2/H3 修复：先落盘 source_cache，再落盘 registry（防止 ETag 超前于缓存导致 304 自锁），
-        // 然后再并行替换 6 路输出与 seen_keys（失败时缓存与索引不会超前于已发布的错误状态）。
-        SaveSourceCache(sourceCacheGzPath, nextSourceCache);
-        SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
-
+        // R5: 先并行替换 6 路输出与 seen_keys (任一失败则状态文件均不推进),
+        // 再依次落盘 source_cache 与 registry (防止 ETag 超前于缓存导致 304 自锁)。
         var allNodesTask = WriteGzipLinesAsync(Path.Combine(outputDir, "all-nodes.txt.gz"), ordered.Select(e => e.Uri));
         var cleanTask = WriteGzipLinesAsync(Path.Combine(outputDir, "clean-high-signal.txt.gz"), cleanList);
         var deltaTask = WriteGzipLinesAsync(Path.Combine(outputDir, "delta-added.txt.gz"), deltaList);
@@ -1274,6 +1284,8 @@ internal static class Program
         var tgFreshBytes = await tgFreshTask;
         var compatBytes = await compatTask;
         var hotBytes = await hotTask;
+        SaveSourceCache(sourceCacheGzPath, nextSourceCache);
+        SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
 
         var topSources = sourceYield.Values
             .OrderByDescending(s => s.UniqueNew)

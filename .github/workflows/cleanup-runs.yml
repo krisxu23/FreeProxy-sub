@@ -40,11 +40,11 @@ jobs:
               while idx < len(raw) and raw[idx].isspace():
                   idx += 1
 
-          # R4-12: 不清理 CI 与 pull_request 运行，避免删除 PR 的检查记录 (ci.yml 与 PR 共用 workflow_id)
+          # R4-12/R5: 仅跳过 pull_request 运行以保护 PR 检查记录;
+          # 不能按名称豁免 CI, 否则 main 上的 push CI 运行会无限累积
           completed = [
               r for r in runs
               if r.get("status") == "completed" and r.get("id") != cur_id
-              and str(r.get("name") or "").strip().lower() != "ci"
               and r.get("event") != "pull_request"
           ]
           by_wf = {}

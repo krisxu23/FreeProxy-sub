@@ -28,7 +28,8 @@ export async function onRequestGet({ request, env }) {
     const nodes = extractNodeNamesFromYaml(text, 8)
     return jsonResponse({ file: rel, nodes }, 200, 120)
   } catch (err) {
-    // R4-24: 不把上游异常文本原样返回给客户端
-    return jsonResponse({ error: 'Upstream fetch failed' }, 502, 10, true)
+    // R4-24: 不把上游异常文本原样返回给客户端; W4: 保留上游 404 语义
+    const st = err?.status === 404 ? 404 : 502
+    return jsonResponse({ error: st === 404 ? 'Not Found' : 'Upstream fetch failed' }, st, 10, true)
   }
 }

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   # D8: 并发组带上仓库名, 避免同账号 fork 之间互相排队
@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   sync:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -64,6 +66,10 @@ jobs:
 
           if not new_sha:
               raise SystemExit("Failed to resolve upstream commit SHA")
+          # R5: 上游 SHA 必须是 40 位小写十六进制, 防止异常响应拼接任意下载 ref
+          import re as _re
+          if not _re.fullmatch(r"[0-9a-f]{40}", new_sha):
+              raise SystemExit("Invalid upstream commit SHA format")
 
           out = os.environ["GITHUB_OUTPUT"]
           if new_sha == old_sha:
@@ -89,6 +95,8 @@ jobs:
           from datetime import datetime, timezone
 
           sha = os.environ["NEW_SHA"]
+          if not re.fullmatch(r"[0-9a-f]{40}", sha):
+              raise SystemExit("Invalid upstream commit SHA format")
           commit_date = os.environ["COMMIT_DATE"]
           files = {
               "Config/mihomoConfigLite.yaml": "config/myclash/mihomoConfigLite.yaml",

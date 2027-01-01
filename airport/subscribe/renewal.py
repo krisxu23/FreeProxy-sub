@@ -38,7 +38,11 @@ HEADER = {
 PATH = os.path.abspath(os.path.dirname(__file__))
 
 _SENSITIVE_BODY_RE = re.compile(
-    r'("(?:auth_data|token|access_token|refresh_token|authorization|password|passwd|secret|api_key|session)"\s*:\s*")([^"]*)(")',
+    r'("(?:auth_data|token|access_token|refresh_token|authorization|password|passwd|secret|api_key|session|subscribe_url)"\s*:\s*")([^"]*)(")',
+    re.IGNORECASE,
+)
+_SENSITIVE_QUERY_RE = re.compile(
+    r"([?&](?:token|key|access_token|auth|password|passwd|secret)=)([^&\s\"'<>]+)",
     re.IGNORECASE,
 )
 
@@ -47,6 +51,7 @@ def _safe_log_body(body, limit: int = 500) -> str:
     """R4-07: 记录响应体前脱敏 auth_data/token 等敏感字段并截断, 避免把凭据写入日志。"""
     text = str(body or "")
     text = _SENSITIVE_BODY_RE.sub(lambda m: m.group(1) + "***" + m.group(3), text)
+    text = _SENSITIVE_QUERY_RE.sub(lambda m: m.group(1) + "***", text)
     if len(text) > limit:
         return text[:limit] + "...(truncated)"
     return text
@@ -264,7 +269,7 @@ def fetch(url: str, headers: dict[str, str], retry: int = 3) -> str:
         request = urllib.request.Request(url, headers=headers, method="GET")
         with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
             if response.getcode() != 200:
-                logger.info(_read_response_text(response))
+                logger.info(_safe_log_body(_read_response_text(response)))
                 return None
             data = json.loads(_read_response_text(response))
         # trade_nos = [x["trade_no"] for x in data if x["type"] == 2]
@@ -345,7 +350,7 @@ def checkout(
                 result = json.loads(_read_response_text(response))
                 data = result.get("data", {})
             else:
-                logger.info(_read_response_text(response))
+                logger.info(_safe_log_body(_read_response_text(response)))
             return data
     except Exception as e:
         if _is_retryable_network_error(e) and retry > 1:
@@ -419,7 +424,7 @@ def unclosed_ticket(domain: str, headers: dict[str, str], api_prefix: str = "") 
 
         return tid, timestamp, subject
     except Exception:
-        logger.error(f"[TicketError] failed fetch last ticket, domain: {domain}, content: {content}")
+        logger.error(f"[TicketError] failed fetch last ticket, domain: {domain}, content: {_safe_log_body(content)}")
         return -1, -1, ""
 
 
@@ -451,7 +456,7 @@ def close_ticket(
         try:
             return _truthy_flag(json.loads(content).get("data", False))
         except Exception:
-            logger.error(f"[TicketError] failed close ticket, domain: {domain}, message: {content}")
+            logger.error(f"[TicketError] failed close ticket, domain: {domain}, message: {_safe_log_body(content)}")
     return False
 
 
@@ -536,7 +541,7 @@ def submit_ticket(
         try:
             return _truthy_flag(json.loads(content).get("data", False))
         except Exception:
-            logger.error(f"[TicketError] failed submit ticket, domain: {domain}, message: {content}")
+            logger.error(f"[TicketError] failed submit ticket, domain: {domain}, message: {_safe_log_body(content)}")
     return False
 
 
@@ -731,7 +736,7 @@ def get_subscribe_info(
             reset_day=reset_day,
         )
     except Exception:
-        logger.error(f"cannot get subscribe information, domain: {domain}, response: {content}")
+        logger.error(f"cannot get subscribe information, domain: {domain}, response: {_safe_log_body(content)}")
         return None
 
 

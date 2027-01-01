@@ -40,7 +40,7 @@ public static class NodeParser
     {
         "vmess://", "vless://", "trojan://", "ss://", "ssr://",
         "hy2://", "hysteria2://", "hysteria://", "tuic://", "anytls://",
-        "socks5://", "socks5h://", "https://"
+        "socks5://", "socks5h://"
     };
 
     private static readonly Regex InlineUriRegex = new(
@@ -666,6 +666,18 @@ public static class NodeParser
         return NodeKey.FromUtf8Hash(withoutFrag);
     }
 
+    // R5: 仅允许 IP 字面量主机 (避免普通 https 网页链接被当作代理节点)
+    private static bool IsIpLiteralHost(ReadOnlySpan<char> hp)
+    {
+        var slash = hp.IndexOf('/');
+        if (slash >= 0) hp = hp[..slash];
+        var colon = hp.LastIndexOf(':');
+        if (colon <= 0) return false;
+        var host = hp[..colon];
+        if (host.Length >= 2 && host[0] == '[' && host[^1] == ']') host = host[1..^1];
+        return System.Net.IPAddress.TryParse(host, out _);
+    }
+
     private static bool HasValidHostPort(ReadOnlySpan<char> hp)
     {
         var slash = hp.IndexOf('/');
@@ -755,6 +767,8 @@ public static class NodeParser
             var authPart = qIdx >= 0 ? withoutFrag[..qIdx] : withoutFrag;
             var atIdx = authPart.LastIndexOf('@');
             var hp = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
+            // R5: 无凭据的 https 仅接受 IP:PORT 字面量, 过滤普通网页链接
+            if (proto == "https" && atIdx < 0 && !IsIpLiteralHost(hp)) return false;
             if (hp.EndsWith('/')) hp = hp[..^1];
             if (hp.Contains('/')) return false;
             return HasValidHostPort(hp);
@@ -865,6 +879,8 @@ public static class NodeParser
                 if (IsMissingOrFakeCred(cred[..colon]) || IsMissingOrFakeCred(cred[(colon + 1)..])) return false;
             }
             var hp = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
+            // R5: 无凭据的 https 仅接受 IP:PORT 字面量, 过滤普通网页链接
+            if (proto == "https" && atIdx < 0 && !IsIpLiteralHost(hp)) return false;
             if (hp.EndsWith('/')) hp = hp[..^1];
             if (hp.Contains('/')) return false;
             return HasValidHostPort(hp);

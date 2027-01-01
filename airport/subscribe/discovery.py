@@ -1087,18 +1087,20 @@ def collect_airport(
         direct_sub_lock=direct_lock,
     ).collect()
 
-    if direct_subs_path and direct_candidates:
-        candidates = sorted(direct_candidates)
-        logger.info(f"[DirectSub] validating {len(candidates)} candidate direct subscription URLs from TG channels")
-        checks = utils.multi_thread_run(
-            func=probe_direct_sub_url,
-            tasks=candidates,
-            num_threads=min(16, max(1, len(candidates))),
-            show_progress=display,
-        )
-        valid_subs = [candidates[i] for i, ok in enumerate(checks) if ok]
-        logger.info(f"[DirectSub] kept {len(valid_subs)}/{len(candidates)} verified direct subscriptions")
-        if valid_subs:
-            utils.write_file(filename=direct_subs_path, lines=valid_subs)
+    if direct_subs_path:
+        valid_subs: list[str] = []
+        if direct_candidates:
+            candidates = sorted(direct_candidates)
+            logger.info(f"[DirectSub] validating {len(candidates)} candidate direct subscription URLs from TG channels")
+            checks = utils.multi_thread_run(
+                func=probe_direct_sub_url,
+                tasks=candidates,
+                num_threads=min(16, max(1, len(candidates))),
+                show_progress=display,
+            )
+            valid_subs = [candidates[i] for i, ok in enumerate(checks) if ok]
+            logger.info(f"[DirectSub] kept {len(valid_subs)}/{len(candidates)} verified direct subscriptions")
+        # R5: 无论是否有有效候选都覆盖写, 避免上一轮残留订阅绕过本轮探测
+        utils.write_file(filename=direct_subs_path, lines=valid_subs, overwrite_empty=True)
 
     return available

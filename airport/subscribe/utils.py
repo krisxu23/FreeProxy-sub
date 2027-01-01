@@ -86,7 +86,10 @@ def _pin_key(url: str) -> tuple[str, str, int]:
     parsed = urllib.parse.urlsplit(url)
     scheme = parsed.scheme.lower()
     host = (parsed.hostname or "").lower()
-    port = parsed.port or (443 if scheme == "https" else 80)
+    try:
+        port = parsed.port or (443 if scheme == "https" else 80)
+    except ValueError:
+        port = 0
     return scheme, host, port
 
 
@@ -256,6 +259,9 @@ def _build_safe_opener(
     handlers: list[urllib.request.BaseHandler] = []
     if follow_redirects:
         handlers.append(_SafeRedirectHandler(allow_local_controller=allow_local_controller))
+    else:
+        # R5: 必须显式安装 _NoRedirectHandler, 否则 build_opener 会补默认 HTTPRedirectHandler 自动跟随重定向
+        handlers.append(_NoRedirectHandler())
     if proxy and (proxy.startswith("https://") or proxy.startswith("http://")):
         # H6: 仅默认放行回环本地代理（开发机过墙）或显式授权的非回环代理；否则走 pinned 直连
         _ph = (urllib.parse.urlparse(proxy).hostname or "").strip("[]").lower()
@@ -1033,7 +1039,8 @@ def mask(url: str) -> str:
             (parse_result.scheme, netloc, path, parse_result.params, query, fragment)
         )
     except Exception:
-        logger.error(f"invalid url: {url}")
+        # R5: 异常兜底不得回显原始 URL (可能含 token 凭据)
+        logger.error("invalid url")
         return "***"
 
 

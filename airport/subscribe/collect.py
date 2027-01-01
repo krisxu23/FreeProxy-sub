@@ -485,6 +485,7 @@ def aggregate(args: argparse.Namespace) -> None:
                 sys.exit(1)
             logger.info(f"clash start success, begin check proxies, num: {len(proxies)}")
 
+            controller_failed = False
             try:
                 host, _, port = controller.partition(":")
                 deadline = time.monotonic() + 15
@@ -499,8 +500,9 @@ def aggregate(args: argparse.Namespace) -> None:
                     except (OSError, ValueError):
                         time.sleep(0.2)
                 if not ready:
-                    # R4-08: 控制器未就绪时不再对全量代理空跑 check (结果必为空), 跳过测活走下方无代理退出路径
-                    logger.error("clash external controller not ready before timeout")
+                    # R4-08: 控制器未就绪时不再对全量代理空跑 check (结果必为空)
+                    # R5: 这是运行故障而非正常空分片, 以非 0 退出码上报给 CI
+                    controller_failed = True
                     masks = []
                 else:
                     params = [
@@ -525,6 +527,11 @@ def aggregate(args: argparse.Namespace) -> None:
                         process.wait(timeout=3)
                     except Exception:
                         logger.error("terminate clash process error")
+
+            if controller_failed:
+                logger.error("clash external controller not ready before timeout")
+                cleanup_workspace()
+                sys.exit(1)
 
             nodes = [
                 proxies[i]

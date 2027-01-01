@@ -175,8 +175,24 @@ internal static class TelegramCollector
                 {
                     var openEnd = html.IndexOf('>', i);
                     if (openEnd < 0) { sb.Append(html, i, n - i); break; }
+                    // R5: 自闭合 <script ... /> 只跳过标签本身, 不丢弃后续正文
+                    if (openEnd > i && html[openEnd - 1] == '/') { i = openEnd + 1; continue; }
                     var closeTag = isScript ? "</script" : "</style";
-                    var closeIdx = html.IndexOf(closeTag, openEnd + 1, StringComparison.OrdinalIgnoreCase);
+                    var closeIdx = -1;
+                    var searchFrom = openEnd + 1;
+                    while (searchFrom < n)
+                    {
+                        var candidate = html.IndexOf(closeTag, searchFrom, StringComparison.OrdinalIgnoreCase);
+                        if (candidate < 0) break;
+                        var after = candidate + closeTag.Length;
+                        // R5: 要求结束标签名边界, 避免 </scripture> 被误认作 </script>
+                        if (after >= n || html[after] == '>' || char.IsWhiteSpace(html[after]))
+                        {
+                            closeIdx = candidate;
+                            break;
+                        }
+                        searchFrom = candidate + 1;
+                    }
                     if (closeIdx < 0) { i = n; break; }  // 未闭合: 丢弃剩余内容
                     var closeEnd = html.IndexOf('>', closeIdx);
                     i = closeEnd < 0 ? n : closeEnd + 1;
