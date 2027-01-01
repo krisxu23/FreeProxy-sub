@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡376.3M R66
+- name: 🇨🇦 加拿大 (Canada) 01 (机场) ⚡381.1M R66
   server: 178.93.212.98
   port: 1270
   udp: true
@@ -83,7 +83,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡350.1M
+- name: 🇨🇦 加拿大 (Canada) 02 (机场) ⚡343.0M
+  server: 185.206.170.102
+  port: 443
+  udp: true
+  type: vless
+  uuid: da0c11c7-d837-4727-a018-ee7ae38be7bd
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: dKE4kAMr8YkxL_kSwgzLKu0QGU8C8iPrfgb09zRhfg8
+    short-id: bf073f62c1c2f9d3
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇨🇦 加拿大 (Canada) 03 (机场) ⚡319.2M
   server: 79.141.167.137
   port: 443
   udp: true
@@ -150,8 +163,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡376.3M R66
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡350.1M
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡381.1M R66
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡343.0M
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡319.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,8 +265,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡376.3M R66
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡350.1M
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡381.1M R66
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡343.0M
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡319.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,8 +281,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡376.3M R66
-  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡350.1M
+  - 🇨🇦 加拿大 (Canada) 01 (机场) ⚡381.1M R66
+  - 🇨🇦 加拿大 (Canada) 02 (机场) ⚡343.0M
+  - 🇨🇦 加拿大 (Canada) 03 (机场) ⚡319.2M
 rule-providers:
   private:
     type: http

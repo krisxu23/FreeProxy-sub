@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡137.3M
+- name: 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡153.0M
   server: 1fd0c4d5-tk7400-tlbcwm-1rfon.pccw3.hyhuawei.com
   port: 443
   udp: true
@@ -85,7 +85,25 @@ proxies:
   udp-relay-mode: native
   alpn:
   - h3
-- name: 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡88.4M R55
+- name: 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡137.7M
+  server: 834feb9d-t9zts0-t9x9zr-1lkt0.hkt.cdnhuawei.com
+  port: 8443
+  udp: false
+  type: http
+  tls: true
+  sni: 834feb9d-t9zts0-t9x9zr-1lkt0.hkt.cdnhuawei.com
+  skip-cert-verify: false
+  username: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
+  password: <password>
+- name: 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡79.8M
+  server: hypecvyatnfdqcqvky.ffssslsonline.buzz
+  port: 13021
+  udp: true
+  type: anytls
+  password: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
+  sni: yydsxgjkhkbscwl.jiedddym.com
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡79.5M R55
   server: 209.9.201.184
   port: 443
   udp: true
@@ -97,16 +115,19 @@ proxies:
     public-key: k3nlGRWkGBxBsj97xuUU2n50Z2tcSpwVwp343h-6f3A
     short-id: e9d638b375f67e5b
   servername: fastcdn.hoyoverse.com
-  client-fingerprint: ios
-- name: 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡75.8M
-  server: hypecvyatnfdqcqvky.ffssslsonline.buzz
-  port: 13021
+  client-fingerprint: chrome
+- name: 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡79.3M
+  server: 103.225.22.54
+  port: 56780
   udp: true
-  type: anytls
-  password: 6fd67056-b936-4e7c-bf43-fc4b69c965d8
-  sni: yydsxgjkhkbscwl.jiedddym.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡72.2M
+  type: vmess
+  uuid: 17e42a50-debe-461d-91ea-0fca3b99fb9f
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /17e42a50-debe-461d-91ea-0fca3b99fb9f-vm
+- name: 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·GPT+Gemini) ⚡64.9M
   server: 42.200.230.114
   port: 443
   udp: true
@@ -119,28 +140,7 @@ proxies:
     short-id: f3d8f175622f37
   servername: fastcdn.hoyoverse.com
   client-fingerprint: ios
-- name: 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡70.1M
-  server: 103.225.22.54
-  port: 56780
-  udp: true
-  type: vmess
-  uuid: 17e42a50-debe-461d-91ea-0fca3b99fb9f
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /17e42a50-debe-461d-91ea-0fca3b99fb9f-vm
-- name: 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡47.5M
-  server: 834feb9d-t9zts0-t9x9zr-1lkt0.hkt.cdnhuawei.com
-  port: 8443
-  udp: false
-  type: http
-  tls: true
-  sni: 834feb9d-t9zts0-t9x9zr-1lkt0.hkt.cdnhuawei.com
-  skip-cert-verify: false
-  username: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
-  password: <password>
-- name: 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡81.2M ⚠TLS
+- name: 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡95.7M ⚠TLS
   server: oshk01.somethingstranges.com
   port: 8888
   udp: true
@@ -148,7 +148,7 @@ proxies:
   password: IhON69C2
   sni: download.mihoyo.yuanshen.com
   skip-cert-verify: true
-- name: 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡4.6M ⚠TLS
+- name: 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡20.6M ⚠TLS
   server: cn02.somethingstranges.com
   port: 12105
   udp: true
@@ -213,14 +213,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡137.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡88.4M R55
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡75.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡72.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡70.1M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡47.5M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡81.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡4.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡153.0M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡137.7M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡79.8M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡79.5M R55
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡79.3M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·GPT+Gemini) ⚡64.9M
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡95.7M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡20.6M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -323,14 +323,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡137.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡88.4M R55
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡75.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡72.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡70.1M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡47.5M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡81.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡4.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡153.0M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡137.7M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡79.8M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡79.5M R55
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡79.3M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·GPT+Gemini) ⚡64.9M
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡95.7M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡20.6M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -344,14 +344,14 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡137.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡88.4M R55
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡75.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡72.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡70.1M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡47.5M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡81.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡4.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡153.0M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡137.7M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡79.8M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡79.5M R55
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡79.3M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·GPT+Gemini) ⚡64.9M
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡95.7M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡20.6M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -361,14 +361,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡137.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡88.4M R55
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡75.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡72.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡70.1M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡47.5M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡81.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡4.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡153.0M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡137.7M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡79.8M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡79.5M R55
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡79.3M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·GPT+Gemini) ⚡64.9M
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡95.7M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡20.6M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -382,14 +382,14 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡137.3M
-  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·GPT+Gemini) ⚡88.4M R55
-  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡75.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡72.2M
-  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡70.1M
-  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·Claude) ⚡47.5M
-  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡81.2M ⚠TLS
-  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡4.6M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 01 (家宽·原生·Gemini+Claude) ⚡153.0M
+  - 🇭🇰 中国香港 (Hong Kong) 02 (家宽·原生·Claude) ⚡137.7M
+  - 🇭🇰 中国香港 (Hong Kong) 03 (家宽·原生·GPT+Gemini) ⚡79.8M
+  - 🇭🇰 中国香港 (Hong Kong) 04 (家宽·原生·GPT+Gemini) ⚡79.5M R55
+  - 🇭🇰 中国香港 (Hong Kong) 05 (家宽·原生·Gemini+Claude) ⚡79.3M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (家宽·原生·GPT+Gemini) ⚡64.9M
+  - 🇭🇰 中国香港 (Hong Kong) 07 (家宽·原生·Claude) ⚡95.7M ⚠TLS
+  - 🇭🇰 中国香港 (Hong Kong) 08 (家宽·原生·Claude) ⚡20.6M ⚠TLS
 rule-providers:
   private:
     type: http
