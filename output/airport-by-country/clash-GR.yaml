@@ -72,14 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡35.6M R52 ⚠TLS
-  server: bii.zlstar.sbs
-  port: 20020
+- name: 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡10.1M
+  server: 217.12.194.217
+  port: 443
   udp: true
-  type: anytls
-  password: bde1e050-090c-436a-9a11-e66c8562cb8a
-  sni: 221.zlstar.sbs
-  skip-cert-verify: true
+  type: vless
+  uuid: b15a7cb2-c3eb-4334-8050-f08e7c5dc4a5
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: vZO734nnntJznVMUaKMXOVWp5g7MMb2qAX0HSSYlZxg
+    short-id: f4f407b71158930d
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡35.6M R52 ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡10.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +245,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡35.6M R52 ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡10.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +259,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡35.6M R52 ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡10.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -264,7 +269,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡35.6M R52 ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡10.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -278,7 +283,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡35.6M R52 ⚠TLS
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT·机场) ⚡10.1M
 rule-providers:
   private:
     type: http
