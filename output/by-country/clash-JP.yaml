@@ -72,33 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 ⚡175.4M R48
-  server: 45.130.166.125
-  port: 443
-  udp: true
-  type: vless
-  uuid: bdae1bbb-5c2b-4d6d-8dd7-8604f1721ac0
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: QkiUzMgBRc-1sQj52CPbbyoyd0oPtRcVlBdp1ySF11Q
-    short-id: 318590c6befcd581
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 02 ⚡160.6M R57
-  server: de0bc027-teisg0-thtg7i-1lkt0.jp5.hyhuawei.com
-  port: 443
-  udp: true
-  type: tuic
-  uuid: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
-  password: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
-  sni: de0bc027-teisg0-thtg7i-1lkt0.jp5.hyhuawei.com
-  skip-cert-verify: false
-  congestion-controller: bbr
-  udp-relay-mode: native
-  alpn:
-  - h3
-- name: 🇯🇵 日本 (Japan) 03 ⚡154.1M R57
+- name: 🇯🇵 日本 (Japan) 01 ⚡206.6M R57
   server: 104.105.139.38
   port: 443
   udp: true
@@ -111,33 +85,20 @@ proxies:
   udp-relay-mode: native
   alpn:
   - h3
-- name: 🇯🇵 日本 (Japan) 04 ⚡145.8M R53
-  server: 35.213.73.162
+- name: 🇯🇵 日本 (Japan) 02 ⚡203.8M R57
+  server: de0bc027-teisg0-thtg7i-1lkt0.jp5.hyhuawei.com
   port: 443
   udp: true
-  type: vless
-  uuid: 42fef488-b331-4982-9ac3-5fd7c99488e4
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 6UNSN4hLXOl_meGB4VbOLvV8MdrJex-UqTrfQ2iT2xY
-    short-id: a93c74ba2bd41e5f
-  servername: www.microsoft.com
-  client-fingerprint: firefox
-- name: 🇯🇵 日本 (Japan) 05 ⚡141.3M R53
-  server: 35.213.73.162
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 42fef488-b331-4982-9ac3-5fd7c99488e4
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 6UNSN4hLXOl_meGB4VbOLvV8MdrJex-UqTrfQ2iT2xY
-    short-id: a93c74ba2bd41e5f
-  servername: www.microsoft.com
-  client-fingerprint: firefox
-- name: 🇯🇵 日本 (Japan) 06 ⚡137.6M R49
+  type: tuic
+  uuid: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
+  password: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
+  sni: de0bc027-teisg0-thtg7i-1lkt0.jp5.hyhuawei.com
+  skip-cert-verify: false
+  congestion-controller: bbr
+  udp-relay-mode: native
+  alpn:
+  - h3
+- name: 🇯🇵 日本 (Japan) 03 ⚡150.4M R49
   server: 23.175.24.62
   port: 443
   udp: true
@@ -150,7 +111,20 @@ proxies:
     short-id: a63367d06006b716
   servername: www.apple.com
   client-fingerprint: random
-- name: 🇯🇵 日本 (Japan) 07 ⚡135.3M
+- name: 🇯🇵 日本 (Japan) 04 ⚡140.5M R53
+  server: 35.213.73.162
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 42fef488-b331-4982-9ac3-5fd7c99488e4
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 6UNSN4hLXOl_meGB4VbOLvV8MdrJex-UqTrfQ2iT2xY
+    short-id: a93c74ba2bd41e5f
+  servername: www.microsoft.com
+  client-fingerprint: firefox
+- name: 🇯🇵 日本 (Japan) 05 ⚡133.8M
   server: 13.159.19.63
   port: 47000
   udp: true
@@ -161,65 +135,83 @@ proxies:
   obfs: salamander
   obfs-password: 9mckbgfr60oe8ff5
   ports: 47000-50000
-- name: 🇯🇵 日本 (Japan) 08 ⚡105.8M
-  server: 104.198.123.154
+- name: 🇯🇵 日本 (Japan) 06 ⚡109.7M R44
+  server: 129.203.128.199
   port: 443
   udp: true
   type: vless
-  uuid: ec292217-ec7b-48e8-8190-6f42941f7cf0
+  uuid: acafe29e-348d-479a-a9d5-9d711ea48f9a
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: T2t97PRz28noZ1QYDNl5j2E4ewH_s-qO1y_LElHicmA
-    short-id: e3e0ac18ef9ace12
+    public-key: ubIoRuyMBOwajmaR58Qid6n3OsSb_kgKhtucGHDfESM
+    short-id: 36e01cd1ef834218
+  servername: www.apple.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 07 ⚡100.0M
+  server: 54.150.156.5
+  port: 443
+  udp: true
+  type: vless
+  uuid: bcb0dae5-c1b5-4b81-b703-71ea3566ba9e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: QMcP5Hzu_two9Hs4gfozn0uB-JugKQnEyrJ_iQD1GFU
+    short-id: e66de2a1721ef7a5
   servername: www.microsoft.com
   client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 09 ⚡102.4M
-  server: 129.225.236.29
-  port: 26965
+- name: 🇯🇵 日本 (Japan) 08 ⚡99.6M R54
+  server: 82.41.50.104
+  port: 20057
   udp: true
-  type: vmess
-  uuid: 8a2fb1ed-0a9f-4de4-b16e-41c6014db025
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /8a2fb1ed-0a9f-4de4-b16e-41c6014db025-vm
-    headers:
-      Host: www.bing.com
-- name: 🇯🇵 日本 (Japan) 10 ⚡96.8M
-  server: 34.104.131.103
+  type: vless
+  uuid: c597ad5d-e376-4681-9d5e-8210cdd0f59e
+  tls: true
+  reality-opts:
+    public-key: iirhrR9kcHOJ8sr0G51Aqk7xgVYJwl2aQMOnxqJI2F4
+    short-id: 46e3b75cd192562a
+  servername: aws.amazon.com
+  client-fingerprint: firefox
+- name: 🇯🇵 日本 (Japan) 09 ⚡42.8M R48
+  server: 168.110.7.136
   port: 443
   udp: true
   type: vless
-  uuid: a680d952-9401-455b-a1c6-a07ff5946b89
+  uuid: 029811ae-b7bd-4184-beda-81da0cdb1f25
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: p8IZlEkguVR3nbhMaRapdPJG9iDVMAJEWjBiwgczu00
-    short-id: 52e306c2
+    public-key: QAV-C5tzBFhLPUsexbK77xal8QFZiT918gS1WXcIbmw
+    short-id: e6130a07
   servername: www.microsoft.com
-  client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 11 ⚡80.2M R57
-  server: 104.105.137.70
-  port: 1081
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: zfIzZ8ra2qDXGu9LthR1uA
-- name: 🇯🇵 日本 (Japan) 12 (机场) ⚡56.7M R56
-  server: 96.62.214.20
+  client-fingerprint: firefox
+- name: 🇯🇵 日本 (Japan) 10 ⚡40.4M
+  server: 161.33.59.19
   port: 443
   udp: true
   type: vless
-  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
+  uuid: bf6f8771-654f-4072-a1c9-dadb3b36da56
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
-    short-id: 4c9c63a5f4c30175
-  servername: www.ubuntu.com
+    public-key: FE18081Cm-WUzpu6JyGpmlJqHEZpDmeWCAcisuRKtX4
+    short-id: e295fe30ac8e9c41
+  servername: www.cloudflare.com
   client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 11 ⚡38.0M
+  server: 129.225.216.246
+  port: 2053
+  udp: true
+  type: vless
+  uuid: bbeb1d86-f4a6-46c3-adcb-e67290d95ad7
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: zRYILDpfkddIbXYu10kE3d-NouoDNvQR_Rq9UPx-lyM
+    short-id: 4cec9735d61bb53e
+  servername: www.cloudflare.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -274,18 +266,17 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 ⚡175.4M R48
-  - 🇯🇵 日本 (Japan) 02 ⚡160.6M R57
-  - 🇯🇵 日本 (Japan) 03 ⚡154.1M R57
-  - 🇯🇵 日本 (Japan) 04 ⚡145.8M R53
-  - 🇯🇵 日本 (Japan) 05 ⚡141.3M R53
-  - 🇯🇵 日本 (Japan) 06 ⚡137.6M R49
-  - 🇯🇵 日本 (Japan) 07 ⚡135.3M
-  - 🇯🇵 日本 (Japan) 08 ⚡105.8M
-  - 🇯🇵 日本 (Japan) 09 ⚡102.4M
-  - 🇯🇵 日本 (Japan) 10 ⚡96.8M
-  - 🇯🇵 日本 (Japan) 11 ⚡80.2M R57
-  - 🇯🇵 日本 (Japan) 12 (机场) ⚡56.7M R56
+  - 🇯🇵 日本 (Japan) 01 ⚡206.6M R57
+  - 🇯🇵 日本 (Japan) 02 ⚡203.8M R57
+  - 🇯🇵 日本 (Japan) 03 ⚡150.4M R49
+  - 🇯🇵 日本 (Japan) 04 ⚡140.5M R53
+  - 🇯🇵 日本 (Japan) 05 ⚡133.8M
+  - 🇯🇵 日本 (Japan) 06 ⚡109.7M R44
+  - 🇯🇵 日本 (Japan) 07 ⚡100.0M
+  - 🇯🇵 日本 (Japan) 08 ⚡99.6M R54
+  - 🇯🇵 日本 (Japan) 09 ⚡42.8M R48
+  - 🇯🇵 日本 (Japan) 10 ⚡40.4M
+  - 🇯🇵 日本 (Japan) 11 ⚡38.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -385,18 +376,17 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 ⚡175.4M R48
-  - 🇯🇵 日本 (Japan) 02 ⚡160.6M R57
-  - 🇯🇵 日本 (Japan) 03 ⚡154.1M R57
-  - 🇯🇵 日本 (Japan) 04 ⚡145.8M R53
-  - 🇯🇵 日本 (Japan) 05 ⚡141.3M R53
-  - 🇯🇵 日本 (Japan) 06 ⚡137.6M R49
-  - 🇯🇵 日本 (Japan) 07 ⚡135.3M
-  - 🇯🇵 日本 (Japan) 08 ⚡105.8M
-  - 🇯🇵 日本 (Japan) 09 ⚡102.4M
-  - 🇯🇵 日本 (Japan) 10 ⚡96.8M
-  - 🇯🇵 日本 (Japan) 11 ⚡80.2M R57
-  - 🇯🇵 日本 (Japan) 12 (机场) ⚡56.7M R56
+  - 🇯🇵 日本 (Japan) 01 ⚡206.6M R57
+  - 🇯🇵 日本 (Japan) 02 ⚡203.8M R57
+  - 🇯🇵 日本 (Japan) 03 ⚡150.4M R49
+  - 🇯🇵 日本 (Japan) 04 ⚡140.5M R53
+  - 🇯🇵 日本 (Japan) 05 ⚡133.8M
+  - 🇯🇵 日本 (Japan) 06 ⚡109.7M R44
+  - 🇯🇵 日本 (Japan) 07 ⚡100.0M
+  - 🇯🇵 日本 (Japan) 08 ⚡99.6M R54
+  - 🇯🇵 日本 (Japan) 09 ⚡42.8M R48
+  - 🇯🇵 日本 (Japan) 10 ⚡40.4M
+  - 🇯🇵 日本 (Japan) 11 ⚡38.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -410,18 +400,17 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 ⚡175.4M R48
-  - 🇯🇵 日本 (Japan) 02 ⚡160.6M R57
-  - 🇯🇵 日本 (Japan) 03 ⚡154.1M R57
-  - 🇯🇵 日本 (Japan) 04 ⚡145.8M R53
-  - 🇯🇵 日本 (Japan) 05 ⚡141.3M R53
-  - 🇯🇵 日本 (Japan) 06 ⚡137.6M R49
-  - 🇯🇵 日本 (Japan) 07 ⚡135.3M
-  - 🇯🇵 日本 (Japan) 08 ⚡105.8M
-  - 🇯🇵 日本 (Japan) 09 ⚡102.4M
-  - 🇯🇵 日本 (Japan) 10 ⚡96.8M
-  - 🇯🇵 日本 (Japan) 11 ⚡80.2M R57
-  - 🇯🇵 日本 (Japan) 12 (机场) ⚡56.7M R56
+  - 🇯🇵 日本 (Japan) 01 ⚡206.6M R57
+  - 🇯🇵 日本 (Japan) 02 ⚡203.8M R57
+  - 🇯🇵 日本 (Japan) 03 ⚡150.4M R49
+  - 🇯🇵 日本 (Japan) 04 ⚡140.5M R53
+  - 🇯🇵 日本 (Japan) 05 ⚡133.8M
+  - 🇯🇵 日本 (Japan) 06 ⚡109.7M R44
+  - 🇯🇵 日本 (Japan) 07 ⚡100.0M
+  - 🇯🇵 日本 (Japan) 08 ⚡99.6M R54
+  - 🇯🇵 日本 (Japan) 09 ⚡42.8M R48
+  - 🇯🇵 日本 (Japan) 10 ⚡40.4M
+  - 🇯🇵 日本 (Japan) 11 ⚡38.0M
 rule-providers:
   private:
     type: http
