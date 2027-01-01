@@ -112,6 +112,14 @@ def isurl(url: str) -> bool:
         except ValueError:
             return False
         return _is_public_ip_obj(ip)
+    # 正则未命名 IPv6 分支: 私网/回环 IPv6 字面量不得当作合法 URL
+    if ":" in host:
+        try:
+            ip = ipaddress.ip_address(host)
+        except ValueError:
+            return False
+        if not _is_public_ip_obj(ip):
+            return False
     return True
 
 

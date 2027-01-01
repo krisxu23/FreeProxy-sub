@@ -1269,21 +1269,22 @@ internal static class Program
             .OrderByDescending(g => g.Count())
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
 
-        // R5: 先并行替换 6 路输出与 seen_keys (任一失败则状态文件均不推进),
-        // 再依次落盘 source_cache 与 registry (防止 ETag 超前于缓存导致 304 自锁)。
+        // R5: 先并行替换 6 路输出 (任一失败则 seen_keys/状态文件均不推进),
+        // 全部成功后再落盘 seen_keys, 最后依次落盘 source_cache 与 registry (防止 ETag 超前于缓存导致 304 自锁)。
         var allNodesTask = WriteGzipLinesAsync(Path.Combine(outputDir, "all-nodes.txt.gz"), ordered.Select(e => e.Uri));
         var cleanTask = WriteGzipLinesAsync(Path.Combine(outputDir, "clean-high-signal.txt.gz"), cleanList);
         var deltaTask = WriteGzipLinesAsync(Path.Combine(outputDir, "delta-added.txt.gz"), deltaList);
         var tgFreshTask = WriteGzipLinesAsync(Path.Combine(outputDir, "tg-fresh.txt.gz"), tgFreshList);
         var compatTask = WriteGzipLinesAsync(Path.Combine(outputDir, "subscriptions.txt.gz"), compatList);
         var hotTask = WriteGzipLinesAsync(Path.Combine(outputDir, "hot.txt.gz"), hotList);
-        await Task.WhenAll(allNodesTask, cleanTask, deltaTask, tgFreshTask, compatTask, hotTask, SaveSeenKeysAsync(seenKeysGzPath, ordered));
+        await Task.WhenAll(allNodesTask, cleanTask, deltaTask, tgFreshTask, compatTask, hotTask);
         var allNodesBytes = await allNodesTask;
         var cleanBytes = await cleanTask;
         var deltaBytes = await deltaTask;
         var tgFreshBytes = await tgFreshTask;
         var compatBytes = await compatTask;
         var hotBytes = await hotTask;
+        await SaveSeenKeysAsync(seenKeysGzPath, ordered);
         SaveSourceCache(sourceCacheGzPath, nextSourceCache);
         SaveRegistry(registryGzPath, subHealthPath, registry, nowEpoch);
 

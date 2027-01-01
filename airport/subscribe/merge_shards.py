@@ -333,6 +333,8 @@ def main() -> None:
     parser.add_argument("-g", "--gist", type=str, default=os.environ.get("GIST_LINK", ""))
     parser.add_argument("-k", "--key", type=str, default=os.environ.get("GIST_PAT", ""))
     parser.add_argument("--no-push", action="store_true", default=False)
+    parser.add_argument("--require-complete-shards", action="store_true", default=False,
+                        help="缺片/损坏分片时在写出合并结果与报告后以非零码退出, 阻止发布覆盖上一轮良好状态")
     parser.add_argument("--skip-health-check", action="store_true", default=False)
     parser.add_argument("--block-ttl-days", type=int, default=pool_helpers.DEFAULT_BLOCK_TTL_DAYS)
     parser.add_argument("--max-subs-per-domain", type=int, default=8)
@@ -569,6 +571,10 @@ def main() -> None:
         p = os.path.join(repo_output, legacy)
         if os.path.exists(p):
             os.remove(p)
+
+    if args.require_complete_shards and report["partial_shards"]:
+        logger.error("partial shards detected and --require-complete-shards set; refusing to publish")
+        sys.exit(1)
 
     if not args.no_push and gist_id and token:
         files = {

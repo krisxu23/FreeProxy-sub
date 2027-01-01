@@ -2923,6 +2923,8 @@ def _phase24():
 
         _orig_direct = mv.get_direct_session
         _orig_ci = os.environ.get("GITHUB_ACTIONS")
+        _orig_funnel = dict(mv.FUNNEL_STATS)
+        _orig_res_hint = set(mv.RES_HINT_RAWS)
         try:
             # S3-a: A 记录混合公网+私网 -> 整域拦截
             _sess = _FakeSess({"A": [{"type": 1, "data": "93.184.216.34"}, {"type": 1, "data": "10.0.0.5"}], "AAAA": []})
@@ -2960,8 +2962,36 @@ def _phase24():
             _cand_lit = ("vless://u@192.168.1.10:443?security=tls#n", {"proto": "vless"},
                          "192.168.1.10", 443, "vless")
             assert mv.prefilter_candidates([_cand_lit]) == []
+
+            # R6 回归: SS SIP002 padding / 纯 https+ssh 明文列表不解包 / Clash 未知传输与字段
+            import base64 as _b64r6, urllib.parse as _up_r6
+            _ss_b = _b64r6.b64encode(b"aes-128-gcm:secretpass").decode()
+            _ss_u = "ss://" + _up_r6.quote(_ss_b, safe="") + "@1.2.3.4:443#n"
+            _ss_p = mv.parse_node_uri(_ss_u)
+            assert _ss_p and _ss_p[0].get("password") == "secretpass", f"SS padding 解码异常: {_ss_p}"
+            assert mv.extract_nodes_from_text("ssh://x@1.2.3.4:22") == {"ssh://x@1.2.3.4:22"}
+            assert mv.extract_nodes_from_text("https://u:p@8.8.8.8:443") == {"https://u:p@8.8.8.8:443"}
+            _vm_r6 = mv._clash_yaml_to_uris(
+                "proxies:\n  - {name: v1, type: vmess, server: 1.2.3.4, port: 443, "
+                "uuid: 11111111-1111-1111-1111-111111111111, alterId: 0, cipher: auto, "
+                "tls: true, skip-cert-verify: true, network: tcp}\n")
+            assert len(_vm_r6) == 1
+            _vm_obj = _b64r6.b64decode(next(iter(_vm_r6))[len("vmess://"):]).decode()
+            assert '"allowInsecure": "1"' in _vm_obj, _vm_obj
+            assert mv._clash_yaml_to_uris(
+                "proxies:\n  - {name: v2, type: vless, server: 1.2.3.4, port: 443, "
+                "uuid: 11111111-1111-1111-1111-111111111111, network: splithttp}\n") == set()
+            _tr_r6 = mv._clash_yaml_to_uris(
+                "proxies:\n  - {name: t, type: trojan, server: 1.2.3.4, port: 443, password: p, "
+                "client-fingerprint: chrome, network: ws, ws-opts: {path: /x, headers: {host: a.com}}}\n")
+            assert len(_tr_r6) == 1 and "fp=chrome" in next(iter(_tr_r6)) and "host=a.com" in next(iter(_tr_r6))
+            assert mv._YAML_ANCHOR_HINT_RE.search('{"a":&x [1,2],"b":*x}')
         finally:
             mv.get_direct_session = _orig_direct
+            mv.FUNNEL_STATS.clear()
+            mv.FUNNEL_STATS.update(_orig_funnel)
+            mv.RES_HINT_RAWS.clear()
+            mv.RES_HINT_RAWS.update(_orig_res_hint)
             if _orig_ci is None:
                 os.environ.pop("GITHUB_ACTIONS", None)
             else:

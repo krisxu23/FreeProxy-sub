@@ -866,9 +866,9 @@ class AirPort:
                     return ""
             except (socket.timeout, TimeoutError, ConnectionError, ssl.SSLError, OSError, HTTPException):
                 pass
-            except Exception:
+            except Exception as e:
                 if trace:
-                    logger.error(f"request failed, url: {utils.hide(url=url)}, message: \n{traceback.format_exc()}")
+                    logger.error(f"request failed, url: {utils.hide(url=url)}, error: {type(e).__name__}")
                 return ""
             if attempt + 1 < attempts:
                 time.sleep(1)
@@ -1091,12 +1091,12 @@ class AirPort:
             except yaml.YAMLError as e:
                 if throw:
                     raise e
-                logger.error(f"cannot load yaml file, artifact: {artifact}, message:\n{traceback.format_exc()}")
+                logger.error(f"cannot load yaml file, artifact: {artifact}, error: {type(e).__name__}")
                 return []
             except Exception as e:
                 if throw:
                     raise e
-                logger.error(f"cannot load yaml file, artifact: {artifact}, message:\n{traceback.format_exc()}")
+                logger.error(f"cannot load yaml file, artifact: {artifact}, error: {type(e).__name__}")
                 return []
 
             if not isinstance(loaded, dict):

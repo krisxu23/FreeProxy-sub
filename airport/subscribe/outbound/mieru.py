@@ -20,7 +20,7 @@ MIERU_HANDSHAKE = ("", "HANDSHAKE_STANDARD", "HANDSHAKE_NO_WAIT")
 
 
 def _valid_port_range(text: str) -> bool:
-    match = re.match(r"^\s*([+-]?[0-9]+)-\s*([+-]?[0-9]+)", text)
+    match = re.fullmatch(r"\s*([+-]?[0-9]+)-\s*([+-]?[0-9]+)\s*", text)
     if not match:
         return False
     begin, end = int(match.group(1)), int(match.group(2))

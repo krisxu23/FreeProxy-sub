@@ -2416,7 +2416,7 @@ def test_free60_n01_n02_n03_n04_n05_validation():
     for bad in ("443", "2000-1000", "0-100", "*", "1000/2000", "1000 - 2000"):
         assert verify(dict(mieru, **{"port": "", "port-range": bad})) is False
     assert verify(dict(mieru, **{"port": "", "port-range": "1000-2000"})) is True
-    assert verify(dict(mieru, **{"port": "", "port-range": "1000-2000-3000"})) is True
+    assert verify(dict(mieru, **{"port": "", "port-range": "1000-2000-3000"})) is False
     assert verify(dict(mieru, **{"port-range": ["1000-2000"]})) is False
     assert verify(dict(mieru, **{"traffic-pattern": "bad"})) is False
     valid_pattern = base64.b64encode(b"\x08\x01").decode()
@@ -2810,7 +2810,7 @@ def test_free70_n01_n19_outbound_validation():
 
     mieru = {"type": "mieru", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p"}
     assert verify(dict(mieru, **{"traffic-pattern": "aGVsbG8="})) is False
-    assert verify(dict(mieru, **{"port": "", "port-range": "1000-2000abc"})) is True
+    assert verify(dict(mieru, **{"port": "", "port-range": "1000-2000abc"})) is False
     assert verify(dict(mieru, **{"port": "", "port-range": "+1000-2000"})) is True
 
     assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"session-table": "abc"}})) is True
@@ -3049,7 +3049,7 @@ def test_free70_remaining_outbound_gaps():
 
     mieru = {"type": "mieru", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p"}
     assert verify(dict(mieru, **{"port-range": "1000-2000"})) is True
-    assert verify(dict(mieru, **{"port-range": "1000-2000abc"})) is True
+    assert verify(dict(mieru, **{"port-range": "1000-2000abc"})) is False
     assert verify(dict(mieru, **{"traffic-pattern": tp(field_varint(1, 1))})) is True
     assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(5, field_varint(1, 255)))})) is True
     assert verify(dict(mieru, **{"traffic-pattern": tp(field_bytes(5, field_varint(1, 256)))})) is False
@@ -3136,6 +3136,21 @@ def test_r3_outbound_fixes():
     assert _to_int32((1 << 32) + 5) is None
     assert _to_int32(0x80000000) is None
     assert _to_int32(1 << 64) is None
+
+
+@register
+def test_r5_discovery_save_records_empty_overwrite():
+    import os
+    import tempfile
+    from discovery import save_records
+
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "domains.txt")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("stale.example.com\n")
+        save_records({}, p, ",")
+        with open(p, "r", encoding="utf-8") as f:
+            assert f.read() == ""
 
 
 def load_tests(loader, tests, pattern):

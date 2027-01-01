@@ -92,14 +92,7 @@ def extract_subscribes(
     if task is None:
         task = TaskParams(push_to=push_to)
     elif task.push_to is None:
-        task = TaskParams(
-            push_to=push_to,
-            rename=task.rename,
-            exclude=task.exclude,
-            include=task.include,
-            check=task.check,
-            special_protocols=task.special_protocols,
-        )
+        task = replace(task, push_to=push_to)
 
     uris: list[str] = []
     try:

@@ -354,7 +354,7 @@ jobs:
 
       - name: Merge subscription links into output/airport-pool/
         run: |
-          python -u airport/subscribe/merge_shards.py --shards-dir shards --shard-count 4 --no-push
+          python -u airport/subscribe/merge_shards.py --shards-dir shards --shard-count 4 --no-push --require-complete-shards
 
       - name: Publish airport-pool to GitHub Release (airport-pool)
         env:

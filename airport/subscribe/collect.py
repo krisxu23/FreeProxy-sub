@@ -581,9 +581,9 @@ def aggregate(args: argparse.Namespace) -> None:
             with open(raw_path, "w+", encoding="utf8") as f:
                 yaml.add_representer(clash.QuotedStr, clash.quoted_scalar)
                 yaml.dump(data, f, allow_unicode=True)
-            utils.write_file(filename=os.path.join(DATA_BASE, subscribes_file), lines=urls)
+            utils.write_file(filename=os.path.join(DATA_BASE, subscribes_file), lines=urls, overwrite_empty=True)
             domains = sorted({pool_helpers.normalize_domain(x) for x in urls if pool_helpers.normalize_domain(x)})
-            utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains)
+            utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains, overwrite_empty=True)
             logger.info(f"dump-raw finished: {len(nodes)} proxies, {len(urls)} subscribes -> {DATA_BASE}")
             cleanup_workspace()
             return
@@ -666,11 +666,11 @@ def aggregate(args: argparse.Namespace) -> None:
             logger.info(f"filter subscriptions finished, total: {total}, found: {len(urls)}, discard: {discard}")
 
         urls = sorted(set(urls))
-        utils.write_file(filename=os.path.join(DATA_BASE, subscribes_file), lines=urls)
+        utils.write_file(filename=os.path.join(DATA_BASE, subscribes_file), lines=urls, overwrite_empty=True)
         domains = sorted({pool_helpers.normalize_domain(x) for x in urls if pool_helpers.normalize_domain(x)})
 
         # 保存实际可使用的网站列表
-        utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains)
+        utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=domains, overwrite_empty=True)
 
         # 如有必要，上传至 Gist
         if not args.no_push and gist_id and access_token:

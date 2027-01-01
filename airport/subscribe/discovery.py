@@ -189,7 +189,7 @@ def save_records(
     delimiter: str,
     full: bool = False,
 ) -> None:
-    if not records or not isinstance(records, dict):
+    if not isinstance(records, dict):
         return
 
     filepath = utils.trim(filepath)
@@ -198,7 +198,7 @@ def save_records(
 
     delimiter = utils.trim(delimiter) or DEFAULT_DELIMITER
     lines = [record.to_line(delimiter, full=full) for record in records.values() if record and record.domain]
-    utils.write_file(filename=filepath, lines=lines)
+    utils.write_file(filename=filepath, lines=lines, overwrite_empty=True)
 
 
 def count_telegram_pages(channel: str) -> int:
@@ -443,8 +443,8 @@ def extract_listing(url: str, separator: str, address_regex: str, coupon_regex: 
             coupon = words[0] if words else ""
             domain = utils.extract_domain(url=address, include_protocal=True)
             mapping[domain] = coupon
-    except Exception:
-        logger.error(f"[AirPortCollector] occur error when crawl from [{url}], message: \n{traceback.format_exc()}")
+    except Exception as e:
+        logger.error(f"[AirPortCollector] occur error when crawl from [{url}], error: {type(e).__name__}")
 
     logger.info(f"[AirPortCollector] finished crawl from [{url}], found {len(mapping)} domains")
     return mapping
@@ -600,9 +600,9 @@ class HwanzSource(AirportSource):
             mapping = {utils.extract_domain(url=item, include_protocal=True): "" for item in links if item}
             logger.info(f"[AirPortCollector] finished crawl from [{self.url}], found {len(mapping)} domains")
             return self.to_records(mapping)
-        except Exception:
+        except Exception as e:
             logger.error(
-                f"[AirPortCollector] occur error when crawl from [{self.url}], message: \n{traceback.format_exc()}"
+                f"[AirPortCollector] occur error when crawl from [{self.url}], error: {type(e).__name__}"
             )
             return []
 
@@ -648,9 +648,9 @@ class CcbaoheSource(AirportSource):
                 if not domain:
                     continue
                 mapping[domain] = candidates.get(original, "")
-        except Exception:
+        except Exception as e:
             logger.error(
-                f"[AirPortCollector] occur error when crawl from [{self.url}], message: \n{traceback.format_exc()}"
+                f"[AirPortCollector] occur error when crawl from [{self.url}], error: {type(e).__name__}"
             )
 
         logger.info(f"[AirPortCollector] finished crawl from [{self.url}], found {len(mapping)} domains")

@@ -666,7 +666,98 @@ public static class NodeParser
         return NodeKey.FromUtf8Hash(withoutFrag);
     }
 
-    // R5: 仅允许 IP 字面量主机 (避免普通 https 网页链接被当作代理节点)
+    private static readonly string[] NonProxyHostPrefixes =
+    {
+        "github.", "gitlab.", "bitbucket.", "codeberg.", "git.", "raw.githubusercontent.", "api."
+    };
+    private static readonly string[] NonProxyHostSuffixes =
+    {
+        ".local", ".internal", ".localhost", ".arpa", ".lan"
+    };
+
+    private static bool IsDottedQuadIpv4(ReadOnlySpan<char> host)
+    {
+        var parts = 0;
+        var digits = 0;
+        foreach (var ch in host)
+        {
+            if (ch == '.')
+            {
+                if (digits == 0) return false;
+                parts++;
+                digits = 0;
+            }
+            else if (ch is >= '0' and <= '9')
+            {
+                digits++;
+                if (digits > 3) return false;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        return digits > 0 && parts == 3;
+    }
+
+    // 与 TelegramCollector.IsPublicIpAddress 同口径: 拒绝回环/私网/链路本地/CGNAT/组播/保留地址
+    private static bool IsPublicIpAddress(System.Net.IPAddress ip)
+    {
+        if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+        if (System.Net.IPAddress.IsLoopback(ip) || ip.Equals(System.Net.IPAddress.Any) || ip.Equals(System.Net.IPAddress.IPv6Any) || ip.Equals(System.Net.IPAddress.None))
+            return false;
+        if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+        {
+            var b = ip.GetAddressBytes();
+            if (b[0] is 0 or 10 or 127) return false;
+            if (b[0] == 169 && b[1] == 254) return false;
+            if (b[0] == 172 && b[1] is >= 16 and <= 31) return false;
+            if (b[0] == 192 && b[1] == 168) return false;
+            if (b[0] == 100 && b[1] is >= 64 and <= 127) return false;
+            if (b[0] == 192 && b[1] == 0 && b[2] is 0 or 2) return false;
+            if (b[0] == 192 && b[1] == 88 && b[2] == 99) return false;
+            if (b[0] == 198 && b[1] is 18 or 19) return false;
+            if (b[0] == 198 && b[1] == 51 && b[2] == 100) return false;
+            if (b[0] == 203 && b[1] == 0 && b[2] == 113) return false;
+            if (b[0] >= 224) return false;
+            return true;
+        }
+        if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
+        {
+            var b = ip.GetAddressBytes();
+            if (ip.IsIPv6LinkLocal || ip.IsIPv6Multicast || ip.IsIPv6SiteLocal) return false;
+            if ((b[0] & 0xfe) == 0xfc) return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0d && b[3] == 0xb8) return false;
+            if (b[0] == 0 && b[1] == 0 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0 && b[8] == 0 && b[9] == 0 && b[10] == 0 && b[11] == 0)
+                return false;
+            if (b[0] == 0 && b[1] == 0 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0 && b[8] == 0xff && b[9] == 0xff && b[10] == 0 && b[11] == 0)
+                return false;
+            if (b[0] == 0x00 && b[1] == 0x64 && b[2] == 0xff && b[3] == 0x9b) return false;
+            if (b[0] == 0x20 && b[1] == 0x02) return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x00) return false;
+            if (b[0] == 0x01 && b[1] == 0x00 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0)
+                return false;
+            if (b[0] == 0x01 && b[1] == 0x00 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 1)
+                return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && (b[2] & 0xfe) == 0x00)
+                return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x10) return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x20) return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x02 && b[4] == 0 && b[5] == 0) return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x03) return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x30) return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x01 &&
+                b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0 && b[8] == 0 && b[9] == 0 && b[10] == 0 && b[11] == 0 && b[12] == 0 && b[13] == 0 && b[14] == 0 && b[15] == 1)
+                return false;
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x04 && b[4] == 0x01 && b[5] == 0x12) return false;
+            if (b[0] == 0x3f && b[1] == 0xff && (b[2] & 0xf0) == 0x00) return false;
+            if (b[0] == 0x5f && b[1] == 0x00) return false;
+            return true;
+        }
+        return false;
+    }
+
+    // R5: 无凭据 https 仅允许规范公网 IP 字面量主机 (避免普通 https 网页链接与内网地址被当作代理节点)
     private static bool IsIpLiteralHost(ReadOnlySpan<char> hp)
     {
         var slash = hp.IndexOf('/');
@@ -674,8 +765,38 @@ public static class NodeParser
         var colon = hp.LastIndexOf(':');
         if (colon <= 0) return false;
         var host = hp[..colon];
-        if (host.Length >= 2 && host[0] == '[' && host[^1] == ']') host = host[1..^1];
-        return System.Net.IPAddress.TryParse(host, out _);
+        if (host.Length >= 2 && host[0] == '[' && host[^1] == ']')
+        {
+            if (!System.Net.IPAddress.TryParse(host[1..^1], out var v6)) return false;
+            if (v6.AddressFamily != System.Net.Sockets.AddressFamily.InterNetworkV6) return false;
+            return IsPublicIpAddress(v6);
+        }
+        if (!IsDottedQuadIpv4(host)) return false;
+        if (!System.Net.IPAddress.TryParse(host, out var v4)) return false;
+        if (v4.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return false;
+        return IsPublicIpAddress(v4);
+    }
+
+    // 带凭据 https 主机合理性判定: IP 必须公网; 域名须含 '.' 且排除非代理前缀/内网后缀
+    private static bool IsPlausibleHttpsHost(ReadOnlySpan<char> hp)
+    {
+        var slash = hp.IndexOf('/');
+        if (slash >= 0) hp = hp[..slash];
+        if (hp.IsEmpty) return false;
+        if (hp[0] == '[') return IsIpLiteralHost(hp);
+        var colon = hp.LastIndexOf(':');
+        if (colon <= 0 || colon + 1 >= hp.Length) return false;
+        var hostSpan = hp[..colon];
+        if (hostSpan.IndexOfAny(" \t@/") >= 0) return false;
+        if (IsDottedQuadIpv4(hostSpan)) return IsIpLiteralHost(hp);
+        var host = hostSpan.ToString().ToLowerInvariant().TrimEnd('.');
+        if (host.Length == 0 || !host.Contains('.')) return false;
+        if (System.Net.IPAddress.TryParse(host, out _)) return false;
+        foreach (var prefix in NonProxyHostPrefixes)
+            if (host.StartsWith(prefix, StringComparison.Ordinal)) return false;
+        foreach (var suffix in NonProxyHostSuffixes)
+            if (host.EndsWith(suffix, StringComparison.Ordinal)) return false;
+        return true;
     }
 
     private static bool HasValidHostPort(ReadOnlySpan<char> hp)
@@ -768,7 +889,7 @@ public static class NodeParser
             var atIdx = authPart.LastIndexOf('@');
             var hp = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
             // R5: 无凭据的 https 仅接受 IP:PORT 字面量, 过滤普通网页链接
-            if (proto == "https" && atIdx < 0 && !IsIpLiteralHost(hp)) return false;
+            if (proto == "https" && !(atIdx >= 0 ? IsPlausibleHttpsHost(hp) : IsIpLiteralHost(hp))) return false;
             if (hp.EndsWith('/')) hp = hp[..^1];
             if (hp.Contains('/')) return false;
             return HasValidHostPort(hp);
@@ -880,7 +1001,7 @@ public static class NodeParser
             }
             var hp = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
             // R5: 无凭据的 https 仅接受 IP:PORT 字面量, 过滤普通网页链接
-            if (proto == "https" && atIdx < 0 && !IsIpLiteralHost(hp)) return false;
+            if (proto == "https" && !(atIdx >= 0 ? IsPlausibleHttpsHost(hp) : IsIpLiteralHost(hp))) return false;
             if (hp.EndsWith('/')) hp = hp[..^1];
             if (hp.Contains('/')) return false;
             return HasValidHostPort(hp);

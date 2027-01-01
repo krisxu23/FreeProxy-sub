@@ -70,6 +70,11 @@ jobs:
           import re as _re
           if not _re.fullmatch(r"[0-9a-f]{40}", new_sha):
               raise SystemExit("Invalid upstream commit SHA format")
+          if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", commit_date or ""):
+              print(f"::warning::Invalid upstream commit date format, ignoring: {commit_date!r}")
+              commit_date = ""
+          if not commit_date:
+              commit_date = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
           out = os.environ["GITHUB_OUTPUT"]
           if new_sha == old_sha:
@@ -118,6 +123,8 @@ jobs:
                       for ln in lines[generic_match + 1:]:
                           if UDP_REJECT_RE.match(ln.rstrip("\r\n")):
                               raise SystemExit(f"Unrecognized MATCH rule, cannot normalize UDP reject order: {lines[generic_match].strip()}")
+                  if len(udp_indices) > 1:
+                      print("::warning::Multiple NETWORK,UDP,REJECT rules without MATCH rule; not normalizing: " + ", ".join(str(i) for i in udp_indices))
                   return text
               before = [i for i in udp_indices if i < match_idx]
               kept_idx = before[0] if before else (udp_indices[0] if udp_indices else None)
@@ -187,11 +194,17 @@ jobs:
                   return text
               first_no_resolve = no_resolve_indices[0]
               plain_indices = {i for i, opts in parsed if all(o in ("src",) for o in opts)}
+              dup_no_resolve = set(no_resolve_indices[1:])
               kept = []
               for i, ln in enumerate(lines):
                   if i in plain_indices:
                       if i < first_no_resolve:
                           print(f"::warning::Plain private_ip DIRECT rule appears before no-resolve rule; removing duplicate: {ln.strip()}")
+                      else:
+                          print(f"::warning::Removing duplicate private_ip DIRECT rule: {ln.strip()}")
+                      continue
+                  if i in dup_no_resolve:
+                      print(f"::warning::Removing duplicate private_ip no-resolve rule: {ln.strip()}")
                       continue
                   kept.append(ln)
               return "".join(kept)

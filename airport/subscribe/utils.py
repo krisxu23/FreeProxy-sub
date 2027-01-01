@@ -617,14 +617,14 @@ def http_get(
                     content = content[:length]
                 if status_code != 200:
                     if trace:
-                        logger.error(f"request failed, url: {hide(url)}, code: {status_code}, message: {content}")
+                        logger.error(f"request failed, url: {hide(url)}, code: {status_code}, message: {redact_text(content)[:500]}")
                     return ""
                 return content
             except _DeadlineExceeded:
                 break
             except urllib.error.HTTPError as e:
                 if trace:
-                    logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
+                    logger.error(f"request failed, url: {hide(url)}, code: {e.code}, error: {type(e).__name__}")
                 try:
                     message = read_response_limited(
                         e, COMPRESSED_READ_LIMIT, deadline=deadline, use_read1=False
@@ -645,9 +645,9 @@ def http_get(
                     return ""
             except (socket.timeout, TimeoutError, ConnectionError, ssl.SSLError, OSError, http.client.HTTPException):
                 pass
-            except Exception:
+            except Exception as e:
                 if trace:
-                    logger.error(f"request failed, url: {hide(url)}, message: \n{traceback.format_exc()}")
+                    logger.error(f"request failed, url: {hide(url)}, error: {type(e).__name__}")
                 return ""
             if attempt + 1 < retry:
                 delay = interval if interval > 0 else min(0.5 * (2**attempt), 4)
@@ -834,7 +834,7 @@ def encoding_url(url: str) -> str:
             )
         )
     except Exception as e:
-        logger.error(f"Error encoding URL: {url}, error: {str(e)}")
+        logger.error(f"Error encoding URL: {hide(url)}, error: {type(e).__name__}")
         return url
 
 
@@ -992,6 +992,17 @@ def hide(url: str) -> str:
         query = "?***" if p.query else ""
         fragment = "#***" if p.fragment else ""
         return f"{p.scheme}://{netloc}{'/'.join(masked_segs)}{query}{fragment}"
+    except Exception:
+        return "***"
+
+
+_URL_IN_TEXT_RE = re.compile(r"https?://[^\s\"'<>()]+")
+
+
+def redact_text(text: str) -> str:
+    """将任意日志/异常文本中的 URL 替换为 hide() 脱敏形式，避免 token/凭据泄露。"""
+    try:
+        return _URL_IN_TEXT_RE.sub(lambda m: hide(m.group(0)), str(text or ""))
     except Exception:
         return "***"
 
@@ -1180,7 +1191,7 @@ def multi_thread_run(
             try:
                 results[index] = future.result()
             except Exception as e:
-                logger.error(f"function {funcname} execution generated an exception: {e}\n{traceback.format_exc()}")
+                logger.error(f"function {funcname} execution generated an exception: {type(e).__name__}")
                 results[index] = failure
 
     logger.info(

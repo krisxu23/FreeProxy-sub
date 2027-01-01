@@ -128,7 +128,7 @@ class PushTo(object):
             if payload and isinstance(payload, dict):
                 data = json.dumps(payload).encode("UTF8")
         except Exception as e:
-            logger.error(f"[PushError] generate payload failed, domain: {self.name}, error: {e}")
+            logger.error(f"[PushError] generate payload failed, domain: {self.name}, error: {utils.redact_text(e)}")
             return False
 
         self._last_body = None
@@ -178,10 +178,10 @@ class PushTo(object):
                     logger.error(
                         f"[PushError] request failed, code: {code}, url: {utils.mask(url)}, message: {message[:200]}"
                     )
-            except Exception:
-                logger.error(f"[PushError] failed to process exception: {traceback.format_exc()}")
+            except Exception as inner:
+                logger.error(f"[PushError] failed to process exception: {type(inner).__name__}")
 
-            self._error_handler(group=group, message=str(e))
+            self._error_handler(group=group, message=utils.redact_text(str(e)))
             if non_retryable_http:
                 return False
 
@@ -202,7 +202,7 @@ class PushTo(object):
         if message:
             logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{message}")
         elif sys.exc_info()[0] is not None:
-            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{traceback.format_exc()}")
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error: {type(sys.exc_info()[1]).__name__ if sys.exc_info()[1] else 'unknown'}")
         else:
             logger.error(f"[PushError]: group=[{group}], name: {self.name}")
 
@@ -265,7 +265,7 @@ class PushToPasteGG(PushTo):
         if message:
             logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{message}")
         elif sys.exc_info()[0] is not None:
-            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{traceback.format_exc()}")
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error: {type(sys.exc_info()[1]).__name__ if sys.exc_info()[1] else 'unknown'}")
         else:
             logger.error(f"[PushError]: group=[{group}], name: {self.name}")
 
@@ -386,7 +386,7 @@ class PushToPastefy(PushToDevbin):
         if message:
             logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{message}")
         elif sys.exc_info()[0] is not None:
-            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error message: \n{traceback.format_exc()}")
+            logger.error(f"[PushError]: group=[{group}], name: {self.name}, error: {type(sys.exc_info()[1]).__name__ if sys.exc_info()[1] else 'unknown'}")
         else:
             logger.error(f"[PushError]: group=[{group}], name: {self.name}")
 

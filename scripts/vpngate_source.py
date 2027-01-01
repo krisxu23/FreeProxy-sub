@@ -403,7 +403,8 @@ def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 2
                     close = getattr(r, "close", None)
                     if callable(close):
                         close()
-            except Exception:
+            except Exception as e:
+                print(f"[!] VPN Gate API 请求失败 ({url}): {type(e).__name__}")
                 continue
 
         rt = _req_timeout()
@@ -420,8 +421,8 @@ def fetch_vpngate_rows(session: requests.Session | None = None, timeout: int = 2
                 close = getattr(r, "close", None)
                 if callable(close):
                     close()
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[!] VPN Gate 镜像回退失败 ({VPNGATE_MIRROR_URL}): {type(e).__name__}")
         return [], "none"
     finally:
         if own_session:
