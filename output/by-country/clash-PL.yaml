@@ -72,7 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇱 波兰 (Poland) 01 ⚡166.4M
+- name: 🇵🇱 波兰 (Poland) 01 ⚡158.1M
+  server: 84.20.4.84
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇵🇱 波兰 (Poland) 02 ⚡133.1M
   server: 84.20.4.84
   port: 1270
   udp: true
@@ -83,26 +90,6 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇵🇱 波兰 (Poland) 02 ⚡134.4M
-  server: 84.20.4.84
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇵🇱 波兰 (Poland) 03 ⚡89.9M
-  server: 51.83.251.247
-  port: 443
-  udp: true
-  type: vless
-  uuid: 762faad2-e586-422c-a9f5-a1dccf700c3a
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 7oQBC8sOw3GTOmQRUCDojtsz2RhZgtyTUdG2stRt_Dc
-    short-id: 1125d330bee5377c
-  servername: amp-api-edge.apps.apple.com
-  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -157,9 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇱 波兰 (Poland) 01 ⚡166.4M
-  - 🇵🇱 波兰 (Poland) 02 ⚡134.4M
-  - 🇵🇱 波兰 (Poland) 03 ⚡89.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡158.1M
+  - 🇵🇱 波兰 (Poland) 02 ⚡133.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,9 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇱 波兰 (Poland) 01 ⚡166.4M
-  - 🇵🇱 波兰 (Poland) 02 ⚡134.4M
-  - 🇵🇱 波兰 (Poland) 03 ⚡89.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡158.1M
+  - 🇵🇱 波兰 (Poland) 02 ⚡133.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -275,9 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇱 波兰 (Poland) 01 ⚡166.4M
-  - 🇵🇱 波兰 (Poland) 02 ⚡134.4M
-  - 🇵🇱 波兰 (Poland) 03 ⚡89.9M
+  - 🇵🇱 波兰 (Poland) 01 ⚡158.1M
+  - 🇵🇱 波兰 (Poland) 02 ⚡133.1M
 rule-providers:
   private:
     type: http

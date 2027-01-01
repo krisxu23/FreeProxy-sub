@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡66.7M
+- name: 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡118.8M
   server: 185.126.66.96
   port: 24450
   udp: true
@@ -86,6 +86,28 @@ proxies:
     path: /region-2
     headers:
       Host: 84-38-184-32.sslip.io
+- name: 🇫🇷 法国 (France) 02 (家宽·广播·GPT+Gemini) ⚡83.0M
+  server: 185.126.66.96
+  port: 24450
+  udp: true
+  type: vless
+  uuid: cefdbe02-105f-4b6c-89ec-dffae73de9a6
+  tls: true
+  servername: 84-38-184-32.sslip.io
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /region-2
+    headers:
+      Host: 84-38-184-32.sslip.io
+- name: 🇫🇷 法国 (France) 03 (家宽·原生·GPT+Gemini) ⚡3.0M ⚠TLS
+  server: 95.81.170.206
+  port: 443
+  udp: false
+  type: http
+  tls: true
+  sni: 95.81.170.206
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -143,7 +165,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡66.7M
+  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡118.8M
+  - 🇫🇷 法国 (France) 02 (家宽·广播·GPT+Gemini) ⚡83.0M
+  - 🇫🇷 法国 (France) 03 (家宽·原生·GPT+Gemini) ⚡3.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -246,7 +270,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡66.7M
+  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡118.8M
+  - 🇫🇷 法国 (France) 02 (家宽·广播·GPT+Gemini) ⚡83.0M
+  - 🇫🇷 法国 (France) 03 (家宽·原生·GPT+Gemini) ⚡3.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -260,7 +286,9 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡66.7M
+  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡118.8M
+  - 🇫🇷 法国 (France) 02 (家宽·广播·GPT+Gemini) ⚡83.0M
+  - 🇫🇷 法国 (France) 03 (家宽·原生·GPT+Gemini) ⚡3.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -270,7 +298,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡66.7M
+  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡118.8M
+  - 🇫🇷 法国 (France) 02 (家宽·广播·GPT+Gemini) ⚡83.0M
+  - 🇫🇷 法国 (France) 03 (家宽·原生·GPT+Gemini) ⚡3.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,7 +314,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡66.7M
+  - 🇫🇷 法国 (France) 01 (家宽·广播·GPT+Gemini) ⚡118.8M
+  - 🇫🇷 法国 (France) 02 (家宽·广播·GPT+Gemini) ⚡83.0M
+  - 🇫🇷 法国 (France) 03 (家宽·原生·GPT+Gemini) ⚡3.0M ⚠TLS
 rule-providers:
   private:
     type: http

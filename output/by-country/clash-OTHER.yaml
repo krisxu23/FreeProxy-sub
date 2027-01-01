@@ -72,90 +72,17 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡198.3M
-  server: 9.247.23.209
-  port: 443
+- name: 🌐 其他地区 (Other) 01 ⚡379.5M
+  server: 3h-unitedstates3.09vpn.com
+  port: 80
   udp: true
-  type: vless
-  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: chrome
-- name: 🌐 其他地区 (Other) 02 ⚡198.3M
-  server: 9.247.23.209
-  port: 443
-  udp: true
-  type: vless
-  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: chrome
-- name: 🌐 其他地区 (Other) 03 ⚡198.3M
-  server: 9.247.23.209
-  port: 443
-  udp: true
-  type: vless
-  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: chrome
-- name: 🌐 其他地区 (Other) 04 ⚡198.3M
-  server: 9.247.23.209
-  port: 443
-  udp: true
-  type: vless
-  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: chrome
-- name: 🌐 其他地区 (Other) 05 ⚡198.3M
-  server: 9.247.23.209
-  port: 443
-  udp: true
-  type: vless
-  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: chrome
-- name: 🌐 其他地区 (Other) 06 ⚡198.3M
-  server: 9.247.23.209
-  port: 443
-  udp: true
-  type: vless
-  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: chrome
-- name: 🌐 其他地区 (Other) 07 ⚡116.3M
-  server: 9.247.23.209
-  port: 443
-  udp: true
-  type: vless
-  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
-  servername: mother-earth.fyi
-  client-fingerprint: firefox
+  type: vmess
+  uuid: 7f7a1b0a-f643-49f4-b1e1-308bbecad195
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /vmess/
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -210,13 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡198.3M
-  - 🌐 其他地区 (Other) 02 ⚡198.3M
-  - 🌐 其他地区 (Other) 03 ⚡198.3M
-  - 🌐 其他地区 (Other) 04 ⚡198.3M
-  - 🌐 其他地区 (Other) 05 ⚡198.3M
-  - 🌐 其他地区 (Other) 06 ⚡198.3M
-  - 🌐 其他地区 (Other) 07 ⚡116.3M
+  - 🌐 其他地区 (Other) 01 ⚡379.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -316,13 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🌐 其他地区 (Other) 01 ⚡198.3M
-  - 🌐 其他地区 (Other) 02 ⚡198.3M
-  - 🌐 其他地区 (Other) 03 ⚡198.3M
-  - 🌐 其他地区 (Other) 04 ⚡198.3M
-  - 🌐 其他地区 (Other) 05 ⚡198.3M
-  - 🌐 其他地区 (Other) 06 ⚡198.3M
-  - 🌐 其他地区 (Other) 07 ⚡116.3M
+  - 🌐 其他地区 (Other) 01 ⚡379.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -336,13 +251,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡198.3M
-  - 🌐 其他地区 (Other) 02 ⚡198.3M
-  - 🌐 其他地区 (Other) 03 ⚡198.3M
-  - 🌐 其他地区 (Other) 04 ⚡198.3M
-  - 🌐 其他地区 (Other) 05 ⚡198.3M
-  - 🌐 其他地区 (Other) 06 ⚡198.3M
-  - 🌐 其他地区 (Other) 07 ⚡116.3M
+  - 🌐 其他地区 (Other) 01 ⚡379.5M
 rule-providers:
   private:
     type: http
