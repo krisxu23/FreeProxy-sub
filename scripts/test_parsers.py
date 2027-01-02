@@ -416,12 +416,14 @@ def _phase18():
                 raise RuntimeError("batch boom")
             return []
         _fs18 = {}
-        with _patch18.object(mv, "BATCH_PROBES_SIZE", 1), \
-             _patch18.object(mv, "MAX_WORKERS_TEST", 2), \
-             _patch18.object(mv, "test_batch_nodes", side_effect=_fake_batch18), \
-             _patch18.object(mv, "test_single_node", return_value={"alive": True, "is_stalled": False, "mitm_risk": False, "raw": "x"}), \
-             _patch18.object(mv, "FUNNEL_STATS", _fs18):
-            _lr18 = mv.run_liveness_test([("a", {}, "a", 1, "vless"), ("b", {}, "b", 1, "vless")])
+        with _tempfile18.TemporaryDirectory() as _td18:
+            with _patch18.object(mv, "BATCH_PROBES_SIZE", 1), \
+                 _patch18.object(mv, "MAX_WORKERS_TEST", 2), \
+                 _patch18.object(mv, "OUTPUT_DIR", _td18), \
+                 _patch18.object(mv, "test_batch_nodes", side_effect=_fake_batch18), \
+                 _patch18.object(mv, "test_single_node", return_value={"alive": True, "is_stalled": False, "mitm_risk": False, "raw": "x"}), \
+                 _patch18.object(mv, "FUNNEL_STATS", _fs18):
+                _lr18 = mv.run_liveness_test([("a", {}, "a", 1, "vless"), ("b", {}, "b", 1, "vless")])
         assert len(_lr18) == 1 and _fs18.get("liveness_batch_errors") == 1
 
         # ---------- FREE-36-N05: 非有限 fraudScore ----------
@@ -2741,7 +2743,7 @@ def _phase23():
             "https://8.8.8.8:443?sni=dns.google&insecure=1",
             "https://8.8.4.4:443?insecure=0",
         }, _hl_got23
-        assert len(mv.HTTPS_PROXY_LIST_URLS) == 3 and mv.MAX_HTTPS_CANDIDATES >= 8000
+        assert len(mv.HTTPS_PROXY_LIST_URLS) >= 7 and mv.MAX_HTTPS_CANDIDATES >= 40000
 
         # 9) R3-09: 专区候选独立测速预算切片与配额上限, 不挤占主池测速
         _sh_spd_calls = []
@@ -5296,6 +5298,7 @@ def run_test():
     _phase23()
     _phase24()
     _phase25()
+    _phase26()
 
     print()
     print("=" * 70)
@@ -5660,6 +5663,180 @@ def _phase25():
         print("  ✅ 阶段25 全部断言通过 (S1/S2/M-02 回归)")
     except Exception as e:
         FAIL.append(f"[PHASE25] {type(e).__name__}: {e}")
+
+
+def _phase26():
+    """回归测试: A1 多目标兜底 / A2 失败原因分类 / A3 抖动评分 / A4 入池闸门 / B HTTPS 扩池"""
+    import json as _json26
+    import os as _os26
+    import tempfile as _tmp26
+    from unittest.mock import patch as _patch26
+    print()
+    print("=" * 70)
+    print("阶段26: 多目标兜底 / 失败原因分类 / 抖动评分 / 批内入池闸门 / HTTPS 扩池")
+    print("=" * 70)
+    try:
+        _req26 = mv.requests
+
+        class _Resp26:
+            def __init__(self, status_code=204, body=b""):
+                self.status_code = status_code
+                self.content = body if isinstance(body, bytes) else str(body).encode("utf-8")
+                self.text = self.content.decode("utf-8", "ignore")
+
+            def json(self):
+                return {}
+
+        class _Sess26:
+            def __init__(self, handler):
+                self.handler = handler
+                self.calls = []
+
+            def get(self, url, **kw):
+                self.calls.append(url)
+                return self.handler(url, kw)
+
+        def _run_probe26(live_urls, handler, raw="vless://u26@1.2.3.4:443?security=tls#n26"):
+            sess = _Sess26(handler)
+            item = (raw, {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "u26"}, "1.2.3.4", 443, "vless")
+            with _patch26.object(mv, "LIVENESS_URLS", list(live_urls)), \
+                 _patch26.object(mv, "get_probe_session", return_value=sess), \
+                 _patch26.object(mv, "check_udp_dns", return_value=(False, False)), \
+                 _patch26.object(mv, "RES_HINT_RAWS", set()):
+                r = mv._probe_via_socks(item, 1080)
+            return r, sess
+
+        # A1: 目标池前两个目标失败、第 3/4 个目标成功 → 仍判活 (旧代码只看 LIVENESS_URLS[:2] 会误杀)
+        _live26 = [f"https://t{i}.example.test/generate_204" for i in range(1, 5)]
+
+        def _h_a1(url, kw):
+            if url in _live26[:2]:
+                raise _req26.exceptions.ConnectTimeout("connect timeout")
+            if url in _live26[2:]:
+                return _Resp26(204, b"")
+            raise _req26.exceptions.ConnectionError("blocked in test")
+
+        _r26, _sess26 = _run_probe26(_live26, _h_a1)
+        assert isinstance(_r26, dict) and _r26.get("alive") is True, _r26
+        assert _r26.get("probe_hits") == 2 and len(_r26.get("latencies_ms") or []) == 2, _r26
+        assert sum(1 for c in _sess26.calls if c in _live26) == 4, _sess26.calls
+
+        # A1: 同一目标不得重复计两次成功 (仅剩 1 个成功 → 判死且带 fail_reason)
+        _live26b = ["https://only1.example.test/204", "https://only2.example.test/204"]
+
+        def _h_a1b(url, kw):
+            if url == _live26b[0]:
+                raise _req26.exceptions.ConnectTimeout("connect timeout")
+            if url == _live26b[1]:
+                return _Resp26(204, b"")
+            raise _req26.exceptions.ConnectionError("blocked in test")
+
+        _r26b, _ = _run_probe26(_live26b, _h_a1b)
+        assert isinstance(_r26b, dict) and _r26b.get("alive") is False, _r26b
+        assert _r26b.get("fail_reason") in ("timeout", "deep_timeout"), _r26b
+
+        # A1: 目标池可由环境变量覆盖, 仅接受 https 并去重
+        with _patch26.dict(_os26.environ, {"FREESUB_LIVENESS_URLS": "https://a.example/204, http://bad.example/204, https://a.example/204, https://b.example/204"}):
+            assert mv._load_liveness_urls() == ["https://a.example/204", "https://b.example/204"]
+        assert len(mv.DEFAULT_LIVENESS_URLS) >= 5 and all(u.startswith("https://") for u in mv.DEFAULT_LIVENESS_URLS)
+
+        # A2: 异常类型 → 失败原因映射
+        assert mv._classify_probe_failure(_req26.exceptions.ConnectTimeout("x")) == "timeout"
+        assert mv._classify_probe_failure(_req26.exceptions.ReadTimeout("x")) == "timeout"
+        assert mv._classify_probe_failure(_req26.exceptions.SSLError("cert verify failed")) == "tls_handshake"
+        assert mv._classify_probe_failure(mv.socket.gaierror("getaddrinfo failed")) == "dns"
+        assert mv._classify_probe_failure(ConnectionRefusedError("refused")) == "conn_refused"
+        assert mv._classify_probe_failure(ConnectionResetError("reset")) == "conn_reset"
+        assert set(mv.FAIL_REASON_KEYS) >= {
+            "timeout", "conn_refused", "dns", "tls_handshake", "conn_reset",
+            "dial_failed", "deep_timeout", "semaphore_timeout", "aborted",
+        }
+
+        # A2: 死节点返回含 fail_reason 的结果 dict 而非 None (SSLError → tls_handshake)
+        def _h_a2(url, kw):
+            raise _req26.exceptions.SSLError("certificate verify failed")
+
+        _r26c, _ = _run_probe26(["https://s1.example/204", "https://s2.example/204"], _h_a2)
+        assert isinstance(_r26c, dict) and _r26c.get("alive") is False and _r26c.get("fail_reason") == "tls_handshake", _r26c
+
+        # A2: 本轮失败原因聚合写入 sources_health.json (零跨轮状态, 仅按 reason 计数)
+        mv._reset_fail_reasons()
+        mv._record_fail_reason("timeout", 2)
+        mv._record_fail_reason("tls_handshake", 1)
+        assert mv._fail_reason_snapshot() == {"timeout": 2, "tls_handshake": 1}, mv._fail_reason_snapshot()
+        with _tmp26.TemporaryDirectory() as _td26:
+            _hp26 = _os26.path.join(_td26, "sources_health.json")
+            with open(_hp26, "w", encoding="utf-8") as _f26:
+                _json26.dump({"sources": []}, _f26)
+            with _patch26.object(mv, "OUTPUT_DIR", _td26):
+                mv._update_sources_health_fail_reasons()
+            with open(_hp26, "r", encoding="utf-8") as _f26:
+                _pl26 = _json26.load(_f26)
+            assert _pl26["fail_reasons"] == {"timeout": 2, "tls_handshake": 1} and _pl26["fail_reason_total"] == 3, _pl26
+        mv._reset_fail_reasons()
+
+        # A3: 抖动评分 (大抖动更低分; 无抖动/小抖动中性)
+        _base26 = {"latency_ms": 100, "speed_mbps": 30.0, "proto": "vless"}
+        with _patch26.object(mv, "JITTER_FREE_MS", 20.0), \
+             _patch26.object(mv, "JITTER_PENALTY_PER_MS", 0.5), \
+             _patch26.object(mv, "JITTER_MAX_PENALTY", 60.0):
+            _s_none26 = mv.compute_node_score(dict(_base26))
+            _s_low26 = mv.compute_node_score(dict(_base26, jitter_ms=10.0))
+            _s_high26 = mv.compute_node_score(dict(_base26, jitter_ms=200.0))
+            _s_null26 = mv.compute_node_score(dict(_base26, jitter_ms=None))
+        assert _s_low26 == _s_none26 and _s_null26 == _s_none26, (_s_none26, _s_low26, _s_null26)
+        assert _s_high26 < _s_low26, (_s_high26, _s_low26)
+        assert mv._jitter_from_timestamps([1.0]) is None
+        _j26 = mv._jitter_from_timestamps([1.0, 1.1, 1.2])
+        assert _j26 is not None and abs(_j26) < 0.01, _j26
+
+        # A4: 同端点上限裁剪普通层, 高优先层豁免; 低产出协议配额生效
+        _cands26 = []
+        _keys26 = {}
+        for _i26 in range(5):
+            _raw26 = f"vless://u{_i26}@1.2.3.4:443?security=tls#g{_i26}"
+            _cands26.append((_raw26, {"type": "vless", "server": "1.2.3.4", "server_port": 443}, "1.2.3.4", 443, "vless"))
+            _keys26[_raw26] = ("1.2.3.4", 443, "vless", f"fp{_i26}")
+        _pri_raw26 = "vless://pri@1.2.3.4:443?security=tls#pri"
+        _cands26.append((_pri_raw26, {"type": "vless", "server": "1.2.3.4", "server_port": 443}, "1.2.3.4", 443, "vless"))
+        _keys26[_pri_raw26] = ("1.2.3.4", 443, "vless", "fppri")
+        with _patch26.object(mv, "PROBE_ENDPOINT_MAX_PER_ROUND", 3), \
+             _patch26.object(mv, "PROBE_LOW_YIELD_PROTO_QUOTA", 2000), \
+             _patch26.object(mv, "TG_FRESH_RAW_URIS", set()), \
+             _patch26.object(mv, "AIRPORT_KEYS", set()), \
+             _patch26.object(mv, "AIRPORT_RAW_URIS", set()), \
+             _patch26.object(mv, "RES_HINT_RAWS", set()):
+            _ord26, _pri26 = mv._queue_summary_tiers(_cands26, _keys26, set(), {_keys26[_pri_raw26]}, {})
+        _ord_raws26 = [it[0] for it in _ord26]
+        assert _pri_raw26 in _ord_raws26 and _pri_raw26 in _pri26, (_ord_raws26, _pri26)
+        assert len(_ord_raws26) == 4, _ord_raws26  # 高优先 1 + 普通层同端点定额 3
+
+        _cands26b = []
+        _keys26b = {}
+        for _i26 in range(4):
+            _raw26b = f"ss://YWVzLTEyOC1nY206cHc=@10.0.0.{_i26 + 1}:8388#s{_i26}"
+            _cands26b.append((_raw26b, {"type": "ss", "server": f"10.0.0.{_i26 + 1}", "server_port": 8388}, f"10.0.0.{_i26 + 1}", 8388, "ss"))
+            _keys26b[_raw26b] = (f"10.0.0.{_i26 + 1}", 8388, "ss", f"f{_i26}")
+        with _patch26.object(mv, "PROBE_ENDPOINT_MAX_PER_ROUND", 3), \
+             _patch26.object(mv, "PROBE_LOW_YIELD_PROTO_QUOTA", 2), \
+             _patch26.object(mv, "TG_FRESH_RAW_URIS", set()), \
+             _patch26.object(mv, "AIRPORT_KEYS", set()), \
+             _patch26.object(mv, "AIRPORT_RAW_URIS", set()), \
+             _patch26.object(mv, "RES_HINT_RAWS", set()):
+            _ord26b, _ = mv._queue_summary_tiers(_cands26b, _keys26b, set(), set(), {})
+        assert len(_ord26b) == 2, _ord26b
+
+        # B: HTTPS 检测池/源/专区测速配额已扩大 (防回退到 8000 候选 / 3 源)
+        assert mv.MAX_HTTPS_CANDIDATES >= 40000, mv.MAX_HTTPS_CANDIDATES
+        assert mv.MAX_SOCKS5_CANDIDATES >= 200000, mv.MAX_SOCKS5_CANDIDATES
+        assert mv.SOCKS_HTTPS_SPEED_MAX_NODES >= 6000, mv.SOCKS_HTTPS_SPEED_MAX_NODES
+        assert mv.SOCKS_HTTPS_SPEED_BUDGET_SEC >= 360, mv.SOCKS_HTTPS_SPEED_BUDGET_SEC
+        assert len(mv.HTTPS_PROXY_LIST_URLS) >= 7, mv.HTTPS_PROXY_LIST_URLS
+        assert all(str(u).lower().startswith("https://") for u in mv.HTTPS_PROXY_LIST_URLS)
+
+        print("  ✅ 阶段26 全部断言通过 (A1/A2/A3/A4/B 回归)")
+    except Exception as e:
+        FAIL.append(f"[PHASE26] {type(e).__name__}: {e}")
 
 
 if __name__ == "__main__":

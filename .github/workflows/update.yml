@@ -308,7 +308,8 @@ jobs:
     needs: [discover]
     if: always() && !cancelled()
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 候选配额与源列表扩大后, 抓取/去重/分片落盘体积同步增长, 预留更多缓冲 (仅上限, 不增加正常耗时)
+    timeout-minutes: 20
     steps:
       - name: Checkout Code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -414,7 +415,8 @@ jobs:
   probe-shard:
     needs: [prepare]
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # 单分片 job 预算 40m + 5m 预步骤/上传余量; 分片数保持 14 (与 main_v2.py DEFAULT_SHARD_COUNT 对齐)
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -446,9 +448,10 @@ jobs:
         env:
           PYTHONUNBUFFERED: '1'
           FREESUB_ENABLE_VPNGATE: '0'
-          FREESUB_SHARD_BUDGET_SEC: '1500'
-          # A1: job 总预算 30 分钟 (含 IPPure/测速/enrich 与收尾上传), 低于 job timeout 35m, 避免收尾阶段被杀丢产物
-          FREESUB_SHARD_JOB_BUDGET_SEC: '1800'
+          # 测活主阶段 35 分钟 (原 25 分钟, +40%): 分片数不变时直接承接更大 HTTPS/SOCKS5 候选量
+          FREESUB_SHARD_BUDGET_SEC: '2100'
+          # A1: job 总预算 40 分钟 (含 IPPure/测速/enrich 与收尾上传), 低于 job timeout 45m, 避免收尾阶段被杀丢产物
+          FREESUB_SHARD_JOB_BUDGET_SEC: '2400'
 
       - name: Upload Shard Result
         if: always()
@@ -464,11 +467,13 @@ jobs:
   merge-export:
     needs: [prepare, probe-shard]
     # D4: 取消时不再继续合并提交 (避免半截产物入库)
-    if: always() && !cancelled() && needs.prepare.result == 'success' && (needs.probe-shard.result == 'success' || needs.probe-shard.result == 'failure')
+    # 严格发布门禁: 任一 probe 分片失败即不合并发布 (缺片不发, 不放宽为容忍 failure)
+    if: always() && !cancelled() && needs.prepare.result == 'success' && needs.probe-shard.result == 'success'
     permissions:
       contents: write  # D2: 仅此 job 推送产物提交
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # merge 预算 27m + 8m 预步骤/提交/CDN purge 余量 (原 22m + 8m)
+    timeout-minutes: 35
     steps:
       - name: Checkout Code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -561,8 +566,9 @@ jobs:
         env:
           PYTHONUNBUFFERED: '1'
           FREESUB_ENABLE_VPNGATE: '0'
-          # A1: merge job 总预算 22 分钟 (含后处理/提交/CDN purge 余量), 低于 job timeout 30m
-          FREESUB_MERGE_JOB_BUDGET_SEC: '1320'
+          # A1: merge job 总预算 27 分钟 (原 22 分钟, +23%): 承接更大活节点集合的回填/IPPure/测速/导出
+          # 含后处理/提交/CDN purge 余量, 低于 job timeout 35m, 且仍低于默认 FREESUB_TIME_BUDGET_SEC(85m)
+          FREESUB_MERGE_JOB_BUDGET_SEC: '1620'
 
       - name: Verify Generated Subscription Outputs
         run: python scripts/main_v2.py --verify-output

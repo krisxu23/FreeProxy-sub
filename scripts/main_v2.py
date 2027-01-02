@@ -131,6 +131,11 @@ HTTPS_PROXY_LIST_URLS = [
     "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/protocols/https/data.txt",
     "https://raw.githubusercontent.com/databay-labs/free-proxy-list/master/https.txt",
     "https://raw.githubusercontent.com/Vann-Dev/proxy-list/main/proxies/https.txt",
+    # 2027-01-02 实测可用增量源 (均逐行 IP:PORT 且维护活跃, 已用 _extract_https_proxy_list_nodes 校验)
+    "https://raw.githubusercontent.com/Zaeem20/FREE_PROXIES_LIST/master/https.txt",
+    "https://raw.githubusercontent.com/mmpx12/proxy-list/master/https.txt",
+    "https://cdn.jsdelivr.net/gh/roosterkid/openproxylist@main/HTTPS_RAW.txt",
+    "https://cdn.jsdelivr.net/gh/ErcinDedeoglu/proxies@main/proxies/https.txt",
 ]
 SOURCE_DIRECTORY_URLS = [
     # 动态公开源目录 (启动时提取 status=="ok" 的 GitHub Raw / jsDelivr 源并去重并入)
@@ -200,10 +205,31 @@ IP_ECHO_URLS = [                    # 经代理获取出口 IP (多路冗余)
     "https://ipinfo.io/json",                          # JSON: country/org
     "https://ipwho.is/",                               # HTTPS: ip/country_code/connection.asn/org/isp
 ]
-LIVENESS_URLS = [                    # 活性探测 URL (全部强制 HTTPS，防止明文 HTTP 绕过 TLS/MITM 校验)
-    "https://www.gstatic.com/generate_204",       # 实测 204 OK
-    "https://cp.cloudflare.com/generate_204",
+DEFAULT_LIVENESS_URLS = [            # 活性探测目标池默认值 (全部强制 HTTPS，覆盖多家独立 CDN/厂商, 防单目标被封整池误杀)
+    "https://www.gstatic.com/generate_204",                  # Google gstatic: 204 空体
+    "https://cp.cloudflare.com/generate_204",                # Cloudflare: 204 空体
+    "https://connectivitycheck.gstatic.com/generate_204",    # Google 备用接入点: 204 空体
+    "https://captive.apple.com/hotspot-detect.html",         # Apple: 200 极小成功页
+    "https://www.apple.com/library/test/success.html",       # Apple: 200 极小成功页
+    "https://detectportal.firefox.com/success.txt",          # Mozilla: 200 8 字节
+    "https://connectivity-check.ubuntu.com/",                # Canonical: 204 空体
 ]
+
+
+def _load_liveness_urls() -> list:
+    """读取环境变量 FREESUB_LIVENESS_URLS (逗号分隔) 覆盖目标池; 只接受 https:// 并去重, 非法时回退默认池。"""
+    raw = os.environ.get("FREESUB_LIVENESS_URLS", "")
+    urls = []
+    for part in str(raw or "").split(","):
+        u = part.strip()
+        if u.startswith("https://") and u not in urls:
+            urls.append(u)
+    return urls or list(DEFAULT_LIVENESS_URLS)
+
+
+LIVENESS_URLS = _load_liveness_urls()
+# A1 单节点活性探测总时长上限 (秒): 首击宽超时 + 3 次窄重试的预算, 防止死节点在 7 目标池上逐目标累加超时拖慢整池; 0=不限
+LIVENESS_MAX_TOTAL_SEC = _env_float("FREESUB_LIVENESS_MAX_TOTAL_SEC", 13.0, min_value=0.0)
 # 中国大陆目标二段延迟复测 URL (独立于 LIVENESS_URLS，不改变主活性探测全 HTTPS 门禁)
 CN_LIVENESS_URLS = [
     "https://connectivitycheck.platform.hicloud.com/generate_204",
@@ -234,6 +260,12 @@ MAX_LATENCY_MS        = _env_int("FREESUB_MAX_LATENCY_MS", 800, min_value=1)    
 RES_MAX_LATENCY_MS    = _env_int("FREESUB_RES_MAX_LATENCY_MS", 2000, min_value=1)    # 稀缺家宽最大中位延迟 (ms)
 MAX_FRAUD_SCORE       = _env_int("FREESUB_MAX_FRAUD_SCORE", 70, min_value=0)         # 普通/机场风控剔除阈值 (fraud >= 70 丢弃)
 RES_MAX_FRAUD_SCORE   = _env_int("FREESUB_RES_MAX_FRAUD_SCORE", 90, min_value=0)     # 稀缺家宽宽松风控阈值 (仅剔除 fraud >= 90，确认真家宽优先)
+# A3 抖动评分参数 (单位 ms): 仅当 jitter_ms > JITTER_FREE_MS 才按每 ms 线性扣分并封顶。
+# 默认温和: 20ms 内免罚、0.5 分/ms、最多扣 60 分 (延迟+速度合计约 600 分, 占比 <10%), 避免大面积误伤正常跨境节点;
+# 无 jitter_ms 数据的节点不奖不罚 (中性)。
+JITTER_FREE_MS        = _env_float("FREESUB_JITTER_FREE_MS", 20.0, min_value=0.0)
+JITTER_PENALTY_PER_MS = _env_float("FREESUB_JITTER_PENALTY_PER_MS", 0.5, min_value=0.0)
+JITTER_MAX_PENALTY    = _env_float("FREESUB_JITTER_MAX_PENALTY", 60.0, min_value=0.0)
 SPEED_PROBE_TOP_N     = 0           # 0 = 不截断，对全部通过硬过滤的候选做统一实测速
 SPEED_PROBE_BYTES     = 30_000_000  # 30MB 高上限 (3.5s 内不限速，可实测 60-100+ Mbps)
 SPEED_PROBE_TIMEOUT   = 3.5         # 单节点实测速窗口 (秒)
@@ -251,6 +283,9 @@ SHARD_POST_RESERVE_SEC = _env_int("FREESUB_SHARD_POST_RESERVE_SEC", 3 * 60, min_
 MERGE_POST_RESERVE_SEC = _env_int("FREESUB_MERGE_POST_RESERVE_SEC", 4 * 60, min_value=0)  # merge 后处理 (导出/README/校验/提交) 预留
 DEFAULT_SHARD_COUNT = 14
 PROBE_MAX_THREADS     = 128         # 单批并发探测线程上限 (防 2 批 × 256 线程叠加)
+# A2 探测并发槽位: 排队超时未真正探测时记为 semaphore_timeout (0=不限制排队超时)
+PROBE_SEMAPHORE_TIMEOUT = _env_float("FREESUB_PROBE_SEMAPHORE_TIMEOUT", 30.0, min_value=0.0)
+_PROBE_SLOT_SEM = threading.BoundedSemaphore(max(1, MAX_WORKERS_TEST))
 BISECT_SPLIT_THRESHOLD = 4          # 二分回退: 超过该数量继续对半拆分, 否则单节点并行
 FREESUB_ENABLE_IPPURE = os.environ.get("FREESUB_ENABLE_IPPURE", "1") != "0"
 FILTER_POLICY_VERSION = f"v2-spd{MIN_SPEED_MBPS:g}-res{RES_MIN_SPEED_MBPS:g}-lat{MAX_LATENCY_MS}-frd{MAX_FRAUD_SCORE}-rfrd{RES_MAX_FRAUD_SCORE}-ippure3"
@@ -295,6 +330,25 @@ def _safe_latency_ms(node) -> int:
     if not math.isfinite(f) or f < 0 or f > 10_000_000:
         return 99999
     return int(f)
+
+
+def _jitter_from_timestamps(ts_list) -> float:
+    """A3: 由 chunk 到达时间戳序列计算抖动 (相邻间隔标准差, 单位 ms); 样本不足返回 None。"""
+    try:
+        if not ts_list or len(ts_list) < 3:
+            return None
+        intervals = []
+        for i in range(1, len(ts_list)):
+            dt_ms = (ts_list[i] - ts_list[i - 1]) * 1000.0
+            if dt_ms >= 0 and math.isfinite(dt_ms):
+                intervals.append(dt_ms)
+        if len(intervals) < 2:
+            return None
+        mean = sum(intervals) / len(intervals)
+        var = sum((x - mean) ** 2 for x in intervals) / len(intervals)
+        return round(math.sqrt(var), 2)
+    except Exception:
+        return None
 
 
 def _normalize_country_code(cc) -> str:
@@ -518,14 +572,21 @@ PROTOCOL_LABELS = {
 
 
 # 方案 A 预算保护: HTTPS 与 SOCKS5 独立配额 (防止海量开放 SOCKS5 稀释稀缺 HTTPS / 认证 SOCKS5; 0=不限)
-MAX_HTTPS_CANDIDATES = _env_int("FREESUB_MAX_HTTPS_CANDIDATES", 8000, min_value=0)
-MAX_SOCKS5_CANDIDATES = _env_int("FREESUB_MAX_SOCKS5_CANDIDATES", 150000, min_value=0)
+# 2027-01-02 扩池: 新增 4 个实测可用 HTTPS 列表源后单轮原始 HTTPS 候选约 8600 条, 默认配额提升至 40000 (留 ~4.6x 增长余量;
+# 40k 节点按 256/批 × 2 并发批估算最坏探测耗时约 10 分钟, 仍在 85 分钟总预算内)。SOCKS5 同步 150000 → 200000。
+MAX_HTTPS_CANDIDATES = _env_int("FREESUB_MAX_HTTPS_CANDIDATES", 40000, min_value=0)
+MAX_SOCKS5_CANDIDATES = _env_int("FREESUB_MAX_SOCKS5_CANDIDATES", 200000, min_value=0)
 # 独立 HTTPS/SOCKS5 专区策略 (不放宽全量主池标准; 仅对已完成双 HTTPS 防 MITM 校验且通过的自签代理标 ⚠TLS 后排)
 SOCKS_HTTPS_ALLOW_INSECURE_TLS = os.environ.get("FREESUB_SOCKS_HTTPS_ALLOW_INSECURE_TLS", "1") != "0"
 SOCKS_HTTPS_MIN_SPEED_MBPS = _env_float("FREESUB_SOCKS_HTTPS_MIN_SPEED_MBPS", 5.0, min_value=0.0)
 # 专区候选独立测速配额与预算切片 (避免海量开放 HTTPS/SOCKS5 挤占主池/家宽测速名额)
-SOCKS_HTTPS_SPEED_MAX_NODES = _env_int("FREESUB_SOCKS_HTTPS_SPEED_MAX_NODES", 2000, min_value=0)
-SOCKS_HTTPS_SPEED_BUDGET_SEC = _env_int("FREESUB_SOCKS_HTTPS_SPEED_BUDGET_SEC", 180, min_value=0)
+# 随 HTTPS 检测池扩大同步放宽: 2000 → 6000 节点, 180s → 360s (不改动主池 MIN_SPEED_MBPS 门槛)
+SOCKS_HTTPS_SPEED_MAX_NODES = _env_int("FREESUB_SOCKS_HTTPS_SPEED_MAX_NODES", 6000, min_value=0)
+SOCKS_HTTPS_SPEED_BUDGET_SEC = _env_int("FREESUB_SOCKS_HTTPS_SPEED_BUDGET_SEC", 360, min_value=0)
+# A4 批内入池闸门 (纯本轮零状态, 0=关闭/不限): 仅约束新增/普通层, 高优先层豁免
+PROBE_ENDPOINT_MAX_PER_ROUND = _env_int("FREESUB_ENDPOINT_MAX_PER_ROUND", 3, min_value=0)
+PROBE_LOW_YIELD_PROTO_QUOTA = _env_int("FREESUB_LOW_YIELD_PROTO_QUOTA", 2000, min_value=0)
+LOW_YIELD_PROTOCOLS = {"ss", "shadowsocks", "ssr", "socks5", "tuic", "anytls", "hysteria2"}
 
 COUNTRY_NAMES = {
     "HK": "中国香港 (Hong Kong)", "TW": "中国台湾 (Taiwan)", "JP": "日本 (Japan)",
@@ -3347,6 +3408,7 @@ def fetch_raw_nodes() -> list:
             "ok_sources": sum(1 for h in health_records if h["ok"]),
             "failed_sources": sum(1 for h in health_records if not h["ok"]),
             "total_raw_unique": len(nodes),
+            "fail_reasons": _fail_reason_snapshot(),
             "sources": sorted(health_records, key=lambda x: (not x["ok"], -x["raw_count"], x["url"])),
         }
         _write_atomic_json(os.path.join(OUTPUT_DIR, "sources_health.json"), health_payload)
@@ -4235,36 +4297,171 @@ def check_udp_dns(socks_port: int, timeout: float = 2.5) -> tuple:
                     pass
 
 
+# ══════════════════════════════════════════════════════════════════
+# A2 探活失败原因分类 (仅本轮零状态聚合, 不跨轮)
+# ══════════════════════════════════════════════════════════════════
+FAIL_REASON_KEYS = (
+    "timeout", "conn_refused", "dns", "tls_handshake", "conn_reset",
+    "dial_failed", "deep_timeout", "semaphore_timeout", "aborted",
+)
+_FAIL_REASON_LOCK = threading.Lock()
+_FAIL_REASON_COUNTS = {}
+
+
+def _classify_probe_failure(exc) -> str:
+    """按 requests/socket 异常类型与因果链映射失败原因 (未知归 dial_failed)。"""
+    if exc is None:
+        return "dial_failed"
+    if isinstance(exc, str):
+        chain = []
+        msg = exc.lower()
+    else:
+        chain = []
+        cur = exc
+        depth = 0
+        while cur is not None and depth < 8:
+            chain.append(cur)
+            nxt = getattr(cur, "__cause__", None) or getattr(cur, "__context__", None)
+            if nxt is cur:
+                break
+            cur = nxt
+            depth += 1
+        msg = " ".join(f"{type(e).__name__} {e}" for e in chain).lower()
+    if any(isinstance(e, socket.gaierror) for e in chain) or any(
+        k in msg for k in (
+            "gaierror", "name or service not known", "getaddrinfo failed",
+            "nameresolutionerror", "nodename nor servname", "name resolution",
+        )
+    ):
+        return "dns"
+    if any(isinstance(e, requests.exceptions.SSLError) for e in chain) or any(
+        k in msg for k in (
+            "sslerror", "certificate_verify_failed", "ssl:", "tls handshake",
+            "handshake failure", "wrong version number", "sslv3",
+        )
+    ):
+        return "tls_handshake"
+    if any(isinstance(e, ConnectionRefusedError) for e in chain) or any(
+        k in msg for k in ("connection refused", "econnrefused", "actively refused")
+    ):
+        return "conn_refused"
+    if any(isinstance(e, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)) for e in chain) or any(
+        k in msg for k in (
+            "connection reset", "econnreset", "remote end closed", "remotedisconnected",
+            "broken pipe", "connection aborted",
+        )
+    ):
+        return "conn_reset"
+    if any(isinstance(e, (requests.exceptions.Timeout, socket.timeout, TimeoutError)) for e in chain) or any(
+        k in msg for k in ("timed out", "timeout")
+    ):
+        return "timeout"
+    return "dial_failed"
+
+
+def _record_fail_reason(reason: str, count: int = 1) -> None:
+    if not reason or count <= 0:
+        return
+    with _FAIL_REASON_LOCK:
+        _FAIL_REASON_COUNTS[reason] = _FAIL_REASON_COUNTS.get(reason, 0) + int(count)
+
+
+def _reset_fail_reasons() -> None:
+    with _FAIL_REASON_LOCK:
+        _FAIL_REASON_COUNTS.clear()
+
+
+def _fail_reason_snapshot() -> dict:
+    with _FAIL_REASON_LOCK:
+        return dict(sorted(_FAIL_REASON_COUNTS.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def _update_sources_health_fail_reasons(fail_reasons: dict = None) -> None:
+    """将本轮失败原因分布回写到已生成的 sources_health.json (文件不存在时静默跳过)。"""
+    path = os.path.join(OUTPUT_DIR, "sources_health.json")
+    try:
+        if not os.path.isfile(path):
+            return
+        with open(path, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        if not isinstance(payload, dict):
+            return
+        snapshot = fail_reasons if isinstance(fail_reasons, dict) else _fail_reason_snapshot()
+        # 与文件中已有计数合并: 分片 probe 进程各自回写同一 sources_health.json 时得到跨片汇总
+        merged = {}
+        for src in (payload.get("fail_reasons"), snapshot):
+            if not isinstance(src, dict):
+                continue
+            for k, v in src.items():
+                if isinstance(k, str) and not isinstance(v, bool) and isinstance(v, (int, float)):
+                    merged[k] = merged.get(k, 0) + int(v)
+        payload["fail_reasons"] = dict(sorted(merged.items(), key=lambda kv: (-kv[1], kv[0])))
+        payload["fail_reason_total"] = sum(merged.values())
+        _write_atomic_json(path, payload)
+    except Exception:
+        pass
+
+
 def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict:
-    """对已就绪的本地 SOCKS5 端口执行健康度探测 (双 HTTPS 零失败/中位延迟/出口IP/MITM/WARP/UDP/断流)。
-    注: fast_liveness 参数仅保留签名兼容，全部节点均执行连续 2 次 HTTPS 零失败探测。"""
+    """对已就绪的本地 SOCKS5 端口执行健康度探测 (多目标池取 2 次不同目标 HTTPS 成功/中位延迟/出口IP/MITM/WARP/UDP/断流)。
+    注: fast_liveness 参数仅保留签名兼容，全部节点均需在目标池内取得 2 个不同目标的 HTTPS 成功。
+    失败时返回含 alive=False 与 fail_reason 的字典，供调用方做本轮失败原因聚合 (不会进入 alive 列表)。"""
     raw, outbound, server, port, proto = item
     sess = get_probe_session()
     proxies = {"http": f"socks5h://127.0.0.1:{socks_port}",
                "https": f"socks5h://127.0.0.1:{socks_port}"}
 
-    # --- 1) 活性探测: 强制连续 2 次 HTTPS 零失败，取中位延迟 (首击失败立即淘汰，避免死节点双超时) ---
+    def _fail_result(reason: str) -> dict:
+        return {
+            "raw": raw, "outbound": outbound, "server": server, "port": port, "proto": proto,
+            "alive": False, "fail_reason": reason or "dial_failed",
+        }
+
+    # --- 1) 活性探测: 目标池多级兜底, 取到 2 个不同目标的 HTTPS 成功即通过 (同一目标不重复计次),
+    #     首次请求用宽超时 PROBE_TIMEOUT, 后续请求用窄重试超时; 单目标失败继续尝试池内下一目标;
+    #     单节点总耗时受 LIVENESS_MAX_TOTAL_SEC 约束 (默认 13s = 首击宽超时 + 3 次窄重试), 防死节点在目标池上累加超时 ---
     is_res_hint = isinstance(raw, str) and raw in RES_HINT_RAWS
+    retry_timeout = PROBE_RES_RETRY_TIMEOUT if is_res_hint else PROBE_RETRY_TIMEOUT
+    liveness_budget = PROBE_TIMEOUT + 3.0 * retry_timeout
+    if LIVENESS_MAX_TOTAL_SEC > 0:
+        liveness_budget = min(liveness_budget, LIVENESS_MAX_TOTAL_SEC)
+    liveness_t0 = time.time()
     lat_samples = []
     first_probe_url = None
     first_probe_empty = False
-    probe_urls = LIVENESS_URLS[:2]
-    for i, url in enumerate(probe_urls):
-        timeout = PROBE_TIMEOUT if i == 0 else (PROBE_RES_RETRY_TIMEOUT if is_res_hint else PROBE_RETRY_TIMEOUT)
+    probe_urls = []
+    for _u in list(LIVENESS_URLS or []):
+        if isinstance(_u, str) and _u.startswith("https://") and _u not in probe_urls:
+            probe_urls.append(_u)
+    last_fail_reason = "dial_failed"
+    attempt_idx = 0
+    for url in probe_urls:
+        if len(lat_samples) >= 2:
+            break
+        remaining = liveness_budget - (time.time() - liveness_t0)
+        if remaining <= 0.05:
+            break
+        base_timeout = PROBE_TIMEOUT if attempt_idx == 0 else retry_timeout
+        timeout = max(0.05, min(base_timeout, remaining))
+        attempt_idx += 1
         t_req = time.time()
         try:
             r = sess.get(url, proxies=proxies, timeout=timeout, allow_redirects=False, verify=True)
             if r.status_code in (204, 200):
                 lat_samples.append(int((time.time() - t_req) * 1000))
-                if i == 0:
+                if first_probe_url is None:
                     first_probe_url = url
                     first_probe_empty = (len(r.content) == 0)
                 continue
-        except Exception:
-            pass
-        return None
+            last_fail_reason = "dial_failed"
+        except Exception as e:
+            reason = _classify_probe_failure(e)
+            # 初筛已成功过 1 次后再超时: 记为 deep_timeout (区分纯入口超时)
+            if lat_samples and reason == "timeout":
+                reason = "deep_timeout"
+            last_fail_reason = reason
     if len(lat_samples) < 2:
-        return None
+        return _fail_result(last_fail_reason if attempt_idx else "aborted")
     lat_sorted = sorted(lat_samples)
     latency_ms = int(round((lat_sorted[0] + lat_sorted[1]) / 2.0))
 
@@ -4378,11 +4575,13 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
     ttfb_ms = 0
     speed_measured = False
     saw_http_block = False
+    jitter_ms = None
     for speed_url in SPEED_TEST_URLS:
         downloaded = 0
         t_req_start = time.time()
         t_transfer = None
         last_chunk_time = None
+        chunk_ts = []
         try:
             with sess.get(speed_url, proxies=proxies,
                           timeout=(5, SPEED_TEST_BUDGET), stream=True) as r:
@@ -4400,6 +4599,7 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
                     if chunk:
                         downloaded += len(chunk)
                         last_chunk_time = now
+                        chunk_ts.append(now)
                     if now - t_transfer > SPEED_TEST_BUDGET:
                         break
                     if now - last_chunk_time > 3.0:
@@ -4407,12 +4607,14 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
             if downloaded > 0 and t_transfer is not None:
                 elapsed = max(time.time() - t_transfer, 0.001)
                 speed_bps = int(downloaded / elapsed)
+                jitter_ms = _jitter_from_timestamps(chunk_ts)
                 break
         except Exception:
             if downloaded > 0 and t_transfer is not None:
                 # 已进入传输后中途断流/超时: 如实按已耗时计算吞吐，不重试掩盖
                 elapsed = max(time.time() - t_transfer, 0.001)
                 speed_bps = int(downloaded / elapsed)
+                jitter_ms = _jitter_from_timestamps(chunk_ts)
                 break
             continue
 
@@ -4447,7 +4649,24 @@ def _probe_via_socks(item, socks_port: int, fast_liveness: bool = False) -> dict
         "speed_bps": speed_bps,
         "speed_status": speed_status,
         "is_stalled": is_stalled,
+        "jitter_ms": jitter_ms,
+        "fail_reason": None,
     }
+
+
+def _probe_via_socks_with_slot(item, socks_port: int, fast_liveness: bool = False):
+    """A2: 探测并发槽位保护; 排队超时未真正探测记为 semaphore_timeout 并返回 None。"""
+    if PROBE_SEMAPHORE_TIMEOUT > 0:
+        acquired = _PROBE_SLOT_SEM.acquire(timeout=PROBE_SEMAPHORE_TIMEOUT)
+    else:
+        acquired = _PROBE_SLOT_SEM.acquire()
+    if not acquired:
+        _record_fail_reason("semaphore_timeout")
+        return None
+    try:
+        return _probe_via_socks(item, socks_port, fast_liveness=fast_liveness)
+    finally:
+        _PROBE_SLOT_SEM.release()
 
 
 def _wait_ready_ports(proc, ports: list, timeout: float = 6.0, settle_sec: float = 2.0) -> list:
@@ -4612,6 +4831,7 @@ def test_single_node(item, keep_alive_check=True, chain_relay: dict = None, fast
         except Exception:
             config = None
         if not config:
+            _record_fail_reason("dial_failed")
             return None
 
         os.makedirs(RUNTIME_DIR, exist_ok=True)
@@ -4625,9 +4845,16 @@ def test_single_node(item, keep_alive_check=True, chain_relay: dict = None, fast
             proc = _start_mihomo(exe, cfg_path, home_dir)
             ready_timeout = 12.0 if proto == "openvpn" else 6.0
             if not _wait_ports_ready(proc, [socks_port], timeout=ready_timeout):
+                _record_fail_reason("dial_failed")
                 return None
-            return _probe_via_socks(item, socks_port, fast_liveness=fast_liveness)
-        except Exception:
+            r = _probe_via_socks_with_slot(item, socks_port, fast_liveness=fast_liveness)
+            if isinstance(r, dict) and r.get("alive"):
+                return r
+            if isinstance(r, dict):
+                _record_fail_reason(r.get("fail_reason") or "dial_failed")
+            return None
+        except Exception as e:
+            _record_fail_reason(_classify_probe_failure(e))
             return None
     finally:
         _stop_mihomo(proc, home_dir)
@@ -4724,7 +4951,12 @@ def test_batch_nodes(items: list, chain_relay: dict = None, fast_liveness: bool 
                 def _probe_pair(pair):
                     if tested_out is not None:
                         tested_out.add(pair[0][0])
-                    return _probe_via_socks(pair[0], pair[1], fast_liveness=fast_liveness)
+                    r = _probe_via_socks_with_slot(pair[0], pair[1], fast_liveness=fast_liveness)
+                    if isinstance(r, dict) and r.get("alive"):
+                        return r
+                    if isinstance(r, dict):
+                        _record_fail_reason(r.get("fail_reason") or "dial_failed")
+                    return None
                 with ThreadPoolExecutor(max_workers=min(PROBE_MAX_THREADS, len(pairs))) as sub_ex:
                     for r in sub_ex.map(_probe_pair, pairs):
                         if r:
@@ -4912,6 +5144,11 @@ def run_liveness_test(candidates: list, deadline_ts: float = None, priority_raws
         def _submit_more():
             while len(pending) < max_inflight:
                 if deadline_ts and time.time() >= deadline_ts:
+                    rest = 0
+                    for _b in batch_iter:
+                        rest += len(_b)
+                    if rest:
+                        _record_fail_reason("aborted", rest)
                     return True
                 try:
                     b = next(batch_iter)
@@ -4932,13 +5169,15 @@ def run_liveness_test(candidates: list, deadline_ts: float = None, priority_raws
                     _funnel_inc("liveness_batch_errors")
                     print(f"[!] 测活批次异常已隔离 ({type(e).__name__}: {str(e)[:80]})，回退单节点探测 {len(b_items)} 个")
                     batch_res = []
-                    for it in b_items:
+                    for idx_it, it in enumerate(b_items):
                         if deadline_ts and time.time() >= deadline_ts:
                             print("[!] 单节点回退达到时间预算，停止剩余节点")
+                            _record_fail_reason("aborted", len(b_items) - idx_it)
                             break
                         try:
                             r = test_single_node(it, fast_liveness=batch_fast)
-                        except Exception:
+                        except Exception as e2:
+                            _record_fail_reason(_classify_probe_failure(e2))
                             r = None
                         if r:
                             batch_res.append(r)
@@ -4953,11 +5192,18 @@ def run_liveness_test(candidates: list, deadline_ts: float = None, priority_raws
                 if budget_hit:
                     print(f"[*] 已达时间预算上限，停止派发新批次 (已完成 {done_count}/{len(candidates)})，等待在跑批次收尾...")
 
+    # 死节点 (alive=False) 只参与失败原因聚合, 绝不进入 alive/后续分类池
+    results = [r for r in results if isinstance(r, dict) and r.get("alive")]
     alive = [r for r in results if r["alive"] and not r["is_stalled"]]
     mitm = sum(1 for r in results if r["mitm_risk"])
     stalled = sum(1 for r in results if r["is_stalled"])
     udp_ok = sum(1 for r in alive if r.get("udp_ok"))
+    fail_snapshot = _fail_reason_snapshot()
+    _funnel_set("fail_reasons", fail_snapshot)
+    _update_sources_health_fail_reasons(fail_snapshot)
     print(f"[+] 测活完成: 真活 {len(alive)} (UDP通 {udp_ok}) | 断流淘汰 {stalled} | MITM 风险 {mitm}")
+    if fail_snapshot:
+        print(f"[*] 本轮失败原因分布: {fail_snapshot}")
     return results
 
 
@@ -6130,7 +6376,7 @@ def classify_and_export(test_results: list, deadline_ts: float = None, sh_extra_
             for extra_k in (
                 "ippure_checked", "ippure_attempted", "ippure_is_residential", "ippure_is_broadcast",
                 "ippure_fraud_score", "is_native", "speed_mbps", "speed_probed",
-                "speed_probe_failed", "speed_stalled", "insecure_tls", "security_note",
+                "speed_probe_failed", "speed_stalled", "insecure_tls", "security_note", "jitter_ms",
             ):
                 if extra_k in r:
                     item_node[extra_k] = r[extra_k]
@@ -6576,6 +6822,13 @@ def compute_node_score(node: dict, is_residential: bool = False) -> float:
         score -= fraud * 1.5
     if node.get("speed_stalled"):
         score -= 250.0
+    # A3 抖动扣分: 仅当有有效 jitter_ms 时生效 (缺失/非法按中性不奖不罚)
+    jitter_ms = _safe_float_field(node.get("jitter_ms"), -1.0)
+    if jitter_ms >= 0.0 and JITTER_MAX_PENALTY > 0.0 and JITTER_PENALTY_PER_MS > 0.0:
+        jitter_penalty = max(0.0, jitter_ms - JITTER_FREE_MS) * JITTER_PENALTY_PER_MS
+        if jitter_penalty > JITTER_MAX_PENALTY:
+            jitter_penalty = JITTER_MAX_PENALTY
+        score -= jitter_penalty
     return round(score, 2)
 
 
@@ -6684,21 +6937,25 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                 best_bytes = 0
                 best_dt = 0.0
                 best_mbps = 0.0
+                best_jitter_ms = None
                 for url in probe_urls:
                     if deadline_ts and time.time() >= deadline_ts:
                         break  # A21: 批内也检查 deadline, 到点立即放弃该节点
                     t_transfer = None
                     cur_bytes = 0
                     had_error = False
+                    chunk_ts = []
                     try:
                         with sess.get(url, proxies=proxies, timeout=(conn_sec, win_sec), stream=True) as r:
                             if r.status_code != 200:
                                 continue
                             t_transfer = time.time()
                             for chunk in r.iter_content(chunk_size=65536):
+                                now = time.time()
                                 if chunk:
                                     cur_bytes += len(chunk)
-                                if cur_bytes >= SPEED_PROBE_BYTES or (time.time() - t_transfer) >= win_sec:
+                                    chunk_ts.append(now)
+                                if cur_bytes >= SPEED_PROBE_BYTES or (now - t_transfer) >= win_sec:
                                     break
                     except Exception:
                         had_error = True
@@ -6710,6 +6967,7 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                         cur_mbps = (cur_bytes * 8.0) / (cur_dt * 1_000_000.0)
                         if cur_mbps > best_mbps:
                             best_bytes, best_dt, best_mbps = cur_bytes, cur_dt, cur_mbps
+                            best_jitter_ms = _jitter_from_timestamps(chunk_ts)
                         # 普通节点拿到有效结果即止; 家宽候选若低于门槛则继续试备用测速源取最高值
                         if (not is_res_cand) or cur_mbps >= RES_MIN_SPEED_MBPS:
                             break
@@ -6717,6 +6975,8 @@ def probe_top_nodes_speed(residential_nodes: list, non_residential_nodes: list, 
                     node["speed_mbps"] = round(best_mbps, 2)
                     node["speed_probed"] = True
                     node["speed_probe_failed"] = False
+                    if best_jitter_ms is not None:
+                        node["jitter_ms"] = best_jitter_ms
                     if (best_bytes / best_dt) < SPEED_MIN_BYTES_PER_S and not is_res_cand:
                         node["speed_stalled"] = True
                 else:
@@ -9131,6 +9391,46 @@ def _queue_summary_tiers(candidates: list, key_by_raw: dict, res_state_keys: set
     }
     ordered = tier_res_prev + tier_live + tier_airport + tier_vpngate + tier_hot + tier_tg_fresh + tier_https + s5_hi_kept + tier_rest + s5_open_kept
     print(f"[*] 探测队列编排: 历史家宽 {len(tier_res_prev)} → 上轮活池 {len(tier_live)} → 机场专线 {len(tier_airport)} → VPN Gate {len(tier_vpngate)} → 多源热门 {len(tier_hot)} → TG新鲜 {len(tier_tg_fresh)} → HTTPS {len(tier_https)} → 轮转增量 {len(tier_rest)} → SOCKS5 {len(tier_socks5)}")
+
+    # A4 批内入池闸门 (纯本轮零状态): 同端点上限 + 低产出协议配额, 仅约束新增/普通层,
+    # 高优先层 (历史家宽/上轮活池/机场专线/VPN Gate/多源热门/TG新鲜/认证或TLS或多元 HTTPS/SOCKS5) 全部豁免。
+    ep_cap = PROBE_ENDPOINT_MAX_PER_ROUND
+    proto_cap = PROBE_LOW_YIELD_PROTO_QUOTA
+    if ep_cap > 0 or proto_cap > 0:
+        ep_counts = {}
+        proto_counts = {}
+        gate_kept = []
+        dropped_ep = {}
+        dropped_proto = {}
+        for it in ordered:
+            if it[0] in priority_raws:
+                gate_kept.append(it)
+                continue
+            ep_key = (str(it[2] or "").strip().lower(), it[3])
+            proto = str(it[4] or "").strip().lower()
+            if ep_cap > 0 and ep_counts.get(ep_key, 0) >= ep_cap:
+                dropped_ep[proto] = dropped_ep.get(proto, 0) + 1
+                continue
+            if proto_cap > 0 and proto in LOW_YIELD_PROTOCOLS and proto_counts.get(proto, 0) >= proto_cap:
+                dropped_proto[proto] = dropped_proto.get(proto, 0) + 1
+                continue
+            if ep_cap > 0:
+                ep_counts[ep_key] = ep_counts.get(ep_key, 0) + 1
+            if proto_cap > 0 and proto in LOW_YIELD_PROTOCOLS:
+                proto_counts[proto] = proto_counts.get(proto, 0) + 1
+            gate_kept.append(it)
+        dropped_ep_total = sum(dropped_ep.values())
+        dropped_proto_total = sum(dropped_proto.values())
+        if dropped_ep_total or dropped_proto_total:
+            print(
+                f"[*] 批内入池闸门: 同端点上限 {ep_cap or '不限'} 裁掉 {dropped_ep_total} 条 {dropped_ep} | "
+                f"低产出协议配额 {proto_cap or '不限'} 裁掉 {dropped_proto_total} 条 {dropped_proto}"
+            )
+            _funnel_update({
+                "gate_endpoint_dropped": dropped_ep_total,
+                "gate_protocol_dropped": dropped_proto_total,
+            })
+        ordered = gate_kept
     return ordered, priority_raws
 
 
@@ -9175,6 +9475,7 @@ def _main_impl():
     _MAIN_STATUS_STATE["terminal_written"] = False
     RES_HINT_RAWS = set()
     FUNNEL_STATS = {}
+    _reset_fail_reasons()
     t_start = time.time()
     print(f"==== 免费节点测活订阅池 v2 · 启动于 {datetime.now(timezone.utc).isoformat()} ====")
     _write_run_status_file("running", "main started", phase="main")
@@ -9363,6 +9664,7 @@ def _main_impl():
         "by_proto": by_proto,
         "by_country": by_country,
         "funnel_stats": FUNNEL_STATS,
+        "fail_reasons": FUNNEL_STATS.get("fail_reasons", _fail_reason_snapshot()),
         "source_yield": source_yield[:40],
     }
     try:
@@ -9527,6 +9829,7 @@ def run_stage_prepare(shard_count: int, shard_dir: str) -> None:
     global RES_HINT_RAWS, FUNNEL_STATS
     RES_HINT_RAWS = set()
     FUNNEL_STATS = {}
+    _reset_fail_reasons()
     t_start = time.time()
     shard_count = max(1, int(shard_count))
     print(f"==== 分片准备阶段 prepare · {shard_count} 片 · {datetime.now(timezone.utc).isoformat()} ====")
@@ -9770,6 +10073,7 @@ def run_stage_probe(shard_index: int, shard_dir: str, out_path: str) -> None:
     global RES_HINT_RAWS, FUNNEL_STATS
     RES_HINT_RAWS = set()
     FUNNEL_STATS = {}
+    _reset_fail_reasons()
     t_start = time.time()
     print(f"==== 分片测活阶段 probe · shard {shard_index} · {datetime.now(timezone.utc).isoformat()} ====")
     _write_run_status_file("running", f"probe shard {shard_index} started", phase="probe")
@@ -9868,6 +10172,7 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
     RAW_SOURCE_MAP = {}
     RES_HINT_RAWS = set()
     FUNNEL_STATS = {}
+    _reset_fail_reasons()
     t_start = time.time()
     print(f"==== 分片汇总导出阶段 merge · {datetime.now(timezone.utc).isoformat()} ====")
 
@@ -9993,6 +10298,7 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
         shard_mitm = 0
         shard_stalled = 0
         corrupt_metas = 0
+        agg_fail_reasons = {}
         for mp in meta_files:
             try:
                 with open(mp, "r", encoding="utf-8") as mf:
@@ -10019,6 +10325,13 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
                     if isinstance(v, bool) or not isinstance(v, (int, float)):
                         raise ValueError(f"meta.funnel_stats.{k} 非数值")
                     m_prefilter[k] = int(v)
+                # A2: 汇总各分片本轮失败原因分布 (缺失/损坏字段静默忽略, 不影响分片合并)
+                m_fail_reasons = {}
+                fr = fs.get("fail_reasons")
+                if isinstance(fr, dict):
+                    for fk, fv in fr.items():
+                        if isinstance(fk, str) and not isinstance(fv, bool) and isinstance(fv, (int, float)):
+                            m_fail_reasons[fk] = int(fv)
             except Exception as exc:
                 # R4-21: 不再静默吞掉损坏的 meta, 明确告警并计入损坏统计
                 corrupt_metas += 1
@@ -10028,6 +10341,8 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             shard_stalled += m_stalled
             for k, v in m_prefilter.items():
                 agg_prefilter[k] += v
+            for fk, fv in m_fail_reasons.items():
+                agg_fail_reasons[fk] = agg_fail_reasons.get(fk, 0) + fv
         missing_metas = len(missing_meta_idx)
         if missing_metas:
             print(f"[!] 告警: {missing_metas} 个分片缺少 meta 文件 (索引 {missing_meta_idx})，漏斗统计不完整")
@@ -10035,6 +10350,8 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             print(f"[!] 告警: {len(orphan_meta_idx)} 个孤立 meta 无对应分片结果 (索引 {orphan_meta_idx})，已忽略")
             _funnel_set("orphan_metas", len(orphan_meta_idx))
         _funnel_update(agg_prefilter)
+        _funnel_set("fail_reasons", dict(sorted(agg_fail_reasons.items(), key=lambda kv: (-kv[1], kv[0]))))
+        _update_sources_health_fail_reasons(agg_fail_reasons)
         _funnel_update({
             "shards_merged": len(res_files),
             "shards_expected": expected_shards,
@@ -10219,6 +10536,7 @@ def run_stage_merge(shard_dir: str, results_dir: str) -> None:
             "by_proto": by_proto,
             "by_country": by_country,
             "funnel_stats": FUNNEL_STATS,
+            "fail_reasons": FUNNEL_STATS.get("fail_reasons", _fail_reason_snapshot()),
             "tg_fresh_stats": tg_fresh_stats,
             "source_yield": source_yield[:40],
         }
