@@ -1,609 +1,126 @@
 <div align="center">
-<a href="https://freeproxy-sub.bursaonline.eu.org/"><img src="./assets/hero.svg" alt="FreeProxy-sub — 197万候选逐个测活测速，只留 1,886 个能用的" width="100%" /></a>
+<a href="https://freeproxy-sub.bursaonline.eu.org/"><img src="./assets/hero.svg" alt="FreeProxy-sub — 132万候选逐个测活测速，只留 1,770 个能用的" width="100%" /></a>
 
-[在线控制台](https://freeproxy-sub.bursaonline.eu.org/) · [订阅](#-订阅) · [按地区](#-按地区订阅) · [工作原理](#-工作原理)
+[在线控制台](https://freeproxy-sub.bursaonline.eu.org/) · [订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [HTTPS / SOCKS5](#-https--socks5-代理订阅) · [机场专线](#-机场独立线路订阅) · [国家地区](#-国家与地区订阅)
 </div>
 
-## 📌 订阅
-
-<details open>
-<summary><b>全量总池</b> · 1,886 节点 · 默认推荐</summary>
-
-YAML · Mihomo / Clash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml
-```
-Concord / FlClash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/concord.yaml
-```
-TXT · Base64
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt
-```
-</details>
-
-<details>
-<summary><b>家宽专区</b> · 110 住宅 IP</summary>
-
-YAML · Mihomo / Clash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml
-```
-Concord / FlClash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-concord.yaml
-```
-TXT · Base64
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt
-```
-</details>
-
-<details>
-<summary><b>HTTPS / SOCKS5</b> · 严筛 117 个</summary>
-
-YAML · Mihomo / Clash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml
-```
-Concord / FlClash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-concord.yaml
-```
-TXT · Base64
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt
-```
-</details>
-
-<details>
-<summary><b>机场专线</b> · 39 节点</summary>
-
-YAML · Mihomo / Clash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml
-```
-Concord / FlClash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-concord.yaml
-```
-TXT · Base64
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt
-```
-</details>
-
-<details>
-<summary><b>大陆复测</b> · CN 优选 512</summary>
-
-YAML · Mihomo / Clash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-clash.yaml
-```
-Concord / FlClash
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-concord.yaml
-```
-TXT · Base64
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt
-```
-</details>
-
-机读索引：[manifest.json · CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/manifest.json) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/manifest.json)。
-
-## 🌍 按地区订阅
-
-### 🏠 家宽 · 110 节点 · 点地区展开链接
-
-<details><summary>🇺🇸 美国 <b>46</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-US.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/US.txt
-```
-</details>
-
-<details><summary>🇭🇰 香港 <b>12</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-HK.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/HK.txt
-```
-</details>
-
-<details><summary>🇹🇼 台湾 <b>7</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-TW.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/TW.txt
-```
-</details>
-
-<details><summary>🇩🇪 德国 <b>6</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-DE.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/DE.txt
-```
-</details>
-
-<details><summary>🇰🇷 韩国 <b>5</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-KR.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/KR.txt
-```
-</details>
-
-<details><summary>🇮🇩 印尼 <b>4</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-ID.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/ID.txt
-```
-</details>
-
-<details><summary>🇫🇷 法国 <b>4</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-FR.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/FR.txt
-```
-</details>
-
-<details><summary>🇯🇵 日本 <b>4</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-JP.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/JP.txt
-```
-</details>
-
-<details><summary>🇪🇸 西班牙 <b>3</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-ES.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/ES.txt
-```
-</details>
-
-<details><summary>🇻🇳 越南 <b>3</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-VN.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/VN.txt
-```
-</details>
-
-<details><summary>🇱🇻 拉脱维亚 <b>3</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-LV.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/LV.txt
-```
-</details>
-
-<details><summary>🇰🇿 哈萨克斯坦 <b>2</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-KZ.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/KZ.txt
-```
-</details>
-
-<details><summary>🇮🇹 意大利 <b>2</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-IT.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/IT.txt
-```
-</details>
-
-<details><summary>🇬🇷 希腊 <b>2</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-GR.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/GR.txt
-```
-</details>
-
-<details><summary>🇧🇷 巴西 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-BR.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/BR.txt
-```
-</details>
-
-<details><summary>🇨🇳 中国大陆 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-CN.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/CN.txt
-```
-</details>
-
-<details><summary>🇺🇾 UY <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-UY.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/UY.txt
-```
-</details>
-
-<details><summary>🇸🇬 新加坡 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-SG.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/SG.txt
-```
-</details>
-
-<details><summary>🇳🇱 荷兰 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-NL.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/NL.txt
-```
-</details>
-
-<details><summary>🇮🇱 以色列 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-IL.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/IL.txt
-```
-</details>
-
-<details><summary>🇬🇧 英国 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-GB.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/GB.txt
-```
-</details>
-
-### 🛫 机场 · 39 节点 · 点地区展开链接
-
-<details><summary>🇺🇸 美国 <b>16</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-US.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/US.txt
-```
-</details>
-
-<details><summary>🇧🇷 巴西 <b>5</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-BR.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/BR.txt
-```
-</details>
-
-<details><summary>🇯🇵 日本 <b>5</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-JP.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/JP.txt
-```
-</details>
-
-<details><summary>🇩🇪 德国 <b>2</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-DE.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/DE.txt
-```
-</details>
-
-<details><summary>🇳🇱 荷兰 <b>2</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-NL.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/NL.txt
-```
-</details>
-
-<details><summary>🇨🇦 加拿大 <b>2</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-CA.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/CA.txt
-```
-</details>
-
-<details><summary>🇱🇻 拉脱维亚 <b>2</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-LV.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/LV.txt
-```
-</details>
-
-<details><summary>🇷🇴 罗马尼亚 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-RO.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/RO.txt
-```
-</details>
-
-<details><summary>🇮🇪 爱尔兰 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-IE.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/IE.txt
-```
-</details>
-
-<details><summary>🇪🇸 西班牙 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-ES.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/ES.txt
-```
-</details>
-
-<details><summary>🇮🇹 意大利 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-IT.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/IT.txt
-```
-</details>
-
-<details><summary>🇻🇳 越南 <b>1</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-VN.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/VN.txt
-```
-</details>
-
-### 🌍 全量 · 1,886 节点 · 点地区展开链接
-
-<details><summary>🇺🇸 美国 <b>1035</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-US.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/US.txt
-```
-</details>
-
-<details><summary>🇩🇪 德国 <b>161</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-DE.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/DE.txt
-```
-</details>
-
-<details><summary>🇧🇪 比利时 <b>91</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-BE.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/BE.txt
-```
-</details>
-
-<details><summary>🇫🇷 法国 <b>60</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-FR.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/FR.txt
-```
-</details>
-
-<details><summary>🇬🇧 英国 <b>41</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-GB.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/GB.txt
-```
-</details>
-
-<details><summary>🇯🇵 日本 <b>34</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-JP.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/JP.txt
-```
-</details>
-
-<details><summary>🇳🇱 荷兰 <b>33</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NL.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NL.txt
-```
-</details>
-
-<details><summary>🇦🇹 奥地利 <b>24</b></summary>
-
-YAML
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AT.yaml
-```
-TXT
-```text
-https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AT.txt
-```
-</details>
-
-<details><summary><b>全部地区</b> · 其余 34 个</summary>
-
-🇨🇦 加拿大 18、🇸🇪 瑞典 17、🇧🇷 巴西 15、🇸🇬 新加坡 15、🇮🇹 意大利 15、🇫🇮 芬兰 12、🇪🇸 西班牙 12、🇭🇰 香港 9、🇱🇻 拉脱维亚 8、🇰🇷 韩国 8、🇨🇴 哥伦比亚 7、🇮🇪 爱尔兰 6、🇪🇪 爱沙尼亚 5、🇵🇱 波兰 5、🇺🇦 乌克兰 5、🇷🇴 罗马尼亚 4、🇮🇱 以色列 4、🌍 其他 2、🇨🇭 瑞士 2、🇱🇺 卢森堡 2、🇦🇲 亚美尼亚 2、🇲🇽 墨西哥 2、🇵🇪 秘鲁 2、🇵🇹 葡萄牙 2、🇳🇴 挪威 2、🇦🇷 阿根廷 1、🇩🇰 丹麦 1、🇳🇬 尼日利亚 1、🇦🇺 澳大利亚 1、🇸🇦 沙特 1、🇦🇱 阿尔巴尼亚 1、🇲🇰 MK 1、🇳🇿 新西兰 1、🇲🇾 马来西亚 1
-
-完整订阅链接见[在线控制台](https://freeproxy-sub.bursaonline.eu.org/)或 [manifest.json](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/manifest.json)。
+## 📌 全部节点总订阅
+
+| 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |
+| :--- | :---: | :---: | :---: | :---: |
+| 🌍 全量总池 | **1,770** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt) |
+| 🏠 家宽专区 | **107** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt) |
+| 🔌 HTTPS/SOCKS5 | **117** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt) |
+| 🛫 机场专线 | **31** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt) |
+| 🇨🇳 大陆复测 | **511** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt) |
+
+> 机读索引：[manifest.json](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/manifest.json) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/manifest.json)
+
+## 🏠 住宅 IP 家宽订阅
+
+住宅 IP 以 IPPure 两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（`countryCode`/`isResidential`/`fraudScore`/`isBroadcast`，最多 3 次重试），离线仅以 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset` 预标兜底；确认家宽独立门槛 ≥ 0.5 Mbps、中位延迟 ≤ 2000ms、`fraud < 90`。
+
+| 地区 | 节点数 | TXT | YAML |
+| :--- | :---: | :---: | :---: |
+| 🇺🇸 美国 | **45** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/US.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-US.yaml) |
+| 🇭🇰 香港 | **10** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/HK.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-HK.yaml) |
+| 🇯🇵 日本 | **6** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/JP.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-JP.yaml) |
+| 🇩🇪 德国 | **5** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/DE.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-DE.yaml) |
+| 🇮🇩 印尼 | **5** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/ID.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-ID.yaml) |
+| 🇪🇸 西班牙 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/ES.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-ES.yaml) |
+| 🇫🇷 法国 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/FR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-FR.yaml) |
+| 🇰🇷 韩国 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/KR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-KR.yaml) |
+| 🇱🇻 拉脱维亚 | **3** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/LV.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-LV.yaml) |
+| 🇹🇼 台湾 | **3** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/TW.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-TW.yaml) |
+| 🇬🇧 英国 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/GB.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-GB.yaml) |
+| 🇬🇷 希腊 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/GR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-GR.yaml) |
+| 🇮🇱 以色列 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/IL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-IL.yaml) |
+| 🇮🇹 意大利 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/IT.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-IT.yaml) |
+| 🇰🇿 哈萨克斯坦 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/KZ.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-KZ.yaml) |
+| 🇻🇳 越南 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/VN.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-VN.yaml) |
+| 🇧🇷 巴西 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/BR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-BR.yaml) |
+| 🇲🇰 MK | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/MK.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-MK.yaml) |
+| 🇳🇱 荷兰 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/NL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-NL.yaml) |
+| 🇷🇺 俄罗斯 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/RU.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-RU.yaml) |
+| 🇸🇬 新加坡 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/SG.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-SG.yaml) |
+| 🇺🇾 UY | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/UY.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-UY.yaml) |
+
+## 🔌 HTTPS / SOCKS5 代理订阅
+
+独立汇总通过双 HTTPS 防 MITM 校验、公网 IP 与假凭据拦截的 **HTTPS** 与 **SOCKS5** 代理（独立门槛 ≥ 5 Mbps、≤ 800ms、`fraud < 70`，已过防 MITM 校验的自签证书标 `⚠TLS` 且不进入全量主池），当前存活 **117** 个，全部格式见上表。
+
+TXT：[CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt)
+
+## 🛫 机场独立线路订阅
+
+| 地区 | 节点数 | TXT | YAML |
+| :--- | :---: | :---: | :---: |
+| 🇺🇸 美国 | **15** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/US.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-US.yaml) |
+| 🇧🇷 巴西 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/BR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-BR.yaml) |
+| 🇨🇦 加拿大 | **3** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/CA.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-CA.yaml) |
+| 🇯🇵 日本 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/JP.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-JP.yaml) |
+| 🇧🇪 比利时 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/BE.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-BE.yaml) |
+| 🇩🇪 德国 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/DE.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-DE.yaml) |
+| 🇪🇸 西班牙 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/ES.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-ES.yaml) |
+| 🇱🇻 拉脱维亚 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/LV.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-LV.yaml) |
+| 🇳🇱 荷兰 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/NL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-NL.yaml) |
+| 🇵🇹 葡萄牙 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/PT.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-PT.yaml) |
+| 🇻🇳 越南 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/VN.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-VN.yaml) |
+
+## 🗺️ 国家与地区订阅
+
+| 地区 | 节点数 | TXT | YAML |
+| :--- | :---: | :---: | :---: |
+| 🇺🇸 美国 | **1015** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/US.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-US.yaml) |
+| 🇩🇪 德国 | **171** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/DE.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-DE.yaml) |
+| 🇧🇪 比利时 | **83** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/BE.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-BE.yaml) |
+| 🇫🇷 法国 | **56** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/FR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-FR.yaml) |
+| 🇬🇧 英国 | **43** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/GB.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-GB.yaml) |
+| 🇳🇱 荷兰 | **30** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NL.yaml) |
+| 🇯🇵 日本 | **29** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/JP.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-JP.yaml) |
+| 🇦🇹 奥地利 | **24** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AT.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AT.yaml) |
+
+<details><summary><b>其余 31 个地区</b></summary>
+
+| 地区 | 节点数 | TXT | YAML |
+| :--- | :---: | :---: | :---: |
+| 🇧🇷 巴西 | **18** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/BR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-BR.yaml) |
+| 🇨🇦 加拿大 | **18** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/CA.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-CA.yaml) |
+| 🇪🇸 西班牙 | **18** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/ES.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-ES.yaml) |
+| 🇮🇹 意大利 | **15** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/IT.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-IT.yaml) |
+| 🇸🇬 新加坡 | **14** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/SG.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-SG.yaml) |
+| 🇸🇪 瑞典 | **12** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/SE.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-SE.yaml) |
+| 🇱🇻 拉脱维亚 | **8** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/LV.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-LV.yaml) |
+| 🇫🇮 芬兰 | **7** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/FI.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-FI.yaml) |
+| 🇨🇴 哥伦比亚 | **6** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/CO.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-CO.yaml) |
+| 🇭🇰 香港 | **6** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/HK.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-HK.yaml) |
+| 🇮🇪 爱尔兰 | **6** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/IE.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-IE.yaml) |
+| 🇪🇪 爱沙尼亚 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/EE.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-EE.yaml) |
+| 🇮🇱 以色列 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/IL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-IL.yaml) |
+| 🇰🇷 韩国 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/KR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-KR.yaml) |
+| 🇵🇱 波兰 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/PL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-PL.yaml) |
+| 🇦🇺 澳大利亚 | **3** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AU.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AU.yaml) |
+| 🇱🇺 卢森堡 | **3** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/LU.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-LU.yaml) |
+| 🇺🇦 乌克兰 | **3** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/UA.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-UA.yaml) |
+| 🇦🇲 亚美尼亚 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AM.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AM.yaml) |
+| 🇲🇽 墨西哥 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MX.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MX.yaml) |
+| 🇳🇴 挪威 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NO.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NO.yaml) |
+| 🇷🇺 俄罗斯 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/RU.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-RU.yaml) |
+| 🇦🇱 阿尔巴尼亚 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AL.yaml) |
+| 🇩🇰 丹麦 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/DK.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-DK.yaml) |
+| 🇮🇩 印尼 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/ID.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-ID.yaml) |
+| 🇲🇰 MK | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MK.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MK.yaml) |
+| 🇲🇾 马来西亚 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MY.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MY.yaml) |
+| 🇳🇿 新西兰 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NZ.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NZ.yaml) |
+| 🇵🇹 葡萄牙 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/PT.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-PT.yaml) |
+| 🇷🇴 罗马尼亚 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/RO.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-RO.yaml) |
+| 🇸🇦 沙特 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/SA.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-SA.yaml) |
 
 </details>
 
 ## 🏗️ 工作原理
 
-`87 个源聚合 → 197万候选去重 → 真实内核测活 → 实测速 ≥20 Mbps → 家宽复核 → 1,886 入池`
+`87 个源聚合 → 132万候选去重 → 真实内核测活 → 实测速 ≥20 Mbps → 家宽复核 → 1,770 入池`
 
 每 2 小时自动跑一轮；机场池另有自动发现与注册，14 天冷却轮换。
 
@@ -665,6 +182,7 @@ flowchart LR
 
 **上游配置同步**：DNS / `hosts` / `tun` / `ntp` / `rule-providers` / `rules` 及直连变体、测速参数已改为读取仓库内 `config/myclash/*Lite.yaml` 快照，由 `.github/workflows/sync-myclash.yml` 每日自动检查 `AIsouler/MyClash` 更新，通过单测与规则目标校验后自动刷新。
 
+**家宽兼容链接**：额外提供 [VPN Gate 纯净家宽 YAML · CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-mihomo.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-mihomo.yaml)。
 
 ### 🔌 HTTPS / SOCKS5 代理订阅
 

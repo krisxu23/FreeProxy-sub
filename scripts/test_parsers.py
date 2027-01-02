@@ -813,7 +813,7 @@ def _phase18():
                 mv.update_readme(1234, 56, 0)
             with open(os.path.join(_td18, "README.md"), encoding="utf-8") as _f18:
                 _readme18 = _f18.read()
-            assert "Concord v9.9.9+1" in _readme18
+            # v6: 徽章墙已删, Concord 版本仅存在于维护者附录的链路表内
             assert "7 分片并发" in _readme18 and "probe-shard[0..6]" in _readme18
             assert "Concord 7分片真隧道测活" in _readme18 and "→ 7 分片 Concord" in _readme18
             # 新文案: 多目标探测池 / 失败原因分类 / 抖动评分 / 批内入池闸门 / 扩池配额 / CI 预算
@@ -836,29 +836,39 @@ def _phase18():
             assert "prepare timeout 20m" in _readme18 and "timeout 45m" in _readme18 and "timeout 35m" in _readme18
             assert "以当轮预算为准" in _readme18
             assert "整轮约15分钟" not in _readme18 and "整轮约 15 分钟" not in _readme18
-            # README v5: hero 单图 + 胶囊订阅/地区 + 折叠维护者附录 / 删除徽章墙与旧图引用
+            # README v6: hero 单图 + 紧凑表格版订阅/地区 + 折叠维护者附录 / 删除徽章墙与旧图引用
             import re as _re18b
             assert "./assets/hero.svg" in _readme18
             assert "### 每 2 小时" not in _readme18 and f"### 每 2 小时，{1234:,}" not in _readme18
             assert "复制订阅地址" not in _readme18
             assert "https://img.shields.io/" not in _readme18 and "NODES-" not in _readme18
             assert "assets/stats.svg" not in _readme18 and "assets/subscribe.svg" not in _readme18 and "assets/banner.svg" not in _readme18
-            for _anchor18 in ("## 📌 订阅", "## 🌍 按地区订阅", "## 🏗️ 工作原理", "## 🗺️ 路线图", "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）"):
+            for _anchor18 in (
+                "## 📌 全部节点总订阅", "## 🏠 住宅 IP 家宽订阅", "## 🔌 HTTPS / SOCKS5 代理订阅",
+                "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅",
+                "## 🏗️ 工作原理", "## 🗺️ 路线图", "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）",
+            ):
                 assert _anchor18 in _readme18, _anchor18
             _anchors18 = [
-                "## 📌 订阅", "## 🌍 按地区订阅", "## 🏗️ 工作原理", "## 🗺️ 路线图",
+                "## 📌 全部节点总订阅", "## 🏠 住宅 IP 家宽订阅", "## 🔌 HTTPS / SOCKS5 代理订阅",
+                "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅", "## 🏗️ 工作原理", "## 🗺️ 路线图",
                 "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）",
                 "## 🏗️ 自动化链路", "## 🗂️ 仓库结构与调度", "## ☁️ Cloudflare Pages 控制台部署",
             ]
             _apos18 = [_readme18.index(_a18) for _a18 in _anchors18]
             assert _apos18 == sorted(_apos18), _apos18
-            assert "## 🏠 住宅 IP 家宽订阅" not in _readme18 and "\n## 🔌 HTTPS / SOCKS5 代理订阅" not in _readme18
-            assert "## 🛫 机场独立线路订阅" not in _readme18 and "## 🗺️ 国家与地区订阅" not in _readme18
             assert "<summary><b>维护者文档</b> · 自动化链路 / 仓库结构 / Secret 配置 / Cloudflare 部署</summary>" in _readme18
             assert _readme18.index("<summary><b>维护者文档</b>") < _readme18.index("## 🏗️ 自动化链路")
-            for _pool18 in ("全量总池", "家宽专区", "HTTPS / SOCKS5", "机场专线", "大陆复测"):
-                assert f"<summary><b>{_pool18}</b>" in _readme18, _pool18
-            assert "<details open>" in _readme18
+            # 表格版: 主表 5 池 x 3 格式 + 地区表头 + 无胶囊/进度条
+            assert "| 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |" in _readme18
+            for _pool18 in ("🌍 全量总池", "🏠 家宽专区", "🔌 HTTPS/SOCKS5", "🛫 机场专线", "🇨🇳 大陆复测"):
+                assert f"| {_pool18} |" in _readme18, _pool18
+            assert "| 🌍 全量总池 | **1,234** | — | — | — |" in _readme18
+            assert _readme18.count("| 地区 | 节点数 | TXT | YAML |") == 3
+            assert "▰" not in _readme18 and "<details open>" not in _readme18
+            # 允许 manifest.json 机读索引等极少数 CDN·Raw 双链, 但不得回退到逐条双链的旧表格版
+            assert _readme18.count("· [Raw]") <= 2
+
             assert "多源 个源聚合" in _readme18
             assert "每 2 小时自动跑一轮；机场池另有自动发现与注册，14 天冷却轮换。" in _readme18
             assert "家宽使用提醒" in _readme18 and "上游配置同步" in _readme18 and "sync-myclash.yml" in _readme18
@@ -946,31 +956,41 @@ def _phase18():
             with open(os.path.join(_td18v5, "README.md"), encoding="utf-8") as _f18v5:
                 _rm18v5 = _f18v5.read()
             assert '<img src="./assets/hero.svg" alt="FreeProxy-sub — 134万候选逐个测活测速，只留 1,234 个能用的" width="100%" />' in _rm18v5
-            for _pool_sum18v5 in (
-                "<summary><b>全量总池</b> · 1,234 节点 · 默认推荐</summary>",
-                "<summary><b>家宽专区</b> · 56 住宅 IP</summary>",
-                "<summary><b>HTTPS / SOCKS5</b> · 严筛 3 个</summary>",
-                "<summary><b>机场专线</b> · 2 节点</summary>",
-                "<summary><b>大陆复测</b> · CN 优选 5</summary>",
-            ):
-                assert _pool_sum18v5 in _rm18v5, _pool_sum18v5
-            assert _rm18v5.count("<details open>") == 1
-            for _fn18v5 in ("clash.yaml", "concord.yaml", "v2ray.txt", "residential-clash.yaml", "socks-https.txt", "airport-clash.yaml", "cn-concord.yaml"):
-                assert f"```text\nhttps://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/{_fn18v5}\n```" in _rm18v5, _fn18v5
-            assert "机读索引：[manifest.json · CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/manifest.json) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/manifest.json)。" in _rm18v5
-            assert "### 🏠 家宽 · 56 节点 · 点地区展开链接" in _rm18v5
-            assert "### 🛫 机场 · 2 节点 · 点地区展开链接" in _rm18v5
-            assert "### 🌍 全量 · 1,234 节点 · 点地区展开链接" in _rm18v5
-            assert "<details><summary>🇹🇼 台湾 <b>4</b></summary>" in _rm18v5
-            assert "residential-by-country/clash-TW.yaml" in _rm18v5 and "residential-by-country/TW.txt" in _rm18v5
-            assert "<details><summary>🇭🇰 香港 <b>2</b></summary>" in _rm18v5
-            assert "residential-by-country/clash-HK.yaml" not in _rm18v5 and "residential-by-country/HK.txt" in _rm18v5
-            assert "airport-by-country/clash-SG.yaml" in _rm18v5 and "airport-by-country/US.txt" in _rm18v5
-            assert "by-country/clash-NL.yaml" not in _rm18v5 and "by-country/NL.txt" in _rm18v5
-            assert "by-country/AU.txt" not in _rm18v5
-            assert "<details><summary><b>全部地区</b> · 其余 3 个</summary>" in _rm18v5
-            assert "🇦🇺 澳大利亚 3、🌐 XX 2、🌍 其他 1" in _rm18v5
-            assert "完整订阅链接见[在线控制台](https://freeproxy-sub.bursaonline.eu.org/)或 [manifest.json](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/manifest.json)。" in _rm18v5
+            _cdn18v5 = "https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output"
+            _raw18v5 = "https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output"
+            # 主表: 5 池 x 3 格式，仅 CDN 链接；不存在文件写 —
+            assert "| 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |" in _rm18v5
+            for _fn18v5 in ("clash.yaml", "concord.yaml", "v2ray.txt", "residential-clash.yaml", "residential-concord.yaml", "residential.txt", "socks-https-clash.yaml", "socks-https-concord.yaml", "socks-https.txt", "airport-clash.yaml", "airport-concord.yaml", "airport.txt", "cn-clash.yaml", "cn-concord.yaml", "cn-v2ray.txt"):
+                assert f"[CDN]({_cdn18v5}/{_fn18v5})" in _rm18v5, _fn18v5
+            assert f"| 🌍 全量总池 | **1,234** | [CDN]({_cdn18v5}/clash.yaml) | [CDN]({_cdn18v5}/concord.yaml) | [CDN]({_cdn18v5}/v2ray.txt) |" in _rm18v5
+            assert f"| 🏠 家宽专区 | **56** | [CDN]({_cdn18v5}/residential-clash.yaml) | [CDN]({_cdn18v5}/residential-concord.yaml) | [CDN]({_cdn18v5}/residential.txt) |" in _rm18v5
+            assert f"| 🔌 HTTPS/SOCKS5 | **3** | [CDN]({_cdn18v5}/socks-https-clash.yaml) | [CDN]({_cdn18v5}/socks-https-concord.yaml) | [CDN]({_cdn18v5}/socks-https.txt) |" in _rm18v5
+            assert f"| 🛫 机场专线 | **2** | [CDN]({_cdn18v5}/airport-clash.yaml) | [CDN]({_cdn18v5}/airport-concord.yaml) | [CDN]({_cdn18v5}/airport.txt) |" in _rm18v5
+            assert f"| 🇨🇳 大陆复测 | **5** | [CDN]({_cdn18v5}/cn-clash.yaml) | [CDN]({_cdn18v5}/cn-concord.yaml) | [CDN]({_cdn18v5}/cn-v2ray.txt) |" in _rm18v5
+            assert f"> 机读索引：[manifest.json]({_cdn18v5}/manifest.json) · [Raw]({_raw18v5}/manifest.json)" in _rm18v5
+            # 四个章节标题 + 三个地区表格（每地区一行，仅 CDN，无进度条）
+            for _h18v5 in ("## 📌 全部节点总订阅", "## 🏠 住宅 IP 家宽订阅", "## 🔌 HTTPS / SOCKS5 代理订阅", "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅"):
+                assert _h18v5 in _rm18v5, _h18v5
+            assert _rm18v5.count("| 地区 | 节点数 | TXT | YAML |") >= 3  # 家宽/机场/全量(Top8+折叠其余共 2 张)
+            _res_tbl = _rm18v5[_rm18v5.index("## 🏠 住宅 IP 家宽订阅"):_rm18v5.index("## 🔌 HTTPS / SOCKS5 代理订阅")]
+            _air_tbl = _rm18v5[_rm18v5.index("## 🛫 机场独立线路订阅"):_rm18v5.index("## 🗺️ 国家与地区订阅")]
+            _cty_tbl = _rm18v5[_rm18v5.index("## 🗺️ 国家与地区订阅"):_rm18v5.index("## 🏗️ 工作原理")]
+            assert f"| 🇹🇼 台湾 | **4** | [CDN]({_cdn18v5}/residential-by-country/TW.txt) | [CDN]({_cdn18v5}/residential-by-country/clash-TW.yaml) |" in _res_tbl
+            assert f"| 🇭🇰 香港 | **2** | [CDN]({_cdn18v5}/residential-by-country/HK.txt) | — |" in _res_tbl
+            assert _res_tbl.index("台湾") < _res_tbl.index("香港")
+            assert f"| 🇸🇬 新加坡 | **3** | [CDN]({_cdn18v5}/airport-by-country/SG.txt) | [CDN]({_cdn18v5}/airport-by-country/clash-SG.yaml) |" in _air_tbl
+            assert f"| 🇺🇸 美国 | **1** | [CDN]({_cdn18v5}/airport-by-country/US.txt) | — |" in _air_tbl
+            assert f"| 🇭🇰 香港 | **11** | [CDN]({_cdn18v5}/by-country/HK.txt) | [CDN]({_cdn18v5}/by-country/clash-HK.yaml) |" in _cty_tbl
+            assert f"| 🇳🇱 荷兰 | **4** | [CDN]({_cdn18v5}/by-country/NL.txt) | — |" in _cty_tbl
+            assert "<details><summary><b>其余 3 个地区</b></summary>" in _cty_tbl
+            assert f"| 🇦🇺 澳大利亚 | **3** | [CDN]({_cdn18v5}/by-country/AU.txt) | [CDN]({_cdn18v5}/by-country/clash-AU.yaml) |" in _cty_tbl
+            assert f"| 🌐 XX | **2** | [CDN]({_cdn18v5}/by-country/XX.txt) | [CDN]({_cdn18v5}/by-country/clash-XX.yaml) |" in _cty_tbl
+            assert f"| 🌍 其他 | **1** | [CDN]({_cdn18v5}/by-country/OTHER.txt) | [CDN]({_cdn18v5}/by-country/clash-OTHER.yaml) |" in _cty_tbl
+            assert "▰" not in _rm18v5 and "▱" not in _rm18v5
+            assert "## 🔌 HTTPS / SOCKS5 代理订阅" in _rm18v5
+            _https_sec = _rm18v5[_rm18v5.index("## 🔌 HTTPS / SOCKS5 代理订阅"):_rm18v5.index("## 🛫 机场独立线路订阅")]
+            assert f"[CDN]({_cdn18v5}/socks-https.txt)" in _https_sec
+            assert "当前存活 **3** 个" in _https_sec
             _how18v5 = _rm18v5[_rm18v5.index("## 🏗️ 工作原理"):_rm18v5.index("## 🗺️ 路线图")]
             assert f"`86 个源聚合 → 134万候选去重 → 真实内核测活 → 实测速 ≥{mv.MIN_SPEED_MBPS:g} Mbps → 家宽复核 → 1,234 入池`" in _how18v5
             assert "Concord" not in _how18v5 and "IPPure" not in _how18v5
@@ -1097,6 +1117,7 @@ def _phase18():
 
         print("  ✅ 阶段18 全部断言通过 (FREE-35/36/37/41 scripts 修复回归)")
     except Exception as e:
+        import traceback as _tbdbg; _tbdbg.print_exc()
         FAIL.append(f"[PHASE18] {type(e).__name__}: {e}")
 
 
@@ -2774,13 +2795,18 @@ def _phase23():
                 mv.update_readme(_tot23, _res23, _air23)
                 with open(_os23.path.join(_td23, "README.md"), encoding="utf-8") as _rf23:
                     _rm23 = _rf23.read()
-                _i_sub23 = _rm23.index("## 📌 订阅")
-                _i_region23 = _rm23.index("## 🌍 按地区订阅")
+                _i_sub23 = _rm23.index("## 📌 全部节点总订阅")
+                _i_res23 = _rm23.index("## 🏠 住宅 IP 家宽订阅")
+                _i_socks23 = _rm23.index("## 🔌 HTTPS / SOCKS5 代理订阅")
+                _i_air23 = _rm23.index("## 🛫 机场独立线路订阅")
+                _i_country23 = _rm23.index("## 🗺️ 国家与地区订阅")
                 _i_how23 = _rm23.index("## 🏗️ 工作原理")
                 _i_lic23 = _rm23.index("## 📄 许可协议（MITNC-1.1）")
                 _i_maint23 = _rm23.index("## 🏗️ 自动化链路")
-                assert _i_sub23 < _i_region23 < _i_how23 < _i_lic23 < _i_maint23
-                assert "<summary><b>HTTPS / SOCKS5</b> · 严筛 2 个</summary>" in _rm23
+                assert _i_sub23 < _i_res23 < _i_socks23 < _i_air23 < _i_country23 < _i_how23 < _i_lic23 < _i_maint23
+                assert "| 🔌 HTTPS/SOCKS5 | **2** |" in _rm23
+                assert "| 地区 | 节点数 | TXT | YAML |" in _rm23
+                assert "▰" not in _rm23
                 assert "`HTTPS`" in _rm23 and "`SOCKS5`" in _rm23
                 assert "./assets/hero.svg" in _rm23
                 assert "### 每 2 小时" not in _rm23
@@ -6068,11 +6094,20 @@ def _phase26():
         assert "./assets/hero.svg" in _readme_repo26
         assert f'<img src="./assets/hero.svg"' in _readme_repo26
         assert "### 每 2 小时" not in _readme_repo26
-        for _anchor26 in ("## 📌 订阅", "## 🌍 按地区订阅", "## 🏗️ 工作原理", "## 🗺️ 路线图", "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）"):
+        for _anchor26 in (
+            "## 📌 全部节点总订阅", "## 🏠 住宅 IP 家宽订阅", "## 🔌 HTTPS / SOCKS5 代理订阅",
+            "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅",
+            "## 🏗️ 工作原理", "## 🗺️ 路线图", "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）",
+        ):
             assert _anchor26 in _readme_repo26, _anchor26
-        for _pool26 in ("全量总池", "家宽专区", "HTTPS / SOCKS5", "机场专线", "大陆复测"):
-            assert f"<summary><b>{_pool26}</b>" in _readme_repo26, _pool26
-        assert "```text\nhttps://cdn.jsdelivr.net/gh/" in _readme_repo26
+        assert "| 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |" in _readme_repo26
+        for _pool26 in ("🌍 全量总池", "🏠 家宽专区", "🔌 HTTPS/SOCKS5", "🛫 机场专线", "🇨🇳 大陆复测"):
+            assert f"| {_pool26} |" in _readme_repo26, _pool26
+        assert "[CDN](https://cdn.jsdelivr.net/gh/" in _readme_repo26
+        assert _readme_repo26.count("| 地区 | 节点数 | TXT | YAML |") >= 3
+        assert "▰" not in _readme_repo26
+        assert len(_readme_repo26.splitlines()) <= 280, len(_readme_repo26.splitlines())
+        assert os.path.isfile(os.path.join(_repo_root26, "assets", "hero.svg"))
         assert "复制订阅地址" not in _readme_repo26
         assert "https://img.shields.io/" not in _readme_repo26 and "NODES-" not in _readme_repo26
         assert "./assets/stats.svg" not in _readme_repo26 and "./assets/subscribe.svg" not in _readme_repo26 and "./assets/banner.svg" not in _readme_repo26
@@ -6107,8 +6142,11 @@ def _phase26():
         for _bucket26 in ("VLESS", "VMess", "SS", "Hysteria2", "Trojan", "其他"):
             assert _bucket26 in _hero_repo26, _bucket26
         _anchors26 = [
-            "## 📌 订阅",
-            "## 🌍 按地区订阅",
+            "## 📌 全部节点总订阅",
+            "## 🏠 住宅 IP 家宽订阅",
+            "## 🔌 HTTPS / SOCKS5 代理订阅",
+            "## 🛫 机场独立线路订阅",
+            "## 🗺️ 国家与地区订阅",
             "## 🏗️ 工作原理",
             "## 🗺️ 路线图",
             "## 🙏 致谢",
@@ -6122,8 +6160,6 @@ def _phase26():
         assert _readme_repo26.index("<summary><b>维护者文档</b>") < _readme_repo26.index("## 🏗️ 自动化链路") < _readme_repo26.index("```mermaid") < _readme_repo26.index("## 🗂️ 仓库结构与调度")
         assert "家宽使用提醒" in _readme_repo26 and "上游配置同步" in _readme_repo26
         assert "sync-myclash.yml" in _readme_repo26 and "residential-mihomo.yaml" in _readme_repo26
-        assert "## 🏠 住宅 IP 家宽订阅" not in _readme_repo26 and "\n## 🔌 HTTPS / SOCKS5 代理订阅" not in _readme_repo26
-        assert "## 🛫 机场独立线路订阅" not in _readme_repo26 and "## 🗺️ 国家与地区订阅" not in _readme_repo26
 
         print("  ✅ 阶段26 全部断言通过 (A1/A2/A3/A4/B 回归)")
     except Exception as e:
