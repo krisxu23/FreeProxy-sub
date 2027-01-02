@@ -85,14 +85,32 @@ test('parseReadmeTables keeps rows with empty cells and parses comma counts', ()
   assert.equal(tables.residential[1].code, 'JP')
 })
 
-test('parseReadmeTables parses current README structure', () => {
+test('parseReadmeTables degrades safely on v5 capsule README structure', () => {
   const tables = parseReadmeTables(realReadme)
-  assert.ok(tables.residential.length > 0)
-  assert.ok(tables.airport.length > 0)
+  assert.ok(Array.isArray(tables.residential))
+  assert.ok(Array.isArray(tables.socksHttps))
+  assert.ok(Array.isArray(tables.airport))
   assert.ok(Array.isArray(tables.country))
-  assert.ok(tables.residential.some((r) => r.code === 'ALL'))
-  assert.ok(tables.socksHttps.some((r) => r.code === 'ALL'))
-  assert.ok(tables.airport.some((r) => r.code === 'ALL'))
+  assert.equal(tables.residential.length, 0)
+  assert.equal(tables.socksHttps.length, 0)
+  assert.equal(tables.airport.length, 0)
+  assert.equal(tables.country.length, 0)
+})
+
+test('README v5 uses single hero.svg and capsule subscription structure', () => {
+  assert.ok(realReadme.includes('<img src="./assets/hero.svg"'))
+  assert.ok(realReadme.includes('## 📌 订阅'))
+  assert.ok(realReadme.includes('## 🌍 按地区订阅'))
+  assert.ok(realReadme.includes('## 🏗️ 工作原理'))
+  assert.ok(realReadme.includes('## 📄 许可协议（MITNC-1.1）'))
+  for (const pool of ['全量总池', '家宽专区', 'HTTPS / SOCKS5', '机场专线', '大陆复测']) {
+    assert.ok(realReadme.includes(`<summary><b>${pool}</b>`), pool)
+  }
+  assert.ok(realReadme.replace(/\r\n/g, '\n').includes('```text\nhttps://cdn.jsdelivr.net/gh/'))
+  assert.ok(!realReadme.includes('复制订阅地址'))
+  assert.ok(!realReadme.includes('./assets/stats.svg'))
+  assert.ok(!realReadme.includes('./assets/subscribe.svg'))
+  assert.ok(!realReadme.includes('./assets/banner.svg'))
 })
 
 test('parseReadmeTables parses synthetic OTHER country row', () => {
@@ -328,10 +346,15 @@ test('summary handler returns collector pnh metric and contract fields', async (
     assert.equal(body.pnh.rawCount, expectedRaw)
     assert.equal(body.pnh.ok, expectedPnhOk)
     assert.ok(Array.isArray(body.tables.country))
+    assert.equal(body.tables.country.length, 0)
     assert.ok(body.tables.residential.some((r) => r.code === 'ALL'))
     assert.ok(body.tables.airport.some((r) => r.code === 'ALL'))
     assert.equal(body.sourcesTruncated, health.sources.length > MAX_SOURCES)
     assert.equal(body.totals.nodes, realManifestTotal)
+    const realCounts = JSON.parse(realManifest).counts
+    assert.equal(body.totals.residential, realCounts.residential)
+    assert.equal(body.totals.socksHttps, realCounts.socks_https)
+    assert.equal(body.totals.airport, realCounts.airport)
   })
 })
 
@@ -871,7 +894,11 @@ test('parseReadmeTables, resolveSubTarget, summaryGet, and subGet support 5-colu
   assert.deepEqual(resolveSubTarget('socks-https.concord.yaml'), ['FreeProxy-sub', 'output/socks-https-concord.yaml'])
   assert.deepEqual(resolveSubTarget('socks-https.txt'), ['FreeProxy-sub', 'output/socks-https.txt'])
 
-  await withFetch(summaryFetch({ readme: mdWithSocksHttps, health: realHealthRaw }), async () => {
+  const manifestForSocks = JSON.stringify({
+    schema_version: 1,
+    counts: { total: 1088, residential: 43, socks_https: 6, airport: 24, cn: 0 },
+  })
+  await withFetch(summaryFetch({ readme: mdWithSocksHttps, health: realHealthRaw, manifest: manifestForSocks }), async () => {
     const res = await summaryGet({ env: {} })
     assert.equal(res.status, 200)
     const body = await res.json()
@@ -881,7 +908,7 @@ test('parseReadmeTables, resolveSubTarget, summaryGet, and subGet support 5-colu
   })
 
   await withFetch(
-    summaryFetch({ readme: '## 🏠 住宅 IP 家宽订阅\n| 家宽地区 | 节点数 | TXT | YAML |\n| :--- | :---: | :---: | :---: |\n| 🌍 **全部家宽合计** | **`1`** | [T](output/residential.txt) | [Y](output/residential-clash.yaml) |', health: realHealthRaw }),
+    summaryFetch({ readme: '## 🏠 住宅 IP 家宽订阅\n| 家宽地区 | 节点数 | TXT | YAML |\n| :--- | :---: | :---: | :---: |\n| 🌍 **全部家宽合计** | **`1`** | [T](output/residential.txt) | [Y](output/residential-clash.yaml) |', health: realHealthRaw, manifest: JSON.stringify({ schema_version: 1, counts: { total: 1 } }) }),
     async () => {
       const res = await summaryGet({ env: {} })
       assert.equal(res.status, 200)
@@ -1207,6 +1234,32 @@ test('summary totals.nodes comes from output/manifest.json instead of README HTM
     const body = await res.json()
     assert.equal(body.totals.nodes, 4242)
     assert.equal(body.degraded, false)
+  })
+})
+
+test('summary totals residential/socksHttps/airport prefer manifest.counts and fall back to README tables', async () => {
+  const manifest = JSON.stringify({ schema_version: 1, counts: { total: 100, residential: 11, socks_https: 7, airport: 5, cn: 3 } })
+  await withFetch(summaryFetch({ readme: realReadme, health: realHealthRaw, manifest }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.totals.nodes, 100)
+    assert.equal(body.totals.residential, 11)
+    assert.equal(body.totals.socksHttps, 7)
+    assert.equal(body.totals.airport, 5)
+  })
+  const manifestTotal = JSON.stringify({ schema_version: 1, counts: { total: 10, residential_total: 9, residential_uri: 8, socks_https: 2, airport: 1 } })
+  await withFetch(summaryFetch({ readme: realReadme, health: realHealthRaw, manifest: manifestTotal }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.totals.residential, 9)
+  })
+  const manifestUri = JSON.stringify({ schema_version: 1, counts: { total: 10, residential_uri: 8, socks_https: 2, airport: 1 } })
+  await withFetch(summaryFetch({ readme: realReadme, health: realHealthRaw, manifest: manifestUri }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.totals.residential, 8)
+  })
+  const readmeTable = '## 🏠 住宅 IP 家宽订阅\n| 家宽地区 | 节点数 | TXT | YAML |\n| :--- | :---: | :---: | :---: |\n| 🌍 **全部家宽合计** | **`4`** | [T](output/residential.txt) | [Y](output/residential-clash.yaml) |'
+  await withFetch(summaryFetch({ readme: readmeTable, health: realHealthRaw, manifest: JSON.stringify({ schema_version: 1, counts: { total: 10 } }) }), async () => {
+    const body = await (await summaryGet({ env: {} })).json()
+    assert.equal(body.totals.residential, 4)
   })
 })
 

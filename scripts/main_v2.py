@@ -8268,6 +8268,179 @@ def generate_stats_svg(
     _atomic_write_text(out_path, svg)
 
 
+README_EMO = {
+    "target": "\U0001F3AF", "bolt": "\u26A1", "home": "\U0001F3E0",
+    "pin": "\U0001F4CC", "globe": "\U0001F30D", "build": "\U0001F3D7\uFE0F",
+    "map": "\U0001F5FA\uFE0F", "pray": "\U0001F64F", "doc": "\U0001F4C4",
+    "plane": "\U0001F6EB", "plug": "\U0001F50C", "check": "\u2705",
+    "soon": "\U0001F51C", "todo": "\u2B1C",
+}
+
+HERO_PROTO_BUCKETS = [
+    ("VLESS", {"vless"}, "#06b6d4"),
+    ("VMess", {"vmess"}, "#3b82f6"),
+    ("SS", {"shadowsocks", "ss"}, "#8b5cf6"),
+    ("Hysteria2", {"hysteria2", "hy2"}, "#34d399"),
+    ("Trojan", {"trojan"}, "#f59e0b"),
+]
+HERO_FONT = "-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif"
+
+
+def _bucket_protocols(protocols):
+    safe = []
+    if isinstance(protocols, dict):
+        for k, v in protocols.items():
+            try:
+                n = int(v)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if isinstance(v, bool) or n <= 0:
+                continue
+            safe.append((str(k).lower(), n))
+    used = set()
+    out = []
+    for name, keys, color in HERO_PROTO_BUCKETS:
+        n = sum(cnt for k, cnt in safe if k in keys)
+        used |= keys
+        if n > 0:
+            out.append((name, n, color))
+    other = sum(cnt for k, cnt in safe if k not in used)
+    if other > 0:
+        out.append(("其他", other, "#64748b"))
+    return sorted(out, key=lambda x: -x[1])
+
+
+def _hero_text_w(s, size):
+    w = 0.0
+    for ch in str(s):
+        w += size if ord(ch) > 0x2E80 else size * 0.55
+    return w
+
+
+def generate_hero_svg(
+    total_count: int,
+    res_count: int,
+    airport_count: int,
+    cn_count: int,
+    raw_unique: int,
+    protocols: dict,
+    min_speed_mbps: float,
+    out_path: str,
+) -> None:
+    """生成 README 首屏 hero 单图 SVG（深空渐变 + 标题 + 漏斗 + 胶囊 + 卖点卡 + 协议色带）。"""
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    W, H = 1100, 700
+    total = int(total_count or 0)
+    res = int(res_count or 0)
+    airport = int(airport_count or 0)
+    cn = int(cn_count or 0)
+    raw_unique = int(raw_unique or 0)
+    raw_wan = f"{round(raw_unique / 10000)}万" if raw_unique >= 10000 else f"{raw_unique:,}"
+    keep_pct = (total / raw_unique * 100.0) if raw_unique else 0.0
+    p = []
+    p.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="FreeProxy-sub \u2014 {_xml_esc(raw_wan)}候选逐个测活测速，只留 {total:,} 个能用的">')
+    p.append(
+        '<defs>'
+        '<linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">'
+        '<stop offset="0%" stop-color="#05080f"/><stop offset="50%" stop-color="#0a1224"/><stop offset="100%" stop-color="#0b0f1e"/>'
+        '</linearGradient>'
+        '<linearGradient id="heroTitle" x1="0%" y1="0%" x2="100%" y2="0%">'
+        '<stop offset="0%" stop-color="#06b6d4"/><stop offset="50%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#8b5cf6"/>'
+        '</linearGradient>'
+        '<radialGradient id="glowCyan" cx="50%" cy="50%" r="50%">'
+        '<stop offset="0%" stop-color="#06b6d4" stop-opacity="0.32"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>'
+        '</radialGradient>'
+        '<radialGradient id="glowPurple" cx="50%" cy="50%" r="50%">'
+        '<stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.30"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>'
+        '</radialGradient>'
+        '</defs>'
+    )
+    p.append(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="18" fill="url(#heroBg)" stroke="#ffffff" stroke-opacity="0.1"/>')
+    p.append('<circle cx="110" cy="70" r="320" fill="url(#glowCyan)"/>')
+    p.append('<circle cx="990" cy="60" r="320" fill="url(#glowPurple)"/>')
+
+    p.append(f'<text x="550" y="98" text-anchor="middle" fill="url(#heroTitle)" font-family="{HERO_FONT}" font-size="58" font-weight="800" letter-spacing="-1">FreeProxy-sub</text>')
+    p.append(f'<text x="550" y="140" text-anchor="middle" fill="#94a3b8" font-family="{HERO_FONT}" font-size="17" font-weight="500" letter-spacing="4">百万海选 · 真测活 · 实测速 · 家宽复核</text>')
+
+    p.append(
+        f'<text x="550" y="202" text-anchor="middle" font-family="{HERO_FONT}" font-size="25" font-weight="700">'
+        f'<tspan fill="#67e8f9">{_xml_esc(raw_wan)}</tspan><tspan fill="#e6edf3">候选节点逐个测活测速</tspan></text>'
+    )
+    p.append(
+        f'<text x="550" y="242" text-anchor="middle" font-family="{HERO_FONT}" font-size="25" font-weight="700">'
+        f'<tspan fill="#e6edf3">只留 </tspan><tspan fill="#34d399">{total:,}</tspan><tspan fill="#e6edf3"> 个能用的</tspan></text>'
+    )
+
+    p.append(
+        f'<text x="550" y="292" text-anchor="middle" font-family="{HERO_FONT}" font-size="22" font-weight="800">'
+        f'<tspan fill="#e6edf3">{raw_unique:,}</tspan>'
+        f'<tspan fill="#60a5fa"> 候选 ─测活→ ─测速→ ─严筛→ </tspan>'
+        f'<tspan fill="#34d399">{total:,}</tspan><tspan fill="#e6edf3"> 入池</tspan>'
+        f'<tspan fill="#94a3b8" font-size="15" font-weight="600"> · 留存 {keep_pct:.1f}%</tspan></text>'
+    )
+
+    pills = [f"家宽 {res:,}", f"机场池 {airport:,}", f"大陆优选 {cn:,}", "每 2 小时更新"]
+    pw, gap = 168, 14
+    px = (W - (len(pills) * pw + (len(pills) - 1) * gap)) / 2
+    for i, t in enumerate(pills):
+        x = px + i * (pw + gap)
+        p.append(f'<rect x="{x:.0f}" y="320" width="{pw}" height="34" rx="17" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.16"/>')
+        p.append(f'<text x="{x + pw / 2:.0f}" y="343" text-anchor="middle" fill="#cbd5e1" font-family="{HERO_FONT}" font-size="16" font-weight="600">{_xml_esc(t)}</text>')
+
+    cards = [
+        (f"{README_EMO['target']} 真测活", "真实内核", "#67e8f9", "不是 ping 一下", "真建隧道访问外网验证"),
+        (f"{README_EMO['bolt']} 实测速", f"≥{min_speed_mbps:g} Mbps", "#60a5fa", "每个节点实测带宽", "慢的直接淘汰"),
+        (f"{README_EMO['home']} 家宽复核", f"{res:,} 住宅", "#34d399", "逐个查出口 IP", "原生家宽单独成池"),
+    ]
+    cw, ch, cgap = 315, 178, 20
+    cx0 = (W - (3 * cw + 2 * cgap)) / 2
+    cy = 384
+    for i, (title, big, color, d1, d2) in enumerate(cards):
+        x = cx0 + i * (cw + cgap)
+        p.append(f'<rect x="{x:.0f}" y="{cy}" width="{cw}" height="{ch}" rx="14" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.1"/>')
+        p.append(f'<text x="{x + 22:.0f}" y="{cy + 38}" fill="#94a3b8" font-family="{HERO_FONT}" font-size="17" font-weight="600">{_xml_esc(title)}</text>')
+        p.append(f'<text x="{x + 22:.0f}" y="{cy + 98}" fill="{color}" font-family="{HERO_FONT}" font-size="34" font-weight="800">{_xml_esc(big)}</text>')
+        p.append(f'<text x="{x + 22:.0f}" y="{cy + 134}" fill="#8b949e" font-family="{HERO_FONT}" font-size="16">{_xml_esc(d1)}</text>')
+        p.append(f'<text x="{x + 22:.0f}" y="{cy + 158}" fill="#8b949e" font-family="{HERO_FONT}" font-size="16">{_xml_esc(d2)}</text>')
+
+    buckets = _bucket_protocols(protocols)
+    bar_x, bar_w, bar_y, bar_h = cx0, 3 * cw + 2 * cgap, 600, 12
+    if buckets:
+        tot = sum(n for _, n, _ in buckets)
+        cur = bar_x
+        for name, n, color in buckets:
+            seg = bar_w * n / tot
+            w = max(6.0, seg - 2)
+            p.append(f'<rect x="{cur:.1f}" y="{bar_y}" width="{w:.1f}" height="{bar_h}" rx="6" fill="{color}"/>')
+            cur += seg
+    else:
+        p.append(f'<rect x="{bar_x:.0f}" y="{bar_y}" width="{bar_w:.0f}" height="{bar_h}" rx="6" fill="#1e293b"/>')
+
+    rows, row, row_w = [], [], 0.0
+    for name, n, color in buckets:
+        label = f"{name} {n:,}"
+        iw = 14 + _hero_text_w(label, 15) + 20
+        if row and row_w + iw > bar_w:
+            rows.append(row)
+            row, row_w = [], 0.0
+        row.append((label, color, iw))
+        row_w += iw
+    if row:
+        rows.append(row)
+    ly = 644
+    for row in rows:
+        total_w = sum(iw for _, _, iw in row)
+        lx = (W - total_w) / 2
+        for label, color, iw in row:
+            p.append(f'<circle cx="{lx + 4:.1f}" cy="{ly - 5}" r="4.5" fill="{color}"/>')
+            p.append(f'<text x="{lx + 14:.1f}" y="{ly}" fill="#94a3b8" font-family="{HERO_FONT}" font-size="15">{_xml_esc(label)}</text>')
+            lx += iw
+        ly += 26
+
+    p.append('</svg>')
+    _atomic_write_text(out_path, "\n".join(p))
+
+
 def update_readme(total_count, res_count, airport_count=0):
     repo_name = os.environ.get("GITHUB_REPOSITORY", "krisxu23/FreeProxy-sub").strip() or "krisxu23/FreeProxy-sub"
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo_name):
@@ -8286,6 +8459,15 @@ def update_readme(total_count, res_count, airport_count=0):
         except Exception:
             return 0
 
+    def _safe_nonneg_int(val, default=0):
+        try:
+            if isinstance(val, bool):
+                return default
+            n = int(val)
+            return n if n >= 0 else default
+        except (TypeError, ValueError, OverflowError):
+            return default
+
     res_counts, normal_counts, air_counts = {}, {}, {}
     for d, store in (
         (RESIDENTIAL_COUNTRY_DIR, res_counts),
@@ -8299,114 +8481,8 @@ def update_readme(total_count, res_count, airport_count=0):
                     if cnt > 0:
                         store[fn[:-4]] = cnt
 
-    POPULAR_COUNTRIES = ["HK", "TW", "JP", "SG", "KR", "US", "GB", "DE"]
-    POPULAR_RANK = {cc: i for i, cc in enumerate(POPULAR_COUNTRIES)}
-
-    ASIA_PACIFIC = {
-        "HK", "TW", "JP", "SG", "KR", "MY", "TH", "VN", "PH", "ID",
-        "IN", "AU", "NZ", "KZ", "UZ", "PK", "BD", "LK", "NP", "MM",
-        "KH", "LA", "CN", "MN",
-    }
-    EUROPE = {
-        "DE", "GB", "FR", "NL", "CH", "IT", "ES", "PT", "SE", "NO",
-        "FI", "DK", "AT", "BE", "IE", "PL", "CZ", "RO", "HU", "GR",
-        "EE", "LV", "LT", "BG", "RS", "HR", "SK", "SI", "IS", "LU",
-        "MT", "CY", "UA", "MD", "BY", "RU", "GE", "AM", "AZ", "AL",
-    }
-    AMERICAS = {"US", "CA", "MX", "BR", "AR", "CL", "CO", "PE"}
-    MEA = {"AE", "SA", "QA", "IL", "TR", "ZA", "EG", "KE", "NG", "SC"}
-
-    def mini_bar(cnt, max_val):
-        if max_val <= 0:
-            return ""
-        filled = max(1, min(8, round(cnt / max_val * 8)))
-        return "▰" * filled + "▱" * (8 - filled)
-
-    def row_for(cc, sub, max_val, show_bar=True):
-        flag = get_country_flag(cc)
-        name = COUNTRY_NAMES.get(cc, cc)
-        if sub == "residential-by-country":
-            cnt = res_counts[cc]
-        elif sub == "airport-by-country":
-            cnt = air_counts[cc]
-        else:
-            cnt = normal_counts[cc]
-        bar = f" `{mini_bar(cnt, max_val)}`" if show_bar else ""
-        v2 = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/{sub}/{cc}.txt) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/{sub}/{cc}.txt)"
-        cl = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/{sub}/clash-{cc}.yaml) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/{sub}/clash-{cc}.yaml)"
-        return f"| {flag} {name} | **{cnt}**{bar} | {v2} | {cl} |"
-
-    def render_table(codes, sub, store, show_bar=True):
-        if not codes:
-            return "| 暂无可用节点 | 0 | - | - |"
-        max_val = max(store[cc] for cc in codes)
-        header = "| 地区 | 节点数 | Base64 (TXT) | Clash (YAML) |\n| :--- | :---: | :---: | :---: |"
-        return header + "\n" + "\n".join(row_for(cc, sub, max_val, show_bar) for cc in codes)
-
-    res_total = sum(res_counts.values())
-    res_max = max(res_counts.values(), default=1)
-    res_codes = sorted(res_counts.keys(), key=lambda cc: (POPULAR_RANK.get(cc, 999), -res_counts[cc]))
-    res_all_rows = []
-    if res_total > 0:
-        res_v2 = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential.txt) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/residential.txt)"
-        res_cl = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/residential-clash.yaml) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/residential-clash.yaml)"
-        res_all_rows.append(f"| 🌍 **全部家宽合计** | **`{res_total}`** | {res_v2} | {res_cl} |")
-    res_all_rows.extend(row_for(cc, "residential-by-country", res_max) for cc in res_codes)
-    res_has_total = res_total > 0
-    res_head_rows = ((res_all_rows[:1] if res_has_total else []) + (res_all_rows[1:9] if res_has_total else res_all_rows[:8]))
-    res_rest_rows = res_all_rows[9:] if res_has_total else res_all_rows[8:]
-    res_table = "\n".join(res_head_rows) if res_head_rows else "| 暂无可用节点 | 0 | - | - |"
-    res_rest_block = ""
-    if res_rest_rows:
-        res_rest_block = (
-            f"<details>\n<summary><b>其余 {len(res_rest_rows)} 个家宽地区</b></summary>\n\n"
-            "| 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |\n| :--- | :---: | :---: | :---: |\n"
-            + "\n".join(res_rest_rows)
-            + "\n\n</details>"
-        )
-
-    air_total = sum(air_counts.values())
-    air_max = max(air_counts.values(), default=1)
-    air_codes = sorted(air_counts.keys(), key=lambda cc: (POPULAR_RANK.get(cc, 999), -air_counts[cc]))
-    air_rows = []
-    if air_total > 0:
-        air_v2 = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/airport.txt) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/airport.txt)"
-        air_cl = f"[CDN](https://cdn.jsdelivr.net/gh/{repo_name}@main/output/airport-clash.yaml) · [Raw](https://raw.githubusercontent.com/{repo_name}/main/output/airport-clash.yaml)"
-        air_rows.append(f"| 🌍 **全部机场合计** | **`{air_total}`** | {air_v2} | {air_cl} |")
-    air_rows.extend(row_for(cc, "airport-by-country", air_max) for cc in air_codes)
-    air_table = "\n".join(air_rows) if air_rows else "| 暂无可用节点 | 0 | - | - |"
-
-    popular_codes = [cc for cc in POPULAR_COUNTRIES if cc in normal_counts]
-    ap_codes = sorted([cc for cc in normal_counts if cc in ASIA_PACIFIC], key=lambda x: -normal_counts[x])
-    eu_codes = sorted([cc for cc in normal_counts if cc in EUROPE], key=lambda x: -normal_counts[x])
-    am_codes = sorted([cc for cc in normal_counts if cc in AMERICAS], key=lambda x: -normal_counts[x])
-    mea_codes = sorted([cc for cc in normal_counts if cc in MEA], key=lambda x: -normal_counts[x])
-    known_all = ASIA_PACIFIC | EUROPE | AMERICAS | MEA
-    other_codes = sorted([cc for cc in normal_counts if cc not in known_all], key=lambda x: (0 if x != "OTHER" else 1, -normal_counts[x]))
-
-    sections = []
-    if popular_codes:
-        sections.append("### ⭐ 常用热门地区\n\n" + render_table(popular_codes, "by-country", normal_counts, show_bar=False))
-
-    popular_set = set(popular_codes)
-
-    def add_region_section(title, codes):
-        remaining = [cc for cc in codes if cc not in popular_set]
-        if remaining:
-            sections.append(
-                f"<details>\n<summary><b>{title} · 其余 {len(remaining)} 个地区</b></summary>\n\n"
-                + render_table(remaining, "by-country", normal_counts)
-                + "\n\n</details>"
-            )
-
-    add_region_section("🌏 亚洲与大洋洲", ap_codes)
-    add_region_section("🇪🇺 欧洲地区", eu_codes)
-    add_region_section("🌎 美洲地区", am_codes)
-    add_region_section("🌍 中东与非洲", mea_codes)
-    add_region_section("🌐 其他地区", other_codes)
-    normal_sections = "\n\n".join(sections) if sections else render_table([], "by-country", normal_counts)
-
     airport_pool_dir = os.path.join(BASEDIR, "output", "airport-pool")
+
     def _count_plain_lines(fn):
         p = os.path.join(airport_pool_dir, fn)
         if not os.path.exists(p):
@@ -8418,62 +8494,96 @@ def update_readme(total_count, res_count, airport_count=0):
             return 0
 
     pool_subs_cnt = _count_plain_lines("subscribes.txt")
-    pool_valid_cnt = _count_plain_lines("valid-domains.txt")
-    pool_active_cnt = _count_plain_lines("domains.txt")
-    pool_blocked_cnt = _count_plain_lines("blocked-domains.txt")
     sh_total = count_file(os.path.join(OUTPUT_DIR, "socks-https.txt"))
     updated_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     country_cnt = len(normal_counts)
     console_url = os.environ.get("SUBHUB_CONSOLE_URL", "https://freeproxy-sub.bursaonline.eu.org/").strip() or "https://freeproxy-sub.bursaonline.eu.org/"
 
-    # 协议分布：从 output/manifest.json 读取；文件缺失或字段异常时兜底为 {}，不抛错
-    protocols = {}
+    # manifest.json: protocols + counts.cn; 文件缺失或字段异常时安全降级
+    manifest_obj = {}
     try:
         _manifest_path = os.path.join(OUTPUT_DIR, "manifest.json")
         if os.path.isfile(_manifest_path):
             with open(_manifest_path, "r", encoding="utf-8") as _mf:
                 _m_obj = json.load(_mf)
-            if isinstance(_m_obj, dict) and isinstance(_m_obj.get("protocols"), dict):
-                protocols = _m_obj["protocols"]
+            if isinstance(_m_obj, dict):
+                manifest_obj = _m_obj
     except Exception:
-        protocols = {}
+        manifest_obj = {}
+    protocols = manifest_obj.get("protocols") if isinstance(manifest_obj.get("protocols"), dict) else {}
+    _m_counts = manifest_obj.get("counts") if isinstance(manifest_obj.get("counts"), dict) else {}
+    if "cn" in _m_counts:
+        cn_count = _safe_nonneg_int(_m_counts.get("cn"), 0)
+    else:
+        cn_count = count_file(os.path.join(OUTPUT_DIR, "cn-v2ray.txt"))
 
+    # sources_health.json: 候选原始量与源数; 缺失或字段异常时安全降级为 0
+    total_raw_unique = 0
+    total_sources = 0
+    try:
+        _health_path = os.path.join(OUTPUT_DIR, "sources_health.json")
+        if os.path.isfile(_health_path):
+            with open(_health_path, "r", encoding="utf-8") as _hf:
+                _h_obj = json.load(_hf)
+            if isinstance(_h_obj, dict):
+                total_raw_unique = _safe_nonneg_int(_h_obj.get("total_raw_unique"), 0)
+                total_sources = _safe_nonneg_int(_h_obj.get("total_sources"), 0)
+    except Exception:
+        total_raw_unique = 0
+        total_sources = 0
+
+    total_i = int(total_count or 0)
+    res_i = int(res_count or 0)
+    airport_i = int(airport_count or 0)
+    res_total = sum(res_counts.values())
     # S2-08: 家宽卡片口径与 manifest/export_all 对齐 (含 OpenVPN 家宽节点), 避免仅统计 URI 少算
-    res_svg_count = max(int(res_count or 0), res_total)
-    # Auto-generate self-hosted stats chart SVG (三张卖点卡 + 协议分布色带)
+    res_svg_count = max(res_i, res_total)
+    raw_wan = f"{round(total_raw_unique / 10000)}万" if total_raw_unique >= 10000 else f"{total_raw_unique:,}"
+
+    # 旧版 SVG 继续刷新（README 不再引用 stats.svg / subscribe.svg）
     generate_stats_svg(
-        total_count=total_count,
+        total_count=total_i,
         res_count=res_svg_count,
         protocols=protocols,
         updated_utc=updated_utc,
         out_path=os.path.join(BASEDIR, "assets", "stats.svg"),
     )
     generate_subscribe_svg(
-        total_count=total_count,
+        total_count=total_i,
         res_count=res_svg_count,
-        airport_count=airport_count,
+        airport_count=airport_i,
         pool_subs_cnt=pool_subs_cnt,
         country_cnt=country_cnt,
         updated_utc=updated_utc,
         out_path=os.path.join(BASEDIR, "assets", "subscribe.svg"),
         socks_https_count=sh_total,
     )
+    generate_hero_svg(
+        total_count=total_i,
+        res_count=res_svg_count,
+        airport_count=airport_i,
+        cn_count=cn_count,
+        raw_unique=total_raw_unique,
+        protocols=protocols,
+        min_speed_mbps=MIN_SPEED_MBPS,
+        out_path=os.path.join(BASEDIR, "assets", "hero.svg"),
+    )
 
     cdn_base = f"https://cdn.jsdelivr.net/gh/{repo_name}@main/output"
     raw_base = f"https://raw.githubusercontent.com/{repo_name}/main/output"
 
-    # shields.io endpoint 徽章数据 (供 README 徽章墙读取)
+    # shields.io endpoint 徽章数据 (外部可能引用, 继续写出)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     _write_atomic_json(os.path.join(OUTPUT_DIR, "badge-nodes.json"), {
         "schemaVersion": 1,
         "label": "NODES",
-        "message": f"{int(total_count or 0):,}",
+        "message": f"{total_i:,}",
         "color": "22c55e",
     })
     _write_atomic_json(os.path.join(OUTPUT_DIR, "badge-residential.json"), {
         "schemaVersion": 1,
         "label": "RESIDENTIAL",
-        "message": f"{int(res_count or 0):,}",
+        "message": f"{res_i:,}",
         "color": "34d399",
     })
     _write_atomic_json(os.path.join(OUTPUT_DIR, "badge-updated.json"), {
@@ -8482,11 +8592,6 @@ def update_readme(total_count, res_count, airport_count=0):
         "message": updated_utc,
         "color": "3b82f6",
     })
-
-    def _opt_links(fname: str) -> str:
-        if os.path.isfile(os.path.join(OUTPUT_DIR, fname)):
-            return f"[CDN]({cdn_base}/{fname}) · [Raw]({raw_base}/{fname})"
-        return "暂无"
 
     vpngate_note = (
         f"**家宽兼容链接**：额外提供 [VPN Gate 纯净家宽 YAML · CDN]({cdn_base}/residential-mihomo.yaml) · [Raw]({raw_base}/residential-mihomo.yaml)。\n"
@@ -8501,73 +8606,151 @@ def update_readme(total_count, res_count, airport_count=0):
     )
     fail_reason_desc = "/".join(f"`{k}`" for k in FAIL_REASON_KEYS)
 
+    pool_specs = [
+        ("全量总池", f"{total_i:,} 节点 · 默认推荐", (
+            ("YAML · Mihomo / Clash", "clash.yaml"),
+            ("Concord / FlClash", "concord.yaml"),
+            ("TXT · Base64", "v2ray.txt"),
+        )),
+        ("家宽专区", f"{res_i:,} 住宅 IP", (
+            ("YAML · Mihomo / Clash", "residential-clash.yaml"),
+            ("Concord / FlClash", "residential-concord.yaml"),
+            ("TXT · Base64", "residential.txt"),
+        )),
+        ("HTTPS / SOCKS5", f"严筛 {sh_total:,} 个", (
+            ("YAML · Mihomo / Clash", "socks-https-clash.yaml"),
+            ("Concord / FlClash", "socks-https-concord.yaml"),
+            ("TXT · Base64", "socks-https.txt"),
+        )),
+        ("机场专线", f"{airport_i:,} 节点", (
+            ("YAML · Mihomo / Clash", "airport-clash.yaml"),
+            ("Concord / FlClash", "airport-concord.yaml"),
+            ("TXT · Base64", "airport.txt"),
+        )),
+        ("大陆复测", f"CN 优选 {cn_count:,}", (
+            ("YAML · Mihomo / Clash", "cn-clash.yaml"),
+            ("Concord / FlClash", "cn-concord.yaml"),
+            ("TXT · Base64", "cn-v2ray.txt"),
+        )),
+    ]
+    pool_blocks = []
+    for idx, (pname, pdesc, formats) in enumerate(pool_specs):
+        block = [f'<details{" open" if idx == 0 else ""}>', f"<summary><b>{pname}</b> · {pdesc}</summary>", ""]
+        for label, fn in formats:
+            if os.path.isfile(os.path.join(OUTPUT_DIR, fn)):
+                block.extend([label, "```text", f"{cdn_base}/{fn}", "```"])
+        block.append("</details>")
+        pool_blocks.append("\n".join(block))
+    pools_md = "\n\n".join(pool_blocks)
+
+    def _region_label(cc):
+        if cc == "OTHER":
+            return f"{README_EMO['globe']} 其他"
+        name = COUNTRY_NAMES.get(cc, cc)
+        name = name.split(" (", 1)[0]
+        if name.startswith("中国") and name != "中国大陆":
+            name = name[2:]
+        return f"{get_country_flag(cc)} {name}"
+
+    region_groups = [
+        (f"{README_EMO['home']} 家宽", res_counts, "residential-by-country", res_i, None),
+        (f"{README_EMO['plane']} 机场", air_counts, "airport-by-country", airport_i, None),
+        (f"{README_EMO['globe']} 全量", normal_counts, "by-country", total_i, 8),
+    ]
+    region_blocks = []
+    for gtitle, store, sub, tot, topn in region_groups:
+        glines = [f"### {gtitle} · {tot:,} 节点 · 点地区展开链接", ""]
+        codes = sorted(store.keys(), key=lambda c: -store[c])
+        shown = codes[:topn] if topn else codes
+        for cc in shown:
+            yaml_fn = f"clash-{cc}.yaml"
+            txt_fn = f"{cc}.txt"
+            has_yaml = os.path.isfile(os.path.join(OUTPUT_DIR, sub, yaml_fn))
+            has_txt = os.path.isfile(os.path.join(OUTPUT_DIR, sub, txt_fn))
+            if not has_yaml and not has_txt:
+                continue
+            glines.append(f"<details><summary>{_region_label(cc)} <b>{store[cc]}</b></summary>")
+            glines.append("")
+            if has_yaml:
+                glines.extend(["YAML", "```text", f"{cdn_base}/{sub}/{yaml_fn}", "```"])
+            if has_txt:
+                glines.extend(["TXT", "```text", f"{cdn_base}/{sub}/{txt_fn}", "```"])
+            glines.append("</details>")
+            glines.append("")
+        if topn and len(codes) > topn:
+            rest = codes[topn:]
+            rest_line = "、".join(f"{_region_label(cc)} {store[cc]}" for cc in rest)
+            glines.append(f"<details><summary><b>全部地区</b> · 其余 {len(rest)} 个</summary>")
+            glines.append("")
+            glines.append(rest_line)
+            glines.append("")
+            glines.append(f"完整订阅链接见[在线控制台]({console_url})或 [manifest.json]({cdn_base}/manifest.json)。")
+            glines.append("")
+            glines.append("</details>")
+            glines.append("")
+        region_blocks.append("\n".join(glines).rstrip("\n"))
+    regions_md = "\n\n".join(region_blocks)
+
     readme = f"""<div align="center">
+<a href="{console_url}"><img src="./assets/hero.svg" alt="FreeProxy-sub — {raw_wan}候选逐个测活测速，只留 {total_i:,} 个能用的" width="100%" /></a>
 
-<a href="{console_url}">
-  <img src="./assets/banner.svg" alt="FreeProxy-sub — 真测活 · 实测速 · 家宽复核 · 机场自动注册" width="100%" />
-</a>
-
-<br />
-
-[![SubHub 控制台](https://img.shields.io/badge/CONSOLE-SubHub-0ea5e9?style=flat-square&logo=cloudflarepages&logoColor=white)]({console_url})
-[![节点总数](https://img.shields.io/endpoint?url={raw_base}/badge-nodes.json&style=flat-square)](#-全部节点总订阅)
-[![更新流水线](https://img.shields.io/github/actions/workflow/status/{repo_name}/update.yml?branch=main&label=UPDATE&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/{repo_name}/actions/workflows/update.yml)
-[![机场订阅池](https://img.shields.io/github/actions/workflow/status/{repo_name}/airport.yml?branch=main&label=AIRPORT%20POOL&style=flat-square&logo=telegram&logoColor=white)](https://github.com/{repo_name}/actions/workflows/airport.yml)
-[![家宽节点](https://img.shields.io/endpoint?url={raw_base}/badge-residential.json&style=flat-square)](#-住宅-ip-家宽订阅)
-[![更新于](https://img.shields.io/endpoint?url={raw_base}/badge-updated.json&style=flat-square)](#-全部节点总订阅)
-
-[![Concord](https://img.shields.io/badge/KERNEL-Concord%20{urllib.parse.quote(CONCORD_VERSION, safe="")}-3b82f6?style=flat-square)](https://github.com/concord-net/concord)
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red?style=flat-square)](./LICENSE)
-
-### 每 2 小时，{int(total_count or 0):,} 个免费节点逐个真测活、实测速，只留 ≥ {MIN_SPEED_MBPS:g} Mbps 能用的——含 {int(res_count or 0):,} 个复核过的住宅家宽。
-
-[在线控制台]({console_url}) · [全部订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [HTTPS / SOCKS5](#-https--socks5-代理订阅) · [机场专线](#-机场独立线路订阅) · [地区节点](#-国家与地区订阅)
-
-<img src="./assets/stats.svg" alt="FreeProxy-sub 三张卖点卡：真测活、实测速、家宽复核与协议分布" width="100%" />
-
+[在线控制台]({console_url}) · [订阅](#-订阅) · [按地区](#-按地区订阅) · [工作原理](#-工作原理)
 </div>
 
----
+## {README_EMO["pin"]} 订阅
 
-## 📌 全部节点总订阅
+{pools_md}
 
-<!-- summary-compat: Mihomo / Clash (YAML 格式)** | `{total_count}` -->
+机读索引：[manifest.json · CDN]({cdn_base}/manifest.json) · [Raw]({raw_base}/manifest.json)。
 
-**怎么选**：日常优先使用全量总池；明确需要住宅 IP 时使用家宽专区；偏好机场线路时使用机场专线。Mihomo / Clash 系客户端选择 YAML，支持 Base64 订阅的客户端选择 TXT。所有导出节点已按真实吞吐降序、中位延迟升序排列。
+## {README_EMO["globe"]} 按地区订阅
 
-<div align="center">
-  <img src="./assets/subscribe.svg" alt="FreeProxy-sub 全量总池、家宽专区、HTTPS/SOCKS5 与机场专线节点数" width="100%" />
-</div>
+{regions_md}
 
-| 订阅池 | 适用场景 | Mihomo YAML (`url-test`) | Concord / FlClash YAML (`smart` 零告警) | Base64 TXT |
-| :--- | :--- | :---: | :---: | :---: |
-| **全量总池** | 汇总全部真测存活节点，默认推荐 | [CDN]({cdn_base}/clash.yaml) · [Raw]({raw_base}/clash.yaml) | [CDN]({cdn_base}/concord.yaml) · [Raw]({raw_base}/concord.yaml) | [CDN]({cdn_base}/v2ray.txt) · [Raw]({raw_base}/v2ray.txt) |
-| **家宽专区** | 纯粹家宽住宅 IP 节点（不含链式前置，可在代理软件内自行配置链式代理） | {_opt_links("residential-clash.yaml")} | {_opt_links("residential-concord.yaml")} | {_opt_links("residential.txt")} |
-| **HTTPS / SOCKS5** | 独立提取经严筛的 HTTPS（`tls: true`）与 SOCKS5 代理 | {_opt_links("socks-https-clash.yaml")} | {_opt_links("socks-https-concord.yaml")} | {_opt_links("socks-https.txt")} |
-| **机场专线** | 使用机场来源的独立提取结果 | {_opt_links("airport-clash.yaml")} | {_opt_links("airport-concord.yaml")} | {_opt_links("airport.txt")} |
-| **大陆复测 (CN)** | 经中国大陆连通性端点二段延迟复测优选（按 `cn_ms` 升序） | {_opt_links("cn-clash.yaml")} | {_opt_links("cn-concord.yaml")} | {_opt_links("cn-v2ray.txt")} |
+## {README_EMO["build"]} 工作原理
 
-> **机读索引**：订阅元数据、协议分布与各文件节点数提供 [manifest.json · CDN]({cdn_base}/manifest.json) · [Raw]({raw_base}/manifest.json)。
+`{total_sources or "多源"} 个源聚合 → {raw_wan}候选去重 → 真实内核测活 → 实测速 ≥{MIN_SPEED_MBPS:g} Mbps → 家宽复核 → {total_i:,} 入池`
 
-> **家宽使用提醒**：本专区仅输出纯粹家宽落地节点（不含 `dialer-proxy` / 前置节点），如需链式代理请在代理软件中自行绑定前置节点。
+每 2 小时自动跑一轮；机场池另有自动发现与注册，14 天冷却轮换。
 
-> **上游配置同步**：DNS / `hosts` / `tun` / `ntp` / `rule-providers` / `rules` 及直连变体、测速参数已改为读取仓库内 `config/myclash/*Lite.yaml` 快照，由 `.github/workflows/sync-myclash.yml` 每日自动检查 `AIsouler/MyClash` 更新，通过单测与规则目标校验后自动刷新。
+**支持协议**：VLESS / VMess / Trojan / Shadowsocks / Hysteria2 / TUIC / AnyTLS / HTTPS / SOCKS5
 
-{vpngate_note}
----
+## {README_EMO["map"]} 路线图
 
-## 🏠 住宅 IP 家宽订阅
+- {README_EMO["check"]} 百万海选真测活、实测速、家宽复核、机场注册
+- {README_EMO["soon"]} TG 增量扩源
+- {README_EMO["todo"]} 更多地区家宽
 
-住宅节点由 IPPure 逐个复核出口国家、住宅属性、原生/广播与风险分（`my.ippure.com/v1/info` 最多 {IPPURE_MAX_ATTEMPTS} 次重试），离线仅以 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset` 预标兜底（连续 {IPPURE_MAX_ATTEMPTS} 次失败时叠加 `Scamalytics`）。
-确认家宽宽松保留 `fraud < {RES_MAX_FRAUD_SCORE}`，独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {RES_MAX_LATENCY_MS}ms。筛选较严格，因此数量通常少于全量总池。
+## {README_EMO["pray"]} 致谢
 
-| 家宽地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
-| :--- | :---: | :---: | :---: |
-{res_table}
+Concord 内核 · MyClash 配置模板 · IPPure · 所有公开节点来源
 
-{res_rest_block}
+节点来自公开来源，仅供学习交流，使用风险自担。
 
----
+## {README_EMO["doc"]} 许可协议（MITNC-1.1）
+
+本项目原创部分采用 **[MIT + No Capture License (`MITNC-1.1`)](./LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.1`，Copyright (c) 2026 Krisxu）：
+
+- 对普通个人、公司、研究及商业使用与二开均完全免费（`NC` 指 **No Capture**，非 CC 非商用）。
+- 对利用公开数据训练通用 AI 模型且同时限制公开研究或以 VIP 机制封锁前沿模型的受控集团及其代理/爬虫保留全部权利（含 EU 2019/790 Art. 4(3) TDM 保留）。
+- **第三方组件说明**：仓库内集成或引用的上游开源代码与配置模板（如 `airport/`、`collector/`、`config/myclash/`）保留其各自原有许可协议与版权归属，不受本许可变更影响。
+
+<details>
+<summary><b>维护者文档</b> · 自动化链路 / 仓库结构 / Secret 配置 / Cloudflare 部署</summary>
+
+## 🏗️ 自动化链路
+
+| 模块 | 实现 |
+| :--- | :--- |
+| **真隧道测活** | GitHub Actions **{DEFAULT_SHARD_COUNT} 分片并发 `matrix`**（`prepare → probe-shard[0..{DEFAULT_SHARD_COUNT - 1}] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**多目标探测池真测活（默认 **{len(DEFAULT_LIVENESS_URLS)} 个 HTTPS 目标**，累计 **2 次不同目标成功**；单节点总时长上限 **{LIVENESS_MAX_TOTAL_SEC:g}s**，可用 `FREESUB_LIVENESS_MAX_TOTAL_SEC` 调整）、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
+| **失败原因分类** | 探活失败按本轮 **{len(FAIL_REASON_KEYS)} 类**（{fail_reason_desc}）聚合写入 `sources_health.json` 与 `e2e_test_report.json`（仅本轮，不跨轮累计）。 |
+| **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列；评分纳入抖动 `jitter_ms`（≤ {JITTER_FREE_MS:g}ms 免罚，超出按 {JITTER_PENALTY_PER_MS:g} 分/ms 扣分、封顶 {JITTER_MAX_PENALTY:g} 分，可用 `FREESUB_JITTER_*` 环境变量调节，缺失数据中性不奖不罚）。 |
+| **批内入池闸门** | 纯本轮零状态：同一 `server:port` 每轮最多 {PROBE_ENDPOINT_MAX_PER_ROUND} 个候选，低产出协议（`SS`/`SOCKS5`/`TUIC`/`AnyTLS`/`Hysteria2` 等）各 ≤ {PROBE_LOW_YIELD_PROTO_QUOTA}；历史家宽、上轮活池、机场专线、VPN Gate、多源热门、TG 新鲜与认证/TLS/多源 HTTPS·SOCKS5 等高优先层豁免。 |
+| **CI 调度预算** | 分片数保持 **{DEFAULT_SHARD_COUNT}**；`prepare` job timeout 20m；`probe-shard` 分片预算 `FREESUB_SHARD_BUDGET_SEC=2100`（35m）、job 总预算 `FREESUB_SHARD_JOB_BUDGET_SEC=2400`（40m）、job timeout 45m；`merge-export` 预算 `FREESUB_MERGE_JOB_BUDGET_SEC=1620`（27m）、job timeout 35m；实际耗时以当轮预算为准。 |
+| **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；离线预标与兜底结合 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset`（仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退并叠加 `Scamalytics`：普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
+| **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
+| **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
+| **统一控制台** | SubHub 运行在 Cloudflare Pages，提供搜索、节点预览、二维码导入与受控订阅网关。 |
 
 ```mermaid
 flowchart LR
@@ -8584,90 +8767,16 @@ flowchart LR
 
 **支持协议**：`VLESS (Reality / Vision)`、`VMess`、`Trojan`、`Shadowsocks`、`Hysteria2`、`TUIC`、`AnyTLS`、`HTTPS`、`SOCKS5`。
 
----
+**家宽使用提醒**：本专区仅输出纯粹家宽落地节点（不含 `dialer-proxy` / 前置节点），如需链式代理请在代理软件中自行绑定前置节点。
 
-## 🔌 HTTPS / SOCKS5 代理订阅
+**上游配置同步**：DNS / `hosts` / `tun` / `ntp` / `rule-providers` / `rules` 及直连变体、测速参数已改为读取仓库内 `config/myclash/*Lite.yaml` 快照，由 `.github/workflows/sync-myclash.yml` 每日自动检查 `AIsouler/MyClash` 更新，通过单测与规则目标校验后自动刷新。
 
-<details>
-<summary><b>展开 HTTPS / SOCKS5 明细</b></summary>
+{vpngate_note}
+### 🔌 HTTPS / SOCKS5 代理订阅
 
 单独汇总通过双 HTTPS 防 MITM 校验、公网 IP 与 `"null"` 假凭据拦截的 **HTTPS**（仅接收 `tls: true` 结构化节点与逐行/带凭据无路径 URI，不抓取自由文本普通网页链接）与 **SOCKS5** 代理，方便独立复制使用。主池节点遵循 ≥ {MIN_SPEED_MBPS:g} Mbps 严格标准；本专区额外保留已过端到端防 MITM 校验的自签代理（独立门槛 ≥ {SOCKS_HTTPS_MIN_SPEED_MBPS:g} Mbps、≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}`，标 `⚠TLS` 排在可信 TLS 之后，不进入全量主池）。当前存活导出 **`{sh_total}`** 个。检测池扩池与配额：HTTPS 候选配额 {MAX_HTTPS_CANDIDATES}（专项列表源 {len(HTTPS_PROXY_LIST_URLS)} 个）、SOCKS5 候选配额 {MAX_SOCKS5_CANDIDATES}；专区候选独立测速配额 {SOCKS_HTTPS_SPEED_MAX_NODES} 节点 / {SOCKS_HTTPS_SPEED_BUDGET_SEC}s 预算切片（不挤占主池测速）。
 
-| 订阅类型 | 节点数 | Mihomo YAML | Concord YAML | Base64 (TXT) |
-| :--- | :---: | :---: | :---: | :---: |
-| **HTTPS / SOCKS5 合计** | **`{sh_total}`** | {_opt_links("socks-https-clash.yaml")} | {_opt_links("socks-https-concord.yaml")} | {_opt_links("socks-https.txt")} |
-
-<details>
-<summary><b>复制 HTTPS / SOCKS5 订阅地址</b></summary>
-
-```text
-{cdn_base}/socks-https-clash.yaml
-{cdn_base}/socks-https-concord.yaml
-{raw_base}/socks-https-clash.yaml
-{raw_base}/socks-https-concord.yaml
-{cdn_base}/socks-https.txt
-{raw_base}/socks-https.txt
-```
-
-</details>
-
-</details>
-
----
-
-## 🛫 机场独立线路订阅
-
-<details>
-<summary><b>展开机场专线明细</b></summary>
-
-机场订阅由自动发现、直发校验与 14 天冷却池维护。当前池状态：活跃待检 **`{pool_active_cnt}`** → 有效域名 **`{pool_valid_cnt}`** · 健康订阅 **`{pool_subs_cnt}`** · 14 天冷却 **`{pool_blocked_cnt}`**。机场节点同时包含在全量总池中。
-
-| 机场地区 | 节点数 | Base64 (TXT) | Clash (YAML) |
-| :--- | :---: | :---: | :---: |
-{air_table}
-
-</details>
-
----
-
-## 🗺️ 国家与地区订阅
-
-<details>
-<summary><b>展开国家与地区订阅全表</b></summary>
-
-热门地区直接展示，其余地区按区域折叠。每个地区只出现一次，避免重复查找。
-
-{normal_sections}
-
-</details>
-
----
-
-## 🏗️ 自动化链路
-
-<details>
-<summary><b>展开自动化链路明细</b></summary>
-
-| 模块 | 实现 |
-| :--- | :--- |
-| **真隧道测活** | GitHub Actions **{DEFAULT_SHARD_COUNT} 分片并发 `matrix`**（`prepare → probe-shard[0..{DEFAULT_SHARD_COUNT - 1}] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**多目标探测池真测活（默认 **{len(DEFAULT_LIVENESS_URLS)} 个 HTTPS 目标**，累计 **2 次不同目标成功**；单节点总时长上限 **{LIVENESS_MAX_TOTAL_SEC:g}s**，可用 `FREESUB_LIVENESS_MAX_TOTAL_SEC` 调整）、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
-| **失败原因分类** | 探活失败按本轮 **{len(FAIL_REASON_KEYS)} 类**（{fail_reason_desc}）聚合写入 `sources_health.json` 与 `e2e_test_report.json`（仅本轮，不跨轮累计）。 |
-| **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列；评分纳入抖动 `jitter_ms`（≤ {JITTER_FREE_MS:g}ms 免罚，超出按 {JITTER_PENALTY_PER_MS:g} 分/ms 扣分、封顶 {JITTER_MAX_PENALTY:g} 分，可用 `FREESUB_JITTER_*` 环境变量调节，缺失数据中性不奖不罚）。 |
-| **批内入池闸门** | 纯本轮零状态：同一 `server:port` 每轮最多 {PROBE_ENDPOINT_MAX_PER_ROUND} 个候选，低产出协议（`SS`/`SOCKS5`/`TUIC`/`AnyTLS`/`Hysteria2` 等）各 ≤ {PROBE_LOW_YIELD_PROTO_QUOTA}；历史家宽、上轮活池、机场专线、VPN Gate、多源热门、TG 新鲜与认证/TLS/多源 HTTPS·SOCKS5 等高优先层豁免。 |
-| **CI 调度预算** | 分片数保持 **{DEFAULT_SHARD_COUNT}**；`prepare` job timeout 20m；`probe-shard` 分片预算 `FREESUB_SHARD_BUDGET_SEC=2100`（35m）、job 总预算 `FREESUB_SHARD_JOB_BUDGET_SEC=2400`（40m）、job timeout 45m；`merge-export` 预算 `FREESUB_MERGE_JOB_BUDGET_SEC=1620`（27m）、job timeout 35m；实际耗时以当轮预算为准。 |
-| **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；离线预标与兜底结合 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset`（仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退并叠加 `Scamalytics`：普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
-| **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
-| **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
-| **统一控制台** | SubHub 运行在 Cloudflare Pages，提供搜索、节点预览、二维码导入与受控订阅网关。 |
-
-</details>
-
----
-
 ## 🗂️ 仓库结构与调度
-
-<details>
-<summary><b>展开仓库结构与调度明细</b></summary>
 
 | 路径 | 作用 |
 | :--- | :--- |
@@ -8696,14 +8805,7 @@ flowchart LR
    - **Secret**：粘贴刚才生成的 Token，点击 **Add secret**。
 4. 该 Token 仅在 `discover` 步骤注入给采集进程，**不用于 git 推送，也不会打印到任何日志**。
 
-</details>
-
----
-
 ## ☁️ Cloudflare Pages 控制台部署
-
-<details>
-<summary><b>展开 Cloudflare Pages 部署明细</b></summary>
 
 部署对象为仓库内的 `web/` 目录。
 
@@ -8730,22 +8832,9 @@ npm run dev
 **公开仓库边界**：`output/airport-pool/subscribes.txt` 中的原始链接在 GitHub Raw 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。内置 `collector` 抓取 GitHub 公开聚合仓与 Telegram 频道，全部缓存仅存于本仓 Release `collector-state`（不入 `.git`）。
 
 </details>
-
----
-
-## 📄 许可协议（MITNC-1.1）
-
-本项目原创部分采用 **[MIT + No Capture License (`MITNC-1.1`)](./LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.1`，Copyright (c) 2026 Krisxu）：
-
-- 对普通个人、公司、研究及商业使用与二开均完全免费（`NC` 指 **No Capture**，非 CC 非商用）。
-- 对利用公开数据训练通用 AI 模型且同时限制公开研究或以 VIP 机制封锁前沿模型的受控集团及其代理/爬虫保留全部权利（含 EU 2019/790 Art. 4(3) TDM 保留）。
-- **第三方组件说明**：仓库内集成或引用的上游开源代码与配置模板（如 `airport/`、`collector/`、`config/myclash/`）保留其各自原有许可协议与版权归属，不受本许可变更影响。
-
-节点来自公开来源，仅供学习交流；使用风险自担。
 """
     _atomic_write_text(os.path.join(BASEDIR, "README.md"), readme)
-    print(f"[+] README.md 与 assets/stats.svg 更新完毕: 总节点 {total_count}, 家宽 {res_count}, 机场 {airport_count}")
-
+    print(f"[+] README.md 与 assets/hero.svg/stats.svg/subscribe.svg 更新完毕: 总节点 {total_count}, 家宽 {res_count}, 机场 {airport_count}")
 
 
 # ═══════════════════════════════════════════N═══════════════════════
@@ -9085,7 +9174,7 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
         readme_path = os.path.join(os.path.dirname(os.path.abspath(output_dir)), "README.md")
         if os.path.isfile(readme_path):
             with open(readme_path, "r", encoding="utf-8") as rf:
-                readme_has_socks_https = "## 🔌" in rf.read()
+                readme_has_socks_https = "HTTPS / SOCKS5" in rf.read() or "socks-https-clash.yaml" in rf.read()
     except Exception:
         readme_has_socks_https = False
     for opt_txt_name, opt_yaml_names in (

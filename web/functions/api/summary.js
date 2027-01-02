@@ -57,6 +57,33 @@ async function buildSummary(env) {
   }
 
   const tables = parseReadmeTables(readme)
+  const manifestCounts = manifestOk && manifest.counts && typeof manifest.counts === 'object' ? manifest.counts : {}
+  const toCount = (v) => {
+    if (v === null || v === undefined || v === '') return null
+    const n = Number(v)
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null
+  }
+  const pickManifestCount = (...keys) => {
+    for (const key of keys) {
+      const n = toCount(manifestCounts[key])
+      if (n !== null) return n
+    }
+    return null
+  }
+  const readmeAllCount = (rows) => (Array.isArray(rows) ? rows.find((r) => r.code === 'ALL')?.count : undefined)
+  const manifestResidential = pickManifestCount('residential', 'residential_total', 'residential_uri')
+  const manifestSocksHttps = pickManifestCount('socks_https')
+  const manifestAirport = pickManifestCount('airport')
+  const withManifestAllRow = (rows, count, txtPath, yamlPath, flag, label) => {
+    if (!readmeOk || !Array.isArray(rows) || rows.some((r) => r.code === 'ALL') || count === null || count <= 0) return rows
+    return [{ flag, label, code: 'ALL', count, txtPath, yamlPath }, ...rows]
+  }
+  const tablesWithManifest = {
+    ...tables,
+    residential: withManifestAllRow(tables.residential, manifestResidential, 'residential.txt', 'residential-clash.yaml', '🏠', '全部家宽合计'),
+    socksHttps: withManifestAllRow(tables.socksHttps, manifestSocksHttps, 'socks-https.txt', 'socks-https-clash.yaml', '🔌', 'HTTPS / SOCKS5 合计'),
+    airport: withManifestAllRow(tables.airport, manifestAirport, 'airport.txt', 'airport-clash.yaml', '🛫', '全部机场合计'),
+  }
   const sources = Array.isArray(health.sources)
     ? health.sources
         .filter((s) => s && typeof s === 'object' && !Array.isArray(s))
@@ -83,9 +110,9 @@ async function buildSummary(env) {
       updatedAt: health.timestamp_utc || null,
       totals: {
         nodes: manifestOk ? manifest.counts.total : 0,
-        residential: tables.residential.find((r) => r.code === 'ALL')?.count ?? 0,
-        socksHttps: tables.socksHttps.find((r) => r.code === 'ALL')?.count ?? 0,
-        airport: tables.airport.find((r) => r.code === 'ALL')?.count ?? 0,
+        residential: manifestResidential ?? readmeAllCount(tables.residential) ?? 0,
+        socksHttps: manifestSocksHttps ?? readmeAllCount(tables.socksHttps) ?? 0,
+        airport: manifestAirport ?? readmeAllCount(tables.airport) ?? 0,
         rawUnique: counts.rawUnique,
         sourcesOk: counts.okSources,
         sourcesFailed: failedSources,
@@ -98,7 +125,7 @@ async function buildSummary(env) {
         blocked: readNonEmptyLines(blockedRaw).length,
       },
       pnh,
-      tables,
+      tables: tablesWithManifest,
       sources: shownSources,
       sourcesTruncated: sources.length > shownSources.length,
       keyProtected: Boolean((env?.SUB_KEY || '').trim()),
