@@ -67,19 +67,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡77.7M
-  server: 178.83.226.244
+- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡90.7M
+  server: germanyhetz.onlineblog.ir
   port: 443
   udp: true
   type: vless
-  uuid: d4094257-3d0f-4fe1-a23d-a96113cfa96b
-  flow: xtls-rprx-vision
+  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
   tls: true
-  reality-opts:
-    public-key: CajLL200YlPsWdKaBGavBf1ZEP57B8DtUxawQ5xMhl0
-    short-id: 076f4dae5c6b5a15
-  servername: www.ubuntu.com
+  servername: germanyhetz.onlineblog.ir
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: httpupgrade
+  httpupgrade-opts:
+    path: /
+    headers:
+      Host: ''
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -134,7 +136,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡77.7M
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡90.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +236,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡77.7M
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡90.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +250,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 (机场) ⚡77.7M
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡90.7M
 rule-providers:
   private:
     type: http

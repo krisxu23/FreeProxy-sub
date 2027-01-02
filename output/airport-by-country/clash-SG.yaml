@@ -72,14 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇸 塞尔维亚 (Serbia) 01 (家宽·原生·GPT+Gemini) ⚡24.0M ⚠TLS
-  server: 212.200.119.174
+- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡111.7M R62
+  server: 18.142.243.64
   port: 443
-  udp: false
-  type: http
-  tls: true
-  sni: 212.200.119.174
-  skip-cert-verify: true
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: CajVuSG+pu5wbcKrjms++w==:CajVuSG+pu5wbcKrjms++w==
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -113,10 +112,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
-  - 其他节点
-  - 其他节点-自动选择
+  - 新加坡
+  - 新加坡-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -126,8 +123,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
-  - 其他节点
+  - 新加坡
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -137,7 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇸 塞尔维亚 (Serbia) 01 (家宽·原生·GPT+Gemini) ⚡24.0M ⚠TLS
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡111.7M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -162,8 +158,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -192,8 +187,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
-  - 其他节点
+  - 新加坡
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -216,8 +210,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -236,11 +229,11 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  name: 新加坡
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
-  - 家宽节点-自动选择
-  - 🇷🇸 塞尔维亚 (Serbia) 01 (家宽·原生·GPT+Gemini) ⚡24.0M ⚠TLS
+  - 新加坡-自动选择
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡111.7M R62
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,33 +245,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 家宽节点-自动选择
+  name: 新加坡-自动选择
   proxies:
-  - 🇷🇸 塞尔维亚 (Serbia) 01 (家宽·原生·GPT+Gemini) ⚡24.0M ⚠TLS
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
-  proxies:
-  - 其他节点-自动选择
-  - 🇷🇸 塞尔维亚 (Serbia) 01 (家宽·原生·GPT+Gemini) ⚡24.0M ⚠TLS
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 其他节点-自动选择
-  proxies:
-  - 🇷🇸 塞尔维亚 (Serbia) 01 (家宽·原生·GPT+Gemini) ⚡24.0M ⚠TLS
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡111.7M R62
 rule-providers:
   private:
     type: http

@@ -72,7 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡118.2M
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡159.5M R48
+  server: 45.130.166.125
+  port: 443
+  udp: true
+  type: vless
+  uuid: bdae1bbb-5c2b-4d6d-8dd7-8604f1721ac0
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: QkiUzMgBRc-1sQj52CPbbyoyd0oPtRcVlBdp1ySF11Q
+    short-id: 318590c6befcd581
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡118.3M
   server: 54.150.156.5
   port: 443
   udp: true
@@ -85,7 +98,20 @@ proxies:
     short-id: e66de2a1721ef7a5
   servername: www.microsoft.com
   client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
+- name: 🇯🇵 日本 (Japan) 03 (机场) ⚡51.2M R56
+  server: 96.62.214.20
+  port: 443
+  udp: true
+  type: vless
+  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
+    short-id: 4c9c63a5f4c30175
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini·机场) ⚡3.0M
   server: 80.47.64.50
   port: 38443
   udp: true
@@ -155,8 +181,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡118.2M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡159.5M R48
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡118.3M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡51.2M R56
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini·机场) ⚡3.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,8 +287,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡118.2M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡159.5M R48
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡118.3M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡51.2M R56
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini·机场) ⚡3.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -274,8 +304,10 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡118.2M
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡159.5M R48
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡118.3M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡51.2M R56
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini·机场) ⚡3.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -285,7 +317,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini·机场) ⚡3.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -299,7 +331,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
+  - 🇯🇵 日本 (Japan) 04 (家宽·原生·GPT+Gemini·机场) ⚡3.0M
 rule-providers:
   private:
     type: http
