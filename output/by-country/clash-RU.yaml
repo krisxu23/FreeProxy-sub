@@ -72,53 +72,33 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡148.3M R50
-  server: russia.com
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡163.5M R50
+  server: 188.114.98.0
   port: 443
+  udp: true
+  type: vless
+  uuid: 92720ee3-27b3-4204-ad2f-d5c8570a4404
+  tls: true
+  servername: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /0df6c30383d404f8
+    headers:
+      Host: auth-api-fbb93f-gw.dev-team-63276e.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡138.2M R50
+  server: 104.19.9.47
+  port: 2096
   udp: true
   type: trojan
-  password: bpb-trojan
-  sni: kargar001.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: randomized
-  network: ws
-  ws-opts:
-    path: /tr
-    headers:
-      Host: kargar001.pages.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡111.9M R50
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
-  tls: true
-  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+  password: vP!XvZBNdw.e*ddSgmH!
+  sni: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
   skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /c216a10ece89acba
-    headers:
-      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
-- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡108.5M R50
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
-  tls: true
-  servername: k9-85j.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /1WWzkWgNslKTcceU
-    headers:
-      Host: k9-85j.pages.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡97.5M
+    path: /tr/lqCTAonDgcErIZylZuNyy
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡122.0M
   server: 168.113.187.116
   port: 443
   udp: true
@@ -128,26 +108,21 @@ proxies:
   tls: true
   servername: files.vpvi.store
   skip-cert-verify: false
+  client-fingerprint: firefox
+- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡109.2M R50
+  server: 104.19.9.47
+  port: 2096
+  udp: true
+  type: trojan
+  password: vP!XvZBNdw.e*ddSgmH!
+  sni: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
+  skip-cert-verify: false
   client-fingerprint: chrome
-- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡92.8M
-  server: 89.23.97.87
-  port: 1088
-  udp: true
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: xCAnQMBCBXfpSDlxt2e3DkGU9Sci4Qt0
-- name: 🇷🇺 俄罗斯 (Russia) 06 ⚡85.6M
-  server: russia-tcp.h1.vpnprime.ru
-  port: 443
-  udp: true
-  type: vless
-  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
-  tls: true
-  reality-opts:
-    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
-    short-id: ec25ece1e3a2ca63
-  servername: 90ac46t.msk1.safetunn.shop
-  client-fingerprint: edge
+  network: ws
+  ws-opts:
+    path: /tr/lqCTAonDgcErIZylZuNyy
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -202,12 +177,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡148.3M R50
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡111.9M R50
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡108.5M R50
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡97.5M
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡92.8M
-  - 🇷🇺 俄罗斯 (Russia) 06 ⚡85.6M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡163.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡138.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡122.0M
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡109.2M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -307,12 +280,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡148.3M R50
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡111.9M R50
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡108.5M R50
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡97.5M
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡92.8M
-  - 🇷🇺 俄罗斯 (Russia) 06 ⚡85.6M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡163.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡138.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡122.0M
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡109.2M R50
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -326,12 +297,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇺 俄罗斯 (Russia) 01 ⚡148.3M R50
-  - 🇷🇺 俄罗斯 (Russia) 02 ⚡111.9M R50
-  - 🇷🇺 俄罗斯 (Russia) 03 ⚡108.5M R50
-  - 🇷🇺 俄罗斯 (Russia) 04 ⚡97.5M
-  - 🇷🇺 俄罗斯 (Russia) 05 ⚡92.8M
-  - 🇷🇺 俄罗斯 (Russia) 06 ⚡85.6M
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡163.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡138.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡122.0M
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡109.2M R50
 rule-providers:
   private:
     type: http

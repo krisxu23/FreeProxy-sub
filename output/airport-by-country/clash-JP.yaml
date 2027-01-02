@@ -72,7 +72,58 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡47.9M R56
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡245.6M
+  server: 104.18.43.119
+  port: 443
+  udp: true
+  type: vless
+  uuid: f291b24a-1389-44e5-a741-eb02e1434e7e
+  tls: true
+  servername: vless.laobideng.us.kg
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vless-argo
+    headers:
+      Host: vless.laobideng.us.kg
+- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡128.5M
+  server: 129.225.236.29
+  port: 26965
+  udp: true
+  type: vmess
+  uuid: 8a2fb1ed-0a9f-4de4-b16e-41c6014db025
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /8a2fb1ed-0a9f-4de4-b16e-41c6014db025-vm
+- name: 🇯🇵 日本 (Japan) 03 (机场) ⚡116.0M
+  server: 149.28.22.24
+  port: 443
+  udp: true
+  type: vless
+  uuid: 7c95faa3-56b5-4cc4-bcd1-af9be273b4c3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Oxi_sKUi1yn0WogQJCAdKUDODZ2zNat2P5boEHqDIxM
+    short-id: 62fac45fa63566be
+  servername: www.microsoft.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 04 (机场) ⚡114.1M
+  server: 74.82.201.79
+  port: 443
+  udp: true
+  type: vless
+  uuid: c6f04954-8187-4f9a-a6d8-ed981fcc338b
+  tls: true
+  reality-opts:
+    public-key: 6DZ_e4S_Lf9jkxja-p655ol9kndIB4vdkz9y2EGVsjg
+    short-id: 0123456789abcdef
+  servername: www.samsung.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 05 (机场) ⚡33.3M R56
   server: 96.62.214.20
   port: 443
   udp: true
@@ -139,7 +190,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡47.9M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡245.6M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡128.5M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡116.0M
+  - 🇯🇵 日本 (Japan) 04 (机场) ⚡114.1M
+  - 🇯🇵 日本 (Japan) 05 (机场) ⚡33.3M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +294,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡47.9M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡245.6M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡128.5M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡116.0M
+  - 🇯🇵 日本 (Japan) 04 (机场) ⚡114.1M
+  - 🇯🇵 日本 (Japan) 05 (机场) ⚡33.3M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +312,11 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡47.9M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡245.6M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡128.5M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡116.0M
+  - 🇯🇵 日本 (Japan) 04 (机场) ⚡114.1M
+  - 🇯🇵 日本 (Japan) 05 (机场) ⚡33.3M R56
 rule-providers:
   private:
     type: http

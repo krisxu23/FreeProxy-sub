@@ -72,15 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡180.4M
-  server: 104.165.205.81
-  port: 9443
-  udp: true
-  type: hysteria2
-  password: e3c3b722-1264-4cdc-a97c-b0a1bb73cd67
-  sni: onecloudstream.com
-  skip-cert-verify: false
-- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡135.3M R62
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡137.7M R62
   server: lv.bloody-vpn.fun
   port: 443
   udp: true
@@ -89,23 +81,10 @@ proxies:
   tls: true
   servername: lv.bloody-vpn.fun
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /vpn
-- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡131.8M R62
-  server: lv.bloody-vpn.fun
-  port: 443
-  udp: true
-  type: trojan
-  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
-  sni: lv.bloody-vpn.fun
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 04 ⚡110.9M R62
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡131.3M R62
   server: 31.58.46.233
   port: 443
   udp: true
@@ -116,20 +95,34 @@ proxies:
   network: grpc
   grpc-opts:
     grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 05 ⚡69.9M R66
-  server: 31.76.104.179
-  port: 2053
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡111.2M
+  server: 104.165.205.81
+  port: 9443
   udp: true
-  type: vless
-  uuid: 641cef13-b3da-41c3-addf-7785073a8cc3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: qlEfCPyaZAb_DqUZbd9Rv1jjxeaVKxqWGJkXJ_Gw2WA
-    short-id: 82c22bbb2ceda071
-  servername: www.samsung.com
-  client-fingerprint: firefox
-- name: 🇱🇻 拉脱维亚 (Latvia) 06 ⚡67.7M R66
+  type: hysteria2
+  password: e3c3b722-1264-4cdc-a97c-b0a1bb73cd67
+  sni: onecloudstream.com
+  skip-cert-verify: false
+- name: 🇱🇻 拉脱维亚 (Latvia) 04 ⚡100.5M R62
+  server: lv.bloody-vpn.fun
+  port: 443
+  udp: true
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  network: grpc
+  grpc-opts:
+    grpc-service-name: reserve
+- name: 🇱🇻 拉脱维亚 (Latvia) 05 ⚡76.2M R66
+  server: 31.76.104.179
+  port: 8443
+  udp: true
+  type: hysteria2
+  password: a10e0042-a39a-4deb-a0aa-dd75a73886a4
+  sni: speedtestmark.com
+  skip-cert-verify: false
+- name: 🇱🇻 拉脱维亚 (Latvia) 06 ⚡69.8M R66
   server: 31.76.104.251
   port: 2053
   udp: true
@@ -142,12 +135,12 @@ proxies:
     short-id: 82c22bbb2ceda071
   servername: www.samsung.com
   client-fingerprint: firefox
-- name: 🇱🇻 拉脱维亚 (Latvia) 07 ⚡66.2M R66
-  server: 144.31.174.188
+- name: 🇱🇻 拉脱维亚 (Latvia) 07 ⚡67.2M R66
+  server: 31.76.104.179
   port: 2053
   udp: true
   type: vless
-  uuid: cbc642b4-1b87-4eab-aa3b-79ac296483ff
+  uuid: 641cef13-b3da-41c3-addf-7785073a8cc3
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
@@ -155,14 +148,6 @@ proxies:
     short-id: 82c22bbb2ceda071
   servername: www.samsung.com
   client-fingerprint: firefox
-- name: 🇱🇻 拉脱维亚 (Latvia) 08 ⚡57.2M R66
-  server: 31.76.104.179
-  port: 8443
-  udp: true
-  type: hysteria2
-  password: a10e0042-a39a-4deb-a0aa-dd75a73886a4
-  sni: speedtestmark.com
-  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -217,14 +202,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡180.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡135.3M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡131.8M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡110.9M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡69.9M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡67.7M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 07 ⚡66.2M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 08 ⚡57.2M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡137.7M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡131.3M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡111.2M
+  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡100.5M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡76.2M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡69.8M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 07 ⚡67.2M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -324,14 +308,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡180.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡135.3M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡131.8M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡110.9M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡69.9M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡67.7M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 07 ⚡66.2M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 08 ⚡57.2M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡137.7M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡131.3M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡111.2M
+  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡100.5M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡76.2M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡69.8M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 07 ⚡67.2M R66
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -345,14 +328,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡180.4M
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡135.3M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡131.8M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡110.9M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡69.9M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡67.7M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 07 ⚡66.2M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 08 ⚡57.2M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡137.7M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡131.3M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡111.2M
+  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡100.5M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡76.2M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡69.8M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 07 ⚡67.2M R66
 rule-providers:
   private:
     type: http

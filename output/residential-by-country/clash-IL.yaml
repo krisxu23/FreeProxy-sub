@@ -72,16 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.1M R58
-  server: 103.97.91.17
-  port: 2443
+- name: 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
+  server: 185.95.231.156
+  port: 443
   udp: true
-  type: hysteria2
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  sni: la.freeguard.org
-  skip-cert-verify: false
-  alpn:
-  - h3
+  type: vless
+  uuid: 1f8cf47a-b66a-4916-979f-26edfcf44eea
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 8eXftARun6KH38UZhuqIfPR1VF2DLS9RMBZEnF5k6To
+    short-id: a3a578ab
+  servername: www.apple.com
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -115,6 +118,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -126,6 +131,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -136,7 +142,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.1M R58
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -161,6 +167,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -190,6 +197,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -213,6 +221,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -232,11 +241,35 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.1M R58
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,7 +283,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.1M R58
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
 rule-providers:
   private:
     type: http

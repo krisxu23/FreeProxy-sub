@@ -72,19 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡57.0M R51
-  server: 146.196.67.231
-  port: 443
-  udp: true
-  type: vless
-  uuid: 1f0815cc-b9e7-4511-ad27-c01c73fcbf91
-  flow: xtls-rprx-vision
+- name: 🇲🇰 MK 01 (家宽·原生·GPT) ⚡4.2M
+  server: 06h5j3dbmoe80gsq68nepackfuas58luss33v0dr0puj5o67qbvlgbdf10.by-us-fmt-5-edge-3.bringyour.com
+  port: 7149
+  udp: false
+  type: http
   tls: true
-  reality-opts:
-    public-key: xzoeT1M64Upr5hikGDMBSLOUDUYVt-GZjkMGb9_yNj0
-    short-id: 602f784758e1b5c1
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
+  sni: 06h5j3dbmoe80gsq68nepackfuas58luss33v0dr0puj5o67qbvlgbdf10.by-us-fmt-5-edge-3.bringyour.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,7 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡57.0M R51
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡4.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +240,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡57.0M R51
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡4.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +254,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡57.0M R51
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡4.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +264,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡57.0M R51
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡4.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +278,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡57.0M R51
+  - 🇲🇰 MK 01 (家宽·原生·GPT) ⚡4.2M
 rule-providers:
   private:
     type: http
