@@ -67,20 +67,85 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡157.5M
-  server: 149.28.22.24
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡252.1M
+  server: 104.18.43.119
   port: 443
   udp: true
   type: vless
-  uuid: 7c95faa3-56b5-4cc4-bcd1-af9be273b4c3
+  uuid: f291b24a-1389-44e5-a741-eb02e1434e7e
+  tls: true
+  servername: vless.laobideng.us.kg
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vless-argo
+    headers:
+      Host: vless.laobideng.us.kg
+- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡170.2M
+  server: 129.225.236.29
+  port: 26965
+  udp: true
+  type: vmess
+  uuid: 8a2fb1ed-0a9f-4de4-b16e-41c6014db025
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /8a2fb1ed-0a9f-4de4-b16e-41c6014db025-vm
+- name: 🇯🇵 日本 (Japan) 03 (机场) ⚡169.9M R48
+  server: 45.130.166.125
+  port: 443
+  udp: true
+  type: vless
+  uuid: bdae1bbb-5c2b-4d6d-8dd7-8604f1721ac0
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: Oxi_sKUi1yn0WogQJCAdKUDODZ2zNat2P5boEHqDIxM
-    short-id: 62fac45fa63566be
+    public-key: QkiUzMgBRc-1sQj52CPbbyoyd0oPtRcVlBdp1ySF11Q
+    short-id: 318590c6befcd581
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 04 (机场) ⚡166.2M R53
+  server: 35.213.73.162
+  port: 443
+  udp: true
+  type: vless
+  uuid: 42fef488-b331-4982-9ac3-5fd7c99488e4
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 6UNSN4hLXOl_meGB4VbOLvV8MdrJex-UqTrfQ2iT2xY
+    short-id: a93c74ba2bd41e5f
   servername: www.microsoft.com
   client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡26.8M R58
+- name: 🇯🇵 日本 (Japan) 05 (机场) ⚡147.8M R53
+  server: 35.213.73.162
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 42fef488-b331-4982-9ac3-5fd7c99488e4
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 6UNSN4hLXOl_meGB4VbOLvV8MdrJex-UqTrfQ2iT2xY
+    short-id: a93c74ba2bd41e5f
+  servername: www.microsoft.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 06 (机场) ⚡55.8M R56
+  server: 96.62.214.20
+  port: 443
+  udp: true
+  type: vless
+  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
+    short-id: 4c9c63a5f4c30175
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 07 (机场) ⚡25.5M R58
   server: 43.167.222.161
   port: 8443
   udp: true
@@ -93,20 +158,6 @@ proxies:
     short-id: 0123456789abcdef
   servername: www.cloudflare.com
   client-fingerprint: chrome
-- name: 🇨🇳 直连 | 双栈
-  type: direct
-- name: 🇨🇳 直连 | IPv4优先
-  type: direct
-  ip-version: ipv4-prefer
-- name: 🇨🇳 直连 | IPv6优先
-  type: direct
-  ip-version: ipv6-prefer
-- name: 🇨🇳 直连 | 仅IPv4
-  type: direct
-  ip-version: ipv4
-- name: 🇨🇳 直连 | 仅IPv6
-  type: direct
-  ip-version: ipv6
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,8 +193,6 @@ proxy-groups:
   - 直连
   - 日本
   - 日本-智能选择
-  - 其他节点
-  - 其他节点-智能选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -154,7 +203,6 @@ proxy-groups:
   proxies:
   - 智能选择
   - 日本
-  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -164,13 +212,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡157.5M
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡26.8M R58
-  - 🇨🇳 直连 | 双栈
-  - 🇨🇳 直连 | IPv4优先
-  - 🇨🇳 直连 | IPv6优先
-  - 🇨🇳 直连 | 仅IPv4
-  - 🇨🇳 直连 | 仅IPv6
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡252.1M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡170.2M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡169.9M R48
+  - 🇯🇵 日本 (Japan) 04 (机场) ⚡166.2M R53
+  - 🇯🇵 日本 (Japan) 05 (机场) ⚡147.8M R53
+  - 🇯🇵 日本 (Japan) 06 (机场) ⚡55.8M R56
+  - 🇯🇵 日本 (Japan) 07 (机场) ⚡25.5M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -196,7 +244,6 @@ proxy-groups:
   - 智能选择
   - 手动选择
   - 日本
-  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -226,7 +273,6 @@ proxy-groups:
   - 智能选择
   - 手动选择
   - 日本
-  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -250,7 +296,6 @@ proxy-groups:
   - 默认代理
   - 直连
   - 日本
-  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -273,8 +318,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-智能选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡157.5M
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡26.8M R58
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡252.1M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡170.2M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡169.9M R48
+  - 🇯🇵 日本 (Japan) 04 (机场) ⚡166.2M R53
+  - 🇯🇵 日本 (Japan) 05 (机场) ⚡147.8M R53
+  - 🇯🇵 日本 (Japan) 06 (机场) ⚡55.8M R56
+  - 🇯🇵 日本 (Japan) 07 (机场) ⚡25.5M R58
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -288,40 +338,13 @@ proxy-groups:
   hidden: true
   name: 日本-智能选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡157.5M
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡26.8M R58
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
-  proxies:
-  - 其他节点-智能选择
-  - 🇨🇳 直连 | 双栈
-  - 🇨🇳 直连 | IPv4优先
-  - 🇨🇳 直连 | IPv6优先
-  - 🇨🇳 直连 | 仅IPv4
-  - 🇨🇳 直连 | 仅IPv6
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
-  type: smart
-  hidden: true
-  name: 其他节点-智能选择
-  proxies:
-  - 🇨🇳 直连 | 双栈
-  - 🇨🇳 直连 | IPv4优先
-  - 🇨🇳 直连 | IPv6优先
-  - 🇨🇳 直连 | 仅IPv4
-  - 🇨🇳 直连 | 仅IPv6
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡252.1M
+  - 🇯🇵 日本 (Japan) 02 (机场) ⚡170.2M
+  - 🇯🇵 日本 (Japan) 03 (机场) ⚡169.9M R48
+  - 🇯🇵 日本 (Japan) 04 (机场) ⚡166.2M R53
+  - 🇯🇵 日本 (Japan) 05 (机场) ⚡147.8M R53
+  - 🇯🇵 日本 (Japan) 06 (机场) ⚡55.8M R56
+  - 🇯🇵 日本 (Japan) 07 (机场) ⚡25.5M R58
 rule-providers:
   private:
     type: http

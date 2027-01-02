@@ -72,13 +72,32 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇸 冰岛 (Iceland) 01 ⚡115.1M
-  server: 45.133.192.254
-  port: 19999
+- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.2M
+  server: 155.117.215.16
+  port: 52014
   udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.6M
+  server: 164.37.216.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -112,8 +131,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 其他节点
-  - 其他节点-自动选择
+  - 新加坡
+  - 新加坡-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -123,7 +142,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 其他节点
+  - 新加坡
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -133,7 +152,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇸 冰岛 (Iceland) 01 ⚡115.1M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.2M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -158,7 +178,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -187,7 +207,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 其他节点
+  - 新加坡
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -210,7 +230,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 其他节点
+  - 新加坡
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -229,11 +249,12 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  name: 新加坡
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
   proxies:
-  - 其他节点-自动选择
-  - 🇮🇸 冰岛 (Iceland) 01 ⚡115.1M
+  - 新加坡-自动选择
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.2M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,9 +266,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
   type: url-test
   hidden: true
-  name: 其他节点-自动选择
+  name: 新加坡-自动选择
   proxies:
-  - 🇮🇸 冰岛 (Iceland) 01 ⚡115.1M
+  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.2M
+  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.6M
 rule-providers:
   private:
     type: http

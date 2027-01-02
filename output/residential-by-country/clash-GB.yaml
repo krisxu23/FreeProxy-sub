@@ -72,7 +72,24 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇧 英国 (United Kingdom) 01 (家宽·广播·GPT+Gemini) ⚡126.8M
+- name: 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡82.2M
+  server: 104.21.19.28
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3e2bbfcd-a54e-469b-8f48-94b56e5a70a6
+  tls: true
+  servername: msg-queue-149b8c-gw.monitor-hub-d73f45.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /01b6fe8d1179dfdf
+    headers:
+      Host: msg-queue-149b8c-gw.monitor-hub-d73f45.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇬🇧 英国 (United Kingdom) 02 (家宽·广播·GPT+Gemini) ⚡86.7M
   server: 194.164.31.175
   port: 443
   udp: true
@@ -85,6 +102,14 @@ proxies:
     short-id: a8f46df4
   servername: apple.com
   client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 03 (家宽·原生·GPT+Gemini) ⚡66.7M ⚠TLS
+  server: 58.247.187.60
+  port: 8600
+  udp: true
+  type: trojan
+  password: 9CF926E4-C6A7-344C-6C76-DE91C0818DE8
+  sni: cos.ap-guangzhou.myqcloud.com
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,7 +167,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播·GPT+Gemini) ⚡126.8M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡82.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·广播·GPT+Gemini) ⚡86.7M
+  - 🇬🇧 英国 (United Kingdom) 03 (家宽·原生·GPT+Gemini) ⚡66.7M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +272,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播·GPT+Gemini) ⚡126.8M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡82.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·广播·GPT+Gemini) ⚡86.7M
+  - 🇬🇧 英国 (United Kingdom) 03 (家宽·原生·GPT+Gemini) ⚡66.7M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +288,9 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播·GPT+Gemini) ⚡126.8M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡82.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·广播·GPT+Gemini) ⚡86.7M
+  - 🇬🇧 英国 (United Kingdom) 03 (家宽·原生·GPT+Gemini) ⚡66.7M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +300,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播·GPT+Gemini) ⚡126.8M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡82.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·广播·GPT+Gemini) ⚡86.7M
+  - 🇬🇧 英国 (United Kingdom) 03 (家宽·原生·GPT+Gemini) ⚡66.7M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +316,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇬🇧 英国 (United Kingdom) 01 (家宽·广播·GPT+Gemini) ⚡126.8M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡82.2M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·广播·GPT+Gemini) ⚡86.7M
+  - 🇬🇧 英国 (United Kingdom) 03 (家宽·原生·GPT+Gemini) ⚡66.7M ⚠TLS
 rule-providers:
   private:
     type: http

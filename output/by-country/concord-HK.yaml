@@ -67,7 +67,36 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡109.9M R43
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡185.4M
+  server: masterplus.mlbaz.ir
+  port: 555
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡125.8M R51
+  server: 151.247.44.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡120.6M
+  server: 156.226.169.36
+  port: 12753
+  udp: true
+  type: vmess
+  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /adfavvawd
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡110.8M R43
   server: 16.106.48.199
   port: 2053
   udp: true
@@ -80,53 +109,26 @@ proxies:
     short-id: 855e3367
   servername: aws.amazon.com
   client-fingerprint: random
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡93.2M
-  server: 156.226.169.36
-  port: 12753
-  udp: true
-  type: vmess
-  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /adfavvawd
-    headers:
-      Host: hk2.kkgezi.cloudns.be
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡85.4M
-  server: masterplus.mlbaz.ir
+- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡78.4M
+  server: 185.199.71.118
   port: 555
   udp: true
   type: ss
   cipher: 2022-blake3-aes-256-gcm
   password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
-- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡84.3M
-  server: 39.109.101.59
-  port: 8443
+- name: 🇭🇰 中国香港 (Hong Kong) 06 (机场) ⚡70.0M R63
+  server: 181.215.18.22
+  port: 443
   udp: true
   type: vless
-  uuid: 938463b7-7a71-4d2a-872b-9db71009f440
+  uuid: b0f584cf-d5a1-41db-92a5-aa5b22b24bed
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: gHy2BRFzbZlrW8568goKqlCQ-YpsG64iJuGMP_wtVTg
-    short-id: b23efa60
-  servername: www.microsoft.com
-  client-fingerprint: firefox
-- name: 🇨🇳 直连 | 双栈
-  type: direct
-- name: 🇨🇳 直连 | IPv4优先
-  type: direct
-  ip-version: ipv4-prefer
-- name: 🇨🇳 直连 | IPv6优先
-  type: direct
-  ip-version: ipv6-prefer
-- name: 🇨🇳 直连 | 仅IPv4
-  type: direct
-  ip-version: ipv4
-- name: 🇨🇳 直连 | 仅IPv6
-  type: direct
-  ip-version: ipv6
+    public-key: nN-dapb9wZH7U5qxQ4PyJUnftMJO1KQK6pUqA_1feHE
+    short-id: fac2b6838ebd77f9
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -162,8 +164,6 @@ proxy-groups:
   - 直连
   - 香港
   - 香港-智能选择
-  - 其他节点
-  - 其他节点-智能选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -174,7 +174,6 @@ proxy-groups:
   proxies:
   - 智能选择
   - 香港
-  - 其他节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -184,15 +183,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡109.9M R43
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡93.2M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡85.4M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡84.3M
-  - 🇨🇳 直连 | 双栈
-  - 🇨🇳 直连 | IPv4优先
-  - 🇨🇳 直连 | IPv6优先
-  - 🇨🇳 直连 | 仅IPv4
-  - 🇨🇳 直连 | 仅IPv6
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡185.4M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡125.8M R51
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡120.6M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡110.8M R43
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡78.4M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (机场) ⚡70.0M R63
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -218,7 +214,6 @@ proxy-groups:
   - 智能选择
   - 手动选择
   - 香港
-  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +243,6 @@ proxy-groups:
   - 智能选择
   - 手动选择
   - 香港
-  - 其他节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -272,7 +266,6 @@ proxy-groups:
   - 默认代理
   - 直连
   - 香港
-  - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -295,10 +288,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-智能选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡109.9M R43
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡93.2M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡85.4M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡84.3M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡185.4M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡125.8M R51
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡120.6M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡110.8M R43
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡78.4M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (机场) ⚡70.0M R63
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -312,42 +307,12 @@ proxy-groups:
   hidden: true
   name: 香港-智能选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡109.9M R43
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡93.2M
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡85.4M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡84.3M
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
-  name: 其他节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
-  proxies:
-  - 其他节点-智能选择
-  - 🇨🇳 直连 | 双栈
-  - 🇨🇳 直连 | IPv4优先
-  - 🇨🇳 直连 | IPv6优先
-  - 🇨🇳 直连 | 仅IPv4
-  - 🇨🇳 直连 | 仅IPv6
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
-  type: smart
-  hidden: true
-  name: 其他节点-智能选择
-  proxies:
-  - 🇨🇳 直连 | 双栈
-  - 🇨🇳 直连 | IPv4优先
-  - 🇨🇳 直连 | IPv6优先
-  - 🇨🇳 直连 | 仅IPv4
-  - 🇨🇳 直连 | 仅IPv6
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡185.4M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡125.8M R51
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡120.6M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡110.8M R43
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡78.4M
+  - 🇭🇰 中国香港 (Hong Kong) 06 (机场) ⚡70.0M R63
 rule-providers:
   private:
     type: http

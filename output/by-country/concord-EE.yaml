@@ -67,22 +67,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡113.1M
-  server: 2.27.243.120
-  port: 443
-  udp: true
-  type: vless
-  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
-  tls: true
-  servername: germanyhetz.onlineblog.ir
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: httpupgrade
-  httpupgrade-opts:
-    path: /
-    headers:
-      Host: ''
-- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡108.6M
+- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡111.6M
   server: leviko-nl8616.shopingggg.ir
   port: 443
   udp: true
@@ -91,14 +76,14 @@ proxies:
   tls: true
   servername: germanyhetz.onlineblog.ir
   skip-cert-verify: false
-  client-fingerprint: firefox
+  client-fingerprint: chrome
   network: httpupgrade
   httpupgrade-opts:
     path: /
     headers:
-      Host: ''
-- name: 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡107.8M
-  server: germanyhetz.onlineblog.ir
+      Host: germanyhetz.onlineblog.ir
+- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡75.3M
+  server: 2.27.243.120
   port: 443
   udp: true
   type: vless
@@ -112,20 +97,6 @@ proxies:
     path: /
     headers:
       Host: ''
-- name: 🇨🇳 直连 | 双栈
-  type: direct
-- name: 🇨🇳 直连 | IPv4优先
-  type: direct
-  ip-version: ipv4-prefer
-- name: 🇨🇳 直连 | IPv6优先
-  type: direct
-  ip-version: ipv6-prefer
-- name: 🇨🇳 直连 | 仅IPv4
-  type: direct
-  ip-version: ipv4
-- name: 🇨🇳 直连 | 仅IPv6
-  type: direct
-  ip-version: ipv6
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -180,14 +151,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡113.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡108.6M
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡107.8M
-  - 🇨🇳 直连 | 双栈
-  - 🇨🇳 直连 | IPv4优先
-  - 🇨🇳 直连 | IPv6优先
-  - 🇨🇳 直连 | 仅IPv4
-  - 🇨🇳 直连 | 仅IPv6
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡111.6M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡75.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -287,14 +252,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡113.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡108.6M
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡107.8M
-  - 🇨🇳 直连 | 双栈
-  - 🇨🇳 直连 | IPv4优先
-  - 🇨🇳 直连 | IPv6优先
-  - 🇨🇳 直连 | 仅IPv4
-  - 🇨🇳 直连 | 仅IPv6
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡111.6M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡75.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -308,14 +267,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡113.1M
-  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡108.6M
-  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡107.8M
-  - 🇨🇳 直连 | 双栈
-  - 🇨🇳 直连 | IPv4优先
-  - 🇨🇳 直连 | IPv6优先
-  - 🇨🇳 直连 | 仅IPv4
-  - 🇨🇳 直连 | 仅IPv6
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡111.6M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡75.3M
 rule-providers:
   private:
     type: http
