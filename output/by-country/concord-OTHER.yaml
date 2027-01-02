@@ -67,22 +67,17 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡315.4M
-  server: 104.16.0.1
-  port: 443
+- name: 🌐 其他地区 (Other) 01 ⚡292.6M
+  server: 3h-unitedstates3.09vpn.com
+  port: 80
   udp: true
   type: vmess
-  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  uuid: 7f7a1b0a-f643-49f4-b1e1-308bbecad195
   alterId: 0
   cipher: auto
-  tls: true
-  servername: vmess.lbw666.dpdns.org
-  skip-cert-verify: false
   network: ws
   ws-opts:
-    path: /ws
-    headers:
-      Host: vmess.lbw666.dpdns.org
+    path: /vmess/
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +132,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡315.4M
+  - 🌐 其他地区 (Other) 01 ⚡292.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +232,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🌐 其他地区 (Other) 01 ⚡315.4M
+  - 🌐 其他地区 (Other) 01 ⚡292.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +246,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡315.4M
+  - 🌐 其他地区 (Other) 01 ⚡292.6M
 rule-providers:
   private:
     type: http

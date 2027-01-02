@@ -67,18 +67,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡94.5M
+- name: 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡50.2M
   server: 194.77.69.247
   port: 443
   udp: true
   type: vless
-  uuid: bf71cd88-704e-48d7-a914-5cd03bb2763e
-  flow: xtls-rprx-vision
+  uuid: d3ef4b75-1bd6-4e0f-9c85-f30acd846006
+  flow: xtls-rprx-vision-udp443
   tls: true
   servername: de11.hagrid-connected.com
   skip-cert-verify: false
   client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡32.0M
+- name: 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡25.3M
   server: 142.11.231.182
   port: 10444
   udp: true
@@ -90,14 +90,22 @@ proxies:
     public-key: T0G89i-IAIkoxtalrOUnoUaX-oJ39fxSibu8Y-BN8g0
     short-id: d8e18ea7
   servername: www.microsoft.com
-  client-fingerprint: firefox
-- name: 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡19.9M ⚠R ⚠TLS
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡15.6M ⚠R ⚠TLS
   server: 176.94.74.21
   port: 443
   udp: false
   type: http
   tls: true
   sni: 176.94.74.21
+  skip-cert-verify: true
+- name: 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡23.0M ⚠TLS
+  server: 217.92.132.233
+  port: 443
+  udp: false
+  type: http
+  tls: true
+  sni: 217.92.132.233
   skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -156,9 +164,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡94.5M
-  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡32.0M
-  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡19.9M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡50.2M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡25.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡15.6M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡23.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -261,9 +270,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-智能选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡94.5M
-  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡32.0M
-  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡19.9M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡50.2M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡25.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡15.6M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡23.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,9 +287,10 @@ proxy-groups:
   hidden: true
   name: 家宽节点-智能选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡94.5M
-  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡32.0M
-  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡19.9M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡50.2M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡25.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡15.6M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡23.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -289,9 +300,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡94.5M
-  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡32.0M
-  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡19.9M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡50.2M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡25.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡15.6M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡23.0M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -305,9 +317,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡94.5M
-  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡32.0M
-  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡19.9M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 01 (家宽·原生·GPT+Gemini) ⚡50.2M
+  - 🇩🇪 德国 (Germany) 02 (家宽·原生·GPT+Gemini) ⚡25.3M
+  - 🇩🇪 德国 (Germany) 03 (家宽·原生·GPT+Gemini) ⚡15.6M ⚠R ⚠TLS
+  - 🇩🇪 德国 (Germany) 04 (家宽·GPT+Gemini) ⚡23.0M ⚠TLS
 rule-providers:
   private:
     type: http
