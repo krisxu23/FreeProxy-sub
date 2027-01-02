@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpDown, Loader2, Lock, Search, Unlock } from 'lucide-react'
 import { fetchPool } from '../lib/api'
 import type { PoolResponse, PoolTab, SummaryData } from '../types'
@@ -28,6 +28,7 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
   const [subKey, setSubKey] = useState(globalSubKey)
   const [sortBy, setSortBy] = useState<'count' | 'elapsed' | 'status'>('count')
   const [onlyFailed, setOnlyFailed] = useState(false)
+  const lastPoolTabRef = useRef<PoolTab | null>(null)
 
   useEffect(() => {
     setSubKey(globalSubKey)
@@ -38,7 +39,10 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
     let alive = true
     setLoading(true)
     setPoolError(null)
-    setPoolData(null)
+    if (lastPoolTabRef.current !== poolTab) {
+      setPoolData(null)
+      lastPoolTabRef.current = poolTab
+    }
     fetchPool(poolTab, poolTab === 'subscribes' ? globalSubKey : '')
       .then((res) => {
         if (alive) setPoolData(res)
@@ -101,12 +105,14 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
               onClick={() => {
                 setSection('aggregator')
                 setPoolTab(t.id)
+                setQuery('')
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
                   setSection('aggregator')
                   setPoolTab(t.id)
+                  setQuery('')
                 }
               }}
               className={`p-3.5 sm:p-4 cursor-pointer ${active ? 'border-[var(--border-strong)] bg-[var(--primary-soft)]/40' : ''}`}
@@ -225,11 +231,11 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
             </div>
           )}
 
-          {loading ? (
+          {loading && !poolData ? (
             <div className="py-12 flex items-center justify-center gap-2 text-xs text-[var(--fg-subtle)]">
               <Loader2 className="h-4 w-4 animate-spin text-[var(--cyan)]" /> 正在读取池子列表…
             </div>
-          ) : poolError ? (
+          ) : poolError && !poolData ? (
             <div className="py-10 flex flex-col items-center justify-center gap-3 text-xs text-[var(--bad)]">
               <span>加载失败：{poolError}</span>
               <button
@@ -241,23 +247,45 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
-              <table className="w-full text-left border-collapse">
-                <tbody className="divide-y divide-[var(--border)] text-xs">
-                  {filteredPool.length === 0 ? (
-                    <tr>
-                      <td className="py-10 text-center text-[var(--fg-subtle)]">暂无匹配记录</td>
-                    </tr>
+            <div className="relative">
+              {(loading || poolError) && (
+                <div className="px-4 py-1.5 text-[11px] border-b border-[var(--border)] bg-[var(--surface-muted)] flex items-center justify-between gap-2">
+                  {loading ? (
+                    <span className="inline-flex items-center gap-1.5 text-[var(--fg-subtle)]">
+                      <Loader2 className="h-3 w-3 animate-spin text-[var(--cyan)]" /> 正在更新列表…
+                    </span>
                   ) : (
-                    filteredPool.map((item, idx) => (
-                      <tr key={`${item.value}-${idx}`} className="hover:bg-[var(--surface-hover)] transition-colors">
-                        <td className="py-2.5 px-4 font-mono text-[var(--fg)] break-all">{item.value}</td>
-                        <td className="py-2.5 px-4 text-right whitespace-nowrap text-[var(--fg-subtle)]">{item.meta}</td>
-                      </tr>
-                    ))
+                    <>
+                      <span className="text-[var(--bad)] truncate">刷新失败：{poolError}</span>
+                      <button
+                        type="button"
+                        onClick={() => setReloadTick((v) => v + 1)}
+                        className="control-btn px-2 py-0.5 border border-[var(--border)] bg-[var(--surface-solid)] text-[var(--fg)] hover:border-[var(--cyan)] cursor-pointer shrink-0"
+                      >
+                        重试
+                      </button>
+                    </>
                   )}
-                </tbody>
-              </table>
+                </div>
+              )}
+              <div className={`overflow-x-auto max-h-[520px] overflow-y-auto transition-opacity ${loading ? 'opacity-65' : ''}`}>
+                <table className="w-full text-left border-collapse">
+                  <tbody className="divide-y divide-[var(--border)] text-xs">
+                    {filteredPool.length === 0 ? (
+                      <tr>
+                        <td className="py-10 text-center text-[var(--fg-subtle)]">暂无匹配记录</td>
+                      </tr>
+                    ) : (
+                      filteredPool.map((item, idx) => (
+                        <tr key={`${item.value}-${idx}`} className="hover:bg-[var(--surface-hover)] transition-colors">
+                          <td className="py-2.5 px-4 font-mono text-[var(--fg)] break-all">{item.value}</td>
+                          <td className="py-2.5 px-4 text-right whitespace-nowrap text-[var(--fg-subtle)]">{item.meta}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
@@ -313,7 +341,14 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {sortedSources.map((s, idx) => {
+                {sortedSources.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-10 text-center text-[var(--fg-subtle)]">
+                      暂无匹配的源记录
+                    </td>
+                  </tr>
+                ) : (
+                  sortedSources.map((s, idx) => {
                   const urlText = String(s.url ?? '')
                   const errorText = String(s.error ?? '')
                   const elapsed = Number(s.elapsed_ms) || 0
@@ -349,7 +384,7 @@ export function SourcesView({ data, subKey: globalSubKey, onSubKeyChange }: Sour
                       </td>
                     </tr>
                   )
-                })}
+                }))}
               </tbody>
             </table>
           </div>

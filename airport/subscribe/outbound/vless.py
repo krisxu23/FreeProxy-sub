@@ -6,7 +6,7 @@ import base64
 import re
 
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_bool, ensure_integer, verify_ech_opts, wrap
+from .common import canonical_key_value, ensure_bool, ensure_integer, strict_str, verify_ech_opts, wrap
 from .tls import verify_reality_opts, verify_security_modes
 from .transport import (
     normalize_httpupgrade,
@@ -64,6 +64,8 @@ def verify_vless_encryption(encryption: str) -> bool:
 
         if len(decoded) not in VLESS_MLKEM_X25519_PLUS_KEY_SIZES:
             return False
+        if base64.urlsafe_b64encode(decoded).decode("ascii").rstrip("=") != key:
+            return False
         key_count += 1
 
     if key_count == 0 or max_padding > 65553:
@@ -76,7 +78,12 @@ class VlessVerifier(OutboundVerifier):
     mihomo_only = True
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
-        encryption = wrap(item.get("encryption", ""))
+        if "encryption" in item:
+            encryption = strict_str(item.get("encryption"), allow_none=True)
+            if encryption is None:
+                return False
+        else:
+            encryption = ""
         if not verify_vless_encryption(encryption):
             return False
         if "encryption" in item:
@@ -86,13 +93,17 @@ class VlessVerifier(OutboundVerifier):
                 item.pop("encryption", None)
 
         network = normalize_httpupgrade(item)
+        if network is None:
+            return False
         if not network:
             network = "tcp"
         if network not in ("ws", "tcp", "grpc", "http", "h2", "xhttp"):
             return False
 
         if "flow" in item:
-            flow = wrap(item.get("flow", ""))
+            flow = strict_str(item.get("flow"), allow_none=True)
+            if flow is None:
+                return False
             if not flow or len(flow) < 16:
                 item.pop("flow", None)
             else:
@@ -105,7 +116,7 @@ class VlessVerifier(OutboundVerifier):
             if not ensure_bool(item, field):
                 return False
         for field in ("packet-encoding", "name-cert-verify", "certificate", "private-key", "client-fingerprint"):
-            if field in item and type(item[field]) != str:
+            if field in item and not isinstance(item[field], str):
                 return False
         if "ws-headers" in item:
             ws_headers = item.get("ws-headers")
@@ -138,3 +149,17 @@ class VlessVerifier(OutboundVerifier):
 
     def auth_field(self, item: dict[str, object]) -> str | None:
         return "uuid"
+
+    def duplicate_key(self, item: dict[str, object]) -> tuple[object, ...]:
+        security: tuple[object, ...] = ("tls", bool(item.get("tls", False)))
+        for field in ("reality-opts", "shadow-tls-opts", "restls-opts", "jls-opts", "tlsmirror-opts"):
+            if item.get(field):
+                security = (field, canonical_key_value(item.get(field)))
+                break
+        return (
+            self.type_name,
+            str(item.get("uuid") or ""),
+            wrap(item.get("network", "tcp")).lower() or "tcp",
+            wrap(item.get("flow", "")),
+            security,
+        )

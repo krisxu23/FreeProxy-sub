@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 from .base import OutboundVerifier, VerifyContext
-from .common import verify_ech_opts, wrap
-from .shadowsocks import MIHOMO_SS_SUPPORTED_CIPHERS
+from .common import canonical_key_value, strict_str, verify_ech_opts, wrap
+from .shadowsocks import (
+    MIHOMO_SS_SUPPORTED_CIPHERS,
+    MIHOMO_SS_SUPPORTED_CIPHERS_SALT_LEN,
+    verify_ss_2022_password,
+)
 
 TROJAN_SS_UNSUPPORTED = {
     "none",
@@ -29,6 +33,8 @@ class TrojanVerifier(OutboundVerifier):
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
         network = normalize_httpupgrade(item)
+        if network is None:
+            return False
         if network and network not in ("tcp", "ws", "grpc"):
             return False
 
@@ -36,7 +42,7 @@ class TrojanVerifier(OutboundVerifier):
         item.pop("flow", None)
 
         for field in ("name-cert-verify", "certificate", "private-key", "client-fingerprint"):
-            if field in item and type(item[field]) != str:
+            if field in item and not isinstance(item[field], str):
                 return False
         if not verify_ech_opts(item):
             return False
@@ -62,19 +68,34 @@ class TrojanVerifier(OutboundVerifier):
             if type(enabled) != bool:
                 return False
             if "password" in ss_opts:
-                if type(ss_opts["password"]) != str:
+                if not isinstance(ss_opts["password"], str):
                     return False
                 ss_opts["password"] = ss_opts["password"].strip()
-            if "method" in ss_opts and type(ss_opts["method"]) != str:
+            if "method" in ss_opts and not isinstance(ss_opts["method"], str):
                 return False
             if enabled:
                 password = ss_opts.get("password", "")
-                method = wrap(ss_opts.get("method", "")).lower()
+                raw_method = strict_str(ss_opts.get("method", "")) if "method" in ss_opts else ""
+                if raw_method is None:
+                    return False
+                method = raw_method.lower()
                 if not isinstance(password, str) or not password:
                     return False
                 if not method:
                     method = "aes-128-gcm"
                 if method not in TROJAN_SS_CIPHERS:
                     return False
+                if method in MIHOMO_SS_SUPPORTED_CIPHERS_SALT_LEN and not verify_ss_2022_password(method, password):
+                    return False
                 ss_opts["method"] = method
         return True
+
+    def duplicate_key(self, item: dict[str, object]) -> tuple[object, ...]:
+        ss_opts = item.get("ss-opts")
+        ss_key = canonical_key_value(ss_opts) if isinstance(ss_opts, dict) and ss_opts.get("enabled") else ()
+        return (
+            self.type_name,
+            str(item.get("password") or ""),
+            wrap(item.get("network", "tcp")).lower() or "tcp",
+            ss_key,
+        )

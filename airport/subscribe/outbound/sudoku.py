@@ -5,9 +5,8 @@ from __future__ import annotations
 import base64
 import re
 
-import utils
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_bool, quote_numeric_fields, wrap
+from .common import ensure_bool, quote_numeric_fields, strict_str, wrap
 
 SUDOKU_AEAD = ("", "chacha20-poly1305", "aes-128-gcm", "none")
 SUDOKU_TABLES = ("", "prefer_ascii", "prefer_entropy", "up_ascii_down_entropy", "up_entropy_down_ascii")
@@ -54,8 +53,8 @@ class SudokuVerifier(OutboundVerifier):
             return False
         quote_numeric_fields(item, ("key",))
         if "aead-method" in item:
-            aead = wrap(item.get("aead-method", ""))
-            if aead not in SUDOKU_AEAD:
+            aead = strict_str(item.get("aead-method"), allow_none=True)
+            if aead is None or aead not in SUDOKU_AEAD:
                 return False
             if aead:
                 item["aead-method"] = aead
@@ -80,8 +79,10 @@ class SudokuVerifier(OutboundVerifier):
 
         table_type = ""
         if "table-type" in item:
-            table = wrap(item.get("table-type", "")).lower()
-            table = SUDOKU_TABLE_ALIASES.get(table, table)
+            raw_table = strict_str(item.get("table-type"), allow_none=True)
+            if raw_table is None:
+                return False
+            table = SUDOKU_TABLE_ALIASES.get(raw_table.lower(), raw_table.lower())
             if table not in SUDOKU_TABLES:
                 return False
             if is_v2 and table not in ("", "prefer_ascii", "prefer_entropy"):
@@ -92,7 +93,10 @@ class SudokuVerifier(OutboundVerifier):
                 item.pop("table-type", None)
             table_type = table
         if "multiplex" in item:
-            multiplex = wrap(item.get("multiplex", "")).lower()
+            raw_multiplex = strict_str(item.get("multiplex"), allow_none=True)
+            if raw_multiplex is None:
+                return False
+            multiplex = raw_multiplex.lower()
             if multiplex not in SUDOKU_MULTIPLEX:
                 return False
             if multiplex:
@@ -139,7 +143,10 @@ class SudokuVerifier(OutboundVerifier):
             if not ensure_bool(item, field):
                 return False
         if "http-mask-mode" in item:
-            mode = wrap(item.get("http-mask-mode", "")).lower()
+            raw_mode = strict_str(item.get("http-mask-mode"), allow_none=True)
+            if raw_mode is None:
+                return False
+            mode = raw_mode.lower()
             if mode not in HTTPMASK_MODES:
                 return False
             if mode:
@@ -167,7 +174,10 @@ class SudokuVerifier(OutboundVerifier):
                     return False
                 item["path-root"] = normalized
         if "http-mask-multiplex" in item:
-            multiplex = wrap(item.get("http-mask-multiplex", "")).lower()
+            raw_multiplex = strict_str(item.get("http-mask-multiplex"), allow_none=True)
+            if raw_multiplex is None:
+                return False
+            multiplex = raw_multiplex.lower()
             if multiplex not in SUDOKU_MULTIPLEX:
                 return False
             if multiplex:
@@ -175,7 +185,10 @@ class SudokuVerifier(OutboundVerifier):
             else:
                 item.pop("http-mask-multiplex", None)
         if "udp-mode" in item:
-            udp_mode = wrap(item.get("udp-mode", "")).lower()
+            raw_udp_mode = strict_str(item.get("udp-mode"), allow_none=True)
+            if raw_udp_mode is None:
+                return False
+            udp_mode = raw_udp_mode.lower()
             if udp_mode not in SUDOKU_UDP_MODES:
                 return False
             if not is_v2 and udp_mode:
@@ -210,11 +223,12 @@ class SudokuVerifier(OutboundVerifier):
             else:
                 item.pop("custom-table", None)
         if table_type != "prefer_ascii":
-            if custom_tables:
-                if not all(_valid_custom_pattern(part) for part in custom_tables):
-                    return False
-            elif custom_table and not _valid_custom_pattern(custom_table):
+            if custom_tables and not all(_valid_custom_pattern(part) for part in custom_tables):
                 return False
+            if custom_table and not _valid_custom_pattern(custom_table):
+                return False
+        httpmask_disabled = False
+        httpmask_tls = False
         if "httpmask" in item:
             httpmask = item.get("httpmask")
             if type(httpmask) != dict:
@@ -240,7 +254,10 @@ class SudokuVerifier(OutboundVerifier):
                     if httpmask.get("mode") is None:
                         httpmask.pop("mode", None)
                     else:
-                        mode = wrap(httpmask.get("mode", "")).lower()
+                        raw_mode = strict_str(httpmask.get("mode"))
+                        if raw_mode is None:
+                            return False
+                        mode = raw_mode.lower()
                         if mode not in HTTPMASK_MODES:
                             return False
                         if is_v2 and mode:
@@ -263,7 +280,10 @@ class SudokuVerifier(OutboundVerifier):
                             return False
                         httpmask["path-root"] = normalized
                 if "multiplex" in httpmask:
-                    multiplex = wrap(httpmask.get("multiplex", "")).lower()
+                    raw_multiplex = strict_str(httpmask.get("multiplex"), allow_none=True)
+                    if raw_multiplex is None:
+                        return False
+                    multiplex = raw_multiplex.lower()
                     if multiplex not in SUDOKU_MULTIPLEX:
                         return False
                     if is_v2 and multiplex:
@@ -272,8 +292,10 @@ class SudokuVerifier(OutboundVerifier):
                         httpmask["multiplex"] = multiplex
                     else:
                         httpmask.pop("multiplex", None)
-            if not disabled and is_v2 and item.get("udp-mode") == "force" and httpmask.get("tls") is not True:
-                return False
+            httpmask_disabled = disabled
+            httpmask_tls = httpmask.get("tls") is True
+        if not httpmask_disabled and is_v2 and item.get("udp-mode") == "force" and not httpmask_tls:
+            return False
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:

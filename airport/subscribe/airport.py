@@ -500,15 +500,34 @@ class AirPort:
             decoded_body = body
             if "\\u" in body:
                 try:
-                    decoded_body = body.encode("utf8").decode("unicode_escape", errors="ignore")
+                    decoded_body = re.sub(
+                        r"\\u([0-9a-fA-F]{4})",
+                        lambda m: chr(int(m.group(1), 16)),
+                        body,
+                    )
                 except Exception:
                     decoded_body = body
-            logger.warning(f"[RegisterError] HTTP {e.code}, domain: {self.ref}, msg: {body}")
+            logger.warning(f"[RegisterError] HTTP {e.code}, domain: {self.ref}, msg: {utils.redact_text(body)}")
             if e.code in (301, 302, 307, 308) and retry > 1:
                 loc = (e.headers.get("Location") if e.headers else "") or ""
                 if loc:
                     new_reg = urllib.parse.urljoin(self.reg, loc.strip())
                     if new_reg.startswith(("http://", "https://")) and new_reg != self.reg:
+                        from urlvalidator import check_url_safety
+
+                        allowed, reason = check_url_safety(new_reg)
+                        if not allowed:
+                            logger.warning(
+                                f"[RegisterRedirect] blocked unsafe redirect ({reason}): {utils.mask(new_reg)}"
+                            )
+                            return "", ""
+                        old_origin = utils._url_origin(self.reg)
+                        new_origin = utils._url_origin(new_reg)
+                        if old_origin != new_origin:
+                            logger.warning(
+                                f"[RegisterRedirect] refusing cross-origin/downgrade credential replay: {utils.mask(self.reg)} -> {utils.mask(new_reg)}"
+                            )
+                            return "", ""
                         self.reg = new_reg
                         new_ref = utils.extract_domain(new_reg, include_protocal=True)
                         if new_ref:
@@ -751,24 +770,48 @@ class AirPort:
                         continue
 
                     message = None
-                    executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+                    deleted = False
+                    stop_event = threading.Event()
+                    box_result: list[object] = [None]
+                    poll_interval = random.randint(1, 2)
+
+                    def _monitor_worker() -> None:
+                        try:
+                            box_result[0] = mailbox.monitor_account(
+                                account, 40, poll_interval, stop_event=stop_event
+                            )
+                        except TypeError:
+                            box_result[0] = mailbox.monitor_account(account, 40, poll_interval)
+                        except Exception:
+                            box_result[0] = None
+
                     starttime = time.time()
+                    worker = threading.Thread(target=_monitor_worker, daemon=True)
                     try:
-                        future = executor.submit(mailbox.monitor_account, account, 40, random.randint(1, 2))
+                        worker.start()
                         success = self.sen_email_verify(email=account.address, retry=2)
                         if not success:
-                            executor.shutdown(wait=False, cancel_futures=True)
+                            stop_event.set()
                             continue
-                        message = future.result(timeout=40)
-                        logger.debug(
-                            f"email has been received, domain: {self.ref}\tcost: {int(time.time() - starttime)}s"
-                        )
-                    except concurrent.futures.TimeoutError:
-                        logger.error(
-                            f"receiving mail timeout, site: {self.ref}, address: {mailbox.api_address}, email: {account.address}"
-                        )
+                        worker.join(timeout=40)
+                        if worker.is_alive():
+                            stop_event.set()
+                            logger.error(
+                                f"receiving mail timeout, site: {self.ref}, address: {mailbox.api_address}, email: {account.address}"
+                            )
+                        else:
+                            message = box_result[0]
+                            logger.debug(
+                                f"email has been received, domain: {self.ref}\tcost: {int(time.time() - starttime)}s"
+                            )
                     finally:
-                        executor.shutdown(wait=False, cancel_futures=True)
+                        stop_event.set()
+                        if not message and not deleted:
+                            deleted = True
+                            try:
+                                mailbox.delete_account(account=account)
+                            except Exception:
+                                pass
 
                     if not message:
                         continue
@@ -781,7 +824,9 @@ class AirPort:
                         or mailbox.extract_mask(raw_mail_text, r"[：:\s]+([0-9]{6})(?!\d)")
                         or mailbox.extract_mask(raw_mail_text, r"(?<![#\d])([0-9]{6})(?!\d)")
                     )
-                    mailbox.delete_account(account=account)
+                    if not deleted:
+                        deleted = True
+                        mailbox.delete_account(account=account)
                     if not mask:
                         logger.error(f"cannot fetch mask, url: {self.ref}, message: {raw_mail_text[:300]}")
                         continue
@@ -851,7 +896,8 @@ class AirPort:
                             return ""
                         decoded = raw
                     elif status == "plain":
-                        decoded = raw
+                        logger.warning(f"brotli decoder unavailable; skipping br response: {utils.mask(url=url)}")
+                        return ""
                     return decoded.decode("utf-8", errors="ignore")[:limit].strip()
             except urllib.error.HTTPError as e:
                 try:
@@ -998,7 +1044,8 @@ class AirPort:
             )
             name = re.sub(r"((\s+)?-(\s+)?)+", "-", name)
             if not name:
-                name = f"{self.name[0]}{self.name[-1]}-{''.join(random.sample(string.ascii_uppercase, 3))}"
+                prefix = f"{self.name[0]}{self.name[-1]}" if self.name else "ST"
+                name = f"{prefix}-{''.join(random.sample(string.ascii_uppercase, 3))}"
 
             if len(name) > 30:
                 i, j, k, n = 10, 4, 4, len(name)
@@ -1073,10 +1120,10 @@ class AirPort:
                 if m and m.group(1)
                 else f'"name": "{utils.random_chars(6)}",'
             )
-            document = re.sub(r'"name":(?:\s+)?"(%.*)",', url_decode, document, flags=re.I)
+            document = re.sub(r'"name":(?:\s+)?"(%[^"\r\n]*)",', url_decode, document, flags=re.I)
 
             add_quote = lambda m: f"- '{m.group(1)}'" if m and m.group(1) else f"- '{utils.random_chars(6)}'"
-            document = re.sub(r'-\s+("?%.*"?)', add_quote, document, flags=re.I)
+            document = re.sub(r'-\s+("?%[^"\r\n]*"?)', add_quote, document, flags=re.I)
 
             return document
 
@@ -1116,13 +1163,10 @@ class AirPort:
         if not text:
             return []
 
-        is_b64encode, is_json, is_yaml = False, False, False
-        if (
-            use_subconverter
-            or (is_b64encode := utils.isb64encode(text))
-            or (is_json := (text.startswith("{") and text.endswith("}")))
-            or not (is_yaml := (re.search(r"^proxies:([\s\r\n]+)?$", text, flags=re.MULTILINE) is not None))
-        ):
+        is_b64encode = utils.isb64encode(text)
+        is_json = text.startswith("{") and text.endswith("}")
+        is_yaml = re.search(r"^proxies:([\s\r\n]+)?$", text, flags=re.MULTILINE) is not None
+        if use_subconverter or is_b64encode or is_json or not is_yaml:
             artifact = utils.trim(text=artifact)
             artifact = re.sub(r"[^A-Za-z0-9_-]+", "-", artifact).strip("-")
             if not artifact:

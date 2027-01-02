@@ -3,7 +3,6 @@
 # @Author  : wzdnzd
 # @Time    : 2022-07-15
 
-import gzip
 import html
 import json
 import random
@@ -16,6 +15,7 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Dict
 
+import pool_helpers
 import utils
 from logger import logger
 
@@ -64,10 +64,10 @@ def _decode_body(body: bytes) -> str:
         return body.decode("utf-8")
     except Exception:
         pass
-    try:
-        return gzip.decompress(body).decode("utf-8", errors="ignore")
-    except Exception:
-        return body.decode("utf-8", errors="ignore")
+    text, status = pool_helpers.decode_response_ex(body, "gzip", max_output=_MAX_MAIL_RESPONSE_BYTES)
+    if status in ("ok", "partial"):
+        return text
+    return body.decode("utf-8", errors="ignore")
 
 
 class _TemporaryMailMeta(type):
@@ -92,10 +92,23 @@ class TemporaryMail(object, metaclass=_TemporaryMailMeta):
     def get_messages(self, account: Account) -> list[Message]:
         raise NotImplementedError
 
-    def monitor_account(self, account: Account, timeout: int = 300, sleep: int = 3) -> Message | None:
+    def monitor_account(
+        self,
+        account: Account,
+        timeout: int = 300,
+        sleep: int = 3,
+        stop_event: threading.Event | None = None,
+    ) -> Message | None:
         """keep waiting for new messages"""
         if not account:
             return None
+
+        def _wait(seconds: float) -> bool:
+            delay = max(0.0, seconds)
+            if stop_event is not None:
+                return stop_event.wait(delay)
+            time.sleep(delay)
+            return False
 
         timeout = min(600, max(0, timeout))
         sleep = min(max(1, sleep), 10)
@@ -107,11 +120,14 @@ class TemporaryMail(object, metaclass=_TemporaryMailMeta):
                     return ("id", mid)
                 return ("sig", getattr(message, "subject", ""), (getattr(message, "text", "") or "")[:200])
 
+            if stop_event is not None and stop_event.is_set():
+                return None
             messages = self.get_messages(account=account) or []
             initial_messages = messages
             first_ok = bool(getattr(self, "_last_fetch_ok", True))
             while not first_ok and time.time() < endtime:
-                time.sleep(min(sleep, 1))
+                if _wait(min(sleep, 1)):
+                    return None
                 if time.time() >= endtime:
                     break
                 messages = self.get_messages(account=account) or []
@@ -129,7 +145,8 @@ class TemporaryMail(object, metaclass=_TemporaryMailMeta):
 
             while time.time() < endtime:
                 remaining = endtime - time.time()
-                time.sleep(max(0.0, min(sleep, remaining)))
+                if _wait(min(sleep, remaining)):
+                    return None
                 messages = self.get_messages(account=account) or []
                 new_messages = [
                     message
@@ -203,9 +220,10 @@ class RootSh(TemporaryMail):
                 try:
                     content = str(content, encoding="utf8")
                 except Exception:
-                    try:
-                        content = gzip.decompress(content).decode("utf8")
-                    except Exception:
+                    content, status = pool_helpers.decode_response_ex(
+                        content, "gzip", max_output=_MAX_MAIL_RESPONSE_BYTES
+                    )
+                    if status not in ("ok", "partial"):
                         content = ""
             except Exception:
                 pass
@@ -447,8 +465,7 @@ class LinShiEmail(TemporaryMail):
 
         domians = re.findall(r'data-mailhost="@([a-zA-Z0-9\-_\.]+)"', content)
         # 该邮箱域名无法接收邮箱，移除
-        if "idrrate.com" in domians:
-            domians.remove("idrrate.com")
+        domians = [d for d in domians if d != "idrrate.com"]
 
         return domians
 
@@ -479,7 +496,7 @@ class LinShiEmail(TemporaryMail):
                 sender = email.get("from", "")
                 if not mail_id:
                     continue
-                url = f"{self.api_address}/mailbox/{address}/{mail_id}"
+                url = f"{self.api_address}/mailbox/{address}/{urllib.parse.quote(str(mail_id), safe='')}"
                 content = utils.http_get(url=url)
                 detail_failed = not content
                 if detail_failed:
@@ -640,8 +657,9 @@ class MailTM(TemporaryMail):
             dataset = json.loads(content).get("hydra:member", [])
             failed = False
             for message_data in dataset:
+                mid = str(message_data["id"])
                 content = utils.http_get(
-                    url=f"{self.api_address}/messages/{message_data['id']}",
+                    url=f"{self.api_address}/messages/{urllib.parse.quote(mid, safe='')}",
                     headers=self.auth_headers,
                 )
                 detail_failed = not content
@@ -649,9 +667,14 @@ class MailTM(TemporaryMail):
                     failed = True
                     data = {}
                 else:
-                    data = json.loads(content)
-                text = data.get("text", "")
-                html = data.get("html", "")
+                    try:
+                        data = json.loads(content)
+                    except Exception:
+                        detail_failed = True
+                        failed = True
+                        data = {}
+                text = data.get("text", "") if isinstance(data, dict) else ""
+                html = data.get("html", "") if isinstance(data, dict) else ""
                 messages.append(
                     Message(
                         id=message_data["id"],
@@ -871,10 +894,11 @@ class Emailnator(TemporaryMail):
         try:
             content = body.decode("utf8")
         except Exception:
-            try:
-                content = gzip.decompress(body).decode("utf8")
-            except Exception as e:
-                logger.error(f"[EmailnatorError] invalid response body, domain: {self.api_address}, error: {e}")
+            content, dec_status = pool_helpers.decode_response_ex(
+                body, "gzip", max_output=_MAX_MAIL_RESPONSE_BYTES
+            )
+            if dec_status not in ("ok", "partial"):
+                logger.error(f"[EmailnatorError] invalid response body, domain: {self.api_address}, error: {dec_status}")
                 return None
         try:
             payload = json.loads(content)
@@ -943,7 +967,11 @@ class Emailnator(TemporaryMail):
                     try:
                         content = str(content, encoding="utf8")
                     except UnicodeDecodeError:
-                        content = gzip.decompress(content).decode("utf8")
+                        content, dec_status = pool_helpers.decode_response_ex(
+                            content, "gzip", max_output=_MAX_MAIL_RESPONSE_BYTES
+                        )
+                        if dec_status not in ("ok", "partial"):
+                            content = ""
 
             return content
         except Exception:
@@ -990,12 +1018,23 @@ class TempMailPlus(TemporaryMail):
                 mail_id = it.get("mail_id")
                 if not mail_id:
                     continue
-                detail_url = f"{self.api_address}/api/mails/{mail_id}?email={urllib.parse.quote(account.address)}"
+                detail_url = f"{self.api_address}/api/mails/{urllib.parse.quote(str(mail_id), safe='')}?email={urllib.parse.quote(account.address)}"
                 d_raw = utils.http_get(url=detail_url, timeout=10, retry=1)
                 detail_failed = not d_raw
                 if detail_failed:
                     failed = True
-                detail = json.loads(d_raw) if d_raw else it
+                    detail = it
+                else:
+                    try:
+                        detail = json.loads(d_raw)
+                        if not isinstance(detail, dict):
+                            detail_failed = True
+                            failed = True
+                            detail = it
+                    except Exception:
+                        detail_failed = True
+                        failed = True
+                        detail = it
                 text = str(detail.get("text") or detail.get("html") or it.get("subject") or "")
                 messages.append(
                     Message(
@@ -1056,10 +1095,15 @@ class MailDrop(TemporaryMail):
                 detail = self._graphql(
                     f'{{message(mailbox:{json.dumps(mailbox)},id:{json.dumps(mid)}){{id headerfrom subject data html}}}}'
                 )
-                msg = (detail.get("data") or {}).get("message") or {}
-                detail_failed = not msg
-                if detail_failed:
+                if not isinstance(detail, dict) or detail.get("errors"):
+                    detail_failed = True
                     failed = True
+                    msg = {}
+                else:
+                    msg = (detail.get("data") or {}).get("message") or {}
+                    detail_failed = not msg
+                    if detail_failed:
+                        failed = True
                 text = str(msg.get("data") or msg.get("html") or it.get("subject") or "")
                 messages.append(
                     Message(

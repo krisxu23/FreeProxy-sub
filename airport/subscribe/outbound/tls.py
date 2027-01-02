@@ -6,7 +6,7 @@ import base64
 import re
 
 import utils
-from .common import QuotedStr, wrap
+from .common import QuotedStr, verify_fingerprint
 
 
 def verify_reality_public_key(public_key: str) -> bool:
@@ -40,7 +40,7 @@ def verify_reality_opts(item: dict[str, object], required: bool = False) -> bool
     if "public-key" not in reality_opts or reality_opts.get("public-key") in ("", None):
         item.pop("reality-opts", None)
         return not required
-    if type(reality_opts["public-key"]) != str:
+    if not isinstance(reality_opts["public-key"], str):
         return False
 
     content = utils.trim(reality_opts["public-key"])
@@ -57,7 +57,7 @@ def verify_reality_opts(item: dict[str, object], required: bool = False) -> bool
         return True
 
     short_id = reality_opts["short-id"]
-    if type(short_id) != str:
+    if not isinstance(short_id, str):
         if utils.is_number(short_id):
             short_id = str(short_id)
         else:
@@ -93,6 +93,8 @@ def _verify_opt_extra_fields(opts: dict[str, object]) -> bool:
             if not isinstance(value, str) or not value.strip():
                 return False
             opts[key] = value.strip()
+    if "fingerprint" in opts and not verify_fingerprint(opts):
+        return False
     return True
 
 
@@ -295,7 +297,7 @@ def _verify_tlsmirror_traffic_step(step: object) -> bool:
     if type(step) != dict:
         return False
     for key in ("name", "host", "path", "method"):
-        if key in step and type(step[key]) != str:
+        if key in step and not isinstance(step[key], str):
             return False
     for key in ("connection-ready", "connection-recall-exit", "h2-do-not-wait-for-download-finish"):
         if key in step and type(step[key]) != bool:
@@ -310,7 +312,7 @@ def _verify_tlsmirror_traffic_step(step: object) -> bool:
             if type(header) != dict:
                 return False
             for key in ("name", "value"):
-                if key in header and type(header[key]) != str:
+                if key in header and not isinstance(header[key], str):
                     return False
             if "values" in header:
                 values = header["values"]
@@ -386,7 +388,7 @@ def verify_tlsmirror_opts(item: dict[str, object], field: str = "tlsmirror-opts"
         if type(enrolment) != dict:
             return False
         for key in ("primary-ingress-outbound", "primary-egress-outbound"):
-            if key in enrolment and type(enrolment[key]) != str:
+            if key in enrolment and not isinstance(enrolment[key], str):
                 return False
     if "embedded-traffic-generator" in opts:
         generator = opts["embedded-traffic-generator"]
@@ -398,13 +400,6 @@ def verify_tlsmirror_opts(item: dict[str, object], field: str = "tlsmirror-opts"
                 return False
     if "sequence-watermarking-enabled" in opts and type(opts["sequence-watermarking-enabled"]) != bool:
         return False
-    return True
-
-
-def verify_tls_string_fields(item: dict[str, object], fields: tuple[str, ...]) -> bool:
-    for field in fields:
-        if field in item and type(item[field]) != str:
-            return False
     return True
 
 

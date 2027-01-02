@@ -22,10 +22,7 @@ public static class AtomicFile
 
             File.WriteAllText(tmp, content);
 
-            // File.Replace 要求目标已存在（首次写会抛 FileNotFoundException），
-            // 直接 Replace 并在目标不存在时回退 Move，避免 Exists/Replace 间的 TOCTOU 竞态。
-            try { File.Replace(tmp, path, path + ".bak"); }
-            catch (FileNotFoundException) { File.Move(tmp, path, overwrite: true); }
+            File.Move(tmp, path, overwrite: true);
         }
         catch
         {

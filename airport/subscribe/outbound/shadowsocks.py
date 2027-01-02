@@ -7,7 +7,15 @@ import re
 
 import utils
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_bool, ensure_integer, verify_ech_opts, verify_fingerprint
+from .common import (
+    canonical_key_value,
+    ensure_bool,
+    ensure_integer,
+    strict_str,
+    verify_ech_opts,
+    verify_fingerprint,
+    wrap,
+)
 
 COMMON_SS_SUPPORTED_CIPHERS = [
     "aes-128-gcm",
@@ -157,7 +165,7 @@ class ShadowsocksVerifier(OutboundVerifier):
                 return False
         if not ensure_bool(item, "udp-over-tcp"):
             return False
-        if "client-fingerprint" in item and type(item.get("client-fingerprint")) != str:
+        if "client-fingerprint" in item and not isinstance(item.get("client-fingerprint"), str):
             return False
         if not verify_ech_opts(item):
             return False
@@ -168,6 +176,8 @@ class ShadowsocksVerifier(OutboundVerifier):
                 return False
 
         plugin = item.get("plugin", "")
+        if not isinstance(plugin, str):
+            return False
         plugins = MIHOMO_SS_PLUGINS if ctx.is_mihomo else CLASH_SS_PLUGINS
         if plugin not in plugins:
             return False
@@ -190,11 +200,16 @@ class ShadowsocksVerifier(OutboundVerifier):
             plugin_opts[key] = value.strip()
             return True
 
-        mode = utils.trim(plugin_opts.get("mode", ""))
-        if mode:
-            plugin_opts["mode"] = mode
-        elif "mode" in plugin_opts:
-            plugin_opts.pop("mode", None)
+        if "mode" in plugin_opts:
+            mode = strict_str(plugin_opts.get("mode"), allow_none=True)
+            if mode is None:
+                return False
+            if mode:
+                plugin_opts["mode"] = mode
+            else:
+                plugin_opts.pop("mode", None)
+        else:
+            mode = ""
         if not _verify_plugin_common(plugin_opts):
             return False
         if plugin == "jls":
@@ -272,6 +287,15 @@ class ShadowsocksVerifier(OutboundVerifier):
                     return False
             return True
         return False
+
+    def duplicate_key(self, item: dict[str, object]) -> tuple[object, ...]:
+        return (
+            self.type_name,
+            str(item.get("password") or ""),
+            wrap(item.get("cipher", "")).lower(),
+            wrap(item.get("plugin", "")).lower(),
+            canonical_key_value(item.get("plugin-opts") or {}),
+        )
 
 
 class ShadowsocksRVerifier(OutboundVerifier):

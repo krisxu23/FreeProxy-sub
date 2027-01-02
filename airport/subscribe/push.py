@@ -49,12 +49,14 @@ class PushTo(object):
         self.token = "" if not token or not isinstance(token, str) else token
 
     def _local_path(self, folder: str, filename: str) -> str:
-        if not filename:
+        if not filename or "\x00" in filename or "\x00" in (folder or ""):
+            return ""
+        if os.path.isabs(filename) or (folder and os.path.isabs(folder)):
             return ""
         basedir = os.path.realpath(os.path.abspath(os.environ.get("LOCAL_BASEDIR", "") or "."))
         try:
             savepath = os.path.realpath(os.path.join(basedir, folder or "", filename))
-            if os.path.commonpath([basedir, savepath]) != basedir:
+            if savepath == basedir or os.path.commonpath([basedir, savepath]) != basedir:
                 return ""
             return savepath
         except (OSError, ValueError):
@@ -99,19 +101,14 @@ class PushTo(object):
         return self.push_to(content=content, item=item, group=group, retry=retry)
 
     def _read_response_body(self, response: HTTPResponse) -> bytes:
-        cached = getattr(self, "_last_body", None)
-        if cached is not None:
-            return cached
         try:
-            data = utils.read_response_limited(
+            return utils.read_response_limited(
                 response,
                 8 * 1024 * 1024,
                 deadline=time.monotonic() + 30,
             )
         except Exception:
-            data = b""
-        self._last_body = data
-        return data
+            return b""
 
     def push_to(self, content: str, item: StorageItem, group: str = "", retry: int = 5, **kwargs: object) -> bool:
         if not self.validate(item=item):
@@ -122,6 +119,7 @@ class PushTo(object):
             if not self._storage(content=content, filename=item.local):
                 logger.error(f"[PushError] local storage failed, domain: {self.name}, file: {item.local}")
 
+        attempt = max(0, int(kwargs.pop("_attempt", 0) or 0))
         try:
             url, data, headers = self._generate_payload(content=content, item=item)
             payload = kwargs.get("payload", None)
@@ -131,28 +129,29 @@ class PushTo(object):
             logger.error(f"[PushError] generate payload failed, domain: {self.name}, error: {utils.redact_text(e)}")
             return False
 
-        self._last_body = None
         try:
             request = urllib.request.Request(url=url, data=data, headers=headers, method=self.method)
             with utils.safe_urlopen(request, timeout=60, context=SSL_CTX) as response:
-                if self._is_success(response):
+                raw_body = self._read_response_body(response)
+                if self._is_success(response, body=raw_body):
                     logger.info(f"[PushSuccess] push subscribes information to {self.name} successed, group=[{group}]")
                     return True
 
                 # B10: 非成功响应同样进入重试路径; 响应体用 UTF-8 replace 解码 (unicode_escape 对非 ASCII 会抛错)
                 try:
-                    message = self._read_response_body(response).decode("utf-8", errors="replace")
+                    message = raw_body.decode("utf-8", errors="replace")
                 except Exception:
                     message = "cannot read error message from response"
                 code = getattr(response, "getcode", lambda: None)()
-            logger.info(f"[PushError]: group=[{group}], name: {self.name}, code: {code}, message: \n{message[:500]}")
-            self._error_handler(group=group, message=message[:500])
+            safe_msg = utils.redact_text(message[:500])
+            logger.info(f"[PushError]: group=[{group}], name: {self.name}, code: {code}, message: \n{safe_msg}")
+            self._error_handler(group=group, message=safe_msg)
             if code is not None and 400 <= code < 500 and code not in (408, 429):
                 return False
             retry -= 1
             if retry > 0:
-                time.sleep(min(2 ** (5 - retry), 8))
-                return self.push_to(content, item, group, retry, **kwargs)
+                time.sleep(min(2 ** attempt, 8))
+                return self.push_to(content, item, group, retry, _attempt=attempt + 1, **kwargs)
             return False
 
         except Exception as e:
@@ -176,7 +175,7 @@ class PushTo(object):
                         except Exception:
                             pass
                     logger.error(
-                        f"[PushError] request failed, code: {code}, url: {utils.mask(url)}, message: {message[:200]}"
+                        f"[PushError] request failed, code: {code}, url: {utils.mask(url)}, message: {utils.redact_text(message[:200])}"
                     )
             except Exception as inner:
                 logger.error(f"[PushError] failed to process exception: {type(inner).__name__}")
@@ -187,12 +186,12 @@ class PushTo(object):
 
             retry -= 1
             if retry > 0:
-                time.sleep(min(2 ** (5 - retry), 8))
-                return self.push_to(content, item, group, retry, **kwargs)
+                time.sleep(min(2 ** attempt, 8))
+                return self.push_to(content, item, group, retry, _attempt=attempt + 1, **kwargs)
 
             return False
 
-    def _is_success(self, response: HTTPResponse) -> bool:
+    def _is_success(self, response: HTTPResponse, body: bytes | None = None) -> bool:
         return response and response.getcode() == 200
 
     def _generate_payload(self, content: str, item: StorageItem) -> tuple[str, str, dict]:
@@ -258,7 +257,7 @@ class PushToPasteGG(PushTo):
 
         return url, data, headers
 
-    def _is_success(self, response: HTTPResponse) -> bool:
+    def _is_success(self, response: HTTPResponse, body: bytes | None = None) -> bool:
         return response and response.getcode() == 204
 
     def _error_handler(self, group: str = "", message: str = "") -> None:
@@ -288,7 +287,11 @@ class PushToPasteGG(PushTo):
         if not file_id or not folder_id or not username:
             return ""
 
-        return f"{self.domain}/p/{username}/{folder_id}/files/{file_id}/raw"
+        return (
+            f"{self.domain}/p/{urllib.parse.quote(str(username), safe='')}"
+            f"/{urllib.parse.quote(str(folder_id), safe='')}"
+            f"/files/{urllib.parse.quote(str(file_id), safe='')}/raw"
+        )
 
 
 class PushToDevbin(PushToPasteGG):
@@ -333,7 +336,7 @@ class PushToDevbin(PushToPasteGG):
 
         return url, data, headers
 
-    def _is_success(self, response: HTTPResponse) -> bool:
+    def _is_success(self, response: HTTPResponse, body: bytes | None = None) -> bool:
         return response and response.getcode() == 201
 
     def raw_url(self, item: StorageItem) -> str:
@@ -341,7 +344,7 @@ class PushToDevbin(PushToPasteGG):
             return ""
 
         file_id = item.file_id
-        return f"{self.domain}/Raw/{file_id}"
+        return f"{self.domain}/Raw/{urllib.parse.quote(str(file_id), safe='')}"
 
 
 class PushToPastefy(PushToDevbin):
@@ -373,12 +376,13 @@ class PushToPastefy(PushToDevbin):
 
         return url, data, headers
 
-    def _is_success(self, response: HTTPResponse) -> bool:
+    def _is_success(self, response: HTTPResponse, body: bytes | None = None) -> bool:
         if not response or response.getcode() != 200:
             return False
 
         try:
-            return _json_flag(json.loads(self._read_response_body(response)))  # B10: 缺字段/字符串 "false" 不再误判成功
+            raw = self._read_response_body(response) if body is None else body
+            return _json_flag(json.loads(raw))  # B10: 缺字段/字符串 "false" 不再误判成功
         except Exception:
             return False
 
@@ -398,7 +402,7 @@ class PushToPastefy(PushToDevbin):
         if not file_id:
             return ""
 
-        return f"{self.domain}/{file_id}/raw"
+        return f"{self.domain}/{urllib.parse.quote(str(file_id), safe='')}/raw"
 
 
 class PushToImperial(PushToPasteGG):
@@ -425,7 +429,7 @@ class PushToImperial(PushToPasteGG):
             return ""
 
         file_id = item.file_id
-        return f"{self.domain}/r/{file_id}"
+        return f"{self.domain}/r/{urllib.parse.quote(str(file_id), safe='')}"
 
     def validate(self, item: StorageItem) -> bool:
         if not isinstance(item, StorageItem):
@@ -455,12 +459,13 @@ class PushToImperial(PushToPasteGG):
         data = json.dumps({"id": file_id, "content": content}).encode("UTF8")
         return self.api_address, data, headers
 
-    def _is_success(self, response: HTTPResponse) -> bool:
+    def _is_success(self, response: HTTPResponse, body: bytes | None = None) -> bool:
         if not response or response.getcode() != 200:
             return False
 
         try:
-            return _json_flag(json.loads(self._read_response_body(response)))  # B10: 缺字段/字符串 "false" 不再误判成功
+            raw = self._read_response_body(response) if body is None else body
+            return _json_flag(json.loads(raw))  # B10: 缺字段/字符串 "false" 不再误判成功
         except Exception:
             return False
 
@@ -530,7 +535,7 @@ class PushToGist(PushTo):
         data = json.dumps({"files": {filename: {"content": content, "filename": filename}}}).encode("UTF8")
         return url, data, headers
 
-    def _is_success(self, response: HTTPResponse) -> bool:
+    def _is_success(self, response: HTTPResponse, body: bytes | None = None) -> bool:
         return response and response.getcode() == 200
 
     def filter_push(self, items: dict[str, StorageItem]) -> dict[str, StorageItem]:
@@ -601,12 +606,13 @@ class PushToQBin(PushToPastefy):
 
         return url, content.encode("UTF-8"), headers
 
-    def _is_success(self, response: HTTPResponse) -> bool:
+    def _is_success(self, response: HTTPResponse, body: bytes | None = None) -> bool:
         if not response or response.getcode() != 200:
             return False
 
         try:
-            result = json.loads(self._read_response_body(response))
+            raw = self._read_response_body(response) if body is None else body
+            result = json.loads(raw)
             return result.get("status", 403) == 200
         except Exception:
             return False
@@ -629,7 +635,7 @@ class PushToQBin(PushToPastefy):
         if not file_id:
             return ""
 
-        url = f"{self.domain}/r/{file_id}"
+        url = f"{self.domain}/r/{urllib.parse.quote(str(file_id), safe='')}"
         if password:
             url = f"{url}/{urllib.parse.quote(password, safe='')}"
 

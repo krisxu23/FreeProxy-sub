@@ -9,18 +9,21 @@ import {
   readNonEmptyLines,
 } from '../_shared.js'
 
-export async function onRequestOptions() {
-  return corsPreflightResponse()
+export async function onRequestOptions({ env } = {}) {
+  return corsPreflightResponse(Boolean((env?.GITHUB_TOKEN || '').trim()))
 }
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url)
   const tab = url.searchParams.get('tab') || 'valid'
+  const isPrivateRepo = Boolean((env?.GITHUB_TOKEN || '').trim())
+  const allowCors = !isPrivateRepo
   const fileName = getPoolFileName(tab)
-  if (!fileName) return jsonResponse({ error: 'Invalid tab' }, 400, 10)
+  if (!fileName) return jsonResponse({ error: 'Invalid tab' }, 400, isPrivateRepo ? 0 : 10, isPrivateRepo, {}, allowCors)
 
   const owner = getOwner(env)
   const isSubscribes = tab === 'subscribes'
+  const isPrivate = isSubscribes || isPrivateRepo
   try {
     const raw = await fetchAirportPoolText(owner, fileName, env, 300)
     const lines = readNonEmptyLines(raw)
@@ -49,9 +52,10 @@ export async function onRequestGet({ request, env }) {
         masked: isSubscribes && !unlocked,
       },
       200,
-      isSubscribes ? 0 : 300,
-      isSubscribes,
+      isPrivate ? 0 : 300,
+      isPrivate,
       isSubscribes ? { Vary: 'X-Sub-Key' } : undefined,
+      allowCors,
     )
   } catch (err) {
     // R4-24: 不把上游异常文本原样返回给客户端
@@ -61,6 +65,7 @@ export async function onRequestGet({ request, env }) {
       10,
       true,
       isSubscribes ? { Vary: 'X-Sub-Key' } : undefined,
+      allowCors,
     )
   }
 }

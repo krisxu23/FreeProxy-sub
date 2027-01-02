@@ -924,8 +924,10 @@ def _read_subscription_body(
             decoded = utils._decompress_brotli_limited(bytes(raw_buf), limit)
         except Exception:
             decoded = None
-        if not decoded:
-            decoded = bytes(raw_buf)
+        if decoded is None:
+            logger.warning("brotli decoder unavailable; treating br subscription response as unknown")
+            close_response()
+            return b""
         if not decoded:
             close_response()
             return None

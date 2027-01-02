@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, CheckCircle2, Cloud, Copy, ExternalLink, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { copyText } from '../lib/clipboard'
@@ -9,13 +9,19 @@ const DEPLOY_SNIPPET = `Root directory: web\nBuild command: npm run build\nOutpu
 
 export function GuideView() {
   const [copied, setCopied] = useState(false)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+  }, [])
 
   const copyDeploy = async () => {
     const ok = await copyText(DEPLOY_SNIPPET)
     if (!ok) return
     setCopied(true)
     toast.success('已复制 Cloudflare Pages 构建参数')
-    setTimeout(() => setCopied(false), 1600)
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = setTimeout(() => setCopied(false), 1600)
   }
 
   return (

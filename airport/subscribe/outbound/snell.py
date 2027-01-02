@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import utils
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_bool, verify_ech_opts, wrap
+from .common import ensure_bool, strict_str, verify_ech_opts, verify_fingerprint, wrap
 
 SNELL_OBFS_MODES = ("", "http", "tls", "shadow-tls", "restls", "jls")
 CLASH_SNELL_OBFS_MODES = ("", "http", "tls")
@@ -72,10 +71,12 @@ class SnellVerifier(OutboundVerifier):
 
         if not ensure_bool(item, "reuse"):
             return False
-        if "client-fingerprint" in item and type(item.get("client-fingerprint")) != str:
+        if "client-fingerprint" in item and not isinstance(item.get("client-fingerprint"), str):
             return False
         if "mode" in item:
-            mode_v6 = wrap(item.get("mode", ""))
+            mode_v6 = strict_str(item.get("mode"), allow_none=True)
+            if mode_v6 is None:
+                return False
             if version != 6:
                 if mode_v6:
                     return False
@@ -104,7 +105,9 @@ class SnellVerifier(OutboundVerifier):
         if mode is None:
             obfs_opts.pop("mode", None)
             return True
-        mode = wrap(mode)
+        mode = strict_str(mode)
+        if mode is None:
+            return False
         allowed_modes = SNELL_OBFS_MODES if ctx.is_mihomo else CLASH_SNELL_OBFS_MODES
         if mode not in allowed_modes:
             return False
@@ -139,6 +142,8 @@ class SnellVerifier(OutboundVerifier):
                 if not isinstance(value, str) or not value.strip():
                     return False
                 obfs_opts[key] = value.strip()
+        if "fingerprint" in obfs_opts and not verify_fingerprint(obfs_opts):
+            return False
         if not verify_ech_opts(obfs_opts):
             return False
 
@@ -180,3 +185,10 @@ class SnellVerifier(OutboundVerifier):
 
     def auth_field(self, item: dict[str, object]) -> str | None:
         return "psk"
+
+    def duplicate_key(self, item: dict[str, object]) -> tuple[object, ...]:
+        return (
+            self.type_name,
+            str(item.get("psk") or ""),
+            item.get("version", 1),
+        )

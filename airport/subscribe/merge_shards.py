@@ -143,14 +143,14 @@ def _collect_shard_lines(
                 extra_shards.append(suffix or entry)
                 logger.warning(f"unexpected shard directory beyond --shard-count: {entry}, merging anyway")
             for name in _SHARD_FILES:
-                for fp in sorted(glob.glob(os.path.join(extra_dir, "**", name), recursive=True)):
+                for fp in sorted(glob.glob(os.path.join(glob.escape(extra_dir), "**", name), recursive=True)):
                     _load_file(fp, None)
         return lines_by_name, missing, corrupt, corrupt_files, extra_shards, missing_files
 
     # 兼容扁平目录 (非 shard-N 布局): 递归读取, 无法映射到分片编号
     found_any = False
     for name in _SHARD_FILES:
-        for fp in sorted(glob.glob(os.path.join(shards_dir, "**", name), recursive=True)):
+        for fp in sorted(glob.glob(os.path.join(glob.escape(shards_dir), "**", name), recursive=True)):
             if _load_file(fp, None):
                 found_any = True
     if not found_any:
@@ -274,19 +274,23 @@ def check_sub_health(url: str) -> tuple[bool, str]:
                 return False, f"HTTP {resp.status}"
             ui = (resp.headers.get("subscription-userinfo") or "").strip()
             if ui:
-                kv = {}
-                for m in re.finditer(r"([a-zA-Z_]+)\s*=\s*(-?\d+)", ui):
-                    val = int(m.group(2))
-                    if val < 0:
+                from crawl.helpers import _parse_userinfo_number
+
+                kv: dict[str, float] = {}
+                for part in ui.split(";"):
+                    if "=" not in part:
                         continue
-                    kv[m.group(1).lower()] = val
-                expire = kv.get("expire", 0)
-                if expire > 0 and expire < int(time.time()):
+                    k, v = part.split("=", 1)
+                    num = _parse_userinfo_number(v)
+                    if num is not None:
+                        kv[k.strip().lower()] = num
+                expire = kv.get("expire", 0.0)
+                if expire > 0 and expire < time.time():
                     return False, "expired"
-                total = kv.get("total", 0)
-                used = kv.get("upload", 0) + kv.get("download", 0)
+                total = kv.get("total", 0.0)
+                used = kv.get("upload", 0.0) + kv.get("download", 0.0)
                 if total > 0 and used >= total * 0.98:
-                    return False, f"quota_exhausted({used * 100 // total}%)"
+                    return False, f"quota_exhausted({int(used * 100 // total)}%)"
             body = utils.read_response_limited(resp, 2 * 1024 * 1024, deadline=deadline)
             text, decode_status = pool_helpers.decode_response_ex(
                 body, resp.headers.get("content-encoding") or ""
@@ -356,12 +360,16 @@ def main() -> None:
     shard_lines, missing_shards, corrupt_shards, corrupt_files, extra_shards, missing_files = _collect_shard_lines(
         args.shards_dir, shard_count
     )
-    if missing_shards or corrupt_shards or corrupt_files or extra_shards or missing_files:
+    partial_shards = bool(missing_shards or corrupt_shards or corrupt_files or extra_shards or missing_files)
+    if partial_shards:
         logger.warning(
             f"partial shards: {shard_count - len(missing_shards) - len(corrupt_shards)}/{shard_count} usable "
             f"(missing={missing_shards}, corrupt={corrupt_shards}, corrupt_files={corrupt_files}, "
             f"extra={extra_shards}, missing_files={missing_files}) — continuing merge"
         )
+    if args.require_complete_shards and partial_shards:
+        logger.error("partial shards detected and --require-complete-shards set; refusing to overwrite repo_output")
+        sys.exit(1)
 
     merged_subs: set[str] = set()
     repo_blocked_lines, _ = _safe_read_lines(os.path.join(repo_output, "blocked-domains.txt"))
@@ -406,6 +414,7 @@ def main() -> None:
 
     # Prune dead / expired / quota-exhausted subscriptions
     sorted_subs = sorted(merged_subs)
+    transient_set: set[str] = set()
     transient_path = os.path.join(repo_output, "transient-failures.json")
     if sorted_subs and not args.skip_health_check:
         results = utils.multi_thread_run(
@@ -448,31 +457,38 @@ def main() -> None:
         if new_transient:
             logger.info(f"transient subscribes kept with failure counts (prune at {max_fails}): {len(new_transient)}")
         _save_transient_state(transient_path, new_transient)
+        transient_set = set(new_transient.keys())
         sorted_subs = kept
     if not sorted_subs and not args.skip_health_check:
         _save_transient_state(transient_path, {})
 
-    # Cap duplicate subscriptions per domain to prevent single dead airports from bloating the pool
+    # Cap duplicate subscriptions per domain; prefer healthy subs over transient-failing ones.
+    sorted_subs = sorted(sorted_subs, key=lambda u: (u in transient_set, u))
     sorted_subs, capped = cap_subs_per_domain(sorted_subs, args.max_subs_per_domain)
+    sorted_subs.sort()
     if capped:
         logger.info(f"capped {capped} excess duplicate subscribes (max {args.max_subs_per_domain}/domain) -> {len(sorted_subs)}")
 
-    # Recompute normalized valid-domains from surviving healthy subscriptions + repo/shard history
+    # Recompute normalized valid-domains from surviving healthy subscriptions + newly discovered shard entries only.
     valid_display: dict[str, str] = {}
-
-    def _add_valid(raw: str) -> None:
-        key = pool_helpers.domain_key(raw)
-        if key:
-            valid_display.setdefault(key, pool_helpers.normalize_domain(raw) or key)
-
     repo_valid_lines, _ = _safe_read_lines(os.path.join(repo_output, "valid-domains.txt"))
+    repo_valid_display: dict[str, str] = {}
     for d in repo_valid_lines:
-        _add_valid(d)
+        key = pool_helpers.domain_key(d)
+        if key:
+            repo_valid_display.setdefault(key, pool_helpers.normalize_domain(d) or key)
+    if args.skip_health_check:
+        # When health checks are skipped, retain historical valid-domains entries as-is.
+        valid_display.update(repo_valid_display)
     for u in sorted_subs:
-        _add_valid(u)
+        key = pool_helpers.domain_key(u)
+        if key:
+            valid_display.setdefault(key, repo_valid_display.get(key) or pool_helpers.normalize_domain(u) or key)
     for lines in shard_lines["valid-domains.txt"]:
         for d in lines:
-            _add_valid(d)
+            key = pool_helpers.domain_key(d)
+            if key:
+                valid_display.setdefault(key, repo_valid_display.get(key) or pool_helpers.normalize_domain(d) or key)
     valid_keys = set(valid_display.keys())
     sorted_domains = sorted(valid_display.values())
 
@@ -571,10 +587,6 @@ def main() -> None:
         p = os.path.join(repo_output, legacy)
         if os.path.exists(p):
             os.remove(p)
-
-    if args.require_complete_shards and report["partial_shards"]:
-        logger.error("partial shards detected and --require-complete-shards set; refusing to publish")
-        sys.exit(1)
 
     if not args.no_push and gist_id and token:
         files = {

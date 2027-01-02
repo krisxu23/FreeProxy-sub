@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -125,8 +126,8 @@ public class GitHubService : IDisposable
     {
         _token = token;
         this.restrictPublicSources = restrictPublicSources;
-        _httpApi = CreateClient(apiHandler, false, 15);
-        _httpRaw = CreateClient(rawHandler, !restrictPublicSources, 12);
+        _httpApi = CreateClient(apiHandler, false, 15, 16L * 1024 * 1024);
+        _httpRaw = CreateClient(rawHandler, !restrictPublicSources, 12, 26L * 1024 * 1024);
         foreach (var h in new[] { _httpApi, _httpRaw })
         {
             h.DefaultRequestHeaders.Add("User-Agent", UserAgent);
@@ -136,12 +137,12 @@ public class GitHubService : IDisposable
             _httpApi.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
     }
 
-    private static HttpClient CreateClient(HttpMessageHandler? handler, bool redirects, int timeout) =>
+    private static HttpClient CreateClient(HttpMessageHandler? handler, bool redirects, int timeout, long maxBufferBytes) =>
         new(handler ?? new SocketsHttpHandler
         {
             AllowAutoRedirect = redirects,
             PooledConnectionLifetime = TimeSpan.FromMinutes(5)
-        }) { Timeout = TimeSpan.FromSeconds(timeout), MaxResponseContentBufferSize = 32 * 1024 * 1024 };
+        }) { Timeout = TimeSpan.FromSeconds(timeout), MaxResponseContentBufferSize = maxBufferBytes };
 
     public void Dispose() { _httpApi.Dispose(); _httpRaw.Dispose(); }
 
@@ -213,6 +214,8 @@ public class GitHubService : IDisposable
             if (safeFullName.Length == 0) return new();
             var since = DateTime.UtcNow.AddDays(-days).ToString("yyyy-MM-ddTHH:mm:ssZ");
             using var resp = await _httpApi.GetAsync($"{ApiBase}/repos/{safeFullName}/commits?since={since}&per_page=100", ct);
+            if (resp.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests)
+                throw new GitHubRateLimitException(resp.StatusCode, RetryAfterFromHeaders(resp));
             resp.EnsureSuccessStatusCode();
             var json = await resp.Content.ReadAsStringAsync(ct);
             return JsonSerializer.Deserialize(json, CoreJsonContext.Default.ListGitHubCommit) ?? throw new JsonException("Missing commit array.");
@@ -225,6 +228,8 @@ public class GitHubService : IDisposable
             var safeFullName = SafeFullName(fullName);
             if (safeFullName.Length == 0) return new();
             using var resp = await _httpApi.GetAsync($"{ApiBase}/repos/{safeFullName}/git/trees/{Uri.EscapeDataString(branch)}?recursive=1", ct);
+            if (resp.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests)
+                throw new GitHubRateLimitException(resp.StatusCode, RetryAfterFromHeaders(resp));
             if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return new();
             resp.EnsureSuccessStatusCode();
             var json = await resp.Content.ReadAsStringAsync(ct);
@@ -260,7 +265,8 @@ public class GitHubService : IDisposable
         var sw = Stopwatch.StartNew();
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false })
+            { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 1024 * 1024 };
             http.DefaultRequestHeaders.Add("User-Agent", UserAgent);
 
             string testUrl;
@@ -271,7 +277,7 @@ public class GitHubService : IDisposable
             else
                 testUrl = proxy.Prefix + "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub";
 
-            var resp = await http.GetAsync(testUrl, ct);
+            using var resp = await http.GetAsync(testUrl, ct);
             if (resp.IsSuccessStatusCode)
             {
                 await resp.Content.ReadAsStringAsync(ct);
@@ -464,26 +470,68 @@ public class GitHubService : IDisposable
         }
     }
 
+    private static readonly Regex RawGithubPathRegex = new(
+        @"^/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[^/]+/.+$",
+        RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+    private static readonly Regex UdptoosPathRegex = new(
+        @"^/subscriptions/[A-Za-z0-9_./-]+$",
+        RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+    private static readonly Regex GistPathRegex = new(
+        @"^/[A-Za-z0-9_.-]+/[A-Za-z0-9_-]+/raw(?:/.*)?$",
+        RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+    private static readonly Regex JsDelivrPathRegex = new(
+        @"^/gh/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+/[^/].*$",
+        RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+    private static readonly Regex GitLabPathRegex = new(
+        @"^/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/-/raw/[A-Za-z0-9_.-]+/[^/].*$",
+        RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+    private static readonly Regex CodebergPathRegex = new(
+        @"^/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/raw/branch/[A-Za-z0-9_.-]+/[^/].*$",
+        RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+
+    private static bool HasSafeDecodedPath(string absolutePath)
+    {
+        if (string.IsNullOrEmpty(absolutePath) || absolutePath.Contains('\\')) return false;
+        var current = absolutePath;
+        for (var pass = 0; pass < 2; pass++)
+        {
+            string decoded;
+            try { decoded = Uri.UnescapeDataString(current); }
+            catch (UriFormatException) { return false; }
+            if (decoded.Contains('\\')) return false;
+            var segments = decoded.Split('/');
+            for (var i = 1; i < segments.Length; i++)
+            {
+                if (segments[i] is "." or "..") return false;
+            }
+            if (string.Equals(decoded, current, StringComparison.Ordinal)) break;
+            current = decoded;
+        }
+        return true;
+    }
+
     public static bool IsAllowedSubscription(string value) =>
         Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" &&
         uri.IsDefaultPort && uri.UserInfo.Length == 0 && uri.Query.Length == 0 &&
-        !Uri.UnescapeDataString(uri.AbsolutePath).Contains("/../", StringComparison.Ordinal) &&
-        (uri.Host is "raw.githubusercontent.com" or "nodes.udptoos.com" ||
-         (uri.Host == "gist.githubusercontent.com" &&
-          System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath, @"^/[A-Za-z0-9_.-]+/[A-Za-z0-9_-]+/raw(?:/.*)?$")) ||
-         (uri.Host is "cdn.jsdelivr.net" or "fastly.jsdelivr.net" or "testingcf.jsdelivr.net" &&
-          System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath, @"^/gh/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+/[^/].*$")) ||
-         (uri.Host == "gitlab.com" &&
-          System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath, @"^/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/-/raw/[A-Za-z0-9_.-]+/[^/].*$")) ||
-         (uri.Host == "codeberg.org" &&
-          System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath, @"^/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/raw/branch/[A-Za-z0-9_.-]+/[^/].*$")));
+        HasSafeDecodedPath(uri.AbsolutePath) &&
+        ((uri.Host == "raw.githubusercontent.com" && RawGithubPathRegex.IsMatch(uri.AbsolutePath)) ||
+         (uri.Host == "nodes.udptoos.com" && UdptoosPathRegex.IsMatch(uri.AbsolutePath)) ||
+         (uri.Host == "gist.githubusercontent.com" && GistPathRegex.IsMatch(uri.AbsolutePath)) ||
+         (uri.Host is "cdn.jsdelivr.net" or "fastly.jsdelivr.net" or "testingcf.jsdelivr.net" && JsDelivrPathRegex.IsMatch(uri.AbsolutePath)) ||
+         (uri.Host == "gitlab.com" && GitLabPathRegex.IsMatch(uri.AbsolutePath)) ||
+         (uri.Host == "codeberg.org" && CodebergPathRegex.IsMatch(uri.AbsolutePath)));
 
     public static string RawUrl(string fullName, string path, string branch)
     {
         // R4-13: fullName 未通过形状校验时返回空串, 由调用方按无结果处理
         var safeFullName = SafeFullName(fullName);
-        if (safeFullName.Length == 0) return "";
-        return $"https://raw.githubusercontent.com/{safeFullName}/{Uri.EscapeDataString(branch)}/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}";
+        if (safeFullName.Length == 0 || string.IsNullOrEmpty(path) || path.Contains('\\')) return "";
+        var segments = path.Split('/');
+        foreach (var seg in segments)
+        {
+            if (seg.Length == 0 || seg is "." or "..") return "";
+        }
+        return $"https://raw.githubusercontent.com/{safeFullName}/{Uri.EscapeDataString(branch)}/{string.Join('/', segments.Select(Uri.EscapeDataString))}";
     }
 
     public Task<string?> GetRawFileAsync(string fullName, string path, string branch = "main", CancellationToken ct = default)

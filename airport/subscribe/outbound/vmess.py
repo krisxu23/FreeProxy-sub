@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import utils
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_bool, verify_ech_opts, wrap
+from .common import ensure_bool, strict_str, verify_ech_opts, wrap
 from .tls import verify_reality_opts, verify_security_modes
 from .transport import (
     normalize_httpupgrade,
@@ -25,6 +24,8 @@ class VmessVerifier(OutboundVerifier):
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
         network = normalize_httpupgrade(item)
+        if network is None:
+            return False
         if not network:
             for key, value in (
                 ("ws-opts", "ws"),
@@ -47,7 +48,13 @@ class VmessVerifier(OutboundVerifier):
 
         ciphers = VMESS_CIPHERS + ["zero"] if ctx.is_mihomo else VMESS_CIPHERS
         raw_cipher = item.get("cipher")
-        cipher = wrap(raw_cipher).lower() if raw_cipher is not None else "auto"
+        if raw_cipher is None:
+            cipher = "auto"
+        else:
+            parsed_cipher = strict_str(raw_cipher)
+            if parsed_cipher is None:
+                return False
+            cipher = parsed_cipher.lower()
         if cipher not in ciphers:
             return False
         item["cipher"] = cipher
@@ -86,7 +93,7 @@ class VmessVerifier(OutboundVerifier):
             if not ensure_bool(item, field):
                 return False
         for field in ("packet-encoding", "name-cert-verify", "certificate", "private-key", "client-fingerprint"):
-            if field in item and type(item[field]) != str:
+            if field in item and not isinstance(item[field], str):
                 return False
         if not verify_ech_opts(item):
             return False
@@ -114,3 +121,11 @@ class VmessVerifier(OutboundVerifier):
 
     def auth_field(self, item: dict[str, object]) -> str | None:
         return "uuid"
+
+    def duplicate_key(self, item: dict[str, object]) -> tuple[object, ...]:
+        return (
+            self.type_name,
+            str(item.get("uuid") or ""),
+            wrap(item.get("cipher", "auto")).lower() or "auto",
+            wrap(item.get("network", "tcp")).lower() or "tcp",
+        )

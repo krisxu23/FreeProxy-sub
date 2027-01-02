@@ -29,7 +29,9 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: scripts/requirements.txt
 
       - name: Install Python dependencies
         run: pip install --no-cache-dir -r scripts/requirements.txt
@@ -40,7 +42,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess, urllib.request
+          import json, os, urllib.request
           from datetime import datetime, timezone
 
           meta_path = "config/myclash/sync_meta.json"
@@ -139,16 +141,21 @@ jobs:
               if not before:
                   udp_idx = next(i for i, ln in enumerate(lines) if UDP_REJECT_RE.match(ln.rstrip("\r\n")))
                   block_start = udp_idx
-                  if udp_idx > 0 and lines[udp_idx - 1].lstrip().startswith("#"):
+                  if (
+                      udp_idx > 0
+                      and lines[udp_idx - 1].lstrip().startswith("#")
+                      and re.search(r"udp|reject|拒绝|不可达", lines[udp_idx - 1], re.I)
+                  ):
                       block_start = udp_idx - 1
                   block = lines[block_start:udp_idx + 1]
                   del lines[block_start:udp_idx + 1]
                   match_idx = next(i for i, ln in enumerate(lines) if MATCH_RE.match(ln.rstrip("\r\n")))
+                  match_indent = re.match(r"^\s*", lines[match_idx]).group(0)
                   newline = "\r\n" if "\r\n" in text else "\n"
                   normalized_block = []
                   for ln in block:
                       if ln.lstrip().startswith("#"):
-                          normalized_block.append(f"  # 拒绝未匹配到具体规则的 UDP 流量（必须位于 MATCH 之前，MATCH 之后的规则不可达）{newline}")
+                          normalized_block.append(f"{match_indent}# 拒绝未匹配到具体规则的 UDP 流量（必须位于 MATCH 之前，MATCH 之后的规则不可达）{newline}")
                       else:
                           if not ln.endswith(("\n", "\r")):
                               ln += newline
@@ -183,31 +190,37 @@ jobs:
                   opts = parse_private_ip_rule(ln)
                   if opts is not None:
                       parsed.append((i, opts))
+              groups = {}
               for i, opts in parsed:
                   if not all(o in ("no-resolve", "src") for o in opts):
                       print(f"::warning::Unrecognized private_ip rule options; not normalized: {lines[i].strip()}")
-              no_resolve_indices = [
-                  i for i, opts in parsed
-                  if "no-resolve" in opts and all(o in ("no-resolve", "src") for o in opts)
-              ]
-              if not no_resolve_indices:
+                      continue
+                  norm = tuple(sorted(opts))
+                  base = tuple(sorted(o for o in norm if o != "no-resolve"))
+                  groups.setdefault(base, []).append((i, norm))
+              to_remove = set()
+              for base, entries in groups.items():
+                  no_resolve_indices = [i for i, norm in entries if "no-resolve" in norm]
+                  if not no_resolve_indices:
+                      continue
+                  first_no_resolve = no_resolve_indices[0]
+                  seen_norms = set()
+                  for i, norm in entries:
+                      if "no-resolve" not in norm:
+                          if i < first_no_resolve:
+                              print(f"::warning::Plain private_ip DIRECT rule appears before no-resolve rule ({base}); removing duplicate: {lines[i].strip()}")
+                          else:
+                              print(f"::warning::Removing duplicate private_ip DIRECT rule ({base}): {lines[i].strip()}")
+                          to_remove.add(i)
+                          continue
+                      if norm in seen_norms:
+                          print(f"::warning::Removing duplicate private_ip no-resolve rule ({norm}): {lines[i].strip()}")
+                          to_remove.add(i)
+                          continue
+                      seen_norms.add(norm)
+              if not to_remove:
                   return text
-              first_no_resolve = no_resolve_indices[0]
-              plain_indices = {i for i, opts in parsed if all(o in ("src",) for o in opts)}
-              dup_no_resolve = set(no_resolve_indices[1:])
-              kept = []
-              for i, ln in enumerate(lines):
-                  if i in plain_indices:
-                      if i < first_no_resolve:
-                          print(f"::warning::Plain private_ip DIRECT rule appears before no-resolve rule; removing duplicate: {ln.strip()}")
-                      else:
-                          print(f"::warning::Removing duplicate private_ip DIRECT rule: {ln.strip()}")
-                      continue
-                  if i in dup_no_resolve:
-                      print(f"::warning::Removing duplicate private_ip no-resolve rule: {ln.strip()}")
-                      continue
-                  kept.append(ln)
-              return "".join(kept)
+              return "".join(ln for i, ln in enumerate(lines) if i not in to_remove)
 
           os.makedirs("config/myclash", exist_ok=True)
           for remote_path, local_path in files.items():

@@ -5,14 +5,17 @@ from __future__ import annotations
 import base64
 import re
 
+import utils
 from .base import OutboundVerifier, VerifyContext
 from .common import (
     ensure_bool,
     ensure_integer,
     ensure_str,
     normalize_ports_field,
+    strict_str,
     verify_bbr_profile,
     verify_ech_opts,
+    verify_fingerprint,
     verify_hop_interval,
     verify_strict_traffic,
     wrap,
@@ -67,14 +70,18 @@ class HysteriaVerifier(OutboundVerifier):
             if not ensure_bool(item, field):
                 return False
         if "protocol" in item:
-            protocol = wrap(item.get("protocol", ""))
+            protocol = strict_str(item.get("protocol"), allow_none=True)
+            if protocol is None:
+                return False
             if not protocol:
                 protocol = "udp"
             if protocol not in HYSTERIA_PROTOCOLS:
                 return False
             item["protocol"] = protocol
         if "obfs-protocol" in item:
-            obfs_protocol = wrap(item.get("obfs-protocol", ""))
+            obfs_protocol = strict_str(item.get("obfs-protocol"), allow_none=True)
+            if obfs_protocol is None:
+                return False
             if not obfs_protocol:
                 item.pop("obfs-protocol", None)
             elif obfs_protocol not in HYSTERIA_PROTOCOLS:
@@ -82,9 +89,9 @@ class HysteriaVerifier(OutboundVerifier):
             else:
                 item["obfs-protocol"] = obfs_protocol
         if "auth" in item:
-            if isinstance(item.get("auth"), bool):
+            auth = strict_str(item.get("auth"), allow_none=True)
+            if auth is None:
                 return False
-            auth = wrap(item.get("auth", ""))
             if not auth:
                 item.pop("auth", None)
             else:
@@ -109,9 +116,9 @@ class HysteriaVerifier(OutboundVerifier):
             return "auth"
         return "auth-str"
 
-    def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
+    def duplicate_key(self, item: dict[str, object]) -> tuple[object, ...]:
         field = self.auth_field(item)
-        return (self.type_name, item.get(field, ""))
+        return (self.type_name, field, str(item.get(field) or ""))
 
 
 class Hysteria2Verifier(OutboundVerifier):
@@ -145,7 +152,12 @@ class Hysteria2Verifier(OutboundVerifier):
                 if not ensure_integer(item, field) or item[field] < 0:
                     return False
         for field in ("password", "obfs"):
-            if field in item and isinstance(item[field], bool):
+            if field not in item:
+                continue
+            value = item[field]
+            if isinstance(value, bool):
+                return False
+            if not isinstance(value, str) and not utils.is_number(value):
                 return False
         if "realm-opts" in item:
             realm = item.get("realm-opts")
@@ -170,9 +182,13 @@ class Hysteria2Verifier(OutboundVerifier):
                     if isinstance(value, str):
                         continue
                     if isinstance(value, (int, float)):
+                        if not utils.is_number(value):
+                            return False
                         realm[key] = str(value)
                         continue
                     return False
+            if "fingerprint" in realm and not verify_fingerprint(realm):
+                return False
             if "skip-cert-verify" in realm and type(realm["skip-cert-verify"]) != bool:
                 return False
             for key in ("stun-servers", "alpn"):
@@ -184,7 +200,12 @@ class Hysteria2Verifier(OutboundVerifier):
                         return False
                     realm[key] = [part.strip() for part in values]
 
-        obfs = wrap(item.get("obfs", ""))
+        if "obfs" in item:
+            obfs = strict_str(item.get("obfs"), allow_none=True)
+            if obfs is None:
+                return False
+        else:
+            obfs = ""
         if obfs:
             if obfs not in HYSTERIA2_OBFS:
                 return False

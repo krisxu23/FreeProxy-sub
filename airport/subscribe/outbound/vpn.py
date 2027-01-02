@@ -6,10 +6,12 @@ import base64
 import ipaddress
 import re
 
+import utils
 from .base import OutboundVerifier, VerifyContext
 from .common import (
     ensure_bool,
     ensure_integer,
+    strict_str,
     verify_bbr_profile,
     verify_congestion_controller,
     wrap,
@@ -99,6 +101,8 @@ def _ensure_str_or_number(container: dict[str, object], key: str) -> bool:
     if isinstance(value, str):
         return True
     if isinstance(value, (int, float)):
+        if not utils.is_number(value):
+            return False
         container[key] = str(value)
         return True
     return False
@@ -121,7 +125,10 @@ def _verify_ip_stack(item: dict[str, object]) -> bool:
     if type(stack) != dict:
         return False
     if "mode" in stack:
-        mode = wrap(stack.get("mode", "")).lower()
+        raw_mode = strict_str(stack.get("mode"), allow_none=True)
+        if raw_mode is None:
+            return False
+        mode = raw_mode.lower()
         if mode not in ("", "auto", "mips", *MASQUE_IP_STACKS):
             return False
         if mode:
@@ -129,7 +136,10 @@ def _verify_ip_stack(item: dict[str, object]) -> bool:
         else:
             stack.pop("mode", None)
     if "congestion-controller" in stack:
-        controller = wrap(stack.get("congestion-controller", "")).lower()
+        raw_controller = strict_str(stack.get("congestion-controller"), allow_none=True)
+        if raw_controller is None:
+            return False
+        controller = raw_controller.lower()
         if controller not in ("", "cubic", "reno", "bbr", "bbr3"):
             return False
         if controller:
@@ -526,7 +536,10 @@ class OpenVPNVerifier(OutboundVerifier):
         if not _is_pem_certificate(item.get("ca")):
             return False
         if "proto" in item:
-            proto = wrap(item.get("proto", "")).lower()
+            raw_proto = strict_str(item.get("proto"), allow_none=True)
+            if raw_proto is None:
+                return False
+            proto = raw_proto.lower()
             proto = {
                 "tcp-client": "tcp",
                 "tcp4": "tcp",
@@ -540,22 +553,34 @@ class OpenVPNVerifier(OutboundVerifier):
                 return False
             item["proto"] = proto
         if "cipher" in item:
-            cipher = wrap(item.get("cipher", "")).upper()
+            raw_cipher = strict_str(item.get("cipher"), allow_none=True)
+            if raw_cipher is None:
+                return False
+            cipher = raw_cipher.upper()
             if cipher not in OPENVPN_CIPHERS_UPPER:
                 return False
             item["cipher"] = cipher
         if "auth" in item:
-            auth = wrap(item.get("auth", "")).upper().replace("-", "")
+            raw_auth = strict_str(item.get("auth"), allow_none=True)
+            if raw_auth is None:
+                return False
+            auth = raw_auth.upper().replace("-", "")
             if auth not in OPENVPN_AUTH:
                 return False
             item["auth"] = auth
         if "comp-lzo" in item:
-            comp_lzo = wrap(item.get("comp-lzo", "")).lower()
+            raw_comp = strict_str(item.get("comp-lzo"), allow_none=True)
+            if raw_comp is None:
+                return False
+            comp_lzo = raw_comp.lower()
             if comp_lzo not in OPENVPN_COMP:
                 return False
             item["comp-lzo"] = comp_lzo
         if "dev" in item:
-            dev = wrap(item.get("dev", "")).lower()
+            raw_dev = strict_str(item.get("dev"), allow_none=True)
+            if raw_dev is None:
+                return False
+            dev = raw_dev.lower()
             if dev and dev != "tun":
                 return False
             if not dev:
@@ -564,11 +589,14 @@ class OpenVPNVerifier(OutboundVerifier):
             direction = item.get("key-direction")
             if not isinstance(direction, str) or direction not in ("", "0", "1"):
                 return False
-        tls_fields = [
-            field
-            for field in ("tls-auth", "tls-crypt", "tls-crypt-v2")
-            if field in item and wrap(item.get(field, ""))
-        ]
+        tls_fields = []
+        for field in ("tls-auth", "tls-crypt", "tls-crypt-v2"):
+            if field in item:
+                tls_val = strict_str(item.get(field), allow_none=True)
+                if tls_val is None:
+                    return False
+                if tls_val:
+                    tls_fields.append(field)
         if len(tls_fields) > 1:
             return False
         for field in tls_fields:
@@ -593,7 +621,7 @@ class OpenVPNVerifier(OutboundVerifier):
             if not isinstance(ciphers, list) or not all(isinstance(part, str) and part.strip() for part in ciphers):
                 return False
             item["data-ciphers"] = [part.strip() for part in ciphers]
-        if "data-ciphers-fallback" in item and type(item.get("data-ciphers-fallback")) != str:
+        if "data-ciphers-fallback" in item and not isinstance(item.get("data-ciphers-fallback"), str):
             return False
         if "peer-info" in item:
             peer_info = item.get("peer-info")
@@ -609,7 +637,7 @@ class OpenVPNVerifier(OutboundVerifier):
         for field in ("username", "password"):
             if field in item:
                 value = item.get(field)
-                if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+                if isinstance(value, bool) or not (isinstance(value, str) or utils.is_number(value)):
                     return False
                 if isinstance(value, str):
                     item[field] = value.strip()
@@ -648,7 +676,12 @@ class MasqueVerifier(OutboundVerifier):
             return False
         item["private-key"] = wrap(private_key)
         item["public-key"] = wrap(public_key)
-        network = wrap(item.get("network", ""))
+        if "network" in item:
+            network = strict_str(item.get("network"), allow_none=True)
+            if network is None:
+                return False
+        else:
+            network = ""
         if network not in MASQUE_NETWORKS:
             return False
         if network:
@@ -673,7 +706,7 @@ class MasqueVerifier(OutboundVerifier):
         if not ensure_bool(item, "remote-dns-resolve"):
             return False
         for field in ("uri", "name-cert-verify"):
-            if field in item and type(item[field]) != str:
+            if field in item and not isinstance(item[field], str):
                 return False
         if "dns" in item:
             dns = item.get("dns")

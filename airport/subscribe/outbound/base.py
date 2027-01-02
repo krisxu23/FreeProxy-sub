@@ -89,9 +89,17 @@ def register(*verifiers: OutboundVerifier) -> None:
         VERIFIERS[verifier.type_name] = verifier
 
 
-def _clean_nested_none(value: object) -> object:
+def _clean_nested_none(value: object, parent_key: str | None = None) -> object:
     if isinstance(value, dict):
-        return {key: _clean_nested_none(item) for key, item in value.items() if item is not None}
+        result = {}
+        for key, item in value.items():
+            if item is None:
+                # S5-05: preserve explicit shadow-tls-opts.password: None so R4-06 rejects it
+                if parent_key == "shadow-tls-opts" and key == "password":
+                    result[key] = None
+                continue
+            result[key] = _clean_nested_none(item, key)
+        return result
     if isinstance(value, list):
         return [_clean_nested_none(item) for item in value]
     return value

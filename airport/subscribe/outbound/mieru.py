@@ -6,7 +6,7 @@ import base64
 import re
 
 from .base import OutboundVerifier, VerifyContext
-from .common import quote_numeric_fields, wrap
+from .common import quote_numeric_fields, strict_str, wrap
 
 MIERU_TRANSPORTS = ("TCP", "UDP")
 MIERU_MULTIPLEXING = (
@@ -20,7 +20,7 @@ MIERU_HANDSHAKE = ("", "HANDSHAKE_STANDARD", "HANDSHAKE_NO_WAIT")
 
 
 def _valid_port_range(text: str) -> bool:
-    match = re.fullmatch(r"\s*([+-]?[0-9]+)-\s*([+-]?[0-9]+)\s*", text)
+    match = re.fullmatch(r"\s*([+-]?[0-9]+)-([+-]?[0-9]+)\s*", text)
     if not match:
         return False
     begin, end = int(match.group(1)), int(match.group(2))
@@ -289,21 +289,27 @@ class MieruVerifier(OutboundVerifier):
             return False
         quote_numeric_fields(item, ("username",))
 
-        transport = wrap(item.get("transport", "TCP")).upper() or "TCP"
+        if "transport" in item:
+            raw_transport = strict_str(item.get("transport"), allow_none=True)
+            if raw_transport is None:
+                return False
+            transport = raw_transport.upper() or "TCP"
+        else:
+            transport = "TCP"
         if transport not in MIERU_TRANSPORTS:
             return False
         item["transport"] = transport
         if "multiplexing" in item:
-            multiplexing = wrap(item.get("multiplexing", ""))
-            if multiplexing not in MIERU_MULTIPLEXING:
+            multiplexing = strict_str(item.get("multiplexing"), allow_none=True)
+            if multiplexing is None or multiplexing not in MIERU_MULTIPLEXING:
                 return False
             if multiplexing:
                 item["multiplexing"] = multiplexing
             else:
                 item.pop("multiplexing", None)
         if "handshake-mode" in item:
-            handshake = wrap(item.get("handshake-mode", ""))
-            if handshake not in MIERU_HANDSHAKE:
+            handshake = strict_str(item.get("handshake-mode"), allow_none=True)
+            if handshake is None or handshake not in MIERU_HANDSHAKE:
                 return False
             if handshake:
                 item["handshake-mode"] = handshake
@@ -311,5 +317,11 @@ class MieruVerifier(OutboundVerifier):
                 item.pop("handshake-mode", None)
         return True
 
-    def duplicate_key(self, item: dict[str, object]) -> tuple[str, object]:
-        return (self.type_name, item.get("username", ""), item.get("password", ""))
+    def duplicate_key(self, item: dict[str, object]) -> tuple[object, ...]:
+        return (
+            self.type_name,
+            str(item.get("username") or ""),
+            str(item.get("password") or ""),
+            wrap(item.get("transport", "TCP")).upper() or "TCP",
+            wrap(item.get("port-range", "")),
+        )

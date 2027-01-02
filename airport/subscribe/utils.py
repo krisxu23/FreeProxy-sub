@@ -210,6 +210,22 @@ class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
         )
 
 
+_SENSITIVE_REDIRECT_HEADERS = frozenset({"authorization", "cookie", "proxy-authorization"})
+
+
+def _url_origin(url: str) -> tuple[str, str, int]:
+    parsed = urllib.parse.urlsplit(url)
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or "").lower()
+    try:
+        port = parsed.port
+    except ValueError:
+        port = None
+    if port is None:
+        port = 443 if scheme == "https" else (80 if scheme == "http" else 0)
+    return scheme, host, port
+
+
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
     def __init__(self, allow_local_controller: bool = False):
         super().__init__()
@@ -228,6 +244,12 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         result = super().redirect_request(req, fp, code, msg, headers, newurl)
         if result is None:
             _clear_pin()
+            return result
+        if req is not None and _url_origin(req.full_url) != _url_origin(newurl):
+            for mapping in (result.headers, result.unredirected_hdrs):
+                for key in list(mapping.keys()):
+                    if key.lower() in _SENSITIVE_REDIRECT_HEADERS:
+                        del mapping[key]
         return result
 
 
@@ -412,16 +434,17 @@ def _decompress_brotli_limited(data: bytes, max_output: int) -> bytes | None:
         except ImportError:
             return None
     decompressor_cls = getattr(module, "Decompressor", None)
-    if decompressor_cls is not None:
-        decompressor = decompressor_cls()
-        out = bytearray()
-        for offset in range(0, len(data), 65536):
-            out.extend(decompressor.process(data[offset : offset + 65536]))
-            if len(out) > max_output:
-                return bytes(out[:max_output])
-        return bytes(out)
-    result = module.decompress(data)
-    return result[:max_output]
+    if decompressor_cls is None:
+        # 无流式解压器时拒绝一次性解压, 防止解压炸弹 OOM
+        logger.warning("brotli streaming Decompressor unavailable; refusing unbounded decompress")
+        return None
+    decompressor = decompressor_cls()
+    out = bytearray()
+    for offset in range(0, len(data), 1024):
+        out.extend(decompressor.process(data[offset : offset + 1024]))
+        if len(out) > max_output:
+            return bytes(out[:max_output])
+    return bytes(out)
 
 
 def _decompress_http_content(
@@ -997,12 +1020,23 @@ def hide(url: str) -> str:
 
 
 _URL_IN_TEXT_RE = re.compile(r"https?://[^\s\"'<>()]+")
+_SENSITIVE_TEXT_BODY_RE = re.compile(
+    r'("(?:auth_data|token|access_token|refresh_token|authorization|password|passwd|secret|api_key|session|subscribe_url)"\s*:\s*")([^"]*)(")',
+    re.IGNORECASE,
+)
+_SENSITIVE_TEXT_KV_RE = re.compile(
+    r"(?<![A-Za-z0-9_])([?&]?(?:token|access_token|auth|password|passwd|secret|api_key)=)([^&\s\"'<>]+)",
+    re.IGNORECASE,
+)
 
 
 def redact_text(text: str) -> str:
-    """将任意日志/异常文本中的 URL 替换为 hide() 脱敏形式，避免 token/凭据泄露。"""
+    """将任意日志/异常文本中的 URL 与敏感字段替换为脱敏形式，避免 token/凭据泄露。"""
     try:
-        return _URL_IN_TEXT_RE.sub(lambda m: hide(m.group(0)), str(text or ""))
+        result = _URL_IN_TEXT_RE.sub(lambda m: hide(m.group(0)), str(text or ""))
+        result = _SENSITIVE_TEXT_BODY_RE.sub(lambda m: m.group(1) + "***" + m.group(3), result)
+        result = _SENSITIVE_TEXT_KV_RE.sub(lambda m: m.group(1) + "***", result)
+        return result
     except Exception:
         return "***"
 
@@ -1171,7 +1205,12 @@ def multi_thread_run(
     funcname = getattr(func, "__name__", repr(func))
     failure = _TaskFailure() if default is _UNSET else default
 
-    results = [copy.deepcopy(failure) if isinstance(failure, (list, dict, set)) else failure for _ in range(len(tasks))]
+    def _clone_default(val: object) -> object:
+        if isinstance(val, (list, dict, set, tuple)):
+            return copy.deepcopy(val)
+        return val
+
+    results = [_clone_default(failure) for _ in range(len(tasks))]
     starttime = time.time()
     with futures.ThreadPoolExecutor(max_workers=num_threads) as executor:
         if isinstance(tasks[0], (list, tuple)):
@@ -1192,7 +1231,7 @@ def multi_thread_run(
                 results[index] = future.result()
             except Exception as e:
                 logger.error(f"function {funcname} execution generated an exception: {type(e).__name__}")
-                results[index] = failure
+                results[index] = _clone_default(failure)
 
     logger.info(
         f"[Concurrent] multi-threaded execute [{funcname}] finished, count: {len(tasks)}, cost: {time.time()-starttime:.2f}s"

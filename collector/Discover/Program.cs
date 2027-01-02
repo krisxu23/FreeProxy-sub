@@ -111,7 +111,8 @@ internal static class Program
         int pages,
         bool hit_cap,
         double density,
-        string status);
+        string status,
+        int pre_dedup_valid = 0);
 
     private sealed record MergeOutput(
         string ManifestJson,
@@ -507,6 +508,7 @@ internal static class Program
             chosen.LastFailEpoch = Math.Max(chosen.LastFailEpoch, other.LastFailEpoch);
             chosen.FailStreak = Math.Max(chosen.FailStreak, other.FailStreak);
             chosen.ZeroNewStreak = Math.Max(chosen.ZeroNewStreak, other.ZeroNewStreak);
+            chosen.CooldownCycles = Math.Max(chosen.CooldownCycles, other.CooldownCycles);
             chosen.LastRaw = Math.Max(chosen.LastRaw, other.LastRaw);
             chosen.LastUniqueNew = Math.Max(chosen.LastUniqueNew, other.LastUniqueNew);
             chosen.LastSubLinks = Math.Max(chosen.LastSubLinks, other.LastSubLinks);
@@ -529,25 +531,45 @@ internal static class Program
     private const int MaxSourceCacheEntries = 200_000;
     private const int MaxSeenKeysCount = 5_000_000;
 
-    private static byte[]? ReadGzipBounded(string path, long maxBytes)
+    private sealed class BoundedReadStream : Stream
     {
-        using var fs = File.OpenRead(path);
-        using var gz = new GZipStream(fs, CompressionMode.Decompress);
-        using var ms = new MemoryStream();
-        var buffer = new byte[81920];
-        long total = 0;
-        int n;
-        while ((n = gz.Read(buffer, 0, buffer.Length)) > 0)
+        private readonly Stream _inner;
+        private readonly long _maxBytes;
+        private long _totalRead;
+
+        public BoundedReadStream(Stream inner, long maxBytes)
         {
-            total += n;
-            if (total > maxBytes)
-            {
-                Log($"gzip 解压超过上限 {maxBytes / (1024 * 1024)} MiB，放弃加载：{Path.GetFileName(path)}");
-                return null;
-            }
-            ms.Write(buffer, 0, n);
+            _inner = inner;
+            _maxBytes = maxBytes;
         }
-        return ms.ToArray();
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            var read = _inner.Read(buffer, offset, count);
+            _totalRead += read;
+            if (_totalRead > _maxBytes)
+                throw new InvalidDataException($"Decompressed stream exceeded limit of {_maxBytes} bytes.");
+            return read;
+        }
+
+        public override int Read(Span<byte> buffer)
+        {
+            var read = _inner.Read(buffer);
+            _totalRead += read;
+            if (_totalRead > _maxBytes)
+                throw new InvalidDataException($"Decompressed stream exceeded limit of {_maxBytes} bytes.");
+            return read;
+        }
     }
 
     private static SourceRegistry LoadRegistry(string registryGzPath, string legacyHealthPath)
@@ -556,10 +578,10 @@ internal static class Program
         {
             if (File.Exists(registryGzPath))
             {
-                var bytes = ReadGzipBounded(registryGzPath, 128L * 1024 * 1024);
-                if (bytes is null) return new SourceRegistry();
-                using var ms = new MemoryStream(bytes, writable: false);
-                var loaded = JsonSerializer.Deserialize<SourceRegistry>(ms);
+                using var fs = File.OpenRead(registryGzPath);
+                using var gz = new GZipStream(fs, CompressionMode.Decompress);
+                using var bounded = new BoundedReadStream(gz, 128L * 1024 * 1024);
+                var loaded = JsonSerializer.Deserialize<SourceRegistry>(bounded);
                 if (loaded is not null)
                 {
                     loaded.Subscriptions = NormalizeSubscriptions(loaded.Subscriptions);
@@ -570,6 +592,11 @@ internal static class Program
                     return loaded;
                 }
             }
+        }
+        catch (InvalidDataException)
+        {
+            Log($"gzip 解压超过上限 128 MiB，放弃加载：{Path.GetFileName(registryGzPath)}");
+            return new SourceRegistry();
         }
         catch (Exception ex) { Log($"读取 source_registry.json.gz 失败（将回退 sub_health.json）：{ex.GetType().Name}"); }
 
@@ -627,18 +654,18 @@ internal static class Program
         if (!File.Exists(path)) return dict;
         try
         {
-            var bytes = ReadGzipBounded(path, MaxDecompressBytes);
-            if (bytes is null) return dict;
-            using var ms = new MemoryStream(bytes, writable: false);
-            using var br = new BinaryReader(ms, Encoding.UTF8);
+            using var fs = File.OpenRead(path);
+            using var gz = new GZipStream(fs, CompressionMode.Decompress);
+            using var bounded = new BoundedReadStream(gz, MaxDecompressBytes);
+            using var br = new BinaryReader(bounded, Encoding.UTF8);
             var magic = br.ReadBytes(4);
             if (magic.Length != 4 || !magic.AsSpan().SequenceEqual(CacheMagic)) return dict;
             var version = br.ReadInt32();
             if (version != 2) return dict;
             var strCount = br.ReadInt32();
             if (strCount < 0 || strCount > MemoryHardCap * 2) return dict;
-            var stringTable = new string[strCount];
-            for (var s = 0; s < strCount; s++) stringTable[s] = br.ReadString();
+            var stringTable = new List<string>(Math.Min(strCount, 65_536));
+            for (var s = 0; s < strCount; s++) stringTable.Add(br.ReadString());
 
             var count = br.ReadInt32();
             if (count < 0 || count > MaxSourceCacheEntries) return new(StringComparer.Ordinal);
@@ -647,7 +674,7 @@ internal static class Program
                 var url = br.ReadString();
                 var n = br.ReadInt32();
                 if (n < 0 || n > SourceCacheMaxPerUrl) return new(StringComparer.Ordinal);
-                var list = new List<string>(n);
+                var list = new List<string>(Math.Min(n, 4096));
                 for (var j = 0; j < n; j++)
                 {
                     var idx = br.ReadInt32();
@@ -710,23 +737,31 @@ internal static class Program
         }
     }
 
-    private static HashSet<NodeKey> LoadSeenKeys(string path)
+    internal static HashSet<NodeKey> LoadSeenKeys(string path, int maxKeys = MaxSeenKeysCount)
     {
         var set = new HashSet<NodeKey>();
-        if (!File.Exists(path)) return set;
+        if (maxKeys <= 0 || !File.Exists(path)) return set;
         try
         {
             using var fs = File.OpenRead(path);
             using var gz = new GZipStream(fs, CompressionMode.Decompress);
+            var maxBytes = (long)maxKeys * 16 * 2;
+            var maxRecords = (long)maxKeys * 2;
+            long totalBytes = 0;
+            long totalRecords = 0;
             Span<byte> buf = stackalloc byte[16];
-            while (set.Count < MaxSeenKeysCount)
+            while (set.Count < maxKeys && totalBytes < maxBytes && totalRecords < maxRecords)
             {
                 var read = gz.ReadAtLeast(buf, 16, throwOnEndOfStream: false);
                 if (read < 16) break;
+                totalBytes += read;
+                totalRecords++;
                 var hi = BinaryPrimitives.ReadUInt64BigEndian(buf[..8]);
                 var lo = BinaryPrimitives.ReadUInt64BigEndian(buf[8..16]);
                 set.Add(new NodeKey(hi, lo));
             }
+            if (totalBytes >= maxBytes || totalRecords >= maxRecords)
+                Log($"seen_keys.bin.gz 达到硬上限 ({totalRecords} 条 / {totalBytes} 字节)，提前终止加载。");
             Log($"已加载 seen_keys.bin.gz：{set.Count} 个上轮指纹用于 delta 计算。");
         }
         catch (Exception ex)
@@ -1058,6 +1093,7 @@ internal static class Program
         var tg = await tgTask;
         var tgFreshBag = new List<string>();
         var tgUniqueNewTotal = 0;
+        var tgPreDedupValidTotal = 0;
 
         // S2-a: TG 发现的 GitHub/jsDelivr/GitLab/Codeberg 订阅走现有 ProcessUrlAsync
         var tgKnownSubs = new List<string>();
@@ -1137,7 +1173,9 @@ internal static class Program
                 mergedTg = mergedTg.Take(cap).ToList();
             nextSourceCache[src] = mergedTg;
             var chUniqueNew = AddLines(src, mergedTg, freshSet, freshRaw);
+            var preDedupValid = freshLines.Count(NodeParser.IsCleanNodeUri);
             tgUniqueNewTotal += chUniqueNew;
+            tgPreDedupValidTotal += preDedupValid;
             if (roundStat is not null)
                 tg.RoundStats[ch] = roundStat with { UniqueNew = chUniqueNew };
             if (freshLines.Count > 0)
@@ -1148,11 +1186,16 @@ internal static class Program
                 lock (registry.TgChannels)
                 {
                     chRec.LastUniqueNew = chUniqueNew;
-                    if (chUniqueNew == 0)
+                    // 若频道本轮产出的有效新节点与自身订阅链接重叠，不静默按 0 产惩罚
+                    var effectiveYield = chUniqueNew > 0 ? chUniqueNew : (chRec.LastSubLinks > 0 ? preDedupValid : 0);
+                    if (effectiveYield == 0)
                         chRec.ZeroNewStreak++;
                     else
+                    {
                         chRec.ZeroNewStreak = 0;
-                    chRec.DensityScore = TelegramCollector.ComputeDensityScore(chRec.DensityScore, freshRaw, chUniqueNew, chRec.LastSubLinks);
+                        chRec.CooldownCycles = 0;
+                    }
+                    chRec.DensityScore = TelegramCollector.ComputeDensityScore(chRec.DensityScore, freshRaw, effectiveYield, chRec.LastSubLinks);
                     chRec.RollingCap = TelegramCollector.ComputeRollingCap(chRec);
                     if (chRec.ZeroNewStreak >= 8 && chRec.LastRaw == 0 && chRec.Source != "builtin")
                         chRec.Status = "cooldown";
@@ -1167,7 +1210,8 @@ internal static class Program
                     chRec.LastPagesScanned,
                     chRec.HitPageCap,
                     chRec.DensityScore,
-                    chRec.Status));
+                    chRec.Status,
+                    preDedupValid));
             }
         }
         var channelsWithNodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -1184,7 +1228,7 @@ internal static class Program
             {
                 chRec.LastUniqueNew = 0;
                 chRec.ZeroNewStreak++;
-                chRec.DensityScore = TelegramCollector.ComputeDensityScore(chRec.DensityScore, 0, 0, chRec.LastSubLinks);
+                chRec.DensityScore = TelegramCollector.ComputeDensityScore(chRec.DensityScore, 0, 0, 0);
                 chRec.RollingCap = TelegramCollector.ComputeRollingCap(chRec);
                 if (chRec.ZeroNewStreak >= 8 && chRec.LastRaw == 0 && chRec.Source != "builtin")
                     chRec.Status = "cooldown";
@@ -1195,11 +1239,12 @@ internal static class Program
                 ch,
                 0,
                 0,
-                chRec.LastSubLinks,
+                0,
                 chRec.LastPagesScanned,
                 chRec.HitPageCap,
                 chRec.DensityScore,
-                chRec.Status));
+                chRec.Status,
+                0));
         }
         // 保留本轮无新帖的活跃频道滚动缓存，避免增量模式丢失近期有效节点。
         foreach (var (src, oldTg) in prevSourceCache)
@@ -1329,6 +1374,7 @@ internal static class Program
             tg_fresh_raw = tg.FreshTotal,
             tg_fresh_exported = tgFreshList.Count,
             tg_unique_new = tgUniqueNewTotal,
+            tg_pre_dedup_valid = tgPreDedupValidTotal,
             tg_sub_urls_found = tg.SubUrlsFound,
             tg_sub_urls_ok = tgSubOk,
             tg_bfs_discovered = tg.BfsDiscovered.Count,

@@ -1,12 +1,16 @@
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using YamlDotNet.Core;
+using YamlDotNet.Core.Events;
 using YamlDotNet.RepresentationModel;
 
 namespace ProxyNodeHub;
@@ -52,6 +56,177 @@ public static class NodeParser
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private const int MaxContentLength = 24 * 1024 * 1024;
+    private const int MaxYamlDepth = 16;
+    private const int MaxYamlAnchors = 50;
+    private const int MaxYamlAliases = 2_000;
+    private const long MaxYamlExpandedNodes = 800_000;
+    private const int MaxYamlProxies = 20_000;
+    private const int MaxYamlScalarLength = 65_536;
+    private const int MaxYamlEvents = 800_000;
+
+    private sealed class YamlFrame
+    {
+        public bool IsMapping;
+        public bool ExpectKey;
+        public bool InProxiesSeq;
+        public string? PendingKey;
+        public string? Anchor;
+        public long Weight = 1;
+    }
+
+    private static bool IsYamlWithinBounds(string content)
+    {
+        try
+        {
+            using var reader = new StringReader(content);
+            var parser = new Parser(reader);
+            var frames = new Stack<YamlFrame>(MaxYamlDepth);
+            var openAnchors = new HashSet<string>(StringComparer.Ordinal);
+            var anchorWeights = new Dictionary<string, long>(StringComparer.Ordinal);
+            var docCount = 0;
+            var eventCount = 0;
+            var anchorCount = 0;
+            var aliasCount = 0;
+            var proxiesCount = 0;
+            long expandedNodes = 0;
+
+            static void AddWeight(Stack<YamlFrame> stack, long w)
+            {
+                if (stack.Count == 0) return;
+                var top = stack.Peek();
+                top.Weight = Math.Min(top.Weight + w, MaxYamlExpandedNodes + 1);
+            }
+
+            while (parser.MoveNext())
+            {
+                if (++eventCount > MaxYamlEvents) return false;
+                var ev = parser.Current;
+                if (ev is null) continue;
+
+                switch (ev)
+                {
+                    case DocumentStart:
+                        if (++docCount > 1) return false;
+                        break;
+
+                    case MappingStart ms:
+                    {
+                        if (frames.Count >= MaxYamlDepth) return false;
+                        if (frames.Count > 0 && frames.Peek().InProxiesSeq && ++proxiesCount > MaxYamlProxies) return false;
+                        string? mapAnchor = null;
+                        if (!ms.Anchor.IsEmpty && ms.Anchor.Value is { Length: > 0 } ma)
+                        {
+                            if (++anchorCount > MaxYamlAnchors || !openAnchors.Add(ma)) return false;
+                            mapAnchor = ma;
+                        }
+                        frames.Push(new YamlFrame { IsMapping = true, ExpectKey = true, Anchor = mapAnchor });
+                        break;
+                    }
+
+                    case SequenceStart ss:
+                    {
+                        if (frames.Count >= MaxYamlDepth) return false;
+                        var isProxiesSeq = false;
+                        if (frames.Count > 0)
+                        {
+                            var parent = frames.Peek();
+                            if (parent.InProxiesSeq && ++proxiesCount > MaxYamlProxies) return false;
+                            isProxiesSeq = frames.Count == 1 && parent.IsMapping && !parent.ExpectKey &&
+                                           string.Equals(parent.PendingKey, "proxies", StringComparison.OrdinalIgnoreCase);
+                        }
+                        string? seqAnchor = null;
+                        if (!ss.Anchor.IsEmpty && ss.Anchor.Value is { Length: > 0 } sa)
+                        {
+                            if (++anchorCount > MaxYamlAnchors || !openAnchors.Add(sa)) return false;
+                            seqAnchor = sa;
+                        }
+                        frames.Push(new YamlFrame { IsMapping = false, InProxiesSeq = isProxiesSeq, Anchor = seqAnchor });
+                        break;
+                    }
+
+                    case Scalar sc:
+                    {
+                        if (sc.Value.Length > MaxYamlScalarLength) return false;
+                        if (!sc.Anchor.IsEmpty && sc.Anchor.Value is { Length: > 0 } sca)
+                        {
+                            if (++anchorCount > MaxYamlAnchors) return false;
+                            anchorWeights[sca] = 1;
+                        }
+                        if (frames.Count > 0)
+                        {
+                            var parent = frames.Peek();
+                            if (parent.InProxiesSeq && ++proxiesCount > MaxYamlProxies) return false;
+                            AddWeight(frames, 1);
+                            if (parent.IsMapping)
+                            {
+                                if (parent.ExpectKey)
+                                {
+                                    parent.PendingKey = sc.Value;
+                                    parent.ExpectKey = false;
+                                }
+                                else
+                                {
+                                    parent.PendingKey = null;
+                                    parent.ExpectKey = true;
+                                }
+                            }
+                        }
+                        break;
+                    }
+
+                    case AnchorAlias aa:
+                    {
+                        if (++aliasCount > MaxYamlAliases) return false;
+                        if (aa.Value.IsEmpty || aa.Value.Value is not { Length: > 0 } aliasName) return false;
+                        if (openAnchors.Contains(aliasName)) return false;
+                        var w = anchorWeights.TryGetValue(aliasName, out var aw) ? aw : 1L;
+                        expandedNodes += w;
+                        if (expandedNodes > MaxYamlExpandedNodes) return false;
+                        if (frames.Count > 0)
+                        {
+                            var parent = frames.Peek();
+                            if (parent.InProxiesSeq && ++proxiesCount > MaxYamlProxies) return false;
+                            AddWeight(frames, w);
+                            if (parent.IsMapping)
+                            {
+                                parent.ExpectKey = !parent.ExpectKey;
+                                parent.PendingKey = null;
+                            }
+                        }
+                        break;
+                    }
+
+                    case MappingEnd:
+                    case SequenceEnd:
+                    {
+                        if (frames.Count == 0) return false;
+                        var closed = frames.Pop();
+                        if (closed.Anchor is { } ca)
+                        {
+                            openAnchors.Remove(ca);
+                            anchorWeights[ca] = closed.Weight;
+                        }
+                        if (frames.Count > 0)
+                        {
+                            var parent = frames.Peek();
+                            AddWeight(frames, closed.Weight);
+                            if (parent.IsMapping)
+                            {
+                                parent.ExpectKey = !parent.ExpectKey;
+                                parent.PendingKey = null;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+            return frames.Count == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     public static string TrimNodeUri(string raw, bool wrapped = false)
     {
@@ -122,7 +297,7 @@ public static class NodeParser
     {
         var result = new List<string>();
         if (string.IsNullOrWhiteSpace(content) || content.Length > MaxContentLength) return result;
-        var text = content.Trim();
+        var text = content.Trim().TrimStart('\uFEFF').Trim();
 
         // 1) 尝试解码整块 Base64
         if (!Protocols.Any(p => text.Contains(p, StringComparison.OrdinalIgnoreCase))
@@ -131,7 +306,7 @@ public static class NodeParser
             && LooksLikeBase64(text))
         {
             var decoded = TryDecodeBase64(text);
-            if (decoded != null) text = decoded;
+            if (decoded != null) text = decoded.TrimStart('\uFEFF');
         }
 
         // 2) 逐行识别标准 URI (或从 Markdown/混杂文本提取内嵌 URI)
@@ -171,22 +346,27 @@ public static class NodeParser
     private static List<string> ExtractClashUris(string content)
     {
         var list = new List<string>();
+        content = content.TrimStart('\uFEFF');
         if (content.Length > MaxContentLength || !content.Contains("proxies", StringComparison.OrdinalIgnoreCase)) return list;
+        if (!IsYamlWithinBounds(content)) return list;
         try
         {
             var yaml = new YamlStream();
-            yaml.Load(new System.IO.StringReader(content));
+            using (var reader = new StringReader(content))
+                yaml.Load(reader);
             if (yaml.Documents.Count != 1 || yaml.Documents[0].RootNode is not YamlMappingNode root ||
                 !root.Children.TryGetValue(new YamlScalarNode("proxies"), out var value) || value is not YamlSequenceNode proxies)
                 return list;
 
+            var proxyCount = 0;
             foreach (var proxy in proxies.Children.OfType<YamlMappingNode>())
             {
+                if (++proxyCount > MaxYamlProxies) return new List<string>();
                 var type = (YamlScalar(proxy, "type") ?? "").Trim().ToLowerInvariant();
                 var server = (YamlScalar(proxy, "server") ?? "").Trim();
                 var name = (YamlScalar(proxy, "name") ?? "node").Trim();
                 if (string.IsNullOrEmpty(type) || string.IsNullOrEmpty(server) ||
-                    !int.TryParse(YamlScalar(proxy, "port"), out var port) || port is < 1 or > 65535)
+                    !int.TryParse(YamlScalar(proxy, "port"), NumberStyles.None, CultureInfo.InvariantCulture, out var port) || port is < 1 or > 65535)
                     continue;
 
                 var hp = FormatHostPort(server, port);
@@ -220,6 +400,12 @@ public static class NodeParser
                     host = YamlScalar(huOpts, "host");
                     if (YamlMap(huOpts, "headers") is { } huHdrs)
                         host ??= YamlScalar(huHdrs, "Host") ?? YamlScalar(huHdrs, "host");
+                }
+                else if (net == "http" && YamlMap(proxy, "http-opts") is { } httpOpts)
+                {
+                    path = YamlSeqFirst(httpOpts, "path");
+                    if (YamlMap(httpOpts, "headers") is { } hHdrs)
+                        host = YamlSeqFirst(hHdrs, "Host") ?? YamlSeqFirst(hHdrs, "host");
                 }
                 else if (net is "xhttp" or "splithttp")
                 {
@@ -306,22 +492,26 @@ public static class NodeParser
                     if (IsMissingOrFakeCred(uuid)) continue;
                     var aid = YamlScalar(proxy, "alterId") ?? "0";
                     var scy = YamlScalar(proxy, "cipher") ?? "auto";
+                    var vmessHeaderType = net == "http" ? "http" : (YamlScalar(proxy, "header-type") ?? "none");
                     var obj = new Dictionary<string, string>
                     {
                         ["v"] = "2",
                         ["ps"] = name,
                         ["add"] = server,
-                        ["port"] = port.ToString(),
+                        ["port"] = port.ToString(CultureInfo.InvariantCulture),
                         ["id"] = uuid,
                         ["aid"] = aid,
                         ["scy"] = scy,
                         ["net"] = net,
-                        ["type"] = "none",
+                        ["type"] = vmessHeaderType,
                         ["host"] = host ?? "",
                         ["path"] = svc ?? path ?? "",
                         ["tls"] = tls ? "tls" : "",
                         ["sni"] = sni ?? ""
                     };
+                    if (!string.IsNullOrEmpty(alpn)) obj["alpn"] = alpn;
+                    if (!string.IsNullOrEmpty(fp)) obj["fp"] = fp;
+                    if (skipCert) obj["allowInsecure"] = "1";
                     var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(obj)));
                     list.Add($"vmess://{b64}");
                 }
@@ -419,13 +609,14 @@ public static class NodeParser
     {
         if (!el.TryGetProperty(name, out var v)) return null;
         if (v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i)) return i;
-        if (v.ValueKind == JsonValueKind.String && int.TryParse(v.GetString(), out var s)) return s;
+        if (v.ValueKind == JsonValueKind.String && int.TryParse(v.GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out var s)) return s;
         return null;
     }
 
     private static List<string> ExtractSingboxUris(string content)
     {
         var list = new List<string>();
+        content = content.TrimStart('\uFEFF');
         if (content.Length > MaxContentLength || !content.Contains("\"outbounds\"", StringComparison.OrdinalIgnoreCase)) return list;
         try
         {
@@ -453,7 +644,7 @@ public static class NodeParser
                                  tlsEl.TryGetProperty("enabled", out var enEl) && enEl.ValueKind == JsonValueKind.True;
                     var sni = hasTls ? JsonStr(tlsEl, "server_name") : null;
                     var insecure = hasTls && tlsEl.TryGetProperty("insecure", out var insEl) && insEl.ValueKind == JsonValueKind.True;
-                    string? pbk = null, sid = null, fp = null;
+                    string? pbk = null, sid = null, fp = null, alpn = null;
                     if (hasTls && tlsEl.TryGetProperty("reality", out var realEl) && realEl.ValueKind == JsonValueKind.Object &&
                         realEl.TryGetProperty("enabled", out var rEn) && rEn.ValueKind == JsonValueKind.True)
                     {
@@ -462,6 +653,14 @@ public static class NodeParser
                     }
                     if (hasTls && tlsEl.TryGetProperty("utls", out var utlsEl) && utlsEl.ValueKind == JsonValueKind.Object)
                         fp = JsonStr(utlsEl, "fingerprint");
+                    if (hasTls && tlsEl.TryGetProperty("alpn", out var alpnEl) && alpnEl.ValueKind == JsonValueKind.Array)
+                    {
+                        var joinedAlpn = string.Join(",", alpnEl.EnumerateArray()
+                            .Where(e => e.ValueKind == JsonValueKind.String)
+                            .Select(e => e.GetString())
+                            .Where(s => !string.IsNullOrEmpty(s)));
+                        if (joinedAlpn.Length > 0) alpn = joinedAlpn;
+                    }
 
                     var net = "tcp";
                     string? path = null, host = null, svc = null;
@@ -480,7 +679,15 @@ public static class NodeParser
                         var pw = JsonStr(ob, "password");
                         if (IsMissingOrFakeCred(method) || IsMissingOrFakeCred(pw)) continue;
                         var userinfo = ToUrlSafeBase64($"{method}:{pw}");
-                        list.Add($"ss://{userinfo}@{hp}#{frag}");
+                        string? plugin = null;
+                        var pluginName = JsonStr(ob, "plugin");
+                        if (!string.IsNullOrEmpty(pluginName))
+                        {
+                            var pluginOpts = JsonStr(ob, "plugin_opts");
+                            plugin = string.IsNullOrEmpty(pluginOpts) ? pluginName : $"{pluginName};{pluginOpts}";
+                        }
+                        var q = BuildQuery(new() { ["plugin"] = plugin });
+                        list.Add($"ss://{userinfo}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                     }
                     else if (type == "trojan")
                     {
@@ -489,7 +696,7 @@ public static class NodeParser
                         var q = BuildQuery(new()
                         {
                             ["sni"] = sni, ["type"] = net, ["path"] = path, ["host"] = host,
-                            ["serviceName"] = svc, ["allowInsecure"] = insecure ? "1" : null, ["fp"] = fp
+                            ["serviceName"] = svc, ["allowInsecure"] = insecure ? "1" : null, ["fp"] = fp, ["alpn"] = alpn
                         });
                         list.Add($"trojan://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                     }
@@ -502,7 +709,7 @@ public static class NodeParser
                         var q = BuildQuery(new()
                         {
                             ["encryption"] = "none", ["security"] = sec, ["type"] = net, ["sni"] = sni,
-                            ["flow"] = flow, ["pbk"] = pbk, ["sid"] = sid, ["fp"] = fp,
+                            ["flow"] = flow, ["pbk"] = pbk, ["sid"] = sid, ["fp"] = fp, ["alpn"] = alpn,
                             ["path"] = path, ["host"] = host, ["serviceName"] = svc,
                             ["allowInsecure"] = insecure ? "1" : null
                         });
@@ -512,15 +719,18 @@ public static class NodeParser
                     {
                         var uuid = JsonStr(ob, "uuid");
                         if (IsMissingOrFakeCred(uuid)) continue;
-                        var aid = (JsonInt(ob, "alter_id") ?? 0).ToString();
+                        var aid = (JsonInt(ob, "alter_id") ?? 0).ToString(CultureInfo.InvariantCulture);
                         var scy = JsonStr(ob, "security") ?? "auto";
                         var obj = new Dictionary<string, string>
                         {
-                            ["v"] = "2", ["ps"] = tag, ["add"] = server, ["port"] = port.ToString(),
+                            ["v"] = "2", ["ps"] = tag, ["add"] = server, ["port"] = port.ToString(CultureInfo.InvariantCulture),
                             ["id"] = uuid, ["aid"] = aid, ["scy"] = scy, ["net"] = net, ["type"] = "none",
                             ["host"] = host ?? "", ["path"] = svc ?? path ?? "",
                             ["tls"] = hasTls ? "tls" : "", ["sni"] = sni ?? ""
                         };
+                        if (!string.IsNullOrEmpty(alpn)) obj["alpn"] = alpn;
+                        if (!string.IsNullOrEmpty(fp)) obj["fp"] = fp;
+                        if (insecure) obj["allowInsecure"] = "1";
                         var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(obj)));
                         list.Add($"vmess://{b64}");
                     }
@@ -528,7 +738,33 @@ public static class NodeParser
                     {
                         var pw = JsonStr(ob, "password");
                         if (IsMissingOrFakeCred(pw)) continue;
-                        var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
+                        string? obfsType = null, obfsPw = null, mport = null;
+                        if (ob.TryGetProperty("obfs", out var obfsEl) && obfsEl.ValueKind == JsonValueKind.Object)
+                        {
+                            obfsType = JsonStr(obfsEl, "type");
+                            obfsPw = JsonStr(obfsEl, "password");
+                        }
+                        if (ob.TryGetProperty("server_ports", out var spEl))
+                        {
+                            if (spEl.ValueKind == JsonValueKind.Array)
+                            {
+                                var joinedPorts = string.Join(",", spEl.EnumerateArray()
+                                    .Where(e => e.ValueKind == JsonValueKind.String)
+                                    .Select(e => e.GetString())
+                                    .Where(s => !string.IsNullOrEmpty(s)));
+                                if (joinedPorts.Length > 0) mport = joinedPorts;
+                            }
+                            else if (spEl.ValueKind == JsonValueKind.String)
+                            {
+                                mport = spEl.GetString();
+                            }
+                        }
+                        var q = BuildQuery(new()
+                        {
+                            ["sni"] = sni, ["insecure"] = insecure ? "1" : null,
+                            ["obfs"] = obfsType, ["obfs-password"] = obfsPw,
+                            ["mport"] = mport, ["alpn"] = alpn
+                        });
                         list.Add($"hy2://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                     }
                     else if (type == "tuic")
@@ -536,14 +772,21 @@ public static class NodeParser
                         var uuid = JsonStr(ob, "uuid");
                         var pw = JsonStr(ob, "password");
                         if (IsMissingOrFakeCred(uuid) || IsMissingOrFakeCred(pw)) continue;
-                        var q = BuildQuery(new() { ["sni"] = sni, ["allow_insecure"] = insecure ? "1" : null });
+                        var q = BuildQuery(new()
+                        {
+                            ["sni"] = sni,
+                            ["congestion_control"] = JsonStr(ob, "congestion_control"),
+                            ["udp_relay_mode"] = JsonStr(ob, "udp_relay_mode"),
+                            ["alpn"] = alpn,
+                            ["allow_insecure"] = insecure ? "1" : null
+                        });
                         list.Add($"tuic://{Uri.EscapeDataString(uuid)}:{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                     }
                     else if (type == "anytls")
                     {
                         var pw = JsonStr(ob, "password");
                         if (IsMissingOrFakeCred(pw)) continue;
-                        var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null });
+                        var q = BuildQuery(new() { ["sni"] = sni, ["insecure"] = insecure ? "1" : null, ["alpn"] = alpn });
                         list.Add($"anytls://{Uri.EscapeDataString(pw)}@{hp}" + (q.Length > 0 ? $"?{q}" : "") + $"#{frag}");
                     }
                     else if (type == "http" && hasTls)
@@ -587,8 +830,20 @@ public static class NodeParser
 
     private static string ShortHash(string s)
     {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(s));
-        return Convert.ToHexString(bytes)[..12];
+        var maxBytes = Encoding.UTF8.GetMaxByteCount(s.Length);
+        byte[]? rented = null;
+        Span<byte> buf = maxBytes <= 1024 ? stackalloc byte[1024] : (rented = ArrayPool<byte>.Shared.Rent(maxBytes));
+        try
+        {
+            var written = Encoding.UTF8.GetBytes(s, buf);
+            Span<byte> digest = stackalloc byte[32];
+            SHA256.HashData(buf[..written], digest);
+            return Convert.ToHexString(digest[..6]);
+        }
+        finally
+        {
+            if (rented is not null) ArrayPool<byte>.Shared.Return(rented);
+        }
     }
 
     private static readonly HashSet<string> DisplayOnlyQueryKeys = new(StringComparer.OrdinalIgnoreCase)
@@ -700,8 +955,8 @@ public static class NodeParser
         return digits > 0 && parts == 3;
     }
 
-    // 与 TelegramCollector.IsPublicIpAddress 同口径: 拒绝回环/私网/链路本地/CGNAT/组播/保留地址
-    private static bool IsPublicIpAddress(System.Net.IPAddress ip)
+    // 统一公网 IP 校验: 拒绝回环/私网/链路本地/CGNAT/组播/保留地址
+    public static bool IsPublicIpAddress(System.Net.IPAddress ip)
     {
         if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
         if (System.Net.IPAddress.IsLoopback(ip) || ip.Equals(System.Net.IPAddress.Any) || ip.Equals(System.Net.IPAddress.IPv6Any) || ip.Equals(System.Net.IPAddress.None))
@@ -715,7 +970,7 @@ public static class NodeParser
             if (b[0] == 192 && b[1] == 168) return false;
             if (b[0] == 100 && b[1] is >= 64 and <= 127) return false;
             if (b[0] == 192 && b[1] == 0 && b[2] is 0 or 2) return false;
-            if (b[0] == 192 && b[1] == 88 && b[2] == 99) return false;
+            if (b[0] == 192 && b[1] == 88 && b[2] == 99) return false; // 192.88.99.0/24 6to4 relay anycast
             if (b[0] == 198 && b[1] is 18 or 19) return false;
             if (b[0] == 198 && b[1] == 51 && b[2] == 100) return false;
             if (b[0] == 203 && b[1] == 0 && b[2] == 113) return false;
@@ -726,32 +981,22 @@ public static class NodeParser
         {
             var b = ip.GetAddressBytes();
             if (ip.IsIPv6LinkLocal || ip.IsIPv6Multicast || ip.IsIPv6SiteLocal) return false;
-            if ((b[0] & 0xfe) == 0xfc) return false;
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0d && b[3] == 0xb8) return false;
+            if ((b[0] & 0xfe) == 0xfc) return false; // fc00::/7 ULA
+            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0d && b[3] == 0xb8) return false; // 2001:db8::/32 doc
             if (b[0] == 0 && b[1] == 0 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0 && b[8] == 0 && b[9] == 0 && b[10] == 0 && b[11] == 0)
-                return false;
+                return false; // ::/96 IPv4-compatible
             if (b[0] == 0 && b[1] == 0 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0 && b[8] == 0xff && b[9] == 0xff && b[10] == 0 && b[11] == 0)
-                return false;
-            if (b[0] == 0x00 && b[1] == 0x64 && b[2] == 0xff && b[3] == 0x9b) return false;
-            if (b[0] == 0x20 && b[1] == 0x02) return false;
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x00) return false;
+                return false; // ::ffff:0:0:0/96 IPv4-translated
+            if (b[0] == 0x00 && b[1] == 0x64 && b[2] == 0xff && b[3] == 0x9b) return false; // 64:ff9b::/96 + 64:ff9b:1::/48 NAT64
+            if (b[0] == 0x20 && b[1] == 0x02) return false; // 2002::/16 6to4
             if (b[0] == 0x01 && b[1] == 0x00 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0)
-                return false;
+                return false; // 100::/64 discard
             if (b[0] == 0x01 && b[1] == 0x00 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 1)
-                return false;
+                return false; // 100:0:0:1::/64 Dummy IPv6 Prefix
             if (b[0] == 0x20 && b[1] == 0x01 && (b[2] & 0xfe) == 0x00)
-                return false;
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x10) return false;
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x20) return false;
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x02 && b[4] == 0 && b[5] == 0) return false;
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x03) return false;
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && (b[3] & 0xf0) == 0x30) return false;
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x01 &&
-                b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0 && b[8] == 0 && b[9] == 0 && b[10] == 0 && b[11] == 0 && b[12] == 0 && b[13] == 0 && b[14] == 0 && b[15] == 1)
-                return false;
-            if (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x04 && b[4] == 0x01 && b[5] == 0x12) return false;
-            if (b[0] == 0x3f && b[1] == 0xff && (b[2] & 0xf0) == 0x00) return false;
-            if (b[0] == 0x5f && b[1] == 0x00) return false;
+                return false; // 2001::/23 IETF Protocol Assignments (覆盖 Teredo/ORCHID/benchmarking/AMT/PCP/AS112 等)
+            if (b[0] == 0x3f && b[1] == 0xff && (b[2] & 0xf0) == 0x00) return false; // 3fff::/20 doc
+            if (b[0] == 0x5f && b[1] == 0x00) return false; // 5f00::/16 SRv6
             return true;
         }
         return false;
@@ -808,13 +1053,49 @@ public static class NodeParser
         {
             var close = hp.IndexOf(']');
             if (close <= 1 || close + 2 >= hp.Length || hp[close + 1] != ':') return false;
-            return int.TryParse(hp[(close + 2)..], out var v6p) && v6p is >= 1 and <= 65535;
+            return int.TryParse(hp[(close + 2)..], NumberStyles.None, CultureInfo.InvariantCulture, out var v6p) && v6p is >= 1 and <= 65535;
         }
         var colon = hp.LastIndexOf(':');
         if (colon <= 0 || colon + 1 >= hp.Length) return false;
         var host = hp[..colon];
         if (host.IndexOfAny(" \t@/") >= 0) return false;
-        return int.TryParse(hp[(colon + 1)..], out var port) && port is >= 1 and <= 65535;
+        return int.TryParse(hp[(colon + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out var port) && port is >= 1 and <= 65535;
+    }
+
+    /// <summary>拆分 authority 与 query，兼容凭据中出现裸 '?' 的非标准 URI。</summary>
+    private static (string AuthPart, string Query, int AtIndex) SplitAuthorityAndQuery(string rest)
+    {
+        var qIdx = rest.IndexOf('?');
+        var authPart = qIdx >= 0 ? rest[..qIdx] : rest;
+        var query = qIdx >= 0 ? rest[(qIdx + 1)..] : "";
+        var atIdx = authPart.LastIndexOf('@');
+        var hpCheck = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
+        var slashIdx = hpCheck.IndexOf('/');
+        if (slashIdx >= 0) hpCheck = hpCheck[..slashIdx];
+        if (!HasValidHostPort(hpCheck) && qIdx >= 0)
+        {
+            for (var search = qIdx; ;)
+            {
+                var candidateAt = rest.IndexOf('@', search);
+                if (candidateAt < 0) break;
+                if (rest.AsSpan(qIdx, candidateAt - qIdx).Contains('='))
+                    break;
+                var after = rest[(candidateAt + 1)..];
+                var nextQ = after.IndexOf('?');
+                var candHp = nextQ >= 0 ? after[..nextQ] : after;
+                var slash = candHp.IndexOf('/');
+                if (slash >= 0) candHp = candHp[..slash];
+                if (HasValidHostPort(candHp))
+                {
+                    atIdx = candidateAt;
+                    authPart = nextQ >= 0 ? rest[..(candidateAt + 1 + nextQ)] : rest;
+                    query = nextQ >= 0 ? after[(nextQ + 1)..] : "";
+                    break;
+                }
+                search = candidateAt + 1;
+            }
+        }
+        return (authPart, query, atIdx);
     }
 
     public static bool IsPlausibleNodeLine(string line)
@@ -840,7 +1121,7 @@ public static class NodeParser
                 return portEl.ValueKind switch
                 {
                     JsonValueKind.Number => portEl.TryGetInt32(out var pn) && pn is >= 1 and <= 65535,
-                    JsonValueKind.String => int.TryParse(portEl.GetString(), out var ps) && ps is >= 1 and <= 65535,
+                    JsonValueKind.String => int.TryParse(portEl.GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out var ps) && ps is >= 1 and <= 65535,
                     _ => false
                 };
             }
@@ -853,8 +1134,7 @@ public static class NodeParser
         }
         if (proto == "ss")
         {
-            var authPart = withoutFrag.Split('?', 2)[0];
-            var atIdx = authPart.LastIndexOf('@');
+            var (authPart, _, atIdx) = SplitAuthorityAndQuery(withoutFrag);
             if (atIdx > 0) return HasValidHostPort(authPart.AsSpan(atIdx + 1));
             var raw = SafeUnescape(authPart);
             var dec = TryDecodeBase64(raw);
@@ -869,24 +1149,18 @@ public static class NodeParser
         }
         if (proto == "hysteria")
         {
-            var qIdx = withoutFrag.IndexOf('?');
-            var hp = qIdx >= 0 ? withoutFrag[..qIdx] : withoutFrag;
-            var atIdx = hp.LastIndexOf('@');
-            if (atIdx >= 0) hp = hp[(atIdx + 1)..];
+            var (authPart, _, atIdx) = SplitAuthorityAndQuery(withoutFrag);
+            var hp = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
             return HasValidHostPort(hp);
         }
         if (proto is "vless" or "trojan" or "hy2" or "hysteria2" or "tuic" or "anytls")
         {
-            var qIdx = withoutFrag.IndexOf('?');
-            var authPart = qIdx >= 0 ? withoutFrag[..qIdx] : withoutFrag;
-            var atIdx = authPart.LastIndexOf('@');
+            var (authPart, _, atIdx) = SplitAuthorityAndQuery(withoutFrag);
             return atIdx > 0 && HasValidHostPort(authPart.AsSpan(atIdx + 1));
         }
         if (proto is "socks5" or "socks5h" or "https")
         {
-            var qIdx = withoutFrag.IndexOf('?');
-            var authPart = qIdx >= 0 ? withoutFrag[..qIdx] : withoutFrag;
-            var atIdx = authPart.LastIndexOf('@');
+            var (authPart, _, atIdx) = SplitAuthorityAndQuery(withoutFrag);
             var hp = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
             // R5: 无凭据的 https 仅接受 IP:PORT 字面量, 过滤普通网页链接
             if (proto == "https" && !(atIdx >= 0 ? IsPlausibleHttpsHost(hp) : IsIpLiteralHost(hp))) return false;
@@ -936,7 +1210,7 @@ public static class NodeParser
                 var portOk = portEl.ValueKind switch
                 {
                     JsonValueKind.Number => portEl.TryGetInt32(out var pn) && pn is >= 1 and <= 65535,
-                    JsonValueKind.String => int.TryParse(portEl.GetString(), out var ps) && ps is >= 1 and <= 65535,
+                    JsonValueKind.String => int.TryParse(portEl.GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out var ps) && ps is >= 1 and <= 65535,
                     _ => false
                 };
                 return portOk;
@@ -946,8 +1220,7 @@ public static class NodeParser
 
         if (proto == "ss")
         {
-            var authPart = rest.Split('?', 2)[0];
-            var atIdx = authPart.LastIndexOf('@');
+            var (authPart, _, atIdx) = SplitAuthorityAndQuery(rest);
             if (atIdx > 0)
             {
                 var credRaw = SafeUnescape(authPart[..atIdx]);
@@ -974,10 +1247,7 @@ public static class NodeParser
 
         if (proto is "vless" or "trojan" or "hy2" or "hysteria2" or "tuic" or "anytls")
         {
-            var qIdx = rest.IndexOf('?');
-            var authPart = qIdx >= 0 ? rest[..qIdx] : rest;
-            var query = qIdx >= 0 ? rest[(qIdx + 1)..] : "";
-            var atIdx = authPart.LastIndexOf('@');
+            var (authPart, query, atIdx) = SplitAuthorityAndQuery(rest);
             if (atIdx <= 0) return false;
             if (!HasValidHostPort(authPart.AsSpan(atIdx + 1))) return false;
             if (proto == "vless" && string.Equals(GetQueryValue(query, "security"), "reality", StringComparison.OrdinalIgnoreCase))
@@ -989,9 +1259,7 @@ public static class NodeParser
         }
         if (proto is "socks5" or "socks5h" or "https")
         {
-            var qIdx = rest.IndexOf('?');
-            var authPart = qIdx >= 0 ? rest[..qIdx] : rest;
-            var atIdx = authPart.LastIndexOf('@');
+            var (authPart, _, atIdx) = SplitAuthorityAndQuery(rest);
             if (atIdx >= 0)
             {
                 var cred = SafeUnescape(authPart[..atIdx]);
@@ -1045,52 +1313,28 @@ public static class NodeParser
                 if (string.IsNullOrEmpty(add) || string.IsNullOrEmpty(port)) return null;
                 var id = PropStr(root, "id").ToLowerInvariant();
                 var net = PropStr(root, "net", "tcp").ToLowerInvariant();
-                var tls = PropStr(root, "tls").ToLowerInvariant() == "tls" ? "tls" : "";
+                var headerType = PropStr(root, "type", "none").ToLowerInvariant();
+                var tlsRaw = PropStr(root, "tls").ToLowerInvariant();
+                var tls = tlsRaw is "tls" or "1" or "true" ? "tls" : "";
                 var sni = PropStr(root, "sni").ToLowerInvariant();
                 var host = PropStr(root, "host").ToLowerInvariant();
                 var path = SafeUnescape(PropStr(root, "path"));
                 var scy = PropStr(root, "scy", "auto").ToLowerInvariant();
                 var aid = PropStr(root, "aid", "0");
-                return $"{proto}|{add}:{port}|{ShortHash($"{id}|{net}|{tls}|{sni}|{host}|{path}|{scy}|{aid}")}";
+                var alpn = PropStr(root, "alpn").ToLowerInvariant();
+                var fp = PropStr(root, "fp").ToLowerInvariant();
+                return $"{proto}|{add}:{port}|{ShortHash($"{id}|{net}|{headerType}|{tls}|{sni}|{host}|{path}|{scy}|{aid}|{alpn}|{fp}")}";
             }
 
             if (proto is "vless" or "trojan" or "hy2" or "hysteria" or "tuic" or "anytls" or "socks5" or "https")
             {
                 var rest = withoutFrag[(schemeIdx + 3)..];
-                var qIdx = rest.IndexOf('?');
-                var authPart = qIdx >= 0 ? rest[..qIdx] : rest;
-                var atIdx = authPart.LastIndexOf('@');
-                var hostAndQuery = atIdx >= 0 ? rest[(atIdx + 1)..] : rest;
-                var hostQIdx = hostAndQuery.IndexOf('?');
-                var hostPort = hostQIdx >= 0 ? hostAndQuery[..hostQIdx] : hostAndQuery;
+                var (authPart, rawQuery, atIdx) = SplitAuthorityAndQuery(rest);
+                var hostPort = atIdx >= 0 ? authPart[(atIdx + 1)..] : authPart;
                 var slashIdx = hostPort.IndexOf('/');
                 if (slashIdx >= 0) hostPort = hostPort[..slashIdx];
-                if (!HasValidHostPort(hostPort) && qIdx >= 0)
-                {
-                    for (var search = qIdx; ;)
-                    {
-                        var candidateAt = rest.IndexOf('@', search);
-                        if (candidateAt < 0) break;
-                        if (rest.AsSpan(qIdx, candidateAt - qIdx).Contains('='))
-                            break;
-                        var after = rest[(candidateAt + 1)..];
-                        var nextQ = after.IndexOf('?');
-                        var hp = nextQ >= 0 ? after[..nextQ] : after;
-                        var slash = hp.IndexOf('/');
-                        if (slash >= 0) hp = hp[..slash];
-                        if (HasValidHostPort(hp))
-                        {
-                            atIdx = candidateAt;
-                            hostAndQuery = after;
-                            hostQIdx = nextQ;
-                            hostPort = hp;
-                            break;
-                        }
-                        search = candidateAt + 1;
-                    }
-                }
-                var cred = atIdx >= 0 ? SafeUnescape(rest[..atIdx]) : "";
-                var query = hostQIdx >= 0 ? NormalizeQuery(hostAndQuery[(hostQIdx + 1)..]) : "";
+                var cred = atIdx >= 0 ? SafeUnescape(authPart[..atIdx]) : "";
+                var query = rawQuery.Length > 0 ? NormalizeQuery(rawQuery) : "";
                 if (!HasValidHostPort(hostPort)) return null;
                 return $"{proto}|{hostPort.ToLowerInvariant()}|{ShortHash($"{cred}|{query}")}";
             }
@@ -1098,19 +1342,17 @@ public static class NodeParser
             if (proto == "ss")
             {
                 var rest = withoutFrag[5..];
-                var qIdx = rest.IndexOf('?');
-                var pluginQuery = qIdx >= 0 ? NormalizeQuery(rest[(qIdx + 1)..]) : "";
-                var mainPart = qIdx >= 0 ? rest[..qIdx] : rest;
-                if (mainPart.Contains('@'))
+                var (mainPart, rawQuery, atIdx) = SplitAuthorityAndQuery(rest);
+                var pluginQuery = rawQuery.Length > 0 ? NormalizeQuery(rawQuery) : "";
+                if (atIdx > 0)
                 {
-                    var atIdx = mainPart.LastIndexOf('@');
                     var credRaw = SafeUnescape(mainPart[..atIdx]);
                     var decodedCred = credRaw.Contains(':') ? credRaw : (TryDecodeBase64(credRaw) ?? credRaw);
                     var colonIdx = decodedCred.IndexOf(':');
                     if (colonIdx > 0)
                         decodedCred = $"{decodedCred[..colonIdx].ToLowerInvariant()}:{decodedCred[(colonIdx + 1)..]}";
                     var hostPort = mainPart[(atIdx + 1)..].Split('/')[0];
-                    if (hostPort.Contains(':'))
+                    if (HasValidHostPort(hostPort))
                         return $"{proto}|{hostPort.ToLowerInvariant()}|{ShortHash($"{decodedCred}|{pluginQuery}")}";
                 }
                 else
@@ -1125,13 +1367,13 @@ public static class NodeParser
                     }
                     if (decoded != null && decoded.Contains('@'))
                     {
-                        var atIdx = decoded.LastIndexOf('@');
-                        var credRaw = decoded[..atIdx];
+                        var dAt = decoded.LastIndexOf('@');
+                        var credRaw = decoded[..dAt];
                         var colonIdx = credRaw.IndexOf(':');
                         if (colonIdx > 0)
                             credRaw = $"{credRaw[..colonIdx].ToLowerInvariant()}:{credRaw[(colonIdx + 1)..]}";
-                        var hostPort = decoded[(atIdx + 1)..].Trim();
-                        if (hostPort.Contains(':'))
+                        var hostPort = decoded[(dAt + 1)..].Trim();
+                        if (HasValidHostPort(hostPort))
                             return $"{proto}|{hostPort.ToLowerInvariant()}|{ShortHash($"{credRaw}|{pluginQuery}")}";
                     }
                 }
@@ -1143,12 +1385,16 @@ public static class NodeParser
                 var decoded = TryDecodeBase64(withoutFrag[6..]);
                 if (decoded != null)
                 {
-                    var mainPart = decoded.Split("/?", 2)[0];
+                    var splitIdx = decoded.IndexOf("/?", StringComparison.Ordinal);
+                    var mainPart = splitIdx >= 0 ? decoded[..splitIdx] : decoded;
+                    var ssrQuery = splitIdx >= 0 ? decoded[(splitIdx + 2)..] : "";
                     var parts = mainPart.Split(':');
                     if (parts.Length >= 6)
                     {
                         parts[0] = parts[0].ToLowerInvariant();
-                        return $"{proto}|{parts[0]}:{parts[1]}|{ShortHash(string.Join(":", parts.Take(6)))}";
+                        var obfsParam = GetQueryValue(ssrQuery, "obfsparam") ?? "";
+                        var protoParam = GetQueryValue(ssrQuery, "protoparam") ?? "";
+                        return $"{proto}|{parts[0]}:{parts[1]}|{ShortHash($"{string.Join(":", parts.Take(6))}|{obfsParam}|{protoParam}")}";
                     }
                 }
             }
@@ -1184,8 +1430,9 @@ public static class NodeParser
     public static bool LooksLikeBase64(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return false;
+        var trimmed = text.Trim().TrimStart('\uFEFF');
         var count = 0;
-        foreach (var c in text)
+        foreach (var c in trimmed)
         {
             if (char.IsWhiteSpace(c)) continue;
             if (!(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '+' or '/' or '=' or '-' or '_'))

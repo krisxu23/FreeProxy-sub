@@ -2,26 +2,12 @@
 
 from __future__ import annotations
 
-import os
+import ipaddress
 import re
 
 from .base import OutboundVerifier, VerifyContext
-from .common import ensure_bool, ensure_integer, ensure_str, wrap
+from .common import ensure_bool, ensure_integer, ensure_str, is_safe_relative_path, strict_str
 from .vpn import _verify_ip_stack
-
-
-def _is_safe_relative_path(value: object) -> bool:
-    if not isinstance(value, str):
-        return False
-    text = value.strip()
-    if not text or os.path.isabs(text):
-        return False
-    if "\\" in text or ":" in text or text.startswith("/"):
-        return False
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
-        return False
-    parts = [part for part in text.split("/") if part not in ("", ".")]
-    return bool(parts) and all(part != ".." for part in parts)
 
 
 def _valid_zt_address(value: object) -> bool:
@@ -62,7 +48,7 @@ class EasyTierVerifier(OutboundVerifier):
         ):
             if not ensure_str(item, field):
                 return False
-        if "state-dir" in item and not _is_safe_relative_path(item.get("state-dir")):
+        if "state-dir" in item and not is_safe_relative_path(item.get("state-dir")):
             return False
         for field in (
             "dhcp",
@@ -118,7 +104,7 @@ class TailscaleVerifier(OutboundVerifier):
         for field in ("hostname", "auth-key", "control-url", "state-dir", "exit-node"):
             if not ensure_str(item, field):
                 return False
-        if "state-dir" in item and not _is_safe_relative_path(item.get("state-dir")):
+        if "state-dir" in item and not is_safe_relative_path(item.get("state-dir")):
             return False
         for field in ("ephemeral", "accept-routes", "exit-node-allow-lan-access"):
             if not ensure_bool(item, field):
@@ -186,16 +172,7 @@ class ZeroTierVerifier(OutboundVerifier):
                 return False
             planet = planet.strip()
             if planet:
-                if not _is_safe_relative_path(planet):
-                    return False
-                base_dir = os.path.realpath(os.getcwd())
-                try:
-                    full_path = os.path.realpath(os.path.join(base_dir, planet))
-                    if os.path.commonpath([base_dir, full_path]) != base_dir:
-                        return False
-                except (OSError, ValueError):
-                    return False
-                if not os.path.isfile(full_path) or os.path.getsize(full_path) <= 0:
+                if not is_safe_relative_path(planet):
                     return False
                 item["planet"] = planet
             else:
@@ -224,7 +201,10 @@ class ZeroTierVerifier(OutboundVerifier):
                 normalized.append({"world": world.strip(), "seed": seed.strip()})
             item["orbit"] = normalized
         if "tcp-fallback-mode" in item:
-            mode = wrap(item.get("tcp-fallback-mode", "")).lower()
+            raw_mode = strict_str(item.get("tcp-fallback-mode"), allow_none=True)
+            if raw_mode is None:
+                return False
+            mode = raw_mode.lower()
             if mode not in ("", "auto", "force", "disable"):
                 return False
             if mode:
@@ -240,6 +220,12 @@ class ZeroTierVerifier(OutboundVerifier):
                 match = re.fullmatch(r"(\[[0-9a-fA-F:]+\]|[^:\s]+):([0-9]+)", relay)
                 if not match or not 1 <= int(match.group(2)) <= 65535:
                     return False
+                host = match.group(1)
+                if host.startswith("[") and host.endswith("]"):
+                    try:
+                        ipaddress.IPv6Address(host[1:-1])
+                    except ValueError:
+                        return False
                 item["tcp-fallback-relay"] = relay
             else:
                 item.pop("tcp-fallback-relay", None)
@@ -258,7 +244,7 @@ class ZeroTierVerifier(OutboundVerifier):
             if not ensure_integer(item, "remote-trace-level") or not 0 <= item["remote-trace-level"] <= 30:
                 return False
         if "state-dir" in item:
-            if not _is_safe_relative_path(item.get("state-dir")):
+            if not is_safe_relative_path(item.get("state-dir")):
                 return False
         if not _verify_ip_stack(item):
             return False

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Loader2, Terminal, X } from 'lucide-react'
 
 interface PreviewModalProps {
@@ -11,6 +11,16 @@ interface PreviewModalProps {
 }
 
 export function PreviewModal({ title, file, loading, nodes, error, onClose }: PreviewModalProps) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    requestAnimationFrame(() => closeBtnRef.current?.focus())
+    return () => {
+      if (prev && prev.isConnected) requestAnimationFrame(() => prev.focus())
+    }
+  }, [])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -42,6 +52,7 @@ export function PreviewModal({ title, file, loading, nodes, error, onClose }: Pr
             </div>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="关闭弹窗"

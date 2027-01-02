@@ -59,13 +59,14 @@ public static class GitHubAnalyzer
         return "人工处理";
     }
 
+    private static readonly string[] BotKeys = { "github-actions", "[bot]", "actions-user", "dependabot", "renovate" };
+
     public static bool IsBotCommit(GitHubCommit c)
     {
         var name = (c.Commit?.Author?.Name ?? "").ToLowerInvariant();
         var login = (c.Author?.Login ?? "").ToLowerInvariant();
         var msg = (c.Commit?.Message ?? "").ToLowerInvariant();
-        var botKeys = new[] { "github-actions", "[bot]", "actions-user", "dependabot", "renovate" };
-        if (botKeys.Any(k => name.Contains(k) || login.Contains(k))) return true;
+        if (BotKeys.Any(k => name.Contains(k) || login.Contains(k))) return true;
         if (name == "github-actions[bot]" || login.EndsWith("[bot]", StringComparison.Ordinal)) return true;
         if (msg.Contains("github actions", StringComparison.Ordinal) || msg.Contains("scheduled workflow", StringComparison.Ordinal)) return true;
         return false;

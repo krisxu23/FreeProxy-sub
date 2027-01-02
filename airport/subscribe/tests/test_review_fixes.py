@@ -1230,9 +1230,9 @@ def test_free29_n07_isb64encode_padding():
 
 
 @register
-def test_free29_n09_which_bin_dual_exception():
+def test_free29_n09_which_bin_runtime_error_only():
     assert issubclass(executable.UnsupportedPlatformError, RuntimeError)
-    assert issubclass(executable.UnsupportedPlatformError, SystemExit)
+    assert not issubclass(executable.UnsupportedPlatformError, SystemExit)
 
 
 @register
@@ -2004,10 +2004,12 @@ def test_free50_n05_n06_alpn_and_port_range_semantics():
     assert parse_port_ranges("80/*") is False
     assert parse_port_ranges("+80") is False
     assert parse_port_ranges("20-10") is True
-    assert parse_port_ranges("0") is True
+    assert parse_port_ranges("0") is False
+    assert parse_port_ranges("0-100") is False
     assert parse_port_ranges("[10]-[20]") is True
     assert parse_port_ranges("65536") is False
     assert check_ports(None, "*", "hysteria2") is False
+    assert check_ports(None, "0", "hysteria2") is False
     assert check_ports(None, "1000-2000", "hysteria2") is True
     hy2 = {"type": "hysteria2", "name": "n", "server": "a.com", "port": 443, "password": "p"}
     x = dict(hy2, **{"hop-interval": "20-10"})
@@ -2467,7 +2469,7 @@ def test_free60_n06_n07_vpn_validation():
     assert verify(dict(masque, **{"mtu": "x"})) is False
     assert verify(dict(masque, **{"cwnd": -1})) is False
     assert verify(dict(masque, **{"dns": "1.1.1.1"})) is False
-    assert verify(dict(masque, **{"network": "h3-l4proxy", "ip": None})) is True or True
+    assert verify(dict(masque, **{"network": "h3-l4proxy", "ip": None})) is True
     l4 = {k: v for k, v in masque.items() if k != "ip"}
     l4["network"] = "h3-l4proxy"
     assert verify(l4) is True
@@ -2577,7 +2579,10 @@ def test_free60_n11_n12_n13_n14_n15_validation():
     assert verify(dict(wg, **{"ip-stack": {"mode": "bad"}})) is False
 
     ssh = {"type": "ssh", "name": "n", "server": "a.com", "port": 22, "username": "u", "password": "p"}
-    assert verify(dict(ssh, **{"private-key": "abc"})) is False
+    # S5-13: pure verify() validates relative path syntax only (no os.getcwd() disk probing)
+    assert verify(dict(ssh, **{"private-key": "abc"})) is True
+    assert verify(dict(ssh, **{"private-key": "../../evil"})) is False
+    assert verify(dict(ssh, **{"private-key": "bad\x00key"})) is False
     ssh_str = lambda part: len(part).to_bytes(4, "big") + part
     ed_host = ssh_str(b"ssh-ed25519") + ssh_str(b"\x00" * 32)
     openssh_raw = (
@@ -2672,7 +2677,10 @@ def test_free60_n11_n12_n13_n14_n15_validation():
     zt_secret = "0123456789:0:" + "a" * 128 + ":" + "b" * 128
     assert verify(dict(zt, **{"identity-secret": zt_secret})) is True
     assert verify(dict(zt, mtu=100)) is False
-    assert verify(dict(zt, **{"planet": "missing-file"})) is False
+    # S5-13: pure verify() validates relative path syntax only (no os.getcwd() disk probing)
+    assert verify(dict(zt, **{"planet": "missing-file"})) is True
+    assert verify(dict(zt, **{"planet": "../../evil"})) is False
+    assert verify(dict(zt, **{"planet": "bad\x00planet"})) is False
     assert verify(dict(zt, orbit="bad")) is False
     assert verify(dict(zt, **{"tcp-fallback-mode": "bad"})) is False
     assert verify(dict(zt, **{"remote-trace-target": "bad"})) is False
@@ -2928,7 +2936,7 @@ def test_free70_remaining_outbound_gaps():
                     "sni": "s",
                     "skip-cert-verify": True,
                     "name-cert-verify": "n",
-                    "fingerprint": "f",
+                    "fingerprint": "a" * 64,
                     "certificate": "c",
                     "private-key": "k",
                     "alpn": ["h3"],
@@ -2936,6 +2944,7 @@ def test_free70_remaining_outbound_gaps():
             },
         )
     ) is True
+    assert verify(dict(hy2, **{"realm-opts": {"enable": True, "fingerprint": "f"}})) is False
     assert verify(dict(hy2, **{"realm-opts": {"enable": "yes"}})) is False
     assert verify(dict(hy2, **{"realm-opts": {"server-url": True}})) is False
     assert verify(dict(hy2, **{"realm-opts": {"stun-servers": "x"}})) is False
@@ -3151,6 +3160,255 @@ def test_r5_discovery_save_records_empty_overwrite():
         save_records({}, p, ",")
         with open(p, "r", encoding="utf-8") as f:
             assert f.read() == ""
+
+
+@register
+def test_s5_outbound_fixes():
+    import base64
+    import os
+    import tempfile
+    from unittest.mock import patch
+    from outbound import QuotedStr, endpoint_key, proxy_exists, verify
+    from outbound.base import get_verifier
+    from outbound.common import ensure_integer, normalize_server, parse_port_ranges
+    from outbound.mieru import _valid_port_range
+    from outbound.ssh import _valid_pem_private_key, _valid_private_key
+    from outbound.transport import normalize_httpupgrade, parse_xhttp_range_bound
+    from outbound.vless import verify_vless_encryption
+
+    def der_tlv(tag: int, body: bytes) -> bytes:
+        n = len(body)
+        if n < 0x80:
+            length = bytes([n])
+        else:
+            lb = n.to_bytes((n.bit_length() + 7) // 8, "big")
+            length = bytes([0x80 | len(lb)]) + lb
+        return bytes([tag]) + length + body
+
+    def der_seq(*items: bytes) -> bytes:
+        return der_tlv(0x30, b"".join(items))
+
+    def pem(label: str, raw: bytes) -> str:
+        b64 = base64.b64encode(raw).decode("ascii")
+        return f"-----BEGIN {label}-----\n{b64}\n-----END {label}-----"
+
+    # S5-01: outer ASN.1 SEQUENCE unwrapped for RSA / EC / PKCS#8 / ENCRYPTED PEMs
+    rsa_der = der_seq(*(der_tlv(0x02, bytes([i])) for i in range(9)))
+    ec_der = der_seq(der_tlv(0x02, b"\x01"), der_tlv(0x04, b"\x02" * 32), der_tlv(0xA0, der_tlv(0x06, b"\x2a\x86\x48")))
+    pkcs8_der = der_seq(der_tlv(0x02, b"\x00"), der_seq(der_tlv(0x06, b"\x2a")), der_tlv(0x04, b"\x01\x02"))
+    enc_pkcs8_der = der_seq(der_seq(der_tlv(0x06, b"\x2a")), der_tlv(0x04, b"\x03\x04"))
+    assert _valid_pem_private_key(pem("RSA PRIVATE KEY", rsa_der)) is True
+    assert _valid_pem_private_key(pem("EC PRIVATE KEY", ec_der)) is True
+    assert _valid_pem_private_key(pem("PRIVATE KEY", pkcs8_der)) is True
+    assert _valid_pem_private_key(pem("ENCRYPTED PRIVATE KEY", enc_pkcs8_der)) is True
+    assert _valid_pem_private_key(pem("RSA PRIVATE KEY", rsa_der + b"\x00")) is False
+    assert _valid_pem_private_key(pem("PRIVATE KEY", der_tlv(0x02, b"\x00") + der_seq() + der_tlv(0x04, b"\x01"))) is False
+    ssh_base = {"type": "ssh", "name": "s", "server": "a.com", "port": 22, "username": "u"}
+    assert verify(dict(ssh_base, **{"private-key": pem("RSA PRIVATE KEY", rsa_der)})) is True
+
+    # S5-02: strict_str rejects non-str enum/network/path/security values
+    uuid = "b831381d-6324-4d53-ad4f-8cda48b30811"
+    vless = {"type": "vless", "name": "n", "server": "a.com", "port": 443, "uuid": uuid}
+    assert normalize_httpupgrade({"network": ["bad"]}) is None
+    assert normalize_httpupgrade({"network": True}) is None
+    assert normalize_httpupgrade({"network": QuotedStr("ws")}) == "ws"
+    assert verify(dict(vless, network=["bad"])) is False
+    assert verify(dict(vless, flow=["bad"])) is False
+    assert verify(dict(vless, encryption=["bad"])) is False
+    assert verify(dict(vless, **{"ip-version": ["bad"]})) is False
+    vmess = {"type": "vmess", "name": "n", "server": "a.com", "port": 443, "uuid": uuid, "alterId": 0}
+    assert verify(dict(vmess, cipher=["bad"])) is False
+    assert verify(dict(vmess, network=["bad"])) is False
+    trojan = {"type": "trojan", "name": "n", "server": "a.com", "port": 443, "password": "p"}
+    assert verify(dict(trojan, network=["bad"])) is False
+    assert verify(dict(trojan, **{"ss-opts": {"enabled": True, "password": "p", "method": ["bad"]}})) is False
+    ss = {"type": "ss", "name": "n", "server": "a.com", "port": 443, "cipher": "aes-128-gcm", "password": "p"}
+    assert verify(dict(ss, plugin="shadow-tls", **{"plugin-opts": {"host": "h", "password": "p", "mode": ["bad"]}})) is False
+    hy = {"type": "hysteria", "name": "n", "server": "a.com", "port": 443, "auth-str": "p", "up": "10 Mbps", "down": "10 Mbps"}
+    assert verify(dict(hy, protocol=["bad"])) is False
+    assert verify(dict(hy, **{"obfs-protocol": ["bad"]})) is False
+    hy2 = {"type": "hysteria2", "name": "n", "server": "a.com", "port": 443}
+    assert verify(dict(hy2, obfs=["bad"])) is False
+    assert verify(dict(hy2, **{"bbr-profile": ["bad"]})) is False
+    tuic_cc = {"type": "tuic", "name": "n", "server": "a.com", "port": 443, "uuid": uuid, "password": "p"}
+    assert verify(dict(tuic_cc, **{"congestion-controller": ["bad"]})) is False
+    snell = {"type": "snell", "name": "n", "server": "a.com", "port": 443, "psk": "0123456789ab", "version": 6}
+    assert verify(dict(snell, mode=["bad"])) is False
+    assert verify(dict(snell, **{"obfs-opts": {"mode": ["bad"]}})) is False
+    mieru = {"type": "mieru", "name": "n", "server": "a.com", "port": 443, "username": "u", "password": "p"}
+    assert verify(dict(mieru, transport=["bad"])) is False
+    assert verify(dict(mieru, multiplexing=["bad"])) is False
+    assert verify(dict(mieru, **{"handshake-mode": ["bad"]})) is False
+    sudoku = {"type": "sudoku", "name": "n", "server": "a.com", "port": 443, "key": "k"}
+    assert verify(dict(sudoku, **{"aead-method": ["bad"]})) is False
+    assert verify(dict(sudoku, **{"table-type": ["bad"]})) is False
+    assert verify(dict(sudoku, multiplex=["bad"])) is False
+    assert verify(dict(sudoku, **{"udp-mode": ["bad"]})) is False
+    assert verify(dict(sudoku, **{"http-mask-mode": ["bad"]})) is False
+    assert verify(dict(sudoku, **{"http-mask-multiplex": ["bad"]})) is False
+    tuic = {"type": "tuic", "name": "n", "server": "a.com", "port": 443, "uuid": uuid, "password": "p"}
+    assert verify(dict(tuic, **{"udp-relay-mode": ["bad"]})) is False
+    cert = "-----BEGIN CERTIFICATE-----\nTUlJQ2VnSUpBTUlC\n-----END CERTIFICATE-----"
+    ovpn = {"type": "openvpn", "name": "n", "server": "a.com", "port": 1194, "ca": cert, "username": "u"}
+    assert verify(dict(ovpn, proto=["bad"])) is False
+    assert verify(dict(ovpn, cipher=["bad"])) is False
+    assert verify(dict(ovpn, auth=["bad"])) is False
+    assert verify(dict(ovpn, **{"comp-lzo": ["bad"]})) is False
+    assert verify(dict(ovpn, dev=["bad"])) is False
+    assert verify(dict(ovpn, **{"tls-auth": ["bad"]})) is False
+    zt = {"type": "zerotier", "name": "n", "network": "0123456789abcdef"}
+    assert verify(dict(zt, **{"tcp-fallback-mode": ["bad"]})) is False
+
+    # S5-03: server-less endpoint_key buckets by type; duplicate_key includes protocol fields
+    wg_priv = base64.b64encode(b"a" * 32).decode()
+    wg_pub = base64.b64encode(b"b" * 32).decode()
+    wg1 = {"type": "wireguard", "name": "wg1", "private-key": wg_priv, "ip": "10.0.0.2/32", "peers": [{"public-key": wg_pub, "allowed-ips": ["0.0.0.0/0"]}]}
+    wg2 = dict(wg1, name="wg2")
+    assert endpoint_key(wg1) == endpoint_key(wg2) == "wireguard"
+    assert proxy_exists(wg2, {endpoint_key(wg1): [wg1]}) is True
+    assert endpoint_key({"type": "direct", "name": "d1"}) == "direct:d1"
+    et1 = {"type": "easytier", "name": "e1", "network-name": "net"}
+    et2 = {"type": "easytier", "name": "e2", "network-name": "net"}
+    assert endpoint_key(et1) == endpoint_key(et2) == "easytier"
+    assert proxy_exists(et2, {endpoint_key(et1): [et1]}) is True
+    ts1 = {"type": "tailscale", "name": "t1", "hostname": "h1"}
+    ts2 = {"type": "tailscale", "name": "t2", "hostname": "h1"}
+    assert endpoint_key(ts1) == endpoint_key(ts2) == "tailscale"
+    assert proxy_exists(ts2, {endpoint_key(ts1): [ts1]}) is True
+    assert endpoint_key(zt) == "zerotier"
+    assert proxy_exists(dict(zt, name="n2"), {endpoint_key(zt): [zt]}) is True
+    assert get_verifier("ss").duplicate_key(ss) != get_verifier("ss").duplicate_key(dict(ss, cipher="aes-256-gcm"))
+    assert get_verifier("ss").duplicate_key(ss) != get_verifier("ss").duplicate_key(dict(ss, plugin="obfs", **{"plugin-opts": {"mode": "tls"}}))
+    assert get_verifier("vless").duplicate_key(vless) != get_verifier("vless").duplicate_key(dict(vless, network="ws"))
+    assert get_verifier("vless").duplicate_key(vless) != get_verifier("vless").duplicate_key(dict(vless, flow="xtls-rprx-vision"))
+    assert get_verifier("vless").duplicate_key(vless) != get_verifier("vless").duplicate_key(dict(vless, tls=True))
+    assert get_verifier("vmess").duplicate_key(vmess) != get_verifier("vmess").duplicate_key(dict(vmess, cipher="aes-128-gcm"))
+    assert get_verifier("vmess").duplicate_key(vmess) != get_verifier("vmess").duplicate_key(dict(vmess, network="ws"))
+    assert get_verifier("trojan").duplicate_key(trojan) != get_verifier("trojan").duplicate_key(dict(trojan, network="grpc"))
+    assert get_verifier("trojan").duplicate_key(trojan) != get_verifier("trojan").duplicate_key(dict(trojan, **{"ss-opts": {"enabled": True, "password": "x"}}))
+    assert get_verifier("snell").duplicate_key(dict(snell, version=3)) != get_verifier("snell").duplicate_key(dict(snell, version=4))
+    assert get_verifier("mieru").duplicate_key(dict(mieru, transport="TCP")) != get_verifier("mieru").duplicate_key(dict(mieru, transport="UDP"))
+    assert get_verifier("mieru").duplicate_key(dict(mieru, **{"port-range": "1000-2000"})) != get_verifier("mieru").duplicate_key(dict(mieru, **{"port-range": "3000-4000"}))
+    raw_b64 = base64.b64encode(b"abc").decode()
+    hy_auth_str = {"type": "hysteria", "name": "h", "server": "a.com", "port": 443, "auth-str": raw_b64, "up": "10 Mbps", "down": "10 Mbps"}
+    hy_auth = {"type": "hysteria", "name": "h", "server": "a.com", "port": 443, "auth": raw_b64, "up": "10 Mbps", "down": "10 Mbps"}
+    assert get_verifier("hysteria").duplicate_key(hy_auth_str) != get_verifier("hysteria").duplicate_key(hy_auth)
+
+    # S5-04: idempotent second verify() call with QuotedStr fields
+    reality_node = dict(
+        vless,
+        tls=True,
+        **{"reality-opts": {"public-key": "SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc", "short-id": "0123abcd"}},
+    )
+    assert verify(reality_node) is True
+    assert isinstance(reality_node["reality-opts"]["short-id"], QuotedStr)
+    assert verify(reality_node) is True
+    num_auth = dict(trojan, password=1234)
+    assert verify(num_auth) is True and isinstance(num_auth["password"], QuotedStr)
+    assert verify(num_auth) is True
+
+    # S5-05: explicit shadow-tls-opts.password: None preserved and rejected
+    assert verify(dict(vless, tls=True, **{"shadow-tls-opts": {"password": None, "version": 2}})) is False
+    assert verify(dict(vless, tls=True, **{"shadow-tls-opts": {"password": None}})) is False
+    x_st = dict(vless, tls=True, **{"shadow-tls-opts": {"password": "sec", "version": 2, "extra": None}})
+    assert verify(x_st) is True and "extra" not in x_st["shadow-tls-opts"]
+    assert verify(
+        dict(
+            vless,
+            network="xhttp",
+            **{"xhttp-opts": {"download-settings": {"tls": True, "shadow-tls-opts": {"password": None, "version": 2}}}},
+        )
+    ) is False
+
+    # S5-06: nested fingerprint validation via verify_fingerprint()
+    valid_fp = "AB:" * 31 + "CD"
+    expected_fp = valid_fp.replace(":", "").lower()
+    snell_fp = dict(snell, version=3, **{"obfs-opts": {"mode": "tls", "fingerprint": valid_fp}})
+    assert verify(snell_fp) is True and snell_fp["obfs-opts"]["fingerprint"] == expected_fp
+    assert verify(dict(snell, version=3, **{"obfs-opts": {"mode": "tls", "fingerprint": "f"}})) is False
+    vless_st_fp = dict(vless, tls=True, **{"shadow-tls-opts": {"password": "p", "version": 2, "fingerprint": valid_fp}})
+    assert verify(vless_st_fp) is True and vless_st_fp["shadow-tls-opts"]["fingerprint"] == expected_fp
+    assert verify(dict(vless, tls=True, **{"shadow-tls-opts": {"password": "p", "version": 2, "fingerprint": "bad"}})) is False
+    xhttp_fp = dict(vless, network="xhttp", **{"xhttp-opts": {"download-settings": {"fingerprint": valid_fp}}})
+    assert verify(xhttp_fp) is True and xhttp_fp["xhttp-opts"]["download-settings"]["fingerprint"] == expected_fp
+    assert verify(dict(vless, network="xhttp", **{"xhttp-opts": {"download-settings": {"fingerprint": "bad"}}})) is False
+    hy2_fp = dict(hy2, **{"realm-opts": {"enable": True, "fingerprint": valid_fp}})
+    assert verify(hy2_fp) is True and hy2_fp["realm-opts"]["fingerprint"] == expected_fp
+    assert verify(dict(hy2, **{"realm-opts": {"enable": True, "fingerprint": "f"}})) is False
+
+    # S5-07: >2^53 integer string keeps exact precision
+    big = {"n": "9007199254740993"}
+    assert ensure_integer(big, "n") is True and big["n"] == 9007199254740993
+    big_int = {"n": 9007199254740993}
+    assert ensure_integer(big_int, "n") is True and big_int["n"] == 9007199254740993
+
+    # S5-08: nan/inf rejected
+    gost = {"type": "gost-relay", "name": "g", "server": "a.com", "port": 443}
+    assert verify(dict(gost, username=float("nan"))) is False
+    assert verify(dict(gost, password=float("inf"))) is False
+    assert verify(dict(ovpn, password=float("nan"))) is False
+    assert verify(dict(ovpn, username=float("inf"))) is False
+    assert verify(dict(wg1, **{"amnezia-wg-option": {"j1": float("nan")}})) is False
+    assert verify(dict(hy2, **{"realm-opts": {"enable": True, "realm-id": float("inf")}})) is False
+    # S5-02/S5-08 补充: hysteria2 password / tuic token 的非 str 与非有限数不得穿透
+    assert verify(dict(hy2, password=["bad"])) is False
+    assert verify(dict(hy2, password={"x": 1})) is False
+    assert verify(dict(hy2, password=float("nan"))) is False
+    assert verify(dict(hy2, password=float("inf"))) is False
+    assert verify(dict(tuic, token=["bad"])) is False
+    assert verify(dict(tuic, token=float("inf"))) is False
+    assert verify(dict(tuic, token=1234)) is True
+
+    # S5-09: normalize_server rejects control chars/whitespace, host:port, invalid IPv6
+    for bad_srv in ("bad\nevil.com", "bad host.com", "example.com:443", "1:2", "[bad", "a]b"):
+        assert normalize_server({"server": bad_srv}) is False
+    d_v6 = {"server": "[::1]"}
+    assert normalize_server(d_v6) is True and d_v6["server"] == "0000:0000:0000:0000:0000:0000:0000:0001"
+
+    # S5-10: sudoku custom-tables + custom-table & udp-mode force without httpmask
+    assert verify(dict(sudoku, **{"custom-tables": ["xpxvvpvv"], "custom-table": "zzzz"})) is False
+    v2_key = base64.urlsafe_b64encode(b"k" * 32).decode().rstrip("=")
+    v2_server = base64.urlsafe_b64encode(b"s" * 32).decode().rstrip("=")
+    v2 = dict(sudoku, key=v2_key, **{"server-key": v2_server, "udp-mode": "force"})
+    assert verify(dict(v2)) is False
+    assert verify(dict(v2, httpmask={"tls": True})) is True
+
+    # S5-11: trojan ss-opts validates SS-2022 key
+    bad_ss2022 = dict(trojan, **{"ss-opts": {"enabled": True, "method": "2022-blake3-aes-128-gcm", "password": "short"}})
+    assert verify(bad_ss2022) is False
+    good_key = base64.b64encode(b"k" * 16).decode()
+    good_ss2022 = dict(trojan, **{"ss-opts": {"enabled": True, "method": "2022-blake3-aes-128-gcm", "password": good_key}})
+    assert verify(good_ss2022) is True
+
+    # S5-12: port 0 rejected in port ranges
+    assert parse_port_ranges("0") is False
+    assert parse_port_ranges("0-100") is False
+
+    # S5-13: explicit base_dir still validates files when passed; default does no os.getcwd() I/O
+    with patch("outbound.ssh.os.getcwd", side_effect=AssertionError("cwd probed")):
+        assert _valid_private_key("keys/id_rsa") is True
+    with tempfile.TemporaryDirectory() as td:
+        assert _valid_private_key("missing.pem", base_dir=td) is False
+        key_path = os.path.join(td, "id_rsa.pem")
+        with open(key_path, "w", encoding="utf-8") as f:
+            f.write(pem("RSA PRIVATE KEY", rsa_der))
+        assert _valid_private_key("id_rsa.pem", base_dir=td) is True
+
+    # S5-14: isascii, canonical base64, IPv6 relay, symmetric port-range whitespace
+    assert parse_xhttp_range_bound("\u0661\u0662") is None
+    raw32 = b"\x01" * 32
+    canon32 = base64.urlsafe_b64encode(raw32).decode("ascii").rstrip("=")
+    assert verify_vless_encryption(f"mlkem768x25519plus.native.1rtt.{canon32}") is True
+    # Flip unused padding bit of last base64url char
+    non_canon = canon32[:-1] + "B"
+    assert non_canon != canon32
+    assert verify_vless_encryption(f"mlkem768x25519plus.native.1rtt.{non_canon}") is False
+    assert verify(dict(zt, **{"tcp-fallback-relay": "[:::]:9993"})) is False
+    assert verify(dict(zt, **{"tcp-fallback-relay": "[1:2]:9993"})) is False
+    assert verify(dict(zt, **{"tcp-fallback-relay": "[2001:db8::1]:9993"})) is True
+    assert _valid_port_range("1000- 2000") is False
+    assert _valid_port_range("1000 -2000") is False
+    assert _valid_port_range("1000-2000") is True
 
 
 def load_tests(loader, tests, pattern):

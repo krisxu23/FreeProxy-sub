@@ -755,6 +755,8 @@ class ScriptJob:
                         continue
                     if name in persist:
                         persist_node.fail(f"duplicate key: {name}")
+                    if not isinstance(value, str):
+                        persist_node.fail(f"[{name}] must be a string")
                     persist[name] = value
             else:
                 persist_node.fail("must be a string or object")
@@ -874,7 +876,7 @@ class StorageItem:
             filename=obj.string("filename", default="") or "",
             revision=obj.string("revision", default="") or "",
             password=obj.string("password", default="", trim=False) or "",
-            expire=obj.integer("expire", default=0) or 0,
+            expire=obj.integer("expire", default=0, minimum=0) or 0,
             local=obj.string("local", default="") or "",
         )
 

@@ -289,6 +289,63 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
         rset, tset = set(rsubs), set(tsubs)
         return rset <= tset or tset <= rset
 
+    def _absorb(target: SiteConfig, src: SiteConfig) -> None:
+        if src.errors > target.errors:
+            target.errors = src.errors
+        if src.debut:
+            target.debut = True
+        if not target.rename:
+            target.rename = src.rename
+        if src.exclude:
+            target.exclude = "|".join([target.exclude, src.exclude]).removeprefix("|")
+        if src.include:
+            target.include = "|".join([target.include, src.include]).removeprefix("|")
+        if src.renew and target.renew:
+            existing_by_sig = {_account_signature(a): a for a in target.renew.accounts}
+            existing_by_email = {}
+            for a in target.renew.accounts:
+                existing_by_email.setdefault(utils.trim(a.email), a)
+            for account in src.renew.accounts:
+                sig = _account_signature(account)
+                same = existing_by_sig.get(sig)
+                if same is not None:
+                    continue
+                same_email = existing_by_email.get(utils.trim(account.email))
+                if same_email is not None:
+                    if same_email.password == account.password:
+                        if same_email.ticket is None and account.ticket is not None:
+                            same_email.ticket = deepcopy(account.ticket)
+                            existing_by_sig[_account_signature(same_email)] = same_email
+                        continue
+                    target.renew.accounts.append(deepcopy(account))
+                    existing_by_sig[sig] = target.renew.accounts[-1]
+                    continue
+                target.renew.accounts.append(deepcopy(account))
+                existing_by_sig[sig] = target.renew.accounts[-1]
+                existing_by_email[utils.trim(account.email)] = target.renew.accounts[-1]
+            if target.renew.plan_id is None and src.renew.plan_id is not None:
+                target.renew.plan_id = src.renew.plan_id
+            if not utils.trim(target.renew.package) and utils.trim(src.renew.package):
+                target.renew.package = src.renew.package
+            if target.renew.method is None and src.renew.method is not None:
+                target.renew.method = src.renew.method
+            if not utils.trim(target.renew.coupon_code) and utils.trim(src.renew.coupon_code):
+                target.renew.coupon_code = src.renew.coupon_code
+        merged_subs = sorted(set(target.nodes.subscribe_list()) | set(src.nodes.subscribe_list()))
+        if merged_subs:
+            target.nodes.subscribe = merged_subs[0] if len(merged_subs) == 1 else merged_subs
+        seen_uris = set(str(u) for u in target.nodes.uris)
+        for uri in src.nodes.uris:
+            if str(uri) not in seen_uris:
+                target.nodes.uris.append(deepcopy(uri))
+                seen_uris.add(str(uri))
+        seen_proxies = {json.dumps(p, sort_keys=True, ensure_ascii=False, default=str) for p in target.nodes.proxies}
+        for proxy in src.nodes.proxies:
+            sig_p = json.dumps(proxy, sort_keys=True, ensure_ascii=False, default=str)
+            if sig_p not in seen_proxies:
+                target.nodes.proxies.append(deepcopy(proxy))
+                seen_proxies.add(sig_p)
+
     if not sites:
         return []
     items = []
@@ -301,68 +358,29 @@ def merge_config(sites: list[SiteConfig]) -> list[SiteConfig]:
         if isinstance(sub, str):
             site.nodes.subscribe = sub
 
-        found = False
-        for item in items:
-            found = judge_exists(raw=site, target=item)
-            if found:
-                if site.errors > item.errors:
-                    item.errors = site.errors
-                if site.debut:
-                    item.debut = True
-                if not item.rename:
-                    item.rename = site.rename
-                if site.exclude:
-                    item.exclude = "|".join([item.exclude, site.exclude]).removeprefix("|")
-                if site.include:
-                    item.include = "|".join([item.include, site.include]).removeprefix("|")
-                if site.renew and item.renew:
-                    existing_by_sig = {_account_signature(a): a for a in item.renew.accounts}
-                    existing_by_email = {}
-                    for a in item.renew.accounts:
-                        existing_by_email.setdefault(utils.trim(a.email), a)
-                    for account in site.renew.accounts:
-                        sig = _account_signature(account)
-                        same = existing_by_sig.get(sig)
-                        if same is not None:
-                            continue
-                        same_email = existing_by_email.get(utils.trim(account.email))
-                        if same_email is not None:
-                            if same_email.password == account.password:
-                                if same_email.ticket is None and account.ticket is not None:
-                                    same_email.ticket = deepcopy(account.ticket)
-                                    existing_by_sig[_account_signature(same_email)] = same_email
-                                continue
-                            item.renew.accounts.append(deepcopy(account))
-                            existing_by_sig[sig] = item.renew.accounts[-1]
-                            continue
-                        item.renew.accounts.append(deepcopy(account))
-                        existing_by_sig[sig] = item.renew.accounts[-1]
-                        existing_by_email[utils.trim(account.email)] = item.renew.accounts[-1]
-                    if item.renew.plan_id is None and site.renew.plan_id is not None:
-                        item.renew.plan_id = site.renew.plan_id
-                    if not utils.trim(item.renew.package) and utils.trim(site.renew.package):
-                        item.renew.package = site.renew.package
-                    if item.renew.method is None and site.renew.method is not None:
-                        item.renew.method = site.renew.method
-                    if not utils.trim(item.renew.coupon_code) and utils.trim(site.renew.coupon_code):
-                        item.renew.coupon_code = site.renew.coupon_code
-                merged_subs = sorted(set(item.nodes.subscribe_list()) | set(site.nodes.subscribe_list()))
-                if merged_subs:
-                    item.nodes.subscribe = merged_subs[0] if len(merged_subs) == 1 else merged_subs
-                seen_uris = set(str(u) for u in item.nodes.uris)
-                for uri in site.nodes.uris:
-                    if str(uri) not in seen_uris:
-                        item.nodes.uris.append(deepcopy(uri))
-                        seen_uris.add(str(uri))
-                seen_proxies = {json.dumps(p, sort_keys=True, ensure_ascii=False, default=str) for p in item.nodes.proxies}
-                for proxy in site.nodes.proxies:
-                    sig_p = json.dumps(proxy, sort_keys=True, ensure_ascii=False, default=str)
-                    if sig_p not in seen_proxies:
-                        item.nodes.proxies.append(deepcopy(proxy))
-                        seen_proxies.add(sig_p)
+        found_idx = None
+        for idx, item in enumerate(items):
+            if judge_exists(raw=site, target=item):
+                _absorb(item, site)
+                found_idx = idx
                 break
-        if not found:
+        if found_idx is None:
             items.append(site)
+            continue
+        # Fixpoint transitive merge: absorb any other item that now overlaps items[found_idx].
+        merged = items[found_idx]
+        changed = True
+        while changed:
+            changed = False
+            i = 0
+            while i < len(items):
+                if i != found_idx and judge_exists(raw=items[i], target=merged):
+                    _absorb(merged, items.pop(i))
+                    if i < found_idx:
+                        found_idx -= 1
+                    changed = True
+                    continue
+                i += 1
     return items
 
 
@@ -427,10 +445,13 @@ def refresh(
             if (
                 source in [Origin.TEMPORARY.name, Origin.OWNED.name]
                 or isinstance(sub, list)
-                or (isinstance(sub, str) and alives.get(sub, False))
+                or (isinstance(sub, str) and sub and alives.get(sub, False))
             ):
                 item.errors = 0
                 item.debut = False
+                sites.append(item)
+                continue
+            if not isinstance(sub, str) or not sub or sub not in alives:
                 sites.append(item)
                 continue
             expire = Origin.get_expire(source)
@@ -455,5 +476,10 @@ def refresh(
 
 
 def standard_sub(url: str) -> bool:
-    regex = r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+(?:(?:(?:/index.php)?/api/v1/client/subscribe\?token=[a-zA-Z0-9_-]{8,128})|(?:/link/[a-zA-Z0-9]+\?(?:sub|mu|clash)=\d)|(?:/(?:s|sub)/[a-zA-Z0-9_-]{8,128}))"
+    regex = (
+        r"https?://(?:[a-zA-Z0-9\u4e00-\u9fa5\-]+\.)+[a-zA-Z0-9\u4e00-\u9fa5\-]+(?::\d{1,5})?"
+        r"(?:(?:(?:/index\.php)?/api/v1/client/subscribe\?token=[a-zA-Z0-9_-]{8,128}(?:&[^\s#]*)?)"
+        r"|(?:/link/[a-zA-Z0-9]+\?(?:sub|mu|clash)=\d+(?:&[^\s#]*)?)"
+        r"|(?:/(?:s|sub)/[a-zA-Z0-9_-]{8,128}(?:\?[^\s#]*)?))"
+    )
     return re.fullmatch(regex, url, flags=re.I) is not None

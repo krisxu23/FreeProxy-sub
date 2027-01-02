@@ -9,7 +9,6 @@ import os
 import random
 import re
 import socket
-import ssl
 import string
 import urllib
 import urllib.parse
@@ -22,15 +21,14 @@ import yaml
 from logger import logger
 from outbound import QuotedStr, endpoint_key, proxy_exists, quoted_scalar
 
-CTX = ssl.create_default_context()
+EXTERNAL_CONTROLLER = "127.0.0.1:9090"
 
 DOWNLOAD_URL = [
     "https://github.com/2dust/v2rayN/releases/latest/download/v2rayN.zip",
     "https://cachefly.cachefly.net/10mb.test",
     "https://speedtest-sgp1.digitalocean.com/10mb.test",
 ]
-
-EXTERNAL_CONTROLLER = "127.0.0.1:9090"
+_MIHOMO_CACHE: dict[tuple[str, int, int], bool] = {}
 
 
 def allocate_port() -> int:
@@ -188,7 +186,7 @@ def check(
     interval = random.randint(30, 200) / 1000
     targets = [
         test_url,
-        "https://www.youtube.com/s/player/23010b46/player_ias.vflset/en_US/remote.js",
+        "https://www.youtube.com/generate_204",
     ]
     if strict:
         targets.append(random.choice(DOWNLOAD_URL))
@@ -231,7 +229,13 @@ def is_mihomo() -> bool:
         clash_bin, _ = executable.which_bin()
         binpath = os.path.join(base, "clash", clash_bin)
         utils.chmod(binpath)
+        st = os.stat(binpath)
+        key = (os.path.realpath(binpath), st.st_mtime_ns, st.st_size)
+        if key in _MIHOMO_CACHE:
+            return _MIHOMO_CACHE[key]
         _, output = utils.cmd([binpath, "-v"], True, timeout=10)
-        return re.search("Mihomo Meta", output, flags=re.I) is not None
+        result = re.search("Mihomo Meta", output, flags=re.I) is not None
+        _MIHOMO_CACHE[key] = result
+        return result
     except Exception:
         return False

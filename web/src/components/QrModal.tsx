@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { toast } from 'sonner'
@@ -12,6 +12,17 @@ interface QrModalProps {
 
 export function QrModal({ title, url, onClose }: QrModalProps) {
   const [copied, setCopied] = useState(false)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    requestAnimationFrame(() => closeBtnRef.current?.focus())
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      if (prev && prev.isConnected) requestAnimationFrame(() => prev.focus())
+    }
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -27,7 +38,8 @@ export function QrModal({ title, url, onClose }: QrModalProps) {
     if (!ok) return
     setCopied(true)
     toast.success('已复制订阅链接')
-    setTimeout(() => setCopied(false), 1600)
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = setTimeout(() => setCopied(false), 1600)
   }
 
   return (
@@ -45,6 +57,7 @@ export function QrModal({ title, url, onClose }: QrModalProps) {
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
           <h3 className="text-sm font-bold truncate">{title}</h3>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="关闭弹窗"

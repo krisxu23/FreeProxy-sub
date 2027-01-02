@@ -14,7 +14,7 @@ import { formatRelativeTime, getStoredSubKey, setStoredSubKey } from './lib/cons
 import type { LinkMode, SubCategory, SummaryData, ViewId } from './types'
 
 const VIEW_TITLES: Record<ViewId, { title: string; subtitle: string }> = {
-  overview: { title: '总览仪表盘', subtitle: 'FreeProxy-sub 节点情报 · 机场池 · Mihomo 全协议真测' },
+  overview: { title: '总览仪表盘', subtitle: 'FreeProxy-sub 节点情报 · 机场池 · Concord 全协议真测' },
   subscriptions: { title: '订阅中心', subtitle: '一键复制 Clash YAML / Base64 订阅，支持扫码导入与节点预览' },
   sources: { title: '机场池与源健康', subtitle: '查看 airport/ 域名漏斗、14 天冷却表与上游订阅源延迟体检' },
   guide: { title: '使用与判定规则', subtitle: '客户端导入指南、IPPure 主审家宽标准与 Cloudflare Pages 部署配置' },
@@ -42,6 +42,35 @@ export default function App() {
   } | null>(null)
   const dataRef = useRef<SummaryData | null>(null)
   const previewReqRef = useRef(0)
+  const keyPopoverRef = useRef<HTMLDivElement>(null)
+
+  const closeKeyPrompt = () => {
+    setKeyDraft(subKey)
+    setKeyPromptOpen(false)
+  }
+
+  useEffect(() => {
+    if (!keyPromptOpen) return
+    const onPointerDown = (e: MouseEvent) => {
+      if (keyPopoverRef.current && !keyPopoverRef.current.contains(e.target as Node)) {
+        setKeyDraft(subKey)
+        setKeyPromptOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        setKeyDraft(subKey)
+        setKeyPromptOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [keyPromptOpen, subKey])
 
   const load = async () => {
     setLoading(true)
@@ -160,10 +189,18 @@ export default function App() {
               </button>
             )}
             {data?.keyProtected && (
-              <div className="relative">
+              <div className="relative" ref={keyPopoverRef}>
                 <button
                   type="button"
-                  onClick={() => setKeyPromptOpen((v) => !v)}
+                  onClick={() => {
+                    if (keyPromptOpen) {
+                      closeKeyPrompt()
+                    } else {
+                      setKeyDraft(subKey)
+                      setKeyPromptOpen(true)
+                    }
+                  }}
+                  aria-expanded={keyPromptOpen}
                   className={`control-btn inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
                     subKey
                       ? 'border-[var(--ok)]/40 bg-[var(--ok)]/10 text-[var(--ok)]'
@@ -174,10 +211,22 @@ export default function App() {
                   <span className="hidden sm:inline">{subKey ? '已填口令' : 'SUB_KEY'}</span>
                 </button>
                 {keyPromptOpen && (
-                  <div className="absolute right-0 top-10 z-50 w-64 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 shadow-xl backdrop-blur-xl space-y-2">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      const v = keyDraft.trim()
+                      setStoredSubKey(v)
+                      setSubKey(v)
+                      setKeyDraft(v)
+                      setKeyPromptOpen(false)
+                      toast.success(v ? '已应用 SUB_KEY 到网关链接' : '已清除会话 SUB_KEY')
+                    }}
+                    className="absolute right-0 top-10 z-50 w-64 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 shadow-xl backdrop-blur-xl space-y-2"
+                  >
                     <div className="text-[11px] text-[var(--fg-muted)]">输入后将自动附加到网关链接与二维码（仅存当前会话，不影响 CDN/Raw）。</div>
                     <input
                       type="password"
+                      autoFocus
                       value={keyDraft}
                       onChange={(e) => setKeyDraft(e.target.value)}
                       placeholder="输入 SUB_KEY"
@@ -200,20 +249,13 @@ export default function App() {
                         </button>
                       )}
                       <button
-                        type="button"
-                        onClick={() => {
-                          const v = keyDraft.trim()
-                          setStoredSubKey(v)
-                          setSubKey(v)
-                          setKeyPromptOpen(false)
-                          toast.success(v ? '已应用 SUB_KEY 到网关链接' : '已清除会话 SUB_KEY')
-                        }}
+                        type="submit"
                         className="control-btn rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[11px] font-medium text-white cursor-pointer"
                       >
                         应用
                       </button>
                     </div>
-                  </div>
+                  </form>
                 )}
               </div>
             )}

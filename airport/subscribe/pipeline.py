@@ -2,6 +2,7 @@
 
 import os
 import subprocess
+import threading
 import time
 import uuid
 
@@ -16,6 +17,8 @@ from workflow import TaskConfig, exists
 
 import clash
 import subconverter
+
+_CONVERT_WORKSPACE_LOCK = threading.Lock()
 
 
 def _register_push_targets(
@@ -65,9 +68,6 @@ def assign_sites(
         source = site.origin
         if not source:
             source = Origin.TEMPORARY.name if not domain else Origin.OWNED.name
-        site.origin = source
-        if name:
-            site.name = name.rsplit("-", maxsplit=1)[0]
 
         if not name or (not domain and site.nodes.empty()) or count <= 0:
             continue
@@ -310,34 +310,41 @@ def convert_proxies(
                 except OSError:
                     pass
 
-        if os.path.exists(generate_conf) and os.path.isfile(generate_conf):
-            os.remove(generate_conf)
+        with _CONVERT_WORKSPACE_LOCK:
+            if os.path.exists(generate_conf) and os.path.isfile(generate_conf):
+                os.remove(generate_conf)
 
-        success = subconverter.generate_conf(
-            filepath=generate_conf,
-            name=artifact,
-            source=source_file,
-            dest=dest_file,
-            target=target,
-            emoji=emoji,
-            list_only=list_only,
-            ignore_exclude=ignore_exclude,
-        )
-        if not success:
-            return ""
-        if not subconverter.convert(binname=subconverter_bin, artifact=artifact, cwd=workspace_root):
-            return ""
+            success = subconverter.generate_conf(
+                filepath=generate_conf,
+                name=artifact,
+                source=source_file,
+                dest=dest_file,
+                target=target,
+                emoji=emoji,
+                list_only=list_only,
+                ignore_exclude=ignore_exclude,
+            )
+            if not success:
+                return ""
+            if not subconverter.convert(binname=subconverter_bin, artifact=artifact, cwd=workspace_root):
+                return ""
 
-        if not os.path.exists(converted) or not os.path.isfile(converted):
-            return ""
-        try:
-            with open(converted, "r", encoding="utf8") as handle:
-                return handle.read()
-        except OSError as e:
-            logger.error(f"cannot read converted file, artifact: {artifact}, error: {e}")
-            return ""
+            if not os.path.exists(converted) or not os.path.isfile(converted):
+                return ""
+            try:
+                with open(converted, "r", encoding="utf8") as handle:
+                    return handle.read()
+            except OSError as e:
+                logger.error(f"cannot read converted file, artifact: {artifact}, error: {e}")
+                return ""
+            finally:
+                if os.path.exists(generate_conf) and os.path.isfile(generate_conf):
+                    try:
+                        os.remove(generate_conf)
+                    except OSError:
+                        pass
     finally:
-        for path in (filepath, generate_conf, converted):
+        for path in (filepath, converted):
             if os.path.exists(path) and os.path.isfile(path):
                 try:
                     os.remove(path)

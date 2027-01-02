@@ -159,17 +159,20 @@ def parse_ovpn_safe(b64_text: str) -> dict | None:
             return None
         return body
 
-    remote = re.search(r"^\s*remote\s+(\S+)\s+(\d{1,5})(?=\s|$)", cfg, re.M)
-    if not remote:
-        return None
-    server = remote.group(1).strip()
-    if server.startswith("[") and server.endswith("]"):
-        server = server[1:-1]
-    try:
-        port = int(remote.group(2))
-    except (TypeError, ValueError, OverflowError):
-        return None
-    if not (1 <= port <= 65535) or not safe_token(server) or not _is_public_server(server):
+    server = ""
+    port = 0
+    for remote in re.finditer(r"^\s*remote\s+(\S+)\s+(\d{1,5})(?=\s|$)", cfg, re.M):
+        cand_server = remote.group(1).strip()
+        if cand_server.startswith("[") and cand_server.endswith("]"):
+            cand_server = cand_server[1:-1]
+        try:
+            cand_port = int(remote.group(2))
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if (1 <= cand_port <= 65535) and safe_token(cand_server) and _is_public_server(cand_server):
+            server, port = cand_server, cand_port
+            break
+    if not server:
         return None
 
     proto_m = re.search(r"^\s*proto\s+(\w+)", cfg, re.M)
@@ -183,7 +186,17 @@ def parse_ovpn_safe(b64_text: str) -> dict | None:
 
     cipher_m = re.search(r"^\s*cipher\s+(\S+)", cfg, re.M)
     auth_m = re.search(r"^\s*auth\s+(\S+)", cfg, re.M)
-    cipher = cipher_m.group(1).strip() if cipher_m else "AES-128-CBC"
+    if cipher_m:
+        cipher = cipher_m.group(1).strip()
+    else:
+        cipher = "AES-128-CBC"
+        dc_m = re.search(r"^\s*data-ciphers\s+([^\r\n#;]+)", cfg, re.M)
+        if dc_m:
+            for tok in dc_m.group(1).strip().strip("'\"").split(":"):
+                tok = tok.strip()
+                if safe_token(tok):
+                    cipher = tok
+                    break
     auth = auth_m.group(1).strip().upper() if auth_m else "SHA1"
     if not safe_token(cipher) or not safe_token(auth):
         return None
@@ -253,8 +266,22 @@ def _parse_csv_rows(text: str) -> list[dict]:
         return []
     if lines[0].startswith("#"):
         lines[0] = lines[0][1:]
+    try:
+        cur_limit = csv.field_size_limit()
+        target_limit = min(max(cur_limit, MAX_VPNGATE_RESPONSE_BYTES), 2**31 - 1)
+        if target_limit > cur_limit:
+            csv.field_size_limit(target_limit)
+    except Exception:
+        pass
     rows = []
-    for r in csv.DictReader(io.StringIO("\n".join(lines))):
+    reader = csv.DictReader(io.StringIO("\n".join(lines)))
+    while True:
+        try:
+            r = next(reader)
+        except StopIteration:
+            break
+        except csv.Error:
+            continue
         b64 = _as_str(r.get("OpenVPN_ConfigData_Base64"))
         ip = _as_str(r.get("IP"))
         if not b64 or not ip:
@@ -303,8 +330,13 @@ def _to_int(val, default: int) -> int:
 def _set_response_socket_timeout(r, timeout: float) -> None:
     try:
         raw = getattr(r, "raw", None)
-        fp = getattr(raw, "_fp", None)
-        sock = getattr(getattr(getattr(fp, "fp", None), "raw", None), "_sock", None)
+        conn = getattr(raw, "_connection", None)
+        sock = getattr(conn, "sock", None) if conn is not None else None
+        if sock is None:
+            fp = getattr(raw, "_fp", None)
+            inner = getattr(fp, "fp", None)
+            raw_sock = getattr(inner, "raw", None)
+            sock = getattr(raw_sock, "_sock", None)
         if sock is not None:
             sock.settimeout(max(0.001, float(timeout)))
     except Exception:
@@ -324,6 +356,11 @@ def _read_response_text_limited(r, max_bytes: int = MAX_VPNGATE_RESPONSE_BYTES,
             raise ValueError("VPN Gate response too large")
     iter_content = getattr(r, "iter_content", None)
     if callable(iter_content):
+        if deadline is not None:
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                raise TimeoutError("VPN Gate response deadline exceeded")
+            _set_response_socket_timeout(r, remaining)
         buf = bytearray()
         for chunk in iter_content(chunk_size=65536):
             if deadline is not None:
@@ -476,17 +513,18 @@ def update_vpngate_state(state_path: str, alive_keys: list[str], ttl_days: int =
                 state = {}
 
         # 淘汰过期条目
-        def _safe_int(val) -> int:
-            try:
-                return int(val)
-            except (TypeError, ValueError, OverflowError):
-                return 0
-
         cleaned = {
             k: v for k, v in state.items()
             if isinstance(v, dict) and _safe_int(v.get("last_seen", 0)) >= cutoff
         }
         alive_set = set(alive_keys)
+        # 本轮未存活的旧条目逐轮衰减 (0 存活时同样推进), 防止历史高分节点长期霸榜
+        for k in list(cleaned.keys()):
+            if k in alive_set:
+                continue
+            ent = cleaned[k]
+            if isinstance(ent, dict):
+                ent["alive_count"] = max(0, _safe_int(ent.get("alive_count", 0)) - 1)
         for k in alive_set:
             prev = cleaned.get(k) or {}
             cleaned[k] = {

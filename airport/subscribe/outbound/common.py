@@ -4,17 +4,20 @@ from __future__ import annotations
 
 import base64
 import ipaddress
+import os
 import re
 
 import utils
 
 BOOL_FIELDS = ("udp", "tls", "skip-cert-verify", "tfo", "mptcp")
+BUILTIN_TYPES = ("direct", "dns", "reject", "rematch")
 IP_VERSIONS = ("dual", "ipv4", "ipv6", "ipv4-prefer", "ipv6-prefer")
 CONGESTION_CONTROLLERS = ("cubic", "bbr", "new_reno", "bbr_meta_v1", "bbr_meta_v2", "reno", "bbr3")
 BBR_PROFILES = ("", "standard", "conservative", "aggressive")
 TRAFFIC_PATTERN = re.compile(r"^\d+(\.\d+)?(\s+)?([kmgt]?bps)?$", re.I)
 STRICT_TRAFFIC_PATTERN = re.compile(r"^[0-9]+(?:\s*[KMGT]?[Bb]ps)?$")
 SHA256_FINGERPRINT_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+_INT_STR_RE = re.compile(r"^[+-]?[0-9]+$")
 
 
 class QuotedStr(str):
@@ -27,8 +30,46 @@ def quoted_scalar(dumper: object, data: object) -> object:
 
 def wrap(text: object) -> str:
     if utils.is_number(text):
-        text = str(text)
-    return utils.trim(text)
+        return str(text).strip()
+    if isinstance(text, str):
+        return text.strip()
+    return ""
+
+
+def strict_str(value: object, *, allow_number: bool = False, allow_none: bool = False) -> str | None:
+    if value is None:
+        return "" if allow_none else None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        return value.strip()
+    if allow_number and utils.is_number(value):
+        return str(value).strip()
+    return None
+
+
+def is_safe_relative_path(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    if not text or os.path.isabs(text):
+        return False
+    if "\\" in text or ":" in text or text.startswith("/"):
+        return False
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        return False
+    parts = [part for part in text.split("/") if part not in ("", ".")]
+    return bool(parts) and all(part != ".." for part in parts)
+
+
+def canonical_key_value(value: object) -> object:
+    if isinstance(value, dict):
+        return tuple(sorted((str(k), canonical_key_value(v)) for k, v in value.items()))
+    if isinstance(value, (list, tuple)):
+        return tuple(canonical_key_value(v) for v in value)
+    if isinstance(value, str):
+        return str(value)
+    return value
 
 
 def normalize_name(item: dict[str, object]) -> bool:
@@ -49,11 +90,21 @@ def normalize_server(item: dict[str, object]) -> bool:
     server = raw.strip().lower()
     if not server:
         return False
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in server):
+        return False
 
     if server.startswith("[") and server.endswith("]"):
         server = server[1:-1].strip()
         if not server:
             return False
+        try:
+            ipaddress.IPv6Address(server)
+        except Exception:
+            return False
+    elif "[" in server or "]" in server:
+        return False
+    elif ":" in server:
+        # Must be a valid unbracketed IPv6 literal, not host:port or malformed IPv6 like "1:2"
         try:
             ipaddress.IPv6Address(server)
         except Exception:
@@ -109,11 +160,13 @@ def check_ports(port: object, ranges: object, protocol: str) -> bool:
 UINT64_MAX = 2**64 - 1
 
 
-def _parse_uint_bound(text: str, max_value: int | None = None) -> int | None:
+def _parse_uint_bound(text: str, max_value: int | None = None, min_value: int = 0) -> int | None:
     value = text.strip().strip("[]").strip()
     if not re.fullmatch(r"[0-9]+", value):
         return None
     number = int(value)
+    if number < min_value:
+        return None
     if max_value is not None and number > max_value:
         return None
     return number
@@ -150,7 +203,10 @@ def parse_port_ranges(ranges: object) -> bool:
                 return False
         else:
             start_text = end_text = num
-        if _parse_uint_bound(start_text, 65535) is None or _parse_uint_bound(end_text, 65535) is None:
+        if (
+            _parse_uint_bound(start_text, 65535, min_value=1) is None
+            or _parse_uint_bound(end_text, 65535, min_value=1) is None
+        ):
             return False
 
     return True
@@ -194,7 +250,7 @@ def check_common_optional(item: dict[str, object]) -> bool:
             return False
 
     for attribute in ["servername", "sni"]:
-        if attribute in item and type(item[attribute]) != str:
+        if attribute in item and not isinstance(item[attribute], str):
             return False
 
     for attribute in BOOL_FIELDS:
@@ -202,7 +258,9 @@ def check_common_optional(item: dict[str, object]) -> bool:
             return False
 
     if "ip-version" in item:
-        version = wrap(item.get("ip-version", ""))
+        version = strict_str(item.get("ip-version"), allow_none=True)
+        if version is None:
+            return False
         if version:
             if version not in IP_VERSIONS:
                 return False
@@ -231,7 +289,7 @@ def verify_fingerprint(item: dict[str, object]) -> bool:
         item.pop("fingerprint", None)
         return True
 
-    if type(fingerprint) != str:
+    if not isinstance(fingerprint, str):
         if not utils.is_number(fingerprint):
             return False
         fingerprint = str(fingerprint)
@@ -281,7 +339,19 @@ def ensure_non_negative_number(item: dict[str, object], field: str) -> bool:
     if field not in item:
         return True
     value = item[field]
-    if isinstance(value, bool) or not utils.is_number(value):
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return value >= 0
+    if isinstance(value, str):
+        text = value.strip()
+        if _INT_STR_RE.fullmatch(text):
+            number = int(text)
+            if number < 0:
+                return False
+            item[field] = number
+            return True
+    if not utils.is_number(value):
         return False
     try:
         number = float(value)
@@ -299,7 +369,16 @@ def ensure_number(item: dict[str, object], field: str) -> bool:
     if field not in item:
         return True
     value = item[field]
-    if isinstance(value, bool) or not utils.is_number(value):
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return True
+    if isinstance(value, str):
+        text = value.strip()
+        if _INT_STR_RE.fullmatch(text):
+            item[field] = int(text)
+            return True
+    if not utils.is_number(value):
         return False
     try:
         number = float(value)
@@ -315,7 +394,16 @@ def ensure_integer(item: dict[str, object], field: str) -> bool:
     if field not in item:
         return True
     value = item[field]
-    if isinstance(value, bool) or not utils.is_number(value):
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return True
+    if isinstance(value, str):
+        text = value.strip()
+        if _INT_STR_RE.fullmatch(text):
+            item[field] = int(text)
+            return True
+    if not utils.is_number(value):
         return False
     try:
         number = float(value)
@@ -336,7 +424,7 @@ def ensure_bool(item: dict[str, object], field: str) -> bool:
 def ensure_str(item: dict[str, object], field: str) -> bool:
     if field not in item:
         return True
-    return type(item[field]) == str
+    return isinstance(item[field], str)
 
 
 def is_valid_ip(text: str) -> bool:
@@ -377,7 +465,7 @@ def verify_ech_opts(item: dict[str, object], field: str = "ech-opts") -> bool:
     if "enable" in ech and type(ech["enable"]) != bool:
         return False
     for key in ("config", "query-server-name"):
-        if key in ech and type(ech[key]) != str:
+        if key in ech and not isinstance(ech[key], str):
             return False
     if ech.get("enable") is True and isinstance(ech.get("config"), str) and ech["config"].strip():
         try:
@@ -429,6 +517,8 @@ def verify_congestion_controller(item: dict[str, object]) -> bool:
     if value is None:
         item.pop("congestion-controller", None)
         return True
+    if not isinstance(value, str):
+        return False
     return value in CONGESTION_CONTROLLERS
 
 
@@ -439,8 +529,8 @@ def verify_bbr_profile(item: dict[str, object]) -> bool:
     if value is None:
         item.pop("bbr-profile", None)
         return True
-    profile = wrap(value)
-    if profile not in BBR_PROFILES:
+    profile = strict_str(value)
+    if profile is None or profile not in BBR_PROFILES:
         return False
     if profile:
         item["bbr-profile"] = profile
@@ -509,4 +599,7 @@ def endpoint_key(item: dict[str, object]) -> str:
             return f"{server}:{port}"
         port_span = item.get("ports") or item.get("port-range") or ""
         return f"{server}:{port_span}"
-    return f"{item.get('type')}:{item.get('name')}"
+    protocol = str(item.get("type") or "").strip().lower()
+    if protocol in BUILTIN_TYPES:
+        return f"{protocol}:{item.get('name')}"
+    return protocol

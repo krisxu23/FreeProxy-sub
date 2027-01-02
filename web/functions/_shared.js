@@ -17,9 +17,68 @@ export const AIRPORT_POOL_BUDGET_MS = 10000
 export const AIRPORT_POOL_RELEASE_TIMEOUT_MS = 5000
 export const MAX_SOURCES = 140
 
+async function fetchPrivateReleaseAssetText(owner, fileName, token, timeoutMs) {
+  const deadline = Date.now() + timeoutMs
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    Authorization: `token ${token}`,
+    'User-Agent': 'SubHub-Cloudflare-Pages/1.0',
+  }
+  const relRes = await fetch(
+    `https://api.github.com/repos/${owner}/FreeProxy-sub/releases/tags/airport-pool`,
+    { headers, signal: AbortSignal.timeout(Math.max(1000, timeoutMs)) },
+  )
+  if (!relRes.ok) {
+    try {
+      await relRes.body?.cancel()
+    } catch {
+      // ignore body cancel errors
+    }
+    const err = new Error(`Upstream HTTP ${relRes.status}`)
+    err.status = relRes.status
+    throw err
+  }
+  const release = await relRes.json()
+  const assets = Array.isArray(release?.assets) ? release.assets : []
+  const asset = assets.find((a) => a && a.name === fileName && typeof a.url === 'string')
+  if (!asset) {
+    const err = new Error('Release asset not found')
+    err.status = 404
+    throw err
+  }
+  const parsedUrl = new URL(asset.url)
+  if (parsedUrl.protocol !== 'https:' || parsedUrl.hostname.toLowerCase() !== 'api.github.com') {
+    throw new Error('Unexpected release asset URL')
+  }
+  const remaining = Math.max(1000, deadline - Date.now())
+  const assetRes = await fetch(asset.url, {
+    headers: {
+      Accept: 'application/octet-stream',
+      Authorization: `token ${token}`,
+      'User-Agent': 'SubHub-Cloudflare-Pages/1.0',
+    },
+    signal: AbortSignal.timeout(remaining),
+  })
+  if (!assetRes.ok) {
+    try {
+      await assetRes.body?.cancel()
+    } catch {
+      // ignore body cancel errors
+    }
+    const err = new Error(`Upstream HTTP ${assetRes.status}`)
+    err.status = assetRes.status
+    throw err
+  }
+  return await assetRes.text()
+}
+
 export async function fetchAirportPoolText(owner, fileName, env, ttlSeconds = 300) {
   const deadline = Date.now() + AIRPORT_POOL_BUDGET_MS
+  const token = (env?.GITHUB_TOKEN || '').trim()
   try {
+    if (token) {
+      return await fetchPrivateReleaseAssetText(owner, fileName, token, AIRPORT_POOL_RELEASE_TIMEOUT_MS)
+    }
     return await fetchUpstreamText(
       releaseAssetUrl(owner, 'FreeProxy-sub', 'airport-pool', fileName),
       env,
@@ -312,6 +371,28 @@ export function parseHealthPayload(raw) {
   }
 }
 
+// Web 总数以 output/manifest.json 的 counts.total 为权威来源, 不再解析 README 的 HTML 注释
+export function parseManifestPayload(raw) {
+  if (!raw) return { manifest: {}, ok: false }
+  try {
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { manifest: {}, ok: false }
+    }
+    const counts = parsed.counts
+    if (!counts || typeof counts !== 'object' || Array.isArray(counts)) {
+      return { manifest: {}, ok: false }
+    }
+    const total = Number(counts.total)
+    if (!Number.isFinite(total) || total < 0) {
+      return { manifest: {}, ok: false }
+    }
+    return { manifest: { ...parsed, counts: { ...counts, total: Math.floor(total) } }, ok: true }
+  } catch {
+    return { manifest: {}, ok: false }
+  }
+}
+
 // FREE-73-N01: health 源条目字段类型归一化, 前端搜索/渲染始终拿到字符串与布尔
 export function normalizeSourceItem(source) {
   const s = source && typeof source === 'object' ? source : {}
@@ -378,6 +459,9 @@ export const STATIC_SUB_MAP = Object.freeze({
   'airport.yaml': ['FreeProxy-sub', 'output/airport-clash.yaml'],
   'airport.concord.yaml': ['FreeProxy-sub', 'output/airport-concord.yaml'],
   'airport.txt': ['FreeProxy-sub', 'output/airport.txt'],
+  'cn.yaml': ['FreeProxy-sub', 'output/cn-clash.yaml'],
+  'cn.concord.yaml': ['FreeProxy-sub', 'output/cn-concord.yaml'],
+  'cn.txt': ['FreeProxy-sub', 'output/cn-v2ray.txt'],
 })
 
 export function resolveSubTarget(rel) {
@@ -402,11 +486,11 @@ export function isValidPreviewPath(rel) {
   return typeof rel === 'string' && Boolean(rel) && /^[a-zA-Z0-9._/-]+\.yaml$/.test(rel) && !rel.includes('..')
 }
 
-export function jsonResponse(payload, status = 200, maxAge = 60, isPrivate = false, extraHeaders = {}) {
+export function jsonResponse(payload, status = 200, maxAge = 60, isPrivate = false, extraHeaders = {}, allowCors = true) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': isPrivate ? 'private, no-store' : `public, max-age=${maxAge}`,
-    'Access-Control-Allow-Origin': '*',
+    ...(allowCors ? { 'Access-Control-Allow-Origin': '*' } : {}),
     ...extraHeaders,
   }
   return new Response(JSON.stringify(payload), { status, headers })
@@ -414,11 +498,12 @@ export function jsonResponse(payload, status = 200, maxAge = 60, isPrivate = fal
 
 // FREE-73-N03: /api/* 统一暴露 ACAO, 但带 X-Sub-Key 头的跨域请求会触发预检,
 // 需要显式 OPTIONS 处理, 否则浏览器在预检阶段就会拦下请求
-export function corsPreflightResponse() {
+// 私有仓模式收紧 CORS: 不下发 ACAO, 仅允许同源访问
+export function corsPreflightResponse(isPrivate = false) {
   return new Response(null, {
     status: 204,
     headers: {
-      'Access-Control-Allow-Origin': '*',
+      ...(isPrivate ? {} : { 'Access-Control-Allow-Origin': '*' }),
       'Access-Control-Allow-Methods': 'GET, OPTIONS',
       'Access-Control-Allow-Headers': 'X-Sub-Key, Content-Type',
       'Access-Control-Max-Age': '86400',

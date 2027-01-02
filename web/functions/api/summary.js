@@ -10,6 +10,7 @@ import {
   normalizeHealthCounts,
   normalizeSourceItem,
   parseHealthPayload,
+  parseManifestPayload,
   parseReadmeTables,
   rawGitHubUrl,
   readNonEmptyLines,
@@ -18,14 +19,21 @@ import {
 const SUMMARY_UPSTREAM_CACHE_TTL_SEC = 12
 const inflightSummary = new Map()
 
-export async function onRequestOptions() {
-  return corsPreflightResponse()
+async function sha256Hex(value) {
+  const data = new TextEncoder().encode(value)
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', data)
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+export async function onRequestOptions({ env } = {}) {
+  return corsPreflightResponse(Boolean((env?.GITHUB_TOKEN || '').trim()))
 }
 
 async function buildSummary(env) {
   const owner = getOwner(env)
   const settled = await Promise.allSettled([
     fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'README.md'), env, SUMMARY_UPSTREAM_CACHE_TTL_SEC),
+    fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'output/manifest.json'), env, SUMMARY_UPSTREAM_CACHE_TTL_SEC),
     fetchUpstreamText(rawGitHubUrl(owner, 'FreeProxy-sub', 'output/sources_health.json'), env, SUMMARY_UPSTREAM_CACHE_TTL_SEC),
     fetchAirportPoolText(owner, 'subscribes.txt', env, 300),
     fetchAirportPoolText(owner, 'valid-domains.txt', env, 300),
@@ -36,19 +44,19 @@ async function buildSummary(env) {
   const val = (idx) => (settled[idx].status === 'fulfilled' ? settled[idx].value : '')
   const readme = val(0)
   const readmeOk = Boolean(readme)
-  const { health, ok: healthOk } = parseHealthPayload(val(1))
+  const { manifest, ok: manifestOk } = parseManifestPayload(val(1))
+  const { health, ok: healthOk } = parseHealthPayload(val(2))
   const fetchFailed = settled.filter((r) => r.status === 'rejected').length > 0
-  const subsRaw = val(2)
-  const validRaw = val(3)
-  const domRaw = val(4)
-  const blockedRaw = val(5)
+  const subsRaw = val(3)
+  const validRaw = val(4)
+  const domRaw = val(5)
+  const blockedRaw = val(6)
 
   if (!readmeOk && !healthOk) {
     return { payload: { error: 'All core upstream sources failed' }, status: 502, maxAge: 10, isPrivate: true }
   }
 
   const tables = parseReadmeTables(readme)
-  const totalMatch = readme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
   const sources = Array.isArray(health.sources)
     ? health.sources
         .filter((s) => s && typeof s === 'object' && !Array.isArray(s))
@@ -63,7 +71,7 @@ async function buildSummary(env) {
   const collectorDegraded = healthOk && collectorSources.length > 0 && pnh.ok === false
   const sourcesDegraded =
     healthOk && (collectorDegraded || (failedSources > 0 && failedSources >= Math.max(5, Math.ceil(totalSources * 0.1))))
-  const degraded = fetchFailed || !readmeOk || !healthOk || sourcesDegraded
+  const degraded = fetchFailed || !readmeOk || !manifestOk || !healthOk || sourcesDegraded
 
   return {
     payload: {
@@ -74,7 +82,7 @@ async function buildSummary(env) {
       sourcesDegraded,
       updatedAt: health.timestamp_utc || null,
       totals: {
-        nodes: totalMatch ? Number(totalMatch[1]) : 0,
+        nodes: manifestOk ? manifest.counts.total : 0,
         residential: tables.residential.find((r) => r.code === 'ALL')?.count ?? 0,
         socksHttps: tables.socksHttps.find((r) => r.code === 'ALL')?.count ?? 0,
         airport: tables.airport.find((r) => r.code === 'ALL')?.count ?? 0,
@@ -97,16 +105,17 @@ async function buildSummary(env) {
     },
     status: 200,
     maxAge: degraded ? 15 : 30,
-    isPrivate: false,
+    isPrivate: Boolean((env?.GITHUB_TOKEN || '').trim()),
   }
 }
 
 export async function onRequestGet({ env }) {
   const owner = getOwner(env)
-  // R4-11: 分桶键必须纳入完整凭据值, 仅用布尔值会导致不同 SUB_KEY/GITHUB_TOKEN 的请求串数据
-  const subKey = (env?.SUB_KEY || '').trim()
+  // S6-04: summary 仅暴露 SUB_KEY 是否存在, 不按凭据原文分桶; GITHUB_TOKEN 使用完整 SHA-256 摘要
+  const hasSubKey = Boolean((env?.SUB_KEY || '').trim())
   const ghToken = (env?.GITHUB_TOKEN || '').trim()
-  const key = `${owner}|${subKey.length}:${subKey.slice(0, 4)}${subKey.length > 4 ? subKey.slice(-4) : ''}|${ghToken.length}:${ghToken.slice(0, 4)}${ghToken.length > 4 ? ghToken.slice(-4) : ''}`
+  const ghDigest = ghToken ? await sha256Hex(ghToken) : 'none'
+  const key = `${owner}|${hasSubKey ? '1' : '0'}|${ghDigest}`
   let pending = inflightSummary.get(key)
   if (!pending) {
     pending = buildSummary(env).finally(() => {
@@ -118,5 +127,6 @@ export async function onRequestGet({ env }) {
   const extraHeaders = result.isPrivate
     ? {}
     : { 'Cache-Control': `public, max-age=${result.maxAge}, stale-while-revalidate=60` }
-  return jsonResponse(result.payload, result.status, result.maxAge, result.isPrivate, extraHeaders)
+  const allowCors = !Boolean((env?.GITHUB_TOKEN || '').trim())
+  return jsonResponse(result.payload, result.status, result.maxAge, result.isPrivate, extraHeaders, allowCors)
 }

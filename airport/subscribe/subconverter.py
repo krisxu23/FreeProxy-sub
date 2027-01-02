@@ -4,7 +4,6 @@
 # @Time    : 2022-07-15
 
 import os
-import re
 from pathlib import PurePosixPath
 from threading import Lock
 
@@ -62,7 +61,7 @@ def generate_conf(
     target: str,
     emoji: bool = True,
     list_only: bool = True,
-    ignore_exclude: bool = True,
+    ignore_exclude: bool = False,
 ) -> bool:
     if not filepath or not name or not source or not dest or not target:
         logger.error("invalidate arguments, so cannot execute subconverter")
@@ -125,7 +124,7 @@ def generate_conf(
         else:
             lines.extend(["emoji=false", "add_emoji=false"])
 
-        if ignore_exclude:
+        if not ignore_exclude:
             lines.append("exclude=[到过]期|Expire|Traffic|剩余流量|时间|官网|产品|联系")
 
         lines.append("\n")

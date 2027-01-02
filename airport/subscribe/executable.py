@@ -3,7 +3,7 @@ import platform
 from logger import logger
 
 
-class UnsupportedPlatformError(RuntimeError, SystemExit):
+class UnsupportedPlatformError(RuntimeError):
     pass
 
 

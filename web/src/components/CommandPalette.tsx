@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, Copy, Globe2, Home, LayoutDashboard, Layers, Moon, Plane, Plug, Search, Server, Sun } from 'lucide-react'
 import { toast } from 'sonner'
 import { copyText } from '../lib/clipboard'
-import { buildSubUrl } from '../lib/constants'
+import { buildSubUrl, redactUrlSecrets } from '../lib/constants'
 import type { LinkMode, RegionRow, SubCategory, SummaryData, ViewId } from '../types'
 
 interface CommandPaletteProps {
@@ -38,12 +38,21 @@ export function CommandPalette({
   const [query, setQuery] = useState('')
   const [cursor, setCursor] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
+  const prevFocusRef = useRef<HTMLElement | null>(null)
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   useEffect(() => {
-    if (open) {
-      setQuery('')
-      setCursor(0)
-      requestAnimationFrame(() => inputRef.current?.focus())
+    if (!open) return
+    prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setQuery('')
+    setCursor(0)
+    requestAnimationFrame(() => inputRef.current?.focus())
+    return () => {
+      const prev = prevFocusRef.current
+      prevFocusRef.current = null
+      if (prev && prev.isConnected) {
+        requestAnimationFrame(() => prev.focus())
+      }
     }
   }, [open])
 
@@ -55,7 +64,7 @@ export function CommandPalette({
     }
     const ok = await copyText(url)
     if (!ok) return
-    toast.success(`已复制「${label}」YAML`, { description: url })
+    toast.success(`已复制「${label}」YAML`, { description: redactUrlSecrets(url) })
     onClose()
   }
 
@@ -117,6 +126,11 @@ export function CommandPalette({
 
   useEffect(() => {
     if (!open) return
+    itemRefs.current[cursor]?.scrollIntoView({ block: 'nearest' })
+  }, [open, cursor, filtered.length])
+
+  useEffect(() => {
+    if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowDown') {
@@ -156,6 +170,8 @@ export function CommandPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索国家/地区、订阅、页面或输入主题…"
+            aria-controls="command-palette-listbox"
+            aria-activedescendant={filtered[cursor] ? `cmd-opt-${filtered[cursor].id}` : undefined}
             className="flex-1 bg-transparent text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:outline-none"
           />
           <kbd className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--fg-subtle)]">
@@ -163,7 +179,7 @@ export function CommandPalette({
           </kbd>
         </div>
 
-        <div className="max-h-[360px] overflow-y-auto p-2 space-y-1">
+        <div id="command-palette-listbox" role="listbox" className="max-h-[360px] overflow-y-auto p-2 space-y-1">
           {filtered.length === 0 ? (
             <div className="py-10 text-center text-xs text-[var(--fg-subtle)]">没有找到匹配项</div>
           ) : (
@@ -173,7 +189,13 @@ export function CommandPalette({
               return (
                 <button
                   key={item.id}
+                  id={`cmd-opt-${item.id}`}
+                  ref={(el) => {
+                    itemRefs.current[idx] = el
+                  }}
                   type="button"
+                  role="option"
+                  aria-selected={active}
                   onMouseEnter={() => setCursor(idx)}
                   onClick={item.action}
                   className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${

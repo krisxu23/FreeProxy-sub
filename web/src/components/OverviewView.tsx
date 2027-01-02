@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Check,
   CheckCircle2,
@@ -24,7 +24,7 @@ import {
 } from 'recharts'
 import { toast } from 'sonner'
 import { copyText } from '../lib/clipboard'
-import { buildSubUrl, formatRelativeTime, REPO_LINKS } from '../lib/constants'
+import { buildSubUrl, formatRelativeTime, redactUrlSecrets, REPO_LINKS } from '../lib/constants'
 import type { LinkMode, SummaryData, ViewId } from '../types'
 import { KpiCard } from './KpiCard'
 import { PipelineBanner } from './PipelineBanner'
@@ -51,6 +51,11 @@ export function OverviewView({
   dark,
 }: OverviewViewProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+  }, [])
   const { totals, aggregator, pnh, tables } = data
   const resTw = tables.residential.find((r) => r.code === 'TW')?.count ?? 0
   const resHk = tables.residential.find((r) => r.code === 'HK')?.count ?? 0
@@ -96,8 +101,9 @@ export function OverviewView({
     const ok = await copyText(url)
     if (!ok) return
     setCopiedKey(item.label)
-    toast.success(`已复制「${item.label}」`, { description: url })
-    setTimeout(() => setCopiedKey((cur) => (cur === item.label ? null : cur)), 1600)
+    toast.success(`已复制「${item.label}」`, { description: redactUrlSecrets(url) })
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = setTimeout(() => setCopiedKey((cur) => (cur === item.label ? null : cur)), 1600)
   }
 
   return (
@@ -107,7 +113,7 @@ export function OverviewView({
       {/* Spotlight KPI Grid */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KpiCard
-          title="总可用节点 (Mihomo 真测)"
+          title="总可用节点 (Concord 真测)"
           value={totals.nodes}
           numericValue={totals.nodes}
           hint={`去重原始池 ${totals.rawUnique.toLocaleString()} 条 · 存活率 ${survivePct}%`}
@@ -244,55 +250,61 @@ export function OverviewView({
             </span>
           </div>
           <div className="h-[290px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={topCountries}
-                layout="vertical"
-                margin={{ top: 4, right: 20, left: 6, bottom: 4 }}
-                onClick={() => onNavigate('subscriptions', 'country')}
-              >
-                <defs>
-                  <linearGradient id="subhubBarGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor={dark ? '#06b6d4' : '#0891b2'} stopOpacity={0.85} />
-                    <stop offset="60%" stopColor={dark ? '#3b82f6' : '#2563eb'} stopOpacity={0.95} />
-                    <stop offset="100%" stopColor={dark ? '#8b5cf6' : '#7c3aed'} stopOpacity={1} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={dark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)'} />
-                <XAxis
-                  type="number"
-                  tick={{ fill: dark ? '#8fa3be' : '#64748b', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="label"
-                  width={82}
-                  tick={{ fill: dark ? '#e2e8f0' : '#334155', fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: dark ? 'rgba(34,211,238,0.06)' : 'rgba(37,99,235,0.05)' }}
-                  contentStyle={{
-                    background: dark ? '#0d1322' : '#ffffff',
-                    border: `1px solid ${dark ? 'rgba(56,189,248,0.3)' : '#cbd5e1'}`,
-                    borderRadius: 12,
-                    fontSize: 12,
-                    boxShadow: '0 10px 30px -10px rgba(0,0,0,0.45)',
-                  }}
-                />
-                <Bar
-                  dataKey="count"
-                  name="可用节点"
-                  fill="url(#subhubBarGrad)"
-                  radius={[0, 8, 8, 0]}
-                  maxBarSize={20}
-                  className="cursor-pointer"
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            {topCountries.length === 0 ? (
+              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-[var(--border)] text-xs text-[var(--fg-subtle)]">
+                暂无地区分布数据
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={topCountries}
+                  layout="vertical"
+                  margin={{ top: 4, right: 20, left: 6, bottom: 4 }}
+                >
+                  <defs>
+                    <linearGradient id="subhubBarGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor={dark ? '#06b6d4' : '#0891b2'} stopOpacity={0.85} />
+                      <stop offset="60%" stopColor={dark ? '#3b82f6' : '#2563eb'} stopOpacity={0.95} />
+                      <stop offset="100%" stopColor={dark ? '#8b5cf6' : '#7c3aed'} stopOpacity={1} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={dark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)'} />
+                  <XAxis
+                    type="number"
+                    tick={{ fill: dark ? '#8fa3be' : '#64748b', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="label"
+                    width={82}
+                    tick={{ fill: dark ? '#e2e8f0' : '#334155', fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    cursor={{ fill: dark ? 'rgba(34,211,238,0.06)' : 'rgba(37,99,235,0.05)' }}
+                    contentStyle={{
+                      background: dark ? '#0d1322' : '#ffffff',
+                      border: `1px solid ${dark ? 'rgba(56,189,248,0.3)' : '#cbd5e1'}`,
+                      borderRadius: 12,
+                      fontSize: 12,
+                      boxShadow: '0 10px 30px -10px rgba(0,0,0,0.45)',
+                    }}
+                  />
+                  <Bar
+                    dataKey="count"
+                    name="可用节点"
+                    fill="url(#subhubBarGrad)"
+                    radius={[0, 8, 8, 0]}
+                    maxBarSize={20}
+                    className="cursor-pointer"
+                    onClick={() => onNavigate('subscriptions', 'country')}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
 
@@ -305,35 +317,43 @@ export function OverviewView({
             </div>
 
             <div className="relative h-[170px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={sourcePie}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={52}
-                    outerRadius={74}
-                    paddingAngle={4}
-                    strokeWidth={0}
-                  >
-                    {sourcePie.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      background: dark ? '#0d1322' : '#ffffff',
-                      border: `1px solid ${dark ? 'rgba(56,189,248,0.3)' : '#cbd5e1'}`,
-                      borderRadius: 10,
-                      fontSize: 12,
-                    }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-mono text-2xl font-bold tabular-nums text-[var(--fg)]">{healthPct}%</span>
-                <span className="text-[10px] text-[var(--fg-subtle)]">在线率</span>
-              </div>
+              {sourcePie.length === 0 ? (
+                <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-[var(--border)] text-xs text-[var(--fg-subtle)]">
+                  暂无源健康数据
+                </div>
+              ) : (
+                <>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={sourcePie}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={52}
+                        outerRadius={74}
+                        paddingAngle={4}
+                        strokeWidth={0}
+                      >
+                        {sourcePie.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          background: dark ? '#0d1322' : '#ffffff',
+                          border: `1px solid ${dark ? 'rgba(56,189,248,0.3)' : '#cbd5e1'}`,
+                          borderRadius: 10,
+                          fontSize: 12,
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="font-mono text-2xl font-bold tabular-nums text-[var(--fg)]">{healthPct}%</span>
+                    <span className="text-[10px] text-[var(--fg-subtle)]">在线率</span>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="flex items-center justify-center gap-4 text-xs mt-1">

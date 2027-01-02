@@ -16,7 +16,6 @@ import urllib
 import urllib.error
 import urllib.parse
 import urllib.request
-import warnings
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
@@ -24,8 +23,6 @@ from datetime import datetime
 import utils
 from config.models import RenewJob
 from logger import logger
-
-warnings.filterwarnings("ignore")
 
 HEADER = {
     "user-agent": utils.USER_AGENT,
@@ -250,7 +247,7 @@ def order(
             body = _read_response_text(response)
     except Exception as e:
         # H8: 非幂等下单 POST 禁止自动重试，避免超时/断连后重复下单
-        logger.error("[OrderError] URL: {}, error: {}".format(utils.extract_domain(url), e))
+        logger.error("[OrderError] URL: {}, error: {}".format(utils.extract_domain(url), utils.redact_text(e)))
         return None
 
     if code == 200:
@@ -279,10 +276,11 @@ def fetch(url: str, headers: dict[str, str], retry: int = 3) -> str:
 
         return ""
 
-    except Exception:
-        retry -= 1
-        if retry > 0:
-            return fetch(url, headers, retry)
+    except Exception as e:
+        if _is_retryable_network_error(e):
+            retry -= 1
+            if retry > 0:
+                return fetch(url, headers, retry)
 
         logger.error("[FetchError] URL: {}".format(utils.extract_domain(url)))
         return None
@@ -303,7 +301,7 @@ def payment(
             body = _read_response_text(response)
     except Exception as e:
         # H8: 非幂等支付 POST 禁止自动重试，避免超时/断连后重复扣款
-        logger.error("[PaymentError] URL: {}, error: {}".format(utils.extract_domain(url), e))
+        logger.error("[PaymentError] URL: {}, error: {}".format(utils.extract_domain(url), utils.redact_text(e)))
         return False
 
     if code == 200:
@@ -400,16 +398,20 @@ def get_payment_method(
 
 
 def unclosed_ticket(domain: str, headers: dict[str, str], api_prefix: str = "") -> tuple[int, int, str]:
+    """Return (tid, timestamp, subject); (-1, -1, '') when no unclosed ticket, (-2, -1, '') on fetch/parse error."""
     if utils.isblank(domain) or not headers:
         logger.info(f"[TicketError] cannot fetch tickets because invalidate arguments, domain: {domain}")
-        return -1, -1, ""
+        return -2, -1, ""
 
     url = domain + utils.get_subpath(api_prefix) + "user/ticket/fetch"
     content = utils.http_get(url=url, headers=headers)
+    if not content:
+        logger.error(f"[TicketError] failed fetch last ticket (empty response), domain: {domain}")
+        return -2, -1, ""
     try:
         tickets = json.loads(content).get("data", [])
         if not isinstance(tickets, list):
-            return -1, -1, ""
+            return -2, -1, ""
         tid, timestamp, subject = -1, -1, ""
         for ticket in tickets:
             if not isinstance(ticket, dict):
@@ -425,7 +427,7 @@ def unclosed_ticket(domain: str, headers: dict[str, str], api_prefix: str = "") 
         return tid, timestamp, subject
     except Exception:
         logger.error(f"[TicketError] failed fetch last ticket, domain: {domain}, content: {_safe_log_body(content)}")
-        return -1, -1, ""
+        return -2, -1, ""
 
 
 def close_ticket(
@@ -449,7 +451,7 @@ def close_ticket(
             code = response.getcode()
             content = _read_response_text(response)
     except Exception as e:
-        logger.error(f"[TicketError] close ticket request failed, domain: {domain}, error: {e}")
+        logger.error(f"[TicketError] close ticket request failed, domain: {domain}, error: {utils.redact_text(e)}")
         return False
 
     if code == 200:
@@ -494,6 +496,9 @@ def submit_ticket(
 
     # check last unclosed ticket
     tid, timestamp, title = unclosed_ticket(domain=domain, headers=headers, api_prefix=api_prefix)
+    if tid == -2:
+        logger.error(f"[TicketError] abort submit ticket because ticket fetch failed, domain: {domain}")
+        return False
     if tid > 0:
         if timestamp > 1_000_000_000_000:
             timestamp //= 1000
@@ -534,7 +539,7 @@ def submit_ticket(
             content = _read_response_text(response)
     except Exception as e:
         # 非幂等工单提交 POST 禁止自动重试，避免超时/断连后重复建单
-        logger.error(f"[TicketError] submit ticket request failed, domain: {domain}, error: {e}")
+        logger.error(f"[TicketError] submit ticket request failed, domain: {domain}, error: {utils.redact_text(e)}")
         return False
 
     if code == 200:
@@ -750,9 +755,19 @@ def flow(
     detail: dict | None = None,
 ) -> bool:
     domain = domain.strip()
-    regex = "(?i)^(https?:\\/\\/)?(www.)?([^\\/]+\\.[^.]*$)"
-    if not re.search(regex, domain):
+    try:
+        parsed_domain = urllib.parse.urlparse(domain)
+    except ValueError:
         return False
+    if parsed_domain.scheme.lower() not in ("http", "https"):
+        return False
+    if not parsed_domain.hostname or "." not in parsed_domain.hostname:
+        return False
+    if parsed_domain.username is not None or parsed_domain.password is not None:
+        return False
+    if parsed_domain.path not in ("", "/") or parsed_domain.query or parsed_domain.fragment or parsed_domain.params:
+        return False
+    domain = domain.rstrip("/")
 
     api_prefix = utils.get_subpath(params.get("api_prefix", ""))
     jsonify = params.get("jsonify", False)
@@ -842,12 +857,17 @@ def _decode_account_field(value: str, field: str, domain: str) -> str:
         return ""
     text = str(value)
     compact = re.sub(r"\s+", "", text)
-    try:
-        decoded = base64.b64decode(compact, validate=True).decode("utf-8")
-        if decoded and decoded.isprintable():
-            return decoded
-    except Exception:
-        pass
+    should_try_b64 = field == "email" and "@" not in compact
+    if field == "password":
+        # Avoid silently decoding plain alphanumeric passwords like "Admin1" / "QWRtaW4x".
+        should_try_b64 = "=" in compact or "+" in compact or "/" in compact
+    if should_try_b64:
+        try:
+            decoded = base64.b64decode(compact, validate=True).decode("utf-8")
+            if decoded and decoded.isprintable() and (field != "email" or "@" in decoded):
+                return decoded
+        except Exception:
+            pass
     logger.warning(f"[RenewalWarning] {field} is not base64, using plaintext, domain: {domain}")
     return text
 

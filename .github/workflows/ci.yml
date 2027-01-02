@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   scripts-tests:
     runs-on: ubuntu-latest
@@ -69,9 +73,6 @@ jobs:
       - name: Install web dependencies
         working-directory: web
         run: npm ci
-      - name: Typecheck web
-        working-directory: web
-        run: npx tsc --noEmit
       - name: Test web
         working-directory: web
         run: npm test

@@ -92,21 +92,29 @@ MAX_URL_LENGTH = 4096
 MAX_HOST_LENGTH = 253
 
 
-def isurl(url: str) -> bool:
+def _isurl_impl(url: str, allow_private: bool = False) -> bool:
     if not url or not isinstance(url, str) or len(url) > MAX_URL_LENGTH:
         return False
     try:
-        host = urllib.parse.urlsplit(url).hostname or ""
+        parsed = urllib.parse.urlsplit(url)
     except ValueError:
         return False
-    if len(host) > MAX_HOST_LENGTH:
+    if parsed.scheme.lower() not in ("http", "https"):
+        return False
+    if parsed.username is not None or parsed.password is not None:
+        return False
+    host = parsed.hostname or ""
+    if not host or len(host) > MAX_HOST_LENGTH:
         return False
 
     m = PATTERN.match(url)
     if m is None:
         return False
+    groups = m.groupdict()
+    if not allow_private and (groups.get("private_ip") or groups.get("private_host")):
+        return False
     # R5: 正则把 CGNAT/基准网段等归入 public_ip, 这里用统一判定再校验一次
-    if m.groupdict().get('public_ip'):
+    if groups.get("public_ip"):
         try:
             ip = ipaddress.ip_address(host)
         except ValueError:
@@ -118,9 +126,13 @@ def isurl(url: str) -> bool:
             ip = ipaddress.ip_address(host)
         except ValueError:
             return False
-        if not _is_public_ip_obj(ip):
+        if not allow_private and not _is_public_ip_obj(ip):
             return False
     return True
+
+
+def isurl(url: str) -> bool:
+    return _isurl_impl(url, allow_private=False)
 
 
 _BENCHMARK_NET_V4 = ipaddress.ip_network("198.18.0.0/15")
@@ -205,7 +217,7 @@ def _resolve_host(host: str, port: int, timeout: float = DNS_TIMEOUT) -> list[st
 
 def resolve_safe_addresses(url: str, allow_local_controller: bool = False) -> tuple[bool, str, list[str]]:
     """Validate URL and return the exact resolved addresses to pin the connection to."""
-    if not isurl(url):
+    if not _isurl_impl(url, allow_private=allow_local_controller):
         return False, "unsafe", []
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme.lower() not in ("http", "https") or parsed.username or parsed.password:

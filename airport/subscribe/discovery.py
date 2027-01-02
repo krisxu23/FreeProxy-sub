@@ -323,22 +323,25 @@ def probe_direct_sub_url(url: str) -> bool:
         with utils.safe_urlopen(req, timeout=12, context=utils.CTX) as resp:
             if resp.status != 200:
                 return False
+            from crawl.helpers import _parse_userinfo_number, decompress_limited, read_response_limited
+
             ui = (resp.headers.get("subscription-userinfo") or "").strip()
             if ui:
-                kv: dict[str, int] = {}
-                for m in re.finditer(r"([a-zA-Z_]+)\s*=\s*(-?\d+)", ui):
-                    val = int(m.group(2))
-                    if val < 0:
+                kv: dict[str, float] = {}
+                for part in ui.split(";"):
+                    if "=" not in part:
                         continue
-                    kv[m.group(1).lower()] = val
-                expire = kv.get("expire", 0)
-                if expire > 0 and expire < int(time.time()):
+                    k, v = part.split("=", 1)
+                    num = _parse_userinfo_number(v)
+                    if num is not None:
+                        kv[k.strip().lower()] = num
+                expire = kv.get("expire", 0.0)
+                if expire > 0 and expire < time.time():
                     return False
-                total = kv.get("total", 0)
-                used = kv.get("upload", 0) + kv.get("download", 0)
+                total = kv.get("total", 0.0)
+                used = kv.get("upload", 0.0) + kv.get("download", 0.0)
                 if total > 0 and used >= total * 0.98:
                     return False
-            from crawl.helpers import decompress_limited, read_response_limited
 
             body = read_response_limited(resp, 2 * 1024 * 1024, deadline=deadline)
             encoding = resp.headers.get("content-encoding") or ""
@@ -350,7 +353,8 @@ def probe_direct_sub_url(url: str) -> bool:
                     return False
                 decoded = body
             elif status == "plain":
-                decoded = body
+                logger.warning(f"[DirectSub] brotli decoder unavailable, keep candidate: {utils.mask(url)}")
+                return True
             return pool_helpers.is_subscription_body(decoded, "")
     except Exception:
         return False
@@ -406,9 +410,20 @@ def follow_redirect(url: str, retry: int = 3) -> str:
         request = urllib.request.Request(url=url, headers=headers, method="GET")
         with utils.safe_urlopen(request, timeout=10, context=utils.CTX) as response:
             return response.geturl()
+    except urllib.error.HTTPError as e:
+        try:
+            e.close()
+        except Exception:
+            pass
+        if e.code in (400, 401, 403, 404, 410):
+            return ""
+        time.sleep(random.randint(1, 3))
+        return follow_redirect(url=url, retry=retry - 1)
+    except ssl.SSLCertVerificationError:
+        return ""
     except urllib.error.URLError as e:
         message = str(e)
-        if "SSRF blocked" in message:
+        if "SSRF blocked" in message or isinstance(e.reason, ssl.SSLCertVerificationError):
             return ""
         time.sleep(random.randint(1, 3))
         return follow_redirect(url=url, retry=retry - 1)
@@ -591,7 +606,7 @@ class HwanzSource(AirportSource):
 
     def crawl(self, options: CollectOptions) -> list[AirportRecord]:
         content = utils.http_get(url=self.url)
-        groups = re.findall(r"\[.*\]\((https?:\/\/[^\s\r\n]+)\)[^\r\n]+\d+G.*", content, flags=re.I)
+        groups = re.findall(r"\[[^\]]*\]\((https?://[^\s\r\n)]+)\)[^\r\n]*\d+G[^\r\n]*", content, flags=re.I)
         if not groups:
             return []
 
@@ -753,16 +768,16 @@ class BackendResolver:
                 deadline = time.monotonic() + 6
                 with utils.safe_urlopen(request, timeout=6, context=utils.CTX) as response:
                     word = "" if not suffix else (suffix if suffix.startswith("/") else "/" + suffix)
-                    if word and not utils.trim(response.geturl()).endswith(word):
-                        return True, ""
+                    if word:
+                        actual_path = urllib.parse.urlparse(utils.trim(response.geturl())).path.rstrip("/")
+                        if actual_path != word.rstrip("/"):
+                            return True, ""
 
                     raw = read_response_limited(response, 2 * 1024 * 1024, deadline=deadline)
                     encoding = response.getheader("Content-Encoding") or ""
                     decoded, status = decompress_limited(raw, encoding, 2 * 1024 * 1024)
-                    if status == "invalid":
+                    if status in ("invalid", "plain"):
                         return False, ""
-                    if status == "plain":
-                        decoded = raw
                     content = decoded.decode("utf-8", errors="ignore")
 
                 return False, content
@@ -790,11 +805,11 @@ class BackendResolver:
         if not content:
             return ProbeResult()
 
-        groups = re.findall(r"\bhost\b:(?:\s+)?[\"\'](https?://[^\s\r\t]+)[\"\']", content, flags=re.I)
+        groups = re.findall(r"\bhost\b:(?:\s+)?['\"](https?://[^'\"\s\r\n]+)['\"]", content, flags=re.I)
         if groups:
             return ProbeResult(backend=utils.trim(groups[0]))
 
-        groups = re.findall(r"window.routerBase(?:\s+)?=(?:\s+)?['\"](https?://.*)['\"]", content, flags=re.I)
+        groups = re.findall(r"window\.routerBase(?:\s+)?=(?:\s+)?['\"](https?://[^'\"\s\r\n]+)['\"]", content, flags=re.I)
         backend = groups[0].rstrip("/") if groups and groups[0] else ""
         return ProbeResult(backend=backend)
 
@@ -822,7 +837,7 @@ class BackendResolver:
         if blocked:
             return ProbeResult(blocked=True)
 
-        groups = re.findall(r"\bhost\b:(?:\s+)?[\"\'](https?://[^\s\r\t]+)[\"\']", content, flags=re.I)
+        groups = re.findall(r"\bhost\b:(?:\s+)?['\"](https?://[^'\"\s\r\n]+)['\"]", content, flags=re.I)
         return ProbeResult(backend="" if not groups else utils.trim(groups[0]))
 
     def _probe_aurora(self, domain: str, retry: int) -> ProbeResult:
@@ -831,7 +846,7 @@ class BackendResolver:
         if blocked:
             return ProbeResult(blocked=True)
 
-        groups = re.findall(r"\bserverUrl\b:(?:\s+)?[\"\'](https?://[^\s\r\t]+)[\"\']", content, flags=re.I)
+        groups = re.findall(r"\bserverUrl\b:(?:\s+)?['\"](https?://[^'\"\s\r\n]+)['\"]", content, flags=re.I)
         return ProbeResult(backend="" if not groups else utils.trim(groups[0]))
 
 

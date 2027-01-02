@@ -111,10 +111,9 @@ def _decompress_brotli(data: bytes, max_output: int = DEFAULT_MAX_DECODE_BYTES) 
                 raise _DecodeTooLarge
             out.extend(piece)
         return bytes(out)
-    result = module.decompress(data)
-    if len(result) > max_output:
-        raise _DecodeTooLarge
-    return result
+    # Refuse unbounded single-shot brotli decompression when streaming Decompressor is unavailable.
+    logger.warning("brotli streaming Decompressor unavailable; refusing unbounded decompress")
+    return None
 
 
 def _looks_like_base64_subscription(text: str) -> bool:
@@ -199,11 +198,56 @@ def _yaml_scalar(value: str) -> str:
     value = value.strip()
     if not value:
         return ""
-    if value[0] in ("'", '"'):
-        quote = value[0]
-        end = value.find(quote, 1)
-        if end != -1:
-            return value[1:end]
+    if value[0] == '"':
+        out: list[str] = []
+        i = 1
+        n = len(value)
+        while i < n:
+            ch = value[i]
+            if ch == "\\" and i + 1 < n:
+                nxt = value[i + 1]
+                escapes = {"n": "\n", "r": "\r", "t": "\t", '"': '"', "\\": "\\", "/": "/", "0": "\0"}
+                if nxt in escapes:
+                    out.append(escapes[nxt])
+                    i += 2
+                    continue
+                if nxt == "x" and i + 3 < n:
+                    try:
+                        out.append(chr(int(value[i + 2 : i + 4], 16)))
+                        i += 4
+                        continue
+                    except ValueError:
+                        pass
+                if nxt == "u" and i + 5 < n:
+                    try:
+                        out.append(chr(int(value[i + 2 : i + 6], 16)))
+                        i += 6
+                        continue
+                    except ValueError:
+                        pass
+                out.append(nxt)
+                i += 2
+                continue
+            if ch == '"':
+                return "".join(out)
+            out.append(ch)
+            i += 1
+        return "".join(out)
+    if value[0] == "'":
+        out = []
+        i = 1
+        n = len(value)
+        while i < n:
+            ch = value[i]
+            if ch == "'":
+                if i + 1 < n and value[i + 1] == "'":
+                    out.append("'")
+                    i += 2
+                    continue
+                return "".join(out)
+            out.append(ch)
+            i += 1
+        return "".join(out)
     return re.split(r"\s+#", value, maxsplit=1)[0].strip()
 
 

@@ -335,6 +335,20 @@ def assign(
     return tasks
 
 
+def _env_int(name: str, default: int) -> int:
+    try:
+        text = utils.trim(os.environ.get(name, ""))
+        return int(text) if text else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _write_empty_dump_raw(subscribes_file: str) -> None:
+    os.makedirs(DATA_BASE, exist_ok=True)
+    utils.write_file(filename=os.path.join(DATA_BASE, subscribes_file), lines=[], overwrite_empty=True)
+    utils.write_file(filename=os.path.join(DATA_BASE, "valid-domains.txt"), lines=[], overwrite_empty=True)
+
+
 def aggregate(args: argparse.Namespace) -> None:
     def parse_gist_link(link: str) -> tuple[str, str]:
         # 提取 gist 用户名及 id
@@ -420,6 +434,9 @@ def aggregate(args: argparse.Namespace) -> None:
 
         if len(proxies) == 0:
             logger.error("exit because cannot fetch any proxy node")
+            if args.dump_raw:
+                _write_empty_dump_raw(subscribes_file)
+            cleanup_workspace()
             sys.exit(0)
 
         nodes = []
@@ -493,12 +510,15 @@ def aggregate(args: argparse.Namespace) -> None:
                 while time.monotonic() < deadline:
                     if process.poll() is not None:
                         break
-                    try:
-                        with socket.create_connection((host, int(port)), timeout=0.5):
-                            ready = True
-                            break
-                    except (OSError, ValueError):
-                        time.sleep(0.2)
+                    if utils.http_get(
+                        url=f"http://{controller}/version",
+                        retry=1,
+                        timeout=0.5,
+                        allow_local_controller=True,
+                    ):
+                        ready = True
+                        break
+                    time.sleep(0.2)
                 if not ready:
                     # R4-08: 控制器未就绪时不再对全量代理空跑 check (结果必为空)
                     # R5: 这是运行故障而非正常空分片, 以非 0 退出码上报给 CI
@@ -541,6 +561,8 @@ def aggregate(args: argparse.Namespace) -> None:
 
         if len(nodes) <= 0:
             logger.error("cannot fetch any proxy")
+            if args.dump_raw:
+                _write_empty_dump_raw(subscribes_file)
             cleanup_workspace()
             sys.exit(0)
 
@@ -567,16 +589,17 @@ def aggregate(args: argparse.Namespace) -> None:
         # 如果文件夹不存在则创建
         os.makedirs(DATA_BASE, exist_ok=True)
 
+        extra_subs_path = os.path.join(DATA_BASE, "subscribes-extra.txt")
+        if os.path.exists(extra_subs_path):
+            subscriptions.update(
+                ln.strip()
+                for ln in _read_text_file(extra_subs_path).splitlines()
+                if ln.strip().startswith(("http://", "https://"))
+            )
+        urls = sorted(subscriptions)
+
         # 分片模式：导出原始代理与订阅清单，跳过单分片 subconverter 与 Gist 上传
         if args.dump_raw:
-            extra_subs_path = os.path.join(DATA_BASE, "subscribes-extra.txt")
-            if os.path.exists(extra_subs_path):
-                subscriptions.update(
-                    ln.strip()
-                    for ln in _read_text_file(extra_subs_path).splitlines()
-                    if ln.strip().startswith(("http://", "https://"))
-                )
-            urls = sorted(subscriptions)
             raw_path = os.path.join(DATA_BASE, "raw-proxies.yaml")
             with open(raw_path, "w+", encoding="utf8") as f:
                 yaml.add_representer(clash.QuotedStr, clash.quoted_scalar)
@@ -700,6 +723,8 @@ def aggregate(args: argparse.Namespace) -> None:
                     logger.info(f"upload proxies and subscriptions to gist successed")
                 else:
                     logger.error(f"upload proxies and subscriptions to gist failed")
+                    cleanup_workspace()
+                    sys.exit(1)
 
         # 清理工作空间
         cleanup_workspace()
@@ -953,7 +978,7 @@ if __name__ == "__main__":
         "--retry",
         dest="retry",
         type=int,
-        default=int(os.environ.get("COLLECT_RETRY", "2") or 2),
+        default=_env_int("COLLECT_RETRY", 2),
         help="retry count per airport task",
     )
 

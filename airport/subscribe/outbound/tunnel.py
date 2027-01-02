@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import utils
 from .base import OutboundVerifier, VerifyContext
 from .common import (
     ensure_bool,
@@ -43,7 +44,7 @@ class TrustTunnelVerifier(OutboundVerifier):
             if item["quic"] is False and "h2" not in values:
                 return False
         for field in ("client-fingerprint", "name-cert-verify", "certificate", "private-key"):
-            if field in item and type(item[field]) != str:
+            if field in item and not isinstance(item[field], str):
                 return False
         if not verify_ech_opts(item):
             return False
@@ -62,7 +63,7 @@ class GostRelayVerifier(OutboundVerifier):
             if field not in item:
                 continue
             value = item.get(field)
-            if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+            if isinstance(value, bool) or not (isinstance(value, str) or utils.is_number(value)):
                 return False
             if isinstance(value, str):
                 value = value.strip()
@@ -81,7 +82,7 @@ class GostRelayVerifier(OutboundVerifier):
             ws_opts = item.get("ws-opts")
             if type(ws_opts) != dict:
                 return False
-            if "path" in ws_opts and type(ws_opts["path"]) != str:
+            if "path" in ws_opts and not isinstance(ws_opts["path"], str):
                 return False
             if "headers" in ws_opts:
                 headers = ws_opts.get("headers")

@@ -306,7 +306,7 @@ jobs:
 
   prepare:
     needs: [discover]
-    if: always()
+    if: always() && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -458,7 +458,6 @@ jobs:
           path: |
             runtime/results/result-${{ matrix.shard }}.json.gz
             runtime/results/result-${{ matrix.shard }}.json.gz.meta.json
-            output/last_run_status.json
           retention-days: 1
           if-no-files-found: ignore
 
@@ -613,10 +612,18 @@ jobs:
                 printf '%s\n' "$OVERLAP"
               fi
             fi
+            UPSTREAM_BASE="$(git rev-parse origin/main)"
             if ! git rebase -X theirs origin/main; then
               git rebase --abort || true
               sleep $((attempt * 5))
               continue
+            fi
+            if git diff --quiet "$UPSTREAM_BASE" HEAD; then
+              echo "[*] Rebase produced no changes relative to origin/main; skipping push."
+              mkdir -p runtime
+              : > runtime/changed-files.txt
+              echo "pushed=false" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
             if git push origin main; then
               PUSHED=1
@@ -631,7 +638,7 @@ jobs:
           fi
           # D3: 只把本轮真正推送的变更文件交给 jsDelivr purge (不再全量刷新上百个文件)
           mkdir -p runtime
-          git diff --name-only HEAD~1 HEAD > runtime/changed-files.txt
+          git diff --name-only "$UPSTREAM_BASE" HEAD > runtime/changed-files.txt
           echo "pushed=true" >> "$GITHUB_OUTPUT"
           echo "[+] pushed, changed files: $(wc -l < runtime/changed-files.txt)"
 
@@ -647,6 +654,7 @@ jobs:
           import re
           import time
           import urllib.error
+          import urllib.parse
           import urllib.request
 
           repo = os.environ["GITHUB_REPOSITORY"]
@@ -690,7 +698,8 @@ jobs:
               for attempt in (1, 2, 3):
                   if time.time() >= deadline:
                       return path, "timeout", last_code, last_status
-                  url = f"https://purge.jsdelivr.net/gh/{repo}@main/{path}"
+                  encoded_path = urllib.parse.quote(path, safe='/')
+                  url = f"https://purge.jsdelivr.net/gh/{repo}@main/{encoded_path}"
                   code = None
                   body = ""
                   try:

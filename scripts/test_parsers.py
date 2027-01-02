@@ -3088,8 +3088,8 @@ def run_test():
         ]
         for ip, asn, org, expect in cases:
             got, conf = mv.classify_network_type(ip, None, asn, org, None)
-            mark = "✅" if got == expect else ("⚠️" if expect == "unknown" else "❌")
-            if got != expect and expect != "unknown":
+            mark = "✅" if got == expect else "❌"
+            if got != expect:
                 FAIL.append(f"[CLASSIFY] {ip} {org}: 期望 {expect} 实得 {got}")
             print(f"  {mark} {ip} ({org}) → {got} conf={conf}")
 
@@ -3921,8 +3921,9 @@ def run_test():
         assert "classify_and_export(test_results)" not in mv_txt
 
         # R2-04: merge 条件容忍分片 failure + merge_shards 缺片/损坏计数并继续
-        assert "needs.collect-shard.result == 'success' || needs.collect-shard.result == 'failure'" in ay_txt
-        assert "merge-notes.txt" in ay_txt and "--shard-count 4" in ay_txt
+        # S6-01 严格模式: 仅全部分片成功才合并发布, 缺片由 --require-complete-shards 阻断
+        assert "needs.collect-shard.result == 'success'" in ay_txt and "!cancelled()" in ay_txt
+        assert "--require-complete-shards" in ay_txt and "--shard-count 4" in ay_txt
         with open(os.path.join(repo_root, "airport/subscribe/merge_shards.py"), encoding="utf-8") as msf:
             ms_txt = msf.read()
         assert "--shard-count" in ms_txt and "merge-report.json" in ms_txt and "merge-notes.txt" in ms_txt
@@ -4062,9 +4063,9 @@ def run_test():
         ob_obfs = mv.parse_node_uri("hy2://pw@a.com:443?obfs=NONE&mport=2097-2087,443#n")[0]
         assert "obfs" not in ob_obfs and ob_obfs.get("server_ports") == ["443:443"]
 
-        # FREE-3-13: relay 转换失败返回 None
+        # FREE-3-13: relay 转换失败返回 None (ssh 已支持 Clash 导出, 改用未知协议作为失败样本)
         assert mv.build_test_config({"type": "vless", "server": "a.com", "server_port": 443, "uuid": "u"},
-                                    51000, chain_relay={"type": "ssh", "server": "b.com", "server_port": 22, "user": "u"}) is None
+                                    51000, chain_relay={"type": "unknown-proto", "server": "b.com", "server_port": 22}) is None
 
         # FREE-3-16/07: gzip 限长解压
         gz_bytes = _gz14.compress(b"hello")
@@ -5294,6 +5295,7 @@ def run_test():
     _phase22()
     _phase23()
     _phase24()
+    _phase25()
 
     print()
     print("=" * 70)
@@ -5304,6 +5306,360 @@ def run_test():
         sys.exit(1)
     else:
         print("全部测试通过 ✅")
+
+
+def _phase25():
+    """回归测试: S1-01/03/04/05/07/09/10/11/13, S2-01/02/03/05/06/07/10, M-02"""
+    import contextlib as _ctx25
+    import gzip as _gz25
+    import io as _io25
+    import json as _json25
+    import os as _os25
+    import socket as _sock25
+    import struct as _struct25
+    import tempfile as _tmp25
+    import time as _time25
+    from unittest.mock import patch as _patch25
+    print()
+    print("=" * 70)
+    print("阶段25: pstack 复审修复回归 (S1 / S2 / M-02)")
+    print("=" * 70)
+    try:
+        # S1-01: _parse_bad_proxy_indices 不误杀域名中的 node-N
+        assert mv._parse_bad_proxy_indices("dial tcp node-12.example.com:443 failed", [], 20) == set()
+        assert mv._parse_bad_proxy_indices("dial node-12-us.example.com:443", [], 20) == set()
+        assert mv._parse_bad_proxy_indices("bad my-node-12", [], 20) == set()
+        assert mv._parse_bad_proxy_indices("error in node-1 config", [], 20) == {1}
+        assert mv._parse_bad_proxy_indices("failed on node-2.", [], 20) == {2}
+
+        # S1-03: parse_vmess scy allowlist
+        import base64 as _b6425
+        for _scy, _exp_scy in (("none", "none"), ("zero", "zero"), ("aes-128-gcm", "aes-128-gcm"),
+                               ("chacha20-poly1305", "chacha20-poly1305"), ("bogus", "auto")):
+            _vm_raw = "vmess://" + _b6425.b64encode(_json25.dumps({
+                "v": "2", "ps": "t", "add": "1.2.3.4", "port": 443,
+                "id": "b831381d-6324-4d53-ad4f-8cda48b30811", "scy": _scy, "net": "tcp",
+            }).encode()).decode()
+            _vm_ob = mv.parse_vmess(_vm_raw)
+            assert _vm_ob and _vm_ob["security"] == _exp_scy, (_scy, _vm_ob)
+
+        # S1-04 & S1-13: vpngate_source data-ciphers fallback + skip private remote
+        _ovpn25 = (
+            "client\n"
+            "remote 10.0.0.1 1194\n"
+            "remote 8.8.8.8 1194\n"
+            "proto udp\n"
+            "data-ciphers AES-256-GCM:AES-128-CBC\n"
+            "<ca>\n-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n</ca>\n"
+        )
+        _vp25 = vgs.parse_ovpn_safe(_b6425.b64encode(_ovpn25.encode()).decode())
+        assert _vp25 and _vp25["server"] == "8.8.8.8" and _vp25["cipher"] == "AES-256-GCM", _vp25
+
+        # S1-05: http_get iter_content 回退分支只创建一次迭代器
+        _iter_calls25 = {"n": 0}
+        class _IterResp25:
+            status_code = 200
+            headers = {}
+            raw = None
+            _freesub_aborted = False
+            def iter_content(self, chunk_size=8192):
+                _iter_calls25["n"] += 1
+                yield b"hello-"
+                yield b"world"
+            def close(self):
+                pass
+        class _IterSess25:
+            def get(self, *a, **k):
+                return _IterResp25()
+        with _patch25.object(mv, "get_direct_session", return_value=_IterSess25()), \
+             _patch25.object(mv, "_is_safe_public_url", return_value=True), \
+             _patch25.object(mv, "_assert_public_peer", return_value=None):
+            _hr25 = mv.http_get("https://example.com/test", timeout=5)
+        assert _iter_calls25["n"] == 1 and _hr25._content == b"hello-world", (_iter_calls25, _hr25._content)
+
+        # S1-07: check_udp_dns maps "::" to "::1" over AF_INET6
+        _sent_targets25 = []
+        class _Ctrl25:
+            def __init__(self):
+                self._buf = b"\x05\x00" + b"\x05\x00\x00\x04" + _sock25.inet_pton(_sock25.AF_INET6, "::") + _struct25.pack("!H", 5353)
+            def settimeout(self, _):
+                pass
+            def sendall(self, _):
+                pass
+            def recv(self, n):
+                out, self._buf = self._buf[:n], self._buf[n:]
+                return out
+            def close(self):
+                pass
+        class _Udp25:
+            def __init__(self, af, st):
+                self.af = af
+            def settimeout(self, _):
+                pass
+            def sendto(self, data, addr):
+                _sent_targets25.append((self.af, addr))
+            def recvfrom(self, _):
+                raise _sock25.timeout()
+            def close(self):
+                pass
+        with _patch25.object(mv.socket, "create_connection", return_value=_Ctrl25()), \
+             _patch25.object(mv.socket, "socket", _Udp25):
+            assert mv.check_udp_dns(1080, timeout=0.1) == (False, False)
+        assert _sent_targets25 == [(_sock25.AF_INET6, ("::1", 5353))], _sent_targets25
+
+        # S1-09: ipv4_mapped unwrap + CDN IPv6 prefixes
+        class _FakeAsnReader25:
+            def get(self, ip):
+                return {"autonomous_system_number": 3462}
+        assert mv._is_residential_asn_ip("::ffff:104.16.0.1", _FakeAsnReader25()) is False
+        assert mv._is_residential_asn_ip("2606:4700::1", _FakeAsnReader25()) is False
+        assert mv._is_residential_asn_ip("2001:4860::1", _FakeAsnReader25()) is False
+        assert mv._is_residential_asn_ip("2a04:4e40::1", _FakeAsnReader25()) is False
+        assert mv.classify_network_type("::ffff:104.16.0.1", None, 3462, "Chunghwa Telecom", None, allow_rdns=False)[0] == "cdn"
+        assert mv.classify_network_type("2606:4700::1", None, 3462, "Chunghwa Telecom", None, allow_rdns=False)[0] == "cdn"
+
+        # S1-10: port bounds, vless uuid unquote, alpn cleanup, tuic rfind("@")
+        for _bad_u in (
+            "vless://u@1.2.3.4:0?security=tls#x",
+            "vless://u@1.2.3.4:65536?security=tls#x",
+            "trojan://p@1.2.3.4:0#x",
+            "hy2://p@1.2.3.4:70000#x",
+            "tuic://u:p@1.2.3.4:0#x",
+            "anytls://p@1.2.3.4:65536#x",
+        ):
+            assert mv.parse_node_uri(_bad_u) is None, _bad_u
+        _vl_unq = mv.parse_vless("vless://abc%2F123@1.2.3.4:443?security=tls#x")
+        assert _vl_unq and _vl_unq["uuid"] == "abc/123", _vl_unq
+        _hy_alpn = mv.parse_hysteria2("hy2://pw@1.2.3.4:443?alpn=h3,,h2,#x")
+        assert _hy_alpn and _hy_alpn["tls"]["alpn"] == ["h3", "h2"], _hy_alpn
+        _an_alpn = mv.parse_anytls("anytls://pw@1.2.3.4:443?alpn=,#x")
+        assert _an_alpn and "alpn" not in _an_alpn["tls"], _an_alpn
+        _tu_at = mv.parse_tuic("tuic://u1:pa@ss@1.2.3.4:443?alpn=,#x")
+        assert _tu_at and _tu_at["password"] == "pa@ss" and _tu_at["tls"]["alpn"] == ["h3"], _tu_at
+
+        # S1-11: resolve_hosts normalizes case/brackets/trailing dot
+        _doh_hits25 = {"n": 0}
+        class _DohResp25:
+            status_code = 200
+            def json(self):
+                return {"Answer": [{"type": 1, "data": "93.184.216.34"}]}
+        class _DohSess25:
+            def get(self, *a, **k):
+                _doh_hits25["n"] += 1
+                return _DohResp25()
+        with _patch25.object(mv, "_DNS_CACHE", {}), \
+             _patch25.object(mv, "_DNS_NEG_CACHE", {}), \
+             _patch25.object(mv, "get_direct_session", return_value=_DohSess25()):
+            _r1 = mv.resolve_hosts("Example-S111.COM.")
+            _r2 = mv.resolve_hosts("example-s111.com")
+        assert _r1 == ["93.184.216.34"] and _r2 == ["93.184.216.34"] and _doh_hits25["n"] == 2, (_r1, _r2, _doh_hits25)
+
+        # S2-01: single-node IPPure mismatch updates exit_ip and marks checked/attempted; pops private key
+        _sn25 = {"outbound": {"type": "vless"}, "exit_ip": "1.1.1.1", "net_type": "unknown", "confidence": 30, "fraud_score": -1, "_ippure_expected_ip": "1.1.1.1"}
+        mv.apply_ippure_info([_sn25], {"ip": "9.9.9.9", "countryCode": "US", "isResidential": True, "isBroadcast": False, "fraudScore": 10}, expected_ip="1.1.1.1")
+        assert _sn25["exit_ip"] == "9.9.9.9" and _sn25["ippure_checked"] is True and _sn25["ippure_attempted"] is True
+        _sn25b = {"outbound": {"type": "vless"}, "exit_ip": "1.1.1.1", "net_type": "unknown", "confidence": 30, "fraud_score": -1}
+        _sn_calls25 = {"n": 0}
+        class _SnSess25:
+            def get(self, *a, **k):
+                _sn_calls25["n"] += 1
+                class _R:
+                    status_code = 200
+                    def json(self):
+                        return {"ip": "8.8.4.4", "countryCode": "JP", "isResidential": True, "isBroadcast": False, "fraudScore": 4}
+                return _R()
+        class _SnLive25:
+            returncode = None
+            def poll(self):
+                return None
+        with _tmp25.TemporaryDirectory() as _td25, \
+             _patch25.object(mv, "_mihomo_exe", return_value=__file__), \
+             _patch25.object(mv, "IPPURE_WORKERS", 1), \
+             _patch25.object(mv, "_alloc_socks_port", return_value=51299), \
+             _patch25.object(mv, "build_batch_test_config", side_effect=lambda pairs, **kw: {"listeners": [{"port": p, "proxy": f"node-{i}"} for i, (_, p) in enumerate(pairs)]}), \
+             _patch25.object(mv, "_start_mihomo", return_value=_SnLive25()), \
+             _patch25.object(mv, "_wait_ready_ports", side_effect=lambda proc, ports, **kw: list(ports)), \
+             _patch25.object(mv, "_stop_mihomo", return_value=None), \
+             _patch25.object(mv, "get_probe_session", return_value=_SnSess25()), \
+             _patch25.object(mv.tempfile, "mkdtemp", return_value=_td25):
+            mv.probe_nodes_ippure([_sn25b], label="p25-single-mismatch")
+        assert _sn_calls25["n"] == 1 and _sn25b["exit_ip"] == "8.8.4.4" and "_ippure_expected_ip" not in _sn25b
+
+        # S2-02: word boundary for BUSINESS_STATIC_PATTERNS / IDC_NAME_PATTERNS
+        for _safe_org in ("Colombia Telecom", "Colorado Broadband", "Colombo Fiber", "backofficeisp"):
+            _nt25, _ = mv.classify_network_type("198.51.100.1", None, 3462, _safe_org, None, allow_rdns=False)
+            assert _nt25 == "residential", (_safe_org, _nt25)
+        for _dc_org in ("colo", "ColoCrossing", "office-gw", "static-ip"):
+            _nt25d, _ = mv.classify_network_type("198.51.100.1", None, None, _dc_org, None, allow_rdns=False)
+            assert _nt25d == "datacenter", (_dc_org, _nt25d)
+
+        # S2-03: s5_hi precedes tier_rest, s5_open stays at tail
+        _q25 = [
+            ("vless://u@1.1.1.1:443#v", {"type": "vless"}, "1.1.1.1", 443, "vless"),
+            ("socks5://u:p@2.2.2.2:1080#s5hi", {"type": "socks5", "username": "u", "password": "p"}, "2.2.2.2", 1080, "socks5"),
+            ("socks5://3.3.3.3:1080#s5open", {"type": "socks5"}, "3.3.3.3", 1080, "socks5"),
+        ]
+        _km25 = {it[0]: (it[2], it[3], it[4], str(i)) for i, it in enumerate(_q25)}
+        with _patch25.object(mv, "MAX_SOCKS5_CANDIDATES", 0), _patch25.object(mv, "MAX_HTTPS_CANDIDATES", 0):
+            _ord25, _ = mv._queue_summary_tiers(_q25, _km25, set(), set(), {})
+        assert [it[4] for it in _ord25] == ["socks5", "vless", "socks5"], _ord25
+        assert [it[0] for it in _ord25] == [_q25[1][0], _q25[0][0], _q25[2][0]]
+
+        # S2-05: verify_output_artifacts catches empty sub-rules dangling SUB-RULE, secondary YAML mismatch, manifest mismatch
+        with _tmp25.TemporaryDirectory() as _td25:
+            _out25 = _os25.path.join(_td25, "output")
+            _os25.makedirs(_out25, exist_ok=True)
+            _vl_n = mv.parse_node_uri("vless://b831381d-6324-4d53-ad4f-8cda48b30811@9.9.9.9:443?encryption=none#v")[0]
+            _node_v25 = {
+                "raw": "vless://b831381d-6324-4d53-ad4f-8cda48b30811@9.9.9.9:443?encryption=none#v",
+                "outbound": _vl_n, "server": "9.9.9.9", "port": 443,
+                "proto": "vless", "country": "DE", "net_type": "datacenter", "confidence": 80,
+                "fraud_score": 5, "latency_ms": 80, "speed_mbps": 50.0,
+            }
+            with _ctx25.ExitStack() as _st25:
+                _st25.enter_context(_patch25.object(mv, "BASEDIR", _td25))
+                _st25.enter_context(_patch25.object(mv, "OUTPUT_DIR", _out25))
+                _st25.enter_context(_patch25.object(mv, "COUNTRY_DIR", _os25.path.join(_out25, "by-country")))
+                _st25.enter_context(_patch25.object(mv, "RESIDENTIAL_COUNTRY_DIR", _os25.path.join(_out25, "residential-by-country")))
+                _st25.enter_context(_patch25.object(mv, "AIRPORT_COUNTRY_DIR", _os25.path.join(_out25, "airport-by-country")))
+                _st25.enter_context(_patch25.object(mv, "VPNGATE_STATE_PATH", _os25.path.join(_out25, "vpngate_state.json")))
+                mv.export_all([_node_v25], [_node_v25], [])
+            # 1) dangling SUB-RULE when sub-rules absent
+            _cp25 = _os25.path.join(_out25, "clash.yaml")
+            with open(_cp25, "r", encoding="utf-8") as _f:
+                _y25 = mv.yaml.safe_load(_f)
+            _y25.pop("sub-rules", None)
+            _y25["rules"] = ["SUB-RULE,(NETWORK,UDP),MISSING_SR"]
+            with open(_cp25, "w", encoding="utf-8") as _f:
+                mv.yaml.safe_dump(_y25, _f)
+            _e25_sr = mv.verify_output_artifacts(_out25)
+            assert any("dangling sub-rule target" in e for e in _e25_sr), _e25_sr
+            # 2) manifest mismatch + missing file
+            _mp25 = _os25.path.join(_out25, "manifest.json")
+            with open(_mp25, "r", encoding="utf-8") as _f:
+                _m25 = _json25.load(_f)
+            _m25["counts"]["total"] = 999
+            _m25["files"]["ghost.yaml"] = 1
+            with open(_mp25, "w", encoding="utf-8") as _f:
+                _json25.dump(_m25, _f)
+            _e25_mf = mv.verify_output_artifacts(_out25)
+            assert any("manifest counts.total mismatch" in e for e in _e25_mf), _e25_mf
+            assert any("ghost.yaml" in e for e in _e25_mf), _e25_mf
+            # 3) secondary YAML (residential-concord.yaml) count mismatch (add 20 extra fake proxies beyond slack)
+            _rc25 = _os25.path.join(_out25, "residential-concord.yaml")
+            with open(_rc25, "r", encoding="utf-8") as _f:
+                _ry25 = mv.yaml.safe_load(_f)
+            _base_p = dict(_ry25["proxies"][0])
+            for _pi in range(20):
+                _ep = dict(_base_p, name=f"extra-{_pi}")
+                _ry25["proxies"].append(_ep)
+            with open(_rc25, "w", encoding="utf-8") as _f:
+                mv.yaml.safe_dump(_ry25, _f)
+            _e25_sec = mv.verify_output_artifacts(_out25)
+            assert any("residential-concord.yaml" in e and "count mismatch" in e for e in _e25_sec), _e25_sec
+
+        # S2-06: probe_top_nodes_speed rejects truncated exception burst
+        _burst25 = {"outbound": {"type": "vless"}, "exit_ip": "1.2.3.4"}
+        class _BurstResp25:
+            status_code = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+            def iter_content(self, chunk_size=65536):
+                yield b"x" * (128 * 1024)
+                raise ConnectionResetError("reset")
+        class _BurstSess25:
+            def get(self, *a, **k):
+                return _BurstResp25()
+        class _BurstLive25:
+            returncode = None
+            def poll(self):
+                return None
+        with _tmp25.TemporaryDirectory() as _td25, \
+             _patch25.object(mv, "_mihomo_exe", return_value=__file__), \
+             _patch25.object(mv, "_alloc_socks_ports", return_value=[51298]), \
+             _patch25.object(mv, "_release_reserved_ports", return_value=None), \
+             _patch25.object(mv, "build_batch_test_config", return_value={"listeners": [{"port": 51298, "proxy": "node-0"}]}), \
+             _patch25.object(mv, "_start_mihomo", return_value=_BurstLive25()), \
+             _patch25.object(mv, "_wait_ready_ports", return_value=[51298]), \
+             _patch25.object(mv, "_stop_mihomo", return_value=None), \
+             _patch25.object(mv, "get_probe_session", return_value=_BurstSess25()), \
+             _patch25.object(mv.tempfile, "mkdtemp", return_value=_td25):
+            mv.probe_top_nodes_speed([], [_burst25])
+        assert not _burst25.get("speed_probed") and _burst25.get("speed_probe_failed") is True, _burst25
+
+        # S2-07: deadline marks speed_deferred; unprobed node dropped by _pass_speed
+        _def25 = {"outbound": {"type": "vless"}, "exit_ip": "1.2.3.4"}
+        with _patch25.object(mv, "_mihomo_exe", return_value=__file__):
+            mv.probe_top_nodes_speed([], [_def25], deadline_ts=_time25.time() - 1)
+        assert _def25.get("speed_deferred") is True and not _def25.get("speed_probe_failed"), _def25
+        _unprobed25 = {
+            "raw": "vless://b831381d-6324-4d53-ad4f-8cda48b30811@5.5.5.5:443?security=tls#u",
+            "outbound": {"type": "vless", "server": "5.5.5.5", "server_port": 443, "uuid": "u", "tls": {"enabled": True}},
+            "server": "5.5.5.5", "port": 443, "proto": "vless", "alive": True, "is_stalled": False,
+            "mitm_risk": False, "exit_ip": "5.5.5.5", "latency_ms": 50, "speed_mbps": 99.0, "speed_probed": False,
+        }
+        with _patch25.object(mv, "probe_nodes_ippure", return_value=0), \
+             _patch25.object(mv, "probe_top_nodes_speed", return_value=None), \
+             _patch25.object(mv, "chain_retest", side_effect=lambda r, deadline_ts=None: r), \
+             _patch25.object(mv, "probe_residential_ai_unlock", return_value=None), \
+             _patch25.object(mv, "scamalytics_fraud_score", return_value=-1), \
+             _patch25.object(mv, "_save_ip_cache", return_value=None):
+            _uo25, _ro25, _ = mv.classify_and_export([_unprobed25])
+        assert _uo25 == [] and _ro25 == [], (_uo25, _ro25)
+
+        # S2-10: empty obfs {} must not emit obfs / salamander
+        _hy_empty_obfs = {
+            "type": "hysteria2", "server": "1.2.3.4", "server_port": 443,
+            "password": "pw", "tls": {"enabled": True, "server_name": "a.com"}, "obfs": {},
+        }
+        _cp_obfs = mv.outbound_to_clash(_hy_empty_obfs, "h")
+        _lk_obfs = mv.outbound_to_v2ray_link(_hy_empty_obfs, "h")
+        assert _cp_obfs is not None and "obfs" not in _cp_obfs and "obfs-password" not in _cp_obfs, _cp_obfs
+        assert "obfs=" not in _lk_obfs and "salamander" not in _lk_obfs, _lk_obfs
+
+        # M-02: run_stage_probe excludes mitm_risk from alive_out & shard_meta alive_count
+        with _tmp25.TemporaryDirectory() as _td25:
+            _sd25 = _os25.path.join(_td25, "shards")
+            _os25.makedirs(_sd25, exist_ok=True)
+            _shard_p = _os25.path.join(_sd25, "shard-0.json.gz")
+            with _gz25.open(_shard_p, "wt", encoding="utf-8") as _f:
+                _json25.dump([["vless://u@1.2.3.4:443?security=tls#n", {"type": "vless", "server": "1.2.3.4", "server_port": 443, "uuid": "u", "tls": {"enabled": True}}, "1.2.3.4", 443, "vless", False, False, False, 0]], _f)
+            _out_p25 = _os25.path.join(_td25, "result-0.json.gz")
+            _live_res25 = [
+                {"raw": "vless://u@1.2.3.4:443?security=tls#n", "alive": True, "is_stalled": False, "mitm_risk": True},
+                {"raw": "vless://u@2.2.2.2:443?security=tls#ok", "alive": True, "is_stalled": False, "mitm_risk": False},
+            ]
+            with _patch25.object(mv, "ensure_directories", return_value=None), \
+                 _patch25.object(mv, "setup_environment", return_value=None), \
+                 _patch25.object(mv, "prefilter_candidates", side_effect=lambda c, **k: c), \
+                 _patch25.object(mv, "run_liveness_test", return_value=_live_res25), \
+                 _patch25.object(mv, "_enrich_shard_alive", return_value={}), \
+                 _patch25.object(mv, "_write_run_status_file", return_value=True):
+                mv.run_stage_probe(0, _sd25, _out_p25)
+            with open(_out_p25 + ".meta.json", "r", encoding="utf-8") as _f:
+                _meta25 = _json25.load(_f)
+            assert _meta25["alive_count"] == 1 and _meta25["mitm_dropped"] == 1, _meta25
+
+        # low: VPN Gate 状态 0 存活时推进 alive_count 衰减
+        with _tmp25.TemporaryDirectory() as _td25:
+            _sp25 = _os25.path.join(_td25, "vpngate_state.json")
+            with open(_sp25, "w", encoding="utf-8") as _f:
+                _json25.dump({"a:1:udp": {"alive_count": 3, "last_seen": int(_time25.time())}}, _f)
+            vgs.update_vpngate_state(_sp25, [])
+            assert vgs.load_vpngate_state(_sp25)["a:1:udp"]["alive_count"] == 2
+
+        # low: probe_nodes_cn_delay 预算为 0 时立即跳过, 不再强行等待 1s
+        with _patch25.object(mv, "CN_RETEST_BUDGET_SEC", 0), \
+             _patch25.object(mv, "_mihomo_exe", return_value=_os25.path.abspath(mv.__file__)):
+            _cn_t0 = _time25.time()
+            assert mv.probe_nodes_cn_delay([{"outbound": {"type": "vless"}}]) == []
+            assert _time25.time() - _cn_t0 < 0.5
+
+        print("  ✅ 阶段25 全部断言通过 (S1/S2/M-02 回归)")
+    except Exception as e:
+        FAIL.append(f"[PHASE25] {type(e).__name__}: {e}")
 
 
 if __name__ == "__main__":

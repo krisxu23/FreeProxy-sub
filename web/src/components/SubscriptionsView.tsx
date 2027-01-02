@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Copy, Eye, QrCode, Search, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { copyText } from '../lib/clipboard'
-import { buildSubUrl } from '../lib/constants'
+import { buildSubUrl, redactUrlSecrets } from '../lib/constants'
 import type { LinkMode, RegionRow, SubCategory, SubFormat, SummaryData } from '../types'
 
 interface SubscriptionsViewProps {
@@ -36,6 +36,11 @@ export function SubscriptionsView({
   const [format, setFormat] = useState<SubFormat>('yaml')
   const [query, setQuery] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+  }, [])
 
   const rows: Array<{ category: SubCategory; row: RegionRow | null; title: string; count: number; yamlPath: string; pinned?: boolean }> = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -103,13 +108,23 @@ export function SubscriptionsView({
       }))
   }, [data, query, tab])
 
-  const maxCount = useMemo(
-    () => Math.max(1, ...rows.filter((r) => !r.pinned).map((r) => r.count), ...rows.map((r) => r.count)),
-    [rows],
+  const rowsWithUrl = useMemo(
+    () =>
+      rows.map((item) => ({
+        ...item,
+        url: buildSubUrl(item.category, item.row, format, linkMode, subKey),
+      })),
+    [rows, format, linkMode, subKey],
   )
 
-  const copyRow = async (item: (typeof rows)[number], key: string) => {
-    const url = buildSubUrl(item.category, item.row, format, linkMode, subKey)
+  const maxCount = useMemo(() => {
+    const nonPinned = rows.filter((r) => !r.pinned)
+    const source = nonPinned.length > 0 ? nonPinned : rows
+    return Math.max(1, ...source.map((r) => r.count))
+  }, [rows])
+
+  const copyRow = async (item: (typeof rowsWithUrl)[number], key: string) => {
+    const url = item.url
     if (!url) {
       toast.error('订阅链接暂不可用，请稍后重试')
       return
@@ -117,8 +132,9 @@ export function SubscriptionsView({
     const ok = await copyText(url)
     if (!ok) return
     setCopiedId(key)
-    toast.success(`已复制「${item.title}」`, { description: url })
-    setTimeout(() => setCopiedId((cur) => (cur === key ? null : cur)), 1600)
+    toast.success(`已复制「${item.title}」`, { description: redactUrlSecrets(url) })
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = setTimeout(() => setCopiedId((cur) => (cur === key ? null : cur)), 1600)
   }
 
   return (
@@ -206,9 +222,9 @@ export function SubscriptionsView({
 
       {tab === 'all' ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {rows.map((item) => {
+          {rowsWithUrl.map((item) => {
             const key = `${item.category}-${item.row?.code || 'ALL'}`
-            const url = buildSubUrl(item.category, item.row, format, linkMode, subKey)
+            const url = item.url
             const isCopied = copiedId === key
             return (
               <div key={key} className="hero-surface p-5 flex flex-col justify-between gap-4">
@@ -265,14 +281,14 @@ export function SubscriptionsView({
         <div className="card overflow-hidden">
           {/* Mobile card list (no horizontal clipping at 390px) */}
           <div className="md:hidden divide-y divide-[var(--border)]">
-            {rows.length === 0 ? (
+            {rowsWithUrl.length === 0 ? (
               <div className="py-10 text-center text-xs text-[var(--fg-subtle)]">
                 {tab === 'socks-https' ? '当前暂无 HTTPS / SOCKS5 代理订阅数据' : '未找到匹配的地区订阅'}
               </div>
             ) : (
-              rows.map((item) => {
+              rowsWithUrl.map((item) => {
                 const key = `m-${item.category}-${item.row?.code || 'ALL'}-${item.title}`
-                const url = buildSubUrl(item.category, item.row, format, linkMode, subKey)
+                const url = item.url
                 const isCopied = copiedId === key
                 return (
                   <div
@@ -339,16 +355,16 @@ export function SubscriptionsView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)] text-sm">
-                {rows.length === 0 ? (
+                {rowsWithUrl.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-10 text-center text-xs text-[var(--fg-subtle)]">
                       {tab === 'socks-https' ? '当前暂无 HTTPS / SOCKS5 代理订阅数据' : '未找到匹配的地区订阅'}
                     </td>
                   </tr>
                 ) : (
-                  rows.map((item) => {
+                  rowsWithUrl.map((item) => {
                     const key = `${item.category}-${item.row?.code || 'ALL'}-${item.title}`
-                    const url = buildSubUrl(item.category, item.row, format, linkMode, subKey)
+                    const url = item.url
                     const isCopied = copiedId === key
                     const pct = Math.max(4, Math.min(100, Math.round((item.count / maxCount) * 100)))
                     return (

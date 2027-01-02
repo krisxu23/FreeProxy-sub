@@ -83,6 +83,10 @@ export function buildSubUrl(
   return `https://raw.githubusercontent.com/${REPO_OWNER}/FreeProxy-sub/main/output/${outputFile}`
 }
 
+export function redactUrlSecrets(url: string): string {
+  return url.replace(/([?&]key=)[^&#]*/gi, '$1•••')
+}
+
 export function formatRelativeTime(iso: string | null | undefined): string {
   if (!iso) return '未知'
   const ts = Date.parse(iso)

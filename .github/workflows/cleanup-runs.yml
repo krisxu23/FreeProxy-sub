@@ -9,6 +9,10 @@ on:
 permissions:
   actions: write
 
+concurrency:
+  group: ${{ github.repository }}-cleanup
+  cancel-in-progress: false
+
 jobs:
   cleanup:
     runs-on: ubuntu-latest

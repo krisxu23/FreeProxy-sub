@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import html
 import re
 import sys
@@ -107,8 +108,6 @@ def extract_subscribes(
                         if not candidate:
                             continue
                         valid = utils.isurl(candidate)
-                        if not valid and re.match(r"^https?://[^\s/]+", candidate, flags=re.I):
-                            valid = True
                         if valid and re.search(include, candidate, flags=re.I):
                             found.append(candidate)
             except Exception as e:
@@ -195,7 +194,10 @@ def extract_subscribes(
             except Exception as e:
                 logger.error(f"[ExtractError] failed to extract single proxy: {e}")
 
-        result.nodes = NodeInput(subscribe=list(seen), uris=list(dict.fromkeys(uris)))
+        result.nodes = NodeInput(
+            subscribe=list(dict.fromkeys(item.url for item in result.items)),
+            uris=list(dict.fromkeys(uris)),
+        )
         return result
     except Exception as e:
         logger.error(f"[ExtractError] extract subscribe error: {e}")

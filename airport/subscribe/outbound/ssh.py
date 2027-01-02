@@ -7,24 +7,12 @@ import os
 import re
 
 from .base import OutboundVerifier, VerifyContext
-from .common import quote_numeric_fields, wrap
+from .common import is_safe_relative_path, quote_numeric_fields, wrap
 
 
 _PEM_PRIVATE_KEY_RE = re.compile(
     r"-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----\s*([A-Za-z0-9+/=\s]+?)\s*-----END \1-----"
 )
-
-
-def _is_safe_relative_path(value: str) -> bool:
-    text = value.strip()
-    if not text or os.path.isabs(text):
-        return False
-    if "\\" in text or ":" in text or text.startswith("/"):
-        return False
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
-        return False
-    parts = [part for part in text.split("/") if part not in ("", ".")]
-    return bool(parts) and all(part != ".." for part in parts)
 
 
 def _read_der_tlv(data: bytes, pos: int) -> tuple[int, bytes, int] | None:
@@ -60,6 +48,16 @@ def _der_items(data: bytes) -> list[tuple[int, bytes]] | None:
         items.append((tag, value))
         pos = next_pos
     return items
+
+
+def _der_sequence(data: bytes) -> list[tuple[int, bytes]] | None:
+    parsed = _read_der_tlv(data, 0)
+    if parsed is None:
+        return None
+    tag, value, end = parsed
+    if tag != 0x30 or end != len(data):
+        return None
+    return _der_items(value)
 
 
 def _read_ssh_string(data: bytes, pos: int) -> tuple[bytes, int] | None:
@@ -125,7 +123,7 @@ def _valid_pem_private_key(text: str) -> bool:
         return False
     if label == "OPENSSH PRIVATE KEY":
         return _valid_openssh_private_key(raw)
-    items = _der_items(raw)
+    items = _der_sequence(raw)
     if not items:
         return False
     if label == "RSA PRIVATE KEY":
@@ -151,18 +149,20 @@ def _valid_pem_private_key(text: str) -> bool:
     return False
 
 
-def _valid_private_key(value: object) -> bool:
+def _valid_private_key(value: object, base_dir: str | None = None) -> bool:
     if not isinstance(value, str) or not value.strip():
         return False
     text = value.strip()
     if text.startswith("-----BEGIN "):
         return _valid_pem_private_key(text)
-    if not _is_safe_relative_path(text):
+    if not is_safe_relative_path(text):
         return False
-    base_dir = os.path.realpath(os.getcwd())
+    if base_dir is None:
+        return True
+    real_base = os.path.realpath(base_dir)
     try:
-        full_path = os.path.realpath(os.path.join(base_dir, text))
-        if os.path.commonpath([base_dir, full_path]) != base_dir or not os.path.isfile(full_path):
+        full_path = os.path.realpath(os.path.join(real_base, text))
+        if os.path.commonpath([real_base, full_path]) != real_base or not os.path.isfile(full_path):
             return False
     except (OSError, ValueError):
         return False
@@ -266,7 +266,7 @@ class SshVerifier(OutboundVerifier):
                 item["private-key"] = item.get("private_key")
             item.pop("private_key", None)
         for field in ("password", "private-key", "private-key-passphrase"):
-            if field in item and type(item[field]) != str:
+            if field in item and not isinstance(item[field], str):
                 return False
         has_password = bool(wrap(item.get("password", "")))
         private_key = item.get("private-key")

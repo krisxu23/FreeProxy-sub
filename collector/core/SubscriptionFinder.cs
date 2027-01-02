@@ -27,8 +27,23 @@ public static partial class SubscriptionFinder
     /// </summary>
     private const int ContentCacheMaxEntries = 4000;
     private const long ContentCacheMaxBytes = 512L * 1024 * 1024;
-    private static int _contentCacheEntries;
-    private static long _contentCacheBytes;
+
+    private sealed class ContentCacheQuota
+    {
+        public int Entries;
+        public long Bytes;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<
+        System.Collections.Concurrent.ConcurrentDictionary<string, string>, ContentCacheQuota> CacheQuotas = new();
+
+    private static ContentCacheQuota GetQuota(System.Collections.Concurrent.ConcurrentDictionary<string, string> cache) =>
+        CacheQuotas.GetValue(cache, static _ => new ContentCacheQuota());
+
+    private static readonly Regex ReadmeSubUrlRegex = new(
+        @"https://(?:raw\.githubusercontent\.com|gist\.githubusercontent\.com|(?:cdn|fastly|testingcf)\.jsdelivr\.net|gitlab\.com|codeberg\.org)/[^\s\)\]""'<>,;]+",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromSeconds(2));
 
     public static bool TryTakeCachedContent(
         System.Collections.Concurrent.ConcurrentDictionary<string, string> cache, string url, out string content)
@@ -36,8 +51,9 @@ public static partial class SubscriptionFinder
         if (cache.TryRemove(url, out var removed))
         {
             content = removed;
-            Interlocked.Decrement(ref _contentCacheEntries);
-            Interlocked.Add(ref _contentCacheBytes, -(long)removed.Length * 2);
+            var quota = GetQuota(cache);
+            Interlocked.Decrement(ref quota.Entries);
+            Interlocked.Add(ref quota.Bytes, -(long)removed.Length * 2);
             return true;
         }
         content = "";
@@ -54,22 +70,23 @@ public static partial class SubscriptionFinder
         static void CacheContent(System.Collections.Concurrent.ConcurrentDictionary<string, string>? cache, string url, string content)
         {
             if (cache is null || content.Length > 8 * 1024 * 1024) return;
+            var quota = GetQuota(cache);
             var bytes = (long)content.Length * 2;
-            if (Interlocked.Increment(ref _contentCacheEntries) > ContentCacheMaxEntries)
+            if (Interlocked.Increment(ref quota.Entries) > ContentCacheMaxEntries)
             {
-                Interlocked.Decrement(ref _contentCacheEntries);
+                Interlocked.Decrement(ref quota.Entries);
                 return;
             }
-            if (Interlocked.Add(ref _contentCacheBytes, bytes) > ContentCacheMaxBytes)
+            if (Interlocked.Add(ref quota.Bytes, bytes) > ContentCacheMaxBytes)
             {
-                Interlocked.Add(ref _contentCacheBytes, -bytes);
-                Interlocked.Decrement(ref _contentCacheEntries);
+                Interlocked.Add(ref quota.Bytes, -bytes);
+                Interlocked.Decrement(ref quota.Entries);
                 return;
             }
             if (!cache.TryAdd(url, content))
             {
-                Interlocked.Add(ref _contentCacheBytes, -bytes);
-                Interlocked.Decrement(ref _contentCacheEntries);
+                Interlocked.Add(ref quota.Bytes, -bytes);
+                Interlocked.Decrement(ref quota.Entries);
             }
         }
 
@@ -319,13 +336,9 @@ public static partial class SubscriptionFinder
         var result = new List<SubscriptionLink>();
         if (string.IsNullOrEmpty(readme) || readme.Length < 16) return result;
 
-        var regex = new Regex(
-            @"https://(?:raw\.githubusercontent\.com|gist\.githubusercontent\.com|(?:cdn|fastly|testingcf)\.jsdelivr\.net|gitlab\.com|codeberg\.org)/[^\s\)\]""'<>,;]+",
-            RegexOptions.IgnoreCase);
-
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var candidates = new List<(string Url, string Path)>();
-        foreach (Match match in regex.Matches(readme))
+        foreach (Match match in ReadmeSubUrlRegex.Matches(readme))
         {
             if (candidates.Count >= 60) break;
             var url = match.Value.TrimEnd('.', ')', '`');

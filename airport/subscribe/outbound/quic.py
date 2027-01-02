@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import utils
 from .base import OutboundVerifier, VerifyContext
 from .common import (
     ensure_bool,
@@ -9,6 +10,7 @@ from .common import (
     ensure_non_negative_number,
     is_valid_ip,
     quote_numeric_fields,
+    strict_str,
     verify_bbr_profile,
     verify_congestion_controller,
     verify_ech_opts,
@@ -16,7 +18,6 @@ from .common import (
     wrap,
 )
 
-TUIC_UDP_RELAY_MODES = ("native", "quic")
 SHADOWQUIC_VERSION_ALIASES = {
     "v1": "v1",
     "1": "v1",
@@ -35,7 +36,12 @@ class TuicVerifier(OutboundVerifier):
 
     def verify_fields(self, item: dict[str, object], ctx: VerifyContext) -> bool:
         for field in ("token", "uuid", "password"):
-            if field in item and isinstance(item[field], bool):
+            if field not in item:
+                continue
+            value = item[field]
+            if isinstance(value, bool):
+                return False
+            if not isinstance(value, str) and not utils.is_number(value):
                 return False
         token = wrap(item.get("token", ""))
         uuid = wrap(item.get("uuid", ""))
@@ -49,6 +55,7 @@ class TuicVerifier(OutboundVerifier):
             if not password:
                 return False
             item["password"] = password
+            item.pop("token", None)
         else:
             return False
 
@@ -66,12 +73,14 @@ class TuicVerifier(OutboundVerifier):
             if not ensure_integer(item, "udp-over-stream-version") or item["udp-over-stream-version"] not in (0, 1, 2):
                 return False
         for field in ("name-cert-verify", "certificate", "private-key"):
-            if field in item and type(item[field]) != str:
+            if field in item and not isinstance(item[field], str):
                 return False
         if not verify_ech_opts(item):
             return False
         if "udp-relay-mode" in item:
-            relay_mode = wrap(item.get("udp-relay-mode", ""))
+            relay_mode = strict_str(item.get("udp-relay-mode"), allow_none=True)
+            if relay_mode is None:
+                return False
             if relay_mode:
                 item["udp-relay-mode"] = relay_mode
             else:
@@ -79,9 +88,10 @@ class TuicVerifier(OutboundVerifier):
         if not verify_congestion_controller(item) or not verify_bbr_profile(item):
             return False
         if "ip" in item:
-            if not is_valid_ip(item.get("ip", "")):
+            ip_text = strict_str(item.get("ip"))
+            if ip_text is None or not is_valid_ip(ip_text):
                 return False
-            item["ip"] = wrap(item.get("ip", ""))
+            item["ip"] = ip_text
         return True
 
     def auth_field(self, item: dict[str, object]) -> str | None:
@@ -127,7 +137,10 @@ class ShadowQuicVerifier(OutboundVerifier):
                 return False
             normalized = []
             for version in versions:
-                key = wrap(version).lower().replace("_", "-")
+                raw_ver = strict_str(version, allow_number=True)
+                if raw_ver is None:
+                    return False
+                key = raw_ver.lower().replace("_", "-")
                 if key not in SHADOWQUIC_VERSION_ALIASES:
                     return False
                 normalized.append(SHADOWQUIC_VERSION_ALIASES[key])

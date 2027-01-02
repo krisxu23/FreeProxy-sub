@@ -66,15 +66,23 @@ public static class KnownRepoLoader
         if (!config.TryGetValue(fullName, out var entries))
             return new List<SubscriptionLink>();
 
-        return entries.Select(e => new SubscriptionLink
+        var links = new List<SubscriptionLink>();
+        foreach (var e in entries)
         {
-            Name = e.path,
-            Url = e.is_absolute_url ? e.path : GitHubService.RawUrl(fullName, e.path, branch),
-            Type = e.type,
-            NodeCount = -1,
-            IsValid = true,
-            IsAnalyzed = false
-        }).ToList();
+            var url = e.is_absolute_url ? e.path : GitHubService.RawUrl(fullName, e.path, branch);
+            if (string.IsNullOrEmpty(url)) continue;
+            if (e.is_absolute_url && !GitHubService.IsAllowedSubscription(url)) continue;
+            links.Add(new SubscriptionLink
+            {
+                Name = e.path,
+                Url = url,
+                Type = e.type,
+                NodeCount = -1,
+                IsValid = true,
+                IsAnalyzed = false
+            });
+        }
+        return links;
     }
 
     /// <summary>强制重新加载配置 (编辑后调用)</summary>

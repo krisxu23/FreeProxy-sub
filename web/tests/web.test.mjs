@@ -15,6 +15,7 @@ import {
   maskUrl,
   MAX_SOURCES,
   parseHealthPayload,
+  parseManifestPayload,
   parseReadmeTables,
   resolveSubTarget,
 } from '../functions/_shared.js'
@@ -30,6 +31,8 @@ const subOptions = subModule.onRequestOptions
 const constants = await import(pathToFileURL(path.resolve(__dirname, '..', 'src', 'lib', 'constants.ts')).href)
 
 const realReadme = fs.readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf-8')
+const realManifest = fs.readFileSync(path.join(REPO_ROOT, 'output', 'manifest.json'), 'utf-8')
+const realManifestTotal = JSON.parse(realManifest).counts.total
 const realHealthRaw = fs.readFileSync(path.join(REPO_ROOT, 'output', 'sources_health.json'), 'utf-8')
 
 function withFetch(handler, fn) {
@@ -42,12 +45,16 @@ function withFetch(handler, fn) {
     })
 }
 
-function summaryFetch({ readme, health, pool = 'a\nb\n' } = {}) {
+function summaryFetch({ readme, health, manifest = realManifest, pool = 'a\nb\n' } = {}) {
   return async (url) => {
     const u = String(url)
     if (u.endsWith('/README.md')) {
       if (readme === undefined) throw new Error('readme fail')
       return new Response(readme, { status: 200 })
+    }
+    if (u.endsWith('/output/manifest.json')) {
+      if (manifest === null) throw new Error('manifest fail')
+      return new Response(manifest, { status: 200 })
     }
     if (u.endsWith('/output/sources_health.json')) {
       if (health === undefined) throw new Error('health fail')
@@ -310,8 +317,6 @@ test('summary handler returns collector pnh metric and contract fields', async (
   const expectedSourcesDegraded =
     (collector.length > 0 && expectedPnhOk === false) ||
     (failed > 0 && failed >= Math.max(5, Math.ceil(total * 0.1)))
-  const totalMatch = realReadme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
-  const expectedNodes = totalMatch ? Number(totalMatch[1]) : 0
   await withFetch(summaryFetch({ readme: realReadme, health: realHealthRaw }), async () => {
     const res = await summaryGet({ env: {} })
     assert.equal(res.status, 200)
@@ -326,7 +331,7 @@ test('summary handler returns collector pnh metric and contract fields', async (
     assert.ok(body.tables.residential.some((r) => r.code === 'ALL'))
     assert.ok(body.tables.airport.some((r) => r.code === 'ALL'))
     assert.equal(body.sourcesTruncated, health.sources.length > MAX_SOURCES)
-    assert.equal(body.totals.nodes, expectedNodes)
+    assert.equal(body.totals.nodes, realManifestTotal)
   })
 })
 
@@ -927,6 +932,7 @@ test('summary handler coalesces concurrent in-flight requests', async () => {
       await new Promise((resolve) => setTimeout(resolve, 20))
       return new Response(realReadme, { status: 200 })
     }
+    if (u.endsWith('/output/manifest.json')) return new Response(realManifest, { status: 200 })
     if (u.endsWith('/output/sources_health.json')) return new Response(realHealthRaw, { status: 200 })
     if (u.includes('/airport-pool/')) return new Response('a\nb\n', { status: 200 })
     throw new Error(`unexpected url ${u}`)
@@ -991,5 +997,227 @@ test('copyText removes fallback textarea even when execCommand throws', async ()
   } finally {
     if (originalDocument === undefined) delete globalThis.document
     else globalThis.document = originalDocument
+  }
+})
+
+test('private repo mode (GITHUB_TOKEN) emits private, no-store on all 4 endpoints (S6-03)', async () => {
+  const env = { GITHUB_TOKEN: 'ghp_private_token_123456' }
+  const handler = async (url) => {
+    const u = String(url)
+    if (u.endsWith('/README.md')) return new Response(realReadme, { status: 200 })
+    if (u.endsWith('/output/manifest.json')) return new Response(realManifest, { status: 200 })
+    if (u.endsWith('/output/sources_health.json')) return new Response(realHealthRaw, { status: 200 })
+    if (u.includes('/releases/tags/airport-pool')) {
+      return new Response(
+        JSON.stringify({
+          assets: [
+            { name: 'subscribes.txt', url: 'https://api.github.com/repos/krisxu23/FreeProxy-sub/releases/assets/1' },
+            { name: 'valid-domains.txt', url: 'https://api.github.com/repos/krisxu23/FreeProxy-sub/releases/assets/2' },
+            { name: 'domains.txt', url: 'https://api.github.com/repos/krisxu23/FreeProxy-sub/releases/assets/3' },
+            { name: 'blocked-domains.txt', url: 'https://api.github.com/repos/krisxu23/FreeProxy-sub/releases/assets/4' },
+          ],
+        }),
+        { status: 200 },
+      )
+    }
+    if (u.includes('/releases/assets/')) return new Response('a.com\nb.com\n', { status: 200 })
+    if (u.endsWith('/output/clash.yaml')) return new Response('proxies:\n  - name: N1\n', { status: 200 })
+    throw new Error(`unexpected url ${u}`)
+  }
+  await withFetch(handler, async () => {
+    const summaryRes = await summaryGet({ env })
+    assert.equal(summaryRes.status, 200)
+    assert.equal(summaryRes.headers.get('cache-control'), 'private, no-store')
+    assert.equal(summaryRes.headers.get('access-control-allow-origin'), null)
+
+    const poolRes = await poolGet({ request: new Request('https://example.com/api/pool?tab=valid'), env })
+    assert.equal(poolRes.status, 200)
+    assert.equal(poolRes.headers.get('cache-control'), 'private, no-store')
+    assert.equal(poolRes.headers.get('access-control-allow-origin'), null)
+
+    const previewRes = await previewGet({ request: new Request('https://example.com/api/preview?file=clash.yaml'), env })
+    assert.equal(previewRes.status, 200)
+    assert.equal(previewRes.headers.get('cache-control'), 'private, no-store')
+    assert.equal(previewRes.headers.get('access-control-allow-origin'), null)
+
+    const subRes = await subGet({
+      request: new Request('https://example.com/sub/all.yaml'),
+      env,
+      params: { path: ['all.yaml'] },
+    })
+    assert.equal(subRes.status, 200)
+    assert.equal(subRes.headers.get('cache-control'), 'private, no-store')
+    assert.equal(subRes.headers.get('access-control-allow-origin'), null)
+
+    for (const options of [summaryOptions, poolOptions, previewOptions, subOptions]) {
+      const res = await options({ env })
+      assert.equal(res.status, 204)
+      assert.equal(res.headers.get('access-control-allow-origin'), null)
+    }
+  })
+})
+
+test('summary coalescing buckets by SUB_KEY presence and SHA-256 of GITHUB_TOKEN (S6-04)', async () => {
+  let readmeCalls = 0
+  const handler = async (url) => {
+    const u = String(url)
+    if (u.endsWith('/README.md')) {
+      readmeCalls += 1
+      await new Promise((resolve) => setTimeout(resolve, 25))
+      return new Response(realReadme, { status: 200 })
+    }
+    if (u.endsWith('/output/manifest.json')) return new Response(realManifest, { status: 200 })
+    if (u.endsWith('/output/sources_health.json')) return new Response(realHealthRaw, { status: 200 })
+    if (u.includes('/releases/tags/airport-pool')) {
+      return new Response(JSON.stringify({ assets: [] }), { status: 200 })
+    }
+    if (u.includes('/airport-pool/')) return new Response('a\nb\n', { status: 200 })
+    throw new Error(`unexpected url ${u}`)
+  }
+  await withFetch(handler, async () => {
+    const [r1, r2, r3] = await Promise.all([
+      summaryGet({ env: { SUB_KEY: 'key-alpha', GITHUB_TOKEN: 'tok_same_1234' } }),
+      summaryGet({ env: { SUB_KEY: 'key-beta', GITHUB_TOKEN: 'tok_same_1234' } }),
+      summaryGet({ env: { SUB_KEY: 'key-alpha', GITHUB_TOKEN: 'tok_diff_1234' } }),
+    ])
+    assert.equal(r1.status, 200)
+    assert.equal(r2.status, 200)
+    assert.equal(r3.status, 200)
+    assert.equal(r1.headers.get('cache-control'), 'private, no-store')
+    assert.equal((await r1.json()).keyProtected, true)
+    assert.equal((await r2.json()).keyProtected, true)
+    assert.equal((await r3.json()).keyProtected, true)
+  })
+  assert.equal(readmeCalls, 2)
+})
+
+test('fetchAirportPoolText uses GitHub Releases API when GITHUB_TOKEN is set and falls back to raw (S6-08)', async () => {
+  const calls = []
+  await withFetch(
+    async (url, init) => {
+      calls.push({ url: String(url), accept: init?.headers?.Accept || '', auth: init?.headers?.Authorization || '' })
+      if (calls.length === 1) {
+        return new Response(
+          JSON.stringify({
+            assets: [
+              { name: 'other.txt', url: 'https://api.github.com/repos/krisxu23/FreeProxy-sub/releases/assets/99' },
+              { name: 'subscribes.txt', url: 'https://api.github.com/repos/krisxu23/FreeProxy-sub/releases/assets/42' },
+            ],
+          }),
+          { status: 200 },
+        )
+      }
+      return new Response('https://example.com/private-sub\n', { status: 200 })
+    },
+    async () => {
+      const text = await fetchAirportPoolText('krisxu23', 'subscribes.txt', { GITHUB_TOKEN: 'ghp_test_tok' }, 0)
+      assert.equal(text, 'https://example.com/private-sub\n')
+    },
+  )
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0].url, 'https://api.github.com/repos/krisxu23/FreeProxy-sub/releases/tags/airport-pool')
+  assert.equal(calls[0].accept, 'application/vnd.github+json')
+  assert.equal(calls[0].auth, 'token ghp_test_tok')
+  assert.equal(calls[1].url, 'https://api.github.com/repos/krisxu23/FreeProxy-sub/releases/assets/42')
+  assert.equal(calls[1].accept, 'application/octet-stream')
+  assert.equal(calls[1].auth, 'token ghp_test_tok')
+
+  const fallbackCalls = []
+  await withFetch(
+    async (url) => {
+      fallbackCalls.push(String(url))
+      if (fallbackCalls.length === 1) return new Response('', { status: 404 })
+      return new Response('raw-private-fallback', { status: 200 })
+    },
+    async () => {
+      const text = await fetchAirportPoolText('krisxu23', 'subscribes.txt', { GITHUB_TOKEN: 'ghp_test_tok' }, 0)
+      assert.equal(text, 'raw-private-fallback')
+    },
+  )
+  assert.equal(fallbackCalls.length, 2)
+  assert.ok(fallbackCalls[1].endsWith('/output/airport-pool/subscribes.txt'))
+})
+
+test('resolveSubTarget and subGet support cn.* routes (S6-11)', async () => {
+  assert.deepEqual(resolveSubTarget('cn.yaml'), ['FreeProxy-sub', 'output/cn-clash.yaml'])
+  assert.deepEqual(resolveSubTarget('cn.concord.yaml'), ['FreeProxy-sub', 'output/cn-concord.yaml'])
+  assert.deepEqual(resolveSubTarget('cn.txt'), ['FreeProxy-sub', 'output/cn-v2ray.txt'])
+  const requested = []
+  await withFetch(
+    async (url) => {
+      requested.push(String(url))
+      return new Response('cn-ok', { status: 200 })
+    },
+    async () => {
+      for (const route of ['cn.yaml', 'cn.concord.yaml', 'cn.txt']) {
+        const res = await subGet({
+          request: new Request(`https://example.com/sub/${route}`),
+          env: {},
+          params: { path: [route] },
+        })
+        assert.equal(res.status, 200)
+      }
+    },
+  )
+  assert.ok(requested[0].endsWith('/output/cn-clash.yaml'))
+  assert.ok(requested[1].endsWith('/output/cn-concord.yaml'))
+  assert.ok(requested[2].endsWith('/output/cn-v2ray.txt'))
+})
+
+test('redactUrlSecrets masks key query param in toast descriptions (S6-14)', () => {
+  assert.equal(
+    constants.redactUrlSecrets('https://sub.example.com/sub/all.yaml?key=my-secret&foo=1'),
+    'https://sub.example.com/sub/all.yaml?key=•••&foo=1',
+  )
+  assert.equal(
+    constants.redactUrlSecrets('https://sub.example.com/sub/all.yaml?key=abc#frag'),
+    'https://sub.example.com/sub/all.yaml?key=•••#frag',
+  )
+  assert.equal(
+    constants.redactUrlSecrets('https://sub.example.com/sub/all.yaml'),
+    'https://sub.example.com/sub/all.yaml',
+  )
+})
+
+test('parseManifestPayload validates counts.total', () => {
+  assert.equal(parseManifestPayload('').ok, false)
+  assert.equal(parseManifestPayload('null').ok, false)
+  assert.equal(parseManifestPayload('[]').ok, false)
+  assert.equal(parseManifestPayload('{"counts":null}').ok, false)
+  assert.equal(parseManifestPayload('{"counts":[]}').ok, false)
+  assert.equal(parseManifestPayload('{"counts":{"total":"oops"}}').ok, false)
+  assert.equal(parseManifestPayload('{"counts":{"total":-1}}').ok, false)
+  const floored = parseManifestPayload('{"counts":{"total":12.9}}')
+  assert.equal(floored.ok, true)
+  assert.equal(floored.manifest.counts.total, 12)
+  const real = parseManifestPayload(realManifest)
+  assert.equal(real.ok, true)
+  assert.equal(real.manifest.counts.total, realManifestTotal)
+})
+
+test('summary totals.nodes comes from output/manifest.json instead of README HTML comment', async () => {
+  const readmeWithComment = `${realReadme}\n<!-- summary-compat: Mihomo / Clash (YAML 格式)** | \`1088\` -->\n`
+  const manifest = JSON.stringify({
+    schema_version: 1,
+    counts: { total: 4242, residential: 1, socks_https: 2, airport: 3, cn: 4 },
+  })
+  await withFetch(summaryFetch({ readme: readmeWithComment, health: realHealthRaw, manifest }), async () => {
+    const res = await summaryGet({ env: {} })
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.equal(body.totals.nodes, 4242)
+    assert.equal(body.degraded, false)
+  })
+})
+
+test('summary marks degraded and zeroes nodes when manifest is missing or malformed', async () => {
+  for (const manifest of [null, 'not json', '{"counts":{}}']) {
+    await withFetch(summaryFetch({ readme: realReadme, health: realHealthRaw, manifest }), async () => {
+      const res = await summaryGet({ env: {} })
+      assert.equal(res.status, 200)
+      const body = await res.json()
+      assert.equal(body.totals.nodes, 0)
+      assert.equal(body.degraded, true)
+    })
   }
 })

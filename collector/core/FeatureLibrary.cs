@@ -40,7 +40,7 @@ public sealed class FeatureLibrary
     private readonly string LibPath;
     private readonly object gate = new();
     private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true, WriteIndented = true };
-    private Dictionary<string, RepoFeature> _features = new();
+    private Dictionary<string, RepoFeature> _features = new(StringComparer.OrdinalIgnoreCase);
     private bool _loaded;
     private bool _batchMode;
     private bool _dirty;
@@ -88,7 +88,16 @@ public sealed class FeatureLibrary
             try
             {
                 var loaded = JsonSerializer.Deserialize<Dictionary<string, RepoFeature>>(File.ReadAllText(LibPath), JsonOptions);
-                _features = loaded?.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value) ?? new Dictionary<string, RepoFeature>();
+                var next = new Dictionary<string, RepoFeature>(StringComparer.OrdinalIgnoreCase);
+                if (loaded is not null)
+                {
+                    foreach (var (k, v) in loaded)
+                    {
+                        if (v is null || string.IsNullOrEmpty(k)) continue;
+                        next[k] = v;
+                    }
+                }
+                _features = next;
                 foreach (var f in _features.Values)
                 {
                     f.KnownSubPaths ??= new();
@@ -110,7 +119,7 @@ public sealed class FeatureLibrary
                     Console.Error.WriteLine($"[features] 备份损坏文件失败：{moveEx.GetType().Name}: {moveEx.Message}");
                 }
                 Console.Error.WriteLine($"[features] 读取 features.json 失败，已重置：{ex.GetType().Name}: {ex.Message}");
-                _features = new();
+                _features = new(StringComparer.OrdinalIgnoreCase);
             }
         }
         else
@@ -147,7 +156,7 @@ public sealed class FeatureLibrary
                 _dirty = true;
                 return;
             }
-            var next = new Dictionary<string, RepoFeature>(_features) { [feature.FullName] = Copy(feature) };
+            var next = new Dictionary<string, RepoFeature>(_features, StringComparer.OrdinalIgnoreCase) { [feature.FullName] = Copy(feature) };
             AtomicFile.Write(LibPath, JsonSerializer.Serialize(next, JsonOptions));
             _features = next;
         }
@@ -254,14 +263,20 @@ public static partial class SubscriptionFinder
         "mihomo", "xray", "all", "verified", "alive", "latest", "fast"
     };
 
-    // 排除的文件模式 (避免误杀 latest.txt / speedtest.txt / tested.txt 等节点文件)
+    // 容易在普通英文单词中误命中的短关键词 (仅按 token 边界匹配)
+    private static readonly HashSet<string> ExactTokenKeywords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ss", "all", "air", "list", "8eb", "9pb", "sub3"
+    };
+
+    // 排除的文件模式 (避免误杀 latest.txt / tested.txt 等节点文件)
     private static readonly string[] ExcludePatterns =
     {
         ".png", ".jpg", ".gif", ".svg", ".ico", ".md", ".lock",
         ".sum", ".mod", ".gitignore", ".gitattributes", ".csv",
         "license", "changelog", "dockerfile", "makefile",
         ".github/", "node_modules/", "/test/", "/tests/", "test_",
-        "example", "sample", ".env", "config.yaml.example"
+        "example", "sample", ".env", "config.yaml.example", "speedtest"
     };
 
     /// <summary>判断文件是否可能是节点文件</summary>
@@ -276,14 +291,13 @@ public static partial class SubscriptionFinder
         bool extOk = NodeFileExtensions.Any(e => lower.EndsWith(e)) || !lower.Contains(".");
         if (!extOk) return false;
 
-        // 关键词匹配
-        bool kwOk = NodeFileKeywords.Any(k => lower.Contains(k));
+        // 关键词匹配 (短词按 token 边界匹配，避免 assets/install/repair 误命中)
+        var fileName = Path.GetFileNameWithoutExtension(lower);
+        var tokens = fileName.Split(new[] { '_', '-', '.', ' ', '+' }, StringSplitOptions.RemoveEmptyEntries);
+        bool kwOk = NodeFileKeywords.Any(k => ExactTokenKeywords.Contains(k)
+            ? tokens.Any(t => t.Equals(k, StringComparison.Ordinal))
+            : fileName.Contains(k, StringComparison.Ordinal));
         if (!kwOk) return false;
-
-        // 排除源代码文件
-        if (lower.EndsWith(".go") || lower.EndsWith(".py") || lower.EndsWith(".js") ||
-            lower.EndsWith(".sh") || lower.EndsWith(".rs") || lower.EndsWith(".java"))
-            return false;
 
         return true;
     }

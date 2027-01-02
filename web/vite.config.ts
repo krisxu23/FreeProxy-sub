@@ -17,6 +17,7 @@ import {
   normalizeHealthCounts,
   normalizeSourceItem,
   parseHealthPayload,
+  parseManifestPayload,
   parseReadmeTables,
   resolveSubTarget,
 } from './functions/_shared.js'
@@ -61,9 +62,13 @@ function localDataPlugin(): Plugin {
         const reqUrl = new URL(req.url || '/', 'http://127.0.0.1')
         const pathname = reqUrl.pathname
         const subKey = (process.env.SUB_KEY || '').trim()
+        const isPrivateRepo = Boolean((process.env.GITHUB_TOKEN || '').trim())
+        const setCors = () => {
+          if (!isPrivateRepo) setCors()
+        }
 
         if (req.method === 'OPTIONS' && pathname.startsWith('/api/')) {
-          const preflight = corsPreflightResponse()
+          const preflight = corsPreflightResponse(isPrivateRepo)
           res.statusCode = preflight.status
           preflight.headers.forEach((value, key) => res.setHeader(key, value))
           res.end()
@@ -74,6 +79,9 @@ function localDataPlugin(): Plugin {
           try {
             const readmePath = path.join(FREESUB_ROOT, 'README.md')
             const readme = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, 'utf-8') : ''
+            const manifestPath = path.join(FREESUB_ROOT, 'output', 'manifest.json')
+            const manifestRaw = fs.existsSync(manifestPath) ? fs.readFileSync(manifestPath, 'utf-8') : ''
+            const { manifest, ok: manifestOk } = parseManifestPayload(manifestRaw)
             const healthPath = path.join(FREESUB_ROOT, 'output', 'sources_health.json')
             const healthRaw = fs.existsSync(healthPath) ? fs.readFileSync(healthPath, 'utf-8') : ''
             const { health, ok: healthOk } = parseHealthPayload(healthRaw)
@@ -83,17 +91,16 @@ function localDataPlugin(): Plugin {
               res.statusCode = 502
               res.setHeader('Content-Type', 'application/json; charset=utf-8')
               res.setHeader('Cache-Control', 'private, no-store')
-              res.setHeader('Access-Control-Allow-Origin', '*')
+              setCors()
               res.end(JSON.stringify({ error: 'All core upstream sources failed' }))
               return
             }
 
             const tables = parseReadmeTables(readme)
-            const totalMatch = readme.match(/Mihomo \/ Clash \(YAML 格式\)\*\*\s*\|\s*`(\d+)`/)
             const resTotal = tables.residential.find((r) => r.code === 'ALL')?.count ?? 0
             const socksHttpsTotal = tables.socksHttps.find((r) => r.code === 'ALL')?.count ?? 0
             const airportTotal = tables.airport.find((r) => r.code === 'ALL')?.count ?? 0
-            const totalNodes = totalMatch ? Number(totalMatch[1]) : 0
+            const totalNodes = manifestOk ? manifest.counts.total : 0
 
             const aggDir = AGG_POOL_DIR
             const aggFiles = ['subscribes.txt', 'valid-domains.txt', 'domains.txt', 'blocked-domains.txt']
@@ -118,10 +125,13 @@ function localDataPlugin(): Plugin {
             const collectorDegraded = healthOk && collectorSources.length > 0 && pnh.ok === false
             const sourcesDegraded =
               healthOk && (collectorDegraded || (failedSources > 0 && failedSources >= Math.max(5, Math.ceil(totalSources * 0.1))))
-            const degraded = !readmeOk || !healthOk || aggMissing || sourcesDegraded
+            const degraded = !readmeOk || !manifestOk || !healthOk || aggMissing || sourcesDegraded
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
-            res.setHeader('Cache-Control', `public, max-age=${degraded ? 30 : 120}`)
-            res.setHeader('Access-Control-Allow-Origin', '*')
+            res.setHeader(
+              'Cache-Control',
+              isPrivateRepo ? 'private, no-store' : `public, max-age=${degraded ? 15 : 30}, stale-while-revalidate=60`,
+            )
+            setCors()
             res.end(
               JSON.stringify({
                 mode: 'local-preview',
@@ -150,11 +160,12 @@ function localDataPlugin(): Plugin {
             )
             return
           } catch (err) {
+            console.error('[local-subhub-api] /api/summary error:', err)
             res.statusCode = 500
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'private, no-store')
-            res.setHeader('Access-Control-Allow-Origin', '*')
-            res.end(JSON.stringify({ error: String(err) }))
+            setCors()
+            res.end(JSON.stringify({ error: 'Internal server error' }))
             return
           }
         }
@@ -166,19 +177,19 @@ function localDataPlugin(): Plugin {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'public, max-age=10')
-            res.setHeader('Access-Control-Allow-Origin', '*')
+            setCors()
             res.end(JSON.stringify({ error: 'Invalid tab' }))
             return
           }
           const aggDir = AGG_POOL_DIR
           const filePath = path.join(aggDir, fileName)
           if (!fs.existsSync(filePath)) {
-            res.statusCode = 502
+            res.statusCode = 404
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'private, no-store')
-            res.setHeader('Access-Control-Allow-Origin', '*')
+            setCors()
             if (tab === 'subscribes') res.setHeader('Vary', 'X-Sub-Key')
-            res.end(JSON.stringify({ error: 'Upstream HTTP 404' }))
+            res.end(JSON.stringify({ error: 'Not Found' }))
             return
           }
           const lines = readLines(filePath)
@@ -197,13 +208,13 @@ function localDataPlugin(): Plugin {
           })
           const isSubscribes = tab === 'subscribes'
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
-          if (isSubscribes) {
+          if (isSubscribes || isPrivateRepo) {
             res.setHeader('Cache-Control', 'private, no-store')
-            res.setHeader('Vary', 'X-Sub-Key')
-            res.setHeader('Access-Control-Allow-Origin', '*')
+            if (isSubscribes) res.setHeader('Vary', 'X-Sub-Key')
+            setCors()
           } else {
             res.setHeader('Cache-Control', 'public, max-age=300')
-            res.setHeader('Access-Control-Allow-Origin', '*')
+            setCors()
           }
           res.end(
             JSON.stringify({
@@ -219,12 +230,21 @@ function localDataPlugin(): Plugin {
         }
 
         if (pathname === '/api/preview') {
+          if (req.method !== 'GET') {
+            res.statusCode = 405
+            res.setHeader('Allow', 'GET, OPTIONS')
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'private, no-store')
+            setCors()
+            res.end(JSON.stringify({ error: 'Method Not Allowed' }))
+            return
+          }
           const rel = (reqUrl.searchParams.get('file') || '').replace(/^\/+/, '')
           if (!isValidPreviewPath(rel)) {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
-            res.setHeader('Cache-Control', 'public, max-age=10')
-            res.setHeader('Access-Control-Allow-Origin', '*')
+            res.setHeader('Cache-Control', isPrivateRepo ? 'private, no-store' : 'public, max-age=10')
+            setCors()
             res.end(JSON.stringify({ error: 'Invalid preview path' }))
             return
           }
@@ -233,29 +253,29 @@ function localDataPlugin(): Plugin {
           if (!full.startsWith(outRoot + path.sep)) {
             res.statusCode = 400
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
-            res.setHeader('Cache-Control', 'public, max-age=10')
-            res.setHeader('Access-Control-Allow-Origin', '*')
+            res.setHeader('Cache-Control', isPrivateRepo ? 'private, no-store' : 'public, max-age=10')
+            setCors()
             res.end(JSON.stringify({ error: 'Invalid preview path' }))
             return
           }
           if (!fs.existsSync(full)) {
-            res.statusCode = 502
+            res.statusCode = 404
             res.setHeader('Content-Type', 'application/json; charset=utf-8')
             res.setHeader('Cache-Control', 'private, no-store')
-            res.setHeader('Access-Control-Allow-Origin', '*')
-            res.end(JSON.stringify({ error: 'Upstream HTTP 404' }))
+            setCors()
+            res.end(JSON.stringify({ error: 'Not Found' }))
             return
           }
           const chunk = readFilePrefix(full, PREVIEW_MAX_BYTES)
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
-          res.setHeader('Cache-Control', 'public, max-age=120')
-          res.setHeader('Access-Control-Allow-Origin', '*')
+          res.setHeader('Cache-Control', isPrivateRepo ? 'private, no-store' : 'public, max-age=120')
+          setCors()
           res.end(JSON.stringify({ file: rel, nodes: extractNodeNamesFromYaml(chunk, 8) }))
           return
         }
 
         if (pathname.startsWith('/sub/')) {
-          res.setHeader('Access-Control-Allow-Origin', '*')
+          setCors()
           if (req.method === 'OPTIONS') {
             res.statusCode = 204
             res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS')
@@ -293,7 +313,7 @@ function localDataPlugin(): Plugin {
             const full = path.join(FREESUB_ROOT, target[1])
             if (fs.existsSync(full)) {
               res.setHeader('Content-Type', target[1].endsWith('.yaml') ? 'text/yaml; charset=utf-8' : 'text/plain; charset=utf-8')
-              res.setHeader('Cache-Control', subKey ? 'private, no-store' : 'public, max-age=60')
+              res.setHeader('Cache-Control', subKey || isPrivateRepo ? 'private, no-store' : 'public, max-age=60')
               res.end(fs.readFileSync(full, 'utf-8'))
               return
             }

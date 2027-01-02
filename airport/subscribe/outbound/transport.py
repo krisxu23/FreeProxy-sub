@@ -5,13 +5,10 @@ from __future__ import annotations
 import re
 
 import utils
-from .common import ensure_bool, ensure_integer, verify_ech_opts, wrap
+from .common import ensure_bool, ensure_integer, strict_str, verify_ech_opts, verify_fingerprint
 from .tls import (
-    verify_jls_opts,
     verify_reality_opts,
-    verify_restls_opts,
     verify_security_modes,
-    verify_shadow_tls_opts,
 )
 
 # mihomo ParseRange uses strconv.Atoi
@@ -37,7 +34,7 @@ MKCP_HEADERS = ("", "none", "srtp", "utp", "wechat-video", "dtls", "wireguard")
 
 def parse_xhttp_range_bound(text: str) -> int | None:
     text = utils.trim(text)
-    if not text:
+    if not text or not text.isascii():
         return None
 
     if text.isdigit() or (text.startswith("-") and text[1:].isdigit()):
@@ -165,7 +162,7 @@ def verify_ws_opts(item: dict[str, object], network: str) -> bool:
     ws_opts = item.get("ws-opts", {})
     if type(ws_opts) != dict:
         return False
-    if "path" in ws_opts and type(ws_opts["path"]) != str:
+    if "path" in ws_opts and not isinstance(ws_opts["path"], str):
         return False
     if "headers" in ws_opts:
         headers = ws_opts.get("headers")
@@ -181,7 +178,7 @@ def verify_ws_opts(item: dict[str, object], network: str) -> bool:
         value = ws_opts.get("max-early-data")
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             return False
-    if "early-data-header-name" in ws_opts and type(ws_opts["early-data-header-name"]) != str:
+    if "early-data-header-name" in ws_opts and not isinstance(ws_opts["early-data-header-name"], str):
         return False
     return True
 
@@ -195,9 +192,9 @@ def verify_grpc_opts(item: dict[str, object], network: str) -> bool:
     grpc_opts = item.get("grpc-opts", {})
     if type(grpc_opts) != dict:
         return False
-    if "grpc-service-name" in grpc_opts and type(grpc_opts["grpc-service-name"]) != str:
+    if "grpc-service-name" in grpc_opts and not isinstance(grpc_opts["grpc-service-name"], str):
         return False
-    if "grpc-user-agent" in grpc_opts and type(grpc_opts["grpc-user-agent"]) != str:
+    if "grpc-user-agent" in grpc_opts and not isinstance(grpc_opts["grpc-user-agent"], str):
         return False
     for key in ("ping-interval", "max-connections", "min-streams", "max-streams"):
         if key in grpc_opts:
@@ -219,7 +216,7 @@ def verify_http_opts(item: dict[str, object], network: str) -> bool:
         path = http_opts.get("path")
         if type(path) != list or not all(isinstance(part, str) for part in path):
             return False
-    if "method" in http_opts and type(http_opts["method"]) != str:
+    if "method" in http_opts and not isinstance(http_opts["method"], str):
         return False
     if "headers" in http_opts:
         headers = http_opts.get("headers", {})
@@ -246,7 +243,7 @@ def verify_h2_opts(item: dict[str, object], network: str) -> bool:
         host = h2_opts.get("host")
         if type(host) != list or not all(isinstance(part, str) for part in host):
             return False
-    if "path" in h2_opts and type(h2_opts["path"]) != str:
+    if "path" in h2_opts and not isinstance(h2_opts["path"], str):
         return False
     return True
 
@@ -258,14 +255,14 @@ def _verify_mkcp_fields(opts: dict[str, object]) -> bool:
                 return False
     if "congestion" in opts and not ensure_bool(opts, "congestion"):
         return False
-    if "seed" in opts and type(opts.get("seed")) != str:
+    if "seed" in opts and not isinstance(opts.get("seed"), str):
         return False
     if "header" in opts:
         if opts.get("header") is None:
             opts.pop("header", None)
         else:
-            header = wrap(opts.get("header", ""))
-            if header not in MKCP_HEADERS:
+            header = strict_str(opts.get("header"))
+            if header is None or header not in MKCP_HEADERS:
                 return False
             opts["header"] = header
     return True
@@ -292,7 +289,7 @@ def verify_mekya_opts(item: dict[str, object], network: str) -> bool:
     mekya_opts = item.get("mekya-opts", {})
     if type(mekya_opts) != dict:
         return False
-    if "url" in mekya_opts and type(mekya_opts["url"]) != str:
+    if "url" in mekya_opts and not isinstance(mekya_opts["url"], str):
         return False
     if "kcp" in mekya_opts:
         kcp = mekya_opts.get("kcp")
@@ -355,8 +352,10 @@ def _verify_xhttp_download_settings(settings: object) -> bool:
         "servername",
         "client-fingerprint",
     ):
-        if key in settings and type(settings[key]) != str:
+        if key in settings and not isinstance(settings[key], str):
             return False
+    if "fingerprint" in settings and not verify_fingerprint(settings):
+        return False
     for key in ("tls", "skip-cert-verify"):
         if key in settings and type(settings[key]) != bool:
             return False
@@ -378,12 +377,6 @@ def _verify_xhttp_download_settings(settings: object) -> bool:
             return False
         settings["alpn"] = [part.strip() for part in alpn]
     if not verify_ech_opts(settings):
-        return False
-    if not verify_shadow_tls_opts(settings):
-        return False
-    if not verify_restls_opts(settings):
-        return False
-    if not verify_jls_opts(settings):
         return False
     if not verify_reality_opts(settings):
         return False
@@ -472,13 +465,15 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
     xhttp_opts = item.get("xhttp-opts", {})
     if type(xhttp_opts) != dict:
         return False
-    if "path" in xhttp_opts and type(xhttp_opts["path"]) != str:
+    if "path" in xhttp_opts and not isinstance(xhttp_opts["path"], str):
         return False
-    if "host" in xhttp_opts and type(xhttp_opts["host"]) != str:
+    if "host" in xhttp_opts and not isinstance(xhttp_opts["host"], str):
         return False
 
     if "mode" in xhttp_opts:
-        xhttp_mode = wrap(xhttp_opts.get("mode", ""))
+        xhttp_mode = strict_str(xhttp_opts.get("mode"), allow_none=True)
+        if xhttp_mode is None:
+            return False
         if not xhttp_mode:
             xhttp_opts.pop("mode", None)
         elif xhttp_mode not in XHTTP_MODES:
@@ -496,7 +491,7 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
         if key in xhttp_opts and type(xhttp_opts[key]) != bool:
             return False
     for key in XHTTP_STR_FIELDS:
-        if key in xhttp_opts and type(xhttp_opts[key]) != str:
+        if key in xhttp_opts and not isinstance(xhttp_opts[key], str):
             return False
     if "max-receive-buffer-per-stream" in xhttp_opts:
         if not ensure_integer(xhttp_opts, "max-receive-buffer-per-stream") or xhttp_opts["max-receive-buffer-per-stream"] < 0:
@@ -526,8 +521,13 @@ def verify_xhttp_opts(item: dict[str, object], network: str) -> bool:
     return True
 
 
-def normalize_httpupgrade(item: dict[str, object]) -> str:
-    network = wrap(item.get("network", ""))
+def normalize_httpupgrade(item: dict[str, object]) -> str | None:
+    if "network" not in item or item.get("network") is None:
+        return ""
+    raw_network = item.get("network")
+    if not isinstance(raw_network, str):
+        return None
+    network = raw_network.strip()
     if network != "httpupgrade":
         if network:
             item["network"] = network

@@ -1,8 +1,8 @@
 import { ArrowRight, Check, Copy, Cpu, Globe2, ShieldCheck, Sparkles, Zap } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { copyText } from '../lib/clipboard'
-import { buildSubUrl, formatRelativeTime } from '../lib/constants'
+import { buildSubUrl, formatRelativeTime, redactUrlSecrets } from '../lib/constants'
 import type { LinkMode, SummaryData, ViewId } from '../types'
 import { AnimatedNumber } from './AnimatedNumber'
 
@@ -16,8 +16,13 @@ interface PipelineBannerProps {
 
 export function PipelineBanner({ data, linkMode, subKey, onNavigate, onOpenCommand }: PipelineBannerProps) {
   const [copied, setCopied] = useState(false)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { totals, aggregator, pnh } = data
   const healthPct = totals.sourcesTotal > 0 ? Math.round((totals.sourcesOk / totals.sourcesTotal) * 100) : 0
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+  }, [])
 
   const copyMaster = async () => {
     const url = buildSubUrl('all', null, 'yaml', linkMode, subKey)
@@ -28,8 +33,9 @@ export function PipelineBanner({ data, linkMode, subKey, onNavigate, onOpenComma
     const ok = await copyText(url)
     if (!ok) return
     setCopied(true)
-    toast.success('已复制全量总订阅 (Clash YAML)', { description: url })
-    setTimeout(() => setCopied(false), 1800)
+    toast.success('已复制全量总订阅 (Clash YAML)', { description: redactUrlSecrets(url) })
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = setTimeout(() => setCopied(false), 1800)
   }
 
   return (
@@ -155,7 +161,7 @@ export function PipelineBanner({ data, linkMode, subKey, onNavigate, onOpenComma
                 <div className="rounded-xl border border-[var(--cyan)]/30 bg-[var(--cyan-soft)] px-3 py-2.5">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--cyan)]">
                     <Cpu className="h-3.5 w-3.5" />
-                    <span>Mihomo 真测</span>
+                    <span>Concord 真测</span>
                   </div>
                   <div className="mt-1 font-mono text-xs font-bold tabular-nums text-[var(--fg)]">
                     {totals.rawUnique.toLocaleString()} → {totals.nodes.toLocaleString()}

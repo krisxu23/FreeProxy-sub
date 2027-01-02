@@ -50,7 +50,7 @@ public static class DiscoveryEngine
             "anytls", "sub_merge", "free-vpn-subscriptions", "v2rayng configs",
             "mihomo config", "机场订阅", "proxy-subscription", "v2rayfree",
             "vless nodes", "xray subscription", "clash verge", "sing-box config",
-            "clash-verge-rev", "vpn configs", "free-v2ray-config", "免费节点订阅",
+            "vpn configs", "free-v2ray-config", "免费节点订阅",
             "公益节点", "clash节点", "v2ray节点", "v2rayn",
             "sub-store", "clash-config", "mihomo-config", "proxy-configs",
             "free-vpn", "trojan-go",
@@ -67,6 +67,9 @@ public static class DiscoveryEngine
         System.Collections.Concurrent.ConcurrentDictionary<string, string>? contentCache = null)
     {
         void Log(string message) => log?.Invoke(message);
+        static bool IsNonRetryable(Exception ex) =>
+            ex is GitHubRateLimitException or InvalidDataException ||
+            ex is HttpRequestException { StatusCode: System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Conflict };
         const int maxRetries = 3;
         var commitsSucceeded = false;
         var subscriptionsSucceeded = false;
@@ -96,7 +99,7 @@ public static class DiscoveryEngine
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
-                if (attempt < maxRetries)
+                if (!IsNonRetryable(ex) && attempt < maxRetries)
                 {
                     Log($"│  ⚠ 提交获取失败 ({ex.Message}), 重试 {attempt + 1}/{maxRetries}...");
                 }
@@ -106,6 +109,7 @@ public static class DiscoveryEngine
                     repo.CommitsLast7Days = 0;
                     repo.ProcessingType = "分析失败";
                     repo.CommitsAnalyzed = true;
+                    break;
                 }
             }
         }
@@ -148,7 +152,7 @@ public static class DiscoveryEngine
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
-                if (attempt < maxRetries)
+                if (!IsNonRetryable(ex) && attempt < maxRetries)
                 {
                     Log($"│  ⚠ 链接获取失败 ({ex.Message}), 重试 {attempt + 1}/{maxRetries}...");
                 }
@@ -157,6 +161,7 @@ public static class DiscoveryEngine
                     Log($"│  ✗ 链接分析失败: {ex.Message}");
                     repo.Links = new List<SubscriptionLink>();
                     repo.TotalNodes = 0;
+                    break;
                 }
             }
         }
