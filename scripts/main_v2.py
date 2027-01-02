@@ -8499,7 +8499,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
     pool_subs_cnt = _count_plain_lines("subscribes.txt")
     sh_total = count_file(os.path.join(OUTPUT_DIR, "socks-https.txt"))
-    updated_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    updated_bj = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M 北京时间")
     country_cnt = len(normal_counts)
     console_url = os.environ.get("SUBHUB_CONSOLE_URL", "https://freeproxy-sub.bursaonline.eu.org/").strip() or "https://freeproxy-sub.bursaonline.eu.org/"
 
@@ -8549,7 +8549,7 @@ def update_readme(total_count, res_count, airport_count=0):
         total_count=total_i,
         res_count=res_svg_count,
         protocols=protocols,
-        updated_utc=updated_utc,
+        updated_utc=updated_bj,
         out_path=os.path.join(BASEDIR, "assets", "stats.svg"),
     )
     generate_subscribe_svg(
@@ -8558,7 +8558,7 @@ def update_readme(total_count, res_count, airport_count=0):
         airport_count=airport_i,
         pool_subs_cnt=pool_subs_cnt,
         country_cnt=country_cnt,
-        updated_utc=updated_utc,
+        updated_utc=updated_bj,
         out_path=os.path.join(BASEDIR, "assets", "subscribe.svg"),
         socks_https_count=sh_total,
     )
@@ -8593,7 +8593,7 @@ def update_readme(total_count, res_count, airport_count=0):
     _write_atomic_json(os.path.join(OUTPUT_DIR, "badge-updated.json"), {
         "schemaVersion": 1,
         "label": "UPDATED",
-        "message": updated_utc,
+        "message": updated_bj,
         "color": "3b82f6",
     })
 
@@ -8768,7 +8768,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 {copy_drawer_md}
 
-> 最近更新：`{updated_utc}`
+> 最近更新：`{updated_bj}`
 
 ---
 
@@ -8878,9 +8878,9 @@ flowchart LR
 
 | Workflow | 时间 | 工作内容 |
 | :--- | :--- | :--- |
-| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ {DEFAULT_SHARD_COUNT} 分片 Concord 测活/IPPure/实测速（prepare timeout 20m；probe-shard 预算 2100s / job 2400s / timeout 45m；merge-export 预算 1620s / timeout 35m，实际耗时以当轮预算为准）→ 严筛导出并更新 README |
-| `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
-| `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
+| `update.yml` | 每 2 小时第 10 分钟（北京时间，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ {DEFAULT_SHARD_COUNT} 分片 Concord 测活/IPPure/实测速（prepare timeout 20m；probe-shard 预算 2100s / job 2400s / timeout 45m；merge-export 预算 1620s / timeout 35m，实际耗时以当轮预算为准）→ 严筛导出并更新 README |
+| `airport.yml` | 每日 03:15 北京时间（由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
+| `cleanup-runs.yml` | 每日 10:30、22:30 北京时间 | 每个工作流保留最新 3 条已完成运行记录 |
 
 ### 🔑 必配 GitHub Actions Secret（`PROXYNODEHUB_PAT`）
 

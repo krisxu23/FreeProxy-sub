@@ -120,7 +120,7 @@ https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt
 
 </details>
 
-> 最近更新：`2027-01-02 07:33 UTC`
+> 最近更新：`2027-01-02 15:36 北京时间`
 
 ---
 
@@ -335,9 +335,9 @@ flowchart LR
 
 | Workflow | 时间 | 工作内容 |
 | :--- | :--- | :--- |
-| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ 14 分片 Concord 测活/IPPure/实测速（prepare timeout 20m；probe-shard 预算 2100s / job 2400s / timeout 45m；merge-export 预算 1620s / timeout 35m，实际耗时以当轮预算为准）→ 严筛导出并更新 README |
-| `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
-| `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
+| `update.yml` | 每 2 小时第 10 分钟（北京时间，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ 14 分片 Concord 测活/IPPure/实测速（prepare timeout 20m；probe-shard 预算 2100s / job 2400s / timeout 45m；merge-export 预算 1620s / timeout 35m，实际耗时以当轮预算为准）→ 严筛导出并更新 README |
+| `airport.yml` | 每日 03:15 北京时间（由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
+| `cleanup-runs.yml` | 每日 10:30、22:30 北京时间 | 每个工作流保留最新 3 条已完成运行记录 |
 
 ### 🔑 必配 GitHub Actions Secret（`PROXYNODEHUB_PAT`）
 

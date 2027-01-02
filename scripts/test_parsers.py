@@ -887,7 +887,7 @@ def _phase18():
             with open(os.path.join(_out18, "badge-updated.json"), encoding="utf-8") as _bf18:
                 _bj18 = json.load(_bf18)
             assert _bj18["schemaVersion"] == 1 and _bj18["label"] == "UPDATED", _bj18
-            assert _re18b.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", _bj18["message"]), _bj18
+            assert _re18b.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} 北京时间", _bj18["message"]), _bj18
             assert "前" not in _bj18["message"], _bj18
             with open(os.path.join(_td18, "assets", "stats.svg"), encoding="utf-8") as _sf18:
                 _svg18 = _sf18.read()
@@ -6137,7 +6137,7 @@ def _phase26():
         assert _br26["label"] == "RESIDENTIAL" and _br26["message"] == f"{_res26:,}", _br26
         with open(_os26.path.join(_repo_root26, "output", "badge-updated.json"), encoding="utf-8") as _bf26:
             _bu26 = _json26.load(_bf26)
-        assert _bu26["label"] == "UPDATED" and _re26.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", _bu26["message"]), _bu26
+        assert _bu26["label"] == "UPDATED" and _re26.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} 北京时间", _bu26["message"]), _bu26
         assert "前" not in _bu26["message"]
         with open(_os26.path.join(_repo_root26, "assets", "banner.svg"), encoding="utf-8") as _bf26:
             _ban26 = _bf26.read()
