@@ -67,19 +67,22 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡211.8M
-  server: 38.114.120.84
-  port: 52014
+- name: 🌐 其他地区 (Other) 01 ⚡315.4M
+  server: 104.16.0.1
+  port: 443
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
+  type: vmess
+  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  alterId: 0
+  cipher: auto
   tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: chrome
+  servername: vmess.lbw666.dpdns.org
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws
+    headers:
+      Host: vmess.lbw666.dpdns.org
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -134,7 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡211.8M
+  - 🌐 其他地区 (Other) 01 ⚡315.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +237,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🌐 其他地区 (Other) 01 ⚡211.8M
+  - 🌐 其他地区 (Other) 01 ⚡315.4M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +251,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡211.8M
+  - 🌐 其他地区 (Other) 01 ⚡315.4M
 rule-providers:
   private:
     type: http

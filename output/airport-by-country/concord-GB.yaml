@@ -67,14 +67,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡22.9M
-  server: 172.235.244.154
-  port: 2443
+- name: 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡178.8M R61
+  server: 45.43.75.165
+  port: 443
   udp: true
-  type: hysteria2
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  sni: ja.freeguard.org
-  skip-cert-verify: false
+  type: vless
+  uuid: cc86a20a-0eb2-433c-bb2c-a4bf0bf4b2d8
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: H3p7T8-YsWTBLOHSgMEnvA9kJeJb4lPJA552ATNcuig
+    short-id: f5bb54654868998e
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -129,7 +134,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡22.9M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡178.8M R61
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -229,7 +234,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡22.9M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡178.8M R61
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -243,7 +248,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡22.9M
+  - 🇬🇧 英国 (United Kingdom) 01 (机场) ⚡178.8M R61
 rule-providers:
   private:
     type: http

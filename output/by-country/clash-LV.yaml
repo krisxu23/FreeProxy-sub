@@ -72,19 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡130.2M R62
-  server: lv.bloody-vpn.fun
-  port: 443
-  udp: true
-  type: trojan
-  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
-  sni: lv.bloody-vpn.fun
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡122.4M R62
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡98.1M R62
   server: 31.58.46.233
   port: 443
   udp: true
@@ -95,33 +83,7 @@ proxies:
   network: grpc
   grpc-opts:
     grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡114.3M
-  server: lta.successpay.top
-  port: 443
-  udp: true
-  type: vless
-  uuid: 28c7433b-f617-461f-b534-879ea3dd5602
-  tls: true
-  servername: lta.successpay.top
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: grpclv1086a99489
-- name: 🇱🇻 拉脱维亚 (Latvia) 04 ⚡92.8M
-  server: 31.76.104.19
-  port: 2083
-  udp: true
-  type: vless
-  uuid: c41d4411-a8d7-4ac4-83ed-4f0398f171ed
-  tls: true
-  servername: onecloudstream.com
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /vless-ws
-- name: 🇱🇻 拉脱维亚 (Latvia) 05 ⚡92.3M
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡88.7M
   server: 104.165.205.42
   port: 8443
   udp: true
@@ -129,21 +91,17 @@ proxies:
   password: 54d2f622-fd71-4f5f-8813-832b68f4ca3b
   sni: speedtestmark.com
   skip-cert-verify: false
-  alpn:
-  - h3
-- name: 🇱🇻 拉脱维亚 (Latvia) 06 ⚡83.0M
-  server: 104.165.205.63
-  port: 2083
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡87.1M R40
+  server: lv.bloody-vpn.fun
+  port: 443
   udp: true
-  type: vless
-  uuid: a0bce4ce-514e-4837-8753-0c458484b538
-  tls: true
-  servername: speedtestmark.com
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
   skip-cert-verify: false
-  client-fingerprint: firefox
-  network: ws
-  ws-opts:
-    path: /vless-ws
+  network: grpc
+  grpc-opts:
+    grpc-service-name: reserve
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -198,12 +156,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡130.2M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡122.4M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡114.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡92.8M
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡92.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡83.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡98.1M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡88.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡87.1M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -303,12 +258,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡130.2M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡122.4M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡114.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡92.8M
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡92.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡83.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡98.1M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡88.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡87.1M R40
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -322,12 +274,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡130.2M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡122.4M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡114.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡92.8M
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡92.3M
-  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡83.0M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡98.1M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡88.7M
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡87.1M R40
 rule-providers:
   private:
     type: http

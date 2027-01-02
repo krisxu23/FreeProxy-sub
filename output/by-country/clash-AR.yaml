@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇷 阿根廷 (Argentina) 01 ⚡95.1M
+- name: 🇦🇷 阿根廷 (Argentina) 01 ⚡53.8M
   server: 149.22.83.129
   port: 1270
   udp: true
@@ -83,6 +83,13 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
+- name: 🇦🇷 阿根廷 (Argentina) 02 ⚡49.2M
+  server: 149.22.83.129
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -137,7 +144,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇷 阿根廷 (Argentina) 01 ⚡95.1M
+  - 🇦🇷 阿根廷 (Argentina) 01 ⚡53.8M
+  - 🇦🇷 阿根廷 (Argentina) 02 ⚡49.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -237,7 +245,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇷 阿根廷 (Argentina) 01 ⚡95.1M
+  - 🇦🇷 阿根廷 (Argentina) 01 ⚡53.8M
+  - 🇦🇷 阿根廷 (Argentina) 02 ⚡49.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,7 +260,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇷 阿根廷 (Argentina) 01 ⚡95.1M
+  - 🇦🇷 阿根廷 (Argentina) 01 ⚡53.8M
+  - 🇦🇷 阿根廷 (Argentina) 02 ⚡49.2M
 rule-providers:
   private:
     type: http
