@@ -8,15 +8,20 @@ unified-delay: true
 tcp-concurrent: true
 keep-alive-interval: 60
 find-process-mode: strict
+external-controller: 127.0.0.1:9090
+external-ui: ui
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip
 profile:
   store-selected: true
   store-fake-ip: true
 tun:
   enable: true
+  stack: mips
   auto-route: true
   strict-route: true
+  auto-redirect: true
   auto-detect-interface: true
-  congestion-controller: bbr
+  congestion-controller: bbr3
   dns-hijack:
   - any:53
   - tcp://any:53
@@ -67,32 +72,27 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.2M
-  server: 155.117.215.16
-  port: 52014
+- name: 🇹🇼 中国台湾 (Taiwan) 01 ⚡143.9M R49
+  server: 35.236.181.93
+  port: 443
   udp: true
   type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  uuid: e3c64d9b-ae65-4c95-b262-0821b77d0b69
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: random
-- name: 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.6M
-  server: 164.37.216.7
-  port: 52014
+    public-key: uIIATCsIbBkFm2RPUL6ZS4dGnebgpuZT__F-ZFY2j3U
+    short-id: af7c64
+  servername: www.apple.com
+  client-fingerprint: chrome
+- name: 🇹🇼 中国台湾 (Taiwan) 02 ⚡117.5M
+  server: rab2ygv1nm.luoyun2.com
+  port: 11881
   udp: true
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  servername: cloudflare.com
-  client-fingerprint: firefox
+  type: anytls
+  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
+  sni: rab2ygv1nm.luoyun2.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -118,7 +118,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 手动选择
-  - 智能选择
+  - 自动选择
   - Google
   - AI
   - Telegram
@@ -126,8 +126,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 新加坡
-  - 新加坡-智能选择
+  - 台湾
+  - 台湾-自动选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -136,8 +136,8 @@ proxy-groups:
   name: 默认代理
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
-  - 智能选择
-  - 新加坡
+  - 自动选择
+  - 台湾
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -147,8 +147,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.2M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.6M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡143.9M R49
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡117.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -157,10 +157,10 @@ proxy-groups:
   lazy: true
   tolerance: 30
   exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
-  type: smart
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
-  name: 智能选择
+  name: 自动选择
   proxies: *id002
 - timeout: 5000
   url: https://captive.apple.com
@@ -171,9 +171,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg
   proxies: &id003
   - 默认代理
-  - 智能选择
+  - 自动选择
   - 手动选择
-  - 新加坡
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -200,9 +200,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
   proxies:
   - 默认代理
-  - 智能选择
+  - 自动选择
   - 手动选择
-  - 新加坡
+  - 台湾
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -225,7 +225,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 新加坡
+  - 台湾
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -244,12 +244,12 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 新加坡
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
+  name: 台湾
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
   proxies:
-  - 新加坡-智能选择
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.2M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.6M
+  - 台湾-自动选择
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡143.9M R49
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡117.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -258,13 +258,13 @@ proxy-groups:
   lazy: true
   tolerance: 30
   exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
-  type: smart
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
   hidden: true
-  name: 新加坡-智能选择
+  name: 台湾-自动选择
   proxies:
-  - 🇸🇬 新加坡 (Singapore) 01 (机场) ⚡146.2M
-  - 🇸🇬 新加坡 (Singapore) 02 (机场) ⚡143.6M
+  - 🇹🇼 中国台湾 (Taiwan) 01 ⚡143.9M R49
+  - 🇹🇼 中国台湾 (Taiwan) 02 ⚡117.5M
 rule-providers:
   private:
     type: http
@@ -273,6 +273,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/private.mrs
     path: ./ruleset/private.mrs
+    path-in-bundle: geo/geosite/private.mrs
   private_ip:
     type: http
     format: mrs
@@ -280,6 +281,7 @@ rule-providers:
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
     path: ./ruleset/private_ip.mrs
+    path-in-bundle: geo/geoip/private.mrs
   games_cn:
     type: http
     format: mrs
@@ -287,6 +289,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-games@cn.mrs
     path: ./ruleset/category-games@cn.mrs
+    path-in-bundle: geo/geosite/category-games@cn.mrs
   games_download_cn:
     type: http
     format: mrs
@@ -294,6 +297,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-game-platforms-download@cn.mrs
     path: ./ruleset/category-game-platforms-download@cn.mrs
+    path-in-bundle: geo/geosite/category-game-platforms-download@cn.mrs
   synology:
     type: http
     format: mrs
@@ -301,6 +305,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/synology.mrs
     path: ./ruleset/synology.mrs
+    path-in-bundle: geo/geosite/synology.mrs
   nvidia_cn:
     type: http
     format: mrs
@@ -308,6 +313,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/nvidia@cn.mrs
     path: ./ruleset/nvidia@cn.mrs
+    path-in-bundle: geo/geosite/nvidia@cn.mrs
   apple_cn:
     type: http
     format: mrs
@@ -315,6 +321,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/apple@cn.mrs
     path: ./ruleset/apple@cn.mrs
+    path-in-bundle: geo/geosite/apple@cn.mrs
   microsoft_cn:
     type: http
     format: mrs
@@ -322,6 +329,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/microsoft@cn.mrs
     path: ./ruleset/microsoft@cn.mrs
+    path-in-bundle: geo/geosite/microsoft@cn.mrs
   geolocation-cn:
     type: http
     format: mrs
@@ -329,6 +337,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-cn.mrs
     path: ./ruleset/geolocation-cn.mrs
+    path-in-bundle: geo/geosite/geolocation-cn.mrs
   cn_ip:
     type: http
     format: mrs
@@ -336,6 +345,7 @@ rule-providers:
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
     path: ./ruleset/cn_ip.mrs
+    path-in-bundle: geo/geoip/cn.mrs
   google:
     type: http
     format: mrs
@@ -343,6 +353,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
     path: ./ruleset/google.mrs
+    path-in-bundle: geo/geosite/google.mrs
   google_ip:
     type: http
     format: mrs
@@ -350,6 +361,7 @@ rule-providers:
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
     path: ./ruleset/google_ip.mrs
+    path-in-bundle: geo/geoip/google.mrs
   ai:
     type: http
     format: mrs
@@ -357,6 +369,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
     path: ./ruleset/ai.mrs
+    path-in-bundle: geo/geosite/category-ai-!cn.mrs
   telegram:
     type: http
     format: mrs
@@ -364,6 +377,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
     path: ./ruleset/telegram.mrs
+    path-in-bundle: geo/geosite/telegram.mrs
   telegram_ip:
     type: http
     format: mrs
@@ -371,6 +385,7 @@ rule-providers:
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
     path: ./ruleset/telegram_ip.mrs
+    path-in-bundle: geo/geoip/telegram.mrs
   steam:
     type: http
     format: mrs
@@ -378,6 +393,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
     path: ./ruleset/steam.mrs
+    path-in-bundle: geo/geosite/steam.mrs
   steam_ip:
     type: http
     format: mrs
@@ -385,6 +401,7 @@ rule-providers:
     behavior: ipcidr
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
     path: ./ruleset/steam_ip.mrs
+    path-in-bundle: geo/geoip/steam.mrs
   geolocation-!cn:
     type: http
     format: mrs
@@ -392,6 +409,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
     path: ./ruleset/geolocation-!cn.mrs
+    path-in-bundle: geo/geosite/geolocation-!cn.mrs
   category-ads:
     type: http
     format: mrs
@@ -399,6 +417,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
     path: ./ruleset/category-ads.mrs
+    path-in-bundle: geo/geosite/category-ads.mrs
   fakeip_filter:
     type: http
     format: mrs
@@ -406,6 +425,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/fakeip-filter.mrs
     path: ./ruleset/fakeip-filter.mrs
+    path-in-bundle: geo/geosite/fakeip-filter.mrs
   cn:
     type: http
     format: mrs
@@ -413,6 +433,7 @@ rule-providers:
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
     path: ./ruleset/cn.mrs
+    path-in-bundle: geo/geosite/cn.mrs
 rules:
 - RULE-SET,category-ads,AdBlock
 - RULE-SET,private,DIRECT

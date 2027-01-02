@@ -67,36 +67,96 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🌐 其他地区 (Other) 01 ⚡259.9M
-  server: 188.114.97.3
+- name: 🌐 其他地区 (Other) 01 ⚡334.2M
+  server: 172.67.172.155
   port: 443
   udp: true
-  type: vless
-  uuid: 9b2e4d11-5c3a-4f88-a201-7e6d4b3c9f55
+  type: vmess
+  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: carlos-awards-enquiries-pas.trycloudflare.com
+  servername: vmess.lbw666.dpdns.org
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /@SafeV2ray/@SafeV2ray/@SafeV2ray
+    path: /ws
     headers:
-      Host: carlos-awards-enquiries-pas.trycloudflare.com
-- name: 🌐 其他地区 (Other) 02 ⚡259.9M
-  server: 188.114.97.3
+      Host: vmess.lbw666.dpdns.org
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🌐 其他地区 (Other) 02 ⚡334.2M
+  server: 172.67.172.155
   port: 443
   udp: true
-  type: vless
-  uuid: 9b2e4d11-5c3a-4f88-a201-7e6d4b3c9f55
+  type: vmess
+  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  alterId: 0
+  cipher: auto
   tls: true
-  servername: carlos-awards-enquiries-pas.trycloudflare.com
+  servername: vmess.lbw666.dpdns.org
   skip-cert-verify: false
-  client-fingerprint: chrome
   network: ws
   ws-opts:
-    path: /@SafeV2ray/@SafeV2ray/@SafeV2ray
+    path: /ws
     headers:
-      Host: carlos-awards-enquiries-pas.trycloudflare.com
+      Host: vmess.lbw666.dpdns.org
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🌐 其他地区 (Other) 03 ⚡198.5M
+  server: cf.090227.xyz
+  port: 443
+  udp: true
+  type: vmess
+  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: vmess.lbw666.dpdns.org
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws
+    headers:
+      Host: vmess.lbw666.dpdns.org
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🌐 其他地区 (Other) 04 ⚡198.5M
+  server: cf.090227.xyz
+  port: 443
+  udp: true
+  type: vmess
+  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: vmess.lbw666.dpdns.org
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws
+    headers:
+      Host: vmess.lbw666.dpdns.org
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🌐 其他地区 (Other) 05 ⚡198.5M
+  server: cf.090227.xyz
+  port: 443
+  udp: true
+  type: vmess
+  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: vmess.lbw666.dpdns.org
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws
+    headers:
+      Host: vmess.lbw666.dpdns.org
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -151,8 +211,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🌐 其他地区 (Other) 01 ⚡259.9M
-  - 🌐 其他地区 (Other) 02 ⚡259.9M
+  - 🌐 其他地区 (Other) 01 ⚡334.2M
+  - 🌐 其他地区 (Other) 02 ⚡334.2M
+  - 🌐 其他地区 (Other) 03 ⚡198.5M
+  - 🌐 其他地区 (Other) 04 ⚡198.5M
+  - 🌐 其他地区 (Other) 05 ⚡198.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -252,8 +315,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🌐 其他地区 (Other) 01 ⚡259.9M
-  - 🌐 其他地区 (Other) 02 ⚡259.9M
+  - 🌐 其他地区 (Other) 01 ⚡334.2M
+  - 🌐 其他地区 (Other) 02 ⚡334.2M
+  - 🌐 其他地区 (Other) 03 ⚡198.5M
+  - 🌐 其他地区 (Other) 04 ⚡198.5M
+  - 🌐 其他地区 (Other) 05 ⚡198.5M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,8 +333,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🌐 其他地区 (Other) 01 ⚡259.9M
-  - 🌐 其他地区 (Other) 02 ⚡259.9M
+  - 🌐 其他地区 (Other) 01 ⚡334.2M
+  - 🌐 其他地区 (Other) 02 ⚡334.2M
+  - 🌐 其他地区 (Other) 03 ⚡198.5M
+  - 🌐 其他地区 (Other) 04 ⚡198.5M
+  - 🌐 其他地区 (Other) 05 ⚡198.5M
 rule-providers:
   private:
     type: http

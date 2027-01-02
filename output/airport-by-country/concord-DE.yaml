@@ -67,7 +67,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡78.4M R48
+- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡194.1M
+  server: 152.53.198.117
+  port: 443
+  udp: true
+  type: vless
+  uuid: 0a0f5105-92d5-4718-97f3-3c8818490032
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: g_pecjKJRPvpZJMYpacMN_Dz1_h5i8gVZtJZJrS2JQE
+    short-id: a1b2c3d4e5f60718
+  servername: www.tesla.com
+  client-fingerprint: chrome
+- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡76.9M R48
   server: 82.153.62.44
   port: 1270
   udp: true
@@ -132,7 +145,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡78.4M R48
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡194.1M
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡76.9M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -232,7 +246,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡78.4M R48
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡194.1M
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡76.9M R48
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -246,7 +261,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡78.4M R48
+  - 🇩🇪 德国 (Germany) 01 (机场) ⚡194.1M
+  - 🇩🇪 德国 (Germany) 02 (机场) ⚡76.9M R48
 rule-providers:
   private:
     type: http
