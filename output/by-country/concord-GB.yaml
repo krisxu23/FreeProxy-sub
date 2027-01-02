@@ -1,0 +1,967 @@
+mixed-port: 7890
+allow-lan: false
+bind-address: '*'
+ipv6: true
+mode: rule
+log-level: info
+unified-delay: true
+tcp-concurrent: true
+keep-alive-interval: 60
+find-process-mode: strict
+profile:
+  store-selected: true
+  store-fake-ip: true
+tun:
+  enable: true
+  auto-route: true
+  strict-route: true
+  auto-detect-interface: true
+  congestion-controller: bbr
+  dns-hijack:
+  - any:53
+  - tcp://any:53
+dns:
+  enable: true
+  ipv6: true
+  use-hosts: true
+  cache-algorithm: arc
+  use-system-hosts: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/15
+  fake-ip-range6: 2001:2::1/48
+  fake-ip-filter:
+  - rule-set:private
+  - rule-set:fakeip_filter
+  - rule-set:cn
+  default-nameserver:
+  - 114.114.114.114#DIRECT
+  - tls://223.5.5.5#DIRECT
+  - https://1.12.12.12/dns-query#DIRECT
+  proxy-server-nameserver:
+  - 114.114.114.114#DIRECT
+  - tls://223.5.5.5#DIRECT
+  - https://doh.pub/dns-query#DIRECT
+  nameserver:
+  - 1.1.1.1#默认代理
+  - https://dns.google/dns-query#默认代理
+  nameserver-policy:
+    '*': system
+    rule-set:private: system
+    rule-set:cn: &id001
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+  direct-nameserver: *id001
+  direct-nameserver-follow-policy: true
+hosts:
+  doh.pub:
+  - 1.12.12.12
+  - 120.53.53.53
+  dns.google:
+  - 8.8.8.8
+  - 8.8.4.4
+  services.googleapis.cn: services.googleapis.com
+ntp:
+  enable: true
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 360
+proxies:
+- name: 🇬🇧 英国 (United Kingdom) 01 ⚡294.9M
+  server: 158.173.134.208
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 02 ⚡251.8M R49
+  server: 149.7.16.32
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 03 ⚡249.1M R63
+  server: 681a1db0-teisg0-trhks8-1c9em.uk.oshuawei.com
+  port: 443
+  udp: false
+  type: http
+  tls: true
+  sni: 681a1db0-teisg0-trhks8-1c9em.uk.oshuawei.com
+  skip-cert-verify: false
+  username: 336501b6-51d2-11ee-a993-f23c9164ca5d
+  password: 336501b6-51d2-11ee-a993-f23c9164ca5d
+- name: 🇬🇧 英国 (United Kingdom) 04 ⚡242.2M R68
+  server: 172.99.190.137
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 05 ⚡240.2M
+  server: 158.173.134.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 06 ⚡240.2M
+  server: 142.202.51.62
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 07 ⚡239.6M R53
+  server: 142.202.51.27
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 08 ⚡238.0M R53
+  server: 142.202.51.27
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 09 ⚡235.4M R55
+  server: 172.99.190.64
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 10 ⚡212.2M R63
+  server: 9035056e-t9zts0-tcmken-19les.uk.oshuawei.com
+  port: 443
+  udp: false
+  type: http
+  tls: true
+  sni: 9035056e-t9zts0-tcmken-19les.uk.oshuawei.com
+  skip-cert-verify: false
+  username: d095ecc6-7b69-11eb-b77b-f23c913c8d2b
+  password: d095ecc6-7b69-11eb-b77b-f23c913c8d2b
+- name: 🇬🇧 英国 (United Kingdom) 11 ⚡208.8M R68
+  server: 172.99.190.137
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇬🇧 英国 (United Kingdom) 12 ⚡203.6M R53
+  server: 31.76.39.13
+  port: 443
+  udp: true
+  type: vless
+  uuid: 90f65f51-2291-467e-a65d-d053ad85419e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: w1NY3-QD0NLXpzPzkuohjQMbvCSB1C9le_L8oZhOKhE
+    short-id: b6ce545791b8b4e9
+  servername: uk.newvolna.net
+  client-fingerprint: firefox
+- name: 🇬🇧 英国 (United Kingdom) 13 ⚡198.6M R56
+  server: 149.7.16.241
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 14 ⚡193.2M R57
+  server: 149.7.16.64
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 15 ⚡191.7M
+  server: 158.173.134.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 16 ⚡191.0M R57
+  server: 149.7.16.64
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 17 ⚡188.6M R62
+  server: 136.176.68.239
+  port: 22324
+  udp: true
+  type: vmess
+  uuid: f146dd50-740d-48e9-a523-5fd916654c85
+  alterId: 0
+  cipher: auto
+- name: 🇬🇧 英国 (United Kingdom) 18 ⚡188.6M R58
+  server: 172.99.190.240
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 19 ⚡186.5M R56
+  server: 149.7.16.241
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 20 ⚡186.4M R53
+  server: 142.202.51.27
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 21 ⚡184.2M R63
+  server: 14f85ff1-t9zts0-tonrqx-1khwf.uk.oshuawei.com
+  port: 443
+  udp: false
+  type: http
+  tls: true
+  sni: 14f85ff1-t9zts0-tonrqx-1khwf.uk.oshuawei.com
+  skip-cert-verify: false
+  username: 92bd8c68-6434-11ee-b644-f23c91cfbbc9
+  password: 92bd8c68-6434-11ee-b644-f23c91cfbbc9
+- name: 🇬🇧 英国 (United Kingdom) 22 ⚡180.8M R56
+  server: 149.7.16.241
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇬🇧 英国 (United Kingdom) 23 ⚡180.6M R63
+  server: 4152686e-t9zts0-t9x9zr-1lkt0.uk.oshuawei.com
+  port: 443
+  udp: false
+  type: http
+  tls: true
+  sni: 4152686e-t9zts0-t9x9zr-1lkt0.uk.oshuawei.com
+  skip-cert-verify: false
+  username: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
+  password: cd1b0ae0-4010-11ee-953a-f23c9164ca5d
+- name: 🇬🇧 英国 (United Kingdom) 24 ⚡174.1M R63
+  server: 38.114.120.130
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 25 ⚡173.3M
+  server: 188.221.79.63
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 26 ⚡172.9M R67
+  server: 172.99.190.19
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 27 ⚡172.4M R48
+  server: 134.209.29.120
+  port: 1080
+  udp: true
+  type: socks5
+- name: 🇬🇧 英国 (United Kingdom) 28 ⚡170.2M R49
+  server: 149.7.16.32
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 29 ⚡166.2M R67
+  server: 172.99.190.19
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 30 ⚡154.7M R46
+  server: brit.veranet.ir
+  port: 8080
+  udp: true
+  type: vless
+  uuid: b528f290-f36d-4725-b147-a03133231b7a
+  tls: true
+  reality-opts:
+    public-key: 3WnHdv9A0tNParChTLxPnDteRD841h8thOGR7MBgAhY
+  servername: play.google.com
+  client-fingerprint: firefox
+- name: 🇬🇧 英国 (United Kingdom) 31 ⚡153.0M R58
+  server: 172.99.190.240
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 32 ⚡152.7M R67
+  server: 172.99.190.19
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇬🇧 英国 (United Kingdom) 33 ⚡145.6M R49
+  server: 38.114.120.37
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 34 ⚡143.4M R49
+  server: 38.114.120.37
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇬🇧 英国 (United Kingdom) 35 ⚡126.4M
+  server: 158.220.84.72
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9bcd93df-1076-4c4e-93da-b9cd6692883a
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JXS-oitxdu898PMH3VT1UZAyxyIBk4esnynFM2o-cyk
+    short-id: afbd2910579c9849
+  servername: www.ubuntu.com
+  client-fingerprint: firefox
+- name: 🇬🇧 英国 (United Kingdom) 36 ⚡124.8M R58
+  server: 172.99.190.240
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 37 ⚡107.2M R56
+  server: 149.7.16.228
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 38 ⚡93.8M R55
+  server: 172.99.190.64
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 39 ⚡92.2M R56
+  server: leviko-gb3457.shopingggg.ir
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇬🇧 英国 (United Kingdom) 40 ⚡82.4M R56
+  server: 149.7.16.228
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇬🇧 英国 (United Kingdom) 41 ⚡31.0M R59
+  server: gb011.fjolskylduoryggisverndar.com
+  port: 443
+  udp: true
+  type: anytls
+  password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
+  sni: gb011.fjolskylduoryggisverndar.com
+  skip-cert-verify: false
+- name: 🇨🇳 直连 | 双栈
+  type: direct
+- name: 🇨🇳 直连 | IPv4优先
+  type: direct
+  ip-version: ipv4-prefer
+- name: 🇨🇳 直连 | IPv6优先
+  type: direct
+  ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
+- name: 🇨🇳 直连 | 双栈
+  type: direct
+- name: 🇨🇳 直连 | IPv4优先
+  type: direct
+  ip-version: ipv4-prefer
+- name: 🇨🇳 直连 | IPv6优先
+  type: direct
+  ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
+proxy-groups:
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: GLOBAL
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Global.svg
+  proxies:
+  - 默认代理
+  - 手动选择
+  - 智能选择
+  - Google
+  - AI
+  - Telegram
+  - Steam
+  - AdBlock
+  - 漏网之鱼
+  - 直连
+  - 其他节点
+  - 其他节点-智能选择
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 默认代理
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
+  proxies:
+  - 智能选择
+  - 其他节点
+  - 手动选择
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 手动选择
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
+  proxies: &id002
+  - 🇬🇧 英国 (United Kingdom) 01 ⚡294.9M
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡251.8M R49
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡249.1M R63
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡242.2M R68
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡240.2M
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡240.2M
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡239.6M R53
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡238.0M R53
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡235.4M R55
+  - 🇬🇧 英国 (United Kingdom) 10 ⚡212.2M R63
+  - 🇬🇧 英国 (United Kingdom) 11 ⚡208.8M R68
+  - 🇬🇧 英国 (United Kingdom) 12 ⚡203.6M R53
+  - 🇬🇧 英国 (United Kingdom) 13 ⚡198.6M R56
+  - 🇬🇧 英国 (United Kingdom) 14 ⚡193.2M R57
+  - 🇬🇧 英国 (United Kingdom) 15 ⚡191.7M
+  - 🇬🇧 英国 (United Kingdom) 16 ⚡191.0M R57
+  - 🇬🇧 英国 (United Kingdom) 17 ⚡188.6M R62
+  - 🇬🇧 英国 (United Kingdom) 18 ⚡188.6M R58
+  - 🇬🇧 英国 (United Kingdom) 19 ⚡186.5M R56
+  - 🇬🇧 英国 (United Kingdom) 20 ⚡186.4M R53
+  - 🇬🇧 英国 (United Kingdom) 21 ⚡184.2M R63
+  - 🇬🇧 英国 (United Kingdom) 22 ⚡180.8M R56
+  - 🇬🇧 英国 (United Kingdom) 23 ⚡180.6M R63
+  - 🇬🇧 英国 (United Kingdom) 24 ⚡174.1M R63
+  - 🇬🇧 英国 (United Kingdom) 25 ⚡173.3M
+  - 🇬🇧 英国 (United Kingdom) 26 ⚡172.9M R67
+  - 🇬🇧 英国 (United Kingdom) 27 ⚡172.4M R48
+  - 🇬🇧 英国 (United Kingdom) 28 ⚡170.2M R49
+  - 🇬🇧 英国 (United Kingdom) 29 ⚡166.2M R67
+  - 🇬🇧 英国 (United Kingdom) 30 ⚡154.7M R46
+  - 🇬🇧 英国 (United Kingdom) 31 ⚡153.0M R58
+  - 🇬🇧 英国 (United Kingdom) 32 ⚡152.7M R67
+  - 🇬🇧 英国 (United Kingdom) 33 ⚡145.6M R49
+  - 🇬🇧 英国 (United Kingdom) 34 ⚡143.4M R49
+  - 🇬🇧 英国 (United Kingdom) 35 ⚡126.4M
+  - 🇬🇧 英国 (United Kingdom) 36 ⚡124.8M R58
+  - 🇬🇧 英国 (United Kingdom) 37 ⚡107.2M R56
+  - 🇬🇧 英国 (United Kingdom) 38 ⚡93.8M R55
+  - 🇬🇧 英国 (United Kingdom) 39 ⚡92.2M R56
+  - 🇬🇧 英国 (United Kingdom) 40 ⚡82.4M R56
+  - 🇬🇧 英国 (United Kingdom) 41 ⚡31.0M R59
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 智能选择
+  proxies: *id002
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Google
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg
+  proxies: &id003
+  - 默认代理
+  - 智能选择
+  - 手动选择
+  - 其他节点
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: AI
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg
+  proxies: *id003
+  default-selected: 默认代理
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Telegram
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
+  proxies: *id003
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Steam
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
+  proxies:
+  - 默认代理
+  - 智能选择
+  - 手动选择
+  - 其他节点
+  - 直连
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: AdBlock
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/AdBlock.svg
+  proxies:
+  - REJECT
+  - REJECT-DROP
+  - PASS
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 漏网之鱼
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Stack.svg
+  proxies:
+  - 默认代理
+  - 直连
+  - 其他节点
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 直连
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/China.svg
+  proxies:
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  proxies:
+  - 其他节点-智能选择
+  - 🇬🇧 英国 (United Kingdom) 01 ⚡294.9M
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡251.8M R49
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡249.1M R63
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡242.2M R68
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡240.2M
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡240.2M
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡239.6M R53
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡238.0M R53
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡235.4M R55
+  - 🇬🇧 英国 (United Kingdom) 10 ⚡212.2M R63
+  - 🇬🇧 英国 (United Kingdom) 11 ⚡208.8M R68
+  - 🇬🇧 英国 (United Kingdom) 12 ⚡203.6M R53
+  - 🇬🇧 英国 (United Kingdom) 13 ⚡198.6M R56
+  - 🇬🇧 英国 (United Kingdom) 14 ⚡193.2M R57
+  - 🇬🇧 英国 (United Kingdom) 15 ⚡191.7M
+  - 🇬🇧 英国 (United Kingdom) 16 ⚡191.0M R57
+  - 🇬🇧 英国 (United Kingdom) 17 ⚡188.6M R62
+  - 🇬🇧 英国 (United Kingdom) 18 ⚡188.6M R58
+  - 🇬🇧 英国 (United Kingdom) 19 ⚡186.5M R56
+  - 🇬🇧 英国 (United Kingdom) 20 ⚡186.4M R53
+  - 🇬🇧 英国 (United Kingdom) 21 ⚡184.2M R63
+  - 🇬🇧 英国 (United Kingdom) 22 ⚡180.8M R56
+  - 🇬🇧 英国 (United Kingdom) 23 ⚡180.6M R63
+  - 🇬🇧 英国 (United Kingdom) 24 ⚡174.1M R63
+  - 🇬🇧 英国 (United Kingdom) 25 ⚡173.3M
+  - 🇬🇧 英国 (United Kingdom) 26 ⚡172.9M R67
+  - 🇬🇧 英国 (United Kingdom) 27 ⚡172.4M R48
+  - 🇬🇧 英国 (United Kingdom) 28 ⚡170.2M R49
+  - 🇬🇧 英国 (United Kingdom) 29 ⚡166.2M R67
+  - 🇬🇧 英国 (United Kingdom) 30 ⚡154.7M R46
+  - 🇬🇧 英国 (United Kingdom) 31 ⚡153.0M R58
+  - 🇬🇧 英国 (United Kingdom) 32 ⚡152.7M R67
+  - 🇬🇧 英国 (United Kingdom) 33 ⚡145.6M R49
+  - 🇬🇧 英国 (United Kingdom) 34 ⚡143.4M R49
+  - 🇬🇧 英国 (United Kingdom) 35 ⚡126.4M
+  - 🇬🇧 英国 (United Kingdom) 36 ⚡124.8M R58
+  - 🇬🇧 英国 (United Kingdom) 37 ⚡107.2M R56
+  - 🇬🇧 英国 (United Kingdom) 38 ⚡93.8M R55
+  - 🇬🇧 英国 (United Kingdom) 39 ⚡92.2M R56
+  - 🇬🇧 英国 (United Kingdom) 40 ⚡82.4M R56
+  - 🇬🇧 英国 (United Kingdom) 41 ⚡31.0M R59
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 其他节点-智能选择
+  proxies:
+  - 🇬🇧 英国 (United Kingdom) 01 ⚡294.9M
+  - 🇬🇧 英国 (United Kingdom) 02 ⚡251.8M R49
+  - 🇬🇧 英国 (United Kingdom) 03 ⚡249.1M R63
+  - 🇬🇧 英国 (United Kingdom) 04 ⚡242.2M R68
+  - 🇬🇧 英国 (United Kingdom) 05 ⚡240.2M
+  - 🇬🇧 英国 (United Kingdom) 06 ⚡240.2M
+  - 🇬🇧 英国 (United Kingdom) 07 ⚡239.6M R53
+  - 🇬🇧 英国 (United Kingdom) 08 ⚡238.0M R53
+  - 🇬🇧 英国 (United Kingdom) 09 ⚡235.4M R55
+  - 🇬🇧 英国 (United Kingdom) 10 ⚡212.2M R63
+  - 🇬🇧 英国 (United Kingdom) 11 ⚡208.8M R68
+  - 🇬🇧 英国 (United Kingdom) 12 ⚡203.6M R53
+  - 🇬🇧 英国 (United Kingdom) 13 ⚡198.6M R56
+  - 🇬🇧 英国 (United Kingdom) 14 ⚡193.2M R57
+  - 🇬🇧 英国 (United Kingdom) 15 ⚡191.7M
+  - 🇬🇧 英国 (United Kingdom) 16 ⚡191.0M R57
+  - 🇬🇧 英国 (United Kingdom) 17 ⚡188.6M R62
+  - 🇬🇧 英国 (United Kingdom) 18 ⚡188.6M R58
+  - 🇬🇧 英国 (United Kingdom) 19 ⚡186.5M R56
+  - 🇬🇧 英国 (United Kingdom) 20 ⚡186.4M R53
+  - 🇬🇧 英国 (United Kingdom) 21 ⚡184.2M R63
+  - 🇬🇧 英国 (United Kingdom) 22 ⚡180.8M R56
+  - 🇬🇧 英国 (United Kingdom) 23 ⚡180.6M R63
+  - 🇬🇧 英国 (United Kingdom) 24 ⚡174.1M R63
+  - 🇬🇧 英国 (United Kingdom) 25 ⚡173.3M
+  - 🇬🇧 英国 (United Kingdom) 26 ⚡172.9M R67
+  - 🇬🇧 英国 (United Kingdom) 27 ⚡172.4M R48
+  - 🇬🇧 英国 (United Kingdom) 28 ⚡170.2M R49
+  - 🇬🇧 英国 (United Kingdom) 29 ⚡166.2M R67
+  - 🇬🇧 英国 (United Kingdom) 30 ⚡154.7M R46
+  - 🇬🇧 英国 (United Kingdom) 31 ⚡153.0M R58
+  - 🇬🇧 英国 (United Kingdom) 32 ⚡152.7M R67
+  - 🇬🇧 英国 (United Kingdom) 33 ⚡145.6M R49
+  - 🇬🇧 英国 (United Kingdom) 34 ⚡143.4M R49
+  - 🇬🇧 英国 (United Kingdom) 35 ⚡126.4M
+  - 🇬🇧 英国 (United Kingdom) 36 ⚡124.8M R58
+  - 🇬🇧 英国 (United Kingdom) 37 ⚡107.2M R56
+  - 🇬🇧 英国 (United Kingdom) 38 ⚡93.8M R55
+  - 🇬🇧 英国 (United Kingdom) 39 ⚡92.2M R56
+  - 🇬🇧 英国 (United Kingdom) 40 ⚡82.4M R56
+  - 🇬🇧 英国 (United Kingdom) 41 ⚡31.0M R59
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+rule-providers:
+  private:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/private.mrs
+    path: ./ruleset/private.mrs
+  private_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
+    path: ./ruleset/private_ip.mrs
+  games_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-games@cn.mrs
+    path: ./ruleset/category-games@cn.mrs
+  games_download_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-game-platforms-download@cn.mrs
+    path: ./ruleset/category-game-platforms-download@cn.mrs
+  synology:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/synology.mrs
+    path: ./ruleset/synology.mrs
+  nvidia_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/nvidia@cn.mrs
+    path: ./ruleset/nvidia@cn.mrs
+  apple_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/apple@cn.mrs
+    path: ./ruleset/apple@cn.mrs
+  microsoft_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/microsoft@cn.mrs
+    path: ./ruleset/microsoft@cn.mrs
+  geolocation-cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-cn.mrs
+    path: ./ruleset/geolocation-cn.mrs
+  cn_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
+    path: ./ruleset/cn_ip.mrs
+  google:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
+  google_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
+    path: ./ruleset/google_ip.mrs
+  ai:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/ai.mrs
+  telegram:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
+  telegram_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/telegram_ip.mrs
+  steam:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+    path: ./ruleset/steam.mrs
+  steam_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+    path: ./ruleset/steam_ip.mrs
+  geolocation-!cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
+    path: ./ruleset/geolocation-!cn.mrs
+  category-ads:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
+    path: ./ruleset/category-ads.mrs
+  fakeip_filter:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/fakeip-filter.mrs
+    path: ./ruleset/fakeip-filter.mrs
+  cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
+    path: ./ruleset/cn.mrs
+rules:
+- RULE-SET,category-ads,AdBlock
+- RULE-SET,private,DIRECT
+- RULE-SET,private_ip,DIRECT,no-resolve
+- RULE-SET,geolocation-cn,直连
+- RULE-SET,games_cn,直连
+- RULE-SET,games_download_cn,直连
+- RULE-SET,synology,直连
+- RULE-SET,nvidia_cn,直连
+- RULE-SET,apple_cn,直连
+- RULE-SET,microsoft_cn,直连
+- RULE-SET,google,Google
+- RULE-SET,ai,AI
+- DOMAIN,cdn.usefathom.com,AI
+- DOMAIN-SUFFIX,intercom.io,AI
+- DOMAIN-SUFFIX,intercomcdn.com,AI
+- RULE-SET,telegram,Telegram
+- RULE-SET,steam,Steam
+- RULE-SET,geolocation-!cn,默认代理
+- RULE-SET,cn_ip,直连
+- RULE-SET,google_ip,Google
+- RULE-SET,telegram_ip,Telegram
+- RULE-SET,steam_ip,Steam
+- NETWORK,UDP,REJECT
+- MATCH,漏网之鱼

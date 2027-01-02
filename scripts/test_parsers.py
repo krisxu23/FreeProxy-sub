@@ -865,7 +865,7 @@ def _phase18():
             for _pool18 in ("🌍 全量总池", "🏠 家宽专区", "🔌 HTTPS/SOCKS5", "🛫 机场专线", "🇨🇳 大陆复测"):
                 assert f"| {_pool18} |" in _readme18, _pool18
             assert "| 🌍 全量总池 | **1,234** | — | — | — |" in _readme18
-            assert _readme18.count("| 地区 | 节点数 | TXT | YAML | 地区 | 节点数 | TXT | YAML |") == 3
+            assert _readme18.count("| 地区 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |") == 3
             assert "▰" not in _readme18 and "<details open>" not in _readme18
             assert "<sub>" not in _readme18
             assert "style=for-the-badge" not in _readme18
@@ -936,6 +936,8 @@ def _phase18():
             _wlines18v5(os.path.join(_out18v5, "residential-by-country", "TW.txt"), 4)
             with open(os.path.join(_out18v5, "residential-by-country", "clash-TW.yaml"), "w", encoding="utf-8") as _f18v5:
                 _f18v5.write("x")
+            with open(os.path.join(_out18v5, "residential-by-country", "concord-TW.yaml"), "w", encoding="utf-8") as _f18v5:
+                _f18v5.write("x")
             _wlines18v5(os.path.join(_out18v5, "residential-by-country", "HK.txt"), 2)
             _wlines18v5(os.path.join(_out18v5, "airport-by-country", "SG.txt"), 3)
             with open(os.path.join(_out18v5, "airport-by-country", "clash-SG.yaml"), "w", encoding="utf-8") as _f18v5:
@@ -978,23 +980,23 @@ def _phase18():
             # 四个章节标题 + 三个地区表格（双栏 8 列，仅 CDN，无进度条）
             for _h18v5 in ("## 📌 全部节点总订阅", "## 🔌 HTTPS / SOCKS5 代理订阅", "## 🏠 住宅 IP 家宽订阅", "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅"):
                 assert _h18v5 in _rm18v5, _h18v5
-            assert _rm18v5.count("| 地区 | 节点数 | TXT | YAML | 地区 | 节点数 | TXT | YAML |") >= 3  # 家宽/机场/全量(热门+折叠其余)
+            assert _rm18v5.count("| 地区 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |") >= 3  # 家宽/机场/全量(热门+折叠其余)
             _https_sec = _rm18v5[_rm18v5.index("## 🔌 HTTPS / SOCKS5 代理订阅"):_rm18v5.index("## 🏠 住宅 IP 家宽订阅")]
             _res_tbl = _rm18v5[_rm18v5.index("## 🏠 住宅 IP 家宽订阅"):_rm18v5.index("## 🛫 机场独立线路订阅")]
             _air_tbl = _rm18v5[_rm18v5.index("## 🛫 机场独立线路订阅"):_rm18v5.index("## 🗺️ 国家与地区订阅")]
             _cty_tbl = _rm18v5[_rm18v5.index("## 🗺️ 国家与地区订阅"):_rm18v5.index("## 🙏 致谢")]
-            assert f"🇹🇼 台湾 | **4** | [CDN]({_cdn18v5}/residential-by-country/TW.txt) | [CDN]({_cdn18v5}/residential-by-country/clash-TW.yaml)" in _res_tbl
-            assert f"🇭🇰 香港 | **2** | [CDN]({_cdn18v5}/residential-by-country/HK.txt) | —" in _res_tbl
+            assert f"| 🇹🇼 台湾 | **4** | [CDN]({_cdn18v5}/residential-by-country/clash-TW.yaml) | [CDN]({_cdn18v5}/residential-by-country/concord-TW.yaml) | [CDN]({_cdn18v5}/residential-by-country/TW.txt) |" in _res_tbl
+            assert f"| 🇭🇰 香港 | **2** | — | — | [CDN]({_cdn18v5}/residential-by-country/HK.txt) |" in _res_tbl
             assert _res_tbl.index("香港") < _res_tbl.index("台湾")
-            assert f"🇸🇬 新加坡 | **3** | [CDN]({_cdn18v5}/airport-by-country/SG.txt) | [CDN]({_cdn18v5}/airport-by-country/clash-SG.yaml)" in _air_tbl
-            assert f"🇺🇸 美国 | **1** | [CDN]({_cdn18v5}/airport-by-country/US.txt) | —" in _air_tbl
-            assert f"🇭🇰 香港 | **11** | [CDN]({_cdn18v5}/by-country/HK.txt) | [CDN]({_cdn18v5}/by-country/clash-HK.yaml)" in _cty_tbl
-            assert f"🇳🇱 荷兰 | **4** | [CDN]({_cdn18v5}/by-country/NL.txt) | —" in _cty_tbl
+            assert f"| 🇸🇬 新加坡 | **3** | [CDN]({_cdn18v5}/airport-by-country/clash-SG.yaml) | — | [CDN]({_cdn18v5}/airport-by-country/SG.txt) |" in _air_tbl
+            assert f"| 🇺🇸 美国 | **1** | — | — | [CDN]({_cdn18v5}/airport-by-country/US.txt) |" in _air_tbl
+            assert f"| 🇭🇰 香港 | **11** | [CDN]({_cdn18v5}/by-country/clash-HK.yaml) | — | [CDN]({_cdn18v5}/by-country/HK.txt) |" in _cty_tbl
+            assert f"| 🇳🇱 荷兰 | **4** | — | — | [CDN]({_cdn18v5}/by-country/NL.txt) |" in _cty_tbl
             assert _cty_tbl.index("香港") < _cty_tbl.index("日本") < _cty_tbl.index("新加坡") < _cty_tbl.index("美国") < _cty_tbl.index("德国")
             assert "<summary><b>展开其余 3 个地区</b></summary>" in _cty_tbl
-            assert f"🇦🇺 澳大利亚 | **3** | [CDN]({_cdn18v5}/by-country/AU.txt) | [CDN]({_cdn18v5}/by-country/clash-AU.yaml)" in _cty_tbl
-            assert f"🌐 XX | **2** | [CDN]({_cdn18v5}/by-country/XX.txt) | [CDN]({_cdn18v5}/by-country/clash-XX.yaml)" in _cty_tbl
-            assert f"🌍 其他 | **1** | [CDN]({_cdn18v5}/by-country/OTHER.txt) | [CDN]({_cdn18v5}/by-country/clash-OTHER.yaml)" in _cty_tbl
+            assert f"| 🇦🇺 澳大利亚 | **3** | [CDN]({_cdn18v5}/by-country/clash-AU.yaml) | — | [CDN]({_cdn18v5}/by-country/AU.txt) |" in _cty_tbl
+            assert f"| 🌐 XX | **2** | [CDN]({_cdn18v5}/by-country/clash-XX.yaml) | — | [CDN]({_cdn18v5}/by-country/XX.txt) |" in _cty_tbl
+            assert f"| 🌍 其他 | **1** | [CDN]({_cdn18v5}/by-country/clash-OTHER.yaml) | — | [CDN]({_cdn18v5}/by-country/OTHER.txt) |" in _cty_tbl
             assert "▰" not in _rm18v5 and "▱" not in _rm18v5
             assert "## 🔌 HTTPS / SOCKS5 代理订阅" in _rm18v5
             assert f"| 🔌 **HTTPS / SOCKS5 合计** | **3** | [CDN]({_cdn18v5}/socks-https-clash.yaml)" in _https_sec
@@ -2809,7 +2811,7 @@ def _phase23():
                 _i_maint23 = _rm23.index("## 🏗️ 自动化链路")
                 assert _i_sub23 < _i_socks23 < _i_res23 < _i_air23 < _i_country23 < _i_lic23 < _i_maint23
                 assert "| 🔌 HTTPS/SOCKS5 | **2** |" in _rm23
-                assert "| 地区 | 节点数 | TXT | YAML |" in _rm23
+                assert "| 地区 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |" in _rm23
                 assert "▰" not in _rm23
                 assert "`HTTPS`" in _rm23 and "`SOCKS5`" in _rm23
                 assert "./assets/hero.svg" in _rm23
@@ -6108,7 +6110,7 @@ def _phase26():
         for _pool26 in ("🌍 全量总池", "🏠 家宽专区", "🔌 HTTPS/SOCKS5", "🛫 机场专线", "🇨🇳 大陆复测"):
             assert f"| {_pool26} |" in _readme_repo26, _pool26
         assert "[CDN](https://cdn.jsdelivr.net/gh/" in _readme_repo26
-        assert _readme_repo26.count("| 地区 | 节点数 | TXT | YAML | 地区 | 节点数 | TXT | YAML |") >= 3
+        assert _readme_repo26.count("| 地区 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |") >= 3
         assert "▰" not in _readme_repo26
         assert len(_readme_repo26.splitlines()) <= 460, len(_readme_repo26.splitlines())
         assert os.path.isfile(os.path.join(_repo_root26, "assets", "hero.svg"))

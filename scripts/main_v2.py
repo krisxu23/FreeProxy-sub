@@ -7726,6 +7726,7 @@ def export_all(unique_nodes, residential, non_residential, sh_extra_nodes=None):
             continue
         _atomic_write_text(os.path.join(tmp_country, f"{cc}.txt"), base64.b64encode("\n".join(l).encode()).decode())
         export_clash_yaml(p, os.path.join(tmp_country, f"clash-{cc}.yaml"))
+        export_clash_yaml(p, os.path.join(tmp_country, f"concord-{cc}.yaml"), concord=True)
     _swap_directory(tmp_country, COUNTRY_DIR)
 
     # 4) 按国家 - 家宽区 (常规协议; VPN Gate OpenVPN 已收录于 residential-mihomo.yaml)
@@ -7741,6 +7742,7 @@ def export_all(unique_nodes, residential, non_residential, sh_extra_nodes=None):
             continue
         _atomic_write_text(os.path.join(tmp_res_country, f"{cc}.txt"), base64.b64encode("\n".join(l).encode()).decode())
         export_clash_yaml(p, os.path.join(tmp_res_country, f"clash-{cc}.yaml"))
+        export_clash_yaml(p, os.path.join(tmp_res_country, f"concord-{cc}.yaml"), concord=True)
     _swap_directory(tmp_res_country, RESIDENTIAL_COUNTRY_DIR)
 
     # 5) 按国家 - 机场区 (独立提取，总合计仍保留在上方全量与普通区中)
@@ -7756,6 +7758,7 @@ def export_all(unique_nodes, residential, non_residential, sh_extra_nodes=None):
             continue
         _atomic_write_text(os.path.join(tmp_air_country, f"{cc}.txt"), base64.b64encode("\n".join(l).encode()).decode())
         export_clash_yaml(p, os.path.join(tmp_air_country, f"clash-{cc}.yaml"))
+        export_clash_yaml(p, os.path.join(tmp_air_country, f"concord-{cc}.yaml"), concord=True)
     _swap_directory(tmp_air_country, AIRPORT_COUNTRY_DIR)
 
     # 6) 机读索引 output/manifest.json (供自动化消费者与 SubHub 查询版本、总数、协议分布与实际产出文件清单)
@@ -8673,26 +8676,22 @@ def update_readme(total_count, res_count, airport_count=0):
             cc for cc in sorted(store.keys(), key=lambda c: -store[c])
             if os.path.isfile(os.path.join(OUTPUT_DIR, sub, f"{cc}.txt"))
             or os.path.isfile(os.path.join(OUTPUT_DIR, sub, f"clash-{cc}.yaml"))
+            or os.path.isfile(os.path.join(OUTPUT_DIR, sub, f"concord-{cc}.yaml"))
         ]
-
-    def _region_cells(store, sub, cc):
-        txt_fn = f"{cc}.txt"
-        yaml_fn = f"clash-{cc}.yaml"
-        has_txt = os.path.isfile(os.path.join(OUTPUT_DIR, sub, txt_fn))
-        has_yaml = os.path.isfile(os.path.join(OUTPUT_DIR, sub, yaml_fn))
-        txt_cell = f"[CDN]({cdn_base}/{sub}/{txt_fn})" if has_txt else "—"
-        yaml_cell = f"[CDN]({cdn_base}/{sub}/{yaml_fn})" if has_yaml else "—"
-        return f"{_region_label(cc)} | **{_fmt_reg(store[cc])}** | {txt_cell} | {yaml_cell}"
 
     def _region_table(store, sub, codes):
         rl = [
-            "| 地区 | 节点数 | TXT | YAML | 地区 | 节点数 | TXT | YAML |",
-            "| :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: |",
+            "| 地区 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |",
+            "| :--- | :---: | :---: | :---: | :---: |",
         ]
-        for i in range(0, len(codes), 2):
-            left = _region_cells(store, sub, codes[i])
-            right = _region_cells(store, sub, codes[i + 1]) if i + 1 < len(codes) else " |  |  | "
-            rl.append(f"| {left} | {right} |")
+        for cc in codes:
+            clash_fn = f"clash-{cc}.yaml"
+            concord_fn = f"concord-{cc}.yaml"
+            txt_fn = f"{cc}.txt"
+            clash_cell = f"[CDN]({cdn_base}/{sub}/{clash_fn})" if os.path.isfile(os.path.join(OUTPUT_DIR, sub, clash_fn)) else "—"
+            concord_cell = f"[CDN]({cdn_base}/{sub}/{concord_fn})" if os.path.isfile(os.path.join(OUTPUT_DIR, sub, concord_fn)) else "—"
+            txt_cell = f"[CDN]({cdn_base}/{sub}/{txt_fn})" if os.path.isfile(os.path.join(OUTPUT_DIR, sub, txt_fn)) else "—"
+            rl.append(f"| {_region_label(cc)} | **{_fmt_reg(store[cc])}** | {clash_cell} | {concord_cell} | {txt_cell} |")
         return "\n".join(rl)
 
     POPULAR_REGIONS = ("HK", "TW", "JP", "SG", "US", "KR", "GB", "DE", "FR", "NL", "CA")
@@ -8700,9 +8699,9 @@ def update_readme(total_count, res_count, airport_count=0):
     def _region_section_md(store, sub, codes, fold_label_tpl, top_n=8):
         if not codes:
             return (
-                "| 地区 | 节点数 | TXT | YAML | 地区 | 节点数 | TXT | YAML |\n"
-                "| :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: |\n"
-                "| — | **0** | — | — |  |  |  |  |"
+                "| 地区 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |\n"
+                "| :--- | :---: | :---: | :---: | :---: |\n"
+                "| — | **0** | — | — | — |"
             )
         code_set = set(codes)
         featured = [cc for cc in POPULAR_REGIONS if cc in code_set][:top_n]
@@ -9241,6 +9240,7 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
             continue
         txt_counts = {}
         yaml_counts = {}
+        concord_counts = {}
         for fn in sorted(os.listdir(sub_dir)):
             fp = os.path.join(sub_dir, fn)
             if not os.path.isfile(fp):
@@ -9249,6 +9249,8 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
                 cnt, link_cnt, _ = _check_clash_file(fp)
                 if fn.startswith("clash-"):
                     yaml_counts[fn[len("clash-"):-len(".yaml")]] = link_cnt
+                elif fn.startswith("concord-"):
+                    concord_counts[fn[len("concord-"):-len(".yaml")]] = link_cnt
             elif fn.endswith(".txt"):
                 txt_counts[fn[:-4]] = _check_uri_txt(fp, fp)
         for cc, tcnt in txt_counts.items():
@@ -9260,9 +9262,18 @@ def verify_output_artifacts(output_dir: str = OUTPUT_DIR) -> list[str]:
                 slack = max(2, int(tcnt * 0.1))
                 if ycnt < tcnt or ycnt > tcnt + slack:
                     errs.append(f"count mismatch in {sub_dir}/{cc}: txt={tcnt} yaml={ycnt}")
+            if cc in concord_counts:
+                ccnt = concord_counts[cc]
+                if isinstance(tcnt, int) and isinstance(ccnt, int):
+                    slack = max(2, int(tcnt * 0.1))
+                    if ccnt < tcnt or ccnt > tcnt + slack:
+                        errs.append(f"count mismatch in {sub_dir}/{cc}: txt={tcnt} concord={ccnt}")
         for cc in yaml_counts:
             if cc not in txt_counts:
                 errs.append(f"missing {cc}.txt in {sub_dir}")
+        for cc in concord_counts:
+            if cc not in txt_counts:
+                errs.append(f"missing {cc}.txt in {sub_dir} (for concord-{cc}.yaml)")
 
     # 可选 cn-* / socks-https-* 产物一致性校验 (无对应产物时跳过，兼容历史快照)
     # 当 README 已声明 HTTPS / SOCKS5 专栏时，socks-https.txt 必须存在，避免空契约静默通过

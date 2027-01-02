@@ -100,13 +100,16 @@ test('parseReadmeTables parses 8-column double region rows and skips empty odd s
 test('parseReadmeTables parses all four pools on current README structure', () => {
   const tables = parseReadmeTables(realReadme)
   assert.equal(tables.residential.length, 21)
+  assert.ok(tables.residential[0].concordYamlPath?.endsWith('.yaml'))
   assert.equal(tables.socksHttps.length, 1)
   assert.equal(tables.socksHttps[0].code, 'ALL')
   assert.equal(tables.socksHttps[0].yamlPath, 'socks-https-clash.yaml')
   assert.equal(tables.socksHttps[0].concordYamlPath, 'socks-https-concord.yaml')
   assert.equal(tables.socksHttps[0].txtPath, 'socks-https.txt')
   assert.equal(tables.airport.length, 12)
+  assert.ok(tables.airport[0].concordYamlPath?.endsWith('.yaml'))
   assert.equal(tables.country.length, 42)
+  assert.ok(tables.country[0].concordYamlPath?.endsWith('.yaml'))
 })
 
 test('README v7 uses hero.svg, footer.svg, copy drawer, and full tables', () => {
@@ -169,8 +172,11 @@ test('extractNodeNamesFromYaml only reads proxies section', () => {
 test('resolveSubTarget accepts OTHER and rejects prototype keys', () => {
   assert.deepEqual(resolveSubTarget('country/OTHER.txt'), ['FreeProxy-sub', 'output/by-country/OTHER.txt'])
   assert.deepEqual(resolveSubTarget('country/OTHER.yaml'), ['FreeProxy-sub', 'output/by-country/clash-OTHER.yaml'])
+  assert.deepEqual(resolveSubTarget('country/OTHER.concord.yaml'), ['FreeProxy-sub', 'output/by-country/concord-OTHER.yaml'])
   assert.deepEqual(resolveSubTarget('res/TW.yaml'), ['FreeProxy-sub', 'output/residential-by-country/clash-TW.yaml'])
+  assert.deepEqual(resolveSubTarget('res/TW.concord.yaml'), ['FreeProxy-sub', 'output/residential-by-country/concord-TW.yaml'])
   assert.deepEqual(resolveSubTarget('airport/JP.txt'), ['FreeProxy-sub', 'output/airport-by-country/JP.txt'])
+  assert.deepEqual(resolveSubTarget('airport/JP.concord.yaml'), ['FreeProxy-sub', 'output/airport-by-country/concord-JP.yaml'])
   assert.deepEqual(resolveSubTarget('all.yaml'), ['FreeProxy-sub', 'output/clash.yaml'])
   assert.equal(resolveSubTarget('constructor'), null)
   assert.equal(resolveSubTarget('__proto__'), null)

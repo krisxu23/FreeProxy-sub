@@ -259,7 +259,8 @@ export function parseReadmeTables(md) {
     if (!current || !line.startsWith('|') || line.includes(':---') || line.includes('节点数')) continue
     const cells = line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
     if (cells.length < 4) continue
-    if (current === 'socksHttps' && cells.length >= 5) {
+    // 统一 5 列格式（地区/总池: 名称 | 节点数 | Mihomo YAML | Concord YAML | Base64 TXT）
+    if (cells.length >= 5 && cells.length < 8) {
       const rawName = cells[0].replace(/\*\*/g, '').trim()
       if (!rawName || rawName === '—') continue
       const countMatch = cells[1].match(/[\d,]+/)
@@ -267,12 +268,16 @@ export function parseReadmeTables(md) {
       const yamlPath = cells[2].match(/output\/([^)\s]+\.yaml)/)?.[1] || ''
       const concordYamlPath = cells[3].match(/output\/([^)\s]+\.yaml)/)?.[1] || ''
       const txtPath = cells[4].match(/output\/([^)\s]+\.txt)/)?.[1] || ''
-      const codeMatch = txtPath.match(/([A-Z]+)\.txt$/) || yamlPath.match(/([A-Z]+)\.yaml$/)
+      const codeMatch = txtPath.match(/([A-Z]+)\.txt$/) || yamlPath.match(/([A-Z]+)\.yaml$/) || concordYamlPath.match(/([A-Z]+)\.yaml$/)
       const code = rawName.includes('合计') ? 'ALL' : codeMatch ? codeMatch[1] : 'OTHER'
       const firstSpace = rawName.indexOf(' ')
-      const hasPlainPrefix = /^[A-Za-z0-9]/.test(rawName)
+      const hasPlainPrefix = current === 'socksHttps' && /^[A-Za-z0-9]/.test(rawName)
       const flag = hasPlainPrefix ? '🔌' : firstSpace > 0 ? rawName.slice(0, firstSpace) : '🌐'
       const label = hasPlainPrefix ? rawName : firstSpace > 0 ? rawName.slice(firstSpace + 1).trim() : rawName
+      if (current === 'country') {
+        if (seenCountry.has(code)) continue
+        seenCountry.add(code)
+      }
       const item = { flag, label, code, count, txtPath, yamlPath }
       if (concordYamlPath) item.concordYamlPath = concordYamlPath
       sections[current].push(item)
@@ -480,16 +485,19 @@ export const STATIC_SUB_MAP = Object.freeze({
 export function resolveSubTarget(rel) {
   if (typeof rel !== 'string' || !rel) return null
   if (Object.hasOwn(STATIC_SUB_MAP, rel)) return STATIC_SUB_MAP[rel]
-  const mRes = rel.match(/^res\/([A-Z]+)\.(txt|yaml)$/)
-  const mAir = rel.match(/^airport\/([A-Z]+)\.(txt|yaml)$/)
-  const mCty = rel.match(/^country\/([A-Z]+)\.(txt|yaml)$/)
+  const mRes = rel.match(/^res\/([A-Z]+)\.(txt|yaml|concord\.yaml)$/)
+  const mAir = rel.match(/^airport\/([A-Z]+)\.(txt|yaml|concord\.yaml)$/)
+  const mCty = rel.match(/^country\/([A-Z]+)\.(txt|yaml|concord\.yaml)$/)
   if (mRes) {
+    if (mRes[2] === 'concord.yaml') return ['FreeProxy-sub', `output/residential-by-country/concord-${mRes[1]}.yaml`]
     return ['FreeProxy-sub', mRes[2] === 'yaml' ? `output/residential-by-country/clash-${mRes[1]}.yaml` : `output/residential-by-country/${mRes[1]}.txt`]
   }
   if (mAir) {
+    if (mAir[2] === 'concord.yaml') return ['FreeProxy-sub', `output/airport-by-country/concord-${mAir[1]}.yaml`]
     return ['FreeProxy-sub', mAir[2] === 'yaml' ? `output/airport-by-country/clash-${mAir[1]}.yaml` : `output/airport-by-country/${mAir[1]}.txt`]
   }
   if (mCty) {
+    if (mCty[2] === 'concord.yaml') return ['FreeProxy-sub', `output/by-country/concord-${mCty[1]}.yaml`]
     return ['FreeProxy-sub', mCty[2] === 'yaml' ? `output/by-country/clash-${mCty[1]}.yaml` : `output/by-country/${mCty[1]}.txt`]
   }
   return null

@@ -1,0 +1,906 @@
+mixed-port: 7890
+allow-lan: false
+bind-address: '*'
+ipv6: true
+mode: rule
+log-level: info
+unified-delay: true
+tcp-concurrent: true
+keep-alive-interval: 60
+find-process-mode: strict
+profile:
+  store-selected: true
+  store-fake-ip: true
+tun:
+  enable: true
+  auto-route: true
+  strict-route: true
+  auto-detect-interface: true
+  congestion-controller: bbr
+  dns-hijack:
+  - any:53
+  - tcp://any:53
+dns:
+  enable: true
+  ipv6: true
+  use-hosts: true
+  cache-algorithm: arc
+  use-system-hosts: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/15
+  fake-ip-range6: 2001:2::1/48
+  fake-ip-filter:
+  - rule-set:private
+  - rule-set:fakeip_filter
+  - rule-set:cn
+  default-nameserver:
+  - 114.114.114.114#DIRECT
+  - tls://223.5.5.5#DIRECT
+  - https://1.12.12.12/dns-query#DIRECT
+  proxy-server-nameserver:
+  - 114.114.114.114#DIRECT
+  - tls://223.5.5.5#DIRECT
+  - https://doh.pub/dns-query#DIRECT
+  nameserver:
+  - 1.1.1.1#默认代理
+  - https://dns.google/dns-query#默认代理
+  nameserver-policy:
+    '*': system
+    rule-set:private: system
+    rule-set:cn: &id001
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+  direct-nameserver: *id001
+  direct-nameserver-follow-policy: true
+hosts:
+  doh.pub:
+  - 1.12.12.12
+  - 120.53.53.53
+  dns.google:
+  - 8.8.8.8
+  - 8.8.4.4
+  services.googleapis.cn: services.googleapis.com
+ntp:
+  enable: true
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 360
+proxies:
+- name: 🇳🇱 荷兰 (Netherlands) 01 ⚡256.4M R67
+  server: 153.70.230.18
+  port: 443
+  udp: true
+  type: vless
+  uuid: ad2a3c5f-689a-437a-beae-768e96757c3f
+  tls: true
+  servername: media11139cff.juivert.ir
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 02 ⚡251.5M
+  server: 198.105.112.30
+  port: 443
+  udp: true
+  type: vless
+  uuid: 6e625826-8d8e-41d5-b661-159db01fc30c
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: J-YB9xKOF8dI1qha6Hyjpm9XUOcxb87RqGlqncgy3zU
+    short-id: f40f9a1f47ea4429
+  servername: www.ubuntu.com
+  client-fingerprint: random
+- name: 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡247.5M
+  server: 98.142.252.155
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2418be7f-eba6-4816-af52-91d6dd12fa97
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: vft_AQI7N5nuEmVTQOCTdvBptu8IJhUFxti34pMIr3I
+    short-id: 4798be7de4e76503
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 04 ⚡247.5M R66
+  server: 185.181.165.172
+  port: 443
+  udp: true
+  type: vless
+  uuid: 15c0d2a5-7cf7-459d-9bc5-5f661141bd00
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: IzaPcjmstQaKL_JxeVY-y_buKnIb8bBmddOsYSokT0A
+    short-id: 69b3801f8bc7f02b
+  servername: www.ubuntu.com
+  client-fingerprint: firefox
+- name: 🇳🇱 荷兰 (Netherlands) 05 ⚡236.7M R57
+  server: 82.23.165.63
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 06 ⚡230.3M R69
+  server: 147.90.31.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: firefox
+- name: 🇳🇱 荷兰 (Netherlands) 07 ⚡219.8M R55
+  server: 153.70.230.248
+  port: 24443
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: hWp4-NxFrsTSwCDOiXT8UebX7EseHZA_
+- name: 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡219.2M
+  server: 5.149.254.13
+  port: 443
+  udp: true
+  type: vless
+  uuid: d11ba951-ffc0-48f0-9058-beef0d340c87
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: GrQb3mGyQCZk2HY-46YyA7VTG7-KUNWjSgUKxSh-D14
+    short-id: 992550e8bb0f53a6
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 09 ⚡218.7M
+  server: jdvyeet.figlimigli.ink
+  port: 43862
+  udp: true
+  type: hysteria2
+  password: 2G_dbhIQSi7Od8_dQT3t9Ev-d9VSo8Uw
+  sni: jdvyeet.figlimigli.ink
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: 2G_dbhIQSi7Od8_dQT3t9Ev-d9VSo8Uw
+- name: 🇳🇱 荷兰 (Netherlands) 10 ⚡209.7M
+  server: a-12def5266318.auivert.ir
+  port: 1443
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: 52d94ade1836ec4024f7b6abb6765a00
+- name: 🇳🇱 荷兰 (Netherlands) 11 ⚡208.9M
+  server: 201.11.239.224
+  port: 1443
+  udp: true
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: 52d94ade1836ec4024f7b6abb6765a00
+- name: 🇳🇱 荷兰 (Netherlands) 12 ⚡192.6M R43
+  server: 185.181.165.241
+  port: 443
+  udp: true
+  type: vless
+  uuid: c25d0d61-e7e1-4ff5-a93e-ec4096bb190a
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 8MdrTKtthdvEjsSBAQ1HdLvGbDk6UMEQGHUx-cU6GW4
+    short-id: ba641dc5b89780c3
+  servername: www.ubuntu.com
+  client-fingerprint: random
+- name: 🇳🇱 荷兰 (Netherlands) 13 ⚡186.2M R57
+  server: 82.23.165.61
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 14 ⚡180.1M R69
+  server: 147.90.31.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 15 ⚡170.5M R59
+  server: 153.70.230.18
+  port: 4433
+  udp: true
+  type: vless
+  uuid: 610e8f09-898e-4c97-9751-e36a5617988e
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: OtEa6-ZalxucIadAE-t3oClLdRS-pIxSCGDsYpPWjS4
+    short-id: 322ee1a4154b5187
+  servername: media11139cff.juivert.ir
+  client-fingerprint: firefox
+- name: 🇳🇱 荷兰 (Netherlands) 16 ⚡167.6M R69
+  server: 147.90.31.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 17 ⚡167.5M R69
+  server: 140.82.56.38
+  port: 8388
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: iOaIXNsQXVIxwmkY
+- name: 🇳🇱 荷兰 (Netherlands) 18 ⚡165.6M R57
+  server: 82.23.165.62
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 19 ⚡162.9M R57
+  server: 82.23.165.60
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 20 ⚡139.2M R42
+  server: 31.56.214.236
+  port: 443
+  udp: true
+  type: vless
+  uuid: 0139a115-6885-4a78-85f4-cca41306b416
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: TDYUzMjtAUkbHkTYQr2hBZ9CBrf2hRhRmkC1mDNlWQg
+    short-id: e6ca1c6d68a99ce6
+  servername: de.autoparts244.net
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 21 ⚡134.2M R56
+  server: nl.hipernode.org
+  port: 443
+  udp: true
+  type: vless
+  uuid: 66ac2709-c149-492c-86a8-2a88a86a6ffe
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: EjZFGH7OhdZn6CpNQYKpwgZoqKHL8psUG2g8e4dWag8
+    short-id: 53cb2b3fe03ba79b
+  servername: nl.hipernode.org
+  client-fingerprint: firefox
+- name: 🇳🇱 荷兰 (Netherlands) 22 ⚡130.2M
+  server: 172.67.205.96
+  port: 2096
+  udp: true
+  type: vless
+  uuid: bdcbd659-7f48-45ab-aeca-1feb9f8410ca
+  tls: true
+  servername: edge-relay-059dc2-gw.test-env-bf5bcc.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /f48953a54e01f386
+    headers:
+      Host: edge-relay-059dc2-gw.test-env-bf5bcc.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇳🇱 荷兰 (Netherlands) 23 ⚡111.4M
+  server: 188.221.171.17
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 24 ⚡97.2M
+  server: 188.221.171.15
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 25 ⚡91.2M
+  server: 188.221.171.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇳🇱 荷兰 (Netherlands) 26 ⚡88.5M
+  server: 188.221.171.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 27 ⚡81.9M
+  server: 188.221.171.8
+  port: 1270
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇳🇱 荷兰 (Netherlands) 28 ⚡81.8M
+  server: 188.221.171.7
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 29 ⚡78.1M
+  server: maee.verabridge.ir
+  port: 8080
+  udp: true
+  type: vless
+  uuid: b528f290-f36d-4725-b147-a03133231b7a
+  tls: true
+  reality-opts:
+    public-key: 3WnHdv9A0tNParChTLxPnDteRD841h8thOGR7MBgAhY
+  servername: graphs.4cdn.de
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 30 ⚡70.9M
+  server: 188.221.171.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇳🇱 荷兰 (Netherlands) 31 ⚡69.4M R48
+  server: bd5ba9t.nl7.fenwould.pics
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9b3c2648-fc92-4f29-bfbd-c1e34bbfb744
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 1MaVTrmBYQN8aejEdIL-bbvzId9MVtk6elBuC0pU7Cc
+    short-id: 8ba45f443b3b7fb9
+  servername: bd5ba9t.nl7.fenwould.pics
+  client-fingerprint: firefox
+- name: 🇳🇱 荷兰 (Netherlands) 32 ⚡66.0M R48
+  server: 82.41.188.73
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9b3c2648-fc92-4f29-bfbd-c1e34bbfb744
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 1MaVTrmBYQN8aejEdIL-bbvzId9MVtk6elBuC0pU7Cc
+    short-id: 8ba45f443b3b7fb9
+  servername: bd5ba9t.nl7.fenwould.pics
+  client-fingerprint: firefox
+- name: 🇳🇱 荷兰 (Netherlands) 33 ⚡44.0M
+  server: 192.142.55.249
+  port: 8080
+  udp: true
+  type: vless
+  uuid: b528f290-f36d-4725-b147-a03133231b7a
+  tls: true
+  reality-opts:
+    public-key: 3WnHdv9A0tNParChTLxPnDteRD841h8thOGR7MBgAhY
+  servername: graphs.4cdn.de
+  client-fingerprint: firefox
+- name: 🇨🇳 直连 | 双栈
+  type: direct
+- name: 🇨🇳 直连 | IPv4优先
+  type: direct
+  ip-version: ipv4-prefer
+- name: 🇨🇳 直连 | IPv6优先
+  type: direct
+  ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
+- name: 🇨🇳 直连 | 双栈
+  type: direct
+- name: 🇨🇳 直连 | IPv4优先
+  type: direct
+  ip-version: ipv4-prefer
+- name: 🇨🇳 直连 | IPv6优先
+  type: direct
+  ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
+proxy-groups:
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: GLOBAL
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Global.svg
+  proxies:
+  - 默认代理
+  - 手动选择
+  - 智能选择
+  - Google
+  - AI
+  - Telegram
+  - Steam
+  - AdBlock
+  - 漏网之鱼
+  - 直连
+  - 其他节点
+  - 其他节点-智能选择
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 默认代理
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
+  proxies:
+  - 智能选择
+  - 其他节点
+  - 手动选择
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 手动选择
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
+  proxies: &id002
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡256.4M R67
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡251.5M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡247.5M
+  - 🇳🇱 荷兰 (Netherlands) 04 ⚡247.5M R66
+  - 🇳🇱 荷兰 (Netherlands) 05 ⚡236.7M R57
+  - 🇳🇱 荷兰 (Netherlands) 06 ⚡230.3M R69
+  - 🇳🇱 荷兰 (Netherlands) 07 ⚡219.8M R55
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡219.2M
+  - 🇳🇱 荷兰 (Netherlands) 09 ⚡218.7M
+  - 🇳🇱 荷兰 (Netherlands) 10 ⚡209.7M
+  - 🇳🇱 荷兰 (Netherlands) 11 ⚡208.9M
+  - 🇳🇱 荷兰 (Netherlands) 12 ⚡192.6M R43
+  - 🇳🇱 荷兰 (Netherlands) 13 ⚡186.2M R57
+  - 🇳🇱 荷兰 (Netherlands) 14 ⚡180.1M R69
+  - 🇳🇱 荷兰 (Netherlands) 15 ⚡170.5M R59
+  - 🇳🇱 荷兰 (Netherlands) 16 ⚡167.6M R69
+  - 🇳🇱 荷兰 (Netherlands) 17 ⚡167.5M R69
+  - 🇳🇱 荷兰 (Netherlands) 18 ⚡165.6M R57
+  - 🇳🇱 荷兰 (Netherlands) 19 ⚡162.9M R57
+  - 🇳🇱 荷兰 (Netherlands) 20 ⚡139.2M R42
+  - 🇳🇱 荷兰 (Netherlands) 21 ⚡134.2M R56
+  - 🇳🇱 荷兰 (Netherlands) 22 ⚡130.2M
+  - 🇳🇱 荷兰 (Netherlands) 23 ⚡111.4M
+  - 🇳🇱 荷兰 (Netherlands) 24 ⚡97.2M
+  - 🇳🇱 荷兰 (Netherlands) 25 ⚡91.2M
+  - 🇳🇱 荷兰 (Netherlands) 26 ⚡88.5M
+  - 🇳🇱 荷兰 (Netherlands) 27 ⚡81.9M
+  - 🇳🇱 荷兰 (Netherlands) 28 ⚡81.8M
+  - 🇳🇱 荷兰 (Netherlands) 29 ⚡78.1M
+  - 🇳🇱 荷兰 (Netherlands) 30 ⚡70.9M
+  - 🇳🇱 荷兰 (Netherlands) 31 ⚡69.4M R48
+  - 🇳🇱 荷兰 (Netherlands) 32 ⚡66.0M R48
+  - 🇳🇱 荷兰 (Netherlands) 33 ⚡44.0M
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 智能选择
+  proxies: *id002
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Google
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg
+  proxies: &id003
+  - 默认代理
+  - 智能选择
+  - 手动选择
+  - 其他节点
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: AI
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg
+  proxies: *id003
+  default-selected: 默认代理
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Telegram
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
+  proxies: *id003
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Steam
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
+  proxies:
+  - 默认代理
+  - 智能选择
+  - 手动选择
+  - 其他节点
+  - 直连
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: AdBlock
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/AdBlock.svg
+  proxies:
+  - REJECT
+  - REJECT-DROP
+  - PASS
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 漏网之鱼
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Stack.svg
+  proxies:
+  - 默认代理
+  - 直连
+  - 其他节点
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 直连
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/China.svg
+  proxies:
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  proxies:
+  - 其他节点-智能选择
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡256.4M R67
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡251.5M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡247.5M
+  - 🇳🇱 荷兰 (Netherlands) 04 ⚡247.5M R66
+  - 🇳🇱 荷兰 (Netherlands) 05 ⚡236.7M R57
+  - 🇳🇱 荷兰 (Netherlands) 06 ⚡230.3M R69
+  - 🇳🇱 荷兰 (Netherlands) 07 ⚡219.8M R55
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡219.2M
+  - 🇳🇱 荷兰 (Netherlands) 09 ⚡218.7M
+  - 🇳🇱 荷兰 (Netherlands) 10 ⚡209.7M
+  - 🇳🇱 荷兰 (Netherlands) 11 ⚡208.9M
+  - 🇳🇱 荷兰 (Netherlands) 12 ⚡192.6M R43
+  - 🇳🇱 荷兰 (Netherlands) 13 ⚡186.2M R57
+  - 🇳🇱 荷兰 (Netherlands) 14 ⚡180.1M R69
+  - 🇳🇱 荷兰 (Netherlands) 15 ⚡170.5M R59
+  - 🇳🇱 荷兰 (Netherlands) 16 ⚡167.6M R69
+  - 🇳🇱 荷兰 (Netherlands) 17 ⚡167.5M R69
+  - 🇳🇱 荷兰 (Netherlands) 18 ⚡165.6M R57
+  - 🇳🇱 荷兰 (Netherlands) 19 ⚡162.9M R57
+  - 🇳🇱 荷兰 (Netherlands) 20 ⚡139.2M R42
+  - 🇳🇱 荷兰 (Netherlands) 21 ⚡134.2M R56
+  - 🇳🇱 荷兰 (Netherlands) 22 ⚡130.2M
+  - 🇳🇱 荷兰 (Netherlands) 23 ⚡111.4M
+  - 🇳🇱 荷兰 (Netherlands) 24 ⚡97.2M
+  - 🇳🇱 荷兰 (Netherlands) 25 ⚡91.2M
+  - 🇳🇱 荷兰 (Netherlands) 26 ⚡88.5M
+  - 🇳🇱 荷兰 (Netherlands) 27 ⚡81.9M
+  - 🇳🇱 荷兰 (Netherlands) 28 ⚡81.8M
+  - 🇳🇱 荷兰 (Netherlands) 29 ⚡78.1M
+  - 🇳🇱 荷兰 (Netherlands) 30 ⚡70.9M
+  - 🇳🇱 荷兰 (Netherlands) 31 ⚡69.4M R48
+  - 🇳🇱 荷兰 (Netherlands) 32 ⚡66.0M R48
+  - 🇳🇱 荷兰 (Netherlands) 33 ⚡44.0M
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 其他节点-智能选择
+  proxies:
+  - 🇳🇱 荷兰 (Netherlands) 01 ⚡256.4M R67
+  - 🇳🇱 荷兰 (Netherlands) 02 ⚡251.5M
+  - 🇳🇱 荷兰 (Netherlands) 03 (机场) ⚡247.5M
+  - 🇳🇱 荷兰 (Netherlands) 04 ⚡247.5M R66
+  - 🇳🇱 荷兰 (Netherlands) 05 ⚡236.7M R57
+  - 🇳🇱 荷兰 (Netherlands) 06 ⚡230.3M R69
+  - 🇳🇱 荷兰 (Netherlands) 07 ⚡219.8M R55
+  - 🇳🇱 荷兰 (Netherlands) 08 (机场) ⚡219.2M
+  - 🇳🇱 荷兰 (Netherlands) 09 ⚡218.7M
+  - 🇳🇱 荷兰 (Netherlands) 10 ⚡209.7M
+  - 🇳🇱 荷兰 (Netherlands) 11 ⚡208.9M
+  - 🇳🇱 荷兰 (Netherlands) 12 ⚡192.6M R43
+  - 🇳🇱 荷兰 (Netherlands) 13 ⚡186.2M R57
+  - 🇳🇱 荷兰 (Netherlands) 14 ⚡180.1M R69
+  - 🇳🇱 荷兰 (Netherlands) 15 ⚡170.5M R59
+  - 🇳🇱 荷兰 (Netherlands) 16 ⚡167.6M R69
+  - 🇳🇱 荷兰 (Netherlands) 17 ⚡167.5M R69
+  - 🇳🇱 荷兰 (Netherlands) 18 ⚡165.6M R57
+  - 🇳🇱 荷兰 (Netherlands) 19 ⚡162.9M R57
+  - 🇳🇱 荷兰 (Netherlands) 20 ⚡139.2M R42
+  - 🇳🇱 荷兰 (Netherlands) 21 ⚡134.2M R56
+  - 🇳🇱 荷兰 (Netherlands) 22 ⚡130.2M
+  - 🇳🇱 荷兰 (Netherlands) 23 ⚡111.4M
+  - 🇳🇱 荷兰 (Netherlands) 24 ⚡97.2M
+  - 🇳🇱 荷兰 (Netherlands) 25 ⚡91.2M
+  - 🇳🇱 荷兰 (Netherlands) 26 ⚡88.5M
+  - 🇳🇱 荷兰 (Netherlands) 27 ⚡81.9M
+  - 🇳🇱 荷兰 (Netherlands) 28 ⚡81.8M
+  - 🇳🇱 荷兰 (Netherlands) 29 ⚡78.1M
+  - 🇳🇱 荷兰 (Netherlands) 30 ⚡70.9M
+  - 🇳🇱 荷兰 (Netherlands) 31 ⚡69.4M R48
+  - 🇳🇱 荷兰 (Netherlands) 32 ⚡66.0M R48
+  - 🇳🇱 荷兰 (Netherlands) 33 ⚡44.0M
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+rule-providers:
+  private:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/private.mrs
+    path: ./ruleset/private.mrs
+  private_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
+    path: ./ruleset/private_ip.mrs
+  games_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-games@cn.mrs
+    path: ./ruleset/category-games@cn.mrs
+  games_download_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-game-platforms-download@cn.mrs
+    path: ./ruleset/category-game-platforms-download@cn.mrs
+  synology:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/synology.mrs
+    path: ./ruleset/synology.mrs
+  nvidia_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/nvidia@cn.mrs
+    path: ./ruleset/nvidia@cn.mrs
+  apple_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/apple@cn.mrs
+    path: ./ruleset/apple@cn.mrs
+  microsoft_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/microsoft@cn.mrs
+    path: ./ruleset/microsoft@cn.mrs
+  geolocation-cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-cn.mrs
+    path: ./ruleset/geolocation-cn.mrs
+  cn_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
+    path: ./ruleset/cn_ip.mrs
+  google:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
+  google_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
+    path: ./ruleset/google_ip.mrs
+  ai:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/ai.mrs
+  telegram:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
+  telegram_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/telegram_ip.mrs
+  steam:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+    path: ./ruleset/steam.mrs
+  steam_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+    path: ./ruleset/steam_ip.mrs
+  geolocation-!cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
+    path: ./ruleset/geolocation-!cn.mrs
+  category-ads:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
+    path: ./ruleset/category-ads.mrs
+  fakeip_filter:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/fakeip-filter.mrs
+    path: ./ruleset/fakeip-filter.mrs
+  cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
+    path: ./ruleset/cn.mrs
+rules:
+- RULE-SET,category-ads,AdBlock
+- RULE-SET,private,DIRECT
+- RULE-SET,private_ip,DIRECT,no-resolve
+- RULE-SET,geolocation-cn,直连
+- RULE-SET,games_cn,直连
+- RULE-SET,games_download_cn,直连
+- RULE-SET,synology,直连
+- RULE-SET,nvidia_cn,直连
+- RULE-SET,apple_cn,直连
+- RULE-SET,microsoft_cn,直连
+- RULE-SET,google,Google
+- RULE-SET,ai,AI
+- DOMAIN,cdn.usefathom.com,AI
+- DOMAIN-SUFFIX,intercom.io,AI
+- DOMAIN-SUFFIX,intercomcdn.com,AI
+- RULE-SET,telegram,Telegram
+- RULE-SET,steam,Steam
+- RULE-SET,geolocation-!cn,默认代理
+- RULE-SET,cn_ip,直连
+- RULE-SET,google_ip,Google
+- RULE-SET,telegram_ip,Telegram
+- RULE-SET,steam_ip,Steam
+- NETWORK,UDP,REJECT
+- MATCH,漏网之鱼

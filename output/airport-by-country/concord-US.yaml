@@ -1,0 +1,738 @@
+mixed-port: 7890
+allow-lan: false
+bind-address: '*'
+ipv6: true
+mode: rule
+log-level: info
+unified-delay: true
+tcp-concurrent: true
+keep-alive-interval: 60
+find-process-mode: strict
+profile:
+  store-selected: true
+  store-fake-ip: true
+tun:
+  enable: true
+  auto-route: true
+  strict-route: true
+  auto-detect-interface: true
+  congestion-controller: bbr
+  dns-hijack:
+  - any:53
+  - tcp://any:53
+dns:
+  enable: true
+  ipv6: true
+  use-hosts: true
+  cache-algorithm: arc
+  use-system-hosts: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/15
+  fake-ip-range6: 2001:2::1/48
+  fake-ip-filter:
+  - rule-set:private
+  - rule-set:fakeip_filter
+  - rule-set:cn
+  default-nameserver:
+  - 114.114.114.114#DIRECT
+  - tls://223.5.5.5#DIRECT
+  - https://1.12.12.12/dns-query#DIRECT
+  proxy-server-nameserver:
+  - 114.114.114.114#DIRECT
+  - tls://223.5.5.5#DIRECT
+  - https://doh.pub/dns-query#DIRECT
+  nameserver:
+  - 1.1.1.1#默认代理
+  - https://dns.google/dns-query#默认代理
+  nameserver-policy:
+    '*': system
+    rule-set:private: system
+    rule-set:cn: &id001
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+  direct-nameserver: *id001
+  direct-nameserver-follow-policy: true
+hosts:
+  doh.pub:
+  - 1.12.12.12
+  - 120.53.53.53
+  dns.google:
+  - 8.8.8.8
+  - 8.8.4.4
+  services.googleapis.cn: services.googleapis.com
+ntp:
+  enable: true
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 360
+proxies:
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡1235.1M R43
+  server: 64.177.41.66
+  port: 10001
+  udp: true
+  type: vmess
+  uuid: 9d2e1b4f-b18b-4532-bf91-6001da02cc07
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /vm
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡936.5M R44
+  server: 157.254.25.6
+  port: 11371
+  udp: true
+  type: vmess
+  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
+  alterId: 0
+  cipher: auto
+  tls: true
+  servername: xmfhlpy.com
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡728.3M
+  server: 104.21.32.1
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 9ac95bcb-6ba5-4d10-8a59-17f840fb9c1e
+  tls: true
+  servername: vps.798797.xyz
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws2
+    headers:
+      Host: vps.798797.xyz
+- name: 🇺🇸 美国 (United States) 04 (机场) ⚡555.4M
+  server: 79.141.172.225
+  port: 443
+  udp: true
+  type: vless
+  uuid: df8e499f-c469-4b96-b230-6d205b6281b7
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: -t3Ja2o76YJsoP7NGmbLo6IizdSA1cPy7DHBRNpergQ
+    short-id: 6520e95e18259743
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 05 (机场) ⚡521.8M
+  server: 172.67.64.1
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 9ac95bcb-6ba5-4d10-8a59-17f840fb9c1e
+  tls: true
+  servername: vps.798797.xyz
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws
+    headers:
+      Host: vps.798797.xyz
+- name: 🇺🇸 美国 (United States) 06 (机场) ⚡486.7M
+  server: 193.42.38.158
+  port: 443
+  udp: true
+  type: vless
+  uuid: 224e5387-a8b9-43e1-b3ae-eef73fe1945c
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs
+    short-id: 2bbf564be527e2ca
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 07 (机场) ⚡349.2M
+  server: 195.123.240.202
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4bd9a50d-204f-4df6-a8a8-120f4c4d0e61
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: aHhylDmJKn--tWe46ToBKG37oQcAIkK1LEqMUv271ls
+    short-id: b62a206e928f79e5
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 08 (机场) ⚡255.6M
+  server: 104.21.43.5
+  port: 443
+  udp: true
+  type: vless
+  uuid: 9ac95bcb-6ba5-4d10-8a59-17f840fb9c1e
+  tls: true
+  servername: vps.798797.xyz
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /ws
+    headers:
+      Host: vps.798797.xyz
+- name: 🇺🇸 美国 (United States) 09 (机场) ⚡223.2M
+  server: 137.175.100.108
+  port: 443
+  udp: true
+  type: vless
+  uuid: ef739806-3059-47d0-abc6-9a7d85c6f224
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: FW8vs23wRi1U9TUcuDWELyiZYjbmHjOwc1GEojlnK0s
+    short-id: 138b8b7095503302
+  servername: www.microsoft.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 10 (机场) ⚡171.9M
+  server: 207.246.105.132
+  port: 443
+  udp: true
+  type: vless
+  uuid: e2fa823f-8f00-4e09-af90-3af643de8561
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: vJzOC1zUr_AmQ9jrOuApIoSBXHkv0OgxcVULkyV1G2I
+    short-id: 68c5f14e
+  servername: www.yahoo.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 11 (机场) ⚡112.0M
+  server: 192.220.35.23
+  port: 443
+  udp: true
+  type: vless
+  uuid: 7f23e991-37ac-4714-9abb-e5b1bf8b1161
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: eqsVdvVdKt-E9SrP8jPaQSVE6f0oPYjNJWTxKGkXPRI
+    short-id: 6eb42a46a2e0564e
+  servername: www.apple.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 12 (机场) ⚡52.4M
+  server: 163.192.30.21
+  port: 8388
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: ZEXY2Jahagw2U08uUVxFcA==
+- name: 🇺🇸 美国 (United States) 13 (机场) ⚡46.8M R48
+  server: 38.150.35.70
+  port: 8444
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-128-gcm
+  password: GzDq2RhPrmHZZfKXYXntzw==
+- name: 🇺🇸 美国 (United States) 14 (机场) ⚡32.0M R58
+  server: 192.204.39.35
+  port: 443
+  udp: true
+  type: vless
+  uuid: cff8a6c7-0a3f-44b1-a933-6cdf7c33e344
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: 2qI9UnDWuu_nPLZ-00Amu-Kj4eWK5wvL19p96HWMUT4
+    short-id: 24aec0f90c10846c
+  servername: www.amazon.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 15 (机场) ⚡31.1M R68
+  server: 170.106.178.249
+  port: 443
+  udp: true
+  type: vless
+  uuid: 316b98a2-5181-4ad3-ace8-49dcec3e03a3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: V_quTWldMHd0a2OvxekgeNPhqu7E5wwR-5q4w5M-6S0
+    short-id: b86ed41cb6d197b4
+  servername: www.asus.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini·机场) ⚡4.1M
+  server: 217.156.49.65
+  port: 443
+  udp: true
+  type: vless
+  uuid: 8a5b9c7c-669e-4bc4-b163-9ef0629027c4
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: mA-WWKB9AMzUj8CIJVAwVWN0vE23iXHiVdWbulyppRE
+    short-id: 95e1d85b
+  servername: www.amazon.com
+  client-fingerprint: chrome
+- name: 🇨🇳 直连 | 双栈
+  type: direct
+- name: 🇨🇳 直连 | IPv4优先
+  type: direct
+  ip-version: ipv4-prefer
+- name: 🇨🇳 直连 | IPv6优先
+  type: direct
+  ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
+- name: 🇨🇳 直连 | 双栈
+  type: direct
+- name: 🇨🇳 直连 | IPv4优先
+  type: direct
+  ip-version: ipv4-prefer
+- name: 🇨🇳 直连 | IPv6优先
+  type: direct
+  ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
+proxy-groups:
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: GLOBAL
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Global.svg
+  proxies:
+  - 默认代理
+  - 手动选择
+  - 智能选择
+  - Google
+  - AI
+  - Telegram
+  - Steam
+  - AdBlock
+  - 漏网之鱼
+  - 直连
+  - 美国
+  - 美国-智能选择
+  - 家宽节点
+  - 家宽节点-智能选择
+  - 其他节点
+  - 其他节点-智能选择
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 默认代理
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
+  proxies:
+  - 智能选择
+  - 美国
+  - 家宽节点
+  - 其他节点
+  - 手动选择
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 手动选择
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
+  proxies: &id002
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1235.1M R43
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡936.5M R44
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡728.3M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡555.4M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡521.8M
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡486.7M
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡349.2M
+  - 🇺🇸 美国 (United States) 08 (机场) ⚡255.6M
+  - 🇺🇸 美国 (United States) 09 (机场) ⚡223.2M
+  - 🇺🇸 美国 (United States) 10 (机场) ⚡171.9M
+  - 🇺🇸 美国 (United States) 11 (机场) ⚡112.0M
+  - 🇺🇸 美国 (United States) 12 (机场) ⚡52.4M
+  - 🇺🇸 美国 (United States) 13 (机场) ⚡46.8M R48
+  - 🇺🇸 美国 (United States) 14 (机场) ⚡32.0M R58
+  - 🇺🇸 美国 (United States) 15 (机场) ⚡31.1M R68
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini·机场) ⚡4.1M
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 智能选择
+  proxies: *id002
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Google
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg
+  proxies: &id003
+  - 默认代理
+  - 智能选择
+  - 手动选择
+  - 美国
+  - 家宽节点
+  - 其他节点
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: AI
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg
+  proxies: *id003
+  default-selected: 美国
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Telegram
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
+  proxies: *id003
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Steam
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
+  proxies:
+  - 默认代理
+  - 智能选择
+  - 手动选择
+  - 美国
+  - 家宽节点
+  - 其他节点
+  - 直连
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: AdBlock
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/AdBlock.svg
+  proxies:
+  - REJECT
+  - REJECT-DROP
+  - PASS
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 漏网之鱼
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Stack.svg
+  proxies:
+  - 默认代理
+  - 直连
+  - 美国
+  - 家宽节点
+  - 其他节点
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 直连
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/China.svg
+  proxies:
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 美国
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
+  proxies:
+  - 美国-智能选择
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1235.1M R43
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡936.5M R44
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡728.3M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡555.4M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡521.8M
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡486.7M
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡349.2M
+  - 🇺🇸 美国 (United States) 08 (机场) ⚡255.6M
+  - 🇺🇸 美国 (United States) 09 (机场) ⚡223.2M
+  - 🇺🇸 美国 (United States) 10 (机场) ⚡171.9M
+  - 🇺🇸 美国 (United States) 11 (机场) ⚡112.0M
+  - 🇺🇸 美国 (United States) 12 (机场) ⚡52.4M
+  - 🇺🇸 美国 (United States) 13 (机场) ⚡46.8M R48
+  - 🇺🇸 美国 (United States) 14 (机场) ⚡32.0M R58
+  - 🇺🇸 美国 (United States) 15 (机场) ⚡31.1M R68
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini·机场) ⚡4.1M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 美国-智能选择
+  proxies:
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡1235.1M R43
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡936.5M R44
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡728.3M
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡555.4M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡521.8M
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡486.7M
+  - 🇺🇸 美国 (United States) 07 (机场) ⚡349.2M
+  - 🇺🇸 美国 (United States) 08 (机场) ⚡255.6M
+  - 🇺🇸 美国 (United States) 09 (机场) ⚡223.2M
+  - 🇺🇸 美国 (United States) 10 (机场) ⚡171.9M
+  - 🇺🇸 美国 (United States) 11 (机场) ⚡112.0M
+  - 🇺🇸 美国 (United States) 12 (机场) ⚡52.4M
+  - 🇺🇸 美国 (United States) 13 (机场) ⚡46.8M R48
+  - 🇺🇸 美国 (United States) 14 (机场) ⚡32.0M R58
+  - 🇺🇸 美国 (United States) 15 (机场) ⚡31.1M R68
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini·机场) ⚡4.1M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-智能选择
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini·机场) ⚡4.1M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 家宽节点-智能选择
+  proxies:
+  - 🇺🇸 美国 (United States) 16 (家宽·GPT+Gemini·机场) ⚡4.1M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  proxies:
+  - 其他节点-智能选择
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 其他节点-智能选择
+  proxies:
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+rule-providers:
+  private:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/private.mrs
+    path: ./ruleset/private.mrs
+  private_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
+    path: ./ruleset/private_ip.mrs
+  games_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-games@cn.mrs
+    path: ./ruleset/category-games@cn.mrs
+  games_download_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-game-platforms-download@cn.mrs
+    path: ./ruleset/category-game-platforms-download@cn.mrs
+  synology:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/synology.mrs
+    path: ./ruleset/synology.mrs
+  nvidia_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/nvidia@cn.mrs
+    path: ./ruleset/nvidia@cn.mrs
+  apple_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/apple@cn.mrs
+    path: ./ruleset/apple@cn.mrs
+  microsoft_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/microsoft@cn.mrs
+    path: ./ruleset/microsoft@cn.mrs
+  geolocation-cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-cn.mrs
+    path: ./ruleset/geolocation-cn.mrs
+  cn_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
+    path: ./ruleset/cn_ip.mrs
+  google:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
+  google_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
+    path: ./ruleset/google_ip.mrs
+  ai:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/ai.mrs
+  telegram:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
+  telegram_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/telegram_ip.mrs
+  steam:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+    path: ./ruleset/steam.mrs
+  steam_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+    path: ./ruleset/steam_ip.mrs
+  geolocation-!cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
+    path: ./ruleset/geolocation-!cn.mrs
+  category-ads:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
+    path: ./ruleset/category-ads.mrs
+  fakeip_filter:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/fakeip-filter.mrs
+    path: ./ruleset/fakeip-filter.mrs
+  cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
+    path: ./ruleset/cn.mrs
+rules:
+- RULE-SET,category-ads,AdBlock
+- RULE-SET,private,DIRECT
+- RULE-SET,private_ip,DIRECT,no-resolve
+- RULE-SET,geolocation-cn,直连
+- RULE-SET,games_cn,直连
+- RULE-SET,games_download_cn,直连
+- RULE-SET,synology,直连
+- RULE-SET,nvidia_cn,直连
+- RULE-SET,apple_cn,直连
+- RULE-SET,microsoft_cn,直连
+- RULE-SET,google,Google
+- RULE-SET,ai,AI
+- DOMAIN,cdn.usefathom.com,AI
+- DOMAIN-SUFFIX,intercom.io,AI
+- DOMAIN-SUFFIX,intercomcdn.com,AI
+- RULE-SET,telegram,Telegram
+- RULE-SET,steam,Steam
+- RULE-SET,geolocation-!cn,默认代理
+- RULE-SET,cn_ip,直连
+- RULE-SET,google_ip,Google
+- RULE-SET,telegram_ip,Telegram
+- RULE-SET,steam_ip,Steam
+- NETWORK,UDP,REJECT
+- MATCH,漏网之鱼
