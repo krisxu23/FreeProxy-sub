@@ -867,6 +867,9 @@ def _phase18():
             assert "| 🌍 全量总池 | **1,234** | — | — | — |" in _readme18
             assert _readme18.count("| 地区 | 节点数 | TXT | YAML |") == 3
             assert "▰" not in _readme18 and "<details open>" not in _readme18
+            assert "<sub>" not in _readme18
+            assert "style=for-the-badge" not in _readme18
+            assert _readme18.count("· [Raw]") <= 2
 
             assert "多源聚合 →" in _readme18
             assert "多源 个源聚合" not in _readme18
@@ -958,16 +961,18 @@ def _phase18():
             assert '<img src="./assets/hero.svg" alt="FreeProxy-sub — 134万候选逐个测活测速，只留 1,234 个能用的" width="100%" />' in _rm18v5
             _cdn18v5 = "https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output"
             _raw18v5 = "https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output"
-            # 主表: 5 池 x 3 格式，CDN · Raw 双链 + 折叠复制抽屉
+            # 主表: 5 池 x 3 格式，仅 CDN 单链 + 折叠复制抽屉
             assert "| 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |" in _rm18v5
             for _fn18v5 in ("clash.yaml", "concord.yaml", "v2ray.txt", "residential-clash.yaml", "residential-concord.yaml", "residential.txt", "socks-https-clash.yaml", "socks-https-concord.yaml", "socks-https.txt", "airport-clash.yaml", "airport-concord.yaml", "airport.txt", "cn-clash.yaml", "cn-concord.yaml", "cn-v2ray.txt"):
-                assert f"[CDN]({_cdn18v5}/{_fn18v5}) · [Raw]({_raw18v5}/{_fn18v5})" in _rm18v5, _fn18v5
-            assert f"| 🌍 全量总池 | **1,234** | [CDN]({_cdn18v5}/clash.yaml) · [Raw]({_raw18v5}/clash.yaml) | [CDN]({_cdn18v5}/concord.yaml) · [Raw]({_raw18v5}/concord.yaml) | [CDN]({_cdn18v5}/v2ray.txt) · [Raw]({_raw18v5}/v2ray.txt) |" in _rm18v5
-            assert f"| 🏠 家宽专区 | **56** | [CDN]({_cdn18v5}/residential-clash.yaml) · [Raw]({_raw18v5}/residential-clash.yaml) | [CDN]({_cdn18v5}/residential-concord.yaml) · [Raw]({_raw18v5}/residential-concord.yaml) | [CDN]({_cdn18v5}/residential.txt) · [Raw]({_raw18v5}/residential.txt) |" in _rm18v5
-            assert f"| 🔌 HTTPS/SOCKS5 | **3** | [CDN]({_cdn18v5}/socks-https-clash.yaml) · [Raw]({_raw18v5}/socks-https-clash.yaml) | [CDN]({_cdn18v5}/socks-https-concord.yaml) · [Raw]({_raw18v5}/socks-https-concord.yaml) | [CDN]({_cdn18v5}/socks-https.txt) · [Raw]({_raw18v5}/socks-https.txt) |" in _rm18v5
-            assert f"| 🛫 机场专线 | **2** | [CDN]({_cdn18v5}/airport-clash.yaml) · [Raw]({_raw18v5}/airport-clash.yaml) | [CDN]({_cdn18v5}/airport-concord.yaml) · [Raw]({_raw18v5}/airport-concord.yaml) | [CDN]({_cdn18v5}/airport.txt) · [Raw]({_raw18v5}/airport.txt) |" in _rm18v5
-            assert f"| 🇨🇳 大陆复测 | **5** | [CDN]({_cdn18v5}/cn-clash.yaml) · [Raw]({_raw18v5}/cn-clash.yaml) | [CDN]({_cdn18v5}/cn-concord.yaml) · [Raw]({_raw18v5}/cn-concord.yaml) | [CDN]({_cdn18v5}/cn-v2ray.txt) · [Raw]({_raw18v5}/cn-v2ray.txt) |" in _rm18v5
+                assert f"[CDN]({_cdn18v5}/{_fn18v5})" in _rm18v5, _fn18v5
+                assert f"[CDN]({_cdn18v5}/{_fn18v5}) · [Raw]" not in _rm18v5, _fn18v5
+            assert f"| 🌍 全量总池 | **1,234** | [CDN]({_cdn18v5}/clash.yaml) | [CDN]({_cdn18v5}/concord.yaml) | [CDN]({_cdn18v5}/v2ray.txt) |" in _rm18v5
+            assert f"| 🏠 家宽专区 | **56** | [CDN]({_cdn18v5}/residential-clash.yaml) | [CDN]({_cdn18v5}/residential-concord.yaml) | [CDN]({_cdn18v5}/residential.txt) |" in _rm18v5
+            assert f"| 🔌 HTTPS/SOCKS5 | **3** | [CDN]({_cdn18v5}/socks-https-clash.yaml) | [CDN]({_cdn18v5}/socks-https-concord.yaml) | [CDN]({_cdn18v5}/socks-https.txt) |" in _rm18v5
+            assert f"| 🛫 机场专线 | **2** | [CDN]({_cdn18v5}/airport-clash.yaml) | [CDN]({_cdn18v5}/airport-concord.yaml) | [CDN]({_cdn18v5}/airport.txt) |" in _rm18v5
+            assert f"| 🇨🇳 大陆复测 | **5** | [CDN]({_cdn18v5}/cn-clash.yaml) | [CDN]({_cdn18v5}/cn-concord.yaml) | [CDN]({_cdn18v5}/cn-v2ray.txt) |" in _rm18v5
             assert "📋 一键复制订阅直链" in _rm18v5
+            assert "<sub>" not in _rm18v5
             assert f"```text\n{_cdn18v5}/clash.yaml\n```" in _rm18v5
             assert f"> 机读索引：[manifest.json]({_cdn18v5}/manifest.json) · [Raw]({_raw18v5}/manifest.json)" in _rm18v5
             # 四个章节标题 + 三个地区表格（每地区一行，仅 CDN，无进度条）
@@ -979,11 +984,12 @@ def _phase18():
             _cty_tbl = _rm18v5[_rm18v5.index("## 🗺️ 国家与地区订阅"):_rm18v5.index("## 🏗️ 工作原理")]
             assert f"| 🇹🇼 台湾 | **4** | [CDN]({_cdn18v5}/residential-by-country/TW.txt) | [CDN]({_cdn18v5}/residential-by-country/clash-TW.yaml) |" in _res_tbl
             assert f"| 🇭🇰 香港 | **2** | [CDN]({_cdn18v5}/residential-by-country/HK.txt) | — |" in _res_tbl
-            assert _res_tbl.index("台湾") < _res_tbl.index("香港")
+            assert _res_tbl.index("香港") < _res_tbl.index("台湾")
             assert f"| 🇸🇬 新加坡 | **3** | [CDN]({_cdn18v5}/airport-by-country/SG.txt) | [CDN]({_cdn18v5}/airport-by-country/clash-SG.yaml) |" in _air_tbl
             assert f"| 🇺🇸 美国 | **1** | [CDN]({_cdn18v5}/airport-by-country/US.txt) | — |" in _air_tbl
             assert f"| 🇭🇰 香港 | **11** | [CDN]({_cdn18v5}/by-country/HK.txt) | [CDN]({_cdn18v5}/by-country/clash-HK.yaml) |" in _cty_tbl
             assert f"| 🇳🇱 荷兰 | **4** | [CDN]({_cdn18v5}/by-country/NL.txt) | — |" in _cty_tbl
+            assert _cty_tbl.index("香港") < _cty_tbl.index("日本") < _cty_tbl.index("新加坡") < _cty_tbl.index("美国") < _cty_tbl.index("德国")
             assert "<summary><b>展开其余 3 个地区</b></summary>" in _cty_tbl
             assert f"| 🇦🇺 澳大利亚 | **3** | [CDN]({_cdn18v5}/by-country/AU.txt) | [CDN]({_cdn18v5}/by-country/clash-AU.yaml) |" in _cty_tbl
             assert f"| 🌐 XX | **2** | [CDN]({_cdn18v5}/by-country/XX.txt) | [CDN]({_cdn18v5}/by-country/clash-XX.yaml) |" in _cty_tbl
@@ -6115,6 +6121,11 @@ def _phase26():
         assert os.path.isfile(os.path.join(_repo_root26, "assets", "footer.svg"))
         assert "./assets/footer.svg" in _readme_repo26
         assert "📋 一键复制订阅直链" in _readme_repo26
+        assert "<sub>" not in _readme_repo26
+        assert "style=for-the-badge" not in _readme_repo26
+        assert _readme_repo26.count("· [Raw]") <= 2
+        with open(_os26.path.join(_repo_root26, "assets", "footer.svg"), encoding="utf-8") as _ff26:
+            assert "<text" not in _ff26.read()
         assert f"ALIVE-{_tot26}%20nodes" in _readme_repo26
         assert f"RESIDENTIAL-{_res26}%20IP" in _readme_repo26
         assert "复制订阅地址" not in _readme_repo26

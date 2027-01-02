@@ -8613,10 +8613,8 @@ def update_readme(total_count, res_count, airport_count=0):
     def _fmt_reg(n):
         return str(_safe_nonneg_int(n, 0))
 
-    def _fmt_dual(fn):
-        if not os.path.isfile(os.path.join(OUTPUT_DIR, fn)):
-            return "—"
-        return f"[CDN]({cdn_base}/{fn}) · [Raw]({raw_base}/{fn})"
+    def _fmt_cdn(fn):
+        return f"[CDN]({cdn_base}/{fn})" if os.path.isfile(os.path.join(OUTPUT_DIR, fn)) else "—"
 
     def _shield_val(text):
         return urllib.parse.quote(str(text).replace("-", "--").replace("_", "__").replace(",", ""), safe="")
@@ -8634,7 +8632,7 @@ def update_readme(total_count, res_count, airport_count=0):
     ]
     for _pname, _pcnt, (_f1, _f2, _f3) in pool_rows:
         pool_lines.append(
-            f"| {_pname} | **{_fmt_cnt(_pcnt)}** | {_fmt_dual(_f1)} | {_fmt_dual(_f2)} | {_fmt_dual(_f3)} |"
+            f"| {_pname} | **{_fmt_cnt(_pcnt)}** | {_fmt_cdn(_f1)} | {_fmt_cdn(_f2)} | {_fmt_cdn(_f3)} |"
         )
     pools_md = "\n".join(pool_lines)
 
@@ -8643,7 +8641,7 @@ def update_readme(total_count, res_count, airport_count=0):
         _blocks = []
         for _flabel, _fn in (("Mihomo / Clash YAML", _f1), ("Concord YAML", _f2), ("Base64 TXT", _f3)):
             if os.path.isfile(os.path.join(OUTPUT_DIR, _fn)):
-                _blocks.append(f"<sub>{_flabel}</sub>\n```text\n{cdn_base}/{_fn}\n```")
+                _blocks.append(f"{_flabel}\n```text\n{cdn_base}/{_fn}\n```")
         if _blocks:
             copy_sections.append(f"**{_pname}（{_fmt_cnt(_pcnt)}）**\n\n" + "\n".join(_blocks))
     copy_drawer_md = ""
@@ -8658,7 +8656,7 @@ def update_readme(total_count, res_count, airport_count=0):
     sh_table_md = "\n".join([
         "| 订阅类型 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |",
         "| :--- | :---: | :---: | :---: | :---: |",
-        f"| {README_EMO['plug']} **HTTPS / SOCKS5 合计** | **{_fmt_cnt(sh_total)}** | {_fmt_dual('socks-https-clash.yaml')} | {_fmt_dual('socks-https-concord.yaml')} | {_fmt_dual('socks-https.txt')} |",
+        f"| {README_EMO['plug']} **HTTPS / SOCKS5 合计** | **{_fmt_cnt(sh_total)}** | {_fmt_cdn('socks-https-clash.yaml')} | {_fmt_cdn('socks-https-concord.yaml')} | {_fmt_cdn('socks-https.txt')} |",
     ])
 
     def _region_label(cc):
@@ -8689,11 +8687,19 @@ def update_readme(total_count, res_count, airport_count=0):
             rl.append(f"| {_region_label(cc)} | **{_fmt_reg(store[cc])}** | {txt_cell} | {yaml_cell} |")
         return "\n".join(rl)
 
+    POPULAR_REGIONS = ("HK", "TW", "JP", "SG", "US", "KR", "GB", "DE", "FR", "NL", "CA")
+
     def _region_section_md(store, sub, codes, fold_label_tpl, top_n=8):
         if not codes:
             return "| 地区 | 节点数 | TXT | YAML |\n| :--- | :---: | :---: | :---: |\n| — | **0** | — | — |"
-        md = _region_table(store, sub, codes[:top_n])
-        rest = codes[top_n:]
+        code_set = set(codes)
+        featured = [cc for cc in POPULAR_REGIONS if cc in code_set][:top_n]
+        featured_set = set(featured)
+        if not featured:
+            featured = codes[:top_n]
+            featured_set = set(featured)
+        rest = [cc for cc in codes if cc not in featured_set]
+        md = _region_table(store, sub, featured)
         if rest:
             md += (
                 f"\n\n<details>\n<summary><b>{fold_label_tpl.format(n=len(rest))}</b></summary>\n\n"
@@ -8721,11 +8727,11 @@ def update_readme(total_count, res_count, airport_count=0):
 <a href="{console_url}"><img src="./assets/hero.svg" alt="FreeProxy-sub — {raw_wan}候选逐个测活测速，只留 {total_i:,} 个能用的" width="100%" /></a>
 
 <p>
-  <a href="{console_url}"><img src="https://img.shields.io/badge/SubHub-%E5%9C%A8%E7%BA%BF%E6%8E%A7%E5%88%B6%E5%8F%B0-06b6d4?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="SubHub 在线控制台" /></a>
-  <img src="https://img.shields.io/badge/ALIVE-{badge_total}-10b981?style=for-the-badge" alt="当前存活节点" />
-  <img src="https://img.shields.io/badge/RESIDENTIAL-{badge_res}-8b5cf6?style=for-the-badge" alt="住宅家宽 IP" />
-  <img src="https://img.shields.io/badge/UPDATE-every_2h-3b82f6?style=for-the-badge&logo=githubactions&logoColor=white" alt="每 2 小时自动更新" />
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-f59e0b?style=for-the-badge" alt="MITNC-1.1 License" /></a>
+  <a href="{console_url}"><img src="https://img.shields.io/badge/SubHub-%E5%9C%A8%E7%BA%BF%E6%8E%A7%E5%88%B6%E5%8F%B0-06b6d4?style=flat-square&logo=cloudflarepages&logoColor=white" alt="SubHub 在线控制台" /></a>
+  <img src="https://img.shields.io/badge/ALIVE-{badge_total}-10b981?style=flat-square" alt="当前存活节点" />
+  <img src="https://img.shields.io/badge/RESIDENTIAL-{badge_res}-8b5cf6?style=flat-square" alt="住宅家宽 IP" />
+  <img src="https://img.shields.io/badge/UPDATE-every_2h-3b82f6?style=flat-square&logo=githubactions&logoColor=white" alt="每 2 小时自动更新" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-f59e0b?style=flat-square" alt="MITNC-1.1 License" /></a>
 </p>
 
 <p><b>{src_label} · {raw_wan}候选去重 · 真实内核建隧道测活 · 实测速 ≥{MIN_SPEED_MBPS:g} Mbps · 家宽逐个复核</b></p>
@@ -8783,7 +8789,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ## {README_EMO["map"]} 国家与地区订阅
 
-按出口地区拆分的常规节点订阅，默认展示 Top 8 地区，其余按节点数降序折叠收纳。
+按出口地区拆分的常规节点订阅，默认展示热门地区，其余按节点数降序折叠收纳。
 
 {country_md}
 
