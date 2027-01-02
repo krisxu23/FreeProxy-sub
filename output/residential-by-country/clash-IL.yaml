@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
+- name: 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡1.4M
   server: 185.95.231.156
   port: 443
   udp: true
@@ -85,6 +85,14 @@ proxies:
     short-id: a3a578ab
   servername: www.apple.com
   client-fingerprint: random
+- name: 🇮🇱 以色列 (Israel) 02 (家宽·原生·GPT+Gemini) ⚡108.6M ⚠TLS
+  server: 62.90.77.30
+  port: 443
+  udp: false
+  type: http
+  tls: true
+  sni: 62.90.77.30
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,7 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡1.4M
+  - 🇮🇱 以色列 (Israel) 02 (家宽·原生·GPT+Gemini) ⚡108.6M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -245,7 +254,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡1.4M
+  - 🇮🇱 以色列 (Israel) 02 (家宽·原生·GPT+Gemini) ⚡108.6M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -259,7 +269,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡1.4M
+  - 🇮🇱 以色列 (Israel) 02 (家宽·原生·GPT+Gemini) ⚡108.6M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -269,7 +280,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡1.4M
+  - 🇮🇱 以色列 (Israel) 02 (家宽·原生·GPT+Gemini) ⚡108.6M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,7 +295,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡31.3M
+  - 🇮🇱 以色列 (Israel) 01 (家宽·GPT) ⚡1.4M
+  - 🇮🇱 以色列 (Israel) 02 (家宽·原生·GPT+Gemini) ⚡108.6M ⚠TLS
 rule-providers:
   private:
     type: http
