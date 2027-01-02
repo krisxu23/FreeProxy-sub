@@ -844,14 +844,14 @@ def _phase18():
             assert "ALIVE-1234%20nodes" in _readme18 and "RESIDENTIAL-56%20IP" in _readme18
             assert "assets/stats.svg" not in _readme18 and "assets/subscribe.svg" not in _readme18 and "assets/banner.svg" not in _readme18
             for _anchor18 in (
-                "## 📌 全部节点总订阅", "## 🏠 住宅 IP 家宽订阅", "## 🔌 HTTPS / SOCKS5 代理订阅",
+                "## 📌 全部节点总订阅", "## 🔌 HTTPS / SOCKS5 代理订阅", "## 🏠 住宅 IP 家宽订阅",
                 "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅",
-                "## 🏗️ 工作原理", "## 🗺️ 路线图", "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）",
+                "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）",
             ):
                 assert _anchor18 in _readme18, _anchor18
             _anchors18 = [
                 "## 📌 全部节点总订阅", "## 🔌 HTTPS / SOCKS5 代理订阅", "## 🏠 住宅 IP 家宽订阅",
-                "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅", "## 🏗️ 工作原理", "## 🗺️ 路线图",
+                "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅",
                 "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）",
                 "## 🏗️ 自动化链路", "## 🗂️ 仓库结构与调度", "## ☁️ Cloudflare Pages 控制台部署",
             ]
@@ -871,9 +871,9 @@ def _phase18():
             assert "style=for-the-badge" not in _readme18
             assert _readme18.count("· [Raw]") <= 2
 
-            assert "多源聚合 →" in _readme18
+            assert "多源聚合" not in _readme18 or "个源聚合 →" not in _readme18
+            assert "工作原理" not in _readme18 and "路线图" not in _readme18
             assert "多源 个源聚合" not in _readme18
-            assert "每 2 小时自动跑一轮；机场池另有自动发现与注册，14 天冷却轮换。" in _readme18
             assert "家宽使用提醒" in _readme18 and "上游配置同步" in _readme18 and "sync-myclash.yml" in _readme18
             for _bjf18 in ("badge-nodes.json", "badge-residential.json", "badge-updated.json"):
                 assert os.path.isfile(os.path.join(_out18, _bjf18)), _bjf18
@@ -982,7 +982,7 @@ def _phase18():
             _https_sec = _rm18v5[_rm18v5.index("## 🔌 HTTPS / SOCKS5 代理订阅"):_rm18v5.index("## 🏠 住宅 IP 家宽订阅")]
             _res_tbl = _rm18v5[_rm18v5.index("## 🏠 住宅 IP 家宽订阅"):_rm18v5.index("## 🛫 机场独立线路订阅")]
             _air_tbl = _rm18v5[_rm18v5.index("## 🛫 机场独立线路订阅"):_rm18v5.index("## 🗺️ 国家与地区订阅")]
-            _cty_tbl = _rm18v5[_rm18v5.index("## 🗺️ 国家与地区订阅"):_rm18v5.index("## 🏗️ 工作原理")]
+            _cty_tbl = _rm18v5[_rm18v5.index("## 🗺️ 国家与地区订阅"):_rm18v5.index("## 🙏 致谢")]
             assert f"🇹🇼 台湾 | **4** | [CDN]({_cdn18v5}/residential-by-country/TW.txt) | [CDN]({_cdn18v5}/residential-by-country/clash-TW.yaml)" in _res_tbl
             assert f"🇭🇰 香港 | **2** | [CDN]({_cdn18v5}/residential-by-country/HK.txt) | —" in _res_tbl
             assert _res_tbl.index("香港") < _res_tbl.index("台湾")
@@ -999,12 +999,7 @@ def _phase18():
             assert "## 🔌 HTTPS / SOCKS5 代理订阅" in _rm18v5
             assert f"| 🔌 **HTTPS / SOCKS5 合计** | **3** | [CDN]({_cdn18v5}/socks-https-clash.yaml)" in _https_sec
             assert "当前存活 **3** 个" in _https_sec
-            _how18v5 = _rm18v5[_rm18v5.index("## 🏗️ 工作原理"):_rm18v5.index("## 🗺️ 路线图")]
-            assert f"`86 个源聚合 → 134万候选去重 → 真实内核测活 → 实测速 ≥{mv.MIN_SPEED_MBPS:g} Mbps → 家宽复核 → 1,234 入池`" in _how18v5
-            assert "Concord" not in _how18v5 and "IPPure" not in _how18v5
-            assert "```mermaid" in _how18v5 and "flowchart LR" in _how18v5
-            for _pb18v5 in ("![VLESS]", "![VMess]", "![Trojan]", "![Shadowsocks]", "![Hysteria2]", "![TUIC]", "![AnyTLS]", "![HTTPS/SOCKS5]"):
-                assert _pb18v5 in _how18v5, _pb18v5
+            assert "## 🏗️ 工作原理" not in _rm18v5 and "## 🗺️ 路线图" not in _rm18v5
             _maint18v5 = _rm18v5[_rm18v5.index("<summary><b>维护者文档</b>"):]
             for _mk18v5 in ("多目标探测池真测活", "家宽使用提醒", "上游配置同步", "sync-myclash.yml", "residential-mihomo.yaml", "## ☁️ Cloudflare Pages 控制台部署"):
                 assert _mk18v5 in _maint18v5, _mk18v5
@@ -2810,10 +2805,9 @@ def _phase23():
                 _i_socks23 = _rm23.index("## 🔌 HTTPS / SOCKS5 代理订阅")
                 _i_air23 = _rm23.index("## 🛫 机场独立线路订阅")
                 _i_country23 = _rm23.index("## 🗺️ 国家与地区订阅")
-                _i_how23 = _rm23.index("## 🏗️ 工作原理")
                 _i_lic23 = _rm23.index("## 📄 许可协议（MITNC-1.1）")
                 _i_maint23 = _rm23.index("## 🏗️ 自动化链路")
-                assert _i_sub23 < _i_socks23 < _i_res23 < _i_air23 < _i_country23 < _i_how23 < _i_lic23 < _i_maint23
+                assert _i_sub23 < _i_socks23 < _i_res23 < _i_air23 < _i_country23 < _i_lic23 < _i_maint23
                 assert "| 🔌 HTTPS/SOCKS5 | **2** |" in _rm23
                 assert "| 地区 | 节点数 | TXT | YAML |" in _rm23
                 assert "▰" not in _rm23
@@ -6105,9 +6099,9 @@ def _phase26():
         assert f'<img src="./assets/hero.svg"' in _readme_repo26
         assert "### 每 2 小时" not in _readme_repo26
         for _anchor26 in (
-            "## 📌 全部节点总订阅", "## 🏠 住宅 IP 家宽订阅", "## 🔌 HTTPS / SOCKS5 代理订阅",
+            "## 📌 全部节点总订阅", "## 🔌 HTTPS / SOCKS5 代理订阅", "## 🏠 住宅 IP 家宽订阅",
             "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅",
-            "## 🏗️ 工作原理", "## 🗺️ 路线图", "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）",
+            "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）",
         ):
             assert _anchor26 in _readme_repo26, _anchor26
         assert "| 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |" in _readme_repo26
@@ -6166,14 +6160,13 @@ def _phase26():
             "## 🏠 住宅 IP 家宽订阅",
             "## 🛫 机场独立线路订阅",
             "## 🗺️ 国家与地区订阅",
-            "## 🏗️ 工作原理",
-            "## 🗺️ 路线图",
             "## 🙏 致谢",
             "## 📄 许可协议（MITNC-1.1）",
             "## 🏗️ 自动化链路",
             "## 🗂️ 仓库结构与调度",
             "## ☁️ Cloudflare Pages 控制台部署",
         ]
+        assert "## 🏗️ 工作原理" not in _readme_repo26 and "## 🗺️ 路线图" not in _readme_repo26
         assert "机读索引" not in _readme_repo26
         _apos26 = [_readme_repo26.index(_a26) for _a26 in _anchors26]
         assert _apos26 == sorted(_apos26), _apos26

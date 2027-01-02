@@ -20,7 +20,6 @@
   <a href="#-住宅-ip-家宽订阅">住宅家宽</a> ·
   <a href="#-机场独立线路订阅">机场专线</a> ·
   <a href="#-国家与地区订阅">国家地区</a> ·
-  <a href="#-工作原理">工作原理</a> ·
   <a href="#maintainer">维护者文档</a>
 </p>
 
@@ -121,7 +120,7 @@ https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt
 
 </details>
 
-> 最近更新：`2027-01-02 07:26 UTC`
+> 最近更新：`2027-01-02 07:30 UTC`
 
 ---
 
@@ -222,52 +221,6 @@ https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt
 | 🇳🇿 新西兰 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NZ.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NZ.yaml) | 🇸🇦 沙特 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/SA.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-SA.yaml) |
 
 </details>
-
----
-
-## 🏗️ 工作原理
-
-`87 个源聚合 → 197万候选去重 → 真实内核测活 → 实测速 ≥20 Mbps → 家宽复核 → 1,886 入池`
-
-```mermaid
-flowchart LR
-    S1["公开聚合源 / TG"]:::src --> M["多源聚合去重"]:::eng
-    S2["机场发现与自动注册"]:::src --> M
-    M --> P["真实内核建隧道测活"]:::eng
-    P --> G["实测速 & 风控严筛"]:::gate
-    G --> R["家宽逐个复核"]:::gate
-    G --> O1["CDN / Raw 订阅产物"]:::out
-    R --> O1
-    O1 --> O2["SubHub 在线控制台"]:::out
-
-    classDef src fill:#0f172a,stroke:#64748b,stroke-width:1.5px,color:#f8fafc
-    classDef eng fill:#1e1b4b,stroke:#8b5cf6,stroke-width:1.5px,color:#f8fafc
-    classDef gate fill:#064e3b,stroke:#10b981,stroke-width:1.5px,color:#f8fafc
-    classDef out fill:#083344,stroke:#06b6d4,stroke-width:1.5px,color:#f8fafc
-```
-
-<div align="center">
-
-![VLESS](https://img.shields.io/badge/VLESS-Reality%20%7C%20Vision-3b82f6?style=flat-square)
-![VMess](https://img.shields.io/badge/VMess-06b6d4?style=flat-square)
-![Trojan](https://img.shields.io/badge/Trojan-8b5cf6?style=flat-square)
-![Shadowsocks](https://img.shields.io/badge/Shadowsocks-64748b?style=flat-square)
-![Hysteria2](https://img.shields.io/badge/Hysteria2-10b981?style=flat-square)
-![TUIC](https://img.shields.io/badge/TUIC-0ea5e9?style=flat-square)
-![AnyTLS](https://img.shields.io/badge/AnyTLS-6366f1?style=flat-square)
-![HTTPS/SOCKS5](https://img.shields.io/badge/HTTPS%20%2F%20SOCKS5-f59e0b?style=flat-square)
-
-</div>
-
-每 2 小时自动跑一轮；机场池另有自动发现与注册，14 天冷却轮换。
-
----
-
-## 🗺️ 路线图
-
-- [x] **百万海选流水线**：多源聚合、真实内核测活、实测速、家宽复核、机场自动注册
-- [ ] **TG 增量扩源**：频道评分轮换与订阅链接跟随
-- [ ] **更多地区家宽**：持续扩充稀缺地区原生住宅 IP
 
 ---
 

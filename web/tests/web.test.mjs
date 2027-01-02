@@ -117,7 +117,8 @@ test('README v7 uses hero.svg, footer.svg, copy drawer, and full tables', () => 
   assert.ok(realReadme.includes('## 🔌 HTTPS / SOCKS5 代理订阅'))
   assert.ok(realReadme.includes('## 🛫 机场独立线路订阅'))
   assert.ok(realReadme.includes('## 🗺️ 国家与地区订阅'))
-  assert.ok(realReadme.includes('## 🏗️ 工作原理'))
+  assert.ok(!realReadme.includes('## 🏗️ 工作原理'))
+  assert.ok(!realReadme.includes('## 🗺️ 路线图'))
   assert.ok(realReadme.includes('## 📄 许可协议（MITNC-1.1）'))
   for (const pool of ['全量总池', '家宽专区', 'HTTPS/SOCKS5', '机场专线', '大陆复测']) {
     assert.ok(realReadme.includes(`| ${pool} |`) || realReadme.includes(`${pool} |`), pool)

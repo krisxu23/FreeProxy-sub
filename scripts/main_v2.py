@@ -8728,7 +8728,6 @@ def update_readme(total_count, res_count, airport_count=0):
     country_md = _region_section_md(normal_counts, "by-country", normal_codes, "展开其余 {n} 个地区")
 
     src_label = f"{total_sources} 个公开源" if total_sources else "多源聚合"
-    src_funnel = f"{total_sources} 个源聚合" if total_sources else "多源聚合"
     badge_total = _shield_val(f"{total_i} nodes")
     badge_res = _shield_val(f"{res_i} IP")
 
@@ -8754,7 +8753,6 @@ def update_readme(total_count, res_count, airport_count=0):
   <a href="#-住宅-ip-家宽订阅">住宅家宽</a> ·
   <a href="#-机场独立线路订阅">机场专线</a> ·
   <a href="#-国家与地区订阅">国家地区</a> ·
-  <a href="#-工作原理">工作原理</a> ·
   <a href="#maintainer">维护者文档</a>
 </p>
 
@@ -8804,52 +8802,6 @@ def update_readme(total_count, res_count, airport_count=0):
 按出口地区拆分的常规节点订阅，默认展示热门地区，其余按节点数降序折叠收纳。
 
 {country_md}
-
----
-
-## {README_EMO["build"]} 工作原理
-
-`{src_funnel} → {raw_wan}候选去重 → 真实内核测活 → 实测速 ≥{MIN_SPEED_MBPS:g} Mbps → 家宽复核 → {total_i:,} 入池`
-
-```mermaid
-flowchart LR
-    S1["公开聚合源 / TG"]:::src --> M["多源聚合去重"]:::eng
-    S2["机场发现与自动注册"]:::src --> M
-    M --> P["真实内核建隧道测活"]:::eng
-    P --> G["实测速 & 风控严筛"]:::gate
-    G --> R["家宽逐个复核"]:::gate
-    G --> O1["CDN / Raw 订阅产物"]:::out
-    R --> O1
-    O1 --> O2["SubHub 在线控制台"]:::out
-
-    classDef src fill:#0f172a,stroke:#64748b,stroke-width:1.5px,color:#f8fafc
-    classDef eng fill:#1e1b4b,stroke:#8b5cf6,stroke-width:1.5px,color:#f8fafc
-    classDef gate fill:#064e3b,stroke:#10b981,stroke-width:1.5px,color:#f8fafc
-    classDef out fill:#083344,stroke:#06b6d4,stroke-width:1.5px,color:#f8fafc
-```
-
-<div align="center">
-
-![VLESS](https://img.shields.io/badge/VLESS-Reality%20%7C%20Vision-3b82f6?style=flat-square)
-![VMess](https://img.shields.io/badge/VMess-06b6d4?style=flat-square)
-![Trojan](https://img.shields.io/badge/Trojan-8b5cf6?style=flat-square)
-![Shadowsocks](https://img.shields.io/badge/Shadowsocks-64748b?style=flat-square)
-![Hysteria2](https://img.shields.io/badge/Hysteria2-10b981?style=flat-square)
-![TUIC](https://img.shields.io/badge/TUIC-0ea5e9?style=flat-square)
-![AnyTLS](https://img.shields.io/badge/AnyTLS-6366f1?style=flat-square)
-![HTTPS/SOCKS5](https://img.shields.io/badge/HTTPS%20%2F%20SOCKS5-f59e0b?style=flat-square)
-
-</div>
-
-每 2 小时自动跑一轮；机场池另有自动发现与注册，14 天冷却轮换。
-
----
-
-## {README_EMO["map"]} 路线图
-
-- [x] **百万海选流水线**：多源聚合、真实内核测活、实测速、家宽复核、机场自动注册
-- [ ] **TG 增量扩源**：频道评分轮换与订阅链接跟随
-- [ ] **更多地区家宽**：持续扩充稀缺地区原生住宅 IP
 
 ---
 
