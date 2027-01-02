@@ -72,20 +72,14 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇳 中国大陆 (China) 01 (家宽) ⚡60.2M
-  server: 104.16.115.81
-  port: 8443
-  udp: true
-  type: vless
-  uuid: 9983627b-bb13-483d-b789-05024496a239
+- name: 🇲🇰 北马其顿 (North Macedonia) 01 (家宽·GPT+Gemini) ⚡14.1M
+  server: 06h5j3dbmoe80gsq68nepackfuas58luss33v0dr0puj5o67qbvlgbdf10.by-us-fmt-5-edge-3.bringyour.com
+  port: 7149
+  udp: false
+  type: http
   tls: true
-  servername: tjc.ensf.top
+  sni: 06h5j3dbmoe80gsq68nepackfuas58luss33v0dr0puj5o67qbvlgbdf10.by-us-fmt-5-edge-3.bringyour.com
   skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /api/v1/tjc_payment_intent
-    headers:
-      Host: tjc.ensf.top
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -143,7 +137,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇳 中国大陆 (China) 01 (家宽) ⚡60.2M
+  - 🇲🇰 北马其顿 (North Macedonia) 01 (家宽·GPT+Gemini) ⚡14.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -246,7 +240,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇨🇳 中国大陆 (China) 01 (家宽) ⚡60.2M
+  - 🇲🇰 北马其顿 (North Macedonia) 01 (家宽·GPT+Gemini) ⚡14.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -260,7 +254,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇨🇳 中国大陆 (China) 01 (家宽) ⚡60.2M
+  - 🇲🇰 北马其顿 (North Macedonia) 01 (家宽·GPT+Gemini) ⚡14.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -270,7 +264,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇳 中国大陆 (China) 01 (家宽) ⚡60.2M
+  - 🇲🇰 北马其顿 (North Macedonia) 01 (家宽·GPT+Gemini) ⚡14.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -284,7 +278,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇳 中国大陆 (China) 01 (家宽) ⚡60.2M
+  - 🇲🇰 北马其顿 (North Macedonia) 01 (家宽·GPT+Gemini) ⚡14.1M
 rule-providers:
   private:
     type: http

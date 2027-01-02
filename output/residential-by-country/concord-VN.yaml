@@ -67,21 +67,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini) ⚡75.7M
-  server: 221.133.22.51
-  port: 62000
-  udp: true
-  type: socks5
-  username: KUs4xRXd
-  password: 480w0Yy4
-- name: 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT) ⚡68.1M
-  server: 221.133.22.195
-  port: 62000
-  udp: true
-  type: socks5
-  username: KUs4xRXd
-  password: 480w0Yy4
-- name: 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT+Gemini·机场) ⚡67.4M
+- name: 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡66.4M
   server: 146.196.67.231
   port: 443
   udp: true
@@ -94,6 +80,28 @@ proxies:
     short-id: 602f784758e1b5c1
   servername: www.ubuntu.com
   client-fingerprint: chrome
+- name: 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  server: 221.133.22.51
+  port: 62000
+  udp: true
+  type: socks5
+  username: KUs4xRXd
+  password: 480w0Yy4
+- name: 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT) ⚡12.7M
+  server: 221.133.22.195
+  port: 62000
+  udp: true
+  type: socks5
+  username: KUs4xRXd
+  password: 480w0Yy4
+- name: 🇻🇳 越南 (Vietnam) 04 (家宽·原生·GPT+Gemini) ⚡36.8M ⚠TLS
+  server: cn18.somethingstranges.com
+  port: 12622
+  udp: true
+  type: anytls
+  password: IhON69C2
+  sni: download.mihoyo.yuanshen.com
+  skip-cert-verify: true
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -165,9 +173,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini) ⚡75.7M
-  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT) ⚡68.1M
-  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT+Gemini·机场) ⚡67.4M
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡66.4M
+  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT) ⚡12.7M
+  - 🇻🇳 越南 (Vietnam) 04 (家宽·原生·GPT+Gemini) ⚡36.8M ⚠TLS
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
@@ -275,9 +284,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-智能选择
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini) ⚡75.7M
-  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT) ⚡68.1M
-  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT+Gemini·机场) ⚡67.4M
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡66.4M
+  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT) ⚡12.7M
+  - 🇻🇳 越南 (Vietnam) 04 (家宽·原生·GPT+Gemini) ⚡36.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -291,9 +301,10 @@ proxy-groups:
   hidden: true
   name: 家宽节点-智能选择
   proxies:
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini) ⚡75.7M
-  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT) ⚡68.1M
-  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT+Gemini·机场) ⚡67.4M
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡66.4M
+  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT) ⚡12.7M
+  - 🇻🇳 越南 (Vietnam) 04 (家宽·原生·GPT+Gemini) ⚡36.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -303,9 +314,10 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini) ⚡75.7M
-  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT) ⚡68.1M
-  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT+Gemini·机场) ⚡67.4M
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡66.4M
+  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT) ⚡12.7M
+  - 🇻🇳 越南 (Vietnam) 04 (家宽·原生·GPT+Gemini) ⚡36.8M ⚠TLS
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
@@ -324,9 +336,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini) ⚡75.7M
-  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT) ⚡68.1M
-  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT+Gemini·机场) ⚡67.4M
+  - 🇻🇳 越南 (Vietnam) 01 (家宽·原生·GPT+Gemini·机场) ⚡66.4M
+  - 🇻🇳 越南 (Vietnam) 02 (家宽·原生·GPT+Gemini) ⚡13.2M
+  - 🇻🇳 越南 (Vietnam) 03 (家宽·原生·GPT) ⚡12.7M
+  - 🇻🇳 越南 (Vietnam) 04 (家宽·原生·GPT+Gemini) ⚡36.8M ⚠TLS
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先

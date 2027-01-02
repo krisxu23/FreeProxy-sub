@@ -67,16 +67,30 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.2M R58
-  server: 103.97.91.17
-  port: 2443
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡112.1M
+  server: russia-tcp.h1.vpnprime.ru
+  port: 443
   udp: true
-  type: hysteria2
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  sni: la.freeguard.org
-  skip-cert-verify: false
-  alpn:
-  - h3
+  type: vless
+  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
+  tls: true
+  reality-opts:
+    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
+    short-id: ec25ece1e3a2ca63
+  servername: 90ac46t.msk1.safetunn.shop
+  client-fingerprint: chrome
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡89.7M
+  server: 94.228.173.228
+  port: 443
+  udp: true
+  type: vless
+  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
+  tls: true
+  reality-opts:
+    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
+    short-id: ec25ece1e3a2ca63
+  servername: 90ac46t.msk1.safetunn.shop
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -145,7 +159,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡112.1M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡89.7M
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
@@ -250,7 +265,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡112.1M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡89.7M
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
@@ -269,7 +285,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇳🇬 尼日利亚 (Nigeria) 01 ⚡22.2M R58
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡112.1M
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡89.7M
   - 🇨🇳 直连 | 双栈
   - 🇨🇳 直连 | IPv4优先
   - 🇨🇳 直连 | IPv6优先
