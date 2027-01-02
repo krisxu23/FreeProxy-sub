@@ -67,7 +67,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡70.8M
+- name: 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡72.4M
   server: 85.90.197.220
   port: 443
   udp: true
@@ -79,6 +79,19 @@ proxies:
     public-key: biNcdU5mywtNw-KyPpLHindBxdEyAolT1WJ26N0b7y4
     short-id: 94acb54627612d43
   servername: www.cloudflare.com
+  client-fingerprint: firefox
+- name: 🇬🇷 希腊 (Greece) 02 (家宽·GPT) ⚡15.2M
+  server: 217.12.194.217
+  port: 443
+  udp: true
+  type: vless
+  uuid: b15a7cb2-c3eb-4334-8050-f08e7c5dc4a5
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: vZO734nnntJznVMUaKMXOVWp5g7MMb2qAX0HSSYlZxg
+    short-id: f4f407b71158930d
+  servername: www.ubuntu.com
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -137,7 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡70.8M
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡72.4M
+  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT) ⚡15.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +254,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-智能选择
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡70.8M
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡72.4M
+  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT) ⚡15.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +269,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-智能选择
   proxies:
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡70.8M
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡72.4M
+  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT) ⚡15.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -264,7 +280,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡70.8M
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡72.4M
+  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT) ⚡15.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -278,7 +295,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡70.8M
+  - 🇬🇷 希腊 (Greece) 01 (家宽·GPT) ⚡72.4M
+  - 🇬🇷 希腊 (Greece) 02 (家宽·GPT) ⚡15.2M
 rule-providers:
   private:
     type: http

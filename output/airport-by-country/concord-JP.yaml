@@ -67,18 +67,31 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡70.4M R56
-  server: 96.62.214.20
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡118.2M
+  server: 54.150.156.5
   port: 443
   udp: true
   type: vless
-  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
+  uuid: bcb0dae5-c1b5-4b81-b703-71ea3566ba9e
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
-    short-id: 4c9c63a5f4c30175
-  servername: www.ubuntu.com
+    public-key: QMcP5Hzu_two9Hs4gfozn0uB-JugKQnEyrJ_iQD1GFU
+    short-id: e66de2a1721ef7a5
+  servername: www.microsoft.com
+  client-fingerprint: chrome
+- name: 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
+  server: 80.47.64.50
+  port: 38443
+  udp: true
+  type: vless
+  uuid: 6b23e9fb-b3b9-4023-9f2e-6dd8ea6c6bec
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: kuc565LDBQZnbxfNh_2jewhTao4svxyT3IiiFSfc5z0
+    short-id: ca1537eb7fc8da65
+  servername: www.apple.com
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -115,6 +128,8 @@ proxy-groups:
   - 直连
   - 日本
   - 日本-智能选择
+  - 家宽节点
+  - 家宽节点-智能选择
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -125,6 +140,7 @@ proxy-groups:
   proxies:
   - 智能选择
   - 日本
+  - 家宽节点
   - 手动选择
 - timeout: 5000
   url: https://captive.apple.com
@@ -134,7 +150,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡70.4M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡118.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -160,6 +177,7 @@ proxy-groups:
   - 智能选择
   - 手动选择
   - 日本
+  - 家宽节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -189,6 +207,7 @@ proxy-groups:
   - 智能选择
   - 手动选择
   - 日本
+  - 家宽节点
   - 直连
 - timeout: 5000
   url: https://captive.apple.com
@@ -212,6 +231,7 @@ proxy-groups:
   - 默认代理
   - 直连
   - 日本
+  - 家宽节点
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +254,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-智能选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡70.4M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡118.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +269,32 @@ proxy-groups:
   hidden: true
   name: 日本-智能选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡70.4M R56
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡118.2M
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-智能选择
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
+  type: smart
+  hidden: true
+  name: 家宽节点-智能选择
+  proxies:
+  - 🇯🇵 日本 (Japan) 02 (家宽·原生·GPT+Gemini·机场) ⚡20.9M
 rule-providers:
   private:
     type: http

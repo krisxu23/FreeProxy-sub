@@ -72,18 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇳🇿 新西兰 (New Zealand) 01 ⚡115.5M
-  server: 62.93.164.113
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇳🇿 新西兰 (New Zealand) 02 ⚡88.6M
+- name: 🇳🇿 新西兰 (New Zealand) 01 ⚡74.0M
   server: 177.202.94.2
   port: 443
   udp: true
@@ -93,8 +82,8 @@ proxies:
   reality-opts:
     public-key: fNfokzklCF4l_c8k8PciOCjm5ecNoF_sNLjEtaO-xzI
     short-id: db04ce8bdb8900f1
-  servername: 1.1.1.1
-  client-fingerprint: firefox
+  servername: 177.202.94.2
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -149,8 +138,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇳🇿 新西兰 (New Zealand) 01 ⚡115.5M
-  - 🇳🇿 新西兰 (New Zealand) 02 ⚡88.6M
+  - 🇳🇿 新西兰 (New Zealand) 01 ⚡74.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,8 +238,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇳🇿 新西兰 (New Zealand) 01 ⚡115.5M
-  - 🇳🇿 新西兰 (New Zealand) 02 ⚡88.6M
+  - 🇳🇿 新西兰 (New Zealand) 01 ⚡74.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -265,8 +252,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇳🇿 新西兰 (New Zealand) 01 ⚡115.5M
-  - 🇳🇿 新西兰 (New Zealand) 02 ⚡88.6M
+  - 🇳🇿 新西兰 (New Zealand) 01 ⚡74.0M
 rule-providers:
   private:
     type: http
