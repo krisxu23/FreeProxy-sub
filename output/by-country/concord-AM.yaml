@@ -67,8 +67,17 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇲 亚美尼亚 (Armenia) 01 ⚡53.0M
+- name: 🇦🇲 亚美尼亚 (Armenia) 01 ⚡154.7M
   server: be1.vpnjantit.com
+  port: 8443
+  udp: true
+  type: trojan
+  password: hgjkkjk66-vpnjantit.com
+  sni: be1.vpnjantit.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🇦🇲 亚美尼亚 (Armenia) 02 ⚡81.7M
+  server: 13.143.171.36
   port: 8443
   udp: true
   type: trojan
@@ -130,7 +139,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡53.0M
+  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡154.7M
+  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡81.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -230,7 +240,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-智能选择
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡53.0M
+  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡154.7M
+  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡81.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -244,7 +255,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-智能选择
   proxies:
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡53.0M
+  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡154.7M
+  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡81.7M
 rule-providers:
   private:
     type: http
