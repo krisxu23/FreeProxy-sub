@@ -72,36 +72,13 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇩🇪 德国 (Germany) 01 (机场) ⚡162.3M R46
-  server: 162.159.152.4
-  port: 443
+- name: 🇲🇾 马来西亚 (Malaysia) 01 ⚡32.8M R52
+  server: 152.233.3.33
+  port: 19999
   udp: true
-  type: vless
-  uuid: f2a73750-3087-48ff-a763-1348c15dce68
-  tls: true
-  servername: rAyAn-007.mAxImA.DpDnS.OrG
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /fp=chrome
-    headers:
-      Host: rAyAn-007.mAxImA.DpDnS.OrG
-- name: 🇩🇪 德国 (Germany) 02 (机场) ⚡152.3M
-  server: 172.67.235.78
-  port: 443
-  udp: true
-  type: vless
-  uuid: 775c9d67-2ef3-47e8-8e23-656b68333da8
-  tls: true
-  servername: web-flow-263808-gw.poryya22o.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /1e0b190b5bbf9d36
-    headers:
-      Host: web-flow-263808-gw.poryya22o.workers.dev
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -156,8 +133,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡162.3M R46
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡152.3M
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡32.8M R52
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -257,8 +233,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡162.3M R46
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡152.3M
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡32.8M R52
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -272,8 +247,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇩🇪 德国 (Germany) 01 (机场) ⚡162.3M R46
-  - 🇩🇪 德国 (Germany) 02 (机场) ⚡152.3M
+  - 🇲🇾 马来西亚 (Malaysia) 01 ⚡32.8M R52
 rule-providers:
   private:
     type: http

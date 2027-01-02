@@ -72,24 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡151.4M
-  server: 188.114.98.0
-  port: 443
-  udp: true
-  type: vless
-  uuid: bb2a729c-6185-4170-8769-6f5b9f64d5b8
-  tls: true
-  servername: cloud-sync-3d1512-gw.maziarkish.workers.dev
-  skip-cert-verify: false
-  client-fingerprint: unsafe
-  network: ws
-  ws-opts:
-    path: /11290579a72cdb4e
-    headers:
-      Host: cloud-sync-3d1512-gw.maziarkish.workers.dev
-    max-early-data: 2560
-    early-data-header-name: Sec-WebSocket-Protocol
-- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡79.9M
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡60.1M
   server: 178.83.226.244
   port: 443
   udp: true
@@ -101,22 +84,7 @@ proxies:
     public-key: CajLL200YlPsWdKaBGavBf1ZEP57B8DtUxawQ5xMhl0
     short-id: 076f4dae5c6b5a15
   servername: www.ubuntu.com
-  client-fingerprint: random
-- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡35.3M
-  server: 172.66.47.56
-  port: 443
-  udp: true
-  type: vless
-  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
-  tls: true
-  servername: k9-85j.pages.dev
-  skip-cert-verify: false
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: '%2F'
-    headers:
-      Host: k9-85j.pages.dev
+  client-fingerprint: firefox
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -171,9 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡151.4M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡79.9M
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡35.3M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡60.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -273,9 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡151.4M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡79.9M
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡35.3M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡60.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -289,9 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡151.4M
-  - 🇨🇭 瑞士 (Switzerland) 02 ⚡79.9M
-  - 🇨🇭 瑞士 (Switzerland) 03 ⚡35.3M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡60.1M
 rule-providers:
   private:
     type: http
