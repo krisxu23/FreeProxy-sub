@@ -72,44 +72,18 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡146.4M
-  server: 129.225.236.29
-  port: 26965
-  udp: true
-  type: vmess
-  uuid: 8a2fb1ed-0a9f-4de4-b16e-41c6014db025
-  alterId: 0
-  cipher: auto
-  network: ws
-  ws-opts:
-    path: /8a2fb1ed-0a9f-4de4-b16e-41c6014db025-vm
-    headers:
-      Host: www.bing.com
-- name: 🇯🇵 日本 (Japan) 02 (机场) ⚡125.4M
-  server: 149.28.22.24
+- name: 🇯🇵 日本 (Japan) 01 (机场) ⚡70.4M R56
+  server: 96.62.214.20
   port: 443
   udp: true
   type: vless
-  uuid: 7c95faa3-56b5-4cc4-bcd1-af9be273b4c3
+  uuid: de992a29-f171-457c-9ef3-ee6c74c55097
   flow: xtls-rprx-vision
   tls: true
   reality-opts:
-    public-key: Oxi_sKUi1yn0WogQJCAdKUDODZ2zNat2P5boEHqDIxM
-    short-id: 62fac45fa63566be
-  servername: www.microsoft.com
-  client-fingerprint: chrome
-- name: 🇯🇵 日本 (Japan) 03 (机场) ⚡116.5M R53
-  server: 35.213.73.162
-  port: 443
-  udp: true
-  type: vless
-  uuid: 42fef488-b331-4982-9ac3-5fd7c99488e4
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: 6UNSN4hLXOl_meGB4VbOLvV8MdrJex-UqTrfQ2iT2xY
-    short-id: a93c74ba2bd41e5f
-  servername: www.microsoft.com
+    public-key: D2W-BzoDiBX29dF2xRIVPxke9RfMG2JH5RA1Q99MpiA
+    short-id: 4c9c63a5f4c30175
+  servername: www.ubuntu.com
   client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
@@ -165,9 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡146.4M
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡125.4M
-  - 🇯🇵 日本 (Japan) 03 (机场) ⚡116.5M R53
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡70.4M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -267,9 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   proxies:
   - 日本-自动选择
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡146.4M
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡125.4M
-  - 🇯🇵 日本 (Japan) 03 (机场) ⚡116.5M R53
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡70.4M R56
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -283,9 +253,7 @@ proxy-groups:
   hidden: true
   name: 日本-自动选择
   proxies:
-  - 🇯🇵 日本 (Japan) 01 (机场) ⚡146.4M
-  - 🇯🇵 日本 (Japan) 02 (机场) ⚡125.4M
-  - 🇯🇵 日本 (Japan) 03 (机场) ⚡116.5M R53
+  - 🇯🇵 日本 (Japan) 01 (机场) ⚡70.4M R56
 rule-providers:
   private:
     type: http

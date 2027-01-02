@@ -72,16 +72,19 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇲🇰 北马其顿 (North Macedonia) 01 ⚡63.2M
-  server: 31.59.83.175
+- name: 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡84.0M
+  server: 98.142.252.155
   port: 443
   udp: true
-  type: hysteria2
-  password: 75d74301-ecd7-4869-8325-137e35119a83
-  sni: mk-hy2.static-s3.org
-  skip-cert-verify: false
-  alpn:
-  - h3
+  type: vless
+  uuid: 2418be7f-eba6-4816-af52-91d6dd12fa97
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: vft_AQI7N5nuEmVTQOCTdvBptu8IJhUFxti34pMIr3I
+    short-id: 4798be7de4e76503
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -136,7 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇲🇰 北马其顿 (North Macedonia) 01 ⚡63.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡84.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -236,7 +239,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇲🇰 北马其顿 (North Macedonia) 01 ⚡63.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡84.0M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -250,7 +253,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇲🇰 北马其顿 (North Macedonia) 01 ⚡63.2M
+  - 🇳🇱 荷兰 (Netherlands) 01 (机场) ⚡84.0M
 rule-providers:
   private:
     type: http

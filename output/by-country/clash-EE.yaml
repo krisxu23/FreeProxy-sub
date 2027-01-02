@@ -72,7 +72,7 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡116.2M
+- name: 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡55.1M
   server: germanyhetz.onlineblog.ir
   port: 443
   udp: true
@@ -81,6 +81,37 @@ proxies:
   tls: true
   servername: germanyhetz.onlineblog.ir
   skip-cert-verify: false
+  client-fingerprint: chrome
+  network: httpupgrade
+  httpupgrade-opts:
+    path: /
+    headers:
+      Host: ''
+- name: 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡47.8M
+  server: 2.27.243.120
+  port: 443
+  udp: true
+  type: vless
+  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
+  tls: true
+  servername: germanyhetz.onlineblog.ir
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: httpupgrade
+  httpupgrade-opts:
+    path: /
+    headers:
+      Host: ''
+- name: 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡27.7M
+  server: leviko-nl8616.shopingggg.ir
+  port: 443
+  udp: true
+  type: vless
+  uuid: 05b8bddf-ff28-4504-b12a-33df21f52319
+  tls: true
+  servername: germanyhetz.onlineblog.ir
+  skip-cert-verify: false
+  client-fingerprint: firefox
   network: httpupgrade
   httpupgrade-opts:
     path: /
@@ -140,7 +171,9 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡116.2M
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡55.1M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡47.8M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡27.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -240,7 +273,9 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡116.2M
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡55.1M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡47.8M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡27.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -254,7 +289,9 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡116.2M
+  - 🇪🇪 爱沙尼亚 (Estonia) 01 ⚡55.1M
+  - 🇪🇪 爱沙尼亚 (Estonia) 02 ⚡47.8M
+  - 🇪🇪 爱沙尼亚 (Estonia) 03 ⚡27.7M
 rule-providers:
   private:
     type: http
