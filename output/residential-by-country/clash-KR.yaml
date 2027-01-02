@@ -72,14 +72,27 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡5.5M
+- name: 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡185.0M
+  server: cc4dd1da7e1a754534215f02fb9ba85d.5167482930.top
+  port: 443
+  udp: true
+  type: vless
+  uuid: ede22a0b-585d-4d14-8ae0-c64f3b92ec9f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: oM7hQ5fAGlO5ZXu8S_3LhlKViIVatet-OROLFBrLdAk
+    short-id: a9c59bbc
+  servername: www.mathworks.com
+  client-fingerprint: chrome
+- name: 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT+Gemini) ⚡6.0M
   server: glance.asuscomm.com
   port: 10099
   udp: true
   type: ss
   cipher: chacha20-ietf-poly1305
   password: '12242'
-- name: 🇰🇷 韩国 (South Korea) 02 (家宽·广播·GPT+Gemini) ⚡92.8M
+- name: 🇰🇷 韩国 (South Korea) 03 (家宽·广播·GPT+Gemini) ⚡83.1M
   server: 108.165.140.148
   port: 8443
   udp: true
@@ -92,7 +105,7 @@ proxies:
     short-id: a0
   servername: w0n2t.anitama.net
   client-fingerprint: firefox
-- name: 🇰🇷 韩国 (South Korea) 03 (家宽·原生·GPT+Gemini) ⚡48.5M ⚠TLS
+- name: 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡54.6M ⚠TLS
   server: 183.111.240.139
   port: 443
   udp: false
@@ -100,7 +113,7 @@ proxies:
   tls: true
   sni: 183.111.240.139
   skip-cert-verify: true
-- name: 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡29.6M ⚠TLS
+- name: 🇰🇷 韩国 (South Korea) 05 (家宽·原生·GPT+Gemini) ⚡20.8M ⚠TLS
   server: 210.207.52.13
   port: 443
   udp: false
@@ -165,10 +178,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡5.5M
-  - 🇰🇷 韩国 (South Korea) 02 (家宽·广播·GPT+Gemini) ⚡92.8M
-  - 🇰🇷 韩国 (South Korea) 03 (家宽·原生·GPT+Gemini) ⚡48.5M ⚠TLS
-  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡29.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡185.0M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT+Gemini) ⚡6.0M
+  - 🇰🇷 韩国 (South Korea) 03 (家宽·广播·GPT+Gemini) ⚡83.1M
+  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡54.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 05 (家宽·原生·GPT+Gemini) ⚡20.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -271,10 +285,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡5.5M
-  - 🇰🇷 韩国 (South Korea) 02 (家宽·广播·GPT+Gemini) ⚡92.8M
-  - 🇰🇷 韩国 (South Korea) 03 (家宽·原生·GPT+Gemini) ⚡48.5M ⚠TLS
-  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡29.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡185.0M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT+Gemini) ⚡6.0M
+  - 🇰🇷 韩国 (South Korea) 03 (家宽·广播·GPT+Gemini) ⚡83.1M
+  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡54.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 05 (家宽·原生·GPT+Gemini) ⚡20.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -288,10 +303,11 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡5.5M
-  - 🇰🇷 韩国 (South Korea) 02 (家宽·广播·GPT+Gemini) ⚡92.8M
-  - 🇰🇷 韩国 (South Korea) 03 (家宽·原生·GPT+Gemini) ⚡48.5M ⚠TLS
-  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡29.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡185.0M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT+Gemini) ⚡6.0M
+  - 🇰🇷 韩国 (South Korea) 03 (家宽·广播·GPT+Gemini) ⚡83.1M
+  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡54.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 05 (家宽·原生·GPT+Gemini) ⚡20.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -301,10 +317,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡5.5M
-  - 🇰🇷 韩国 (South Korea) 02 (家宽·广播·GPT+Gemini) ⚡92.8M
-  - 🇰🇷 韩国 (South Korea) 03 (家宽·原生·GPT+Gemini) ⚡48.5M ⚠TLS
-  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡29.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡185.0M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT+Gemini) ⚡6.0M
+  - 🇰🇷 韩国 (South Korea) 03 (家宽·广播·GPT+Gemini) ⚡83.1M
+  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡54.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 05 (家宽·原生·GPT+Gemini) ⚡20.8M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -318,10 +335,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡5.5M
-  - 🇰🇷 韩国 (South Korea) 02 (家宽·广播·GPT+Gemini) ⚡92.8M
-  - 🇰🇷 韩国 (South Korea) 03 (家宽·原生·GPT+Gemini) ⚡48.5M ⚠TLS
-  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡29.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡185.0M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·原生·GPT+Gemini) ⚡6.0M
+  - 🇰🇷 韩国 (South Korea) 03 (家宽·广播·GPT+Gemini) ⚡83.1M
+  - 🇰🇷 韩国 (South Korea) 04 (家宽·原生·GPT+Gemini) ⚡54.6M ⚠TLS
+  - 🇰🇷 韩国 (South Korea) 05 (家宽·原生·GPT+Gemini) ⚡20.8M ⚠TLS
 rule-providers:
   private:
     type: http

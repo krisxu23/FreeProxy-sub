@@ -72,50 +72,54 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡147.0M R51
-  server: 151.247.44.17
-  port: 1270
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡139.6M R62
-  server: 151.247.44.6
-  port: 11371
-  udp: true
-  type: vmess
-  uuid: 5c040f1d-45db-43bd-8d46-e4950e433735
-  alterId: 0
-  cipher: auto
-  tls: true
-  servername: xmfhlpy.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡137.8M
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡188.2M
   server: masterplus.mlbaz.ir
   port: 555
   udp: true
   type: ss
   cipher: 2022-blake3-aes-256-gcm
   password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
-- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡105.4M R51
-  server: 151.247.44.18
-  port: 19999
-  udp: true
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡88.8M
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡171.8M
   server: 185.199.71.118
   port: 555
   udp: true
   type: ss
   cipher: 2022-blake3-aes-256-gcm
   password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
-- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡88.2M
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡144.7M R51
+  server: 151.247.44.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: chrome
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡105.4M
+  server: 156.226.169.36
+  port: 12753
+  udp: true
+  type: vmess
+  uuid: e9b7976f-44c7-47c2-98cb-471481a022db
+  alterId: 0
+  cipher: auto
+  network: ws
+  ws-opts:
+    path: /adfavvawd
+    headers:
+      Host: hk2.kkgezi.cloudns.be
+- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡102.9M R62
+  server: 151.247.44.9
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡99.2M
   server: 39.109.101.59
   port: 443
   udp: true
@@ -128,6 +132,31 @@ proxies:
     short-id: b23efa60
   servername: www.microsoft.com
   client-fingerprint: firefox
+- name: 🇭🇰 中国香港 (Hong Kong) 07 ⚡89.7M
+  server: 5.x.h.a.u.0.f.3.b.hk04-ae5.entry.v51124-1.qpon
+  port: 804
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: bf4772ce-c8d9-3187-b68f-50a9be626ce2
+- name: 🇭🇰 中国香港 (Hong Kong) 08 ⚡80.6M
+  server: hk1031yd.luoyun2.com
+  port: 22881
+  udp: true
+  type: hysteria2
+  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
+  sni: hk1031yd.luoyun2.com
+  skip-cert-verify: false
+  obfs: salamander
+  obfs-password: w8uG5sRFPzP6Gb3B
+- name: 🇭🇰 中国香港 (Hong Kong) 09 ⚡50.1M
+  server: hk1104.luoyun2.com
+  port: 443
+  udp: true
+  type: anytls
+  password: 052933f5-18d3-4590-84e0-cb0d2a48d529
+  sni: hk1104.luoyun2.com
+  skip-cert-verify: false
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -182,12 +211,15 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡147.0M R51
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡139.6M R62
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡137.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡105.4M R51
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡88.8M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡88.2M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡188.2M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡171.8M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡144.7M R51
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡105.4M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡102.9M R62
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡99.2M
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡89.7M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡80.6M
+  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡50.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -287,12 +319,15 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡147.0M R51
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡139.6M R62
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡137.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡105.4M R51
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡88.8M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡88.2M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡188.2M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡171.8M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡144.7M R51
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡105.4M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡102.9M R62
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡99.2M
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡89.7M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡80.6M
+  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡50.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -306,12 +341,15 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡147.0M R51
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡139.6M R62
-  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡137.8M
-  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡105.4M R51
-  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡88.8M
-  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡88.2M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡188.2M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡171.8M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡144.7M R51
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡105.4M
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡102.9M R62
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡99.2M
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡89.7M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡80.6M
+  - 🇭🇰 中国香港 (Hong Kong) 09 ⚡50.1M
 rule-providers:
   private:
     type: http

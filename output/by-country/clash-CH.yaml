@@ -72,14 +72,26 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇩 印尼 (Indonesia) 01 ⚡21.2M
-  server: 172.235.244.154
-  port: 2443
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡232.2M R41
+  server: leviko-ch8688.shopingggg.ir
+  port: 19999
   udp: true
-  type: hysteria2
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  sni: ja.freeguard.org
-  skip-cert-verify: false
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡80.7M
+  server: 178.83.226.244
+  port: 443
+  udp: true
+  type: vless
+  uuid: d4094257-3d0f-4fe1-a23d-a96113cfa96b
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: CajLL200YlPsWdKaBGavBf1ZEP57B8DtUxawQ5xMhl0
+    short-id: 076f4dae5c6b5a15
+  servername: www.ubuntu.com
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -134,7 +146,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡21.2M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡232.2M R41
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡80.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -234,7 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡21.2M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡232.2M R41
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡80.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -248,7 +262,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇩 印尼 (Indonesia) 01 ⚡21.2M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡232.2M R41
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡80.7M
 rule-providers:
   private:
     type: http
