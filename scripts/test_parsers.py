@@ -810,7 +810,7 @@ def _phase18():
                  _patch18.object(mv, "CONCORD_VERSION", "v9.9.9+1"), \
                  _patch18.object(mv, "DEFAULT_SHARD_COUNT", 7), \
                  _patch18.object(mv, "FREESUB_ENABLE_VPNGATE", False):
-                mv.update_readme(1, 0, 0)
+                mv.update_readme(1234, 56, 0)
             with open(os.path.join(_td18, "README.md"), encoding="utf-8") as _f18:
                 _readme18 = _f18.read()
             assert "KERNEL-Concord%20v9.9.9%2B1" in _readme18
@@ -836,6 +836,30 @@ def _phase18():
             assert "prepare timeout 20m" in _readme18 and "timeout 45m" in _readme18 and "timeout 35m" in _readme18
             assert "以当轮预算为准" in _readme18
             assert "整轮约15分钟" not in _readme18 and "整轮约 15 分钟" not in _readme18
+            # 新版式: 记忆钩子 (千分位活数字) / 删除重复订阅链接块 / 三卖点卡 SVG / endpoint 徽章 JSON
+            import re as _re18b
+            assert f"### 每 2 小时，{1234:,} 个免费节点逐个真测活、实测速，只留 ≥ {mv.MIN_SPEED_MBPS:g} Mbps 能用的——含 56 个复核过的住宅家宽。" in _readme18
+            assert "复制订阅地址" not in _readme18
+            assert "https://img.shields.io/endpoint?url=" in _readme18
+            for _bjf18 in ("badge-nodes.json", "badge-residential.json", "badge-updated.json"):
+                assert f"output/{_bjf18}" in _readme18, _bjf18
+                assert os.path.isfile(os.path.join(_out18, _bjf18)), _bjf18
+            with open(os.path.join(_out18, "badge-nodes.json"), encoding="utf-8") as _bf18:
+                _bj18 = json.load(_bf18)
+            assert _bj18["schemaVersion"] == 1 and _bj18["label"] == "NODES" and _bj18["message"] == "1,234", _bj18
+            with open(os.path.join(_out18, "badge-residential.json"), encoding="utf-8") as _bf18:
+                _bj18 = json.load(_bf18)
+            assert _bj18["schemaVersion"] == 1 and _bj18["label"] == "RESIDENTIAL" and _bj18["message"] == "56", _bj18
+            with open(os.path.join(_out18, "badge-updated.json"), encoding="utf-8") as _bf18:
+                _bj18 = json.load(_bf18)
+            assert _bj18["schemaVersion"] == 1 and _bj18["label"] == "UPDATED", _bj18
+            assert _re18b.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", _bj18["message"]), _bj18
+            assert "前" not in _bj18["message"], _bj18
+            with open(os.path.join(_td18, "assets", "stats.svg"), encoding="utf-8") as _sf18:
+                _svg18 = _sf18.read()
+            for _ct18 in ("真测活", "实测速", "家宽复核"):
+                assert _ct18 in _svg18, _ct18
+            assert "暂无协议分布" in _svg18
 
         # ---------- FREE-37-N08: 临时文件清理 ----------
         with _tempfile18.TemporaryDirectory() as _td18:
@@ -2622,6 +2646,16 @@ def _phase23():
                 _i_air = _rm23.index("## 🛫 机场独立线路订阅")
                 assert _i_res < _i_sh < _i_air, (_i_res, _i_sh, _i_air)
                 assert "`HTTPS`" in _rm23 and "`SOCKS5`" in _rm23 and "当前存活导出 **`2`** 个" in _rm23
+                # 新版式: 三张卖点卡 + 协议分布色带 (manifest.protocols) + endpoint 徽章 JSON
+                with open(_os23.path.join(_td23, "assets", "stats.svg"), encoding="utf-8") as _sf23:
+                    _svg23 = _sf23.read()
+                for _ct23 in ("真测活", "实测速", "家宽复核"):
+                    assert _ct23 in _svg23, _ct23
+                for _pn23 in ("vless", "http", "socks5"):
+                    assert _pn23 in _svg23, _pn23
+                assert "复制订阅地址" not in _rm23
+                with open(_os23.path.join(_out23, "badge-nodes.json"), encoding="utf-8") as _bf23:
+                    assert _json23.load(_bf23)["message"] == "3"
                 # 0 个 https/socks5 节点时清理旧 socks-https-*.yaml
                 mv.export_all([_node_v], [], [_node_v])
                 assert not _os23.path.exists(_os23.path.join(_out23, "socks-https-clash.yaml"))
@@ -5876,6 +5910,53 @@ def _phase26():
         assert "prepare timeout 20m" in _readme_repo26 and "timeout 45m" in _readme_repo26 and "timeout 35m" in _readme_repo26
         assert "以当轮预算为准" in _readme_repo26
         assert "整轮约15分钟" not in _readme_repo26 and "整轮约 15 分钟" not in _readme_repo26
+        # 新版式回归: 记忆钩子 / endpoint 徽章 JSON / 三卖点卡 / banner 副标题 / 折叠结构不丢文案
+        import re as _re26
+        _man26 = {}
+        try:
+            with open(_os26.path.join(_repo_root26, "output", "manifest.json"), encoding="utf-8") as _mf26:
+                _man26 = _json26.load(_mf26)
+        except Exception:
+            _man26 = {}
+        _cnt26 = _man26.get("counts", {}) if isinstance(_man26, dict) else {}
+        _tot26 = int(_cnt26.get("total", 0) or 0)
+        _res26 = int(_cnt26.get("residential", 0) or 0)
+        assert f"### 每 2 小时，{_tot26:,} 个免费节点逐个真测活、实测速，只留 ≥ {mv.MIN_SPEED_MBPS:g} Mbps 能用的——含 {_res26:,} 个复核过的住宅家宽。" in _readme_repo26
+        assert "复制订阅地址" not in _readme_repo26
+        for _bjf26 in ("badge-nodes.json", "badge-residential.json", "badge-updated.json"):
+            assert "https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/" in _readme_repo26
+            assert f"output/{_bjf26}" in _readme_repo26, _bjf26
+        with open(_os26.path.join(_repo_root26, "output", "badge-nodes.json"), encoding="utf-8") as _bf26:
+            _bn26 = _json26.load(_bf26)
+        assert _bn26["schemaVersion"] == 1 and _bn26["label"] == "NODES" and _bn26["message"] == f"{_tot26:,}", _bn26
+        with open(_os26.path.join(_repo_root26, "output", "badge-residential.json"), encoding="utf-8") as _bf26:
+            _br26 = _json26.load(_bf26)
+        assert _br26["label"] == "RESIDENTIAL" and _br26["message"] == f"{_res26:,}", _br26
+        with open(_os26.path.join(_repo_root26, "output", "badge-updated.json"), encoding="utf-8") as _bf26:
+            _bu26 = _json26.load(_bf26)
+        assert _bu26["label"] == "UPDATED" and _re26.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", _bu26["message"]), _bu26
+        assert "前" not in _bu26["message"]
+        with open(_os26.path.join(_repo_root26, "assets", "banner.svg"), encoding="utf-8") as _bf26:
+            _ban26 = _bf26.read()
+        for _kw26 in ("真测活", "实测速", "家宽复核", "机场自动注册"):
+            assert _kw26 in _ban26, _kw26
+        with open(_os26.path.join(_repo_root26, "assets", "stats.svg"), encoding="utf-8") as _sf26:
+            _svg26 = _sf26.read()
+        for _ct26 in ("真测活", "实测速", "家宽复核"):
+            assert _ct26 in _svg26, _ct26
+        for _pn26 in (_man26.get("protocols", {}) if isinstance(_man26, dict) else {}):
+            assert _pn26 in _svg26, _pn26
+        _anchors26 = [
+            "## 📌 全部节点总订阅",
+            "## 🏠 住宅 IP 家宽订阅",
+            "## 🔌 HTTPS / SOCKS5 代理订阅",
+            "## 🛫 机场独立线路订阅",
+            "## 🗺️ 国家与地区订阅",
+            "## 📄 许可协议（MITNC-1.1）",
+        ]
+        _apos26 = [_readme_repo26.index(_a26) for _a26 in _anchors26]
+        assert _apos26 == sorted(_apos26), _apos26
+        assert _readme_repo26.index("## 🏠 住宅 IP 家宽订阅") < _readme_repo26.index("```mermaid") < _readme_repo26.index("## 🔌 HTTPS / SOCKS5 代理订阅")
 
         print("  ✅ 阶段26 全部断言通过 (A1/A2/A3/A4/B 回归)")
     except Exception as e:
