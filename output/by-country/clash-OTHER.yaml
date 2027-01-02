@@ -72,14 +72,54 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡40.6M R52 ⚠TLS
-  server: bii.zlstar.sbs
-  port: 20020
+- name: 🌐 其他地区 (Other) 01 ⚡195.2M
+  server: edge.bookmai.com
+  port: 443
   udp: true
-  type: anytls
-  password: bde1e050-090c-436a-9a11-e66c8562cb8a
-  sni: 221.zlstar.sbs
-  skip-cert-verify: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: ios
+- name: 🌐 其他地区 (Other) 02 ⚡162.7M
+  server: 9.247.23.209
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 03 ⚡162.7M
+  server: 9.247.23.209
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
+- name: 🌐 其他地区 (Other) 04 ⚡162.7M
+  server: 9.247.23.209
+  port: 443
+  udp: true
+  type: vless
+  uuid: b9bfa54d-bc44-4592-a6d6-89a9665d286f
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc
+  servername: mother-earth.fyi
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -113,8 +153,6 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
-  - 家宽节点
-  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -126,7 +164,6 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
-  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -137,7 +174,10 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡40.6M R52 ⚠TLS
+  - 🌐 其他地区 (Other) 01 ⚡195.2M
+  - 🌐 其他地区 (Other) 02 ⚡162.7M
+  - 🌐 其他地区 (Other) 03 ⚡162.7M
+  - 🌐 其他地区 (Other) 04 ⚡162.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -162,7 +202,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -192,7 +231,6 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
-  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -216,7 +254,6 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
-  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -236,35 +273,14 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
-  name: 家宽节点
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
-  proxies:
-  - 家宽节点-自动选择
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡40.6M R52 ⚠TLS
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  interval: 600
-  lazy: true
-  tolerance: 30
-  exclude-type: direct
-  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  type: url-test
-  hidden: true
-  name: 家宽节点-自动选择
-  proxies:
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡40.6M R52 ⚠TLS
-- timeout: 5000
-  url: https://captive.apple.com
-  max-failed-times: 3
-  empty-fallback: REJECT
-  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡40.6M R52 ⚠TLS
+  - 🌐 其他地区 (Other) 01 ⚡195.2M
+  - 🌐 其他地区 (Other) 02 ⚡162.7M
+  - 🌐 其他地区 (Other) 03 ⚡162.7M
+  - 🌐 其他地区 (Other) 04 ⚡162.7M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -278,7 +294,10 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇵🇭 菲律宾 (Philippines) 01 (家宽·原生·GPT+Gemini) ⚡40.6M R52 ⚠TLS
+  - 🌐 其他地区 (Other) 01 ⚡195.2M
+  - 🌐 其他地区 (Other) 02 ⚡162.7M
+  - 🌐 其他地区 (Other) 03 ⚡162.7M
+  - 🌐 其他地区 (Other) 04 ⚡162.7M
 rule-providers:
   private:
     type: http

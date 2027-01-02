@@ -72,19 +72,35 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇮🇹 意大利 (Italy) 01 (机场) ⚡53.8M
-  server: 213.109.192.190
-  port: 443
+- name: 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡3.3M
+  server: 104.21.3.133
+  port: 2083
   udp: true
   type: vless
-  uuid: 20eb78d7-e975-4ec0-8002-aa36cdcde91e
-  flow: xtls-rprx-vision
+  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
   tls: true
-  reality-opts:
-    public-key: bGs_UYETHOAXGOCA2hw6mr6ELRK83fNkmyXv42-DPhc
-    short-id: 4ed57c6cd3bc1096
-  servername: www.ubuntu.com
+  servername: fans.liverpool.qzz.io
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0
+    headers:
+      Host: fans.liverpool.qzz.io
+- name: 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT+Gemini) ⚡123.3M ⚠TLS
+  server: 104.19.9.47
+  port: 2096
+  udp: true
+  type: trojan
+  password: vP!XvZBNdw.e*ddSgmH!
+  sni: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
+  skip-cert-verify: true
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /tr/lqCTAonDgcErIZylZuNyy
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -118,6 +134,8 @@ proxy-groups:
   - AdBlock
   - 漏网之鱼
   - 直连
+  - 家宽节点
+  - 家宽节点-自动选择
   - 其他节点
   - 其他节点-自动选择
 - timeout: 5000
@@ -129,6 +147,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
   proxies:
   - 自动选择
+  - 家宽节点
   - 其他节点
   - 手动选择
 - timeout: 5000
@@ -139,7 +158,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇮🇹 意大利 (Italy) 01 (机场) ⚡53.8M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡3.3M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT+Gemini) ⚡123.3M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -164,6 +184,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -193,6 +214,7 @@ proxy-groups:
   - 默认代理
   - 自动选择
   - 手动选择
+  - 家宽节点
   - 其他节点
   - 直连
 - timeout: 5000
@@ -216,6 +238,7 @@ proxy-groups:
   proxies:
   - 默认代理
   - 直连
+  - 家宽节点
   - 其他节点
 - timeout: 5000
   url: https://captive.apple.com
@@ -235,11 +258,38 @@ proxy-groups:
   max-failed-times: 3
   empty-fallback: REJECT
   type: select
+  name: 家宽节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  proxies:
+  - 家宽节点-自动选择
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡3.3M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT+Gemini) ⚡123.3M ⚠TLS
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 家宽节点-自动选择
+  proxies:
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡3.3M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT+Gemini) ⚡123.3M ⚠TLS
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
   name: 其他节点
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇮🇹 意大利 (Italy) 01 (机场) ⚡53.8M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡3.3M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT+Gemini) ⚡123.3M ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +303,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇮🇹 意大利 (Italy) 01 (机场) ⚡53.8M
+  - 🇬🇧 英国 (United Kingdom) 01 (家宽·GPT+Gemini) ⚡3.3M
+  - 🇬🇧 英国 (United Kingdom) 02 (家宽·GPT+Gemini) ⚡123.3M ⚠TLS
 rule-providers:
   private:
     type: http

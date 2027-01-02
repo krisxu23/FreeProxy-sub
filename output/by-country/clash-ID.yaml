@@ -72,19 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡156.8M
-  server: 85.90.196.146
+- name: 🇮🇩 印尼 (Indonesia) 01 ⚡24.8M
+  server: kozel.cc.cd
   port: 443
   udp: true
   type: vless
-  uuid: e9c74198-8649-48c3-af41-6b9463d2f8c9
-  flow: xtls-rprx-vision
+  uuid: 3b01a777-55e7-49f6-8637-d94ee69607c6
   tls: true
-  reality-opts:
-    public-key: x2ZB8fQ2tcPnrJGKwEeoLDsaiMdqXoVkvetGuSyjngI
-    short-id: 01312a10bde874ca
-  servername: www.ubuntu.com
+  servername: kozel.cc.cd
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /118.151.222.66=17317fp=chrome
+    headers:
+      Host: kozel.cc.cd
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +141,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡156.8M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡24.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +241,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡156.8M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡24.8M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +255,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇷🇴 罗马尼亚 (Romania) 01 (机场) ⚡156.8M
+  - 🇮🇩 印尼 (Indonesia) 01 ⚡24.8M
 rule-providers:
   private:
     type: http

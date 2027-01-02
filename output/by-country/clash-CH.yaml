@@ -72,7 +72,73 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡81.3M
+- name: 🇨🇭 瑞士 (Switzerland) 01 ⚡149.9M
+  server: 104.21.19.28
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3e2bbfcd-a54e-469b-8f48-94b56e5a70a6
+  tls: true
+  servername: msg-queue-149b8c-gw.monitor-hub-d73f45.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /01b6fe8d1179dfdf
+    headers:
+      Host: msg-queue-149b8c-gw.monitor-hub-d73f45.workers.dev
+- name: 🇨🇭 瑞士 (Switzerland) 02 ⚡130.9M
+  server: 104.21.77.142
+  port: 2096
+  udp: true
+  type: vless
+  uuid: b9ede7a5-5b4b-4aee-ac37-2c307e587e47
+  tls: true
+  servername: courses.mftplus.qzz.io
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoidVkzQm1ROUg4dyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: courses.mftplus.qzz.io
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇨🇭 瑞士 (Switzerland) 03 ⚡115.6M
+  server: 104.21.43.115
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  tls: true
+  servername: nETra-28E601.rUzgarsiS053GmaiLCoMSAccOunT.wOrKErs.DEV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/77fpEQtFkK8EbA8c6
+    headers:
+      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇨🇭 瑞士 (Switzerland) 04 ⚡90.5M
+  server: 172.64.146.111
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhox6xz96zge3qv5hisufj9b.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin
+    headers:
+      Host: mhox6xz96zge3qv5hisufj9b.pages.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇨🇭 瑞士 (Switzerland) 05 ⚡82.3M
   server: 178.83.226.244
   port: 443
   udp: true
@@ -84,7 +150,7 @@ proxies:
     public-key: CajLL200YlPsWdKaBGavBf1ZEP57B8DtUxawQ5xMhl0
     short-id: 076f4dae5c6b5a15
   servername: www.ubuntu.com
-  client-fingerprint: firefox
+  client-fingerprint: random
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -139,7 +205,11 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡81.3M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡149.9M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡130.9M
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡115.6M
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡90.5M
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡82.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +309,11 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡81.3M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡149.9M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡130.9M
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡115.6M
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡90.5M
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡82.3M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +327,11 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇨🇭 瑞士 (Switzerland) 01 ⚡81.3M
+  - 🇨🇭 瑞士 (Switzerland) 01 ⚡149.9M
+  - 🇨🇭 瑞士 (Switzerland) 02 ⚡130.9M
+  - 🇨🇭 瑞士 (Switzerland) 03 ⚡115.6M
+  - 🇨🇭 瑞士 (Switzerland) 04 ⚡90.5M
+  - 🇨🇭 瑞士 (Switzerland) 05 ⚡82.3M
 rule-providers:
   private:
     type: http

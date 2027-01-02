@@ -1,0 +1,966 @@
+mixed-port: 7890
+allow-lan: false
+bind-address: '*'
+ipv6: true
+mode: rule
+log-level: info
+unified-delay: true
+tcp-concurrent: true
+keep-alive-interval: 60
+find-process-mode: strict
+external-controller: 127.0.0.1:9090
+external-ui: ui
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip
+profile:
+  store-selected: true
+  store-fake-ip: true
+tun:
+  enable: true
+  stack: mips
+  auto-route: true
+  strict-route: true
+  auto-redirect: true
+  auto-detect-interface: true
+  congestion-controller: bbr3
+  dns-hijack:
+  - any:53
+  - tcp://any:53
+dns:
+  enable: true
+  ipv6: true
+  use-hosts: true
+  cache-algorithm: arc
+  use-system-hosts: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/15
+  fake-ip-range6: 2001:2::1/48
+  fake-ip-filter:
+  - rule-set:private
+  - rule-set:fakeip_filter
+  - rule-set:cn
+  default-nameserver:
+  - 114.114.114.114#DIRECT
+  - tls://223.5.5.5#DIRECT
+  - https://1.12.12.12/dns-query#DIRECT
+  proxy-server-nameserver:
+  - 114.114.114.114#DIRECT
+  - tls://223.5.5.5#DIRECT
+  - https://doh.pub/dns-query#DIRECT
+  nameserver:
+  - 1.1.1.1#默认代理
+  - https://dns.google/dns-query#默认代理
+  nameserver-policy:
+    '*': system
+    rule-set:private: system
+    rule-set:cn: &id001
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+  direct-nameserver: *id001
+  direct-nameserver-follow-policy: true
+hosts:
+  doh.pub:
+  - 1.12.12.12
+  - 120.53.53.53
+  dns.google:
+  - 8.8.8.8
+  - 8.8.4.4
+  services.googleapis.cn: services.googleapis.com
+ntp:
+  enable: true
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 360
+proxies:
+- name: 🇷🇺 俄罗斯 (Russia) 01 ⚡206.2M R50
+  server: dry-snow-82af.xncncnxnnsnz.workers.dev
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  tls: true
+  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+- name: 🇷🇺 俄罗斯 (Russia) 02 ⚡189.2M
+  server: fans.liverpool.qzz.io
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
+  tls: true
+  servername: fans.liverpool.qzz.io
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: fans.liverpool.qzz.io
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 03 ⚡177.4M
+  server: 141.193.213.21
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 982c9326-9f29-4304-9c52-3e7f89113ed1
+  tls: true
+  servername: k56661xblufoayumm.0mjtrgoaxo.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: '%2F'
+    headers:
+      Host: k56661xblufoayumm.0mjtrgoaxo.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 04 ⚡157.3M R50
+  server: 104.27.127.133
+  port: 2083
+  udp: true
+  type: vless
+  uuid: d21d1bf2-206a-41c6-a40c-49bdd1f6f3be
+  tls: true
+  servername: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /c216a10ece89acba
+    headers:
+      Host: net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 05 ⚡156.3M R50
+  server: 172.64.150.28
+  port: 8443
+  udp: true
+  type: vless
+  uuid: 70bd7e36-518b-4ff7-a185-9085d220bdda
+  tls: true
+  servername: dry-snow-82af.xncncnxnnsnz.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: dry-snow-82af.xncncnxnnsnz.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 06 ⚡152.0M R50
+  server: 104.26.5.57
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /tr
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 07 ⚡149.0M R50
+  server: 104.18.79.242
+  port: 443
+  udp: true
+  type: vless
+  uuid: bb2a729c-6185-4170-8769-6f5b9f64d5b8
+  tls: true
+  servername: cloud-sync-3d1512-gw.maziarkish.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /11290579a72cdb4e
+    headers:
+      Host: cloud-sync-3d1512-gw.maziarkish.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 08 ⚡149.0M R50
+  server: 172.64.80.1
+  port: 2053
+  udp: true
+  type: vless
+  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
+  tls: true
+  servername: FaNs.livErpoOl.qZZ.io
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: fans.liverpool.qzz.io
+- name: 🇷🇺 俄罗斯 (Russia) 09 ⚡146.7M R50
+  server: k9-85j.pages.dev
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  tls: true
+  servername: K9-85J.paGEs.Dev
+  skip-cert-verify: false
+  client-fingerprint: randomized
+  network: ws
+  ws-opts:
+    path: /1WWzkWgNslKTcceU
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 10 ⚡145.6M R50
+  server: 104.18.41.145
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin
+    headers:
+      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+- name: 🇷🇺 俄罗斯 (Russia) 11 ⚡138.2M R50
+  server: 172.66.47.45
+  port: 443
+  udp: true
+  type: vless
+  uuid: e56059f1-5a1a-4d0a-a2d0-58ecb4eb2f3f
+  tls: true
+  servername: ezaccess-project-f62c30.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: ezaccess-project-f62c30.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 12 ⚡131.6M R50
+  server: 172.67.130.187
+  port: 2083
+  udp: true
+  type: vless
+  uuid: 2b8738de-1af5-4267-b101-c05707769ed4
+  tls: true
+  servername: fans.liverpool.qzz.io
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: fans.liverpool.qzz.io
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 13 ⚡131.1M
+  server: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  tls: true
+  servername: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: '%2Fvl%2FD1utewa490l8iCymueVABy77F5t'
+    headers:
+      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 14 ⚡127.3M R50
+  server: 172.66.44.124
+  port: 2096
+  udp: true
+  type: vless
+  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  tls: true
+  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /9BozNyvQ8VdRvsYX
+    headers:
+      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 15 ⚡126.6M
+  server: 168.113.187.116
+  port: 443
+  udp: true
+  type: vless
+  uuid: ecf65acd-ea72-0002-be5f-cd23afb2722f
+  flow: xtls-rprx-vision
+  tls: true
+  servername: files.vpvi.store
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- name: 🇷🇺 俄罗斯 (Russia) 16 ⚡126.2M R50
+  server: 188.114.97.6
+  port: 443
+  udp: true
+  type: vless
+  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  tls: true
+  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: unsafe
+  network: ws
+  ws-opts:
+    path: /9BozNyvQ8VdRvsYX
+    headers:
+      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 17 ⚡125.9M R50
+  server: 172.67.71.122
+  port: 443
+  udp: true
+  type: trojan
+  password: bpb-trojan
+  sni: kargar001.pages.dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: '%2Ftr%3Fed%3D2560'
+- name: 🇷🇺 俄罗斯 (Russia) 18 ⚡125.7M
+  server: 23.227.38.74
+  port: 2083
+  udp: true
+  type: vless
+  uuid: f06b7460-1371-4dfa-a37d-be983ae74827
+  tls: true
+  servername: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: q27h5LVb4y.E6hg6rfynS.WoRkERS.dEv
+- name: 🇷🇺 俄罗斯 (Russia) 19 ⚡124.5M R50
+  server: www.buydomains.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhox6xz96zge3qv5hisufj9b.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: '%2Fvl%2FSaXqikbSPA3ImtmZKAFin%3Fed%3D2560fp%3Dchromefp%3Dchrome'
+    headers:
+      Host: mhox6xz96zge3qv5hisufj9b.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 20 ⚡123.2M
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  tls: true
+  servername: k9-85j.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: unsafe
+  network: ws
+  ws-opts:
+    path: /1WWzkWgNslKTcceU
+    headers:
+      Host: k9-85j.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 21 ⚡118.8M R50
+  server: 172.64.146.111
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhox6xz96zge3qv5hisufj9b.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: '%2Fvl%2FSaXqikbSPA3ImtmZKAFin%3Fed%3D2560'
+    headers:
+      Host: mhox6xz96zge3qv5hisufj9b.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 22 ⚡115.0M R50
+  server: k9-85j.pages.dev
+  port: 443
+  udp: true
+  type: vless
+  uuid: 3dc83518-4002-485e-a066-d3bbcaaa2b2e
+  tls: true
+  servername: K9-85J.paGEs.Dev
+  skip-cert-verify: false
+  network: ws
+  ws-opts:
+    path: /1WWzkWgNslKTcceU
+    headers:
+      Host: k9-85j.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 23 ⚡112.8M R50
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+  skip-cert-verify: false
+  client-fingerprint: unsafe
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin
+    headers:
+      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 24 ⚡111.0M
+  server: 201.10.76.172
+  port: 443
+  udp: true
+  type: vless
+  uuid: 645710cd-317d-420b-bb07-db6620cc65d0
+  tls: true
+  servername: 7sc8q8kwlv0z9d5h.cdn.cachefleet.com
+  skip-cert-verify: false
+  network: grpc
+  grpc-opts:
+    grpc-service-name: 67h2o3erm0t9imsj
+- name: 🇷🇺 俄罗斯 (Russia) 25 ⚡104.9M R50
+  server: 188.114.98.0
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccf77c73-e06f-4bca-8fa7-08806ada8360
+  tls: true
+  servername: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /ef76a487a3a6a1fb
+    headers:
+      Host: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇷🇺 俄罗斯 (Russia) 26 ⚡76.7M R50
+  server: 104.21.43.115
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  tls: true
+  servername: nETra-28E601.rUzgarsiS053GmaiLCoMSAccOunT.wOrKErs.DEV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: '%2Fvl%2F77fpEQtFkK8EbA8c6%3Fed%3D2560'
+    headers:
+      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 27 ⚡75.4M R50
+  server: 172.67.178.143
+  port: 443
+  udp: true
+  type: vless
+  uuid: ccaa9413-2163-466e-a915-29c215b0be0a
+  tls: true
+  servername: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/D1utewa490l8iCymueVABy77F5t
+    headers:
+      Host: netra-28e601.ruzgarsis053gmailcomsaccount.workers.dev
+- name: 🇷🇺 俄罗斯 (Russia) 28 ⚡56.7M
+  server: russia-tcp.h1.vpnprime.ru
+  port: 443
+  udp: true
+  type: vless
+  uuid: 70dbe40d-1974-49ab-a293-cf6063298321
+  tls: true
+  reality-opts:
+    public-key: Xvy11cxX-uOLKEGpc7l-UMGuyNDPqh7xfknjsurMs24
+    short-id: ec25ece1e3a2ca63
+  servername: 90ac46t.msk1.safetunn.shop
+  client-fingerprint: firefox
+- name: 🇷🇺 俄罗斯 (Russia) 29 ⚡40.7M R50
+  server: www.buydomains.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhox6xz96zge3qv5hisufj9b.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin
+    headers:
+      Host: mhox6xz96zge3qv5hisufj9b.pages.dev
+- name: 🇷🇺 俄罗斯 (Russia) 30 ⚡32.3M R50
+  server: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+  port: 443
+  udp: true
+  type: vless
+  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  tls: true
+  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /%2F
+- name: 🇨🇳 直连 | 双栈
+  type: direct
+- name: 🇨🇳 直连 | IPv4优先
+  type: direct
+  ip-version: ipv4-prefer
+- name: 🇨🇳 直连 | IPv6优先
+  type: direct
+  ip-version: ipv6-prefer
+- name: 🇨🇳 直连 | 仅IPv4
+  type: direct
+  ip-version: ipv4
+- name: 🇨🇳 直连 | 仅IPv6
+  type: direct
+  ip-version: ipv6
+proxy-groups:
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: GLOBAL
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Global.svg
+  proxies:
+  - 默认代理
+  - 手动选择
+  - 自动选择
+  - Google
+  - AI
+  - Telegram
+  - Steam
+  - AdBlock
+  - 漏网之鱼
+  - 直连
+  - 其他节点
+  - 其他节点-自动选择
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 默认代理
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
+  proxies:
+  - 自动选择
+  - 其他节点
+  - 手动选择
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 手动选择
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
+  proxies: &id002
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡206.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡189.2M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡177.4M
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡157.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡156.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡152.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡149.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡149.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 09 ⚡146.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 10 ⚡145.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 11 ⚡138.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 12 ⚡131.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 13 ⚡131.1M
+  - 🇷🇺 俄罗斯 (Russia) 14 ⚡127.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 15 ⚡126.6M
+  - 🇷🇺 俄罗斯 (Russia) 16 ⚡126.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 17 ⚡125.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 18 ⚡125.7M
+  - 🇷🇺 俄罗斯 (Russia) 19 ⚡124.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 20 ⚡123.2M
+  - 🇷🇺 俄罗斯 (Russia) 21 ⚡118.8M R50
+  - 🇷🇺 俄罗斯 (Russia) 22 ⚡115.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 23 ⚡112.8M R50
+  - 🇷🇺 俄罗斯 (Russia) 24 ⚡111.0M
+  - 🇷🇺 俄罗斯 (Russia) 25 ⚡104.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 26 ⚡76.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 27 ⚡75.4M R50
+  - 🇷🇺 俄罗斯 (Russia) 28 ⚡56.7M
+  - 🇷🇺 俄罗斯 (Russia) 29 ⚡40.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 30 ⚡32.3M R50
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 自动选择
+  proxies: *id002
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Google
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg
+  proxies: &id003
+  - 默认代理
+  - 自动选择
+  - 手动选择
+  - 其他节点
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: AI
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg
+  proxies: *id003
+  default-selected: 默认代理
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Telegram
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
+  proxies: *id003
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: Steam
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
+  proxies:
+  - 默认代理
+  - 自动选择
+  - 手动选择
+  - 其他节点
+  - 直连
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: AdBlock
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/AdBlock.svg
+  proxies:
+  - REJECT
+  - REJECT-DROP
+  - PASS
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 漏网之鱼
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Stack.svg
+  proxies:
+  - 默认代理
+  - 直连
+  - 其他节点
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 直连
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/China.svg
+  proxies:
+  - 🇨🇳 直连 | 双栈
+  - 🇨🇳 直连 | IPv4优先
+  - 🇨🇳 直连 | IPv6优先
+  - 🇨🇳 直连 | 仅IPv4
+  - 🇨🇳 直连 | 仅IPv6
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  type: select
+  name: 其他节点
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  proxies:
+  - 其他节点-自动选择
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡206.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡189.2M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡177.4M
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡157.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡156.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡152.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡149.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡149.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 09 ⚡146.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 10 ⚡145.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 11 ⚡138.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 12 ⚡131.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 13 ⚡131.1M
+  - 🇷🇺 俄罗斯 (Russia) 14 ⚡127.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 15 ⚡126.6M
+  - 🇷🇺 俄罗斯 (Russia) 16 ⚡126.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 17 ⚡125.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 18 ⚡125.7M
+  - 🇷🇺 俄罗斯 (Russia) 19 ⚡124.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 20 ⚡123.2M
+  - 🇷🇺 俄罗斯 (Russia) 21 ⚡118.8M R50
+  - 🇷🇺 俄罗斯 (Russia) 22 ⚡115.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 23 ⚡112.8M R50
+  - 🇷🇺 俄罗斯 (Russia) 24 ⚡111.0M
+  - 🇷🇺 俄罗斯 (Russia) 25 ⚡104.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 26 ⚡76.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 27 ⚡75.4M R50
+  - 🇷🇺 俄罗斯 (Russia) 28 ⚡56.7M
+  - 🇷🇺 俄罗斯 (Russia) 29 ⚡40.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 30 ⚡32.3M R50
+- timeout: 5000
+  url: https://captive.apple.com
+  max-failed-times: 3
+  empty-fallback: REJECT
+  interval: 600
+  lazy: true
+  tolerance: 30
+  exclude-type: direct
+  icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  type: url-test
+  hidden: true
+  name: 其他节点-自动选择
+  proxies:
+  - 🇷🇺 俄罗斯 (Russia) 01 ⚡206.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 02 ⚡189.2M
+  - 🇷🇺 俄罗斯 (Russia) 03 ⚡177.4M
+  - 🇷🇺 俄罗斯 (Russia) 04 ⚡157.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 05 ⚡156.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 06 ⚡152.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 07 ⚡149.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 08 ⚡149.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 09 ⚡146.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 10 ⚡145.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 11 ⚡138.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 12 ⚡131.6M R50
+  - 🇷🇺 俄罗斯 (Russia) 13 ⚡131.1M
+  - 🇷🇺 俄罗斯 (Russia) 14 ⚡127.3M R50
+  - 🇷🇺 俄罗斯 (Russia) 15 ⚡126.6M
+  - 🇷🇺 俄罗斯 (Russia) 16 ⚡126.2M R50
+  - 🇷🇺 俄罗斯 (Russia) 17 ⚡125.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 18 ⚡125.7M
+  - 🇷🇺 俄罗斯 (Russia) 19 ⚡124.5M R50
+  - 🇷🇺 俄罗斯 (Russia) 20 ⚡123.2M
+  - 🇷🇺 俄罗斯 (Russia) 21 ⚡118.8M R50
+  - 🇷🇺 俄罗斯 (Russia) 22 ⚡115.0M R50
+  - 🇷🇺 俄罗斯 (Russia) 23 ⚡112.8M R50
+  - 🇷🇺 俄罗斯 (Russia) 24 ⚡111.0M
+  - 🇷🇺 俄罗斯 (Russia) 25 ⚡104.9M R50
+  - 🇷🇺 俄罗斯 (Russia) 26 ⚡76.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 27 ⚡75.4M R50
+  - 🇷🇺 俄罗斯 (Russia) 28 ⚡56.7M
+  - 🇷🇺 俄罗斯 (Russia) 29 ⚡40.7M R50
+  - 🇷🇺 俄罗斯 (Russia) 30 ⚡32.3M R50
+rule-providers:
+  private:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/private.mrs
+    path: ./ruleset/private.mrs
+    path-in-bundle: geo/geosite/private.mrs
+  private_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/private.mrs
+    path: ./ruleset/private_ip.mrs
+    path-in-bundle: geo/geoip/private.mrs
+  games_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-games@cn.mrs
+    path: ./ruleset/category-games@cn.mrs
+    path-in-bundle: geo/geosite/category-games@cn.mrs
+  games_download_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-game-platforms-download@cn.mrs
+    path: ./ruleset/category-game-platforms-download@cn.mrs
+    path-in-bundle: geo/geosite/category-game-platforms-download@cn.mrs
+  synology:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/synology.mrs
+    path: ./ruleset/synology.mrs
+    path-in-bundle: geo/geosite/synology.mrs
+  nvidia_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/nvidia@cn.mrs
+    path: ./ruleset/nvidia@cn.mrs
+    path-in-bundle: geo/geosite/nvidia@cn.mrs
+  apple_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/apple@cn.mrs
+    path: ./ruleset/apple@cn.mrs
+    path-in-bundle: geo/geosite/apple@cn.mrs
+  microsoft_cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/microsoft@cn.mrs
+    path: ./ruleset/microsoft@cn.mrs
+    path-in-bundle: geo/geosite/microsoft@cn.mrs
+  geolocation-cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-cn.mrs
+    path: ./ruleset/geolocation-cn.mrs
+    path-in-bundle: geo/geosite/geolocation-cn.mrs
+  cn_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/cn.mrs
+    path: ./ruleset/cn_ip.mrs
+    path-in-bundle: geo/geoip/cn.mrs
+  google:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
+    path-in-bundle: geo/geosite/google.mrs
+  google_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/google.mrs
+    path: ./ruleset/google_ip.mrs
+    path-in-bundle: geo/geoip/google.mrs
+  ai:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/ai.mrs
+    path-in-bundle: geo/geosite/category-ai-!cn.mrs
+  telegram:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/telegram.mrs
+    path: ./ruleset/telegram.mrs
+    path-in-bundle: geo/geosite/telegram.mrs
+  telegram_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/telegram.mrs
+    path: ./ruleset/telegram_ip.mrs
+    path-in-bundle: geo/geoip/telegram.mrs
+  steam:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+    path: ./ruleset/steam.mrs
+    path-in-bundle: geo/geosite/steam.mrs
+  steam_ip:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+    path: ./ruleset/steam_ip.mrs
+    path-in-bundle: geo/geoip/steam.mrs
+  geolocation-!cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-!cn.mrs
+    path: ./ruleset/geolocation-!cn.mrs
+    path-in-bundle: geo/geosite/geolocation-!cn.mrs
+  category-ads:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-ads.mrs
+    path: ./ruleset/category-ads.mrs
+    path-in-bundle: geo/geosite/category-ads.mrs
+  fakeip_filter:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/fakeip-filter.mrs
+    path: ./ruleset/fakeip-filter.mrs
+    path-in-bundle: geo/geosite/fakeip-filter.mrs
+  cn:
+    type: http
+    format: mrs
+    interval: 86400
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/cn.mrs
+    path: ./ruleset/cn.mrs
+    path-in-bundle: geo/geosite/cn.mrs
+rules:
+- RULE-SET,category-ads,AdBlock
+- RULE-SET,private,DIRECT
+- RULE-SET,private_ip,DIRECT,no-resolve
+- RULE-SET,geolocation-cn,直连
+- RULE-SET,games_cn,直连
+- RULE-SET,games_download_cn,直连
+- RULE-SET,synology,直连
+- RULE-SET,nvidia_cn,直连
+- RULE-SET,apple_cn,直连
+- RULE-SET,microsoft_cn,直连
+- RULE-SET,google,Google
+- RULE-SET,ai,AI
+- DOMAIN,cdn.usefathom.com,AI
+- DOMAIN-SUFFIX,intercom.io,AI
+- DOMAIN-SUFFIX,intercomcdn.com,AI
+- RULE-SET,telegram,Telegram
+- RULE-SET,steam,Steam
+- RULE-SET,geolocation-!cn,默认代理
+- RULE-SET,cn_ip,直连
+- RULE-SET,google_ip,Google
+- RULE-SET,telegram_ip,Telegram
+- RULE-SET,steam_ip,Steam
+- NETWORK,UDP,REJECT
+- MATCH,漏网之鱼

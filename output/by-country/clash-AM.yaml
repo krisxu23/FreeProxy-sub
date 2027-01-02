@@ -72,7 +72,58 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇦🇲 亚美尼亚 (Armenia) 01 ⚡122.9M
+- name: 🇦🇲 亚美尼亚 (Armenia) 01 ⚡146.1M
+  server: 188.114.97.6
+  port: 443
+  udp: true
+  type: vless
+  uuid: e56059f1-5a1a-4d0a-a2d0-58ecb4eb2f3f
+  tls: true
+  servername: ezaccess-project-f62c30.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /eyJqdW5rIjoiZWlPODVjTnhnaSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=
+    headers:
+      Host: ezaccess-project-f62c30.pages.dev
+- name: 🇦🇲 亚美尼亚 (Armenia) 02 ⚡142.7M
+  server: 212.113.103.186
+  port: 14508
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: SGsLqMDBPP8Ujpki/ImFbYO42+1HaJddxR4OjrykkNU=:OvfxPVBCAsZFpN0pIx9AwgxwxV+U3A7XtRagdUwio+U=
+- name: 🇦🇲 亚美尼亚 (Armenia) 03 ⚡127.2M
+  server: 94.247.142.1
+  port: 443
+  udp: true
+  type: vless
+  uuid: bfbcca95-0a46-458b-8544-278c14f28cfc
+  tls: true
+  servername: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
+  skip-cert-verify: false
+  client-fingerprint: firefox
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: CdErmP372e9sb.KqBI5003cA.WorKers.DEv
+- name: 🇦🇲 亚美尼亚 (Armenia) 04 ⚡101.5M
+  server: 188.114.96.3
+  port: 2096
+  udp: true
+  type: trojan
+  password: vP!XvZBNdw.e*ddSgmH!
+  sni: n0q4XPrJ2D4X4PRCQ29L8JKCZd0.pAGES.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /tr/ZFttmjSqvda5ohOQ
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇦🇲 亚美尼亚 (Armenia) 05 ⚡86.6M
   server: be1.vpnjantit.com
   port: 8443
   udp: true
@@ -80,7 +131,25 @@ proxies:
   password: hgjkkjk66-vpnjantit.com
   sni: be1.vpnjantit.com
   skip-cert-verify: false
-- name: 🇦🇲 亚美尼亚 (Armenia) 02 ⚡119.6M
+  client-fingerprint: chrome
+- name: 🇦🇲 亚美尼亚 (Armenia) 06 ⚡73.9M
+  server: www.buydomains.com
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4d945644-69ab-47e0-98b3-d43a6313135d
+  tls: true
+  servername: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /vl/SaXqikbSPA3ImtmZKAFin
+    headers:
+      Host: mhoX6Xz96zGe3qv5HISuFj9B.paGeS.DEV
+    max-early-data: 2560
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇦🇲 亚美尼亚 (Armenia) 07 ⚡52.9M
   server: 13.143.171.36
   port: 8443
   udp: true
@@ -88,6 +157,7 @@ proxies:
   password: hgjkkjk66-vpnjantit.com
   sni: be1.vpnjantit.com
   skip-cert-verify: false
+  client-fingerprint: chrome
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -142,8 +212,13 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡122.9M
-  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡119.6M
+  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡146.1M
+  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡142.7M
+  - 🇦🇲 亚美尼亚 (Armenia) 03 ⚡127.2M
+  - 🇦🇲 亚美尼亚 (Armenia) 04 ⚡101.5M
+  - 🇦🇲 亚美尼亚 (Armenia) 05 ⚡86.6M
+  - 🇦🇲 亚美尼亚 (Armenia) 06 ⚡73.9M
+  - 🇦🇲 亚美尼亚 (Armenia) 07 ⚡52.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -243,8 +318,13 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡122.9M
-  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡119.6M
+  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡146.1M
+  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡142.7M
+  - 🇦🇲 亚美尼亚 (Armenia) 03 ⚡127.2M
+  - 🇦🇲 亚美尼亚 (Armenia) 04 ⚡101.5M
+  - 🇦🇲 亚美尼亚 (Armenia) 05 ⚡86.6M
+  - 🇦🇲 亚美尼亚 (Armenia) 06 ⚡73.9M
+  - 🇦🇲 亚美尼亚 (Armenia) 07 ⚡52.9M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -258,8 +338,13 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡122.9M
-  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡119.6M
+  - 🇦🇲 亚美尼亚 (Armenia) 01 ⚡146.1M
+  - 🇦🇲 亚美尼亚 (Armenia) 02 ⚡142.7M
+  - 🇦🇲 亚美尼亚 (Armenia) 03 ⚡127.2M
+  - 🇦🇲 亚美尼亚 (Armenia) 04 ⚡101.5M
+  - 🇦🇲 亚美尼亚 (Armenia) 05 ⚡86.6M
+  - 🇦🇲 亚美尼亚 (Armenia) 06 ⚡73.9M
+  - 🇦🇲 亚美尼亚 (Armenia) 07 ⚡52.9M
 rule-providers:
   private:
     type: http

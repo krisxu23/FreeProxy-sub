@@ -72,7 +72,58 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡113.0M R43
+- name: 🇭🇰 中国香港 (Hong Kong) 01 ⚡192.7M
+  server: 188.114.96.151
+  port: 443
+  udp: true
+  type: vless
+  uuid: 50c8d28c-bf5b-4c25-ae75-27cd4b40a92c
+  tls: true
+  servername: cfapex-tvbs747.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: cfapex-tvbs747.pages.dev
+    max-early-data: 2048
+    early-data-header-name: Sec-WebSocket-Protocol
+- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡184.9M
+  server: 185.199.71.118
+  port: 555
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
+- name: 🇭🇰 中国香港 (Hong Kong) 03 ⚡175.2M
+  server: masterplus.mlbaz.ir
+  port: 555
+  udp: true
+  type: ss
+  cipher: 2022-blake3-aes-256-gcm
+  password: MAYI9GDAAX7wRA8m3vAYrYsRQ5b5h6WBeh2lkEgzNFA=:rXzaiTc3E5Lxrm1R/BA/9zjfjY3ge5N8F/tJbA0SnRA=
+- name: 🇭🇰 中国香港 (Hong Kong) 04 ⚡151.0M R51
+  server: 151.247.44.16
+  port: 52014
+  udp: true
+  type: vless
+  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
+    short-id: d4b7e8c1a9f2b3e5
+  servername: cloudflare.com
+  client-fingerprint: random
+- name: 🇭🇰 中国香港 (Hong Kong) 05 ⚡116.9M R51
+  server: 151.247.44.18
+  port: 19999
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+- name: 🇭🇰 中国香港 (Hong Kong) 06 ⚡109.8M R43
   server: 16.106.48.199
   port: 2053
   udp: true
@@ -85,7 +136,7 @@ proxies:
     short-id: 855e3367
   servername: aws.amazon.com
   client-fingerprint: random
-- name: 🇭🇰 中国香港 (Hong Kong) 02 ⚡92.7M
+- name: 🇭🇰 中国香港 (Hong Kong) 07 ⚡87.8M
   server: 156.226.169.36
   port: 12753
   udp: true
@@ -96,6 +147,23 @@ proxies:
   network: ws
   ws-opts:
     path: /adfavvawd
+    headers:
+      Host: hk2.kkgezi.cloudns.be
+- name: 🇭🇰 中国香港 (Hong Kong) 08 ⚡39.6M
+  server: 185.178.72.17
+  port: 20700
+  udp: true
+  type: vless
+  uuid: 0f2c3daf-fc17-490e-a301-84c8301e776d
+  tls: true
+  servername: 185.178.72.17
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: httpupgrade
+  httpupgrade-opts:
+    path: /
+    headers:
+      Host: ''
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -150,8 +218,14 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡113.0M R43
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡92.7M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡192.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡184.9M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡175.2M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡151.0M R51
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡116.9M R51
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡109.8M R43
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡87.8M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡39.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -251,8 +325,14 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
   proxies:
   - 香港-自动选择
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡113.0M R43
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡92.7M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡192.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡184.9M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡175.2M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡151.0M R51
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡116.9M R51
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡109.8M R43
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡87.8M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡39.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -266,8 +346,14 @@ proxy-groups:
   hidden: true
   name: 香港-自动选择
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡113.0M R43
-  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡92.7M
+  - 🇭🇰 中国香港 (Hong Kong) 01 ⚡192.7M
+  - 🇭🇰 中国香港 (Hong Kong) 02 ⚡184.9M
+  - 🇭🇰 中国香港 (Hong Kong) 03 ⚡175.2M
+  - 🇭🇰 中国香港 (Hong Kong) 04 ⚡151.0M R51
+  - 🇭🇰 中国香港 (Hong Kong) 05 ⚡116.9M R51
+  - 🇭🇰 中国香港 (Hong Kong) 06 ⚡109.8M R43
+  - 🇭🇰 中国香港 (Hong Kong) 07 ⚡87.8M
+  - 🇭🇰 中国香港 (Hong Kong) 08 ⚡39.6M
 rule-providers:
   private:
     type: http

@@ -72,7 +72,33 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇺🇸 美国 (United States) 01 (机场) ⚡374.0M R53
+- name: 🇺🇸 美国 (United States) 01 (机场) ⚡744.1M
+  server: 143.246.138.123
+  port: 443
+  udp: true
+  type: vless
+  uuid: 6203df6c-58ef-4cc6-af5a-7e293057fb48
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: Paj_MAQXUwvQseElftM9WGuDef-EUbRkZPsPzzHsI2c
+    short-id: 0b470b3f4abe9ca2
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 02 (机场) ⚡548.0M
+  server: 98.142.251.115
+  port: 443
+  udp: true
+  type: vless
+  uuid: 2beff321-b4f8-43f9-ad90-a78833749406
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: ZvC8yC7lAmp7WPwUhcy6LLauM8O-gMmUpBh6kJQO8QA
+    short-id: f7f234377cf6af72
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 03 (机场) ⚡312.3M R53
   server: 67.220.74.148
   port: 1270
   udp: true
@@ -83,7 +109,20 @@ proxies:
   tls: true
   servername: xmfhlpy.com
   skip-cert-verify: false
-- name: 🇺🇸 美国 (United States) 02 (机场) ⚡325.9M
+- name: 🇺🇸 美国 (United States) 04 (机场) ⚡311.3M
+  server: 195.123.240.202
+  port: 443
+  udp: true
+  type: vless
+  uuid: 4bd9a50d-204f-4df6-a8a8-120f4c4d0e61
+  flow: xtls-rprx-vision
+  tls: true
+  reality-opts:
+    public-key: aHhylDmJKn--tWe46ToBKG37oQcAIkK1LEqMUv271ls
+    short-id: b62a206e928f79e5
+  servername: www.ubuntu.com
+  client-fingerprint: chrome
+- name: 🇺🇸 美国 (United States) 05 (机场) ⚡300.2M
   server: 193.42.38.158
   port: 443
   udp: true
@@ -96,19 +135,21 @@ proxies:
     short-id: 2bbf564be527e2ca
   servername: www.ubuntu.com
   client-fingerprint: chrome
-- name: 🇺🇸 美国 (United States) 03 (机场) ⚡316.0M
-  server: 79.141.172.225
+- name: 🇺🇸 美国 (United States) 06 (机场) ⚡199.1M
+  server: 5.175.141.123
   port: 443
   udp: true
   type: vless
-  uuid: df8e499f-c469-4b96-b230-6d205b6281b7
-  flow: xtls-rprx-vision
+  uuid: 1d16c6e0-1bbe-435b-b661-90043fee999c
   tls: true
-  reality-opts:
-    public-key: -t3Ja2o76YJsoP7NGmbLo6IizdSA1cPy7DHBRNpergQ
-    short-id: 6520e95e18259743
-  servername: www.ubuntu.com
+  servername: notls.lukongtou.eu.org
+  skip-cert-verify: false
   client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: notls.lukongtou.eu.org
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -163,9 +204,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡374.0M R53
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡325.9M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡316.0M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡744.1M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡548.0M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡312.3M R53
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡311.3M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡300.2M
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡199.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -265,9 +309,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   proxies:
   - 美国-自动选择
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡374.0M R53
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡325.9M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡316.0M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡744.1M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡548.0M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡312.3M R53
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡311.3M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡300.2M
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡199.1M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,9 +328,12 @@ proxy-groups:
   hidden: true
   name: 美国-自动选择
   proxies:
-  - 🇺🇸 美国 (United States) 01 (机场) ⚡374.0M R53
-  - 🇺🇸 美国 (United States) 02 (机场) ⚡325.9M
-  - 🇺🇸 美国 (United States) 03 (机场) ⚡316.0M
+  - 🇺🇸 美国 (United States) 01 (机场) ⚡744.1M
+  - 🇺🇸 美国 (United States) 02 (机场) ⚡548.0M
+  - 🇺🇸 美国 (United States) 03 (机场) ⚡312.3M R53
+  - 🇺🇸 美国 (United States) 04 (机场) ⚡311.3M
+  - 🇺🇸 美国 (United States) 05 (机场) ⚡300.2M
+  - 🇺🇸 美国 (United States) 06 (机场) ⚡199.1M
 rule-providers:
   private:
     type: http
