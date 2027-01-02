@@ -72,13 +72,20 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡2.7M
-  server: glance.asuscomm.com
+- name: 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡4.1M
+  server: 115.161.136.145
   port: 10099
   udp: true
   type: ss
   cipher: chacha20-ietf-poly1305
   password: '12242'
+- name: 🇰🇷 韩国 (South Korea) 02 (家宽·GPT+Gemini) ⚡85.6M
+  server: y.x.w.g.9.0.b.3.b.kr01-ae5.entry.v51124-1.qpon
+  port: 20040
+  udp: true
+  type: ss
+  cipher: aes-256-gcm
+  password: c34c21b6-e9b4-3780-8f30-2c8308877b41
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -136,7 +143,8 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡2.7M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡4.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·GPT+Gemini) ⚡85.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -239,7 +247,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡2.7M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡4.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·GPT+Gemini) ⚡85.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -253,7 +262,8 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡2.7M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡4.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·GPT+Gemini) ⚡85.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -263,7 +273,8 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡2.7M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡4.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·GPT+Gemini) ⚡85.6M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -277,7 +288,8 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡2.7M
+  - 🇰🇷 韩国 (South Korea) 01 (家宽·原生·GPT+Gemini) ⚡4.1M
+  - 🇰🇷 韩国 (South Korea) 02 (家宽·GPT+Gemini) ⚡85.6M
 rule-providers:
   private:
     type: http
