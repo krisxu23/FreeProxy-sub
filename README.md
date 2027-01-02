@@ -1,17 +1,133 @@
-<div align="center"><a href="https://freeproxy-sub.bursaonline.eu.org/"><img src="./assets/hero.svg" alt="FreeProxy-sub — 197万候选逐个测活测速，只留 1,886 个能用的" width="100%" /></a></div>
+<a id="top"></a>
 
-[在线控制台](https://freeproxy-sub.bursaonline.eu.org/) · [订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [HTTPS / SOCKS5](#-https--socks5-代理订阅) · [机场专线](#-机场独立线路订阅) · [国家地区](#-国家与地区订阅)
+<div align="center">
+
+<a href="https://freeproxy-sub.bursaonline.eu.org/"><img src="./assets/hero.svg" alt="FreeProxy-sub — 197万候选逐个测活测速，只留 1,886 个能用的" width="100%" /></a>
+
+<p>
+  <a href="https://freeproxy-sub.bursaonline.eu.org/"><img src="https://img.shields.io/badge/SubHub-%E5%9C%A8%E7%BA%BF%E6%8E%A7%E5%88%B6%E5%8F%B0-06b6d4?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="SubHub 在线控制台" /></a>
+  <img src="https://img.shields.io/badge/ALIVE-1886%20nodes-10b981?style=for-the-badge" alt="当前存活节点" />
+  <img src="https://img.shields.io/badge/RESIDENTIAL-110%20IP-8b5cf6?style=for-the-badge" alt="住宅家宽 IP" />
+  <img src="https://img.shields.io/badge/UPDATE-every_2h-3b82f6?style=for-the-badge&logo=githubactions&logoColor=white" alt="每 2 小时自动更新" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-f59e0b?style=for-the-badge" alt="MITNC-1.1 License" /></a>
+</p>
+
+<p><b>87 个公开源 · 197万候选去重 · 真实内核建隧道测活 · 实测速 ≥20 Mbps · 家宽逐个复核</b></p>
+
+<p>
+  <a href="#-全部节点总订阅">核心订阅</a> ·
+  <a href="#-住宅-ip-家宽订阅">住宅家宽</a> ·
+  <a href="#-https--socks5-代理订阅">HTTPS / SOCKS5</a> ·
+  <a href="#-机场独立线路订阅">机场专线</a> ·
+  <a href="#-国家与地区订阅">国家地区</a> ·
+  <a href="#-工作原理">工作原理</a> ·
+  <a href="#maintainer">维护者文档</a>
+</p>
+
+</div>
+
+> [!TIP]
+> **新手首选**：复制下方「全量总池」链接导入客户端即可（Mihomo / Clash 系选 YAML，通用客户端选 Base64 TXT）；也可打开 [SubHub 在线控制台](https://freeproxy-sub.bursaonline.eu.org/) 预览节点、生成二维码。
+
+---
+
 ## 📌 全部节点总订阅
+
 | 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |
 | :--- | :---: | :---: | :---: | :---: |
-| 🌍 全量总池 | **1,886** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt) |
-| 🏠 家宽专区 | **110** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt) |
-| 🔌 HTTPS/SOCKS5 | **117** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt) |
-| 🛫 机场专线 | **39** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt) |
-| 🇨🇳 大陆复测 | **512** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt) |
-> 机读索引：[manifest.json](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/manifest.json) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/manifest.json)
+| 🌍 全量总池 | **1,886** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/concord.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/v2ray.txt) |
+| 🏠 家宽专区 | **110** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-concord.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential.txt) |
+| 🔌 HTTPS/SOCKS5 | **117** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-concord.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https.txt) |
+| 🛫 机场专线 | **39** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-concord.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/airport.txt) |
+| 🇨🇳 大陆复测 | **512** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-clash.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/cn-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-concord.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/cn-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/cn-v2ray.txt) |
+
+<details>
+<summary><b>📋 一键复制订阅直链</b>（展开后每条链接独立成块，点击右上角即可复制）</summary>
+
+**🌍 全量总池（1,886）**
+
+<sub>Mihomo / Clash YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/clash.yaml
+```
+<sub>Concord YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/concord.yaml
+```
+<sub>Base64 TXT</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/v2ray.txt
+```
+
+**🏠 家宽专区（110）**
+
+<sub>Mihomo / Clash YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-clash.yaml
+```
+<sub>Concord YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-concord.yaml
+```
+<sub>Base64 TXT</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential.txt
+```
+
+**🔌 HTTPS/SOCKS5（117）**
+
+<sub>Mihomo / Clash YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml
+```
+<sub>Concord YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-concord.yaml
+```
+<sub>Base64 TXT</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt
+```
+
+**🛫 机场专线（39）**
+
+<sub>Mihomo / Clash YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-clash.yaml
+```
+<sub>Concord YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-concord.yaml
+```
+<sub>Base64 TXT</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport.txt
+```
+
+**🇨🇳 大陆复测（512）**
+
+<sub>Mihomo / Clash YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-clash.yaml
+```
+<sub>Concord YAML</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-concord.yaml
+```
+<sub>Base64 TXT</sub>
+```text
+https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt
+```
+
+</details>
+
+> 机读索引：[manifest.json](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/manifest.json) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/manifest.json) ｜ 最近更新：`2027-01-02 07:02 UTC`
+
+---
+
 ## 🏠 住宅 IP 家宽订阅
-住宅 IP 以 IPPure 两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（`countryCode`/`isResidential`/`fraudScore`/`isBroadcast`，最多 3 次重试），离线仅以 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset` 预标兜底；确认家宽独立门槛 ≥ 0.5 Mbps、中位延迟 ≤ 2000ms、`fraud < 90`。
+
+以 IPPure 两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（最多 3 次重试），离线以 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset` 兜底；独立门槛 **≥ 0.5 Mbps · ≤ 2000ms · `fraud < 90`**，输出纯粹落地节点（不含 `dialer-proxy`）。
 
 | 地区 | 节点数 | TXT | YAML |
 | :--- | :---: | :---: | :---: |
@@ -23,6 +139,12 @@
 | 🇫🇷 法国 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/FR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-FR.yaml) |
 | 🇮🇩 印尼 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/ID.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-ID.yaml) |
 | 🇯🇵 日本 | **4** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/JP.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-JP.yaml) |
+
+<details>
+<summary><b>展开其余 13 个家宽地区</b></summary>
+
+| 地区 | 节点数 | TXT | YAML |
+| :--- | :---: | :---: | :---: |
 | 🇪🇸 西班牙 | **3** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/ES.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-ES.yaml) |
 | 🇱🇻 拉脱维亚 | **3** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/LV.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-LV.yaml) |
 | 🇻🇳 越南 | **3** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/VN.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-VN.yaml) |
@@ -35,11 +157,26 @@
 | 🇮🇱 以色列 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/IL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-IL.yaml) |
 | 🇳🇱 荷兰 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/NL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-NL.yaml) |
 | 🇸🇬 新加坡 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/SG.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-SG.yaml) |
-| 🇺🇾 UY | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/UY.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-UY.yaml) |
+| 🇺🇾 乌拉圭 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/UY.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-UY.yaml) |
+
+</details>
+
+---
+
 ## 🔌 HTTPS / SOCKS5 代理订阅
-独立汇总通过双 HTTPS 防 MITM 校验、公网 IP 与假凭据拦截的 **HTTPS** 与 **SOCKS5** 代理（独立门槛 ≥ 5 Mbps、≤ 800ms、`fraud < 70`，已过防 MITM 校验的自签证书标 `⚠TLS` 且不进入全量主池），当前存活 **117** 个，全部格式见上表。
-TXT：[CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt)
+
+独立汇总通过双 HTTPS 防 MITM 校验、公网 IP 与假凭据拦截的 **HTTPS** 与 **SOCKS5** 代理（独立门槛 **≥ 5 Mbps · ≤ 800ms · `fraud < 70`**；已过防 MITM 校验的自签证书标 `⚠TLS` 且不进入全量主池），当前存活 **117** 个。
+
+| 订阅类型 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |
+| :--- | :---: | :---: | :---: | :---: |
+| 🔌 **HTTPS / SOCKS5 合计** | **117** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-concord.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/socks-https.txt) |
+
+---
+
 ## 🛫 机场独立线路订阅
+
+从公开渠道自动发现并注册健康机场订阅，14 天冷却轮换，经同一套真实内核测活与实测速严筛。
+
 | 地区 | 节点数 | TXT | YAML |
 | :--- | :---: | :---: | :---: |
 | 🇺🇸 美国 | **16** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/US.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-US.yaml) |
@@ -50,11 +187,25 @@ TXT：[CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks
 | 🇱🇻 拉脱维亚 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/LV.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-LV.yaml) |
 | 🇳🇱 荷兰 | **2** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/NL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-NL.yaml) |
 | 🇪🇸 西班牙 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/ES.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-ES.yaml) |
+
+<details>
+<summary><b>展开其余 4 个机场地区</b></summary>
+
+| 地区 | 节点数 | TXT | YAML |
+| :--- | :---: | :---: | :---: |
 | 🇮🇪 爱尔兰 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/IE.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-IE.yaml) |
 | 🇮🇹 意大利 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/IT.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-IT.yaml) |
 | 🇷🇴 罗马尼亚 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/RO.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-RO.yaml) |
 | 🇻🇳 越南 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/VN.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/airport-by-country/clash-VN.yaml) |
+
+</details>
+
+---
+
 ## 🗺️ 国家与地区订阅
+
+按出口地区拆分的常规节点订阅，默认展示 Top 8 地区，其余按节点数降序折叠收纳。
+
 | 地区 | 节点数 | TXT | YAML |
 | :--- | :---: | :---: | :---: |
 | 🇺🇸 美国 | **1035** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/US.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-US.yaml) |
@@ -66,7 +217,8 @@ TXT：[CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks
 | 🇳🇱 荷兰 | **33** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NL.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NL.yaml) |
 | 🇦🇹 奥地利 | **24** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AT.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AT.yaml) |
 
-<details><summary><b>其余 34 个地区</b></summary>
+<details>
+<summary><b>展开其余 34 个地区</b></summary>
 
 | 地区 | 节点数 | TXT | YAML |
 | :--- | :---: | :---: | :---: |
@@ -99,7 +251,7 @@ TXT：[CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks
 | 🇦🇷 阿根廷 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AR.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AR.yaml) |
 | 🇦🇺 澳大利亚 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/AU.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-AU.yaml) |
 | 🇩🇰 丹麦 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/DK.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-DK.yaml) |
-| 🇲🇰 MK | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MK.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MK.yaml) |
+| 🇲🇰 北马其顿 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MK.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MK.yaml) |
 | 🇲🇾 马来西亚 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/MY.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-MY.yaml) |
 | 🇳🇬 尼日利亚 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NG.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NG.yaml) |
 | 🇳🇿 新西兰 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/NZ.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/by-country/clash-NZ.yaml) |
@@ -107,26 +259,78 @@ TXT：[CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks
 
 </details>
 
+---
+
 ## 🏗️ 工作原理
+
 `87 个源聚合 → 197万候选去重 → 真实内核测活 → 实测速 ≥20 Mbps → 家宽复核 → 1,886 入池`
+
+```mermaid
+flowchart LR
+    S1["公开聚合源 / TG"]:::src --> M["多源聚合去重"]:::eng
+    S2["机场发现与自动注册"]:::src --> M
+    M --> P["真实内核建隧道测活"]:::eng
+    P --> G["实测速 & 风控严筛"]:::gate
+    G --> R["家宽逐个复核"]:::gate
+    G --> O1["CDN / Raw 订阅产物"]:::out
+    R --> O1
+    O1 --> O2["SubHub 在线控制台"]:::out
+
+    classDef src fill:#0f172a,stroke:#64748b,stroke-width:1.5px,color:#f8fafc
+    classDef eng fill:#1e1b4b,stroke:#8b5cf6,stroke-width:1.5px,color:#f8fafc
+    classDef gate fill:#064e3b,stroke:#10b981,stroke-width:1.5px,color:#f8fafc
+    classDef out fill:#083344,stroke:#06b6d4,stroke-width:1.5px,color:#f8fafc
+```
+
+<div align="center">
+
+![VLESS](https://img.shields.io/badge/VLESS-Reality%20%7C%20Vision-3b82f6?style=flat-square)
+![VMess](https://img.shields.io/badge/VMess-06b6d4?style=flat-square)
+![Trojan](https://img.shields.io/badge/Trojan-8b5cf6?style=flat-square)
+![Shadowsocks](https://img.shields.io/badge/Shadowsocks-64748b?style=flat-square)
+![Hysteria2](https://img.shields.io/badge/Hysteria2-10b981?style=flat-square)
+![TUIC](https://img.shields.io/badge/TUIC-0ea5e9?style=flat-square)
+![AnyTLS](https://img.shields.io/badge/AnyTLS-6366f1?style=flat-square)
+![HTTPS/SOCKS5](https://img.shields.io/badge/HTTPS%20%2F%20SOCKS5-f59e0b?style=flat-square)
+
+</div>
+
 每 2 小时自动跑一轮；机场池另有自动发现与注册，14 天冷却轮换。
-**支持协议**：VLESS / VMess / Trojan / Shadowsocks / Hysteria2 / TUIC / AnyTLS / HTTPS / SOCKS5
+
+---
+
 ## 🗺️ 路线图
-- ✅ 百万海选真测活、实测速、家宽复核、机场注册
-- 🔜 TG 增量扩源
-- ⬜ 更多地区家宽
+
+- [x] **百万海选流水线**：多源聚合、真实内核测活、实测速、家宽复核、机场自动注册
+- [ ] **TG 增量扩源**：频道评分轮换与订阅链接跟随
+- [ ] **更多地区家宽**：持续扩充稀缺地区原生住宅 IP
+
+---
+
 ## 🙏 致谢
-Concord 内核 · MyClash 配置模板 · IPPure · 所有公开节点来源<br>节点来自公开来源，仅供学习交流，使用风险自担。
+
+Concord 内核 · MyClash 配置模板 · IPPure · 所有公开节点来源
+
+> [!IMPORTANT]
+> 节点均来自公开来源，仅供学习交流使用；速度、延迟与家宽属性均为探测时点结果，不构成长期可用性承诺，使用风险自担。
+
+---
+
 ## 📄 许可协议（MITNC-1.1）
+
 本项目原创部分采用 **[MIT + No Capture License (`MITNC-1.1`)](./LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.1`，Copyright (c) 2026 Krisxu）：
+
 - 对普通个人、公司、研究及商业使用与二开均完全免费（`NC` 指 **No Capture**，非 CC 非商用）。
 - 对利用公开数据训练通用 AI 模型且同时限制公开研究或以 VIP 机制封锁前沿模型的受控集团及其代理/爬虫保留全部权利（含 EU 2019/790 Art. 4(3) TDM 保留）。
 - **第三方组件说明**：仓库内集成或引用的上游开源代码与配置模板（如 `airport/`、`collector/`、`config/myclash/`）保留其各自原有许可协议与版权归属，不受本许可变更影响。
+
+<a id="maintainer"></a>
 
 <details>
 <summary><b>维护者文档</b> · 自动化链路 / 仓库结构 / Secret 配置 / Cloudflare 部署</summary>
 
 ## 🏗️ 自动化链路
+
 | 模块 | 实现 |
 | :--- | :--- |
 | **真隧道测活** | GitHub Actions **14 分片并发 `matrix`**（`prepare → probe-shard[0..13] → merge-export`），由 **Concord v0.1.1+3 (Rust)** 按 **256 节点/批** 在分片内**并行完成**多目标探测池真测活（默认 **7 个 HTTPS 目标**，累计 **2 次不同目标成功**；单节点总时长上限 **13s**，可用 `FREESUB_LIVENESS_MAX_TOTAL_SEC` 调整）、**全量无盲区 `IPPure` 复核**与独占网卡 30 MB / 3.5s（家宽 6.0s 多源重试）实测速（无 Top N 截断，16 并发 / 默认不限时跑完为止），导出配置仍 100% 兼容 Mihomo/Clash。 |
@@ -138,6 +342,7 @@ Concord 内核 · MyClash 配置模板 · IPPure · 所有公开节点来源<br>
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
 | **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
 | **统一控制台** | SubHub 运行在 Cloudflare Pages，提供搜索、节点预览、二维码导入与受控订阅网关。 |
+
 ```mermaid
 flowchart LR
     C["collector (.NET 10) 多源聚合"] -->|"Artifact 直传 .gz"| D["Concord 14分片真隧道测活"]
@@ -150,6 +355,7 @@ flowchart LR
     F --> G["CDN / Raw"]
     F --> H["SubHub 控制台"]
 ```
+
 **支持协议**：`VLESS (Reality / Vision)`、`VMess`、`Trojan`、`Shadowsocks`、`Hysteria2`、`TUIC`、`AnyTLS`、`HTTPS`、`SOCKS5`。
 
 **家宽使用提醒**：本专区仅输出纯粹家宽落地节点（不含 `dialer-proxy` / 前置节点），如需链式代理请在代理软件中自行绑定前置节点。
@@ -157,9 +363,13 @@ flowchart LR
 **上游配置同步**：DNS / `hosts` / `tun` / `ntp` / `rule-providers` / `rules` 及直连变体、测速参数已改为读取仓库内 `config/myclash/*Lite.yaml` 快照，由 `.github/workflows/sync-myclash.yml` 每日自动检查 `AIsouler/MyClash` 更新，通过单测与规则目标校验后自动刷新。
 
 **家宽兼容链接**：额外提供 [VPN Gate 纯净家宽 YAML · CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-mihomo.yaml) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-mihomo.yaml)。
+
 ### 🔌 HTTPS / SOCKS5 代理订阅
+
 单独汇总通过双 HTTPS 防 MITM 校验、公网 IP 与 `"null"` 假凭据拦截的 **HTTPS**（仅接收 `tls: true` 结构化节点与逐行/带凭据无路径 URI，不抓取自由文本普通网页链接）与 **SOCKS5** 代理，方便独立复制使用。主池节点遵循 ≥ 20 Mbps 严格标准；本专区额外保留已过端到端防 MITM 校验的自签代理（独立门槛 ≥ 5 Mbps、≤ 800ms、`fraud < 70`，标 `⚠TLS` 排在可信 TLS 之后，不进入全量主池）。当前存活导出 **`117`** 个。检测池扩池与配额：HTTPS 候选配额 40000（专项列表源 7 个）、SOCKS5 候选配额 200000；专区候选独立测速配额 6000 节点 / 360s 预算切片（不挤占主池测速）。
+
 ## 🗂️ 仓库结构与调度
+
 | 路径 | 作用 |
 | :--- | :--- |
 | `collector/` | 内置 `.NET 10` 无头节点采集引擎（64 关键词、工具仓过滤、Meta BFS、`ETag/304` + v2 字典缓存、TG 增量游标、32 分片 16B `NodeKey` 去重与 RFC 结构体检） |
@@ -175,15 +385,20 @@ flowchart LR
 | `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ 14 分片 Concord 测活/IPPure/实测速（prepare timeout 20m；probe-shard 预算 2100s / job 2400s / timeout 45m；merge-export 预算 1620s / timeout 35m，实际耗时以当轮预算为准）→ 严筛导出并更新 README |
 | `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
 | `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
+
 ### 🔑 必配 GitHub Actions Secret（`PROXYNODEHUB_PAT`）
+
 内置 `collector` 引擎需要 GitHub Search API 配额才能完成全量扩源发现（未配置时会降级读取 Release `collector-state` 缓存，不影响发布但无法持续扩源）：
+
 1. 打开 GitHub → **Settings → Developer settings → Personal access tokens → Tokens (classic)**（或 Fine-grained token）。
 2. 生成一个无需写权限的只读 Token（classic 选 **`public_repo`** 或不勾选任何写权限即可，仅用于提高搜索 API 限流配额）。
 3. 打开本仓库 **`Settings → Secrets and variables → Actions → New repository secret`**：
    - **Name**：`PROXYNODEHUB_PAT`
    - **Secret**：粘贴刚才生成的 Token，点击 **Add secret**。
 4. 该 Token 仅在 `discover` 步骤注入给采集进程，**不用于 git 推送，也不会打印到任何日志**。
+
 ## ☁️ Cloudflare Pages 控制台部署
+
 部署对象为仓库内的 `web/` 目录。
 
 | 配置项 | 值 |
@@ -197,12 +412,23 @@ flowchart LR
 | `GH_OWNER` | GitHub 用户名，默认 `krisxu23` |
 | `SUB_KEY` | 为 `/sub/*` 与机场订阅列表启用口令保护；`/sub/raw/aggregator` 始终强制校验 |
 | `GITHUB_TOKEN` | 仓库转为私有后填入只读 Token，由 Functions 在服务端访问上游 |
+
 **本地预览**
+
 ```bash
 cd web
 npm install
 npm run dev
 ```
+
 **公开仓库边界**：`output/airport-pool/subscribes.txt` 中的原始链接在 GitHub Raw 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。内置 `collector` 抓取 GitHub 公开聚合仓与 Telegram 频道，全部缓存仅存于本仓 Release `collector-state`（不入 `.git`）。
 
 </details>
+
+<div align="center">
+
+<img src="./assets/footer.svg" alt="FreeProxy-sub footer" width="100%" />
+
+<p><a href="#top">↑ 回到顶部</a> · 如果觉得有用，欢迎点一个 Star</p>
+
+</div>

@@ -617,6 +617,7 @@ COUNTRY_NAMES = {
     "AM": "亚美尼亚 (Armenia)", "AZ": "阿塞拜疆 (Azerbaijan)", "MD": "摩尔多瓦 (Moldova)",
     "BY": "白俄罗斯 (Belarus)", "SC": "塞舌尔 (Seychelles)", "CN": "中国大陆 (China)",
     "TJ": "塔吉克斯坦 (Tajikistan)", "TM": "土库曼斯坦 (Turkmenistan)", "AL": "阿尔巴尼亚 (Albania)",
+    "MK": "北马其顿 (North Macedonia)", "UY": "乌拉圭 (Uruguay)",
     "OTHER": "其他地区 (Other)",
 }
 
@@ -8612,8 +8613,13 @@ def update_readme(total_count, res_count, airport_count=0):
     def _fmt_reg(n):
         return str(_safe_nonneg_int(n, 0))
 
-    def _fmt_cdn(fn):
-        return f"[CDN]({cdn_base}/{fn})" if os.path.isfile(os.path.join(OUTPUT_DIR, fn)) else "—"
+    def _fmt_dual(fn):
+        if not os.path.isfile(os.path.join(OUTPUT_DIR, fn)):
+            return "—"
+        return f"[CDN]({cdn_base}/{fn}) · [Raw]({raw_base}/{fn})"
+
+    def _shield_val(text):
+        return urllib.parse.quote(str(text).replace("-", "--").replace("_", "__").replace(",", ""), safe="")
 
     pool_rows = [
         (f"{README_EMO['globe']} 全量总池", total_i, ("clash.yaml", "concord.yaml", "v2ray.txt")),
@@ -8628,9 +8634,32 @@ def update_readme(total_count, res_count, airport_count=0):
     ]
     for _pname, _pcnt, (_f1, _f2, _f3) in pool_rows:
         pool_lines.append(
-            f"| {_pname} | **{_fmt_cnt(_pcnt)}** | {_fmt_cdn(_f1)} | {_fmt_cdn(_f2)} | {_fmt_cdn(_f3)} |"
+            f"| {_pname} | **{_fmt_cnt(_pcnt)}** | {_fmt_dual(_f1)} | {_fmt_dual(_f2)} | {_fmt_dual(_f3)} |"
         )
     pools_md = "\n".join(pool_lines)
+
+    copy_sections = []
+    for _pname, _pcnt, (_f1, _f2, _f3) in pool_rows:
+        _blocks = []
+        for _flabel, _fn in (("Mihomo / Clash YAML", _f1), ("Concord YAML", _f2), ("Base64 TXT", _f3)):
+            if os.path.isfile(os.path.join(OUTPUT_DIR, _fn)):
+                _blocks.append(f"<sub>{_flabel}</sub>\n```text\n{cdn_base}/{_fn}\n```")
+        if _blocks:
+            copy_sections.append(f"**{_pname}（{_fmt_cnt(_pcnt)}）**\n\n" + "\n".join(_blocks))
+    copy_drawer_md = ""
+    if copy_sections:
+        copy_drawer_md = (
+            "<details>\n"
+            "<summary><b>📋 一键复制订阅直链</b>（展开后每条链接独立成块，点击右上角即可复制）</summary>\n\n"
+            + "\n\n".join(copy_sections)
+            + "\n\n</details>"
+        )
+
+    sh_table_md = "\n".join([
+        "| 订阅类型 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |",
+        "| :--- | :---: | :---: | :---: | :---: |",
+        f"| {README_EMO['plug']} **HTTPS / SOCKS5 合计** | **{_fmt_cnt(sh_total)}** | {_fmt_dual('socks-https-clash.yaml')} | {_fmt_dual('socks-https-concord.yaml')} | {_fmt_dual('socks-https.txt')} |",
+    ])
 
     def _region_label(cc):
         if cc == "OTHER":
@@ -8660,53 +8689,170 @@ def update_readme(total_count, res_count, airport_count=0):
             rl.append(f"| {_region_label(cc)} | **{_fmt_reg(store[cc])}** | {txt_cell} | {yaml_cell} |")
         return "\n".join(rl)
 
+    def _region_section_md(store, sub, codes, fold_label_tpl, top_n=8):
+        if not codes:
+            return "| 地区 | 节点数 | TXT | YAML |\n| :--- | :---: | :---: | :---: |\n| — | **0** | — | — |"
+        md = _region_table(store, sub, codes[:top_n])
+        rest = codes[top_n:]
+        if rest:
+            md += (
+                f"\n\n<details>\n<summary><b>{fold_label_tpl.format(n=len(rest))}</b></summary>\n\n"
+                + _region_table(store, sub, rest)
+                + "\n\n</details>"
+            )
+        return md
+
     res_codes = _region_codes(res_counts, "residential-by-country")
     air_codes = _region_codes(air_counts, "airport-by-country")
     normal_codes = _region_codes(normal_counts, "by-country")
-    res_md = _region_table(res_counts, "residential-by-country", res_codes)
-    air_md = _region_table(air_counts, "airport-by-country", air_codes)
-    country_md = _region_table(normal_counts, "by-country", normal_codes[:8])
-    country_rest_codes = normal_codes[8:]
-    if country_rest_codes:
-        country_md += (
-            f"\n\n<details><summary><b>其余 {len(country_rest_codes)} 个地区</b></summary>\n\n"
-            + _region_table(normal_counts, "by-country", country_rest_codes)
-            + "\n\n</details>"
-        )
+    res_md = _region_section_md(res_counts, "residential-by-country", res_codes, "展开其余 {n} 个家宽地区")
+    air_md = _region_section_md(air_counts, "airport-by-country", air_codes, "展开其余 {n} 个机场地区")
+    country_md = _region_section_md(normal_counts, "by-country", normal_codes, "展开其余 {n} 个地区")
 
-    readme = f"""<div align="center"><a href="{console_url}"><img src="./assets/hero.svg" alt="FreeProxy-sub — {raw_wan}候选逐个测活测速，只留 {total_i:,} 个能用的" width="100%" /></a></div>
+    src_label = f"{total_sources} 个公开源" if total_sources else "多源聚合"
+    src_funnel = f"{total_sources} 个源聚合" if total_sources else "多源聚合"
+    badge_total = _shield_val(f"{total_i} nodes")
+    badge_res = _shield_val(f"{res_i} IP")
 
-[在线控制台]({console_url}) · [订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [HTTPS / SOCKS5](#-https--socks5-代理订阅) · [机场专线](#-机场独立线路订阅) · [国家地区](#-国家与地区订阅)
+    readme = f"""<a id="top"></a>
+
+<div align="center">
+
+<a href="{console_url}"><img src="./assets/hero.svg" alt="FreeProxy-sub — {raw_wan}候选逐个测活测速，只留 {total_i:,} 个能用的" width="100%" /></a>
+
+<p>
+  <a href="{console_url}"><img src="https://img.shields.io/badge/SubHub-%E5%9C%A8%E7%BA%BF%E6%8E%A7%E5%88%B6%E5%8F%B0-06b6d4?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="SubHub 在线控制台" /></a>
+  <img src="https://img.shields.io/badge/ALIVE-{badge_total}-10b981?style=for-the-badge" alt="当前存活节点" />
+  <img src="https://img.shields.io/badge/RESIDENTIAL-{badge_res}-8b5cf6?style=for-the-badge" alt="住宅家宽 IP" />
+  <img src="https://img.shields.io/badge/UPDATE-every_2h-3b82f6?style=for-the-badge&logo=githubactions&logoColor=white" alt="每 2 小时自动更新" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-f59e0b?style=for-the-badge" alt="MITNC-1.1 License" /></a>
+</p>
+
+<p><b>{src_label} · {raw_wan}候选去重 · 真实内核建隧道测活 · 实测速 ≥{MIN_SPEED_MBPS:g} Mbps · 家宽逐个复核</b></p>
+
+<p>
+  <a href="#-全部节点总订阅">核心订阅</a> ·
+  <a href="#-住宅-ip-家宽订阅">住宅家宽</a> ·
+  <a href="#-https--socks5-代理订阅">HTTPS / SOCKS5</a> ·
+  <a href="#-机场独立线路订阅">机场专线</a> ·
+  <a href="#-国家与地区订阅">国家地区</a> ·
+  <a href="#-工作原理">工作原理</a> ·
+  <a href="#maintainer">维护者文档</a>
+</p>
+
+</div>
+
+> [!TIP]
+> **新手首选**：复制下方「全量总池」链接导入客户端即可（Mihomo / Clash 系选 YAML，通用客户端选 Base64 TXT）；也可打开 [SubHub 在线控制台]({console_url}) 预览节点、生成二维码。
+
+---
+
 ## {README_EMO["pin"]} 全部节点总订阅
+
 {pools_md}
-> 机读索引：[manifest.json]({cdn_base}/manifest.json) · [Raw]({raw_base}/manifest.json)
+
+{copy_drawer_md}
+
+> 机读索引：[manifest.json]({cdn_base}/manifest.json) · [Raw]({raw_base}/manifest.json) ｜ 最近更新：`{updated_utc}`
+
+---
+
 ## {README_EMO["home"]} 住宅 IP 家宽订阅
-住宅 IP 以 IPPure 两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（`countryCode`/`isResidential`/`fraudScore`/`isBroadcast`，最多 {IPPURE_MAX_ATTEMPTS} 次重试），离线仅以 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset` 预标兜底；确认家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`。
+
+以 IPPure 两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（最多 {IPPURE_MAX_ATTEMPTS} 次重试），离线以 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset` 兜底；独立门槛 **≥ {RES_MIN_SPEED_MBPS:g} Mbps · ≤ {RES_MAX_LATENCY_MS}ms · `fraud < {RES_MAX_FRAUD_SCORE}`**，输出纯粹落地节点（不含 `dialer-proxy`）。
 
 {res_md}
+
+---
+
 ## {README_EMO["plug"]} HTTPS / SOCKS5 代理订阅
-独立汇总通过双 HTTPS 防 MITM 校验、公网 IP 与假凭据拦截的 **HTTPS** 与 **SOCKS5** 代理（独立门槛 ≥ {SOCKS_HTTPS_MIN_SPEED_MBPS:g} Mbps、≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}`，已过防 MITM 校验的自签证书标 `⚠TLS` 且不进入全量主池），当前存活 **{sh_total}** 个，全部格式见上表。
-TXT：[CDN]({cdn_base}/socks-https.txt)
+
+独立汇总通过双 HTTPS 防 MITM 校验、公网 IP 与假凭据拦截的 **HTTPS** 与 **SOCKS5** 代理（独立门槛 **≥ {SOCKS_HTTPS_MIN_SPEED_MBPS:g} Mbps · ≤ {MAX_LATENCY_MS}ms · `fraud < {MAX_FRAUD_SCORE}`**；已过防 MITM 校验的自签证书标 `⚠TLS` 且不进入全量主池），当前存活 **{sh_total:,}** 个。
+
+{sh_table_md}
+
+---
+
 ## {README_EMO["plane"]} 机场独立线路订阅
+
+从公开渠道自动发现并注册健康机场订阅，14 天冷却轮换，经同一套真实内核测活与实测速严筛。
+
 {air_md}
+
+---
+
 ## {README_EMO["map"]} 国家与地区订阅
+
+按出口地区拆分的常规节点订阅，默认展示 Top 8 地区，其余按节点数降序折叠收纳。
+
 {country_md}
 
+---
+
 ## {README_EMO["build"]} 工作原理
-`{total_sources or "多源"} 个源聚合 → {raw_wan}候选去重 → 真实内核测活 → 实测速 ≥{MIN_SPEED_MBPS:g} Mbps → 家宽复核 → {total_i:,} 入池`
+
+`{src_funnel} → {raw_wan}候选去重 → 真实内核测活 → 实测速 ≥{MIN_SPEED_MBPS:g} Mbps → 家宽复核 → {total_i:,} 入池`
+
+```mermaid
+flowchart LR
+    S1["公开聚合源 / TG"]:::src --> M["多源聚合去重"]:::eng
+    S2["机场发现与自动注册"]:::src --> M
+    M --> P["真实内核建隧道测活"]:::eng
+    P --> G["实测速 & 风控严筛"]:::gate
+    G --> R["家宽逐个复核"]:::gate
+    G --> O1["CDN / Raw 订阅产物"]:::out
+    R --> O1
+    O1 --> O2["SubHub 在线控制台"]:::out
+
+    classDef src fill:#0f172a,stroke:#64748b,stroke-width:1.5px,color:#f8fafc
+    classDef eng fill:#1e1b4b,stroke:#8b5cf6,stroke-width:1.5px,color:#f8fafc
+    classDef gate fill:#064e3b,stroke:#10b981,stroke-width:1.5px,color:#f8fafc
+    classDef out fill:#083344,stroke:#06b6d4,stroke-width:1.5px,color:#f8fafc
+```
+
+<div align="center">
+
+![VLESS](https://img.shields.io/badge/VLESS-Reality%20%7C%20Vision-3b82f6?style=flat-square)
+![VMess](https://img.shields.io/badge/VMess-06b6d4?style=flat-square)
+![Trojan](https://img.shields.io/badge/Trojan-8b5cf6?style=flat-square)
+![Shadowsocks](https://img.shields.io/badge/Shadowsocks-64748b?style=flat-square)
+![Hysteria2](https://img.shields.io/badge/Hysteria2-10b981?style=flat-square)
+![TUIC](https://img.shields.io/badge/TUIC-0ea5e9?style=flat-square)
+![AnyTLS](https://img.shields.io/badge/AnyTLS-6366f1?style=flat-square)
+![HTTPS/SOCKS5](https://img.shields.io/badge/HTTPS%20%2F%20SOCKS5-f59e0b?style=flat-square)
+
+</div>
+
 每 2 小时自动跑一轮；机场池另有自动发现与注册，14 天冷却轮换。
-**支持协议**：VLESS / VMess / Trojan / Shadowsocks / Hysteria2 / TUIC / AnyTLS / HTTPS / SOCKS5
+
+---
+
 ## {README_EMO["map"]} 路线图
-- {README_EMO["check"]} 百万海选真测活、实测速、家宽复核、机场注册
-- {README_EMO["soon"]} TG 增量扩源
-- {README_EMO["todo"]} 更多地区家宽
+
+- [x] **百万海选流水线**：多源聚合、真实内核测活、实测速、家宽复核、机场自动注册
+- [ ] **TG 增量扩源**：频道评分轮换与订阅链接跟随
+- [ ] **更多地区家宽**：持续扩充稀缺地区原生住宅 IP
+
+---
+
 ## {README_EMO["pray"]} 致谢
-Concord 内核 · MyClash 配置模板 · IPPure · 所有公开节点来源<br>节点来自公开来源，仅供学习交流，使用风险自担。
+
+Concord 内核 · MyClash 配置模板 · IPPure · 所有公开节点来源
+
+> [!IMPORTANT]
+> 节点均来自公开来源，仅供学习交流使用；速度、延迟与家宽属性均为探测时点结果，不构成长期可用性承诺，使用风险自担。
+
+---
+
 ## {README_EMO["doc"]} 许可协议（MITNC-1.1）
+
 本项目原创部分采用 **[MIT + No Capture License (`MITNC-1.1`)](./LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.1`，Copyright (c) 2026 Krisxu）：
+
 - 对普通个人、公司、研究及商业使用与二开均完全免费（`NC` 指 **No Capture**，非 CC 非商用）。
 - 对利用公开数据训练通用 AI 模型且同时限制公开研究或以 VIP 机制封锁前沿模型的受控集团及其代理/爬虫保留全部权利（含 EU 2019/790 Art. 4(3) TDM 保留）。
 - **第三方组件说明**：仓库内集成或引用的上游开源代码与配置模板（如 `airport/`、`collector/`、`config/myclash/`）保留其各自原有许可协议与版权归属，不受本许可变更影响。
+
+<a id="maintainer"></a>
 
 <details>
 <summary><b>维护者文档</b> · 自动化链路 / 仓库结构 / Secret 配置 / Cloudflare 部署</summary>
@@ -8805,35 +8951,16 @@ npm run dev
 **公开仓库边界**：`output/airport-pool/subscribes.txt` 中的原始链接在 GitHub Raw 上本身公开可访问；`SUB_KEY` 仅保护 Cloudflare Pages Functions 网关接口。内置 `collector` 抓取 GitHub 公开聚合仓与 Telegram 频道，全部缓存仅存于本仓 Release `collector-state`（不入 `.git`）。
 
 </details>
+
+<div align="center">
+
+<img src="./assets/footer.svg" alt="FreeProxy-sub footer" width="100%" />
+
+<p><a href="#top">↑ 回到顶部</a> · 如果觉得有用，欢迎点一个 Star</p>
+
+</div>
 """
-    # 维护者文档附录: 原文与机制文案逐行保留, 仅去掉 Markdown 渲染上多余的空行
-    _maint_tag = "<details>\n<summary><b>维护者文档</b>"
-    _body, _sep, _maint = readme.partition(_maint_tag)
-    _src = (_sep + _maint).splitlines()
-    _kept = []
-    _last_nb = ""
-    for _idx, _ln in enumerate(_src):
-        if _ln.strip():
-            _kept.append(_ln)
-            _last_nb = _ln
-            continue
-        _next_nb = ""
-        for _j in range(_idx + 1, len(_src)):
-            if _src[_j].strip():
-                _next_nb = _src[_j]
-                break
-        # 只保留 Markdown 结构必需的空行: HTML summary 结束、段落分隔、相邻表格分隔、段落与表格分隔
-        _keep_blank = (
-            "<summary><b>维护者文档</b>" in _last_nb
-            or _last_nb.startswith(("**支持协议**", "**家宽使用提醒**", "**上游配置同步**", "**公开仓库边界**"))
-            or _next_nb.startswith("| Workflow")
-            or _last_nb.startswith("部署对象为仓库内的")
-            or _last_nb.startswith("| **Build output directory**")
-        )
-        if _keep_blank and _kept and _kept[-1] != "":
-            _kept.append("")
-    readme = _body.rstrip("\n") + "\n\n" + "\n".join(_kept)
-    _atomic_write_text(os.path.join(BASEDIR, "README.md"), readme)
+    _atomic_write_text(os.path.join(BASEDIR, "README.md"), readme.rstrip("\n") + "\n")
     print(f"[+] README.md 与 assets/hero.svg/stats.svg/subscribe.svg 更新完毕: 总节点 {total_count}, 家宽 {res_count}, 机场 {airport_count}")
 
 
