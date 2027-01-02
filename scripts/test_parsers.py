@@ -816,6 +816,26 @@ def _phase18():
             assert "KERNEL-Concord%20v9.9.9%2B1" in _readme18
             assert "7 分片并发" in _readme18 and "probe-shard[0..6]" in _readme18
             assert "Concord 7分片真隧道测活" in _readme18 and "→ 7 分片 Concord" in _readme18
+            # 新文案: 多目标探测池 / 失败原因分类 / 抖动评分 / 批内入池闸门 / 扩池配额 / CI 预算
+            assert "多目标探测池真测活" in _readme18
+            assert f"{len(mv.DEFAULT_LIVENESS_URLS)} 个 HTTPS 目标" in _readme18 and "2 次不同目标成功" in _readme18
+            assert f"单节点总时长上限 **{mv.LIVENESS_MAX_TOTAL_SEC:g}s**" in _readme18
+            assert f"本轮 **{len(mv.FAIL_REASON_KEYS)} 类**" in _readme18
+            assert "sources_health.json" in _readme18 and "e2e_test_report.json" in _readme18 and "不跨轮累计" in _readme18
+            assert "jitter_ms" in _readme18 and f"≤ {mv.JITTER_FREE_MS:g}ms 免罚" in _readme18
+            assert f"封顶 {mv.JITTER_MAX_PENALTY:g} 分" in _readme18 and "FREESUB_JITTER_*" in _readme18
+            assert "批内入池闸门" in _readme18 and "server:port" in _readme18
+            assert f"每轮最多 {mv.PROBE_ENDPOINT_MAX_PER_ROUND} 个候选" in _readme18
+            assert f"各 ≤ {mv.PROBE_LOW_YIELD_PROTO_QUOTA}" in _readme18 and "高优先层豁免" in _readme18
+            assert f"HTTPS 候选配额 {mv.MAX_HTTPS_CANDIDATES}" in _readme18
+            assert f"专项列表源 {len(mv.HTTPS_PROXY_LIST_URLS)} 个" in _readme18
+            assert f"SOCKS5 候选配额 {mv.MAX_SOCKS5_CANDIDATES}" in _readme18
+            assert f"{mv.SOCKS_HTTPS_SPEED_MAX_NODES} 节点 / {mv.SOCKS_HTTPS_SPEED_BUDGET_SEC}s" in _readme18
+            assert "FREESUB_SHARD_BUDGET_SEC=2100" in _readme18 and "FREESUB_SHARD_JOB_BUDGET_SEC=2400" in _readme18
+            assert "FREESUB_MERGE_JOB_BUDGET_SEC=1620" in _readme18
+            assert "prepare timeout 20m" in _readme18 and "timeout 45m" in _readme18 and "timeout 35m" in _readme18
+            assert "以当轮预算为准" in _readme18
+            assert "整轮约15分钟" not in _readme18 and "整轮约 15 分钟" not in _readme18
 
         # ---------- FREE-37-N08: 临时文件清理 ----------
         with _tempfile18.TemporaryDirectory() as _td18:
@@ -5833,6 +5853,29 @@ def _phase26():
         assert mv.SOCKS_HTTPS_SPEED_BUDGET_SEC >= 360, mv.SOCKS_HTTPS_SPEED_BUDGET_SEC
         assert len(mv.HTTPS_PROXY_LIST_URLS) >= 7, mv.HTTPS_PROXY_LIST_URLS
         assert all(str(u).lower().startswith("https://") for u in mv.HTTPS_PROXY_LIST_URLS)
+
+        # README.md 生成物与 update_readme() 新文案一致 (子串匹配, 容忍动态计数变化)
+        _repo_root26 = _os26.path.dirname(_os26.path.dirname(_os26.path.abspath(__file__)))
+        with open(_os26.path.join(_repo_root26, "README.md"), encoding="utf-8") as _rf26:
+            _readme_repo26 = _rf26.read()
+        assert "多目标探测池真测活" in _readme_repo26
+        assert f"{len(mv.DEFAULT_LIVENESS_URLS)} 个 HTTPS 目标" in _readme_repo26 and "2 次不同目标成功" in _readme_repo26
+        assert f"单节点总时长上限 **{mv.LIVENESS_MAX_TOTAL_SEC:g}s**" in _readme_repo26
+        assert f"本轮 **{len(mv.FAIL_REASON_KEYS)} 类**" in _readme_repo26
+        assert "sources_health.json" in _readme_repo26 and "e2e_test_report.json" in _readme_repo26 and "不跨轮累计" in _readme_repo26
+        assert "jitter_ms" in _readme_repo26 and f"≤ {mv.JITTER_FREE_MS:g}ms 免罚" in _readme_repo26
+        assert f"封顶 {mv.JITTER_MAX_PENALTY:g} 分" in _readme_repo26 and "FREESUB_JITTER_*" in _readme_repo26
+        assert "批内入池闸门" in _readme_repo26 and f"每轮最多 {mv.PROBE_ENDPOINT_MAX_PER_ROUND} 个候选" in _readme_repo26
+        assert f"各 ≤ {mv.PROBE_LOW_YIELD_PROTO_QUOTA}" in _readme_repo26 and "高优先层豁免" in _readme_repo26
+        assert f"HTTPS 候选配额 {mv.MAX_HTTPS_CANDIDATES}" in _readme_repo26
+        assert f"专项列表源 {len(mv.HTTPS_PROXY_LIST_URLS)} 个" in _readme_repo26
+        assert f"SOCKS5 候选配额 {mv.MAX_SOCKS5_CANDIDATES}" in _readme_repo26
+        assert f"{mv.SOCKS_HTTPS_SPEED_MAX_NODES} 节点 / {mv.SOCKS_HTTPS_SPEED_BUDGET_SEC}s" in _readme_repo26
+        assert "FREESUB_SHARD_BUDGET_SEC=2100" in _readme_repo26 and "FREESUB_SHARD_JOB_BUDGET_SEC=2400" in _readme_repo26
+        assert "FREESUB_MERGE_JOB_BUDGET_SEC=1620" in _readme_repo26
+        assert "prepare timeout 20m" in _readme_repo26 and "timeout 45m" in _readme_repo26 and "timeout 35m" in _readme_repo26
+        assert "以当轮预算为准" in _readme_repo26
+        assert "整轮约15分钟" not in _readme_repo26 and "整轮约 15 分钟" not in _readme_repo26
 
         print("  ✅ 阶段26 全部断言通过 (A1/A2/A3/A4/B 回归)")
     except Exception as e:

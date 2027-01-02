@@ -100,12 +100,12 @@ export function formatRelativeTime(iso: string | null | undefined): string {
 }
 
 export const RESIDENTIAL_SIGNALS = [
-  { step: '01', title: '14 分片并发全流程', desc: '14 台 Runner 并行完成 Concord (Rust) 256 批测活、全量无盲区 IPPure 复核与独占网卡 30 MB 实测速（整轮约 15 分钟）。' },
-  { step: '02', title: '轻量汇总与家宽多源重试', desc: '无 Top N 截断，普通 3.5s / 家宽 6.0s 多源重试（merge 阶段执行回填、链式复测、IPPure 复核、全量测速、AI 解锁与导出）。' },
+  { step: '01', title: '14 分片并发全流程', desc: '14 台 Runner 并行完成 Concord (Rust) 256 批测活（7 目标探测池，累计 2 次不同目标 HTTPS 成功才判存活，失败原因按本轮聚合分类）、全量无盲区 IPPure 复核与独占网卡 30 MB 实测速；整轮耗时随候选规模与总预算动态变化。' },
+  { step: '02', title: '轻量汇总与家宽多源重试', desc: '无 Top N 截断，普通 3.5s / 家宽 6.0s 多源重试；探测前经批内入池闸门（同端点上限 3、低产出协议配额 2000，仅约束新增/普通层，高优先层豁免）；merge 阶段执行回填、链式复测、IPPure 复核、全量测速、AI 解锁与导出。' },
   { step: '03', title: 'IPPure 主权威复核', desc: '经代理调用 my.ippure.com/v1/info（最多 3 次重试），以 countryCode / isResidential / isBroadcast / fraudScore 为准。' },
-  { step: '04', title: '分池严筛门槛', desc: '普通/机场 ≥20 Mbps、≤800ms、fraud<70 且禁 ⚠TLS；稀缺家宽 ≥0.5 Mbps、≤2000ms、fraud<90（防 MITM 的 ⚠TLS 后排）；HTTPS/SOCKS5 专区额外保留防 MITM 的 ⚠TLS（≥5 Mbps，同样后排）。' },
+  { step: '04', title: '分池严筛门槛', desc: '普通/机场 ≥20 Mbps、≤800ms、fraud<70 且禁 ⚠TLS；稀缺家宽 ≥0.5 Mbps、≤2000ms、fraud<90（防 MITM 的 ⚠TLS 后排）；HTTPS/SOCKS5 专区 7 个专项源、候选池 40000 条、专区测速 6000 节点 / 360s 预算，额外保留防 MITM 的 ⚠TLS（≥5 Mbps，同样后排）。' },
   { step: '05', title: '离线与风险兜底', desc: '仅在 IPPure 连续 3 次失败时，回退本地 MaxMind GeoLite2（Country/ASN.mmdb）与 Scamalytics 风险分。' },
-  { step: '06', title: '原生优先与 AI 解锁', desc: '家宽测速后按 exit_ip 择优去重并分批全量探测 GPT⁺ / Gemini / Claude，排序以可信 TLS、低风控与原生 IP 优先。' },
+  { step: '06', title: '原生优先与 AI 解锁', desc: '家宽测速后按 exit_ip 择优去重并分批全量探测 GPT⁺ / Gemini / Claude，排序以可信 TLS、低风控与原生 IP 优先，并将 jitter 抖动纳入评分（超出免罚阈值按 ms 线性扣分并封顶，无抖动数据按中性处理）。' },
 ]
 
 export const CLIENT_GUIDES = [

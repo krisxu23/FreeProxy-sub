@@ -8472,6 +8472,7 @@ def update_readme(total_count, res_count, airport_count=0):
         if SPEED_PROBE_BUDGET_SEC <= 0
         else f"{SPEED_PROBE_BUDGET_SEC // 60} 分钟预算防截断"
     )
+    fail_reason_desc = "/".join(f"`{k}`" for k in FAIL_REASON_KEYS)
 
     readme = f"""<div align="center">
 
@@ -8488,7 +8489,7 @@ def update_readme(total_count, res_count, airport_count=0):
 [![Concord](https://img.shields.io/badge/KERNEL-Concord%20{urllib.parse.quote(CONCORD_VERSION, safe="")}-3b82f6?style=flat-square)](https://github.com/concord-net/concord)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red?style=flat-square)](./LICENSE)
 
-**连续双探针真测活 · ≥ {MIN_SPEED_MBPS:g} Mbps 全量实测速 · IPPure 原生家宽主审 · 机场订阅自动发现**
+**多目标探测池真测活（{len(DEFAULT_LIVENESS_URLS)} 个 HTTPS 目标 · 累计 2 次不同目标成功） · ≥ {MIN_SPEED_MBPS:g} Mbps 全量实测速 · IPPure 原生家宽主审 · 机场订阅自动发现**
 
 [在线控制台]({console_url}) · [全部订阅](#-全部节点总订阅) · [住宅 IP](#-住宅-ip-家宽订阅) · [HTTPS / SOCKS5](#-https--socks5-代理订阅) · [机场专线](#-机场独立线路订阅) · [地区节点](#-国家与地区订阅)
 
@@ -8586,7 +8587,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 ## 🔌 HTTPS / SOCKS5 代理订阅
 
-单独汇总通过双 HTTPS 防 MITM 校验、公网 IP 与 `"null"` 假凭据拦截的 **HTTPS**（仅接收 `tls: true` 结构化节点与逐行/带凭据无路径 URI，不抓取自由文本普通网页链接）与 **SOCKS5** 代理，方便独立复制使用。主池节点遵循 ≥ {MIN_SPEED_MBPS:g} Mbps 严格标准；本专区额外保留已过端到端防 MITM 校验的自签代理（独立门槛 ≥ {SOCKS_HTTPS_MIN_SPEED_MBPS:g} Mbps、≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}`，标 `⚠TLS` 排在可信 TLS 之后，不进入全量主池）。当前存活导出 **`{sh_total}`** 个。
+单独汇总通过双 HTTPS 防 MITM 校验、公网 IP 与 `"null"` 假凭据拦截的 **HTTPS**（仅接收 `tls: true` 结构化节点与逐行/带凭据无路径 URI，不抓取自由文本普通网页链接）与 **SOCKS5** 代理，方便独立复制使用。主池节点遵循 ≥ {MIN_SPEED_MBPS:g} Mbps 严格标准；本专区额外保留已过端到端防 MITM 校验的自签代理（独立门槛 ≥ {SOCKS_HTTPS_MIN_SPEED_MBPS:g} Mbps、≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}`，标 `⚠TLS` 排在可信 TLS 之后，不进入全量主池）。当前存活导出 **`{sh_total}`** 个。检测池扩池与配额：HTTPS 候选配额 {MAX_HTTPS_CANDIDATES}（专项列表源 {len(HTTPS_PROXY_LIST_URLS)} 个）、SOCKS5 候选配额 {MAX_SOCKS5_CANDIDATES}；专区候选独立测速配额 {SOCKS_HTTPS_SPEED_MAX_NODES} 节点 / {SOCKS_HTTPS_SPEED_BUDGET_SEC}s 预算切片（不挤占主池测速）。
 
 | 订阅类型 | 节点数 | Mihomo YAML | Concord YAML | Base64 (TXT) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -8638,8 +8639,11 @@ def update_readme(total_count, res_count, airport_count=0):
 
 | 模块 | 实现 |
 | :--- | :--- |
-| **真隧道测活** | GitHub Actions **{DEFAULT_SHARD_COUNT} 分片并发 `matrix`**（`prepare → probe-shard[0..{DEFAULT_SHARD_COUNT - 1}] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**预标测活、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
-| **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列。 |
+| **真隧道测活** | GitHub Actions **{DEFAULT_SHARD_COUNT} 分片并发 `matrix`**（`prepare → probe-shard[0..{DEFAULT_SHARD_COUNT - 1}] → merge-export`），由 **Concord {CONCORD_VERSION} (Rust)** 按 **{BATCH_PROBES_SIZE} 节点/批** 在分片内**并行完成**多目标探测池真测活（默认 **{len(DEFAULT_LIVENESS_URLS)} 个 HTTPS 目标**，累计 **2 次不同目标成功**；单节点总时长上限 **{LIVENESS_MAX_TOTAL_SEC:g}s**，可用 `FREESUB_LIVENESS_MAX_TOTAL_SEC` 调整）、**全量无盲区 `IPPure` 复核**与独占网卡 {SPEED_PROBE_BYTES // 1_000_000} MB / {SPEED_PROBE_TIMEOUT:.1f}s（家宽 {RES_SPEED_PROBE_TIMEOUT:.1f}s 多源重试）实测速（无 Top N 截断，{SPEED_PROBE_WORKERS} 并发 / {speed_budget_desc}），导出配置仍 100% 兼容 Mihomo/Clash。 |
+| **失败原因分类** | 探活失败按本轮 **{len(FAIL_REASON_KEYS)} 类**（{fail_reason_desc}）聚合写入 `sources_health.json` 与 `e2e_test_report.json`（仅本轮，不跨轮累计）。 |
+| **严筛与排序** | 普通/机场要求真实吞吐 ≥ {MIN_SPEED_MBPS:g} Mbps、中位延迟 ≤ {MAX_LATENCY_MS}ms、`fraud < {MAX_FRAUD_SCORE}` 且信任 TLS；稀缺家宽独立门槛 ≥ {RES_MIN_SPEED_MBPS:g} Mbps、≤ {RES_MAX_LATENCY_MS}ms、`fraud < {RES_MAX_FRAUD_SCORE}`（已过端到端防 MITM 校验的自签证书节点保留并标 `⚠TLS` 排在可信 TLS 之后；同出口 IP 多入口测速后择优去重）；最终按可信 TLS、低风控、真实吞吐降序、中位延迟升序排列；评分纳入抖动 `jitter_ms`（≤ {JITTER_FREE_MS:g}ms 免罚，超出按 {JITTER_PENALTY_PER_MS:g} 分/ms 扣分、封顶 {JITTER_MAX_PENALTY:g} 分，可用 `FREESUB_JITTER_*` 环境变量调节，缺失数据中性不奖不罚）。 |
+| **批内入池闸门** | 纯本轮零状态：同一 `server:port` 每轮最多 {PROBE_ENDPOINT_MAX_PER_ROUND} 个候选，低产出协议（`SS`/`SOCKS5`/`TUIC`/`AnyTLS`/`Hysteria2` 等）各 ≤ {PROBE_LOW_YIELD_PROTO_QUOTA}；历史家宽、上轮活池、机场专线、VPN Gate、多源热门、TG 新鲜与认证/TLS/多源 HTTPS·SOCKS5 等高优先层豁免。 |
+| **CI 调度预算** | 分片数保持 **{DEFAULT_SHARD_COUNT}**；`prepare` job timeout 20m；`probe-shard` 分片预算 `FREESUB_SHARD_BUDGET_SEC=2100`（35m）、job 总预算 `FREESUB_SHARD_JOB_BUDGET_SEC=2400`（40m）、job timeout 45m；`merge-export` 预算 `FREESUB_MERGE_JOB_BUDGET_SEC=1620`（27m）、job timeout 35m；实际耗时以当轮预算为准。 |
 | **住宅 IP 识别** | 以两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（按唯一出口 IP 去重，最多 {IPPURE_MAX_ATTEMPTS} 次重试：`countryCode`/`isResidential`/`fraudScore`/`isBroadcast` 一步到位）；离线预标与兜底结合 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset`（仅对连续 {IPPURE_MAX_ATTEMPTS} 次失败的极少数节点回退并叠加 `Scamalytics`：普通/机场剔除 `fraud ≥ {MAX_FRAUD_SCORE}`，家宽仅剔除 `fraud ≥ {RES_MAX_FRAUD_SCORE}`）。 |
 | **机场订阅池** | 从公开渠道发现机场（默认抓取 `6` 页 TG 频道），支持多邮箱自动注册、301 跳转跟随、HTML 验证码清洗提取与每域名最多 8 条订阅限流（过滤仅公告空壳站）；不健康结果进入 14 天冷却。 |
 | **多格式输出** | 同时生成 Clash YAML 与 Base64 TXT，分别发布到 jsDelivr CDN 与 GitHub Raw。 |
@@ -8676,7 +8680,7 @@ flowchart LR
 
 | Workflow | 时间 | 工作内容 |
 | :--- | :--- | :--- |
-| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ {DEFAULT_SHARD_COUNT} 分片 Concord 测活/IPPure/实测速 → 严筛导出并更新 README |
+| `update.yml` | 每 2 小时第 10 分钟（UTC，由 `gh-cron-hub` 触发） | `collector` 增量聚合（Artifact 直传）→ {DEFAULT_SHARD_COUNT} 分片 Concord 测活/IPPure/实测速（prepare timeout 20m；probe-shard 预算 2100s / job 2400s / timeout 45m；merge-export 预算 1620s / timeout 35m，实际耗时以当轮预算为准）→ 严筛导出并更新 README |
 | `airport.yml` | 每日 19:15 UTC（北京次日 03:15，由 `gh-cron-hub` 触发） | 每日 4 分片注册机场、刷新海选（`pages=6`）并复核直发与健康度 |
 | `cleanup-runs.yml` | 每日 02:30、14:30 UTC | 每个工作流保留最新 3 条已完成运行记录 |
 
