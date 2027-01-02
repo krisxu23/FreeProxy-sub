@@ -72,30 +72,21 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡133.8M R62
+- name: 🇱🇻 拉脱维亚 (Latvia) 01 ⚡145.4M R62
   server: lv.bloody-vpn.fun
   port: 443
   udp: true
-  type: trojan
-  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
-  sni: lv.bloody-vpn.fun
+  type: vless
+  uuid: 2ac8e704-85c5-4253-9a49-669fa5a102f7
+  tls: true
+  servername: lv.bloody-vpn.fun
   skip-cert-verify: false
-  client-fingerprint: chrome
-  network: grpc
-  grpc-opts:
-    grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡130.4M R62
-  server: 31.58.46.233
-  port: 443
-  udp: true
-  type: trojan
-  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
-  sni: lv.bloody-vpn.fun
-  skip-cert-verify: false
-  network: grpc
-  grpc-opts:
-    grpc-service-name: reserve
-- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡122.8M R66
+  network: ws
+  ws-opts:
+    path: /vpn
+    headers:
+      Host: lv.bloody-vpn.fun
+- name: 🇱🇻 拉脱维亚 (Latvia) 02 ⚡131.7M R66
   server: 144.31.174.188
   port: 2053
   udp: true
@@ -108,20 +99,30 @@ proxies:
     short-id: 82c22bbb2ceda071
   servername: www.samsung.com
   client-fingerprint: firefox
-- name: 🇱🇻 拉脱维亚 (Latvia) 04 ⚡121.0M
-  server: 196.240.54.54
+- name: 🇱🇻 拉脱维亚 (Latvia) 03 ⚡101.6M R62
+  server: lv.bloody-vpn.fun
   port: 443
   udp: true
-  type: vless
-  uuid: bec8374b-9c90-485d-904b-8295612c6439
-  tls: true
-  servername: lta.successpay.top
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
   skip-cert-verify: false
-  client-fingerprint: firefox
+  client-fingerprint: chrome
   network: grpc
   grpc-opts:
-    grpc-service-name: grpclv1086a99489
-- name: 🇱🇻 拉脱维亚 (Latvia) 05 ⚡117.1M R66
+    grpc-service-name: reserve
+- name: 🇱🇻 拉脱维亚 (Latvia) 04 ⚡96.7M R62
+  server: 31.58.46.233
+  port: 443
+  udp: true
+  type: trojan
+  password: YDMXZS3EHN7wJLMC_ZKF6URu9gBpNMbm
+  sni: lv.bloody-vpn.fun
+  skip-cert-verify: false
+  network: grpc
+  grpc-opts:
+    grpc-service-name: reserve
+- name: 🇱🇻 拉脱维亚 (Latvia) 05 ⚡89.7M R66
   server: 31.76.104.179
   port: 8443
   udp: true
@@ -129,19 +130,7 @@ proxies:
   password: a10e0042-a39a-4deb-a0aa-dd75a73886a4
   sni: speedtestmark.com
   skip-cert-verify: false
-- name: 🇱🇻 拉脱维亚 (Latvia) 06 ⚡115.5M R62
-  server: lv.bloody-vpn.fun
-  port: 443
-  udp: true
-  type: vless
-  uuid: 2ac8e704-85c5-4253-9a49-669fa5a102f7
-  tls: true
-  servername: lv.bloody-vpn.fun
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /vpn
-- name: 🇱🇻 拉脱维亚 (Latvia) 07 ⚡69.8M
+- name: 🇱🇻 拉脱维亚 (Latvia) 06 ⚡54.2M
   server: 104.165.205.81
   port: 9443
   udp: true
@@ -203,13 +192,12 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡133.8M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡130.4M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡122.8M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡121.0M
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡117.1M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡115.5M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 07 ⚡69.8M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡145.4M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡131.7M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡101.6M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡96.7M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡89.7M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡54.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -309,13 +297,12 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡133.8M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡130.4M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡122.8M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡121.0M
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡117.1M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡115.5M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 07 ⚡69.8M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡145.4M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡131.7M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡101.6M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡96.7M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡89.7M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡54.2M
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -329,13 +316,12 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡133.8M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡130.4M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡122.8M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡121.0M
-  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡117.1M R66
-  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡115.5M R62
-  - 🇱🇻 拉脱维亚 (Latvia) 07 ⚡69.8M
+  - 🇱🇻 拉脱维亚 (Latvia) 01 ⚡145.4M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 02 ⚡131.7M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 03 ⚡101.6M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 04 ⚡96.7M R62
+  - 🇱🇻 拉脱维亚 (Latvia) 05 ⚡89.7M R66
+  - 🇱🇻 拉脱维亚 (Latvia) 06 ⚡54.2M
 rule-providers:
   private:
     type: http

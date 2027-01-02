@@ -72,52 +72,16 @@ ntp:
   port: 123
   interval: 360
 proxies:
-- name: 🇪🇸 西班牙 (Spain) 01 (家宽·GPT) ⚡93.6M
-  server: 46.28.71.247
-  port: 443
-  udp: true
-  type: vless
-  uuid: 12c53e32-e589-47d6-b857-e4132294f767
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: v4MuZIvFrTPT5GHMSaPryUAbIZlLstmsUTzmC1E-JTE
-    short-id: 0dfc23fe80778c00
-  servername: www.cloudflare.com
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡193.9M
-  server: 212.227.41.13
-  port: 443
-  udp: true
-  type: vless
-  uuid: 7f1c5457-4639-4ceb-b916-1f4cffd159f3
-  flow: xtls-rprx-vision
-  tls: true
-  reality-opts:
-    public-key: M1P_xcgrfDGecGiZQ8yOGP4frXbsifIEC2jsqLP4eSc
-    short-id: a9e2c0f421a8e8b0
-  servername: www.ubuntu.com
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 03 (家宽·广播·GPT+Gemini) ⚡79.0M R43
+- name: 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini) ⚡91.8M R43 ⚠TLS
   server: 212.227.235.66
-  port: 2053
+  port: 8445
   udp: true
-  type: vless
-  uuid: 05f3267e-6c83-4991-ad82-fec984382581
-  tls: true
-  reality-opts:
-    public-key: vXr6yPHRK6IKYGTf5sKTBAbdQg3OJWeDFemYUFYXlTU
-    short-id: 385366c80310403d
-  servername: www.apple.com
-  client-fingerprint: chrome
-- name: 🇪🇸 西班牙 (Spain) 04 (家宽·原生·GPT) ⚡70.7M ⚠TLS
-  server: cn18.somethingstranges.com
-  port: 12628
-  udp: true
-  type: anytls
-  password: IhON69C2
-  sni: download.mihoyo.yuanshen.com
+  type: hysteria2
+  password: capadm912be8e6:oOFamDlufuLeHFOMNHg5qoj1
+  sni: vpn.local
   skip-cert-verify: true
+  obfs: salamander
+  obfs-password: DPFFQi18XEIWDuvG
 - name: 🇨🇳 直连 | 双栈
   type: direct
 - name: 🇨🇳 直连 | IPv4优先
@@ -175,10 +139,7 @@ proxy-groups:
   name: 手动选择
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   proxies: &id002
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT) ⚡93.6M
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡193.9M
-  - 🇪🇸 西班牙 (Spain) 03 (家宽·广播·GPT+Gemini) ⚡79.0M R43
-  - 🇪🇸 西班牙 (Spain) 04 (家宽·原生·GPT) ⚡70.7M ⚠TLS
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini) ⚡91.8M R43 ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -281,10 +242,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
   proxies:
   - 家宽节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT) ⚡93.6M
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡193.9M
-  - 🇪🇸 西班牙 (Spain) 03 (家宽·广播·GPT+Gemini) ⚡79.0M R43
-  - 🇪🇸 西班牙 (Spain) 04 (家宽·原生·GPT) ⚡70.7M ⚠TLS
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini) ⚡91.8M R43 ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -298,10 +256,7 @@ proxy-groups:
   hidden: true
   name: 家宽节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT) ⚡93.6M
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡193.9M
-  - 🇪🇸 西班牙 (Spain) 03 (家宽·广播·GPT+Gemini) ⚡79.0M R43
-  - 🇪🇸 西班牙 (Spain) 04 (家宽·原生·GPT) ⚡70.7M ⚠TLS
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini) ⚡91.8M R43 ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -311,10 +266,7 @@ proxy-groups:
   icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
   proxies:
   - 其他节点-自动选择
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT) ⚡93.6M
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡193.9M
-  - 🇪🇸 西班牙 (Spain) 03 (家宽·广播·GPT+Gemini) ⚡79.0M R43
-  - 🇪🇸 西班牙 (Spain) 04 (家宽·原生·GPT) ⚡70.7M ⚠TLS
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini) ⚡91.8M R43 ⚠TLS
 - timeout: 5000
   url: https://captive.apple.com
   max-failed-times: 3
@@ -328,10 +280,7 @@ proxy-groups:
   hidden: true
   name: 其他节点-自动选择
   proxies:
-  - 🇪🇸 西班牙 (Spain) 01 (家宽·GPT) ⚡93.6M
-  - 🇪🇸 西班牙 (Spain) 02 (家宽·广播·GPT+Gemini·机场) ⚡193.9M
-  - 🇪🇸 西班牙 (Spain) 03 (家宽·广播·GPT+Gemini) ⚡79.0M R43
-  - 🇪🇸 西班牙 (Spain) 04 (家宽·原生·GPT) ⚡70.7M ⚠TLS
+  - 🇪🇸 西班牙 (Spain) 01 (家宽·广播·GPT+Gemini) ⚡91.8M R43 ⚠TLS
 rule-providers:
   private:
     type: http
