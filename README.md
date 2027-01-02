@@ -16,8 +16,8 @@
 
 <p>
   <a href="#-全部节点总订阅">核心订阅</a> ·
-  <a href="#-住宅-ip-家宽订阅">住宅家宽</a> ·
   <a href="#-https--socks5-代理订阅">HTTPS / SOCKS5</a> ·
+  <a href="#-住宅-ip-家宽订阅">住宅家宽</a> ·
   <a href="#-机场独立线路订阅">机场专线</a> ·
   <a href="#-国家与地区订阅">国家地区</a> ·
   <a href="#-工作原理">工作原理</a> ·
@@ -121,7 +121,17 @@ https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt
 
 </details>
 
-> 机读索引：[manifest.json](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/manifest.json) · [Raw](https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/manifest.json) ｜ 最近更新：`2027-01-02 07:24 UTC`
+> 最近更新：`2027-01-02 07:26 UTC`
+
+---
+
+## 🔌 HTTPS / SOCKS5 代理订阅
+
+独立汇总通过双 HTTPS 防 MITM 校验、公网 IP 与假凭据拦截的 **HTTPS** 与 **SOCKS5** 代理（独立门槛 **≥ 5 Mbps · ≤ 800ms · `fraud < 70`**；已过防 MITM 校验的自签证书标 `⚠TLS` 且不进入全量主池），当前存活 **117** 个。
+
+| 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |
+| :--- | :---: | :---: | :---: | :---: |
+| 🔌 **HTTPS / SOCKS5 合计** | **117** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt) |
 
 ---
 
@@ -150,16 +160,6 @@ https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/cn-v2ray.txt
 | 🇺🇾 乌拉圭 | **1** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/UY.txt) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/residential-by-country/clash-UY.yaml) |  |  |  |  |
 
 </details>
-
----
-
-## 🔌 HTTPS / SOCKS5 代理订阅
-
-独立汇总通过双 HTTPS 防 MITM 校验、公网 IP 与假凭据拦截的 **HTTPS** 与 **SOCKS5** 代理（独立门槛 **≥ 5 Mbps · ≤ 800ms · `fraud < 70`**；已过防 MITM 校验的自签证书标 `⚠TLS` 且不进入全量主池），当前存活 **117** 个。
-
-| 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |
-| :--- | :---: | :---: | :---: | :---: |
-| 🔌 **HTTPS / SOCKS5 合计** | **117** | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-clash.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https-concord.yaml) | [CDN](https://cdn.jsdelivr.net/gh/krisxu23/FreeProxy-sub@main/output/socks-https.txt) |
 
 ---
 

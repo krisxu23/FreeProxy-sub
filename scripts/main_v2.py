@@ -8750,8 +8750,8 @@ def update_readme(total_count, res_count, airport_count=0):
 
 <p>
   <a href="#-全部节点总订阅">核心订阅</a> ·
-  <a href="#-住宅-ip-家宽订阅">住宅家宽</a> ·
   <a href="#-https--socks5-代理订阅">HTTPS / SOCKS5</a> ·
+  <a href="#-住宅-ip-家宽订阅">住宅家宽</a> ·
   <a href="#-机场独立线路订阅">机场专线</a> ·
   <a href="#-国家与地区订阅">国家地区</a> ·
   <a href="#-工作原理">工作原理</a> ·
@@ -8771,15 +8771,7 @@ def update_readme(total_count, res_count, airport_count=0):
 
 {copy_drawer_md}
 
-> 机读索引：[manifest.json]({cdn_base}/manifest.json) · [Raw]({raw_base}/manifest.json) ｜ 最近更新：`{updated_utc}`
-
----
-
-## {README_EMO["home"]} 住宅 IP 家宽订阅
-
-以 IPPure 两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（最多 {IPPURE_MAX_ATTEMPTS} 次重试），离线以 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset` 兜底；独立门槛 **≥ {RES_MIN_SPEED_MBPS:g} Mbps · ≤ {RES_MAX_LATENCY_MS}ms · `fraud < {RES_MAX_FRAUD_SCORE}`**，输出纯粹落地节点（不含 `dialer-proxy`）。
-
-{res_md}
+> 最近更新：`{updated_utc}`
 
 ---
 
@@ -8788,6 +8780,14 @@ def update_readme(total_count, res_count, airport_count=0):
 独立汇总通过双 HTTPS 防 MITM 校验、公网 IP 与假凭据拦截的 **HTTPS** 与 **SOCKS5** 代理（独立门槛 **≥ {SOCKS_HTTPS_MIN_SPEED_MBPS:g} Mbps · ≤ {MAX_LATENCY_MS}ms · `fraud < {MAX_FRAUD_SCORE}`**；已过防 MITM 校验的自签证书标 `⚠TLS` 且不进入全量主池），当前存活 **{sh_total:,}** 个。
 
 {sh_table_md}
+
+---
+
+## {README_EMO["home"]} 住宅 IP 家宽订阅
+
+以 IPPure 两段式 `my.ippure.com/v1/info` 经代理复核为唯一在线权威（最多 {IPPURE_MAX_ATTEMPTS} 次重试），离线以 MaxMind GeoLite2、`OpenASN (openasn.mmdb)` 与 `residential-asn-dataset` 兜底；独立门槛 **≥ {RES_MIN_SPEED_MBPS:g} Mbps · ≤ {RES_MAX_LATENCY_MS}ms · `fraud < {RES_MAX_FRAUD_SCORE}`**，输出纯粹落地节点（不含 `dialer-proxy`）。
+
+{res_md}
 
 ---
 

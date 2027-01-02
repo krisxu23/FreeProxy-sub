@@ -850,7 +850,7 @@ def _phase18():
             ):
                 assert _anchor18 in _readme18, _anchor18
             _anchors18 = [
-                "## 📌 全部节点总订阅", "## 🏠 住宅 IP 家宽订阅", "## 🔌 HTTPS / SOCKS5 代理订阅",
+                "## 📌 全部节点总订阅", "## 🔌 HTTPS / SOCKS5 代理订阅", "## 🏠 住宅 IP 家宽订阅",
                 "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅", "## 🏗️ 工作原理", "## 🗺️ 路线图",
                 "## 🙏 致谢", "## 📄 许可协议（MITNC-1.1）",
                 "## 🏗️ 自动化链路", "## 🗂️ 仓库结构与调度", "## ☁️ Cloudflare Pages 控制台部署",
@@ -974,12 +974,13 @@ def _phase18():
             assert "📋 一键复制订阅直链" in _rm18v5
             assert "<sub>" not in _rm18v5
             assert f"```text\n{_cdn18v5}/clash.yaml\n```" in _rm18v5
-            assert f"> 机读索引：[manifest.json]({_cdn18v5}/manifest.json) · [Raw]({_raw18v5}/manifest.json)" in _rm18v5
-            # 四个章节标题 + 三个地区表格（每地区一行，仅 CDN，无进度条）
-            for _h18v5 in ("## 📌 全部节点总订阅", "## 🏠 住宅 IP 家宽订阅", "## 🔌 HTTPS / SOCKS5 代理订阅", "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅"):
+            assert "机读索引" not in _rm18v5
+            # 四个章节标题 + 三个地区表格（双栏 8 列，仅 CDN，无进度条）
+            for _h18v5 in ("## 📌 全部节点总订阅", "## 🔌 HTTPS / SOCKS5 代理订阅", "## 🏠 住宅 IP 家宽订阅", "## 🛫 机场独立线路订阅", "## 🗺️ 国家与地区订阅"):
                 assert _h18v5 in _rm18v5, _h18v5
             assert _rm18v5.count("| 地区 | 节点数 | TXT | YAML | 地区 | 节点数 | TXT | YAML |") >= 3  # 家宽/机场/全量(热门+折叠其余)
-            _res_tbl = _rm18v5[_rm18v5.index("## 🏠 住宅 IP 家宽订阅"):_rm18v5.index("## 🔌 HTTPS / SOCKS5 代理订阅")]
+            _https_sec = _rm18v5[_rm18v5.index("## 🔌 HTTPS / SOCKS5 代理订阅"):_rm18v5.index("## 🏠 住宅 IP 家宽订阅")]
+            _res_tbl = _rm18v5[_rm18v5.index("## 🏠 住宅 IP 家宽订阅"):_rm18v5.index("## 🛫 机场独立线路订阅")]
             _air_tbl = _rm18v5[_rm18v5.index("## 🛫 机场独立线路订阅"):_rm18v5.index("## 🗺️ 国家与地区订阅")]
             _cty_tbl = _rm18v5[_rm18v5.index("## 🗺️ 国家与地区订阅"):_rm18v5.index("## 🏗️ 工作原理")]
             assert f"🇹🇼 台湾 | **4** | [CDN]({_cdn18v5}/residential-by-country/TW.txt) | [CDN]({_cdn18v5}/residential-by-country/clash-TW.yaml)" in _res_tbl
@@ -996,7 +997,6 @@ def _phase18():
             assert f"🌍 其他 | **1** | [CDN]({_cdn18v5}/by-country/OTHER.txt) | [CDN]({_cdn18v5}/by-country/clash-OTHER.yaml)" in _cty_tbl
             assert "▰" not in _rm18v5 and "▱" not in _rm18v5
             assert "## 🔌 HTTPS / SOCKS5 代理订阅" in _rm18v5
-            _https_sec = _rm18v5[_rm18v5.index("## 🔌 HTTPS / SOCKS5 代理订阅"):_rm18v5.index("## 🛫 机场独立线路订阅")]
             assert f"| 🔌 **HTTPS / SOCKS5 合计** | **3** | [CDN]({_cdn18v5}/socks-https-clash.yaml)" in _https_sec
             assert "当前存活 **3** 个" in _https_sec
             _how18v5 = _rm18v5[_rm18v5.index("## 🏗️ 工作原理"):_rm18v5.index("## 🗺️ 路线图")]
@@ -2813,7 +2813,7 @@ def _phase23():
                 _i_how23 = _rm23.index("## 🏗️ 工作原理")
                 _i_lic23 = _rm23.index("## 📄 许可协议（MITNC-1.1）")
                 _i_maint23 = _rm23.index("## 🏗️ 自动化链路")
-                assert _i_sub23 < _i_res23 < _i_socks23 < _i_air23 < _i_country23 < _i_how23 < _i_lic23 < _i_maint23
+                assert _i_sub23 < _i_socks23 < _i_res23 < _i_air23 < _i_country23 < _i_how23 < _i_lic23 < _i_maint23
                 assert "| 🔌 HTTPS/SOCKS5 | **2** |" in _rm23
                 assert "| 地区 | 节点数 | TXT | YAML |" in _rm23
                 assert "▰" not in _rm23
@@ -6162,8 +6162,8 @@ def _phase26():
             assert _bucket26 in _hero_repo26, _bucket26
         _anchors26 = [
             "## 📌 全部节点总订阅",
-            "## 🏠 住宅 IP 家宽订阅",
             "## 🔌 HTTPS / SOCKS5 代理订阅",
+            "## 🏠 住宅 IP 家宽订阅",
             "## 🛫 机场独立线路订阅",
             "## 🗺️ 国家与地区订阅",
             "## 🏗️ 工作原理",
@@ -6174,6 +6174,7 @@ def _phase26():
             "## 🗂️ 仓库结构与调度",
             "## ☁️ Cloudflare Pages 控制台部署",
         ]
+        assert "机读索引" not in _readme_repo26
         _apos26 = [_readme_repo26.index(_a26) for _a26 in _anchors26]
         assert _apos26 == sorted(_apos26), _apos26
         assert _readme_repo26.index("<summary><b>维护者文档</b>") < _readme_repo26.index("## 🏗️ 自动化链路") < _readme_repo26.index("```mermaid", _readme_repo26.index("## 🏗️ 自动化链路")) < _readme_repo26.index("## 🗂️ 仓库结构与调度")
