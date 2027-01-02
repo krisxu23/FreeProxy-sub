@@ -259,35 +259,48 @@ export function parseReadmeTables(md) {
     if (!current || !line.startsWith('|') || line.includes(':---') || line.includes('节点数')) continue
     const cells = line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
     if (cells.length < 4) continue
-    const rawName = cells[0].replace(/\*\*/g, '').trim()
-    const countMatch = cells[1].match(/[\d,]+/)
-    const count = countMatch ? Number(countMatch[0].replace(/,/g, '')) : 0
-    let txtPath = ''
-    let yamlPath = ''
-    let concordYamlPath = ''
     if (current === 'socksHttps' && cells.length >= 5) {
-      yamlPath = cells[2].match(/output\/([^)\s]+\.yaml)/)?.[1] || ''
-      concordYamlPath = cells[3].match(/output\/([^)\s]+\.yaml)/)?.[1] || ''
-      txtPath = cells[4].match(/output\/([^)\s]+\.txt)/)?.[1] || ''
-    } else {
-      const txtMatch = cells[2].match(/output\/([^)\s]+\.txt)/)
-      const yamlMatch = cells[3].match(/output\/([^)\s]+\.yaml)/)
-      txtPath = txtMatch ? txtMatch[1] : ''
-      yamlPath = yamlMatch ? yamlMatch[1] : ''
+      const rawName = cells[0].replace(/\*\*/g, '').trim()
+      if (!rawName || rawName === '—') continue
+      const countMatch = cells[1].match(/[\d,]+/)
+      const count = countMatch ? Number(countMatch[0].replace(/,/g, '')) : 0
+      const yamlPath = cells[2].match(/output\/([^)\s]+\.yaml)/)?.[1] || ''
+      const concordYamlPath = cells[3].match(/output\/([^)\s]+\.yaml)/)?.[1] || ''
+      const txtPath = cells[4].match(/output\/([^)\s]+\.txt)/)?.[1] || ''
+      const codeMatch = txtPath.match(/([A-Z]+)\.txt$/) || yamlPath.match(/([A-Z]+)\.yaml$/)
+      const code = rawName.includes('合计') ? 'ALL' : codeMatch ? codeMatch[1] : 'OTHER'
+      const firstSpace = rawName.indexOf(' ')
+      const hasPlainPrefix = /^[A-Za-z0-9]/.test(rawName)
+      const flag = hasPlainPrefix ? '🔌' : firstSpace > 0 ? rawName.slice(0, firstSpace) : '🌐'
+      const label = hasPlainPrefix ? rawName : firstSpace > 0 ? rawName.slice(firstSpace + 1).trim() : rawName
+      const item = { flag, label, code, count, txtPath, yamlPath }
+      if (concordYamlPath) item.concordYamlPath = concordYamlPath
+      sections[current].push(item)
+      continue
     }
-    const codeMatch = txtPath.match(/([A-Z]+)\.txt$/) || yamlPath.match(/([A-Z]+)\.yaml$/)
-    const code = rawName.includes('合计') ? 'ALL' : codeMatch ? codeMatch[1] : 'OTHER'
-    const firstSpace = rawName.indexOf(' ')
-    const hasPlainPrefix = current === 'socksHttps' && /^[A-Za-z0-9]/.test(rawName)
-    const flag = hasPlainPrefix ? '🔌' : firstSpace > 0 ? rawName.slice(0, firstSpace) : '🌐'
-    const label = hasPlainPrefix ? rawName : firstSpace > 0 ? rawName.slice(firstSpace + 1).trim() : rawName
-    if (current === 'country') {
-      if (seenCountry.has(code)) continue
-      seenCountry.add(code)
+    // 支持 4 列单栏表与 8 列双栏表（每 4 列一组，跳过空白占位）
+    const groupCount = cells.length >= 8 ? Math.floor(cells.length / 4) : 1
+    for (let g = 0; g < groupCount; g += 1) {
+      const offset = g * 4
+      const rawName = cells[offset].replace(/\*\*/g, '').trim()
+      if (!rawName || rawName === '—') continue
+      const countMatch = cells[offset + 1].match(/[\d,]+/)
+      const count = countMatch ? Number(countMatch[0].replace(/,/g, '')) : 0
+      const txtMatch = cells[offset + 2].match(/output\/([^)\s]+\.txt)/)
+      const yamlMatch = cells[offset + 3].match(/output\/([^)\s]+\.yaml)/)
+      const txtPath = txtMatch ? txtMatch[1] : ''
+      const yamlPath = yamlMatch ? yamlMatch[1] : ''
+      const codeMatch = txtPath.match(/([A-Z]+)\.txt$/) || yamlPath.match(/([A-Z]+)\.yaml$/)
+      const code = rawName.includes('合计') ? 'ALL' : codeMatch ? codeMatch[1] : 'OTHER'
+      const firstSpace = rawName.indexOf(' ')
+      const flag = firstSpace > 0 ? rawName.slice(0, firstSpace) : '🌐'
+      const label = firstSpace > 0 ? rawName.slice(firstSpace + 1).trim() : rawName
+      if (current === 'country') {
+        if (seenCountry.has(code)) continue
+        seenCountry.add(code)
+      }
+      sections[current].push({ flag, label, code, count, txtPath, yamlPath })
     }
-    const item = { flag, label, code, count, txtPath, yamlPath }
-    if (concordYamlPath) item.concordYamlPath = concordYamlPath
-    sections[current].push(item)
   }
   return sections
 }

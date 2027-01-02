@@ -8654,7 +8654,7 @@ def update_readme(total_count, res_count, airport_count=0):
         )
 
     sh_table_md = "\n".join([
-        "| 订阅类型 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |",
+        "| 订阅池 | 节点数 | Mihomo / Clash YAML | Concord YAML | Base64 TXT |",
         "| :--- | :---: | :---: | :---: | :---: |",
         f"| {README_EMO['plug']} **HTTPS / SOCKS5 合计** | **{_fmt_cnt(sh_total)}** | {_fmt_cdn('socks-https-clash.yaml')} | {_fmt_cdn('socks-https-concord.yaml')} | {_fmt_cdn('socks-https.txt')} |",
     ])
@@ -8675,23 +8675,35 @@ def update_readme(total_count, res_count, airport_count=0):
             or os.path.isfile(os.path.join(OUTPUT_DIR, sub, f"clash-{cc}.yaml"))
         ]
 
+    def _region_cells(store, sub, cc):
+        txt_fn = f"{cc}.txt"
+        yaml_fn = f"clash-{cc}.yaml"
+        has_txt = os.path.isfile(os.path.join(OUTPUT_DIR, sub, txt_fn))
+        has_yaml = os.path.isfile(os.path.join(OUTPUT_DIR, sub, yaml_fn))
+        txt_cell = f"[CDN]({cdn_base}/{sub}/{txt_fn})" if has_txt else "—"
+        yaml_cell = f"[CDN]({cdn_base}/{sub}/{yaml_fn})" if has_yaml else "—"
+        return f"{_region_label(cc)} | **{_fmt_reg(store[cc])}** | {txt_cell} | {yaml_cell}"
+
     def _region_table(store, sub, codes):
-        rl = ["| 地区 | 节点数 | TXT | YAML |", "| :--- | :---: | :---: | :---: |"]
-        for cc in codes:
-            txt_fn = f"{cc}.txt"
-            yaml_fn = f"clash-{cc}.yaml"
-            has_txt = os.path.isfile(os.path.join(OUTPUT_DIR, sub, txt_fn))
-            has_yaml = os.path.isfile(os.path.join(OUTPUT_DIR, sub, yaml_fn))
-            txt_cell = f"[CDN]({cdn_base}/{sub}/{txt_fn})" if has_txt else "—"
-            yaml_cell = f"[CDN]({cdn_base}/{sub}/{yaml_fn})" if has_yaml else "—"
-            rl.append(f"| {_region_label(cc)} | **{_fmt_reg(store[cc])}** | {txt_cell} | {yaml_cell} |")
+        rl = [
+            "| 地区 | 节点数 | TXT | YAML | 地区 | 节点数 | TXT | YAML |",
+            "| :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: |",
+        ]
+        for i in range(0, len(codes), 2):
+            left = _region_cells(store, sub, codes[i])
+            right = _region_cells(store, sub, codes[i + 1]) if i + 1 < len(codes) else " |  |  | "
+            rl.append(f"| {left} | {right} |")
         return "\n".join(rl)
 
     POPULAR_REGIONS = ("HK", "TW", "JP", "SG", "US", "KR", "GB", "DE", "FR", "NL", "CA")
 
     def _region_section_md(store, sub, codes, fold_label_tpl, top_n=8):
         if not codes:
-            return "| 地区 | 节点数 | TXT | YAML |\n| :--- | :---: | :---: | :---: |\n| — | **0** | — | — |"
+            return (
+                "| 地区 | 节点数 | TXT | YAML | 地区 | 节点数 | TXT | YAML |\n"
+                "| :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: |\n"
+                "| — | **0** | — | — |  |  |  |  |"
+            )
         code_set = set(codes)
         featured = [cc for cc in POPULAR_REGIONS if cc in code_set][:top_n]
         featured_set = set(featured)

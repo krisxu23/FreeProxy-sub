@@ -85,16 +85,28 @@ test('parseReadmeTables keeps rows with empty cells and parses comma counts', ()
   assert.equal(tables.residential[1].code, 'JP')
 })
 
+test('parseReadmeTables parses 8-column double region rows and skips empty odd slot', () => {
+  const md = [
+    '## 🗺️ 国家与地区订阅',
+    '| 地区 | 节点数 | TXT | YAML | 地区 | 节点数 | TXT | YAML |',
+    '| :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: |',
+    '| 🇭🇰 香港 | **12** | [CDN](output/by-country/HK.txt) | [CDN](output/by-country/clash-HK.yaml) | 🇯🇵 日本 | **34** | [CDN](output/by-country/JP.txt) | [CDN](output/by-country/clash-JP.yaml) |',
+    '| 🇺🇸 美国 | **1035** | [CDN](output/by-country/US.txt) | [CDN](output/by-country/clash-US.yaml) |  |  |  |  |',
+  ].join('\n')
+  const tables = parseReadmeTables(md)
+  assert.deepEqual(tables.country.map((r) => [r.code, r.count]), [['HK', 12], ['JP', 34], ['US', 1035]])
+})
+
 test('parseReadmeTables parses all four pools on current README structure', () => {
   const tables = parseReadmeTables(realReadme)
-  assert.ok(tables.residential.length > 0)
+  assert.equal(tables.residential.length, 21)
   assert.equal(tables.socksHttps.length, 1)
   assert.equal(tables.socksHttps[0].code, 'ALL')
   assert.equal(tables.socksHttps[0].yamlPath, 'socks-https-clash.yaml')
   assert.equal(tables.socksHttps[0].concordYamlPath, 'socks-https-concord.yaml')
   assert.equal(tables.socksHttps[0].txtPath, 'socks-https.txt')
-  assert.ok(tables.airport.length > 0)
-  assert.ok(tables.country.length > 0)
+  assert.equal(tables.airport.length, 12)
+  assert.equal(tables.country.length, 42)
 })
 
 test('README v7 uses hero.svg, footer.svg, copy drawer, and full tables', () => {
